@@ -216,4 +216,15 @@ export class EstimatesPage {
             return false;
         })
     }
+
+    async isEstimateDisplayed(estimateName): Promise<boolean> {
+        const estimates = [];
+        const allEstimateNames = await this.getAllEstimateNameElements();
+        const noOfEstimates = allEstimateNames.length;
+        for (let estimateNamesIndex = 0; estimateNamesIndex < noOfEstimates; estimateNamesIndex++) {
+            const estName = await this.getAllEstimateNameElements().get(estimateNamesIndex).getText();
+            estimates.push(estName);
+        }
+        return estimates.includes(estimateName) === true ? true : false;
+    }
 }
