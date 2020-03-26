@@ -1,6 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { GainsightConfigService } from './GainsightConfigService';
-import { GainsightConfig } from '@hcworkspace/gainsight';
+import { GainsightAccount, GainsightUser } from '../models/gainsight-models';
+import { GainsightConfig } from '../config/GainsightConfig';
 
 @Injectable({
   providedIn: 'root'
@@ -76,5 +77,9 @@ export class AptrinsicService {
 
   aptrinsicTrack(event, parameters) {
     window['aptrinsic']('track', event, parameters);
+  }
+
+  aptrinsicIdentify(user: GainsightUser, account: GainsightAccount) {
+    window['aptrinsic']('identify', user, account);
   }
 }
