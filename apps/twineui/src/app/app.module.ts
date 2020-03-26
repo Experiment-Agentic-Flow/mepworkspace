@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/nx';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 // import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
@@ -17,7 +17,8 @@ import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TwinePersistModule } from '@hcworkspace/twine-persist';
-import { TwineLibrariesModule, TwineEstimatingModule } from '@hcworkspace/twine-libraries';
+import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
+import { TwineEstimateModule } from '@hcworkspace/twine-estimate';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from "@angular/platform-browser";
 // TODO: Add app to paths in tsconfig
@@ -29,13 +30,11 @@ import { TwineCommonModule } from "@hcworkspace/twine-libraries";
 import { TwineLocComponent } from './TwineLocComponent';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
-import { TwineCommonDirectivesModule } from 'libs/twine-libraries/src/lib/common/directives/twine-common-directives.module';
-import { TwineCommonSimpleControlsModule } from 'libs/twine-libraries/src/lib/common/simple-controls/twine-common-simple-controls.module';
 import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
-import { MepauthenticateModule, MepAuthConfig } from '@hcworkspace/mepauthenticate';
+import { MepauthenticateModule, MepAuthApi } from '@hcworkspace/mepauthenticate';
 
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
@@ -47,6 +46,17 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig, TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
+
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { WjInputModule } from '@grapecity/wijmo.angular2.input';
+
+import * as wijmo from '@grapecity/wijmo';
+import { environment } from '../environments/environment'
+import { MepAuthApiService } from './module-services/MepAuthApi.service';
+import { authConfig } from './module-configs/authConfig';
+import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -56,6 +66,12 @@ const env = browserWindow['__environment'] || {}
   declarations: [AppComponent, TwineLocComponent],
   providers: [
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepAuthApi, useExisting: MepAuthApiService},
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: TwineHttpInterceptService,
+      multi: true
+    },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig
@@ -68,12 +84,12 @@ const env = browserWindow['__environment'] || {}
     HttpClientModule,
     DxPopoverModule,
     NxModule.forRoot(),
-    AuthenticateModule.forRoot(<AuthConfig>{}),
+    AuthenticateModule.forRoot(authConfig),
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),
     TwineLibrariesModule,
-    TwineEstimatingModule,
+    TwineEstimateModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
@@ -86,10 +102,13 @@ const env = browserWindow['__environment'] || {}
     TwineCommonModule,
     UiCommonModule,
     FeatureToggleModule,
-    MepauthenticateModule.forRoot(<MepAuthConfig>{}),
+    MepauthenticateModule.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    WjGridModule,
+    WjInputModule,
+    GainsightModule.forRoot({} as GainsightConfig)
   ],
   bootstrap: [AppComponent]
 })
@@ -116,5 +135,9 @@ export class AppModule {
         break;
     }
     service.setActiveLang(cultureLanguage);
+
+    if (environment.useWijmo && environment.wijmoLIC && environment.wijmoLIC.trim() !== '') {
+      wijmo.setLicenseKey(environment.wijmoLIC);
+    }
   }
 }

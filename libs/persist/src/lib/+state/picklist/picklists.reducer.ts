@@ -1,11 +1,5 @@
-import { Discriminator } from '@hcworkspace/adminpicklist';
-import { ContextSetting } from './../../item/models/picklist.model';
 import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
-import { FlatSystemsView } from '../../ticksheet/models/flatSystem.model';
-import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
-import { PricingViewModel } from '../../item/models/pricingview-model';
-import { MeasurementSystem } from '../estimates/estimates/models/estimate';
-
+import { MeasurementSystem, PricingViewModel, ContextSetting, FlatSystemsView, TakeoffPartView, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 export const PICKLISTS_FEATURE_KEY = 'picklists';
 
@@ -175,6 +169,15 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       }
       break;
     }
+    case PicklistsActionTypes.SetItemSizeList: {
+      const target = state.listTakeoffParts.find(x => x.fittingEntryId === action.payload);
+      state = {
+        ...state,
+        selectedTakeoffItemId: action.payload,
+        selectedItemSizes: target.sizes
+      };
+      break;
+    }
     case PicklistsActionTypes.TakeoffItemSelected: {
       const target = state.listTakeoffParts.find(x => x.fittingEntryId === action.payload);
       state = {
@@ -232,10 +235,11 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
-    case PicklistsActionTypes.InitializeSize: {
+    case PicklistsActionTypes.ResetSelectedSize: {
         state = {
           ...state,
-          selectedItemSize: action.size
+          selectedItemSize: null,
+          selectedItemSizes: []
       }
       break;
     };
@@ -274,7 +278,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       break;
     }
 
-    case PicklistsActionTypes.StartSpinnerForGettingPricing: {
+    case PicklistsActionTypes.StartGettingPricing: {
       state = {
         ...state,
         isGettingPricing: true

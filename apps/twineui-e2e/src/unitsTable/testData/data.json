@@ -1,0 +1,26 @@
+{
+  "expectedText": {
+    "breadcrumbUnitsTableText": "UNITS TABLE",
+    "baseUnits": [
+      "count",
+      "lsum",
+      "m",
+      "kg",
+      "hour"
+    ],
+    "unitType": [
+      "Count",
+      "Weight",
+      "Length",
+      "Money",
+      "Area",
+      "Time",
+      "Volume"
+    ],
+    "system": [
+      "US Customary",
+      "Metric"
+    ],
+    "systemNone": "None"
+  }
+}

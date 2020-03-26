@@ -12,10 +12,10 @@
           <div class="col">
             <section-header>
               <!-- Title -->
-              <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
+              <breadcrumb id="wbs-breadcrumb" class="section-title" [items]="breadcrumbItems"></breadcrumb>
               <!-- font buttons -->
               <icon-button id="wbs-settings" fontIcon="true" shouldShowCircle="false" icon="settings"
-                class="library-icon" title="Settings" style="margin-right: 15px" (onButton)="openSettings()"
+                class="library-icon" title="{{'settings' | transloco}}" style="margin-right: 15px" (onButton)="openSettings()"
                 [disabled]="showSettings">
               </icon-button>
               <!-- Action buttons -->
@@ -25,7 +25,7 @@
                 [disabled]="showSettings">
               </primary-button>
             </section-header>
-            <div class="hierarchy-levels-label pl-1">
+            <div id="wbs-hierarchy-levels-applied" class="hierarchy-levels-label pl-1">
               {{ tl('hierarchyAppliedTitle') }}<span class="levels-applied">: {{ wbsHierarchies?.length }}</span>
             </div>
           </div>
@@ -59,7 +59,7 @@
     </div>
     <div class="contanier scroll-bar-wrap" style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);"
       *ngIf="wbsLoaded">
-      <div class="scroll-box" (scroll)="onScroll($event)">
+      <div id="wbs-hierarchy-rows" class="scroll-box" (scroll)="onScroll($event)">
         <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
           [parentWbses]="wbses" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
       </div>

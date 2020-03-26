@@ -1,4 +1,4 @@
-import { browser, by, ElementArrayFinder, ExpectedConditions } from 'protractor';
+import { browser, by, protractor, ElementArrayFinder, ExpectedConditions } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { EstimatesPage } from './estimates.page';
 
@@ -16,7 +16,9 @@ export enum EstimateMeasurementUnits {
 
 export class CreateEstimatePopUpPage {
     estimateNameInput = browser.element(by.css('[name="name"]'));
+    estimateIdInput = browser.element(by.css('input[name="estimateid"]'));
     saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Create estimate'));
+    duplicateEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Duplicate'));
     saveEstimateAfterEditButton = browser.element(by.cssContainingText('span.dx-button-text', 'Save estimate'));
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
     createEstimateForm = browser.element(by.id('formEstimate'));
@@ -26,8 +28,15 @@ export class CreateEstimatePopUpPage {
     mcaaLaborUnit = browser.element(by.id(''));
     laborUnitsComboBox = browser.element(by.css("div[class^='dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor']"));
     cancelEstimateButton = browser.element(by.id('btnCancelNewEstimate'));
+    cancelDuplicateEstimateButton = browser.element(by.css('[ng-reflect-text="Cancel"]'));
     measurementUnitsText = browser.element(by.cssContainingText('span.dx-field-item-label-text', 'Measurement Units'));
     submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(3);
+    submitByDateAndTimeInput = browser.element(by.css("input[id$='_dueDate']"));
+    estimateNameMandatoryMark = browser.element.all(by.css('.dx-field-item-required-mark')).get(0);
+    estimateIDMandatoryMark = browser.element.all(by.css('.dx-field-item-required-mark')).get(1);
+    estimatorNameMandatoryMark = browser.element.all(by.css('.dx-field-item-required-mark')).get(2);
+    estimateNameValidationMessage = browser.element.all(by.css('.dx-validationsummary-item-content')).get(0);
+    estimateIDValidationMessage = browser.element.all(by.css('.dx-validationsummary-item-content')).get(1);
     getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
     getAllMeasurementUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css('div[class="dx-item dx-radiobutton"]')) }
     
@@ -94,6 +103,12 @@ export class CreateEstimatePopUpPage {
         await this.estimateNameInput.sendKeys(estimateName);
     }
 
+    async enterEstimateId(estimateId): Promise<void> {
+        await this.estimateIdInput.click();
+        await this.estimateIdInput.clear();
+        await this.estimateIdInput.sendKeys(estimateId);
+    }
+
     async saveEstimate(): Promise<void> {
         await this.saveEstimateButton.click();
         await browser.wait(ExpectedConditions.or(
@@ -109,6 +124,71 @@ export class CreateEstimatePopUpPage {
 
     async getSubmitByDateAndTime():Promise<string>{
         return await this.submitBydateAndTimeLabel.getText();
+    }
+
+    async isEstimateNameMandatoryDisplayed(): Promise<boolean> {
+        return this.estimateNameMandatoryMark.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isEstimateIDMandatoryDisplayed(): Promise<boolean> {
+        return this.estimateIDMandatoryMark.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isEstimatorNameMandatoryDisplayed(): Promise<boolean> {
+        return this.estimatorNameMandatoryMark.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async saveCreateEstimateWithoutData(): Promise<void> {
+        await this.estimateNameInput.click();
+        await this.estimateNameInput.clear();
+        await this.estimateIdInput.click();
+        await this.estimateIdInput.clear();
+        await this.saveEstimateButton.click();
+        await browserWaitUntilVisibilityOf(this.createEstimatePopup, 1200);
+        
+    }
+
+    async saveEditEstimateWithoutData(): Promise<void> {
+        await this.estimateNameInput.click();
+        await this.estimateNameInput.clear();
+        await this.estimateIdInput.click();
+        await this.estimateIdInput.clear();
+        await this.saveEstimateAfterEditButton.click();
+        await browserWaitUntilVisibilityOf(this.createEstimatePopup, 1200);
+        
+    }
+
+    async saveDuplicateEstimateWithoutData(): Promise<void> {
+        await this.estimateNameInput.click();
+        await this.estimateNameInput.clear();
+        await this.estimateIdInput.click();
+        await this.estimateIdInput.clear();
+        await this.duplicateEstimateButton.click();
+        await browserWaitUntilVisibilityOf(this.createEstimatePopup, 1200);
+        
+    }
+
+    async switchToCancelEstimate(): Promise<void> {
+        await this.submitByDateAndTimeInput.click();
+        await this.submitByDateAndTimeInput.clear();
+        await this.submitByDateAndTimeInput.sendKeys(protractor.Key.TAB);
+    }
+
+    async cancelDuplicateEstimate(): Promise<void> {
+        await this.cancelDuplicateEstimateButton.click();
+        await browserWaitUntilInvisibilityOf(this.createEstimatePopup, 120000);
     }
 }
 

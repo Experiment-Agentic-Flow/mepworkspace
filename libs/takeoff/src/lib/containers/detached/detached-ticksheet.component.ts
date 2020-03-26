@@ -1,9 +1,7 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import {
-  AuditTrailRecord,
   TakeoffFacade,
   EstimatesFacade,
-  TakeoffViewModel,
   PicklistsFacade
 } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
@@ -12,9 +10,12 @@ import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { TicksheetService } from '@hcworkspace/ticksheet';
-import { ToolsService, CanvasCommandRequest, COMMAND, CanvasObject } from '@hcworkspace/canvas';
+
+import { ToolsService } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { TicksheetService } from '../../services/ticksheet.service';
+import { AuditTrailRecord, TakeoffViewModel, CanvasObject, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-detached-ticksheet',
@@ -35,6 +36,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   currency: string;
+  isUkLicense: boolean;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
   showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
@@ -43,7 +45,8 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
-  currency$ = this.estimatesFacade.currency$;
+  selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+  selectedEstimateId = "";
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
@@ -53,7 +56,8 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private router: Router,
     private ticksheetService: TicksheetService,
-    private picklistFacade: PicklistsFacade
+    private picklistFacade: PicklistsFacade,
+    private takeoffStateService: StateService
   ) {
     this.activeDrawing$ = combineLatest([
       this.drawingsFacade.selectedDrawing$,
@@ -65,14 +69,13 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
           drawingsFacade.clearSelectedDrawing();
           return selectedPhysicalDrawing;
         }
-
         return selectedDrawing;
       })
     );
   }
 
   ngOnInit() {
-    this.currencySymbol$ = this.currency$.pipe(
+    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       take(1),
       map(data => {
         return getCurrencySymbol(data.toString(), 'narrow');
@@ -84,9 +87,14 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
 
     this.streamDrawingSelected();
     this.streamAuditTrail();
+
+    this.takeoffStateService.isUkLicense$.pipe(
+      take(1)
+    ).subscribe(result => this.isUkLicense = result);
   }
 
   private streamDrawingSelected() {
+    
     combineLatest([
       this.drawingsFacade.selectedDrawing$,
       this.estimatesFacade.selectedPhysicalDrawing$,
@@ -104,6 +112,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
           this.takeoffFacade.loadAll(selectedDrawing.id);
         } else {
           //Choose No drawing
+          this.selectedEstimateId = selectedEstimateId;
           this.activeDrawing = {
             id: selectedEstimateId,
             name: 'No Drawing'
@@ -147,18 +156,6 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     }
     return rawShapes;
   }
-  // onTicksheetDataEvent(event: any) {
-  //   const objectToSave: TakeoffViewModel = {
-  //     groupId: this.activeDrawing.id,
-  //     itemId: event.id,
-  //     auditType: 'composite',
-  //     primaryPayload: null,
-  //     secondaryPayload: event
-  //   };
-
-  //   objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
-  //   this.takeoffFacade.saveTakeoff(objectToSave, null);
-  // }
 
   onTicksheetCanvasEvent(request: CanvasCommandRequest) {
     this.processCommandRequest(request);
@@ -170,11 +167,9 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         this.takeoffFacade.startRun(request.commandArgs, null);
         break;
       case COMMAND.updateRun:
-        this.takeoffFacade.updateRun(request.commandArgs, null);
+        this.takeoffFacade.updateRun(request.commandArgs, null, this.isUkLicense);
         break;
       case COMMAND.endRun:
-        // command = this.toolsService.buildEndTakeoffCommand();
-        // this.takeoffFacade.endRun();
         this.takeoffFacade.endNewRun(true, {
           drawingId: this.activeDrawing.id,
           system: true,
@@ -190,12 +185,8 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         this.takeoffFacade.addCanvasCommand(command);
         break;
       default:
-        //  console.log('No handler for ticksheet canvas event' + request.command);
         break;
     }
-
-    // if (command)
-    //   this.takeoffFacade.addCanvasCommand(command);
   }
 
   navigateSummary() {

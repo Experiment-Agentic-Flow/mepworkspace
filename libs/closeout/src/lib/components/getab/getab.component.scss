@@ -7,15 +7,15 @@
   display: inline-block;
 }
 
-::ng-deep tr.dx-header-row>td.dx-datagrid-action {
+:host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
     text-align: left !important;
 }
 
-::ng-deep .dx-revert-button {
+:host ::ng-deep .dx-revert-button {
   display: none !important;
 }
 
-::ng-deep #btnAddGeneralExpense {
+:host ::ng-deep #btnAddGeneralExpense {
   border-radius: 8px;
   border: 1px dashed $col_gray_2;
   padding: 20px;
@@ -88,8 +88,9 @@ margin-left: 24px;
   margin: -10px;
   padding: 10px 2px;
   cursor: pointer;
+  color: #8C8B96;
 }
 
-::ng-deep  #gridGeneralExpense .dx-highlight-outline::after {  
+:host ::ng-deep  #gridGeneralExpense .dx-highlight-outline::after {  
   border-color: transparent;  
 }

@@ -1,20 +1,20 @@
-::ng-deep #toast {
+:host ::ng-deep #toast {
   padding: 10px;
 }
-::ng-deep #toast ul {
+:host ::ng-deep #toast ul {
   text-align: center;
   list-style-type: none;
   margin: 20px 0;
 }
-::ng-deep #toast ul li {
+:host ::ng-deep #toast ul li {
   display: inline-block;
   width: 160px;
   margin: 10px;
 }
-::ng-deep #toast ul li img {
+:host ::ng-deep #toast ul li img {
   width: 100px;
 }
-::ng-deep .dx-toast-content {
+:host ::ng-deep .dx-toast-content {
   min-width: 300px;
   max-width: 400px;
   font-size: 14pt;
@@ -76,7 +76,10 @@
   //  right: 0;
    bottom: 0;
    left: 0;
-   width: 470px;
+   width: 448px;
+   padding-left:10px;
+   padding-right:10px;
+   background-color: white;
   // padding: 1rem;
   //background-color: #d60d0d;
   // text-align: center;

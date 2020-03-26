@@ -1,19 +1,18 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
-import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 const itemsPage = new ItemsPage();
 
-describe("Editing the Cost Center chip maximum character", () => {
+describe("Cost Library Creation Wizard Create Button Validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.getCostLibraryName();
   });
 
@@ -21,7 +20,7 @@ describe("Editing the Cost Center chip maximum character", () => {
     await itemsPage.clickBreadCrumb();
   });
 
-  it("Test01 - Ensure that the create button is in the enabled state", async () => {
+  it("Test01 - Ensure that the create button is the enabled state", async () => {
     expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 

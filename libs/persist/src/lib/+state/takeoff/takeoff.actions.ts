@@ -1,8 +1,5 @@
-import { TakeoffViewModel, TakeoffView } from './models/takeoff-model';
 import {Action} from '@ngrx/store';
-import { TakeoffDeleteRequest } from './models/takeoff-delete';
-import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
-import { AuditTrailRecord } from '@hcworkspace/persist';
+import { TakeoffViewModel, TakeoffView, TakeoffDeleteRequest, AuditTrailRecord, CanvasCommand, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',
@@ -139,7 +136,7 @@ export class UpdateNewRun implements Action {
 
 export class NewRunUpdated implements Action {
   readonly type = TakeoffActionTypes.NewRunUpdated;
-  constructor( public options: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
+  constructor( public options: AuditTrailRecord, public canvasMetrics: CanvasObject[], public isUkLicense: boolean ) {}
 }
 
 export class EndNewRun implements Action {
@@ -164,7 +161,7 @@ export class NewRunCancelled implements Action {
 
 export class UpdateNewRunQuantity implements Action {
   readonly type = TakeoffActionTypes.UpdateNewRunQuantity;
-  constructor( public quantity: number ) {}
+  constructor( public quantity: number, public isUkLicense: boolean ) {}
 }
 
 export type TakeoffAction = ApiErrorTakeoff |

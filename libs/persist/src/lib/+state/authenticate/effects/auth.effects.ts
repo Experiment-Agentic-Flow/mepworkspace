@@ -1,18 +1,18 @@
-import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken } from '../actions/actions';
+import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired,
+  AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo } from "rxjs/operators";
 import { DataPersistence } from '@nrwl/nx';
-import { AuthState, AUTH_FEATURE_KEY } from '../reducers/auth.reducer';
 import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
-import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
-import { MepCredentialService, McaaAuthDetails } from '@hcworkspace/mepauthenticate';
+import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
-import { GainsightUser, GainsightAccount } from '@hcworkspace/gainsight';
+import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
+import { CUSTOMER_FEATURE_KEY, AUTH_FEATURE_KEY, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({
@@ -56,13 +56,15 @@ export class AuthEffects {
       // don't have sign up date
       // userFields.plan = licenseState.license.productSku;
       userFields.subscriptionId = licenseState.license.productSku;
+      userFields.regionName = customerState.companySettings.region;
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;
       accountFields.name = customerState.customer.accountName;
       accountFields.Program = customerState.customer.sku;
+      accountFields.regionName = customerState.companySettings.region;
 
-      window['aptrinsic']("identify", userFields, accountFields);
+      this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
     },
     onError: (action: SessionAcquired, error) => {
       return new GetSessionError('gainsight error');
@@ -164,6 +166,7 @@ export class AuthEffects {
     private credentialSerivce: MepCredentialService,
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private aptrinsicService: AptrinsicService
   ) { }
 }

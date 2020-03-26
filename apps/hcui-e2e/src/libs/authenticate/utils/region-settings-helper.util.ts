@@ -2,10 +2,19 @@ import { browser } from "protractor";
 import { HttpService } from '../../summary/pricedItems/utils/http.service';
 
 export type Region = 'UK' | 'US' | 'CA';
-type CustomerInfo = {
+interface CustomerInfo {
   selectedId: string,
   list: { accountId: string, accountName: string }[]
 }
+
+interface Estimates {
+  estimateList: { name: string, region: string }[]
+}
+
+interface Licenses {
+  featureData: { TruEst_UKLicense: string, TruEst_MCAA_Labor: string }[]
+}
+
 export class CompanySettings {
   region: string;
   tenant: string;
@@ -14,7 +23,7 @@ export class CompanySettings {
 
 export async function getAuthInfo(): Promise<{ accessToken: string }> {
   const authInfo = await <string><any>browser.executeScript('return localStorage.getItem(\'auth\');');
-  if (!authInfo) { throw 'No authorization details found in local storage.'; }
+  if (!authInfo) { throw {error : 'No authorization details found in local storage.'};}
   return JSON.parse(authInfo);
 }
 
@@ -27,22 +36,54 @@ export async function resetRegionSettings(customerName: string): Promise<void> {
 
   const customersInfo = await getCustomersInfo();
 
-  const customer = customersInfo.list.find(customer => {
+  const selectedCustomer = customersInfo.list.find(customer => {
     return customer.accountName === customerName;
   })
-  if (!customer) { throw 'Customer details for ' + customerName + ' not found.'; }
+  if (!selectedCustomer) { throw {error : 'Customer details for ' + customerName + ' not found.'}; }
 
-  const companySettings = await httpService.get<CompanySettings>(companySettingsUrl + '/companysettings/' + customer.accountId);
+  const companySettings = await httpService.get<CompanySettings>(companySettingsUrl + '/companysettings/' + selectedCustomer.accountId);
   companySettings.region = '';
-  companySettings.tenant = customer.accountId;
+  companySettings.tenant = selectedCustomer.accountId;
 
   await httpService.post(companySettingsUrl + '/companysettings', companySettings)
 }
 
 export async function getCustomersInfo(): Promise<CustomerInfo> {
   const customerInfo = await <string><any>browser.executeScript('return localStorage.getItem(\'customer\');');
-   if (!customerInfo) { throw 'No customer details found in local storage.'; }
+  if (!customerInfo) { throw {error : 'No customer details found in local storage.'}; }
   const customerInfoModel = <CustomerInfo>JSON.parse(customerInfo);
   return customerInfoModel;
+}
+
+export async function getEstimatesInfo(): Promise<Estimates> {
+  const estimates = await <string><any>browser.executeScript('return window.localStorage.getItem(\'estimates\');');
+  const estimatesModel = <Estimates>JSON.parse(estimates);
+  return estimatesModel;
+}
+
+export async function getEstimateRegion(estimateName: string): Promise<string> {
+  const estimatesInfo = await this.getEstimatesInfo();
+  const requiredEstimate = estimatesInfo.estimateList.find(estimate => {
+    return estimate.name === estimateName;
+  })
+  return requiredEstimate.region;
+}
+
+export async function getLicenseInfo(): Promise<Licenses> {
+  const licenses = await <string><any>browser.executeScript('return window.localStorage.getItem(\'license\');');
+  const licensesModel = <Licenses>JSON.parse(licenses);
+  return licensesModel;
+}
+
+export async function getUKLicenseFlag(): Promise<boolean> {
+  const licensesInfo = await this.getLicenseInfo();
+  const requiredFlag = licensesInfo.featureData;
+  return requiredFlag.TruEst_UKLicense;
+}
+
+export async function getMcaaLicenseFlag(): Promise<boolean> {
+  const licensesInfo = await this.getLicenseInfo();
+  const requiredFlag = licensesInfo.featureData;
+  return requiredFlag.TruEst_MCAA_Labor;
 }
 

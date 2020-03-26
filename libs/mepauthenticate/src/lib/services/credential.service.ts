@@ -4,7 +4,7 @@ import { MepAuthConfig } from '../config/MepAuthConfig';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, map } from 'rxjs/operators';
 import { throwError, Observable, of } from 'rxjs';
-import { SessionToken } from '../models/sessionToken.model';
+import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -42,13 +42,15 @@ export class MepCredentialService {
   }
 
   public isSessionValid(authToken: string): Observable<SessionToken> {
-    return this.http.get<SessionToken>(this.env.authenticationURI + '/authentication/valid/token/' + authToken).pipe(
+
+    var targetUrl = this.env.authenticationURI.replace('authentications', 'authorizations');
+
+
+    return this.http.get<SessionToken>(targetUrl + '/session').pipe(
       catchError(err => {
         return of(null);
       })
-    )
-    
-    ;
+    );
   }
 
 
@@ -63,6 +65,4 @@ export class MepCredentialService {
       return of(true);
     };
   }
-
-
 }

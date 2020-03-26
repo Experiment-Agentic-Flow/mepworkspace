@@ -1,55 +1,5 @@
-import { TakeoffAction, TakeoffActionTypes, SaveTakeoff } from './takeoff.actions';
-import { TakeoffViewModel, TakeoffDataModel } from './models/takeoff-model';
-import { AuditTrailRecord } from './interfaces/takeoffObjects';
-import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
-
-/**
- * Interface for the 'Takeoff' data used in
- *  - TakeoffState, and
- *  - takeoffReducer
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-
-export interface TakeoffState {
-  canvasMetrics: any;
-  auditTrail: AuditTrailRecord[];
-  list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
-  selectedId?: string | number; // which Takeoff record has been selected
-  newRun: TakeoffViewModel;
-  canvasCommands?: CanvasCommand[]; // incoming canvas commands
-  activeCommand?: CanvasCommand; // currently executing canvas command
-  loaded: boolean; // has the Takeoff list been loaded, also provides the busy spinner when loading takeoff
-  error?: any; // last none error (if any)
-  footerPriceTotal?: number; //sum of secondaryPayload priceTotal
-  footerLaborTotal?: number; //sum of secondaryPayload laborTotal
-  takeoffSaving: boolean; //provides the busy spinner when saving takeoff
-  takeoffDeleting: boolean; //provides the busy spinner when deleting takeoff
-  runActive: boolean;
-  runValid: boolean;
-}
-
-export const TAKEOFF_FEATURE_KEY = 'takeoff';
-export interface TakeoffPartialState {
-  readonly [TAKEOFF_FEATURE_KEY]: TakeoffState;
-}
-export const initialTakeoffState: TakeoffState = {
-  canvasMetrics: null,
-  auditTrail: null,
-  list: [],
-  newRun: null,
-  canvasCommands: [],
-  activeCommand: null,
-  loaded: false,
-  footerPriceTotal: null,
-  footerLaborTotal: null,
-  takeoffSaving: false,
-  takeoffDeleting: false,
-  runActive: false,
-  runValid: false
-};
+import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
+import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
@@ -172,7 +122,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         const newRun = {...state.newRun};
         newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
         newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
-        const valid = validateRun(newRun.secondaryPayload);
+        const valid = validateRun(newRun.secondaryPayload, action.isUkLicense);
 
         state = {
           ...state,
@@ -224,7 +174,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         updatedRun.secondaryPayload.quantity = action.quantity;
         updatedRun.secondaryPayload.userQuantityEdit = false;
       }
-      const valid = validateRun(updatedRun.secondaryPayload);
+      const valid = validateRun(updatedRun.secondaryPayload, action.isUkLicense);
       state = {
         ...state,
         newRun: updatedRun,
@@ -237,10 +187,17 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
   return state;
 }
 
-function validateRun(run: AuditTrailRecord) {
+function validateRun(run: AuditTrailRecord, isUkLicense: boolean = false) {
   let valid = false;
-  if (run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId) {
-    valid = true;
+  const isItemValid = run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
+
+  if(isUkLicense && isItemValid) {
+    //Luckins items are valid only after the price is fetched and unitPrice is not null or undefined
+    if (!(run.unitPrice == null) || run.customItem) {
+      valid = true;
+    }
+  } else if (isItemValid) {
+      valid = true;
   }
   return valid;
 }

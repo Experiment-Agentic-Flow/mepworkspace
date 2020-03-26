@@ -1,0 +1,19 @@
+<div id="estimate-item-row" class="row cl-item-row cursor-pointer align-items-center" style="height: 40px" tabindex="0"
+  #estimateCLItem [ngClass]="{highlight: isSelected}">
+  <div id="estimate-item-row-haticon" class="col-auto pl-4 pr-3" style="height: 16px;">
+    <i class="ticons ticons-hard_hat" style="font-size: 16px; color:#363545;"></i>
+
+  </div>
+  <div class="col" style="width: calc(100% - 32px);">
+    <div id="estimate-item-row-code-desc-unit" class="row cl-item-text">
+      <div id="estimate-item-row-code" class="col-auto pr-2 text-truncate" [title]="item?.code" style="width: 60px;">
+        {{item?.code}}</div>
+      <div id="estimate-item-row-description" class="col-auto pl-2 pr-2 text-truncate" [title]="item?.description"
+        style="width: calc(100% - 130px);">
+        {{item?.description}}</div>
+      <div id="estimate-item-row-unit" class="col-auto pl-2 pr-3 text-truncate" [title]="item?.takeOffUnit"
+        style="width:70px; text-align: end;">
+        {{item?.takeOffUnit}}</div>
+    </div>
+  </div>
+</div>

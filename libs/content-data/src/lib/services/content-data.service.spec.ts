@@ -1,6 +1,6 @@
 import { LuckinsDataFilter } from './../models/luckins-data-filter.model';
 import { GridColumn } from './../models/grid-column.model';
-import { TestBed, flush, fakeAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
@@ -51,6 +51,9 @@ describe('ContentDataService', () => {
         return of();
       },
       fetchDataPrice() {
+        return of();
+      },
+      checkForPriceUpdate() {
         return of();
       }
     };
@@ -520,5 +523,18 @@ describe('ContentDataService', () => {
     expect(errors).toEqual([true]);
     expect(luckinsServiceSpy).toHaveBeenCalled();
     expect(handleErrorSpy).toHaveBeenCalledWith(`get fetchDataPrice failed: ${errorMessage.message}`, 'error');
+  });
+
+  it('should set value to showNoItemDetails$ when showNoItemDetails is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const item = true;
+
+    service.showNoItemDetails(item);
+
+    const emits = [];
+    service.showNoItemDetails$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(item);
   });
 });

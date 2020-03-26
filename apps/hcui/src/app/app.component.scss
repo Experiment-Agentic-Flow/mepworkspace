@@ -1,3 +1,6 @@
+@import '../../../../trimbleStyles/font.scss';
+@import '../../../../trimbleStyles/colors.scss';
+
 .vertical-menu {
   display: inline-block;
 }
@@ -106,6 +109,86 @@
   margin-right: 8px;
 }
 
+.item-manager-navigation-bar {
+  height: 56px;
+  width: 100%;
+  display: flex;
+  background-color: $col_trimble_blue_mid;
+}
+
+.return-container {
+  text-decoration: none;
+}
+
+.return-button {
+  height: 100%;	
+  width: 112px;	
+  background-color: $col_trimble_blue_dark;
+  display:flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: $col_white;
+  
+  & i {
+    font-size: 24px;
+  }
+
+  & .return-text {
+    height: 14px;
+    width: 89px;
+    color: $col_white;
+    font-family: $primary-font;
+    font-size: 10px;
+    line-height: 14px;
+    text-align: center;
+  }
+}
+
+.return-button:hover {
+  background-color: #192e57;
+}
+
+.transition-shadow {
+  height: 15px;
+  width: 55px;
+  opacity: 0.3;
+  transform: rotate(90deg);
+  background: linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0) 100%);
+  position: relative;
+  left: 77px;
+  top: -36px;
+}
+
+.item-manager-title {
+  height: 100%;
+  width: 250px;
+  color: $col_white;
+  font-family: $primary-font;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 27px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.item-manager-title .title-element {
+  padding: 4px;
+}
+
+.item-manager-title .header-logo{
+  height:40px;
+  padding: 0px 16px;
+}
+
+.account-menu {
+  color: $col_white;
+  align-self: center;
+  flex: 2;
+  padding: 8px;
+}
+
 #estimate-name-header {
   position: fixed;
   top: 0;
@@ -150,7 +233,7 @@
 
 .page-module-titles {
   color: #3e3d4c;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 20px;
   font-weight: 600;
   line-height: 27px;

@@ -21,7 +21,7 @@
   }
 }
 
-::ng-deep tr.dx-header-row td {
+:host ::ng-deep tr.dx-header-row td {
   height: 32px;
 
   & div.dx-datagrid-text-content {
@@ -29,28 +29,35 @@
   }
 }
 
-::ng-deep .dx-popup-title.dx-toolbar {
+:host ::ng-deep .dx-popup-title.dx-toolbar {
   padding: 0px 20px;
 }
 
-::ng-deep .dx-popup-content {
+:host ::ng-deep .dx-popup-content {
   padding: 10px 24px 0px 24px;
 }
 
-::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
+:host ::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
   margin: 0 auto;
   text-align: center;
   position: relative;
 }
 
-::ng-deep #scheduleItemsGrid .dx-datagrid-rowsview .dx-row > td {
+:host ::ng-deep #scheduleItemsGrid .dx-datagrid-rowsview .dx-row > td {
   white-space: pre;
 }
 
-::ng-deep .dx-revert-button {
+:host ::ng-deep .dx-revert-button {
   display: none !important;
 }
 
-::ng-deep #scheduleItemsGrid .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {
+:host ::ng-deep #scheduleItemsGrid .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {
   border-color: transparent;
+}
+
+:host ::ng-deep .disabledRow{
+  opacity: 0.5;
+}
+:host ::ng-deep .disabledRow.dx-state-hover td {  
+    opacity: 0.5 !important;  
 }

@@ -1,10 +1,10 @@
 import { MepLicenseApi } from '@hcworkspace/meplicense';
 import { TestBed, inject } from '@angular/core/testing';
 import { MepEmsLicenseGuard } from './mep-ems-license.guard';
-import {  Customer } from './../models/customer-model';
 import { hot, readFirst } from '@nrwl/nx/testing';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 
 describe('MepEmsLicenseGuard', () => {
   let gguard: MepEmsLicenseGuard;
@@ -97,6 +97,7 @@ describe('MepEmsLicenseGuard', () => {
     spyOnProperty(testFacade, 'validationComplete$').and.returnValue( hot('ek', {e: false, k: true})  );
     spyOnProperty(testFacade, 'licenseValid$').and.returnValue( hot('kk', {e: false, k: true})  );
     spyOnProperty(testFacade, 'customer$').and.returnValue( hot('kk', {e: null, k: customer})  );
+    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue( hot('kk', {k: true})  );
     spyOn(testFacade, 'getSession').and.callFake( () => {});
     spyOn(gguard, 'waitForSession').and.returnValue( hot('dd', { d: true } ))
 
@@ -111,6 +112,7 @@ describe('MepEmsLicenseGuard', () => {
     spyOnProperty(testFacadeLicense, 'customerClaimAcquired$').and.returnValue( hot('ek', {e: false, k: true})   );
     spyOnProperty(testFacadeLicense, 'licenseLoaded$').and.returnValue( hot('pp', {p: true}) );
     spyOnProperty(testFacadeCustomer, 'customer$').and.returnValue( hot('mm', {m: customer})  );
+    spyOnProperty(testFacadeLicense, 'licenseValid$').and.returnValue( hot('pp', {p: true}));
     spyOn(testFacadeLicense, 'validate').and.callFake( () => {})
     spyOn(gguard, 'waitForValidation').and.returnValue( hot('dd', { d: true }) );
 
@@ -124,6 +126,7 @@ describe('MepEmsLicenseGuard', () => {
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue( hot('ek', {e: false, k: true})   );
     spyOnProperty(testFacade, 'licenseLoaded$').and.returnValue( hot('pp', {p: false}) );
     spyOnProperty(testFacade, 'customer$').and.returnValue( hot('mm', {m: customer})  );
+    spyOnProperty(testFacade, 'licenseValid$').and.returnValue( hot('pp', {p: false}));
     spyOn(testFacade, 'checkout').and.callFake( (a) => {})
     spyOn(gguard, 'waitForCheckout').and.returnValue( hot('dd', { d: true }) );
 

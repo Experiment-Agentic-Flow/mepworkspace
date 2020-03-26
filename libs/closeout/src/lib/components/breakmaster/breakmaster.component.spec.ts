@@ -2,14 +2,15 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { BreakmasterComponent } from './breakmaster.component';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
-import { CloseoutFacade, BreakdownType } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { BreakdownType } from '@hcworkspace/data-models/estimate-models';
 import { BreakglobalComponent } from '../breakglobal/breakglobal.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
 import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
@@ -51,6 +52,7 @@ describe('BreakmasterComponent', () => {
                     MockComponent(BreakglobalComponent),
                     MockComponent(BreakremoveComponent)],
                     providers: [
+                      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
                       { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
                       { provide: TranslocoService, useFactory: () => translocoServiceStub }
                     ],

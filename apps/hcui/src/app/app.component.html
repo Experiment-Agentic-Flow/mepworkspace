@@ -1,7 +1,7 @@
 <div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100" *transloco="let t; read:'menu'">
-  <div class="row nav fixed-top p-2">
+  <div class="row nav fixed-top p-2" *ngIf="!itemManager">
     <div class="col-5">
-      <a *ngIf="hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
+      <a *ngIf="hideMenu && !isLogoHidden" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
       <a *ngIf="!hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_logoOnly.svg"></a>
 
       <div class="vertical-menu" *ngIf="!hideMenu" (click)="clickedInside = true">
@@ -28,6 +28,7 @@
           </div>
         </div>
       </div>
+
     </div>
 
     <div class="col-4">
@@ -45,6 +46,25 @@
       <mep-settings-menu></mep-settings-menu>
       <!-- <mep-eula></mep-eula> -->
     </div>
+  </div>
+
+  <div *ngIf="itemManager" class="item-manager-navigation-bar fixed-top">
+    <a class="return-container" href="/estimates">
+      <div class="return-button">
+        <i  class="ticons ticons-home"></i>
+        <div class="return-text">
+          {{ t('backToEstimates') }}
+        </div>
+      </div>
+      <div class="transition-shadow"></div>
+    </a>
+    <div class="item-manager-title">
+      <img class="header-logo title-element" src="../assets/images/blueMidBkg_logoOnly.svg">
+      <div class="title-element">
+        {{ t('itemManager') }}
+      </div>
+    </div>
+    <mep-settings-menu class="account-menu"></mep-settings-menu>
   </div>
 
   <mep-parentnav [menuData$]="menuItems$" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>

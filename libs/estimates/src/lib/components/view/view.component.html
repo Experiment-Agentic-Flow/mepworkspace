@@ -21,22 +21,45 @@
           </div>
         </div>
 
-        <div class="card-body p-0">
-          <div class="d-flex estimate-item-footer">
-            <div class="estimate-name flex-fill" data-test="estimate-name">{{estimate.name}}</div>
-            <div class="dropdown">
-              <i class="fas fa-fw fa-ellipsis-v clickable" data-test="estimate-menu" role="button" id="dropdownMenuLink"
-                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
+        <div class="card-body p-0" id="estimate-card">
+          <div class="estimate-item-footer">
+              <div class="name-row">
+                <div class="estimate-name flex-fill" data-test="estimate-name">{{estimate.name}}</div>
+                <div class="dropdown">
+                  <i class="fas fa-fw fa-ellipsis-v clickable" data-test="estimate-menu" role="button" id="dropdownMenuLink"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
 
-              <div class="dropdown-menu" aria-labelledby="dropdownMenuLink" *transloco="let t; read:'estimates'">
-                <a id="copyEstimateKebabMenu" class="dropdown-item clickable" (click)="copyEstimate(estimate)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i>
-                  {{ t('duplicate') }}</a>
-                <a id="deleteEstimateKebabMenu" class="dropdown-item clickable" (click)="deleteEstimate(estimate)" data-test="estimate-delete"><i
-                    class="fas fa-fw ticons ticons-solid_trash default-height"></i> {{ t('delete') }}</a>
-                <a id="editEstimateKebabMenu" class="dropdown-item clickable" (click)="editEstimate(estimate)" data-test="estimate-edit"><i class="fa fa-fw fa-pencil-alt"></i>
-                  {{ t('edit') }}</a>
+                  <div class="dropdown-menu" aria-labelledby="dropdownMenuLink" *transloco="let t; read:'estimates'">
+                    <a id="copyEstimateKebabMenu" class="dropdown-item clickable" (click)="copyEstimate(estimate)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i>
+                      {{ t('duplicate') }}</a>
+                    <a id="deleteEstimateKebabMenu" class="dropdown-item clickable" (click)="deleteEstimate(estimate)" data-test="estimate-delete"><i
+                        class="fas fa-fw ticons ticons-solid_trash default-height"></i> {{ t('delete') }}</a>
+                    <a id="editEstimateKebabMenu" class="dropdown-item clickable" (click)="editEstimate(estimate)" data-test="estimate-edit"><i class="fa fa-fw fa-pencil-alt"></i>
+                      {{ t('edit') }}</a>
+                  </div>
+                </div>
               </div>
-            </div>
+              <div id="edit-status">
+                <div class="dx-field-label status-label">{{ 'statusLabel' | transloco }}:</div>
+                <dx-drop-down-button
+                  #statusDropDown
+                  [items]="statusList"
+                  keyExpr="statusKey"
+                  displayExpr="localisedStatus"
+                  (onSelectionChanged)="onStatusChanged($event, estimate)"
+                  [splitButton]="true"
+                  [useSelectMode]="true"
+                  itemTemplate="statusTemplate"
+                  [selectedItemKey]="(estimatesFacade.currentStatus$ | async) (estimate.id)"
+                  [disabled]="(estimatesFacade.currentStatus$ | async) (estimate.id) === 'Won' && isUKLicense ? true : false"
+                >
+                  <div *dxTemplate="let data of 'statusTemplate'" class="custom-status-dropdown">
+                    <div class="custom-status">
+                      {{ data.localisedStatus }}
+                    </div>
+                  </div>
+                </dx-drop-down-button>
+              </div>
           </div>
         </div>
       </div>
@@ -68,5 +91,41 @@
     <dx-scroll-view [useNative]='false'>
       <mep-dupestimate *ngIf="isDuplicateEstimatePopupVisible$ | async" [model]="dupEstimateViewModel" (duplicateComplete)="onEstimateDuplicate($event)" (canceled)="onEstimateDuplicateCanceled()"></mep-dupestimate>
     </dx-scroll-view>
+  </div>
+</dx-popup>
+
+<dx-popup
+  *ngIf="isPopupTransferVisible"
+  [width]="394"
+  [height]="200"
+  [visible]="isPopupTransferVisible"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  (onContentReady)="onContentReady($event)"
+>
+  <div class="title-popup">{{ 'estimates.contractManagementTransfer' | transloco }}</div>
+  <div class="transfer-message">
+    {{ 'estimates.contractManagementTransferMessage' | transloco }}
+  </div>
+  <div class="transfer-buttons">
+    <div class="no-transfer-button">
+      <dx-button
+        itemtype="button"
+        text="{{ 'estimates.noTransferButton' | transloco }}"
+        type="normal"
+        stylingMode="contained"
+        (onClick)="setPreviousStatus()"
+      ></dx-button>
+    </div>
+    <div class="transfer-button">
+      <dx-button
+        itemtype="button"
+        text="{{ 'estimates.transferButton' | transloco }}"
+        type="default"
+        stylingMode="contained"
+        (onClick)="transferWonEstimate()"
+      ></dx-button>
+    </div>
   </div>
 </dx-popup>

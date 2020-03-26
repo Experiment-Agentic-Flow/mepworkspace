@@ -1,10 +1,7 @@
-import { mergeMap, tap } from 'rxjs/operators';
-import { LogsFacade } from './../../../../../logger/src/lib/+state/logs.facade';
-import { CompanySettings } from './../../license/models/company-settings.model';
+import { mergeMap, tap, catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { CustomerState, Region } from './customer.reducer';
 import { map, switchMap } from 'rxjs/operators';
 
 import {
@@ -17,7 +14,7 @@ import {
   CompanySettingsLoaded,
   LoadCompanySettings,
   AddCompanySettings,
-  BuildRegionalSettings,
+  BuildCompanySettings,
   CompanySettingsLoadedSuccess
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
@@ -25,6 +22,9 @@ import { CustomerClaimAdded } from './license.actions';
 import { CompanySettingsService } from '../../license/services/company-settings.service';
 import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
+import { LogsFacade } from '@hcworkspace/logger';
+import { throwError, Observable } from 'rxjs';
+import { CustomerState, CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class CustomerEffects {
@@ -75,7 +75,7 @@ export class CustomerEffects {
     run: (action: LoadCompanySettings, state: CustomerState) => {
       return this.companySettingsService.getCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
-          if(!settings.region){
+          if (!settings.region) {
             settings.region = '' as Region;
           }
           return new CompanySettingsLoaded(settings);
@@ -107,12 +107,17 @@ export class CustomerEffects {
   });
 
   @Effect()
-  buildRegionalSettings$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.BuildRegionalSettings),
-    map((action: BuildRegionalSettings) => {
-      action.payload.regionSettings = this.regionalSettingsService.buildSettings(action.payload.region);
-      return new AddCompanySettings(action.payload);
-    })
+  buildCompanySettings$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.BuildCompanySettings),
+    switchMap((action: BuildCompanySettings) =>
+      this.regionalSettingsService.buildSettings(action.payload.region).pipe(
+        map(settings => {
+          action.payload.regionSettings = settings;
+          return new AddCompanySettings(action.payload);
+        }),
+        catchError(error => this.handleError('Building the Company settings', error))
+      )
+    )
   );
 
   @Effect({ dispatch: false })
@@ -127,6 +132,11 @@ export class CustomerEffects {
       }
     })
   );
+
+  private handleError(operation, error): Observable<any> {
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+    return throwError(error);
+  }
 
   constructor(
     private actions$: Actions,

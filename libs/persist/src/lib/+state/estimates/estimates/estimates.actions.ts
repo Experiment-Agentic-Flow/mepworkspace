@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
-import { DrawingView } from './models/thumbnail-model';
+import { Estimate, DuplicateEstimateViewModel, DrawingView } from '@hcworkspace/data-models/estimate-models';
+
 
 export enum EstimatesActionTypes {
   ApiErrorEstimates = 'API Error Estimates',
@@ -34,7 +34,10 @@ export enum EstimatesActionTypes {
   CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated",
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
   FetchThumbNails = "[Estimates]  FetchThumbNails",
-  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded"
+  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
+  TransferWonEstimate = "[Estimates] TransferWonEstimate",
+  EstimateTransferError = "[Estimates] EstimateTransferError",
+  ReloadEstimate = "[Estimates] ReloadEstimate"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -54,10 +57,6 @@ export class ThumbNailsLoaded implements Action {
   readonly type = EstimatesActionTypes.ThumbNailsLoaded;
   constructor(public payload: DrawingView[]) { }
 }
-
-
-
-
 
 export class EstimateLaborUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateLaborUpdated;
@@ -181,6 +180,21 @@ export class SelectPhysicalDrawing implements Action {
   constructor(public drawingId: string) {}
 }
 
+export class TransferWonEstimate implements Action {
+  readonly type = EstimatesActionTypes.TransferWonEstimate;
+  constructor(public estimateId: string) {}
+}
+
+export class EstimateTransferError implements Action {
+  readonly type = EstimatesActionTypes.EstimateTransferError;
+  constructor(public payload: any, public estimateId: string) {}
+}
+
+export class ReloadEstimate implements Action {
+  readonly type = EstimatesActionTypes.ReloadEstimate;
+  constructor(public estimate: Estimate) {}
+}
+
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -209,6 +223,9 @@ export type EstimatesAction =
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
+  | TransferWonEstimate
+  | EstimateTransferError
+  | ReloadEstimate
   ;
 
 export const fromEstimatesActions = {
@@ -237,5 +254,8 @@ export const fromEstimatesActions = {
   LoadEstimateSuccess,
   EstimateLaborUpdated,
   FetchThumbNails,
-  ThumbNailsLoaded
+  ThumbNailsLoaded,
+  TransferWonEstimate,
+  EstimateTransferError,
+  ReloadEstimate
 };

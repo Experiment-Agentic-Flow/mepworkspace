@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { DrawingsStateService } from "./drawings-state.service";
 import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade } from "@hcworkspace/persist";
 import { of } from "rxjs";
+import { TakeoffView, TakeoffDataModel } from "@hcworkspace/data-models/estimate-models";
 
 describe('DrawingStateService', () => {
   beforeEach(() => {
@@ -17,9 +18,23 @@ describe('DrawingStateService', () => {
   })
 
   describe('canDeleteDrawing', ()=> {
+
+    class TakeoffViewStub implements TakeoffView {
+      auditList: TakeoffDataModel[];
+      takeoffRecords: string[];
+      canvasRecords: string[];
+      totalPrice: number;
+      totalLabor: number;
+      message: string;
+}
+
     it('should emit false if there are drawings', () => {
+      const tv  = new TakeoffViewStub();
+      tv.auditList = [ { groupId: 'g', itemId: 'i', auditType: '', primaryPayload: '', secondaryPayload: ''} ];
+
+
       const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = () => of([{ groupId: 'group-id', itemId: 'item-id', auditType: 'audit-type', primaryPayload: 'payload', secondaryPayload: 'payload2' }]);
+      takeoffService.getAllTakeoffRecordsByDrawingId = () => of(tv);
 
       const subject = TestBed.get(DrawingsStateService);
 
@@ -30,8 +45,10 @@ describe('DrawingStateService', () => {
     });
 
     it('should emit true if there are NOT drawings', () => {
+      const tv  = new TakeoffViewStub();
+      tv.auditList = [];
       const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = () => of([]);
+      takeoffService.getAllTakeoffRecordsByDrawingId = () => of(tv);
 
       const subject = TestBed.get(DrawingsStateService);
 
@@ -43,13 +60,13 @@ describe('DrawingStateService', () => {
 
     it('should pass the drawing id to the takeoffService', () => {
       const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy('getAllTakeoffByDrawingId').and.returnValue(of());
+      takeoffService.getAllTakeoffRecordsByDrawingId = jasmine.createSpy('getAllTakeoffRecordsByDrawingId').and.returnValue(of());
 
       const subject = TestBed.get(DrawingsStateService);
 
       subject.canDeleteDrawing('drawing-id').subscribe();
 
-      expect(takeoffService.getAllTakeoffByDrawingId).toHaveBeenCalledWith('drawing-id');
+      expect(takeoffService.getAllTakeoffRecordsByDrawingId).toHaveBeenCalledWith('drawing-id');
     });
   })
 });

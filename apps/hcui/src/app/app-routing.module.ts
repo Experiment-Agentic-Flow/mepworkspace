@@ -24,6 +24,9 @@ import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-se
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
+import { UnassignedScheduleItemsGuard } from 'libs/schedule-items/src/lib/services/unassigned-schedule-items.guard';
+import { ItemManagerGuard } from 'libs/item-manager/src/lib/services/item-manager.guard';
+import { ItemManagerComponent } from 'libs/item-manager/src/lib/containers/item-manager/item-manager.component';
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
@@ -60,28 +63,29 @@ const estimateSetupRoutes: Route[] = [
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService], data: { title: 'Trimble' } },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
-    { path: 'eula', component: EulaComponent },
-    { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
+    { path: 'eula', component: EulaComponent, data: { title: 'Trimble' } },
+    { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard], data: { title: 'Trimble' } },
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
+    { path: 'itemmanager', component: ItemManagerComponent, canActivate: [MepFeatureGuard, ItemManagerGuard]},
     {
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],
         canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard]
     },
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, UnassignedScheduleItemsGuard],
         resolve: { TakeoffResolverService }
     },
     {
         path: 'ticksheet', component: DetachedTicksheetComponent,
-        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard],
+        canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard],
         resolve: { TakeoffResolverService }
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },

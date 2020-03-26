@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Customer } from './../models/customer-model'
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 
 export abstract class  MepLicenseApi {
   abstract allCustomer$: Observable<Customer[]>;

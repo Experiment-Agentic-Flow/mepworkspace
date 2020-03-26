@@ -1,20 +1,15 @@
 import { Injectable } from "@angular/core";
 import { Store } from "@ngrx/store";
-import { AuthState } from "./reducers/auth.reducer";
 import { tap, take } from "rxjs/operators";
 import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
-import { SessionToken, McaaAuthDetails } from "@hcworkspace/mepauthenticate";
+import { AuthState, SessionToken, McaaAuthDetails } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthFacade {
   isAuthenticated$ = this.store.select(authQuery.getAuthenticated);
-  // userName$: Observable<string>= this.store.select(authQuery.getSessionToken).pipe(
-  //     filter(Boolean),
-  //     map((sessionToken: SessionToken) => sessionToken.name)
-  // );
   userName$ = this.store.select(authQuery.getUserName);
   userEmail$ = this.store.select(authQuery.getUserEmail);
   userId$ = this.store.select(authQuery.getUserId);
@@ -49,9 +44,6 @@ export class AuthFacade {
         this.store.dispatch(new SetToken(sessionToken));
     }
     
-    
-    
-
   authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {
     this.store.select(authQuery.getMcaaAuthDetails).pipe(
       take(1),

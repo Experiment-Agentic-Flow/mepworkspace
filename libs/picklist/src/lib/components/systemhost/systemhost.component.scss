@@ -1,6 +1,7 @@
 @import '../../../../../../apps/hcui/src/styles/colors';
+@import '../../../../../../trimbleStyles/font.scss';
 
-::ng-deep .system-select-holder input{
+:host ::ng-deep .system-select-holder input{
     color: #363545;
   }
   
@@ -151,7 +152,7 @@ button:disabled{
   }
 
 .button-font{
-    font-family: "Open Sans";	
+  font-family: $primary-font;	
     font-size: 12px;	
     font-weight: 600;	
     line-height: 17px;	

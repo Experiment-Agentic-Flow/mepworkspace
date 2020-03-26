@@ -3,6 +3,7 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { WBSCreationPage } from "../pages/wbs-creation.page";
 import { browser, protractor } from "protractor";
 import { WBSGlobals } from "../../globals/wbs-global";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const wbsCreationPage = new WBSCreationPage();
@@ -13,6 +14,7 @@ describe("Allowed characters check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
   });
 
@@ -27,7 +29,7 @@ describe("Allowed characters check", () => {
   });
 
   it("Test02 - WBS name field should accept alphanumeric characters", async () => {
-    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.inputAlphanumeric);
+    await wbsCreationPage.enterNewWBSName(generateUniqueName(35, "alphanumeric"));
     expect(await wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 

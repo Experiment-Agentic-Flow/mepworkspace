@@ -16,7 +16,6 @@ describe("Verify the UX of WBS Landing Page", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.selectWBSFromNewTable();
     await createNewWBSUtil.createNewWBS(7);
   });
 
@@ -61,11 +60,11 @@ describe("Verify the UX of WBS Landing Page", () => {
   });
 
   it("Test10 - Name of WBS from creation wizard should be populated in the breadcrumb", async () => {
-    expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName);
+    expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName.toUpperCase());
   });
 
   it("Test11 - Hierarchy levels applied shown under the breadcrumb should match the actual value", async () => {
-    expect(await wbsItemsPage.getHierarchyLevelsApplied()).toEqual(WBSGlobals.appliedWBSLevels);
+    expect(await wbsItemsPage.getHierarchyLevelsApplied()).toEqual(WBSGlobals.wbsHierarchyLevels);
   });
 
   it("Test12 - Expand/Collapse icon for the default level row should not be displayed until the user adds at least one child to it", async () => {

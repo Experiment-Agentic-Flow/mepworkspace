@@ -1,5 +1,5 @@
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
-import { Key } from "wijmo/wijmo";
+import { Key } from "@grapecity/wijmo";
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties

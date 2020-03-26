@@ -9,11 +9,13 @@ import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-item
 import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../../common/utils/browser-wait-helper.util";
+import { EstimatesPage } from "../../../../../../src/libs/estimates/pages/estimates.page";
 
 describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const pricingUpdatePage = new PricingUpdatePage();
     const pricedItemsPage = new PricedItemsPage();
     const systemsPage = new SystemsPage();
+    const estimatesPage = new EstimatesPage();
     const estimateName = generateUniqueName('PricedItemsUpdatingPriceTests');
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
@@ -21,7 +23,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const dataArray = [
         {
-            id: '0',
             fittingEntryId: '184671',
             systemName: 'Chilled Water (Return)',
             itemType: 'Pipe',
@@ -37,7 +38,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             catalog: 'e2e'
         },
         {
-            id: '1',
             fittingEntryId: '2711',
             systemName: 'Chilled Water (Return)',
             itemType: 'Tee',
@@ -53,7 +53,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             catalog: 'e2e'
         },
         {
-            id: '2',
             fittingEntryId: "2729",
             systemName: 'Chilled Water (Return)',
             itemType: 'Flange',
@@ -72,8 +71,9 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
 
     beforeAll(async (done) => {
         await login();
-        await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
+        await seeder.createEstimateWithNoDrawingUploadTakeoff(estimateName, dataArray);
         await browser.refresh();
+        await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.navigateToSummaryPage();
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '122.00');
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.99');

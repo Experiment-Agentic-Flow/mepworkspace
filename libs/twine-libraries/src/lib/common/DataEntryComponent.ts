@@ -4,7 +4,7 @@ import { DataEntryLogic } from "./DataEntryLogic";
 import { DataEntryMode } from "./DataEntryLogic";
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
 
-//import { DataType } from 'wijmo/wijmo';
+//import { DataType } from '@grapecity/wijmo';
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 //import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'

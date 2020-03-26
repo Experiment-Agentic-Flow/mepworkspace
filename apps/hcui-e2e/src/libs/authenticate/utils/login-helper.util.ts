@@ -7,6 +7,7 @@ import { LogInEmailFormPage } from '../pages/login-email-form.page';
 import { LogInPasswordFormPage } from '../pages/login-password-form.page';
 import { resetRegionSettings } from './region-settings-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { UserSettingsPage } from '../pages/user-settings.page';
 
 async function loginHoneyComb() {
     const honeycombIndexPage = new HoneycombIndexPage();
@@ -17,9 +18,9 @@ async function loginHoneyComb() {
     catch {
         await browser.driver.manage().window().maximize().catch(() => { });
         await browser.driver.get(browser.baseUrl);
-        await browser.driver.sleep(1500);
+        await browser.driver.sleep(15000);
         const logInEmailFormPage = new LogInEmailFormPage();
-
+        
         await logInEmailFormPage.enterEmail(browser.params.login.username);
 
         const logInPasswordFormPage = new LogInPasswordFormPage();
@@ -36,12 +37,12 @@ export async function login() {
     await browserWaitUntilUrlIs(EstimatesPage.pageUrl, 60000);
 }
 
-export async function loginWithoutRegion(customerName: string) {
+export async function loginWithoutRegion(customerName: string,secondCustFlag:boolean=false) {
     await loginHoneyComb();
     await browser.sleep(10000);
     await resetRegionSettings(customerName);
     await acceptEula();
-    await selectCustomer();
+    await selectCustomer(secondCustFlag);
 }
 
 
@@ -53,12 +54,25 @@ export async function acceptEula(): Promise<void> {
     }
 }
 
-export async function selectCustomer(): Promise<void> {
+export async function selectCustomer(selectCustomerName: boolean = false): Promise<void> {
     const customersPage = new CustomersPage();
 
     if (await browserWaitUntilUrlIs(CustomersPage.pageUrl, 8000).catch(() => false)) {
-        await customersPage.selectCustomer(browser.params.login.customerName);
+        if(selectCustomerName === true){
+            await customersPage.selectCustomer(browser.params.login.customerName1);
+        }else {
+            await customersPage.selectCustomer(browser.params.login.customerName);
+        }
     }
+}
+
+export async function logout(){
+    const honeycombIndexPage = new HoneycombIndexPage();
+    const userSettingsPage = new UserSettingsPage();
+    await honeycombIndexPage.clickUserSettingsButton();
+    await userSettingsPage.clickSignOutButton();
+    await userSettingsPage.clickSignOutPromptButton();
+    await browserWaitUntilUrlIs(browser.baseUrl+'/login', 10000);
 }
 
 

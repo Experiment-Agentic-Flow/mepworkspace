@@ -72,11 +72,11 @@
                     <!--Filter Dropdown Options-->
                     <div class="filter-size">
                         <ul style="list-style-type:none; margin-left:-50px" (click)="onClick($event)">
-                            <li *ngFor="let filter of filterSource.foundItems; let row=index">
+                            <li *ngFor="let filter of filterSource.foundItems; let row=index"  class="filter-item" tabindex="0" (keyup)="onKeyUpFilterChecked($event, filter)" (click)="filterChecked(filter)">
                                 <!-- TODO: Hover style -->
                                 <div class="dropdown-menu-div text-overflow">
                                     <div>
-                                        <custom-checkbox [checked]="filter.checked" [value]="filter.value" (onCheckbox)="filterChecked(filter)"
+                                        <custom-checkbox [checked]="filter.checked" [value]="filter.value" noFocus="true"
                                             id="{{id}}-filter{{row}}-ccb"></custom-checkbox>
                                     </div>
                                     <span class="dropdown-menu-item text-overflow" id="{{id}}-filter{{row}}-text">{{filter.text}}</span>

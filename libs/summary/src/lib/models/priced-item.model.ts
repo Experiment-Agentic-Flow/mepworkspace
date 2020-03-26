@@ -23,4 +23,14 @@ export class PricedItem {
   subProductName = 'default';
   drawingName: string;
   vendor: string;
+  sendQuoteModelSubject: string;
+  isMultipleVendorQuote: boolean;
+  originId: string;
+  vendorQuotes: VendorQuoteView[];
+  catalog: any; // import { Catalog } from "@hcworkspace/persist";
+}
+
+export interface VendorQuoteView
+{
+    subject: string;
 }

@@ -1,16 +1,17 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RegionSelectionComponent } from './region-selection.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { StateService } from '../application-services/state.service';
 
 describe('RegionSelectionComponent', () => {
   let component: RegionSelectionComponent;
   let fixture: ComponentFixture<RegionSelectionComponent>;
+  let customerStateServiceStub: StateService;
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
@@ -32,22 +33,19 @@ describe('RegionSelectionComponent', () => {
     saveLog() {}
   };
 
-  const customerFacadeStub: CustomerFacade = <any>{
-    get selectedCustomer$() {
-      return of(<any>{ accountId: 'testId123' });
-    },
-    get region$() {
-      return of(null);
-    },
-    addCompanySettings() {}
-  };
+  customerStateServiceStub = <any> {
+    selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+    companySettings$: of(<any>{ region: null }),
+    addCompanySettings: () => {}
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
       declarations: [RegionSelectionComponent],
       providers: [
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: StateService, useValue: customerStateServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useValue: routerStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
@@ -92,8 +90,8 @@ describe('RegionSelectionComponent', () => {
   });
 
   it('should set isRegionSaved true and change selectBoxPlaceholder for defined region on init', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
-    spyOnProperty(customerFacade, 'region$').and.returnValue(of('UK'));
+    const authenticateStateService = TestBed.get(StateService);
+    authenticateStateService.companySettings$ = of(<any>{region: 'UK'} );
 
     fixture = TestBed.createComponent(RegionSelectionComponent);
     component = fixture.componentInstance;
@@ -104,8 +102,8 @@ describe('RegionSelectionComponent', () => {
   });
 
   it('onRegionSelectionFormSubmit should call facade.addCompanySettings() ', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
-    const facadeSpy = spyOn(customerFacade, 'addCompanySettings');
+    const authenticateStateService = TestBed.get(StateService);
+    const facadeSpy = spyOn(authenticateStateService, 'addCompanySettings');
 
     component.companySettingsModel.region = 'UK';
     component.onRegionSelectionFormSubmit({ preventDefault() {} });

@@ -14,12 +14,12 @@ import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('UnitsRowContainerComponent', () => {
@@ -152,7 +152,9 @@ describe('UnitsRowContainerComponent', () => {
         StoreModule.forRoot({})
       ],
       declarations: [UnitRowContainerComponent, UnitRowExpandedComponent],
-      providers: [SnackbarService, { provide: Store },
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        SnackbarService, { provide: Store },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub }]
     }).compileComponents();
   }));
@@ -362,7 +364,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should validate unit key', () => {
     let valid = component.unit.unitLogic.validateKey();
-    expect(valid).toBeTruthy();
+    expect(valid).toBeFalsy();
 
     component.unit.unitLogic.setInitialValue('a1234567891234567');
     valid = component.unit.unitLogic.validateKey();
@@ -384,7 +386,7 @@ describe('UnitsRowContainerComponent', () => {
 
     component.allUnits[1].unitLogic.errorCode = 'errorCode';
     valid = component.unit.unitLogic.validateBlur();
-    expect(valid).toBeFalsy();
+    expect(valid).toBeTruthy();
 
     component.allUnits[1].unitLogic.errorCode = '';
     component.unit.unitLogic.setInitialValue('    ');
@@ -418,7 +420,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should validate aliases blur', () => {
     let valid = component.unit.aliasesLogic.validateBlur();
-    expect(valid).toBeTruthy();
+    expect(valid).toBeFalsy();
 
     component.allUnits[1].aliasesLogic.errorCode = 'errorCode';
     valid = component.unit.aliasesLogic.validateBlur();

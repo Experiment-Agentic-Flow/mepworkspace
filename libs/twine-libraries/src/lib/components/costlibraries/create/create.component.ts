@@ -1,6 +1,6 @@
 import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { Guid } from 'guid-typescript';
 import { FilterChipConfig, InputChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
@@ -58,7 +58,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public key = CostLibraryCreationComponentConsts.key;
   public selectedWbsIds: string[] = [];
   public focusHelper = new FocusHelper();
-  hasCostCenterError: boolean = false;
+  hasCostCenterError: boolean = false;  
   private Id: number;
 
   nomenclature = {
@@ -231,9 +231,10 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     let sampleCostLibraryString = 'sample cost library';
 
     if (this.costLibrary && this.name.dirty) {
+      const lower = value.toLowerCase();
       if (
-        sampleCostLibraryString.trim().toLowerCase() === value.toLowerCase().trim() ||
-        this.costLibrary.any(p => p.name.trim().toLowerCase() === value.toLowerCase().trim())
+        sampleCostLibraryString.trim().toLowerCase() === lower ||
+        this.costLibrary.any(p => p.name.trim().toLowerCase() === lower)
       ) {
         this.name.errorCode = 'costLibraryAlreadyExists';
         return false;
@@ -308,7 +309,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     // TODO: Get it right
     //cl.systemWbsIds = this.systemWbses;
 
-    cl.WorkBreakDownTypeIds = this.selectedWbsIds;
+    cl.workBreakdownTypeIds = this.selectedWbsIds;
 
     if (this.costCenters.length > 0) {
       cl.costCenterNames = new Array<string>();

@@ -209,24 +209,28 @@ export class ItemRow {
             if (this.item && this.item.costs && Object.keys(this.item.costs).length) {
                  Object.keys(this.item.costs).forEach(costTypeCode => {
                     const costItem = this.item.costs[costTypeCode]; 
-                    if (costItem)
+                    if (costItem) {
                         costItemsLoadFrom.push(costItem);
+                    }
                 });
              }
         }
 
-        if (this._costItems == undefined)
+        if (this._costItems == undefined) {
             this._costItems = [];
-        else
+        } else {
             this._costItems.clear();
+        }
 
         costItemsLoadFrom.forEach(ci => {
             let show = true;
-            if (ci.costCenter && this._showTheseCostCenters)
+            if (ci.costCenter && this._showTheseCostCenters) {
                 show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === ci.costCenter.id) != undefined;
+            }
 
-            if (show)
+            if (show) {
                 this._costItems.push(ci);
+            }
         });
 
         // we want to sort the costItems by costCenter order (if there are costCenters) then costType order
@@ -260,7 +264,6 @@ export class ItemRow {
 
             return ci1Order - ci2Order;
         });
-
     }
 
     loadItemRowGrandCostItems(grandCostItemsLoadFrom?: GrandCostItem[]) {

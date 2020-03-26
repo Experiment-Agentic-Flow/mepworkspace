@@ -28,13 +28,13 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 34.00,
-            unitPrice: 2999.99,
+            unitPrice: 17.80,
             discountMultiplier: 1.000,
-            unitLabor: 1.027,
-            netPrice: 2999.99
+            unitLabor: 1.185,
+            netPrice: 17.80
         },
         {
             id: '1',
@@ -44,13 +44,13 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 129.00,
-            unitPrice: 2999.99,
-            unitLabor: 1.027,
+            unitPrice: 17.80,
             discountMultiplier: 1.000,
-            netPrice: 2999.99
+            unitLabor: 1.185,
+            netPrice: 17.80
         },
         {
             id: '2',
@@ -60,13 +60,13 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '4',
             quantity: 129.00,
-            unitPrice: 4589.99,
-            unitLabor: 2.333,
+            unitPrice: 60.65,
+            unitLabor: 3.630,
             discountMultiplier: 1.000,
-            netPrice: 4589.99
+            netPrice: 60.65
         },
         {
             id: '3',
@@ -79,10 +79,10 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
             quantity: 2.00,
-            unitPrice: 49.99,
-            unitLabor: 0.250,
+            unitPrice: 120.50,
+            unitLabor: 0.683,
             discountMultiplier: 1.000,
-            netPrice: 49.99
+            netPrice: 120.50
         },
     ]
 
@@ -121,7 +121,7 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
 
         const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('E1.1 - Trimble WCO');
 
-        expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup1);
+        expect(displayedTotolPriceSummaryForGroup).toContain(expectedTotalPriceSummaryForGroup1);
     })
 
     it('Test02 ensure that total price summary is correct for group - group 2', async () => {
@@ -131,7 +131,7 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
 
         const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('E2.1 - Trimble WCO');
 
-        expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup2);
+        expect(displayedTotolPriceSummaryForGroup).toContain(expectedTotalPriceSummaryForGroup2);
     })
 
     it('Test03 ensure that project total is correct', async () => {
