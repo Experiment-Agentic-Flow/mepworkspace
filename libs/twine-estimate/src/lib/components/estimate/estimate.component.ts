@@ -48,6 +48,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
+  @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
 
 
   constructor(private route: ActivatedRoute,
@@ -176,9 +177,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onMouseEnterColumnHeader(fieldName: string) {
-   this.estimateColumns.forEach(column => {
-     column.hovering = (column.binding === fieldName);
-   })
+    this.estimateColumns.forEach(column => {
+      column.hovering = (column.binding === fieldName);
+    })
   }
 
   onMouseLeaveColumnHeader(fieldName: string) {
@@ -450,15 +451,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
       return newColIndex >= 0 && newColIndex < this.estimateColumns.length && this.estimateColumns[newColIndex].hidden;
     }
-    else if(item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn){
-      return (this.estimateColumns.filter(column=> !column.hidden).length > 2);
+    else if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
+      return (this.estimateColumns.filter(column => !column.hidden).length > 2);
     }
 
     return true;
-  }
-
-  onKeyDownMenuItem(event: any, ctxMenu: any){
-    console.log(event);
   }
 }
 
@@ -520,10 +517,10 @@ export class EstimateCostType extends CostTypeDto {
   static fromDto(costType: CostTypeDto) {
     let estimateCostType = new EstimateCostType();
     estimateCostType =
-    {
-      ...costType,
-      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-    }
+      {
+        ...costType,
+        costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+      }
 
     return estimateCostType;
   }

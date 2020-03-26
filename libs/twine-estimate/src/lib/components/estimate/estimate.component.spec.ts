@@ -286,26 +286,38 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
 
     let error = new EstimateError('select', 'error');
-    const spy1 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(error));
+    const spy1 = spyOnProperty(estimateFacade, 'error$');
+    spy1.and.returnValue(of(error));
+    component.ngOnInit();
+
+    let addError = new EstimateError('add', 'error');
+    spy1.and.returnValue(of(addError));
+    component.ngOnInit();
+
+    let invalidError = new EstimateError('invalid', 'error');
+    spy1.and.returnValue(of(invalidError));
     component.ngOnInit();
 
     expect(spy1).toHaveBeenCalled();
-    fixture.detectChanges();
 
     component.data = [];
     component.takeoffLoading = false;
     let items = [new EstimateItemDto(), new EstimateItemDto()];
     const estimateItemFacade = TestBed.get(EstimateItemsFacade);
-    const spy2 = spyOnProperty(estimateItemFacade, 'selectedEstimateItems$').and.returnValue(of(items));
-    component.takeoffItems = items;
+    const spy2 = spyOnProperty(estimateItemFacade, 'selectedEstimateItems$');
+    spy2.and.returnValue(of({ auditList: items }))
     component.ngOnInit();
-    expect(spy2).toHaveBeenCalled();
-    fixture.detectChanges();
+
+    expect(component.data.length).toBe(2);
+
+    spy2.and.returnValue(of({ auditList: undefined }))
+    component.ngOnInit();
+
+    expect(component.data.length).toBe(0);
 
     const spy3 = spyOnProperty(estimateItemFacade, 'error$').and.returnValue(of(error));
     component.ngOnInit();
     expect(spy3).toHaveBeenCalled();
-    fixture.detectChanges();
   })
 
   it('error check in persist', () => {
@@ -325,7 +337,7 @@ describe('EstimateComponent', () => {
   });
 
   it('should get context menu items', () => {
-    component.selectedEstimateView  = 2;
+    component.selectedEstimateView = 2;
     Views.TakeOffView;
     component.getMenuItems();
     expect(component.selectedEstimateView).toBe(2);
@@ -335,13 +347,13 @@ describe('EstimateComponent', () => {
     let column = new EstimateItemColumn();
     column.binding = 'estimate'
     column.allowSorting = false;
-    component.selectedEstimateView  = 2;
+    component.selectedEstimateView = 2;
     Views.TakeOffView;
-    component.estimateColumns = [new EstimateItemColumn(),column, new EstimateItemColumn()];
+    component.estimateColumns = [new EstimateItemColumn(), column, new EstimateItemColumn()];
     component.onContextMenu(1)
     expect(component.selectedEstimateView).not.toEqual(Views.TakeOffView);
 
-    component.selectedEstimateView  = 1;
+    component.selectedEstimateView = 1;
     Views.TakeOffView;
     component.onContextMenu(1);
     expect(component.selectedEstimateView).toEqual(Views.TakeOffView);
@@ -385,10 +397,10 @@ describe('EstimateComponent', () => {
     takeOffItem.id = '1234';
     takeOffItem.description = "test description";
     takeOffItem.takeOffUnit = 'sqft';
-    takeOffItem.costs = {cost};
+    takeOffItem.costs = { cost };
     items.TakeOffItems = [takeOffItem, new EstimateTakeOffItem()];
 
-    items.TakeOffItems[0].costs= {cost};
+    items.TakeOffItems[0].costs = { cost };
     component.costTypes = [new EstimateCostType(), new EstimateCostType()];
     component.costTypes[0].id = '12';
     component.costTypes[0].costTypeTemplate = new CostTypeDto();
@@ -405,7 +417,7 @@ describe('EstimateComponent', () => {
     item.TakeOffItems = [new EstimateTakeOffItem(), new EstimateTakeOffItem()];
     let cost = new CostDto();
     cost.costTypeId = '12'
-    item.TakeOffItems[0].costs= {cost};
+    item.TakeOffItems[0].costs = { cost };
     component.costTypes = [new EstimateCostType(), new EstimateCostType()];
     component.costTypes[0].id = '12';
     component.costTypes[0].costTypeTemplate = new CostTypeDto();
@@ -425,12 +437,27 @@ describe('EstimateComponent', () => {
 
     let cost1 = new CostDto();
     cost1.costTypeId = '12'
-    item.TakeOffItems[0].costs= {cost1};
+    item.TakeOffItems[0].costs = { cost1 };
     component.costTypes = [new EstimateCostType(), new EstimateCostType()];
     component.costTypes[0].id = '12';
     // component.costTypes[0].costTypeTemplate = new CostTypeDto();
     // component.costTypes[0].costTypeTemplate.id = '3'
     component.hideEstimateAddItemPopup(item, 'ok');
     expect(component.costTypes).toBeTruthy();
+  })
+
+  it('should click menu item', () => {
+    const sender = component.ctxMenu;
+    sender.selectedIndex = 0;
+    fixture.detectChanges();
+    component.menuItemClicked(sender);
+  })
+
+  it('get all cost types using facade in ngOninit()', () => {
+    const costType = new CostTypeDto();
+    const costTypesFacade = TestBed.get(CosttypesFacade);
+    const costTypesSpy = spyOnProperty(costTypesFacade, 'allCosttypes$').and.returnValue(of([costType]));
+    component.ngOnInit();
+    expect(costTypesSpy).toHaveBeenCalled();
   })
 });
