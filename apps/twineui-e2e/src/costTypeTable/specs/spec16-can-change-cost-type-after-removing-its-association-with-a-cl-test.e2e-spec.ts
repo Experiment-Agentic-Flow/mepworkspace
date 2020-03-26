@@ -56,7 +56,7 @@ describe("Can change cost type after removing its association with cost library"
     expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 
-  it("Test03 - The user should be allowed to change the type of the cost category after deleting a CL which is referencing the respective cost category", async () => {
+  it("Test03 - The user should be allowed to change the type of the cost category after deleting a CL tile which is referencing the respective cost category", async () => {
     await itemsPage.clickBreadCrumb();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await navigateToCTT.navigateToCTT();

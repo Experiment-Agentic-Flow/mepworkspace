@@ -114,9 +114,17 @@ subject, enforcing unuiqueness w/directive-->
       <textarea id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent" (keyup)="textAreaKeyUp($event)"></textarea>
     </div>
 
-    <!-- <div class="additional-attachments">
-      <i class="ticons ticons-attach_file"></i> Additional Attachments
-    </div> -->
+    <div class="additional-attachments">
+      <label for="send-quote-files">
+        <i class="ticons ticons-attach_file"></i> Additional Attachments
+      </label>
+      <input id="send-quote-files" name="send-quote-files" class="upload-multiple" type="file" multiple
+        (change)="uploadedFilesChange($event)" />
+      <div *ngFor="let attachment of sendQuoteModel.attachments; let i = index" class="additional-attachment">
+        <span title="{{attachment.fileName}}">{{attachment.fileName}}</span>
+        <i class="ticons ticons-trash_outline" (click)="deleteAttachment(i)"></i>
+      </div>
+    </div>
 
   </div>
 

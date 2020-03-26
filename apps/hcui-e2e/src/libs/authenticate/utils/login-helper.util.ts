@@ -18,7 +18,7 @@ async function loginHoneyComb() {
     catch {
         await browser.driver.manage().window().maximize().catch(() => { });
         await browser.driver.get(browser.baseUrl);
-        await browser.driver.sleep(1500);
+        await browser.driver.sleep(15000);
         const logInEmailFormPage = new LogInEmailFormPage();
         
         await logInEmailFormPage.enterEmail(browser.params.login.username);
