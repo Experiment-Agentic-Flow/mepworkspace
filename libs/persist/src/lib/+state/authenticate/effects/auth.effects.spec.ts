@@ -14,6 +14,7 @@ import { FeatureFlagSuccess } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -38,13 +39,24 @@ describe('Auth Effects', () => {
             }
         },
         license: {
+          license:{
             productSku: 'sku'
+          }
         },
         customer: {
+          customer:{
             accountId: '123',
             accountName: 'accname',
-            sku: 'sku'
+            sku: 'sku',
+          },
+            companySettings: {
+              region: 'UK'
+            }
         }
+    }
+
+    const aptrinsicStub = <any> {
+      aptrinsicIdentify(u,a){}
     }
 
     beforeEach(() => {
@@ -68,6 +80,7 @@ describe('Auth Effects', () => {
                 { provide: McaaAuthService, useValue: mockMcaaAuthService },
                 { provide: CookieService, useValue: {} },
                 { provide: LicenseFacade, useValue: {} },
+                { provide: AptrinsicService, useFactory: () => aptrinsicStub},
                 provideMockActions(() => actions$)
             ]
         });
@@ -107,9 +120,26 @@ describe('Auth Effects', () => {
         it('should call gainsight', () => {
             actions$ = of(new SessionAcquired());
             const emissions = [];
+            spyOn(aptrinsicStub, 'aptrinsicIdentify').and.callFake( (u, a) => {});
+
+            const userFields = new GainsightUser();
+            userFields.id = 'abc';
+            userFields.email = 'email';
+            userFields.lastName ='name';
+            userFields.subscriptionId = 'sku';
+            userFields.regionName ='UK';
+
+
+            const accountFields = new GainsightAccount();
+            accountFields.id = '123';
+            accountFields.name = 'accname';
+            accountFields.Program = 'sku';
+            accountFields.regionName = 'UK';
 
             const authEffects = TestBed.get(AuthEffects);
             authEffects.gainSight$.subscribe((x => { emissions.push }));
+
+            expect(aptrinsicStub.aptrinsicIdentify).toHaveBeenCalledWith(userFields,accountFields);
         });
     });
 
