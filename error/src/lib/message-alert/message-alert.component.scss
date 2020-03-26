@@ -1,6 +1,7 @@
 @import '../../../../../shared/styles/colors.scss';
 .alert-container {
   position: absolute;
+  z-index: 100;
   bottom: 15px;
   right: 15px;
 }
