@@ -56,6 +56,7 @@ import { environment } from '../environments/environment'
 import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -106,7 +107,8 @@ const env = browserWindow['__environment'] || {}
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,
-    WjInputModule
+    WjInputModule,
+    GainsightModule.forRoot({} as GainsightConfig)
   ],
   bootstrap: [AppComponent]
 })
