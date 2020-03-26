@@ -151,4 +151,44 @@ describe('RestEstimateService', () => {
       expect(test$).toBeObservable(cold('---a|', { a: { estimateId: 'estimate-id', thumbnailPath: null, rotation: null } }));
     }));
   });
+
+  describe('transferEstimateToContractManagement()', () => {
+    it('should call transferEstimateToContractManagement() and httpClient post with correct URL.', () => {
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+
+      config.contractManagementURI = 'https://contractManagement';
+
+      const result = service.transferEstimateToContractManagement(estimateId);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+
+      config.contractManagementURI = 'https://contractManagement';
+
+      let transferStatus: boolean;
+
+      service.transferEstimateToContractManagement(estimateId).subscribe(result => transferStatus = result);
+
+      const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+
+      const expected = <any>{ status: true };
+
+      testRequest.flush(expected);
+      expect(transferStatus).toEqual(expected);
+    });
+  });
 });

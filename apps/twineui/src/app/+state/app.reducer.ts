@@ -43,10 +43,10 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     const keys = [];
     //['auth', 'estimates', 'drawings', 'takeoff', 'customer', 'license'];
 
-    if (action.type === STORAGE && keys.includes(action.payload)) {
-      const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, true);
-      return { ...state, ...rehydratedState };
-    }
+    // if (action.type === STORAGE && keys.includes(action.payload)) {
+    //   const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, true);
+    //   return { ...state, ...rehydratedState };
+    // }
 
     return localStorageSync({
       keys,

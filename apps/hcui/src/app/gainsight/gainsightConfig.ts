@@ -28,5 +28,9 @@ export const gainsightConfig: GainsightConfig = {
   // Grid row service variables
   GridSuffix_Added: 'Added',
   GridSuffix_Changed: 'Changed',
-  Trigger: 'Trigger'
+  Trigger: 'Trigger',
+
+  SI_MoveScheduleItems: "Schedule List Assign To System",
+  Action: "Action",
+  ListNum: "# Lists"
 }

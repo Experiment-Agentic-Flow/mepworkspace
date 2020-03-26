@@ -10,7 +10,7 @@ describe('Verify Region Selection Screen Functionalities', () => {
   const regionPage = new RegionPage();
   const estimateName = generateUniqueName('UK Estimate Region');
   beforeAll(async (done) => {
-    await loginWithoutRegion('Honeycomb Romania Team');
+    await loginWithoutRegion(browser.params.login.customerName);
     done();
   });
   it('Test01 Ensure user without region gets landed to region selection screen', async () => {

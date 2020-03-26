@@ -11,4 +11,11 @@ export class EstimateGridGlobals {
   static takeoffItemdescription = "";
   static listOfItemDescriptionEstGrid = [];
   static listOfTakeoffItemDescription = [];
+  static availableSystemViews = [];
+  static listOfItemsInTheTakeoffOrder = [];
+  static laborHoursItemValue: number;
+  static laborTotalItemValue: number;
+  static materialPriceItemValue: number;
+  static materialTotalItemValue: number;
+  static takeoffQuantityItemValue: number;
 }

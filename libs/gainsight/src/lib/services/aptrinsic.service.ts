@@ -35,6 +35,10 @@ export class AptrinsicService {
   GridSuffix_Changed: string;
   Trigger: string;
 
+  SI_MoveScheduleItems: string;
+  Action: string;
+  ListNum: string;
+
   constructor(@Inject(GainsightConfigService) private constants: GainsightConfig) {
     this.CL_ChangeDirectLaborType = constants.CL_ChangeDirectLaborType;
     this.NewType = constants.NewType;
@@ -64,6 +68,10 @@ export class AptrinsicService {
     this.GridSuffix_Added = constants.GridSuffix_Added;
     this.GridSuffix_Changed = constants.GridSuffix_Changed;
     this.Trigger = constants.Trigger;
+
+    this.SI_MoveScheduleItems = constants.SI_MoveScheduleItems;
+    this.Action = constants.Action;
+    this.ListNum = constants.ListNum;
   }
 
   aptrinsicTrack(event, parameters) {
