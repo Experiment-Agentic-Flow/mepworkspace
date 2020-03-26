@@ -82,7 +82,9 @@ describe(CostLibrarySettingsComponent.name, () => {
 
   it('Should be able to toggle online',()=>{
 
-    let isOnline=component.library.isOnline;
+    component.library=new LibraryDataVM();
+    component.library.id='Library 1';
+    component.library.isOnline=false;
     let event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     const spy = spyOn(component.libraryUpdated, 'emit');
     component.onKeyUpOnline(event);

@@ -26,34 +26,50 @@ import { TranslocoService } from '@ngneat/transloco';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { WbsTypeDeleteError } from 'libs/twine-persist/src/lib/+state/systemwbses/systemwbses.actions';
 import { WbsItemsPartialState } from 'libs/twine-persist/src/lib/+state/wbs-items/wbs-items.reducer';
+import { TranslocoMissingHandler } from '@ngneat/transloco/lib/transloco-missing-handler';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 //Can't measure the dynamic height using get property 'gridContainerHeight' in spec
 //TODO: Remove x after fixing test to pass
+
+export const wbsItemsFacadeStub = <any>{
+  get allWbsItems$() {
+    return of([]);
+  },
+  get getUpdated$() {
+    return of([]);
+  },
+
+  loadAll() { },
+  clearUpdatedWbsItem() { }
+};
+
 describe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
 
+  
+  
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
+      get allSystemWbses$() {
+        return of([]);
+      },
+      get getUpdated$() {
+        return of(undefined);
+      },
+      get updateError$() {
+        return of([]);
+      },
+      loadAllSystemWbses() {},
+      updateWbsType(id: string, patch: JsonPatch) {},
+      clearWbsTypeUpdateError() {},
+      clearUpdatedWbsType() {},
+
       get getSelectedWbsTypes$() {
         return of([]);
-      },
-      get getUpdated$() {
-        return of([]);
-      },
-      loadAllSystemWbses() { }
-    };
-
-    const wbsItemsFacadeStub = <any>{
-      get allWbsItems$() {
-        return of([]);
-      },
-      get getUpdated$() {
-        return of([]);
-      },
-
-      loadAll() { },
-      clearUpdatedWbsItem() { }
+      }
     };
 
     TestBed.configureTestingModule({
@@ -79,7 +95,10 @@ describe('WbsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub }
+        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
+        { provide: TwinePersistConfigService, useValue: {} },
+        { provide: CostLibraryService },
+
       ]
     }).compileComponents();
   }));
@@ -100,34 +119,48 @@ describe('WbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // it('Should be able to Add level', () => {
+  it('Should be able to Add level', () => {
 
-  //   component.wbses = new Array<EditingWbsRow>();
-  //   let wbs=new EditingWbsRow();
-  //   wbs.wbs = new WbsVM();
-  //   wbs.editingWbsRowParent = new EditingWbsRow();
-  //   wbs.isExpanded = true;
-  //   component.wbses.push(wbs);
+    component.wbses = new Array<EditingWbsRow>();
+    let wbs=new EditingWbsRow();
+    wbs.wbs = new WbsVM();
+    wbs.editingWbsRowParent = new EditingWbsRow();
+    wbs.isExpanded = true;
+    component.wbses.push(wbs);
 
-  //   component.wbsHierarchies = new Array<WbsTypeVM>();
-  //   let wbHhier=new WbsTypeVM();
-  //   wbHhier.id = "1";
-  //   wbHhier.name = "panelWbsTypes 1";
-  //   component.wbsHierarchies.push(wbHhier);
-  //   component.addLevel();
-  //   expect(component.wbses.length).toBe(2);
-  // });
+    component.wbsHierarchies = new Array<WbsTypeVM>();
+    let wbHhier=new WbsTypeVM();
+    wbHhier.id = "1";
+    wbHhier.name = "panelWbsTypes 1";
+    component.wbsHierarchies.push(wbHhier);
+    component.addLevel();
+    expect(component.wbses.length).toBe(2);
+  });
 
   it('Should form WBS hierarchy', () => {
     let wbses: any[] = new Array<WbsEntities>();
 
     for (let i = 1; i < 4; i++) {
-      let wbs:WbsEntity;
-      wbs.id = '' + i;
-      wbs.libraryId = 'Lib' + i;
-      wbs.name = 'wbs' + i;
+      let wbs:WbsEntity={
+        'id':i.toString(),
+        'name':'WBS1',
+        'code':'001',
+        'created':new Date(),
+        'cretaedBy':"User1",
+        'lastModified':new Date(),
+        'lastModifiedBy':"user1",
+        'libraryId':'Lib1',
+        'parentWorkBreakDownId':null,
+        'quantity':"2",
+        'unit':'meter',
+        'workBreakDownTypeId':"WBSType1"
+      };
       wbses.push(wbs);
     }
+    component.wbsHierarchies = new WbsTypeVM();
+    component.wbsHierarchies.id = "1";
+    component.wbsHierarchies.name = "panelWbsTypes 1";
+
     let result = component.formWbses(wbses);
     expect(result.length).toBe(3);
   });
@@ -143,6 +176,8 @@ describe('WbsComponent', () => {
     component.settingsPanel = new SidePanelComponent();
     let date: DateTimeFormats;
     let state:Store<WbsItemsPartialState>;
+    let transloco:TranslocoService;
+    component.wbsSettingsPanel=new WbsSettingsComponent(date,systemWbsesFacadeStub,wbsItemsFacadeStub,costLibrariesFacadeStub,transloco);
     component.openSettings();
     expect(component.settingsPanel.show).toBeTruthy();
   });
