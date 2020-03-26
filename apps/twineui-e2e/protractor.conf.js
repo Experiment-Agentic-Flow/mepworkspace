@@ -180,7 +180,8 @@ exports.config = {
         // './src/**/specs/grid/spec3-edit-text-field-in-estimate-grid-test.e2e-spec.ts',
         // './src/**/specs/grid/spec4-edit-numeric-field-in-estimate-grid-test.e2e-spec.ts',
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
-        // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts'
+        // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
+        './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts'
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
