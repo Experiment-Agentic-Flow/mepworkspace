@@ -96,15 +96,14 @@ describe('AssignScheduleComponent', () => {
   });
 
   it('should set a selected schedule item', ()=>{
-    component.selectedScheduleItems = mockSelectedScheduleItems;
-    expect(component.selectedScheduleItems.length).toBe(1);
+    component.selectedScheduleItems = [];
+    expect(component.selectedScheduleItems.length).toBe(0);
     component.selectScheduleItemClick({event:'mockevent'},newMockItem);
-    expect(component.selectedScheduleItems.length).toBe(2);
+    expect(component.selectedScheduleItems.length).toBe(1);
   })
 
   it('should remove a previously selected schedule item', ()=>{
     component.selectedScheduleItems = mockSelectedScheduleItems;
-    expect(component.selectedScheduleItems.length).toBe(1);
     component.selectScheduleItemClick({event:'mockevent'},previouslySelectedMockItem);
     expect(component.selectedScheduleItems.length).toBe(0);
   })
