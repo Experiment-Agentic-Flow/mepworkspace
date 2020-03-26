@@ -43,12 +43,12 @@ describe("Cost category More-Delete", () => {
      expect(await costTypeTablePage.getSnackBarText()).toBe(jsonCostTypeTableData.snackBarText.costCategoryDeleted);
   });
 
-  it("Test04 - Clicking Undo from the snackbar should restore the deleted cost category", async () => {
+  it("Test04 - Clicking Undo from the snackbar should restore the deleted cost category in the cost type table", async () => {
     await costTypeTablePage.clickUndo();
     expect(await costTypeTablePage.getCostCategoryNameList()).toContain(CostTypeTableGlobals.costCategoryName);
   });
 
-  it('Test05 - Verify that the user is able to delete all the existing cost categories except one', async () => {
+  it('Test05 - Verify that the last available cost category cannot be deleted', async () => {
     await costTypeTablePage.deleteAllExistingCostCategory();
     await costTypeTablePage.clickExistingRowMoreButton(0);
     expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).not.toContain(jsonCostTypeTableData.expectedText.moreMenu[1]);
