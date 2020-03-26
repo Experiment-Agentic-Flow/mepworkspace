@@ -21,20 +21,20 @@ describe("Add new cost category row", () => {
   });
 
 
-  it("Test01 - Clicking the add button should add a new row", async () => {
+  it("Test01 - Clicking on the add button should add a new row", async () => {
     expect(await costTypeTablePage.isNewlyAddedCostCategoryRowDisplayed()).toBe(true);
   });
 
-  it("Test02 - Enter a valid cost category name", async () => {
+  it("Test02 - Enter a valid name in the cost category name field", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow();
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test03 - ADD button should be in the disabled state until the user defines the newly added cost category", async () => {
+  it("Test03 - ADD button should be in the disabled state until the user defines the newly added cost category - Case 2", async () => {
     expect(await costTypeTablePage.isAddButtonEnabled()).toBe(false);
   });
 
-  it("Test04 - Snackbar should be displayed after defining the newly added row", async () => {
+  it("Test04 - On selecting a cost type from the cost type dropdown ensure that the snackbar is displayed", async () => {
     await costTypeTablePage.clickNewlyAddedRowCostTypeDropDown();
     await costTypeTablePage.clickNewlyAddedRowCostTypeDropDownListItem(1);
     expect(await costTypeTablePage.isSnackbarDisplayed()).toBe(true);

@@ -27,4 +27,8 @@ export interface GainsightConfig {
   GridSuffix_Added: string;
   GridSuffix_Changed: string;
   Trigger: string;
+
+  SI_MoveScheduleItems: string;
+  Action: string;
+  ListNum: string;
 }
