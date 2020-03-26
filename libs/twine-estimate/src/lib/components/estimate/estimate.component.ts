@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from "@angular/core";
+import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
 import { BsComponentModalComponent } from "libs/twine-libraries/src/lib/common/modals/bs-component-modal.component";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate";
@@ -130,7 +130,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this._commandInfo.createEntries();
     this.menu.createItems();
     if (this._commandRouter) {
-      this._commandRouter.addCommandExecuter(this.commandExecuter)
+      this._commandRouter.addCommandExecuter(this.commandExecuter);
+      this._commandRouter.filter = this.columnFilter.bind(this);
     }
     this.menuItems = this.getMenuItems();
   }
@@ -173,8 +174,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onMouseEnterColumnHeader(fieldName: string) {
-    const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
-    col.hovering = col.allowContextMenu;
+   this.estimateColumns.forEach(column => {
+     column.hovering = (column.binding === fieldName);
+   })
   }
 
   onMouseLeaveColumnHeader(fieldName: string) {
@@ -421,6 +423,39 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   contextMenuOpen(event: any) {
+    console.log(event);
+  }
+
+  unhideColumn(colIndex: number, type: string = 'left') {
+    this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disableSorting && this.selectedEstimateView != Views.TakeOffView);
+
+    let newColIndex = (type === 'right' ? (colIndex + 1) : (colIndex - 1));
+    if (newColIndex >= 0 && newColIndex < this.estimateColumns.length) {
+      this.estimateColumns[newColIndex].hidden = false;
+    }
+  }
+
+  columnFilter(colIndex: number, item: ContextMenuCommand): boolean {
+    if (item.name === EstimateItemsCommandNames.UnhideColumnLeft || item.name === EstimateItemsCommandNames.UnhideColumnRight) {
+      let newColIndex: number
+
+      if (item.name === EstimateItemsCommandNames.UnhideColumnLeft) {
+        newColIndex = colIndex - 1;
+      }
+      else {
+        newColIndex = colIndex + 1;
+      }
+
+      return newColIndex >= 0 && newColIndex < this.estimateColumns.length && this.estimateColumns[newColIndex].hidden;
+    }
+    else if(item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn){
+      return (this.estimateColumns.filter(column=> !column.hidden).length > 2);
+    }
+
+    return true;
+  }
+
+  onKeyDownMenuItem(event: any, ctxMenu: any){
     console.log(event);
   }
 }
