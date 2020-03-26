@@ -224,6 +224,7 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
+    item.wbses={};
     let library = new LibraryDataVM();
     library.id = "L1";
     library.name = "Library 1";
@@ -389,11 +390,23 @@ describe(ItemsContainerComponent.name, () => {
     comp.currentCostCentersSelected = [];
     let costCenters: CostCenter[] = [];
     for (let i = 1; i < 4; i++) {
-      costCenters[i].id = '' + i;
-      costCenters[i].name = "CostCenter" + 'i';
-      costCenters[i].libraryId = "L" + "i";
-      costCenters[i].order = i;
+      let cc=new CostCenter();
+      cc.id = '' + i;
+      cc.name = "CostCenter" + 'i';
+      cc.libraryId = "L" + "i";
+      cc.order = i;
+      costCenters.push(cc);
     };
+    const wbsTypes: WbsType[] = [];
+    for (let i = 1; i < 4; i++) {
+      let wbs= new WbsType();
+      wbs.id = '' + i;
+      wbs.name = "wbsType" + 'i';
+      wbs.parentId = "P" + "i";
+      wbs.order = i;
+      wbsTypes.push(wbs);
+    };
+
     let item: Item = new Item();
     item.id = '1';
     item.code = "001";
@@ -408,10 +421,11 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
+    let collection={wbsTypes,costCenters,"systemCostTypes":[],"formulas":[],"units":[]};
     comp.itemRows = new Array();
     for (let i = 1; i < 4; i++) {
-      comp.itemRows[i].jobCostCategoryWbsItems = jobCostCategoryWbsItems;
-      comp.itemRows[i].item = item;
+      let itemr=new ItemRow(item,collection,jobCostCategoryWbsItems);
+      comp.itemRows.push(itemr);
     }
     comp.currentCostCentersSelected = costCenters;
 
