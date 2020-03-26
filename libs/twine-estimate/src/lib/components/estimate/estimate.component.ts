@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from "@angular/core";
+import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
 import { BsComponentModalComponent } from "libs/twine-libraries/src/lib/common/modals/bs-component-modal.component";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate";
@@ -41,13 +41,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   selectedEstimateView: Views;
   takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
-  private commandExecuter: EstimateItemsExecuter;
+  commandExecuter: EstimateItemsExecuter;
   menuItems: Array<ContextMenuCommand> = [];
   currentSort: any = {};
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
+  @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
 
 
   constructor(private route: ActivatedRoute,
@@ -130,13 +131,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this._commandInfo.createEntries();
     this.menu.createItems();
     if (this._commandRouter) {
-      this._commandRouter.addCommandExecuter(this.commandExecuter)
+      this._commandRouter.addCommandExecuter(this.commandExecuter);
+      this._commandRouter.filter = this.columnFilter.bind(this);
     }
-    this.menuItems = this.getMenuItems();
+    setTimeout(() => {
+      this.menuItems = this.getMenuItems();
+    }, 1);
   }
 
   ///////////////////////////////// Context menu////////////////////////////////////////////
-  private menu: TwineContextMenu;
+  menu: TwineContextMenu;
 
   getMenuItems(): Array<ContextMenuCommand> {
     return this.menu.items.filter(it => {
@@ -173,8 +177,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onMouseEnterColumnHeader(fieldName: string) {
-    const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
-    col.hovering = col.allowContextMenu;
+    this.estimateColumns.forEach(column => {
+      column.hovering = (column.binding === fieldName);
+    })
   }
 
   onMouseLeaveColumnHeader(fieldName: string) {
@@ -222,7 +227,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimateColumns[index].allowSorting = (!this.estimateColumns[index].disableSorting && this.selectedEstimateView != Views.TakeOffView);
   }
 
-  private _gridWrapper: FlexGridUpdatableWrapper;
+  _gridWrapper: FlexGridUpdatableWrapper;
 
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
@@ -423,6 +428,35 @@ export class EstimateComponent implements OnInit, OnDestroy {
   contextMenuOpen(event: any) {
     console.log(event);
   }
+
+  unhideColumn(colIndex: number, type: string = 'left') {
+    this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disableSorting && this.selectedEstimateView != Views.TakeOffView);
+
+    let newColIndex = (type === 'right' ? (colIndex + 1) : (colIndex - 1));
+    if (newColIndex >= 0 && newColIndex < this.estimateColumns.length) {
+      this.estimateColumns[newColIndex].hidden = false;
+    }
+  }
+
+  columnFilter(colIndex: number, item: ContextMenuCommand): boolean {
+    if (item.name === EstimateItemsCommandNames.UnhideColumnLeft || item.name === EstimateItemsCommandNames.UnhideColumnRight) {
+      let newColIndex: number
+
+      if (item.name === EstimateItemsCommandNames.UnhideColumnLeft) {
+        newColIndex = colIndex - 1;
+      }
+      else {
+        newColIndex = colIndex + 1;
+      }
+
+      return newColIndex >= 0 && newColIndex < this.estimateColumns.length && this.estimateColumns[newColIndex].hidden;
+    }
+    else if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
+      return (this.estimateColumns.filter(column => !column.hidden).length > 2);
+    }
+
+    return true;
+  }
 }
 
 export class EstimateItem {
@@ -483,10 +517,10 @@ export class EstimateCostType extends CostTypeDto {
   static fromDto(costType: CostTypeDto) {
     let estimateCostType = new EstimateCostType();
     estimateCostType =
-    {
-      ...costType,
-      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-    }
+      {
+        ...costType,
+        costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+      }
 
     return estimateCostType;
   }
@@ -535,7 +569,7 @@ class EstimateItemColumnFooterValue {
   constructor(public text: string, public style?: object) { }
 }
 
-enum Views {
+export enum Views {
   TakeOffView = 1,
   AllDetailsView = 2
 }
