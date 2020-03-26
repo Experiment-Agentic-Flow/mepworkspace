@@ -24,6 +24,7 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { WbsDto } from '../../../../../../apps/twineui/src/app/dto/wbs';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -86,7 +87,7 @@ describe('AddEstimateItemComponent', () => {
         EstimateWbsItemContainerComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         {
           provide: SystemwbsesFacade,
@@ -273,7 +274,7 @@ describe('AddEstimateItemComponent', () => {
     wbsType.rootWorkBreakDownTypeId = '2';
     component.allWbsTypes.push(wbsType);
 
-    component.estimateCostLibraryChanged('1');
+    component.estimateCostLibraryChanged('1@2');
     expect(component.selectedWbsTypeId).toBe('1');
     expect(selectWbsTypes).toHaveBeenCalledWith('2');
 
@@ -302,8 +303,8 @@ describe('AddEstimateItemComponent', () => {
     let costLibraryFacade = TestBed.get(CostLibrariesFacade);
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     let costLibraries = [
-      { id: '1', isOnline: true, name: 'CL 2', isDefault: true, workBreakdownTypeIds: ['1', '2'] } as CostLibraryDto,
-      { id: '2', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+      { id: '1@3', isOnline: true, name: 'CL 2', isDefault: true, workBreakdownTypeIds: ['1', '2'] } as CostLibraryDto,
+      { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
     ];
     let wbses = [];
     let wbs = new WbsTypeDto();
@@ -317,8 +318,6 @@ describe('AddEstimateItemComponent', () => {
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);
     expect(component.allWbsTypes.length).toBe(2);
-    expect(component.selectedCostLibraryId).toBe('1');
-    expect(component.selectedWbsTypeId).toBe('1');
     component.estimateCostLibraryChanged(costLibraries[1].id);
     fixture.detectChanges();
 
@@ -327,7 +326,7 @@ describe('AddEstimateItemComponent', () => {
 
     component.costLibraries = costLibraries;
     component.selectedCostLibraryId = '4';
-    component.estimateCostLibraryChanged('3');
+    component.estimateCostLibraryChanged('3@5');
 
     component.costLibraries = costLibraries;
     component.selectedCostLibraryId = '3';
@@ -336,7 +335,7 @@ describe('AddEstimateItemComponent', () => {
     wbsType.id = '3';
     wbsType.rootWorkBreakDownTypeId = '2';
     component.allWbsTypes.push(wbsType);
-    component.estimateCostLibraryChanged('1');
+    component.estimateCostLibraryChanged('1@6');
     expect(costLibraries[1].workBreakdownTypeIds[0]).not.toEqual(component.allWbsTypes[0].id);
   });
 
@@ -388,6 +387,7 @@ describe('AddEstimateItemComponent', () => {
   it('should check ngOnInit - AddEstimateItem.wbsItem', () => {
     let wbsItem = new EstimateWbsItem();
     wbsItem.id = '1';
+    wbsItem.parentWorkBreakDownId = '12';
     component.costLibraryItems = [new EstimateTakeOffItem(), new EstimateTakeOffItem(), new EstimateTakeOffItem()];
     component.costLibraryItems[0].id = '1';
     component.costLibraryItems[0].workBreakDownIds = { '1': '1' };
@@ -395,6 +395,9 @@ describe('AddEstimateItemComponent', () => {
     component.costLibraryItems[1].workBreakDownIds = { '2': '2' };
     component.costLibraryItems[2].id = '3';
     component.costLibraryItems[2].workBreakDownIds = { '1': '1', '2': '2' };
+
+    component.selectedParentEstimateWbsItems = [new EstimateWbsItem()];
+    component.selectedParentEstimateWbsItems[0].isSelected = false;
     AddEstimateItem.wbsItem.next(wbsItem);
     // fixture.detectChanges();
     // expect(component.selectedCostLibraryItems.length).toBe(2);
@@ -535,4 +538,20 @@ describe('AddEstimateItemComponent', () => {
     component.onAddTakeOffItems(event);
     expect(spy2).toHaveBeenCalled();
   });
+
+  it('get all cost library items', () => {
+    let library = new LibraryDataDto();
+    let item = new ItemDto();
+    item.code = '123';
+    item.id = '123';
+    item.description = 'test';
+    library.id = '123'
+    library.items = [];
+    library.items.push(item);
+
+    let costLibraryService = TestBed.get(CostLibraryService);
+    spyOn(costLibraryService, 'getLibraryForSpreadsheet').and.returnValue(of(library));
+    component.estimateCostLibraryChanged('1');
+    expect(library.items.length).toBeGreaterThan(0);
+  })
 });
