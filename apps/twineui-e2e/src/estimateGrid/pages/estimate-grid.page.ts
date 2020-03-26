@@ -303,8 +303,8 @@ export class EstimateGridPage {
   public async getCLDropdownListItemsAddEstItemDialog(): Promise<any> {
     const arr = await [];
     await this.clDropdownListItemsAddEstItemDialog.each(async (item) => {
-      const text = await item.getText();
-      await arr.push(text.toLocaleUpperCase());
+      const text = await item.getAttribute("title");
+      await arr.push(text);
     });
     return await arr;
   };
