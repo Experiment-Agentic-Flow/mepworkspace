@@ -186,6 +186,7 @@ export class DrawingsPage {
         const uploadedDrawingNames = [];
         const noOfDrawings = await this.allDrawingNames.count();
         for(let i=0; i<=noOfDrawings-1; i++){
+            await browser.actions().mouseMove(await this.allDrawingNames.get(i)).perform();
             const drawingName = await this.allDrawingNames.get(i).getText();
             uploadedDrawingNames.push(drawingName);
         }
@@ -228,24 +229,21 @@ export class DrawingsPage {
     }
 
     async uploadSingleFile(drawingName: string, numberOfpages = 1, retryCount = 1): Promise<void> {
-        // const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-        // await browser.waitForAngularEnabled(false);
-
         const drawingsCountBeforeUpload = await this.allUploadedDrawings.count();
         const drawingFilePath = path.resolve(__dirname, pathToDrawings + this.ensureFileExtension(drawingName));
         await this.uploadSelectedFilesInput.clear();
         await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
 
+        await browser.executeScript('window.scrollTo(0,10000);');
+        
         const uploaded = await browserWaitUntilExpression(
-            async () => (await this.allUploadedDrawings.count()) === drawingsCountBeforeUpload + numberOfpages
+            async () => (await this.allDrawingRows.count()) === drawingsCountBeforeUpload + numberOfpages
             , 60000
         );
 
         if (!uploaded && retryCount > 0) {
             await this.uploadSingleFile(drawingName, numberOfpages, --retryCount);
         }
-
-        //await browser.waitForAngularEnabled(isWaitForAngularEnabled);
     }
 
     async uploadMultipleFiles(...fileNames): Promise<void> {

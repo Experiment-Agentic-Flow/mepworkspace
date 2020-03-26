@@ -1,6 +1,6 @@
 // TODO: Move to common if shared w/ others; need to factor out cost center stuff
 import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 // Chip style guide: https://sites.google.com/trimble.com/twine-styleguide/components/chips?pli=1&authuser=1

@@ -1,6 +1,8 @@
-import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-system-update',
@@ -24,8 +26,20 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   scrolledRemoveBtn = false;
   systemUsed = false;
   trackPicklistSelects: PickListSetupViewModel[];
+  initialModel: SystemSetupViewModel;
+  numAdded: number = 0;
+  invalidValidationGroup = null;
 
-  constructor() {
+  // Reused filtered lists (by schedule/job item)
+  get itemLists(): PickListSetupViewModel[] {
+    return this.systemForEstimate.pickLists.filter(x => !x.jobItem);
+  };
+
+  get scheduleItemLists(): PickListSetupViewModel[] {
+    return this.systemForEstimate.pickLists.filter(x => x.jobItem);
+  };
+
+  constructor(private aptrinsicService: AptrinsicService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
@@ -33,8 +47,9 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   ngOnInit() {
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
     this.determineSystemUsed();
+    this.initialModel = this.systemForEstimate;
   }
 
   ngAfterContentChecked() {
@@ -55,18 +70,25 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     }
   }
 
-  onPicklistSelectedChanged(e: PickListSetupViewModel, item: PickListSetupViewModel, index) {
+  onPicklistSelectedChanged(newPicklist: PickListSetupViewModel, oldPicklist: PickListSetupViewModel, index) {
     const picklistRec = this.trackPicklistSelects[index];
     if (picklistRec) {
-      this.trackPicklistSelects[index] = e;
+      this.trackPicklistSelects[index] = newPicklist;
     }
     else {
-      this.trackPicklistSelects.push(e);
+      this.trackPicklistSelects.push(newPicklist);
+    }
+
+    if(this.invalidValidationGroup != null) {
+      this.invalidValidationGroup.validate();
     }
   }
 
-  onRemovePicklistSelected(e, index) {
+  onRemovePicklistSelected(id, index) {
+    //const idIndex = this.systemForEstimate.pickLists.findIndex(x => x.tid == id);
+
     this.systemForEstimate.pickLists.splice(index, 1);
+
     this.trackPicklistSelects.splice(index, 1);
   }
 
@@ -76,18 +98,14 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     const systemNameValidator = e.validationGroup.validate();
 
     if (systemNameValidator.isValid) {
-      if (this.systemForEstimate.jobItem) {
-        this.systemForEstimate.pickLists.forEach(x =>
-          x.jobItem = true
-        );
-      }
-
-      if (!this.systemForEstimate.jobItem) {
-        this.systemForEstimate.pickLists = this.trackPicklistSelects;
-      }
+      this.invalidValidationGroup = null;
+      this.systemForEstimate.pickLists = this.trackPicklistSelects;
 
       this.saveChanges.emit(this.systemForEstimate);
-      this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+      this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
+    }
+    else {
+      this.invalidValidationGroup = e.validationGroup;
     }
   }
 
@@ -95,11 +113,12 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     e.stopPropagation();
     this.isHovering = true;
     this.scrolledRemoveBtn = false;
+    this.systemForEstimate = this.initialModel;
 
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
   }
 
   addMaterial(event) {
@@ -111,12 +130,13 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
       used: false,
       imageBase64: null, //deprecated
       estimateId: this.systemForEstimate.estimateId,
-      tid: null,
+      tid: 'new-system-added' + this.numAdded,
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
       discriminator: this.systemForEstimate.discriminator
     });
+    this.numAdded += 1;
     return false;
   }
 
@@ -163,10 +183,10 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   isPicklistNameValid(picklistId: string): boolean {
     const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
     this.trackPicklistSelects.forEach(x => {
-      if (x.id === picklistId) {
+      if (x.tid === picklistId) {
         picklistRecsCollection.push(x);
       }
-    })
+    });
 
     if (picklistRecsCollection.length > 1) {
       return false;
@@ -176,16 +196,22 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     }
   }
 
-  materialsCount(): number {
-    return this.systemForEstimate.pickLists.length;
-  }
-
   moveSelectedScheduleItems(event) {
-    console.log("Move items");
+    let aptrinsicAction: string = null;
     if(event instanceof MouseEvent) { // comes from click
+      aptrinsicAction = "Click";
       event.stopPropagation();
     }
     else { // Comes from drag drop
+      aptrinsicAction = "Drag";
+    }
+
+    if(this.selectedScheduleItems) {
+      this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.SI_MoveScheduleItems,
+      {
+        [this.aptrinsicService.ListNum] : this.selectedScheduleItems.length,
+        [this.aptrinsicService.Action] : aptrinsicAction
+      });
     }
 
     this.moveScheduleItems.emit(this.systemForEstimate);

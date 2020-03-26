@@ -9,6 +9,7 @@
   "labor": "Labor",
   "start": "Start",
   "continue": "Continue",
+  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -20,9 +21,10 @@
     "jobNameIsRequired": "Job name is required",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
-    "idNumberJob": "ID number for job (optional)",
+    "idNumberJob": "ID number for job",
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
+    "scheduleItems": "Schedule Items",
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
@@ -55,7 +57,12 @@
     "createFirstEstimate": "Create your first estimate",
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to closeout.",
     "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
-    "loggingOut": "Logging Out..."
+    "loggingOut": "Logging Out...",
+    "estimateIdRequired": "Estimate ID is required",
+    "noTransferButton": "Don't transfer",
+    "transferButton": "Transfer",
+    "contractManagementTransfer": "Contract Management transfer",
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
   },
   "menu": {
     "drawings": "Drawings",
@@ -64,6 +71,7 @@
     "summary": "Summary",
     "closeout": "Closeout",
     "backToEstimates": "Back to estimates",
+    "itemManager": "Item Manager",
     "menu": "Menu",
     "estimateSetup": "Estimate Setup",
     "scheduleItems": "Schedule Items"
@@ -94,7 +102,8 @@
     },
     "grouping": {
       "addGrouping": "Add grouping...",
-      "clear": "Clear"
+      "clear": "Clear",
+      "cleargroupingQuote": "Clear quote grouping"
     },
     "grid": {
       "search": "Search...",
@@ -142,7 +151,8 @@
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
-    "amp": "Account Management"
+    "amp": "Account Management",
+    "contractManagement": "Contract Management"
   },
   "systems": {
     "title": "Define your systems",
@@ -171,7 +181,8 @@
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
-    "itemLists": "Item Lists"
+    "itemLists": "Item Lists",
+    "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
@@ -201,7 +212,8 @@
     "loadError": "Schedule items could not be loaded",
     "saveError": "Schedule item could not be saved",
     "exportScheduleItems": "Export schedule items",
-    "enterOrTabToCreate": "Enter or tab to create"
+    "enterOrTabToCreate": "Enter or tab to create",
+    "nextSystems": "Next: Systems"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -469,7 +481,34 @@
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",
-    "description": "This impacts the way that you will be using TruEst.",
+    "description": "This setting ensures that items specific to your region are available for your estimates.",
     "validationMessage": "You need to select a region before starting!"
+  },
+  "itemManager": {
+    "loadError": "Managed items could not be loaded",
+    "saveError": "Managed item could not be saved",
+    "addNew": "Add New",
+    "addFolder": "Add Folder",
+    "addItemList": "Add Item List",
+    "folder": "Folder",
+    "itemList": "Item List",
+    "folderName": "Folder Name",
+    "itemListName": "Item List Name",
+    "createFolder": "Create Folder",
+    "createItemList": "Create Item List",
+    "folders": "Folders",
+    "lists": "Lists",
+    "backToEstimates": "Back to Estimates",
+    "itemManager": "Item Manager"
+  },
+  "sidebar": {
+    "itemLibrary": "Item Library",
+    "assemblyLibrary": "Assembly Library"
+  },
+  "eula": {
+    "decline": "Decline",
+    "accept": "Accept",
+    "tosTitle": "Terms of Service",
+    "tosSubtitle": "You must agree to the terms of service to use this product."
   }
 }

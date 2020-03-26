@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-
 import { CompanySettingsService } from './company-settings.service';
-import { PersistConfig, PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CompanySettings } from '../models/company-settings.model';
+import { CompanySettings, PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 const config: PersistConfig = <any>{};
 

@@ -1,6 +1,6 @@
 import { async, TestBed } from '@angular/core/testing';
 import { ScheduleItemsListComponent } from './schedule-items-list.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of, ReplaySubject } from 'rxjs';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
@@ -44,6 +44,7 @@ describe('ScheduleItemsListComponent', () => {
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [ScheduleItemsListComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub },
@@ -144,6 +145,7 @@ describe('ScheduleItemsListComponent', () => {
         laborHours: 0.000,
         unitPrice: 0.00,
         itemTypeId: null,
+        isUsed: false,
         quantityType: QuantityType.countBased,
         quantityTypeName: 'Count Based'
       }
@@ -360,5 +362,106 @@ describe('ScheduleItemsListComponent', () => {
       // Assert
       expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
     });
+  });
+  describe('rowPrepared', () => {
+    it('should set add rowDisabled to the css class list on the row element if isused is true', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const classList = {
+        add: null,
+        _cssClass: '',
+      }
+
+      classList.add = (cssClass) => {
+        classList._cssClass = cssClass;
+      }
+
+      const eventData = {
+        rowType: 'data',
+        data: {
+          isUsed: true
+        },
+        rowElement: {
+          classList: classList
+        }
+      }
+      // Act
+      subject.onRowPrepared(<any>eventData);
+
+      // Assert
+      expect(classList._cssClass).toEqual('disabledRow');
+    });
+
+
+  });
+
+  describe('editingStart', () => {
+    it('should cancel the edit if the row is not editable because isused is true', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        cancel:Boolean,
+        data: {
+          isUsed: true
+        }
+      }
+      // Act
+      subject.onEditingStart(<any>eventData);
+
+      // Assert
+      expect(eventData.cancel).toEqual(true);
+    });
+
+    
+  });
+
+  
+  describe('deleteRow', () => {
+    it('should not call gridService.deleteRow() if the row is not editable because isused is true', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const gridServiceStub = TestBed.get(GridRowManagerService);
+      gridServiceStub.deleteRow =  jasmine.createSpy('deleteRow');
+      
+      const eventData = {
+        row: {
+          key:{
+            isUsed: true,
+            id: "12345"
+          }
+        }
+      }
+      // Act
+      subject.deleteRow(<any>eventData);
+
+      // Assert
+      expect(gridServiceStub.deleteRow).not.toHaveBeenCalled();
+    });
+    
+    it('should call gridService.deleteRow() if the row is editable because isused is false', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const gridServiceStub = TestBed.get(GridRowManagerService);
+      gridServiceStub.deleteRow =  jasmine.createSpy('deleteRow');
+      
+      const eventData = {
+        row: {
+          key:{
+            isUsed: false,
+            id: "12345"
+          }
+        }
+      }
+      // Act
+      subject.deleteRow(<any>eventData);
+
+      // Assert
+      expect(gridServiceStub.deleteRow).toHaveBeenCalledWith("12345");
+    });
+
   });
 });

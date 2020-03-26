@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
-import { map, switchMap, mergeMap, mapTo, take } from 'rxjs/operators'
+import { map, mergeMap, mapTo, tap, take } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
@@ -22,7 +22,6 @@ import {
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
-  EstimateFirstDrawingLoaded,
   DuplicateEstimate,
   DuplicateEstimateError,
   EstimateDuplicated,
@@ -31,10 +30,13 @@ import {
   LoadEstimateError,
   EstimateLaborUpdated,
   FetchThumbNails,
-  ThumbNailsLoaded
+  ThumbNailsLoaded,
+  TransferWonEstimate,
+  ReloadEstimate,
+  EstimateTransferError
 } from './estimates.actions';
-import { from, of, merge } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Injectable()
 export class EstimatesEffects {
@@ -58,7 +60,7 @@ export class EstimatesEffects {
     }
   );
 
-  @Effect() 
+  @Effect()
   loadThumbNails$ = this.dataPersistence.fetch(
     EstimatesActionTypes.FetchThumbNails,
     {
@@ -129,6 +131,11 @@ export class EstimatesEffects {
     run: (action: EditEstimate) => {
       // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
+        tap(data => {
+          if (data) {
+            this.toastService.success('The estimate has been successfully updated');
+          }
+        }),
         mergeMap(data =>
           [
             new EstimateEdited(data),
@@ -181,11 +188,43 @@ export class EstimatesEffects {
     }
   });
 
+  @Effect()
+  transferWonEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.TransferWonEstimate, {
+    run: (action: TransferWonEstimate, state: any) => {
+      return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
+        map(result => {
+          const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
+          if (result === true) {
+            this.toastService.success('The estimate has been successfully transferred');
+            estimate.status = 'Won';
+            return new EditEstimate(estimate);
+          } else {
+            this.toastService.error('The estimate has not been transferred');
+            return new ReloadEstimate(estimate);
+          }
+        })
+      );
+    },
+    onError: (action: TransferWonEstimate, error: any) => {
+      console.error('Error', error);
+      return new EstimateTransferError(error, action.estimateId);
+    }
+  });
+
+  @Effect()
+  errorOnTransferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateTransferError, {
+    run: (action: EstimateTransferError, state: any) => {
+      const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
+      this.toastService.error('The estimate has not been transferred');
+      return new ReloadEstimate(estimate);
+    }
+  });
 
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
-    private estimatseFacade: EstimatesFacade
+    private estimatseFacade: EstimatesFacade,
+    private toastService: ToastService
     ) { }
 
   errorMessage = { customText: '', error: '' }

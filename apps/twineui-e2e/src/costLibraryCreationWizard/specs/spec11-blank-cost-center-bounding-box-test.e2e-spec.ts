@@ -2,11 +2,10 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
-import { LibrariesPage } from "../../libraries/pages/libraries.page";
-import { async } from "q";
+import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page"
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 
 const jsonCommon = require('../../common/testData/data.json');
 
@@ -14,7 +13,7 @@ describe("Blank cost center validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
   });
 
@@ -27,7 +26,7 @@ describe("Blank cost center validation", () => {
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test02 - Verify the mandatory field error string", async () => {
+  it("Test02 - Verify the mandatory field error string for the cost center field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await costLibraryCreationPage.getCostCenterErrorString()).toBe(jsonCommon.errorString.requiredField);
   });

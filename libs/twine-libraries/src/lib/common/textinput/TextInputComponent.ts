@@ -11,7 +11,7 @@ import {
   SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { TextInputLogic } from './TextInputLogic';
 import * as $ from 'jquery';
 
@@ -67,6 +67,9 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     this._divHeight = height;
   }
   private _divHeight: string;
+
+  // For some reason, if parent is wide (> 345px), 100% in CSS may not work, so add this prop to set exact width
+  @Input() divWidth: string = "100%";
 
   // Styles/classes
   @Input() inheritBackground: boolean = false;

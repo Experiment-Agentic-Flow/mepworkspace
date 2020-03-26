@@ -1,4 +1,4 @@
-import { MeasurementSystem, Estimate, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { RestEstimateService } from '../../../+state/estimates/estimatesservices/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -22,7 +22,8 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Currency, draft } from './models/estimate';
+import { MeasurementSystem, Estimate, draft, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { Currency } from '@hcworkspace/utils-common';
 
 
 interface TestSchema {
@@ -50,7 +51,7 @@ describe('EstimatesFacade', () => {
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate,
       createdDate: new Date(),
-      laborUnits: null,
+      laborUnits: LaborUnits.TrimbleLabor,
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
@@ -141,6 +142,26 @@ describe('EstimatesFacade', () => {
         expect(emits[0]).toBe('selected-id');
       });
     });
+
+    describe('selectedEstimateLabor$', () => {
+      it('should provide the labor units for the selected estimate from state', () => {
+        spyOn(store, 'select').and.callFake((selector) => {
+          if(selector === estimatesQuery.getCurrentLaborUnits) {
+            return of(LaborUnits.TrimbleLabor);
+          };
+
+          return EMPTY
+        });
+
+        const subject = new EstimatesFacade(store);
+
+        const emits = [];
+        subject.selectedEstimateLabor$.subscribe(val => {
+          emits.push(val);
+        });
+        expect(emits[0]).toBe(LaborUnits.TrimbleLabor);
+      });
+    })
 
     describe('selectedEstimatePhysicalDrawings$', () => {
       it('should provide the selected estimate physical Drawings from state', () => {
@@ -275,6 +296,44 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits).toEqual([Currency.USD]);
+    });
+
+    it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.transferWonEstimate('estimateId');
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(TransferWonEstimate));
+    });
+
+    it('reloadEstimate should dispatch a ReloadEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.reloadEstimate(<any>{ id: 'estimateId' });
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(ReloadEstimate));
+    });
+
+    it('currentStatus$ should return the status for the specified estimate id', () => {
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === estimatesQuery.getCurrentStatus) {
+          return of('Draft');
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+      const emits = [];
+
+      subject.currentStatus$.subscribe(result => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual('Draft');
     });
   });
 });

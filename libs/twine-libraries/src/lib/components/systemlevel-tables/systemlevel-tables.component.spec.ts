@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
@@ -23,7 +23,7 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { concatMap } from 'rxjs/operators';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const systemWbsesFacadeStub = <any>{
@@ -70,7 +70,7 @@ describe('SystemlevelTablesComponent', () => {
   wbsType.wbsHierarchyId = '22';
   wbsType.isOnline = false;
   wbsType.isJobCostCategory = false;
-  wbsType.wbses = new WbsDto()
+  // wbsType.wbses = new WbsDto()
   allWbsTypeDtos.push(wbsType);
 
   wbsType = new WbsTypeDto();
@@ -82,7 +82,7 @@ describe('SystemlevelTablesComponent', () => {
   wbsType.wbsHierarchyId = '32';
   wbsType.isOnline = true;
   wbsType.isJobCostCategory = false;
-  wbsType.wbses = new WbsDto()
+  // wbsType.wbses = new WbsDto()
   allWbsTypeDtos.push(wbsType);
 
   let libraryType: LibraryType[] = [
@@ -126,7 +126,9 @@ describe('SystemlevelTablesComponent', () => {
         TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
-      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }, 
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }, 
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
       ]
     }).compileComponents();

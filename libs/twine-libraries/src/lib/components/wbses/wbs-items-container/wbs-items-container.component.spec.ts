@@ -15,7 +15,7 @@ import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wb
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { of } from 'rxjs';
 import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsItemsContainerComponent', () => {
@@ -54,6 +54,7 @@ describe('WbsItemsContainerComponent', () => {
         WbsSettingsLevelComponent
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: WbsService },

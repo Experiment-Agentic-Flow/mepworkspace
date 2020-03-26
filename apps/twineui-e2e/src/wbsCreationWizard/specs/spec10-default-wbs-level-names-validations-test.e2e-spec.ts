@@ -14,6 +14,7 @@ describe("Default WBS level names validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
     await wbsCreationPage.editWBSHierarchyLevels(7);
   });

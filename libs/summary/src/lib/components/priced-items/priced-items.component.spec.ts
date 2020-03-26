@@ -1,22 +1,24 @@
+
 import { SummaryFacade } from "../../+state/summary.facade";
 import { of, BehaviorSubject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
+import { SendQuoteComponent } from "../../../../../share/src/lib/components/send-quote/send-quote.component"
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
-import { hot } from "jasmine-marbles";
-import { EstimatesFacade, Currency, LicenseFacade } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
-import { TranslocoModule } from "@ngneat/transloco";
+import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { Currency } from "@hcworkspace/utils-common";
+import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -30,6 +32,23 @@ class BusyStubDirective {
 })
 class RouterLinkTestDoubleDirective {
   @Input() routerLink;
+}
+
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[uniqueQuoteName]',
+  providers: [
+    {
+      provide: NG_ASYNC_VALIDATORS,
+      useExisting: forwardRef(() => UniqueQuoteNameValidatorStubDirective),
+      multi: true
+    }
+  ]
+})
+class UniqueQuoteNameValidatorStubDirective {
+  // tslint:disable-next-line: no-input-rename
+  @Input('uniqueQuoteName') originalName;
+  validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
 }
 
 @Component({ selector: 'mep-grouping', template: '' })
@@ -58,15 +77,19 @@ describe('Priced items component', () => {
       summary$: of(),
       vendors$: of(),
       selectedPricedItemIds$: of(),
+      selectedPricedItems$: of(),
       pricedItems$: of(),
       summaryLoaded$: of(),
       priceUpdateStatus$: of(),
-      updatePricedItemDiscountMultiplier(id, value) { },
-      updatePricedItemNetPrice(id, value) { },
-      updatePricedItemLaborHours(id, value) { },
-      updatePricedItemVendor(id, value) { },
-      updateSelectedPricedItems(ids) { },
-      saveSummary(){}
+      applyPricingUpdate() { },
+      loadSummary() { },
+      updatePricedItemDiscountMultiplier() { },
+      updatePricedItemNetPrice() { },
+      updatePricedItemLaborHours() { },
+      updatePricedItemVendor() { },
+      updateSelectedPricedItems() { },
+      saveSummary() { },
+      saveAndRefreshPage() { }
     };
 
 
@@ -75,17 +98,19 @@ describe('Priced items component', () => {
       getItemTypeIndex() { return; }
     }
 
-    const estimatesStub = <any>{
-      get currency$() {
-        return of();
-      }
+    const stateServiceStub = <any>{
+      userId$: of(),
+      sessionToken$: of({ name: "test", email: "test@test.test" }),
+      currency$: of(),
+      isUKLicense$: of(false),
+      isLuckinsPriceUpdateSuccess$: of(true),
+      isLuckinsPriceUpdateFailed$: of(),
+      isLuckinsPriceUpdatePending$: of(),
+      isLuckinsPriceUpdateUndefined$: of(),
+      luckinsCheckForPriceUpdate() { },
+      luckinsCancelCheckForPriceUpdate() { },
+      applyPriceUpdateForLuckinsItems() { },
     }
-
-    const licenseFacadeStub = <any> {
-      get isUkLicenseFlag$() {
-        return of(false);
-      }
-    };
 
     TestBed.configureTestingModule({
       declarations: [
@@ -96,32 +121,35 @@ describe('Priced items component', () => {
         LocaleFormatterPipeStub,
         MepGroupingTestDoubleComponent,
         PriceUpdateTestDoubleComponent,
-        BusyStubDirective
+        BusyStubDirective,
+        SendQuoteComponent,
+        UniqueQuoteNameValidatorStubDirective
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
-        { provide: StateService, useValue: { userId$: of() } },
-        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
-        { provide: EstimatesFacade, useFactory: () => estimatesStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade }
       ]
     }).compileComponents();
   }));
 
   it('should be created', () => {
-
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject).toBeTruthy();
   });
 
   it('should display the busy indicator while the update status is pending and summary has not been loaded', async () => {
     const summaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.saveSummary = ()=> {};
+    summaryFacade.saveSummary = () => { };
 
     summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
-    summaryFacade.priceUpdateStatus$ =  new BehaviorSubject(PriceUpdateStatus.Pending);
+    summaryFacade.priceUpdateStatus$ = new BehaviorSubject(PriceUpdateStatus.Pending);
+
+    const stateService = TestBed.get(StateService);
+    stateService.isLuckinsPriceUpdatePending$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const subject: PricedItemsComponent = fixture.componentInstance;
@@ -133,12 +161,38 @@ describe('Priced items component', () => {
 
     expect(emits[0]).toBeTruthy();
 
-    summaryFacade.priceUpdateStatus$.next(PriceUpdateStatus.Undefined)
+    summaryFacade.priceUpdateStatus$.next(PriceUpdateStatus.Undefined);
     expect(emits[1]).toBeTruthy();
 
     summaryFacade.summaryLoaded$.next(true);
     expect(emits[2]).toBeFalsy();
+  });
 
+  it('should display the busy indicator while the luckins price update status is pending and summary has not been loaded', () => {
+    const summaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.saveSummary = () => { };
+
+    summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
+    summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+    const stateService = TestBed.get(StateService);
+    stateService.isLuckinsPriceUpdatePending$ = new BehaviorSubject(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const subject: PricedItemsComponent = fixture.componentInstance;
+
+    const emits = [];
+    subject.showBusy$.subscribe(e => emits.push(e));
+
+    fixture.detectChanges();
+
+    expect(emits[0]).toBeTruthy();
+
+    stateService.isLuckinsPriceUpdatePending$.next(false);
+    expect(emits[1]).toBeTruthy();
+
+    summaryFacade.summaryLoaded$.next(true);
+    expect(emits[2]).toBeFalsy();
   });
 
   it('should apply the vendor update when vendor changed', () => {
@@ -385,14 +439,6 @@ describe('Priced items component', () => {
       subject.onToolbarPreparing(args)
       expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
     });
-
-    it('should change the export button template', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
-      subject.onToolbarPreparing(args)
-      expect(args.toolbarOptions.items).toEqual([
-        <any>{ location: 'before', template: 'groupPicker' }, { name: 'exportButton', template: 'exportButton' }])
-    });
   });
 
   it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
@@ -557,7 +603,7 @@ describe('Priced items component', () => {
       expect(emissions).toEqual([false])
     });
 
-    it('should return an observable that emits true if the price has changed and the priceUpdateStatus is Success', () => {
+    it('should return an observable that emits true if the price has changed and the priceUpdateStatus is Success for US license', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
@@ -566,10 +612,10 @@ describe('Priced items component', () => {
 
       const emissions = [];
       result.subscribe(v => emissions.push(v));
-      expect(emissions).toEqual([true])
+      expect(emissions).toEqual([true]);
     });
 
-    it('should return an observable that emits false if the price has changed and the priceUpdateStatus is not Success', () => {
+    it('should return an observable that emits false if the price has changed and the priceUpdateStatus is not Success for US license', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Pending);
@@ -578,7 +624,33 @@ describe('Priced items component', () => {
 
       const emissions = [];
       result.subscribe(v => emissions.push(v));
-      expect(emissions).toEqual([false])
+      expect(emissions).toEqual([false]);
+    });
+
+    it('should return an observable that emits true if the price has changed and the isLuckinsPriceUpdateSuccess$ is true for UK license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isLuckinsPriceUpdateSuccess$ = of(true);
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.isUKLicense = true;
+      const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
+
+      const emissions = [];
+      result.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([true]);
+    });
+
+    it('should return an observable that emits false if the price has changed and the isLuckinsPriceUpdateSuccess$ is false for UK license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isLuckinsPriceUpdateSuccess$ = of(false);
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.isUKLicense = true;
+      const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
+
+      const emissions = [];
+      result.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([false]);
     });
   });
 
@@ -652,6 +724,25 @@ describe('Priced items component', () => {
         [['grouped-row-1']],
         [['grouped-row-1', 'grouped-row-2']]
       ]);
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should be called', async () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const component = { onCellPrepared() { } };
+      const onCellPreparedlSpy = spyOn(component, 'onCellPrepared');
+
+      // Act
+      //let onCellPreparedArgs = { dataField: 'otherField', component: component, row: {}, editorOptions: {} };
+      let onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: { id: "123" } } } };
+      subject.onCellPrepared(onCellPreparedArgs);
+
+      //assert
+      expect(onCellPreparedlSpy).not.toHaveBeenCalled();
+
     });
   });
 
@@ -1025,7 +1116,7 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake((items) => { });
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(() => { });
 
     const eventData = {
       selectedRowKeys: ['item-1', 'item-2']
@@ -1039,13 +1130,7 @@ describe('Priced items component', () => {
   describe('totalLaborHours$', () => {
     it('should be an observable of the total labour hours for all priced items.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.pricedItems$ = of([
-        { laborHours: 1, laborFactor: 1, quantity: 1 },
-        { laborHours: 4, laborFactor: 2, quantity: 3 },
-        { laborHours: 6, laborFactor: 0.5, quantity: 1 },
-        { laborHours: 13, laborFactor: 1, quantity: 5 },
-      ]
-      );
+      summaryFacade.totalLaborHours$ = of(10);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
@@ -1053,18 +1138,14 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalLaborHours$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([93]);
+      expect(emits).toEqual([10]);
     });
   });
 
   describe('totalMaterialCost$', () => {
     it('should be an observable of the total cost for all priced items using a rounded net price.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.pricedItems$ = of([
-        { netPrice: 0.00454, quantity: 15 },
-        { netPrice: 23, quantity: 12 },
-        { netPrice: 789, quantity: 1 }
-      ]);
+      summaryFacade.totalMaterialCosts$ = of(1065);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
@@ -1141,7 +1222,6 @@ describe('Priced items component', () => {
 
   describe('Summary saving', () => {
     it('should not save when the component first loads', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({})
@@ -1151,19 +1231,18 @@ describe('Priced items component', () => {
       expect(summaryFacade.saveSummary).not.toHaveBeenCalled();
     });
 
-    it('should save when summary$ emits after the component first loads', () => {
+    it('should NOT save when summary$ emits after the component first loads (changed behavior)', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
 
-      expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(1);
-      expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
+      expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(0);
+      //expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
     });
 
-    it('should unsubscribe when the component is destroyed',async () => {
+    it('should unsubscribe when the component is destroyed', async () => {
 
       // instantiate the component but don't render the component UI yet as we have a second subscription to summary$ which means that the subscription returned above gets replaced
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1178,7 +1257,7 @@ describe('Priced items component', () => {
   });
 
   describe('missing information warning', () => {
-    it('should filter the grid to show only rows missing information when the show these items link is clicked',async () => {
+    it('should filter the grid to show only rows missing information when the show these items link is clicked', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
       fixture.detectChanges();
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
@@ -1211,6 +1290,22 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('apply Missing QuoteRequest Filter', () => {
+    it('should filter the grid to show only rows that have a vendor quote', async () => {
+    const fixture = TestBed.createComponent(PricedItemsComponent)
+    fixture.detectChanges();
+
+    fixture.componentInstance.pickedGroups$.next(['sendQuoteModelSubject']);
+    const filterQuoteRequestSpy = spyOn(fixture.componentInstance, 'applyMissingQuoteRequestFilter').and.callThrough();
+    const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
+    fixture.componentInstance.applyMissingQuoteRequestFilter();
+    expect(filterQuoteRequestSpy).toHaveBeenCalled();
+    expect(filterSpy).toHaveBeenCalledWith([
+      ['!', ['sendQuoteModelSubject', '=', null]] 
+    ]);
+  });
+});
+
   describe('price update information box', () => {
     it('should request prices to be updated when the price update event is fired', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
@@ -1220,7 +1315,6 @@ describe('Priced items component', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
-
       const priceUpdateBox = fixture.debugElement.query(By.css('mep-price-update-information-box'));
       priceUpdateBox.nativeElement.dispatchEvent(new Event('updatePricesClicked'));
 
@@ -1248,7 +1342,7 @@ describe('Priced items component', () => {
 
 
       window.localStorage.setItem = jasmine.createSpy('setItem');
-      fixture.componentInstance.saveState(<any>{ otherState: 'other'});
+      fixture.componentInstance.saveState(<any>{ otherState: 'other' });
 
       expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
@@ -1261,7 +1355,7 @@ describe('Priced items component', () => {
 
 
       window.localStorage.setItem = jasmine.createSpy('setItem');
-      fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: [ 'a', 'b' ] });
+      fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: ['a', 'b'] });
 
       expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
@@ -1274,7 +1368,7 @@ describe('Priced items component', () => {
 
 
       window.localStorage.setItem = jasmine.createSpy('setItem');
-      fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText:'xyz' });
+      fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText: 'xyz' });
 
       expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
@@ -1406,19 +1500,19 @@ describe('Priced items component', () => {
   });
 
   it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol', () => {
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const stateService: StateService = TestBed.get(StateService);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
     const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+    stateService.currency$ = of(expectedCurrency);
     spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-     //verify currency value from facade
+    //verify currency value from facade
     expect(component.currency$).toBeDefined();
     const emits = [];
     component.currency$.subscribe(data => {
@@ -1428,7 +1522,7 @@ describe('Priced items component', () => {
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
 
-     //verify currency symbol value
+    //verify currency symbol value
     expect(component.currencySymbol$).toBeDefined();
     const emitsSymbol = [];
     component.currencySymbol$.subscribe(data => {
@@ -1441,14 +1535,147 @@ describe('Priced items component', () => {
   });
 
   it('should set the countryCode ', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-
-    expect(licenseFacade.isUkLicenseFlag$).toBeDefined();
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component.countryCode).toEqual("en-US");
-  })
+  });
+
+  describe('applyPricingUpdate', () => {
+    it('should call stateService.applyPriceUpdateForLuckinsItems() when there is a UK license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(true);
+      const spyOnApplyPriceUpdate = spyOn(stateService, 'applyPriceUpdateForLuckinsItems');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.applyPricingUpdate();
+
+      expect(spyOnApplyPriceUpdate).toHaveBeenCalled();
+    });
+
+    it('should call summaryFacade.applyPricingUpdate when there is a US license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(false);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const spyOnApplyPricingUpdate = spyOn(summaryFacade, 'applyPricingUpdate');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.applyPricingUpdate();
+
+      expect(spyOnApplyPricingUpdate).toHaveBeenCalled();
+    });
+  });
+
+  it('should call luckinsCancelCheckForPriceUpdate on ngOnDestroy when there is a UK license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(true);
+    const spyOnCancelCheckForPriceUpdate = spyOn(stateService, 'luckinsCancelCheckForPriceUpdate');
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(spyOnCancelCheckForPriceUpdate).toHaveBeenCalled();
+  });
+
+  it('should call luckinsCheckForPriceUpdate when there is a UK license, summary is loaded and isLuckinsPriceUpdateUndefined is true', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
+    stateService.isUKLicense$ = of(true);
+    stateService.isLuckinsPriceUpdateUndefined$ = of(true);
+
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.summary$ = of(<any>{ pricedItems: [<any>{ fittingId: '1234', price: 12 }] });
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(spyOnCheckForPriceUpdate).toHaveBeenCalled();
+  });
+
+  it('should not call luckinsCheckForPriceUpdate when there is a UK license, summary is loaded and isLuckinsPriceUpdateUndefined is false', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
+    stateService.isUKLicense$ = of(true);
+    stateService.isLuckinsPriceUpdateUndefined$ = of(false);
+
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.summary$ = of(<any>{ pricedItems: [<any>{ fittingId: '1234', price: 12 }] });
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
+  });
+
+  it('should not call luckinsCheckForPriceUpdate when there is a UK license, summary is not loaded and isLuckinsPriceUpdateUndefined is true', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
+    stateService.isUKLicense$ = of(true);
+    stateService.isLuckinsPriceUpdateUndefined$ = of(true);
+
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.summary$ = of();
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
+  });
+
+  it('should save and refresh summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is true', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(true);
+    stateService.isLuckinsPriceUpdateSuccess$ = of(true);
+
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const spyOnSaveAndRefreshSummary = spyOn(summaryFacade, 'saveAndRefreshPage');
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(spyOnSaveAndRefreshSummary).toHaveBeenCalled();
+  });
+
+  it('should not save and refresh summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is false', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(true);
+    stateService.isLuckinsPriceUpdateSuccess$ = of(false);
+
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const spyOnSaveAndRefreshSummary = spyOn(summaryFacade, 'saveAndRefreshPage');
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(spyOnSaveAndRefreshSummary).not.toHaveBeenCalled();
+  });
 });

@@ -1,8 +1,6 @@
-import { UKSettings } from './../../license/models/company-settings.model';
 import { CompanySettingsService } from './../../license/services/company-settings.service';
-import { Customer } from './customer.reducer';
 import { TestBed } from '@angular/core/testing';
-import { of, Observable } from 'rxjs';
+import { of, Observable, throwError } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -21,13 +19,13 @@ import {
   AddCompanySettings,
   CustomerLoadError,
   CompanySettingsLoadedSuccess,
-  BuildRegionalSettings
+  BuildCompanySettings
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
-import { CompanySettings } from '../../license/models/company-settings.model';
 import { Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
+import { UKSettings, Customer, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 describe('CustomerEffects', () => {
   const customer: Customer = {
@@ -55,7 +53,7 @@ describe('CustomerEffects', () => {
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {},   
+    buildSettings(): any {}
   };
 
   const logsFacadeStub: LogsFacade = <any>{
@@ -135,7 +133,8 @@ describe('CustomerEffects', () => {
   describe('saveCompanySettings$', () => {
     it('should return CompanySettingsLoaded and CompanySettingsLoadedSuccess actions', () => {
       const ukSettings: UKSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
       };
       const settings: CompanySettings = {
         region: 'UK',
@@ -168,20 +167,49 @@ describe('CustomerEffects', () => {
     });
   });
 
-  describe('buildRegionalSettings$', () => {
+  describe('buildCompanySettings$', () => {
     it('should return a AddCompanySettings action with a CompanySettings payload', () => {
+      const ukSettings: UKSettings = {
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
+      };
       const companySettings: CompanySettings = {
         region: 'UK',
         tenant: 'customer accountId',
-        regionSettings: null
+        regionSettings: ukSettings
       };
 
-      actions$ = of(new BuildRegionalSettings(companySettings));
+      const regionalSettingsService = TestBed.get(RegionalSettingsService);
+      const serviceSpy = spyOn(regionalSettingsService, 'buildSettings').and.returnValue(of(companySettings.regionSettings));
 
-      let resultData: any = null;
-      subject.buildRegionalSettings$.subscribe(d => (resultData = d));
+      actions$ = of(new BuildCompanySettings(companySettings));
 
-      expect(resultData).toEqual(new AddCompanySettings(companySettings));
+      let resultData = [];
+      subject.buildCompanySettings$.subscribe(d => resultData.push(d));
+
+      expect(resultData[0]).toEqual(new AddCompanySettings(companySettings));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should catchError when an error happens', () => {
+      const logsFacade = TestBed.get(LogsFacade);
+      const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+      const regionalSettingsService = TestBed.get(RegionalSettingsService);
+
+      const errorMessage = 'Contract management database creation failed!';
+      spyOn(regionalSettingsService, 'buildSettings').and.returnValue(throwError(<any>{message:errorMessage}));
+
+      actions$ = of(new BuildCompanySettings(<any>{}));
+
+      let resultData = [];
+      subject.buildCompanySettings$.subscribe({
+        error: result => {
+          resultData.push(result);
+        }
+      });
+
+      expect(logsFacadeSpy).toHaveBeenCalledWith(`Building the Company settings failed: ${errorMessage}`, 'error');
+      expect(resultData[0] === errorMessage);
     });
   });
 

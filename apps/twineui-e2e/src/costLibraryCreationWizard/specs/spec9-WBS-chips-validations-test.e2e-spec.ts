@@ -1,36 +1,36 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page"
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 
 describe("WBS chips validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandWBSMenu();
-    await systemLevelTablePage.retrieveListOfOnlineWBSTables();
-    await librariesPage.clickAddCostLibraryButton();
+    await systemLevelTablePage.expandWBS();
+    await systemLevelTablePage.getListOfOnlineWBSTables();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
   });
 
   afterAll(async () => {
     await costLibraryCreationPage.clickEscButton();
   });
 
-  it("Test01 - The user should be able to select a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
+  it("Test01 - The user should be able to select a chip by clicking on it and the respective chip should change to display its selected state", async () => {
     await costLibraryCreationPage.selectDeselectAWBSChip(0);
     expect(await costLibraryCreationPage.isSelectedWBSChipBlueInColor(0)).toBe(true);
   });
 
-  it("Test02 - The user should be able to deselect a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
+  it("Test02 - The user should be able to deselect a chip by clicking on it and the respective chip should change to display its selected state", async () => {
     await costLibraryCreationPage.selectDeselectAWBSChip(0);
     expect(await costLibraryCreationPage.isDeselectedWBSChipGreyInColor(0)).toBe(true);
   });
 
-  it("Test03 - The user should be able to select all the available WBS chips by clicking on each one of those", async () => {
+  it("Test03 - The user should be able to select all the available WBS chips by clicking on each one of them", async () => {
     expect(await costLibraryCreationPage.eachAndEveryWBSChipShouldBeSelectable()).toBe(true);
   });
 

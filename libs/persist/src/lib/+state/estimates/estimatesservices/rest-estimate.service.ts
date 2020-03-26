@@ -3,11 +3,10 @@ import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { map, take, switchMap } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from '../../license/license.facade';
-import { Estimate, DuplicateEstimateViewModel } from '../estimates/models/estimate';
-import { DrawingView } from '../estimates/models/thumbnail-model';
+import { Estimate, DuplicateEstimateViewModel, PersistConfig, DrawingView } from '@hcworkspace/data-models/estimate-models';
+
 
 @Injectable({
   providedIn: 'root'
@@ -67,6 +66,10 @@ export class RestEstimateService {
     return this.httpClient.get(this.env.systemURI + '/setupTenantSystems').pipe(
       //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
     );
+  }
+
+  transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
+    return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
   }
 }
 

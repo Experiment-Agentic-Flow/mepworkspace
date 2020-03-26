@@ -21,41 +21,41 @@
   cursor: pointer;
   outline: none;
   overflow: hidden;
-  white-space: nowrap
+  white-space: nowrap;
 }
 
-  .menu-item:hover {
-    background-color: black;
-  }
+.menu-item:hover {
+  background-color: black;
+}
 
-  .menu-item:focus {
-    background-color: #222222;
-  }
+.menu-item:focus {
+  background-color: #222222;
+}
 
 .menu-item-selected {
   height: 48px;
   background-color: black;
-  border-left: 4px solid #009AD9;
+  border-left: 4px solid #009ad9;
   cursor: pointer;
   outline: none;
   overflow: hidden;
-  white-space: nowrap
+  white-space: nowrap;
 }
 
-  .menu-item-selected:focus {
-    background-color: #222222;
-  }
+.menu-item-selected:focus {
+  background-color: #222222;
+}
 
 .menu-icon {
-  font-family: "Open Sans", Arial, sans-serif;
+  font-family: 'Open Sans', Arial, sans-serif;
   font-size: 24px;
   display: inline-block;
   margin: 12px;
-  color: #009AD9;
+  color: #009ad9;
 }
 
 .menu-link {
-  font-family: "Open Sans", Arial, sans-serif;
+  font-family: 'Open Sans', Arial, sans-serif;
   font-size: 14px;
   font-weight: 600;
   color: white;
@@ -65,12 +65,12 @@
 
 .hamburger {
   cursor: pointer;
-  font-family: "Open Sans", Arial, sans-serif;
+  font-family: 'Open Sans', Arial, sans-serif;
   font-size: 24px;
-  width: 32px;
+  width: 40px;
   height: 32px;
   border-radius: 16px;
-  padding-left: 4px;
+  padding-left: 8px;
   padding-top: 4px;
   padding-right: 0px;
   padding-bottom: 0px;
@@ -82,17 +82,17 @@
   outline: none;
 }
 
-  .hamburger:hover {
-    background-color: #009AD922;
-  }
+.hamburger:hover {
+  background-color: #009ad922;
+}
 
-  .hamburger:focus {
-    background-color: #009AD922;
-  }
+.hamburger:focus {
+  background-color: #009ad922;
+}
 
 .account {
   cursor: pointer;
-  font-family: "Open Sans", Arial, sans-serif;
+  font-family: 'Open Sans', Arial, sans-serif;
   font-size: 24px;
   padding: 12px;
   padding-bottom: 0px;
@@ -103,7 +103,7 @@
   background-color: transparent;
   color: black;
   border: none;
-  font-family: "Open Sans", Arial, sans-serif;
+  font-family: 'Open Sans', Arial, sans-serif;
   font-size: 24px;
   padding: 12px;
   padding-bottom: 0px;
@@ -111,7 +111,8 @@
   border: 0;
   outline: 0;
 }
-.user-icon-button:hover, .user-icon-button:focus {
+.user-icon-button:hover,
+.user-icon-button:focus {
   border-radius: 50%;
 }
 .user-icon-button:hover {
@@ -123,8 +124,15 @@
 
 .user-dropdown {
   width: 300px;
-  height: 190px; /*=78+3*24+40*/
+  height: 200px; /*=78+3*24+40*/
   padding: 24px;
   background-color: white;
-  box-shadow: 2px 2px 8px rgba(0,0,0,.2);
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.lang-picker {
+  cursor: pointer;
+}
+.lang-picker:hover {
+  background-color: rgb(226, 226, 231, 0.5);
 }

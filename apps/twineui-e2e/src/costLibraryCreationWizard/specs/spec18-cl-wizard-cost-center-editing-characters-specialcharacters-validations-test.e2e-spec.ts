@@ -2,18 +2,19 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
-import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 const jsonCommon = require('../../common/testData/data.json');
 
 describe("Cost center edit bar allowed characters check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
     await costLibraryCreationPage.addNewCC();
   });
@@ -30,14 +31,14 @@ describe("Cost center edit bar allowed characters check", () => {
     expect(await CLCreationGlobals.costCenterChipText).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
-  it("Test02 - Upon editing cost center edit bar should accept alphanumeric characters", async () => {
+  it("Test02 - Cost center when edited should accept alphanumeric characters", async () => {
     await costLibraryCreationPage.doubleClickCostCenterChip(0);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.inputAlphanumeric);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(30, "alphanumeric"));
     expect(await costLibraryCreationPage.isCCEditBarBlueInColor()).toBe(true);
   });
 
-  it("Test03 - Upon editing cost center edit bar should accept all the special characters", async () => {
+  it("Test03 - Cost center when edited should accept all the special characters", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
     expect(await costLibraryCreationPage.isCCEditBarBlueInColor()).toBe(true);

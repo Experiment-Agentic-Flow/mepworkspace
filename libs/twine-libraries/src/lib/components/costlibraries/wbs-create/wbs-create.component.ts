@@ -9,7 +9,7 @@ import {
   AfterViewChecked
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
@@ -18,6 +18,8 @@ import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
@@ -62,6 +64,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public focusHelper = new FocusHelper();
   public allowFlat = false;
   public createHierarchyOfWbsTypes = true;
+  private unsubscribe = new Subject<void>();
 
   allWbsHierarchyNames: string[];
   consts = WbsCreationComponentConsts;
@@ -121,7 +124,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       this.createDefaultWbsHierarchyName();
     });
 
-    this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+    this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       if (selectedWbsTypes != null && selectedWbsTypes.length > 0) {
         let parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
 
@@ -159,6 +162,11 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (this.router.url.match(this.wbsCreateURL)) {
       this.router.navigate(['/libraries']);
     }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   public onKeyUp(event: KeyboardEvent) {
@@ -385,11 +393,14 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   hierarchiesAdd(index: string) {
-    if (this.numberOfLevelsLogic.integerValue == 0) {
-      this.hierarchyLevels = [];
-      this.numberOfLevelsLogic.setInitialValue(1);
-    }
-    if (this.numberOfLevelsLogic.value == '') {
+
+    //commented this to fix 1553, may be it will use in future
+    // if (this.numberOfLevelsLogic.integerValue == 0) {
+    //   this.hierarchyLevels = [];
+    //   this.numberOfLevelsLogic.setInitialValue(1);
+    // }
+    
+    if (this.numberOfLevelsLogic.integerValue == 0 || this.numberOfLevelsLogic.value == '') {
       let previousValue = this.hierarchyLevels.length;
       this.numberOfLevelsLogic.setValueDirect(previousValue);
     }

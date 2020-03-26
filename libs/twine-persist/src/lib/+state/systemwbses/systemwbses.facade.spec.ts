@@ -15,7 +15,7 @@ import { SystemwbsesFacade } from './systemwbses.facade';
 import { SystemwbsesState, initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { LoadSystemwbses, ClearSelectedWbsTypes, ClearWbsTypeError, ClearDeletedWbsType, DeleteWbsType, UpdateWbsType, CreateWbsType, SelectWbsTypes, ClearWbsTypeUpdateError } from './systemwbses.actions';
+import { LoadSystemwbses, ClearSelectedWbsTypes, ClearWbsTypeError, ClearDeletedWbsType, DeleteWbsType, UpdateWbsType, CreateWbsType, SelectWbsTypes, ClearWbsTypeUpdateError, ClearUpdatedWbsType } from './systemwbses.actions';
 import { JsonPatch } from '../../CrudService';
 
 
@@ -41,7 +41,7 @@ describe('WbsItemsFacade', () => {
       lastModifiedBy: string,
       lastModified: Date,
       isOnline: boolean,
-      wbses: WbsDto,
+      wbses: WbsDto[],
       created: Date,
       createdBy: string,
     ): WbsTypeDto => ({
@@ -85,7 +85,7 @@ describe('WbsItemsFacade', () => {
 
       store = TestBed.get(Store);
       facade = TestBed.get(SystemwbsesFacade);
-    });    
+    });
     it('loadAllSystemWbses should dispatch appropriate action', async done => {
       try {
         const storeStub = TestBed.get(Store);
@@ -192,6 +192,18 @@ describe('WbsItemsFacade', () => {
 
         facade.clearWbsTypeUpdateError();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearWbsTypeUpdateError());
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+    it('clearUpdatedWbsType should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.clearUpdatedWbsType();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsType());
         done();
       } catch (err) {
         done.fail(err);

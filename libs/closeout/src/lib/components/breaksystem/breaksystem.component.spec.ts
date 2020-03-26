@@ -1,9 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { BreaksystemComponent } from './breaksystem.component';
-import { CloseoutFacade, BreakdownPayloadModel, Breakdown } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { BreakdownPayloadModel, Breakdown } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('BreaksystemComponent', () => {
@@ -19,6 +20,7 @@ describe('BreaksystemComponent', () => {
       declarations: [ BreaksystemComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
     })
@@ -78,21 +80,5 @@ describe('BreaksystemComponent', () => {
 
     component.onEditorPreparing(fakeEl);
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
-  });
-
-  it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
-    const fakeEvent = {
-      event: {
-        keyCode : 14, // Random number not 46 (46 is delete)
-        preventDefault: function() {}
-      }
-    };
-    spyOn(fakeEvent.event, 'preventDefault');
-    component.onKeyPress(fakeEvent);
-    expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
-
-    fakeEvent.event.keyCode = 46;
-    component.onKeyPress(fakeEvent);
-    expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 });

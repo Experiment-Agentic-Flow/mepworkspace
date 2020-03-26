@@ -1,30 +1,6 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
-
-export const CUSTOMER_FEATURE_KEY = 'customer';
-
-export interface Customer {
-	accountId: string;
-	accountName: string;
-	expiration: string;
-	licenseState: number;
-	sku: string;
-	uuid: string;
-}
-
-export type Region = 'UK' | 'US' | 'CA';
-export type RegionRecord =  Record<Region, string>;
-
-export interface CustomerState {
-  list: Customer[]; // list of Customer; analogous to a sql normalized table
-  selectedId?: string; // which Customer record has been selected
-  loaded: boolean; // has the Customer list been loaded
-  error?: any; // last none error (if any)
-  deletedUserIndex: -1;
-  region: Region;
-  customer: Customer;
-  isCompanySettingsPending : boolean
-}
+import { CustomerState, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 export const initialStateCust: CustomerState = {
   list: [],
@@ -32,7 +8,7 @@ export const initialStateCust: CustomerState = {
   deletedUserIndex: -1,
   selectedId: null,
   customer: null,
-  region: null,
+  companySettings: <CompanySettings> { region: null },
   isCompanySettingsPending: false
 };
 
@@ -61,11 +37,17 @@ export function customerReducer(
     }
 
     case CustomerActionTypes.CustomerSelected: {
+      let settings = state.companySettings;
+      if(action.payload.accountId !== state.selectedId){
+        //reset companySettings only when customer is changed
+        settings = <CompanySettings> { region: null };
+      }
       state = {
         ...state,
        loaded: true,
        selectedId: action.payload.accountId,
-       customer: action.payload
+       customer: action.payload,
+       companySettings: settings
       };
       break;
     }
@@ -81,7 +63,7 @@ export function customerReducer(
     case CustomerActionTypes.CompanySettingsLoaded: {
       state = {
         ...state,
-        region: action.payload.region,
+        companySettings: action.payload,
         isCompanySettingsPending: false
       };
       break;
@@ -94,7 +76,7 @@ export function customerReducer(
       };
       break;
     }
-    
+
     case CustomerActionTypes.CustomerLoadError: {
       state = {
         ...state,

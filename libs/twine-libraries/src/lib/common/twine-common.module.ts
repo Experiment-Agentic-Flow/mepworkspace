@@ -57,6 +57,10 @@ import { UserAvatarComponent } from "./UserAvatarComponent";
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpinnerComponent } from './spinner/spinner.component';
+import { BsComponentModalComponent } from './modals/bs-component-modal.component';
+import { CreationWizardComponent } from './creation-wizard/creation-wizard.component';
+import { BscomponentComboboxComponent } from './bscomponent-combobox/bscomponent-combobox.component';
+import { NonDeletedPipe } from './pipes/pipe';
 
 @NgModule({
   imports: [
@@ -119,8 +123,12 @@ import { SpinnerComponent } from './spinner/spinner.component';
     WaitingTextComponent,
     HeaderComponent,
     UserAvatarComponent,
-    SpinnerComponent
-  ],
+    SpinnerComponent,
+    BsComponentModalComponent,
+    CreationWizardComponent,
+    BscomponentComboboxComponent,
+    NonDeletedPipe
+   ],
   exports: [
     ChipLiteModule,
     TwineCommonDirectivesModule,
@@ -172,7 +180,11 @@ import { SpinnerComponent } from './spinner/spinner.component';
     WaitingTextComponent,
     HeaderComponent,
     UserAvatarComponent,
-    SpinnerComponent
+    SpinnerComponent,
+    BsComponentModalComponent,
+    CreationWizardComponent,
+    BscomponentComboboxComponent,
+    NonDeletedPipe
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [

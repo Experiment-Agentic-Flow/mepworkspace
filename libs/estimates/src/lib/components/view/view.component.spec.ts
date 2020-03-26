@@ -1,6 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency, draft } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
@@ -14,12 +13,23 @@ import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Currency } from '@hcworkspace/utils-common';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { DuplicateEstimateViewModel, EstimateViewModel, Estimate, draft, estimateStatus } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
+
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
   @Input() estimateViewModel;
 }
+
+@Component({ selector: 'mep-edit-estimate-status', template: '' })
+class EditEstimateStatusComponentStub {
+  @Input() estimateViewModel;
+}
+
 @Pipe({ name: 'contains' })
 class ContainsPipeStub implements PipeTransform {
   transform(list: any[], filter: any) {}
@@ -62,7 +72,18 @@ describe('ViewComponent', () => {
       selectEstimate() { },
       deleteEstimate() { },
       saveEstimates() { },
+      transferWonEstimate() { },
+      reloadEstimate() { }
     };
+
+    const scheduleItemsFacadeStub = <any>{
+      resetUnassignedScheduleItems: () => {}
+    }
+
+    const stateServiceStub: StateService = <any> {
+      get featureScheduleItems$() { return of(true) },
+      get isUkLicense$() { return of(false) }
+    }
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{} },
@@ -86,13 +107,16 @@ describe('ViewComponent', () => {
         UiCommonModule,
         TranslocoTestingModule
       ],
-      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective],
+      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective, EditEstimateStatusComponentStub],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub}
+        { provide: TranslocoService, useFactory: () => translocoServiceStub},
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
   }));
@@ -306,4 +330,122 @@ describe('ViewComponent', () => {
     expect(translateSpy).toHaveBeenCalled();
   });
 
+  it('should edit estimate with correct status when the transfer pop-up is not shown on onStatusChanged event', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+
+    const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimate');
+
+    const status: estimateStatus = 'Lost';
+    const estimate: Estimate = <any>{ status: 'Draft' };
+
+    component.onStatusChanged(<any>{ item: { statusKey: status }}, estimate);
+
+    expect(component.estimateViewModel.status).toEqual(status);
+    expect(spyOnEditEstimate).toHaveBeenCalledWith(component.estimateViewModel);
+  });
+
+  it('should not set status or call estimateFacade.editEstimate when the status is the same as current one', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+
+    const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimate');
+
+    const status: estimateStatus = 'Draft';
+    const estimate: Estimate = <any>{ status: 'Draft' };
+
+    component.onStatusChanged(<any>{ item: { statusKey: status }}, estimate);
+
+    expect(component.estimateViewModel.status).toEqual(status);
+    expect(spyOnEditEstimate).not.toHaveBeenCalled();
+  });
+
+  it('should not set status or call estimateFacade.editEstimate when the transfer pop-up is shown', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimate');
+
+    const status: estimateStatus = 'Won';
+    const estimate: Estimate = <any>{ status: 'Draft' };
+
+    component.isPopupTransferVisible = true;
+    component.onStatusChanged(<any>{ item: { statusKey: status }}, estimate);
+
+    expect(component.estimateViewModel.status).toEqual(estimate.status);
+    expect(spyOnEditEstimate).not.toHaveBeenCalled();
+  });
+
+  it('should show pop-up transfer window when there is a UK license and Won status', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
+
+    const status: estimateStatus = 'Won';
+    const estimate: Estimate = <any>{ status: 'Draft' };
+
+    fixture = TestBed.createComponent(ViewComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.onStatusChanged(<any>{ item: { statusKey: status }}, estimate);
+
+    expect(component.isPopupTransferVisible).toEqual(true);
+  });
+
+  it('should not show pop-up transfer window when there is Won status but no UK license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(false));
+
+    const status: estimateStatus = 'Won';
+    const estimate: Estimate = <any>{ status: 'Draft' };
+
+    fixture = TestBed.createComponent(ViewComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.onStatusChanged(<any>{ item: { statusKey: status }}, estimate);
+
+    expect(component.isPopupTransferVisible).toEqual(false);
+  });
+
+  it('should not show pop-up transfer window when there is a UK license but no Won status', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
+
+    const status: estimateStatus = 'Lost';
+    const estimate: Estimate = <any>{ status: 'Draft' };
+
+    fixture = TestBed.createComponent(ViewComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.onStatusChanged(<any>{ item: { statusKey: status }}, estimate);
+
+    expect(component.isPopupTransferVisible).toEqual(false);
+  });
+
+  it('should call estimateFacade.transferWonEstimate on transferAndSetWonStatus', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const spyOnTransferWonEstimate = spyOn(estimateFacade, 'transferWonEstimate');
+
+    fixture = TestBed.createComponent(ViewComponent);
+    component = fixture.componentInstance;
+    component.estimateViewModel = <any>{
+      id: '1234',
+      status: 'Won'
+    };
+    fixture.detectChanges();
+    component.transferWonEstimate();
+
+    expect(spyOnTransferWonEstimate).toHaveBeenCalledWith(component.estimateViewModel.id);
+  });
+
+  it('should call estimateFacade.reloadEstimate on setPreviousStatus', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const spyOnReloadEstimate = spyOn(estimateFacade, 'reloadEstimate');
+
+    fixture = TestBed.createComponent(ViewComponent);
+    component = fixture.componentInstance;
+    component.estimateViewModel = <any>{
+      id: '1234',
+      status: 'Draft'
+    };
+    fixture.detectChanges();
+    component.setPreviousStatus();
+
+    expect(spyOnReloadEstimate).toHaveBeenCalledWith(component.estimateViewModel);
+  });
 });

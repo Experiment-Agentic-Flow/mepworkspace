@@ -6,12 +6,14 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
 import {
-  EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, Customer,
+  EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected,
   CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate,
-  ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff, LicenseFacade, DuplicateEstimateViewModel, EstimateDuplicated, EstimateViewModel
+  ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff, LicenseFacade, EstimateDuplicated
 } from "@hcworkspace/persist";
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
+import { EstimateViewModel, DuplicateEstimateViewModel, Customer } from "@hcworkspace/data-models/estimate-models";
+
 
 describe('Orchestration effects', () => {
 
@@ -231,7 +233,7 @@ describe('Orchestration effects', () => {
       expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
     });
 
-    it('should redirect to license error on license load error', () => {
+    it('should redirect to the login page on license load error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
@@ -240,7 +242,7 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.get(OrchestrationEffects);
       expect(subject.licenseLoadError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+      expect(routerSpy).toHaveBeenCalledWith(['login']);
     });
 
     it('should redirect to estimate on request trial success', () => {

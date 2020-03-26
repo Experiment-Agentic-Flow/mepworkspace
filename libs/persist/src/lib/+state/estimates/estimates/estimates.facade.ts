@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails } from './estimates.actions';
-import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
-import { BehaviorSubject } from 'rxjs';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { BehaviorSubject, of } from 'rxjs';
+import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -35,6 +35,19 @@ export class EstimatesFacade {
   estimateSetupUrlForEstimate$ = this.store.select(estimatesQuery.getEstimateSetupNavigationUrl);
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
+
+  currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
+
+  selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
+
+  private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
+
+  private EstimateEditPopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateEditPopupVisibleStatus$ = this.EstimateEditPopupVisible.asObservable();
+
+  private EstimateDuplicatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateDuplicatePopupVisibleStatus$ = this.EstimateDuplicatePopupVisible.asObservable();
 
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
@@ -80,22 +93,16 @@ export class EstimatesFacade {
     this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 
-  private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
 
   setEstimateCreatePopupVisibleStatus(status: boolean) {
     this.EstimateCreatePopupVisible.next(status)
   }
 
-  private EstimateEditPopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateEditPopupVisibleStatus$ = this.EstimateEditPopupVisible.asObservable();
 
   setEstimateEditPopupVisibleStatus(status: boolean) {
     this.EstimateEditPopupVisible.next(status);
   }
 
-  private EstimateDuplicatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateDuplicatePopupVisibleStatus$ = this.EstimateDuplicatePopupVisible.asObservable();
 
   setEstimateDuplicatePopupVisibleStatus(status: boolean) {
     this.EstimateDuplicatePopupVisible.next(status);
@@ -108,4 +115,11 @@ export class EstimatesFacade {
     this.EstimateDuplicateSpinnerVisible.next(status);
   }
 
+  transferWonEstimate(estimateId: string) {
+    this.store.dispatch(new TransferWonEstimate(estimateId));
+  }
+
+  reloadEstimate(estimate: Estimate) {
+    this.store.dispatch(new ReloadEstimate(estimate));
+  }
 }

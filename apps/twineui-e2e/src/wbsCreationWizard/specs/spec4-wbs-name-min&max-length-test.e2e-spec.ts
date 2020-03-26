@@ -13,6 +13,7 @@ describe("Min & Max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
   });
 
@@ -36,7 +37,7 @@ describe("Min & Max length validations", () => {
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test04 - Verify the max length error string", async () => {
+  it("Test04 - Verify the max length error string for WBS table name", async () => {
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.maxLength35char);
   });
 
@@ -44,16 +45,16 @@ describe("Min & Max length validations", () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
-  it("Test06 - Keystroke should be stopped upon reaching the max length plus one", async () => {
+  it("Test06 - Keystroke should be stopped upon reaching the max length plus one in WBS name field", async () => {
     expect(await wbsCreationPage.doesKeystrokeStopsOnReachingMaxLengthPlusOneName()).toBe(true);
   });
 
-  it("Test07 - On clearing the 36th character max length error message has to disappear", async () => {
+  it("Test07 - On clearing the 36th character max length error message has to disappear in WBS name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test08 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
+  it("Test08 - Ensure that the create button is enabled once the user rectifies the max length error in WBS name field", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 

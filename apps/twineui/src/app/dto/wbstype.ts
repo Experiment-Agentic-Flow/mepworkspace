@@ -16,7 +16,7 @@ export class WbsTypeDto {
     lastModifiedBy: string;
     lastModified: Date;
     isOnline: boolean;
-    wbses: WbsDto;
+    wbses: WbsDto[];
     created: Date;
     createdBy: string;
 }

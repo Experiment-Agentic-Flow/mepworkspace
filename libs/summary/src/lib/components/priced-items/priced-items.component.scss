@@ -1,3 +1,6 @@
+@import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../trimbleStyles/font.scss';
+
 #priced-items-container-wrapper {
     padding: 112px 15px 88px 15px;
     position: absolute;
@@ -7,7 +10,7 @@
     right: 0;   
 }
 
-::ng-deep #priced-items-container {
+:host ::ng-deep #priced-items-container {
     height: 100%;
     padding: 24px;
     background-color: white;
@@ -36,60 +39,137 @@
     }
 }
 
-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: white;
-    border-top: 1px solid #dddddd;
-
-    .btn-link { 
-      padding-top: 10px;
-      &:hover {
-        border: none;
-      }
-    }
-
-    .control-panel {
-        background-color: whitesmoke;
-        border-left: 1px solid #dddddd;
-
-        .separator {
-            height: 75%;
-            border-left: 1px solid #dddddd; 
-        }
-
-        .value {
-            font-size: 28px;
-        }
-    }
+.footer {
+    align-items: center;
+    padding-left:16px;
 }
 
 .edited-cell-value {
     font-weight: bold;
 }
 
-::ng-deep .dx-freespace-row td  {
+:host ::ng-deep .dx-freespace-row td  {
     border-color: transparent!important;
 }
 
-::ng-deep #priced-items-grid-export-button {
+:host ::ng-deep #priced-items-grid-export-button {
+    height: 36px;
+    width: 230px;
+}
+
+:host ::ng-deep select.form-control {
     height: 36px;
 }
 
-::ng-deep select.form-control {
-    height: 36px;
+:host ::ng-deep #priced-items-grid .dx-command-select {
+    width: 40px;
+    max-width: 40px;
+    min-width: 40px;
 }
 
-// ::ng-deep .dx-revert-button {
-//     display: none !important;
-//   }
+// These are copying editable-cell styles using vendor-column literally to only stop the stupid DevExtreme revert
+// popover from showing up for that row specifically
+:host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.vendor-column:not(.dx-focused) {
+    background-color: $col_yellow_pale_2;
+}
+  
+:host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row td.vendor-column{
+    background-color: white;
+    cursor: pointer;
+    &  > div{
+      background-color: white;
+      cursor: pointer;
+    }
+}
+  
+:host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.vendor-column{
+    background-color: $col_yellow_pale_2;
+    cursor: pointer;
+    &  > div{
+        background-color: $col_yellow_pale_2;
+        cursor: pointer;
+    }
+}
 
-// .cls .dx-revert-button {  
-//     display: none !important; 
-// }
+:host ::ng-deep #priced-items-grid .vendor-column .dx-datagrid-revert-tooltip,
+:host ::ng-deep #priced-items-grid .vendor-column div.dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content {
+    display: none;
+}
 
-// .cls .dx-datagrid-revert-tooltip {  
-//     display: none !important; 
-// }
+:host ::ng-deep #priced-items-grid .item-description-column {
+    position: relative;
+    overflow: visible !important;
+    & .multiquote-cell {
+        padding-right: 98px;
+        overflow-y: visible;
+    }
+
+    & .item-description-text {
+        overflow-x: hidden;
+        text-overflow: ellipsis;
+    }
+
+    & .multiquote-tooltip {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        height: 24px;
+        border: 1px solid #804B99;
+        border-radius: 12px;
+        color: #804B99;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        padding: 0px 8px;
+        overflow-y: visible;
+    }
+}
+
+:host ::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip-popup {
+    display: none;
+    position: absolute;
+    top: 32px;
+    line-height: initial;
+    color: black;
+    background-color: white;
+    padding: 8px;
+    box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+    border-radius: 3px;
+}
+
+:host ::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip:hover .multiquote-tooltip-popup {
+    display: block;
+    z-index: 1;
+}
+
+#send-quote-button {
+    align-self: center;
+    margin-left: 12px;
+}
+
+::ng-deep #summary-toast-success .dx-overlay-content.dx-toast-success.dx-toast-content.dx-resizable {
+    background-color: $col_green_dark;
+    opacity: 0.9 !important;
+    border-radius: 4px;
+    width: 160px !important;
+    padding: 16px 8px;
+    position: fixed;
+    transform: none !important;
+    bottom: 88px;
+    right: 14px;
+    top: unset !important;
+    left: unset !important;
+
+    & .dx-toast-message {
+        font-family: $primary_font;
+        font-size: 12px;
+        font-weight: 100;
+        padding-left: 8px;
+    }
+
+    & .dx-toast-icon {
+        height: 16px;
+        width: 16px;
+    }
+}

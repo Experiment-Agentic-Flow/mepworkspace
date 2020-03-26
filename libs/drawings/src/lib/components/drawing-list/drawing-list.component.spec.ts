@@ -10,7 +10,7 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('DrawingListComponent', () => {
 
@@ -72,6 +72,7 @@ describe('DrawingListComponent', () => {
                 BusyStubDirective
             ],
             providers: [
+                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
                 { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
                 { provide: StateService, useValue: { canDeleteDrawing() { return of(); } } }
             ]

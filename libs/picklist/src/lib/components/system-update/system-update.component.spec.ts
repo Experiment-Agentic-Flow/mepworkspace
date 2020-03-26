@@ -1,13 +1,14 @@
 import * as dialog from 'devextreme/ui/dialog';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
-import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
+import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { of } from 'rxjs';
+import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -76,6 +77,11 @@ const scheduleItemsFacade: ScheduleItemsFacade = <any> {
 describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
+  let mockAptrinsic: AptrinsicService;
+
+  mockAptrinsic = <any> {
+    aptrinsicTrack(event, params) {}
+  };
 
   beforeEach(async(() => {
 
@@ -91,6 +97,7 @@ describe('SystemUpdateComponent', () => {
       ],
       providers: [
         {provide: ScheduleItemsFacade, useValue: scheduleItemsFacade },
+        {provide: AptrinsicService, useFactory: () => mockAptrinsic},
         {
           provide: DomSanitizer, useValue: {
             sanitize: () => 'safeString',
@@ -235,27 +242,6 @@ describe('SystemUpdateComponent', () => {
       fixture.detectChanges();
       expect(spy).not.toHaveBeenCalled();
     });
-  
-    it('should set the estimate picklist items jobitem to true if the estimate has a jobitem and validation passed', () => {
-      component.systemForEstimate.jobItem = true;
-      component.systemForEstimate.pickLists = <any>[
-        { id: "PL1", jobItem: false },
-        { id: "PL2", jobItem: false }
-      ]
-      component.onSaveSystem({
-        validationGroup: {
-          validate(){
-            return {
-              isValid: true
-            }
-          }
-        }
-      });      
-      expect(component.systemForEstimate.pickLists).toEqual(<any>[
-        { id: "PL1", jobItem: true },
-        { id: "PL2", jobItem: true }
-      ]);
-    });
 
     it('should set the estimate picklist  to the trackPickListSelects if estimate doesnt have a jobitem and validation passed', () => {
       component.trackPicklistSelects = <any>[
@@ -280,7 +266,7 @@ describe('SystemUpdateComponent', () => {
       ]);
     });
 
-    it('should set the trackPickListSelects array to empty if validation passed', () => {
+    it('should NOT set the trackPickListSelects array to empty if validation passed (we need that data)', () => {
       component.trackPicklistSelects = <any>[
         { id: "TPL1"},
         { id: "TPL2"}
@@ -296,7 +282,10 @@ describe('SystemUpdateComponent', () => {
           }
         }
       });      
-      expect(component.trackPicklistSelects).toEqual(<any>[ ]);
+      expect(component.trackPicklistSelects).toEqual(<any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]);
     });
 
     it('should not set the trackPickListSelects array to empty if validation failed', () => {
@@ -320,17 +309,6 @@ describe('SystemUpdateComponent', () => {
         { id: "TPL2"}
       ]);
     });
-  });
-
-
- it('materialCount should return the estimate picklists length', () => {
-    component.systemForEstimate.pickLists = <any>[
-    { id: "PL1", jobItem: false },
-    { id: "PL2", jobItem: false }
-  ];
-
-  expect(component.materialsCount()).toEqual(2);
-
   });
 
   it('should emit on remove system', () => {

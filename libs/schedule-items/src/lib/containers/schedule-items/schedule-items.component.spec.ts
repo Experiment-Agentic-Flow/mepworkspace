@@ -1,12 +1,15 @@
 import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { ScheduleItemsComponent } from './schedule-items.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject, BehaviorSubject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
+import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { RouterTestingModule } from '@angular/router/testing';
+import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 
 describe('ScheduleItemsComponent', () => {
 
@@ -19,18 +22,25 @@ describe('ScheduleItemsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule, RouterTestingModule],
       declarations: [
         ScheduleItemsComponent,
         MockComponent(ScheduleItemsListComponent)
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         {
           provide: StateService, useValue: {
             estimateName$: of()
           }
-        }
+        },
+        { 
+          provide: ScheduleItemsNavigationService, 
+          useValue: {
+            menuEstimateSetupItems$: of([])
+          } 
+        },
       ]
     })
       .compileComponents();
@@ -82,4 +92,18 @@ describe('ScheduleItemsComponent', () => {
     exportButton = fixture.debugElement.query(By.css('[data-test="export-button"]'));
     expect(exportButton).not.toBe(null);
   });
+
+
+  it("the button 'Next:Systems' should be enabled when the component loads", () => {
+    const fixture = TestBed.createComponent(ScheduleItemsComponent);
+    
+    // Act
+    fixture.detectChanges();
+
+    // Assert
+    const nextSystemButton = fixture.debugElement.query(By.css("#btnNextSystems")).injector.get(DxButtonTestDoubleComponent);
+    expect(nextSystemButton.disabled).toBeFalsy();
+  });
+
 });
+
