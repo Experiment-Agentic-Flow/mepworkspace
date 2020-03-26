@@ -1,11 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
-import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
-const jsonCLCreationData = require('../testData/data.json');
 
 describe("Multi dimensional pricing toggle validations", () => {
 
