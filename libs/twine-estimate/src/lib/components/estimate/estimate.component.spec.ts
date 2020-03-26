@@ -460,4 +460,46 @@ describe('EstimateComponent', () => {
     component.ngOnInit();
     expect(costTypesSpy).toHaveBeenCalled();
   })
+
+  it('un hide the column', () => {
+    let column_index = 2;
+    let type = 'left';
+    component.unhideColumn(column_index, type);
+    expect(component.estimateColumns[column_index].hidden).toBe(false);
+  });
+
+  it('un hide the left column', () => {
+    let column_index = 2;
+    let menuCommand = new ContextMenuCommand('estimateItems.UnhideColumnLeft', 'test', new CommandRouter(), 2)
+    component.columnFilter(column_index, menuCommand);
+    expect(component.estimateColumns[column_index - 1].hidden).toBe(false);
+  });
+
+  it('un hide the right column', () => {
+    let column_index = 2;
+    let menuCommand = new ContextMenuCommand('estimateItems.UnhideColumnRight', 'test', new CommandRouter(), 2)
+    component.columnFilter(column_index, menuCommand);
+    expect(component.estimateColumns[column_index + 1].hidden).toBe(false);
+  });
+
+  it('hide column', () => {
+    let column_index = 2;
+    let menuCommand = new ContextMenuCommand('estimateItems.HideColumn', 'test', new CommandRouter(), 2)
+    component.columnFilter(column_index, menuCommand);
+    expect(component.estimateColumns[column_index].hidden).toBe(false);
+  });
+
+  it('remove column', () => {
+    let column_index = 2;
+    let menuCommand = new ContextMenuCommand('estimateItems.RemoveColumn', 'test', new CommandRouter(), 2)
+    component.columnFilter(column_index, menuCommand);
+    expect(component.estimateColumns[column_index].hidden).toBe(false);
+  });
+
+  it('else part of column filter', () => {
+    let column_index = 2;
+    let menuCommand = new ContextMenuCommand('test.column', 'test', new CommandRouter(), 2)
+    component.columnFilter(column_index, menuCommand);
+    expect(component.columnFilter(column_index, menuCommand)).toBe(true);
+  });
 });
