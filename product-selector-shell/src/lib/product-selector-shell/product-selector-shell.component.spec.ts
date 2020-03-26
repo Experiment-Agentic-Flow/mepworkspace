@@ -27,6 +27,7 @@ import {
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
+import { HttpErrorResponse } from '@angular/common/http';
 
 const mockedState = {
   Error: {
@@ -177,39 +178,58 @@ describe('ProductSelectorShellComponent', () => {
 
   using
     .cases(
-      [null, null],
-      [undefined, null],
-      ['error', JSON.stringify('error')],
-      [{ errorMessage: 'error' }, JSON.stringify({ errorMessage: 'error' })]
+      [null, undefined, 0],
+      [undefined, undefined, 0],
+      ['error', undefined, 0],
+      [{ errorMessage: 'error' }, undefined, 0],
+      [
+        new HttpErrorResponse({ error: 'unauthorized', status: 401 }),
+        JSON.stringify(
+          new HttpErrorResponse({ error: 'unauthorized', status: 401 })
+        ),
+        1
+      ],
+      [
+        new HttpErrorResponse({ error: 'forbidden', status: 403 }),
+        JSON.stringify(
+          new HttpErrorResponse({ error: 'forbidden', status: 403 })
+        ),
+        1
+      ],
+      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0]
     )
-    .it('setError', (mockedError, expectedCurrentError) => {
-      store.setState({
-        ...mockedState,
-        Error: { error: mockedError, warning: null }
-      });
-      component.boundObjectName = 'bndObjName';
-      window[component.boundObjectName] = {
-        setErrorCode(param: string) {
-          return param;
-        }
-      };
-      spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
-        () => {}
-      );
-      spyOn((component as any).handlerService, 'handleError').and.callFake(
-        () => {}
-      );
+    .it(
+      'setError',
+      (mockedError, expectedCurrentError, setErrorCodeCalledTimes) => {
+        store.setState({
+          ...mockedState,
+          Error: { error: mockedError, warning: undefined }
+        });
+        component.boundObjectName = 'bndObjName';
+        window[component.boundObjectName] = {
+          setErrorCode(param: string) {
+            return param;
+          }
+        };
+        spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
+          () => {}
+        );
+        spyOn((component as any).handlerService, 'handleError').and.callFake(
+          () => {}
+        );
+        (component as any).currentError = undefined;
 
-      (component as any).setError();
+        (component as any).setError();
 
-      expect((component as any).currentError).toEqual(expectedCurrentError);
-      expect(
-        window[component.boundObjectName].setErrorCode
-      ).toHaveBeenCalledTimes(1);
-      expect(
-        (component as any).handlerService.handleError
-      ).toHaveBeenCalledTimes(1);
-    });
+        expect((component as any).currentError).toEqual(expectedCurrentError);
+        expect(
+          window[component.boundObjectName].setErrorCode
+        ).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
+        expect(
+          (component as any).handlerService.handleError
+        ).toHaveBeenCalledTimes(1);
+      }
+    );
 
   using
     .cases([null, 0], [{ name: 'warningName', type: 'warning' }, 1])
