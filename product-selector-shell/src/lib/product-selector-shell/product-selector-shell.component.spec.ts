@@ -26,7 +26,7 @@ import {
 } from '../+state/ps-shell.reducer';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-// import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
+import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 
 const mockedState = {
   Error: {
@@ -90,7 +90,7 @@ describe('ProductSelectorShellComponent', () => {
       ],
       providers: [
         ErrorHandlerService,
-        // AptrinsicService,
+        AptrinsicService,
         { provide: ErrorHandler, useClass: ErrorHandlerService },
         {
           provide: 'msdsApiUrl',
@@ -252,30 +252,30 @@ describe('ProductSelectorShellComponent', () => {
       );
     });
 
-  // using
-  //   .cases(
-  //     [AptrinsicService.tagPlaceButtonName, AptrinsicService.tagPlaceButton],
-  //     [AptrinsicService.tagEditButtonName, AptrinsicService.tagEditButton]
-  //   )
-  //   .it('clickedPrimaryButton', (buttonName, eventCalled) => {
-  //     component.primaryButtonTextName = buttonName;
+  using
+    .cases(
+      [AptrinsicService.tagPlaceButtonName, AptrinsicService.tagPlaceButton],
+      [AptrinsicService.tagEditButtonName, AptrinsicService.tagEditButton]
+    )
+    .it('clickedPrimaryButton', (buttonName, eventCalled) => {
+      component.primaryButtonTextName = buttonName;
 
-  //     spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
-  //     component.primaryButtonClick();
+      component.primaryButtonClick();
 
-  //     expect(
-  //       (component as any).aptrinsicService.aptrinsicTrack
-  //     ).toHaveBeenCalledWith(eventCalled, {});
-  //   });
+      expect(
+        (component as any).aptrinsicService.aptrinsicTrack
+      ).toHaveBeenCalledWith(eventCalled, {});
+    });
 
-  // it('clickedSecondaryButton', () => {
-  //   spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+  it('clickedSecondaryButton', () => {
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
-  //   component.secondaryButtonClick();
+    component.secondaryButtonClick();
 
-  //   expect(
-  //     (component as any).aptrinsicService.aptrinsicTrack
-  //   ).toHaveBeenCalledWith(AptrinsicService.tagCancelButton, {});
-  // });
+    expect(
+      (component as any).aptrinsicService.aptrinsicTrack
+    ).toHaveBeenCalledWith(AptrinsicService.tagCancelButton, {});
+  });
 });

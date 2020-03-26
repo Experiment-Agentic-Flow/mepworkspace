@@ -11,10 +11,22 @@ describe('AptrinsicService', () => {
     TestBed.configureTestingModule({
       providers: [AptrinsicService]
     });
+    aptrinsicService = TestBed.get(AptrinsicService);
   }));
 
   it('should create', () => {
-    aptrinsicService = TestBed.get(AptrinsicService);
     expect(aptrinsicService).toBeTruthy();
+  });
+
+  it('should call track', () => {
+    window[aptrinsicService.aptrinsic] = () => {};
+    spyOn(window as any, aptrinsicService.aptrinsic).and.callFake(() => {});
+    aptrinsicService.aptrinsicTrack({}, {});
+    expect(window[aptrinsicService.aptrinsic]).toHaveBeenCalledTimes(1);
+    expect(window[aptrinsicService.aptrinsic]).toHaveBeenCalledWith(
+      'track',
+      {},
+      {}
+    );
   });
 });
