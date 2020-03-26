@@ -22,7 +22,9 @@ export class EstimateGridPage {
   systemViewsSection = element(by.id("views-dropdown-list"));
   systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
   itemDescriptionColHeader = element(by.id("headerItemDescription"));
+  itemDesSortIndicator = element(by.css("div[id='headerItemDescription'] span"))
   takeoffQuantityColHeader = element(by.id("headerTakeoffQuantity"));
+  takeoffQuantitySortIndicator = element(by.css("div[id='headerTakeoffQuantity'] span"));
   laborHoursColHeader = element(by.id("headerLaborHours"));
   laborTotalColHeader = element(by.id("headerLaborTotal"));
   materialPriceColHeader = element(by.id("headerMaterialPrice"));
@@ -207,6 +209,34 @@ export class EstimateGridPage {
       await arr.push(text);
     });
     return await arr;
+  };
+
+  public async clickItemDescSortIndicator() {
+    await this.itemDesSortIndicator.click();
+  };
+
+  public async isAscendingSortIndicatorDisplayedNextToItemDescColHeader(): Promise<boolean> {
+    const result = await this.itemDesSortIndicator.getAttribute("class");
+
+    if (result === 'ticons ticons-arrow_upward') {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isDescendingSortIndicatorDisplayedNextToItemDescColHeader(): Promise<boolean> {
+    const result = await this.itemDesSortIndicator.getAttribute("class");
+
+    if (result === 'ticons ticons-arrow_downward') {
+      return true;
+    }
+
+    else {
+      return false;
+    }
   };
 
   public async pushAddedItemsToTheTakeoffOrderList(): Promise<string[]> {
