@@ -94,7 +94,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.addSystemsButton);
 
         await this.addSystemsButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -104,7 +103,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterColdAddSystem);
 
         await this.potableWaterColdAddSystem.click();
-        await browser.sleep(5000);
 
     };
 
@@ -114,7 +112,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.saveSystemButton);
 
         await this.saveSystemButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -123,7 +120,9 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterColdSystemDisplayed);
 
-        return await this.potableWaterColdSystemDisplayed.getText();
+        let result = await this.potableWaterColdSystemDisplayed.getText();
+
+        return result;
 
     };
 
@@ -132,17 +131,18 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.copperTypeLPressAddedPicklist);
 
-        return await this.copperTypeLPressAddedPicklist.getText();
+        let result = await this.copperTypeLPressAddedPicklist.getText();
+
+        return result;
+
     };
 
     public async clickEditPencilIcon(rowNumber): Promise<any> {
 
-        //const browserWaitHelper = new BrowserWaitHelper();
-        await browser.sleep(6000);
-        //await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.editPencilIcon);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.editPencilIcon);
        
         await this.editPencilIcon.get(rowNumber).click();
-        await browser.sleep(5000);
                 
     };
 
@@ -152,7 +152,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorDisplayedPotableWaterColdSystem);
 
         await this.colorDisplayedPotableWaterColdSystem.click();
-        await browser.sleep(5000);
 
     };
 
@@ -162,7 +161,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorPopupNavyBlue);
 
         await this.colorSelectorPopupNavyBlue.click();
-        await browser.sleep(5000);
         
     };
 
@@ -172,7 +170,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.saveButton);
 
         await this.saveButton.click();
-        await browser.sleep(5000);
         
     };
 
@@ -181,7 +178,10 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.newColorDisplayedPotableWaterColdNavyBlue);
 
-        return await this.newColorDisplayedPotableWaterColdNavyBlue.getCssValue('background-color');
+        let result = await this.newColorDisplayedPotableWaterColdNavyBlue.getCssValue('background-color');
+
+        return result;
+
     };
 
     public async changeTextOnSystemNameEditField(name): Promise<any> {
@@ -190,10 +190,8 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.systemNameEditField);
 
         await this.systemNameEditField.clear();
-        await browser.sleep(5000);
 
         await this.systemNameEditField.sendKeys(name);
-        await browser.sleep(5000);
 
     };
 
@@ -203,7 +201,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.heatingHotWaterReturnAddSystem);
 
         await this.heatingHotWaterReturnAddSystem.click();
-        await browser.sleep(5000);
 
     };
 
@@ -213,7 +210,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.trashCanIcon);
 
         await this.trashCanIcon.get(rowNumber).click();
-        await browser.sleep(5000);
 
     };
 
@@ -222,15 +218,20 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionRingPlasticFittingsAddedPicklist);
 
-        return await this.PEXCrimpExpansionRingPlasticFittingsAddedPicklist.getText();
-    }
+        let result = await this.PEXCrimpExpansionRingPlasticFittingsAddedPicklist.getText();
+
+        return result;
+
+    };
 
     public async returnPEXCrimpExpansionRingBrassFittingsAddedPicklist(): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionRingBrassFittingsAddedPicklist);
 
-        return await this.PEXCrimpExpansionRingBrassFittingsAddedPicklist.getText();
+        let result = await this.PEXCrimpExpansionRingBrassFittingsAddedPicklist.getText();
+
+        return result;
 
     };
 
@@ -240,7 +241,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.cancelAddSystemButton);
 
         await this.cancelAddSystemButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -250,7 +250,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.condenserWaterAddSystem);
 
         await this.condenserWaterAddSystem.click();
-        await browser.sleep(5000);
         
     };
 
@@ -260,7 +259,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.pickListDropdownEditorIcon);
 
         await this.pickListDropdownEditorIcon.get(rowNumber).click();
-        await browser.sleep(5000);
 
     };
 
@@ -269,8 +267,7 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.copperTypeL955SolderPicklistDropdown);
 
-        this.copperTypeL955SolderPicklistDropdown.click();
-        await browser.sleep(5000);        
+        this.copperTypeL955SolderPicklistDropdown.click();        
 
     };
 
@@ -279,7 +276,9 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.copperTypeL955SolderedAddedPicklist);
         
-        return await this.copperTypeL955SolderedAddedPicklist.getText();
+        let result = await this.copperTypeL955SolderedAddedPicklist.getText();
+
+        return result;
 
     };
 
@@ -288,7 +287,10 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterColdSystemDisplayed);
        
-        return await this.potableWaterColdSystemDisplayed.isPresent();
+        let result = await this.potableWaterColdSystemDisplayed.isPresent();
+
+        return result;
+
     };
 
     public async selectCondensateSteamAddSytem(): Promise<any> {
@@ -297,7 +299,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.condensateSteamAddSytem);
        
         await this.condensateSteamAddSytem.click();
-        await browser.sleep(5000);
 
     };
 
@@ -307,7 +308,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.addPicklistButton);
        
         await this.addPicklistButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -317,7 +317,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.forgedSteel3000ThreadPicklistDropdown);
        
         await this.forgedSteel3000ThreadPicklistDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -326,7 +325,10 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.forgedSteel3000ThreadAddedPicklist);
        
-        return await this.forgedSteel3000ThreadAddedPicklist.getText();
+        let result = await this.forgedSteel3000ThreadAddedPicklist.getText();
+
+        return result;
+
     };
 
     public async clickCreateNewSystemButton(): Promise<any> {
@@ -335,13 +337,11 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.createNewSystemButton);
        
         await this.createNewSystemButton.click();
-        await browser.sleep(5000);
 
     };
     
     public async sendKeysOneCharAtATime(estimateName, element): Promise<any> {
 
-        await browser.sleep(100);
 
         for (let i = 0; i < estimateName.length; i++) {
             
@@ -357,10 +357,8 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.nameTextBoxCreateNewSystem);
        
         await this.nameTextBoxCreateNewSystem.clear();
-        await browser.sleep(5000);
 
         await this.sendKeysOneCharAtATime(name, this.nameTextBoxCreateNewSystem);
-        await browser.sleep(5000);
 
     };
 
@@ -371,7 +369,6 @@ export class SystemsPicklistPage {
        
         let USCustomary = 0;
         await this.USCustomaryUnitsFeetInchesRadioButton.get(USCustomary).click();
-        await browser.sleep(5000);
 
     };
 
@@ -382,7 +379,6 @@ export class SystemsPicklistPage {
        
         let Metric = 1;
         await this.metricCentimetersMetersRadioButton.get(Metric).click();
-        await browser.sleep(5000);
 
     };
 
@@ -392,7 +388,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.saveSystemButtonCreateNewSystem);
 
         await this.saveSystemButtonCreateNewSystem.click();
-        await browser.sleep(5000);
         
     };
 
@@ -401,7 +396,9 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.testSystemNameSystemDisplayed);
         
-        return await this.testSystemNameSystemDisplayed.getText();
+        let result = await this.testSystemNameSystemDisplayed.getText();
+        
+        return result;
 
     };
 
@@ -410,7 +407,9 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.allStaticEstimateNames);
        
-        return await this.allStaticEstimateNames.count();
+        let result = await this.allStaticEstimateNames.count();
+
+        return result;
 
     };
 
@@ -419,7 +418,9 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.systemNameIsRequiredNewSystem);
        
-        return await this.systemNameIsRequiredNewSystem.get(0).getText();
+        let result = await this.systemNameIsRequiredNewSystem.get(0).getText();
+
+        return result;
 
     };
 
@@ -428,7 +429,9 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.unitsIsRequiredNewSystem);
        
-        return await this.unitsIsRequiredNewSystem.get(1).getText();
+        let result = await this.unitsIsRequiredNewSystem.get(1).getText();
+
+        return result;
 
     };
 
@@ -438,7 +441,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.nextBeginTakeoffButton);
        
         await this.nextBeginTakeoffButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -447,7 +449,9 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.picklistItems);
        
-        return await this.picklistItems.get(rowNumber).getAttribute('value');
+        let result = await this.picklistItems.get(rowNumber).getAttribute('value');
+
+        return result;
         
     };
 
@@ -457,7 +461,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.removeThisSystemButton);
        
         await this.removeThisSystemButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -467,16 +470,17 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.removeSystemOnPopupButton);
        
         await this.removeSystemOnPopupButton.click();
-        await browser.sleep(5000);
 
     };
 
     public async returnJobItemsSystemDisplayed(): Promise<any> {
 
-        //const browserWaitHelper = new BrowserWaitHelper();
-        //await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.jobItemsSystemDisplayed);
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.jobItemsSystemDisplayed);
       
-        return await this.jobItemsSystemDisplayed.getText();
+        let result = await this.jobItemsSystemDisplayed.getText();
+
+        return result;
 
     };
 
@@ -486,7 +490,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.cancelRemoveSystemOnPopupButton);
       
         await this.cancelRemoveSystemOnPopupButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -496,7 +499,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.chilledWaterReturnAddSystem);
       
         await this.chilledWaterReturnAddSystem.click();
-        await browser.sleep(5000);
 
     };
 
@@ -506,7 +508,6 @@ export class SystemsPicklistPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.sanitaryWasteUnderGroundAddSystem);
       
         await this.sanitaryWasteUnderGroundAddSystem.click();
-        await browser.sleep(5000);
 
     };
 
@@ -515,7 +516,9 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilInvisibilityOf(SystemsPicklistPage.timeout, this.mepBusySpinner);
         
-        return await true;
+        let result = await true;
+
+        return result;
 
     };
 

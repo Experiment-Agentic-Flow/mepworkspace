@@ -14,7 +14,6 @@ export class UploadDrawingsHelper {
         let drawingName = 'AutoCountDrawingPDF.pdf';        
 
         await uploadDrawingsPage.uploadFile(drawingName);
-        await browser.sleep(5000);
 
     };
 
@@ -22,8 +21,10 @@ export class UploadDrawingsHelper {
 
         const uploadDrawingsPage = new UploadDrawingsPage();
         let rowNumber = 0;
+
+        let result = await uploadDrawingsPage.getDrawingName(rowNumber);
                 
-        return  await uploadDrawingsPage.getDrawingName(rowNumber);
+        return result;
 
     };
  

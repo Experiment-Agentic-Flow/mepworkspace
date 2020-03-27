@@ -23,7 +23,6 @@ export class SummaryPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.pricedItemsLink);
 
         await this.pricedItemsLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -33,7 +32,6 @@ export class SummaryPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.quotedItemsLink);
 
         await this.quotedItemsLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -43,7 +41,6 @@ export class SummaryPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(SummaryPage.timeout, this.nextCloseoutButton);
 
         await this.nextCloseoutButton.click();
-        await browser.sleep(5000);
 
     };
 

@@ -46,7 +46,9 @@ export class UploadDrawingsPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.allDrawingsInTheDrawingList);
 
-        return await this.allDrawingsInTheDrawingList.count();
+        let results = await this.allDrawingsInTheDrawingList.count();
+
+        return results;
 
     };
 
@@ -55,7 +57,9 @@ export class UploadDrawingsPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileName);
 
-        return await this.fileUploaderFileName.getText();
+        let results = await this.fileUploaderFileName.getText();
+
+        return results;
 
     };
 
@@ -64,7 +68,9 @@ export class UploadDrawingsPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileSize);
 
-        return await this.fileUploaderFileSize.getText();
+        let results = await this.fileUploaderFileSize.getText();
+
+        return results;
 
     };
 
@@ -73,7 +79,9 @@ export class UploadDrawingsPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.fileUploaderFileStatusMessage);
 
-        return await this.fileUploaderFileStatusMessage.getText();
+        let results = await this.fileUploaderFileStatusMessage.getText();
+
+        return results;
 
     };
 
@@ -82,7 +90,9 @@ export class UploadDrawingsPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingName);
 
-        return await this.drawingName.get(rowNumber).getText();
+        let results = await this.drawingName.get(rowNumber).getText();
+
+        return results;
 
     };
 
@@ -91,7 +101,9 @@ export class UploadDrawingsPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingScale);
 
-        return await this.drawingScale.first().getText();
+        let results = await this.drawingScale.first().getText();
+
+        return results;
 
     };
 
@@ -100,7 +112,9 @@ export class UploadDrawingsPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(UploadDrawingsPage.timeout, this.drawingUploadDateTime);
 
-        return await this.drawingUploadDateTime.getText();
+        let results = await this.drawingUploadDateTime.getText();
+
+        return results;
 
     };
 
@@ -110,7 +124,6 @@ export class UploadDrawingsPage {
         await browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.nextSelectSystemsButton);
 
         await this.nextSelectSystemsButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -120,7 +133,6 @@ export class UploadDrawingsPage {
         await browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.continueWithoutDrawingsLink);
 
         await this.continueWithoutDrawingsLink.click();
-        await browser.sleep(5000);
 
     };    
      

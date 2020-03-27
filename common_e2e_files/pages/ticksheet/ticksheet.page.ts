@@ -51,7 +51,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.startTakeoffButton);
 
         await this.startTakeoffButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -61,7 +60,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.picklistDropdown);
 
         await this.picklistDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -71,7 +69,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.copperTypeL955SolderedPicklistDropdown);
 
         await this.copperTypeL955SolderedPicklistDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -81,7 +78,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.itemDescriptionsDropdown);
 
         await this.itemDescriptionsDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -91,7 +87,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.sizeDropdown);
 
         await this.sizeDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -101,7 +96,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneAndOneFourthSizeDropdown);
 
         await this.oneAndOneFourthSizeDropdown.click();
-        await browser.sleep(5000);
 
     };
     
@@ -111,10 +105,8 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.quantityTextbox);
                 
         await this.quantityTextbox.click();
-        await browser.sleep(5000);
         
         await this.quantityTextbox2.sendKeys(value);
-        await browser.sleep(5000);
 
     };
 
@@ -124,7 +116,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.checkbox);
 
         await this.checkbox.click();
-        await browser.sleep(5000);
 
     };
 
@@ -134,7 +125,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.endTakeoffButton);
 
         await this.endTakeoffButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -144,7 +134,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.nextSummaryButton);
 
         await this.nextSummaryButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -154,7 +143,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.cap619AirChamberFittingX6ItemDescriptionDropdown);
 
         await this.cap619AirChamberFittingX6ItemDescriptionDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -164,7 +152,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.cap617TubeCapCItemDescriptionDropdown);
 
         await this.cap617TubeCapCItemDescriptionDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -174,7 +161,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneHalfFor619AirChamberFittingX6SizeDropdown);
 
         await this.oneHalfFor619AirChamberFittingX6SizeDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -184,7 +170,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown);
 
         await this.castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -194,7 +179,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.sixteenthBendItemDescriptionDropdown);
 
         await this.sixteenthBendItemDescriptionDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -204,7 +188,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneAndOneHalfForSixteenthBendSizeDropdown);
 
         await this.oneAndOneHalfForSixteenthBendSizeDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -214,7 +197,6 @@ export class TicksheetPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.projectDrawingsText);
 
         await this.projectDrawingsText.click();
-        await browser.sleep(5000);
 
     };
  

@@ -44,7 +44,9 @@ export class CloseoutBreakdownFactoringPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.definingBreakdownsText);
 
-        return await this.definingBreakdownsText.getText();
+        let result = await this.definingBreakdownsText.getText();
+
+        return result;
 
     };
 
@@ -54,7 +56,6 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.addABreakdownButton);
 
         await this.addABreakdownButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -64,7 +65,6 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.breakdownDropdown);
 
         await this.breakdownDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -74,7 +74,6 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdown);
 
         await this.systemBreakdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -83,7 +82,9 @@ export class CloseoutBreakdownFactoringPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
-        return await this.systemBreakdownText.getText();
+        let result = await this.systemBreakdownText.getText();
+
+        return result;
 
     };
 
@@ -93,7 +94,6 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdown);
 
         await this.drawingBreakdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -102,7 +102,9 @@ export class CloseoutBreakdownFactoringPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
 
-        return await this.drawingBreakdownText.getText();
+        let result = await this.drawingBreakdownText.getText();
+
+        return result;
 
     };
 
@@ -112,7 +114,6 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.deleteBreakdownTrashCanButton);
 
         await this.deleteBreakdownTrashCanButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -122,7 +123,6 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.removeBreakdownConfirmationButton);
 
         await this.removeBreakdownConfirmationButton.click();
-        await browser.sleep(5000);
 
     };
     
@@ -131,7 +131,9 @@ export class CloseoutBreakdownFactoringPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
-        return await this.systemBreakdownText.isPresent();
+        let result = await this.systemBreakdownText.isPresent();
+
+        return result;
 
     };
 
@@ -140,7 +142,9 @@ export class CloseoutBreakdownFactoringPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
 
-        return await this.drawingBreakdownText.isPresent();
+        let result = await this.drawingBreakdownText.isPresent();
+
+        return result;
 
     };
 
@@ -150,10 +154,8 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.globalFactorTextBox);
 
         await this.globalFactorTextBox.click();
-        await browser.sleep(5000);
 
         await this.globalFactorTextBox2.sendKeys(value);
-        await browser.sleep(5000);
 
     };
 
@@ -162,7 +164,9 @@ export class CloseoutBreakdownFactoringPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.totalGlobalHours);
 
-        return await this.totalGlobalHours.getText();
+        let result = await this.totalGlobalHours.getText();
+
+        return result;
 
     };
 
@@ -172,7 +176,6 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.openSpaceOnPage);
 
         await this.openSpaceOnPage.click();
-        await browser.sleep(5000);
 
     };
 
@@ -182,7 +185,6 @@ export class CloseoutBreakdownFactoringPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.switchBreakdownButton);
 
         await this.switchBreakdownButton.click();
-        await browser.sleep(5000);
 
     };
  

@@ -23,7 +23,6 @@ export class CloseoutHelper {
         const menuPage = new MenuPage();
 
         await menuPage.clickCloseoutLink();
-        await browser.sleep(5000);
 
     };
     
@@ -49,7 +48,7 @@ export class CloseoutHelper {
 
         result[7] = await closeoutPage.returnIndirectLaborTitleName();
 
-        return await result;
+        return result;
 
     };
 
@@ -59,13 +58,10 @@ export class CloseoutHelper {
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
-        await browser.sleep(5000);
 
     };
 
@@ -83,7 +79,7 @@ export class CloseoutHelper {
 
         result[3] = await closeoutDirectLaborPage.returnApprenticeTitleName();
 
-        return await result;
+        return result;
 
     };
 
@@ -95,23 +91,17 @@ export class CloseoutHelper {
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await menuPage.clickTakeoffLink();
-        await browser.sleep(5000);
 
         await headerPage.clickMenuOnTakeoffScreenButton();
-        await browser.sleep(5000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);        
         
         let value = 123;
         await closeoutDirectLaborPage.enterValueInAverageCrewRateCostTextBox(value);
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickOutsideGrid();
-        await browser.sleep(5000);
 
     };
 
@@ -121,7 +111,7 @@ export class CloseoutHelper {
 
         let result = await closeoutDirectLaborPage.returnValueInAverageCrewRateCostTextBox();
 
-        return await result;
+        return result;
 
     };
 
@@ -132,13 +122,10 @@ export class CloseoutHelper {
         const closeoutPage = new CloseoutPage();        
 
         await menuPage.clickSummaryLink();
-        await browser.sleep(15000);
 
         await summaryPage.clickNextCloseoutButton();
-        await browser.sleep(15000);
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);
 
     };
 
@@ -147,20 +134,15 @@ export class CloseoutHelper {
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await this.sharedStepsForCloseoutDirectLaborCrewRate();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
-        await browser.sleep(5000);
 
         let value = '123';
         await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCenterGrid();
-        await browser.sleep(5000);
 
     };
 
@@ -170,7 +152,7 @@ export class CloseoutHelper {
 
         let result = await closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
 
-        return await result;
+        return result;
 
     };
 
@@ -179,20 +161,15 @@ export class CloseoutHelper {
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await this.sharedStepsForCloseoutDirectLaborCrewRate();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
-        await browser.sleep(5000);
 
         let value = '123';
         await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCenterGrid();
-        await browser.sleep(5000);
 
     };
 
@@ -200,7 +177,7 @@ export class CloseoutHelper {
 
         let result = await this.verifyCloseoutLaborDirectLaborCrewRateDefaultOption();
 
-        return await result;
+        return result;
 
     };
 
@@ -211,31 +188,22 @@ export class CloseoutHelper {
         const closeoutPage = new CloseoutPage();
 
         await menuPage.clickSystemsLink();
-        await browser.sleep(5000);
 
         await menuPage.clickCloseoutLink();
-        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCenterGrid();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
-        await browser.sleep(5000);
-
 
         let value = '123';
 
         await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCenterGrid();
-        await browser.sleep(5000);
 
     };
 
@@ -245,7 +213,7 @@ export class CloseoutHelper {
 
         let result = await closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
 
-        return await result;
+        return result;
 
     };
 
@@ -256,19 +224,14 @@ export class CloseoutHelper {
         const annotationHelper = new AnnotationHelper();
 
         await systemsPicklistPage.clickNextBeginTakeoffButton();
-        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickSetScaleDropdownEditorIcon();
-        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickOneEigthEqualOneFootScaleDropdown();
-        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickSetScaleButton();
-        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickStartTakeoffButton();
-        await browser.sleep(5000);
 
         await takeoffSideMenuPage.clickPicklistLink();
         
@@ -280,8 +243,7 @@ export class CloseoutHelper {
         
         await takeoffSideMenuPage.clickSizeDropdownEditorIcon();
         
-        await takeoffSideMenuPage.clickSizeOfOneAndOneHalfDropdownItem();
-        await browser.sleep(5000);
+        await takeoffSideMenuPage.clickSizeOfOneAndOneHalfDropdownItem()
 
         // ERROR: first click on the canvas does not appear
         await annotationHelper.moveMouseToXYCoordLeftClick(480, 200);
@@ -291,13 +253,11 @@ export class CloseoutHelper {
         await annotationHelper.moveMouseToXYCoordLeftClick(600, 200);
         
         await annotationHelper.endRun();
-        await browser.sleep(5000);
 
         // had to add extra click on screen to get the spinner of death to stop
         await annotationHelper.moveMouseToXYCoordLeftClick(485, 205);
         
         await takeoffSideMenuPage.clickNextSummaryButton();
-        await browser.sleep(5000);
 
     };
 
@@ -308,23 +268,17 @@ export class CloseoutHelper {
         const summaryPage = new SummaryPage();
 
         await this.helperMethodToCreateTakeoff();
-        await browser.sleep(5000);
 
         await summaryPage.clickNextCloseoutButton();
-        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
-        await browser.sleep(5000);
 
         let value = 'Foreman New Name';
         await closeoutDirectLaborPage.enterValueInEditForemanTitleTextBox(value);
-        await browser.sleep(5000);
 
     };
 
@@ -334,7 +288,7 @@ export class CloseoutHelper {
 
         let result = await closeoutDirectLaborPage.returnForemanTitleTextBoxName();
 
-        return await result;
+        return result;
 
     };
 
@@ -342,21 +296,15 @@ export class CloseoutHelper {
 
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
         
-        await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(foremanQuantity);
-        await browser.sleep(5000);       
+        await closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(foremanQuantity);   
         
         await closeoutDirectLaborPage.enterValueInForemanCostTextBox(foremanCost);
-        await browser.sleep(15000);
         
-        await closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(foremanBurden);
-        await browser.sleep(5000);        
+        await closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(foremanBurden);      
         
         await closeoutDirectLaborPage.enterValueInForemanFringeTextBox(foremanFringe);
-        await browser.sleep(5000);
         
-        await closeoutDirectLaborPage.clickOutsideGrid();
-        await browser.sleep(5000);
-        
+        await closeoutDirectLaborPage.clickOutsideGrid();        
         
     };
 
@@ -364,20 +312,15 @@ export class CloseoutHelper {
 
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        await closeoutDirectLaborPage.enterValueInJourneymanQuantityTextBox(journeymanQuantity);
-        await browser.sleep(5000);        
+        await closeoutDirectLaborPage.enterValueInJourneymanQuantityTextBox(journeymanQuantity);      
         
         await closeoutDirectLaborPage.enterValueInJourneymanCostTextBox(journeymanCost);
-        await browser.sleep(5000);
         
         await closeoutDirectLaborPage.enterValueInJourneymanBurdenTextBox(journeymanBurden);
-        await browser.sleep(5000);
         
         await closeoutDirectLaborPage.enterValueInJourneymanFringeTextBox(journeymanFringe);
-        await browser.sleep(5000);
         
         await closeoutDirectLaborPage.clickOutsideGrid();
-        await browser.sleep(5000);
         
     };
 
@@ -389,10 +332,8 @@ export class CloseoutHelper {
         await closeoutPage.clickDirectLaborStartButton();
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
-        await browser.sleep(5000);
 
         let foremanQuantity = '1';  
         let foremanCost = '1.11';
@@ -409,7 +350,7 @@ export class CloseoutHelper {
 
         let result = await closeoutDirectLaborPage.returnForemanTotal();
 
-        return await result;
+        return result;
 
     };
 
@@ -419,13 +360,10 @@ export class CloseoutHelper {
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
-        await browser.sleep(5000);
 
         let foremanQuantity = '1';  
         let foremanCost = '2.22';
@@ -449,7 +387,7 @@ export class CloseoutHelper {
 
         let result = await closeoutDirectLaborPage.returnAverageRatePerManHour();
 
-        return await result;
+        return result;
 
     };
 
@@ -460,58 +398,41 @@ export class CloseoutHelper {
         const ticksheetPage = new TicksheetPage();
                 
         await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
-        await browser.sleep(5000);
 
         await systemsPicklistPage.clickAddSystemsButton();
-        await browser.sleep(5000);
 
         await systemsPicklistPage.selectChilledWaterReturnAddSystem();
-        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
 
         await systemsPicklistPage.clickSaveSystemButton();
-        await browser.sleep(5000);
 
         await systemsPicklistPage.clickNextBeginTakeoffButton();
-        await browser.sleep(8000);
 
         await ticksheetPage.clickStartTakeoffButton();
-        await browser.sleep(5000);
 
         await ticksheetPage.clickPicklistDropdown();
-        await browser.sleep(5000);
 
         await ticksheetPage.selectCopperTypeL955SolderedPicklistDropdown();
-        await browser.sleep(5000);
 
         await ticksheetPage.clickItemDescriptionsDropdown();
-        await browser.sleep(5000);
         
         await ticksheetPage.selectCap619AirChamberFittingX6ItemDescriptionDropdown();
-        await browser.sleep(5000);
 
         await ticksheetPage.enterValueInQuantityTextbox(quantityValue);
-        await browser.sleep(5000);
         
         await ticksheetPage.clickCheckbox();
-        await browser.sleep(5000);
         
         await ticksheetPage.clickStartTakeoffButton();
-        await browser.sleep(5000);
         
         await ticksheetPage.clickItemDescriptionsDropdown();
-        await browser.sleep(5000);
         
-        await ticksheetPage.selectCap617TubeCapCItemDescriptionDropdown();
-        await browser.sleep(5000);        
+        await ticksheetPage.selectCap617TubeCapCItemDescriptionDropdown();      
         
         await ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
-        await await browser.sleep(5000);
 
-        await ticksheetPage.clickCheckbox();
-        await browser.sleep(5000);        
+        await ticksheetPage.clickCheckbox();  
         
     };
 
@@ -524,16 +445,12 @@ export class CloseoutHelper {
         let quantityValue2 = '1234';
        
         await this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);
-        await browser.sleep(5000);
 
         await headerPage.clickMenuOnTakeoffScreenButton();
-        await browser.sleep(5000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);
 
     };
 
@@ -543,7 +460,7 @@ export class CloseoutHelper {
 
         let result = await closeoutDirectLaborPage.returnTotalHours();
 
-        return await result;
+        return result;
     };
 
     public async closeoutLaborDirectLaborCalculationsLaborCostTotal(): Promise<any> {
@@ -551,13 +468,10 @@ export class CloseoutHelper {
         const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         await this.closeoutLaborDirectLaborCalculationsHoursTotal();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickRateTableDropdown();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickCalculatedCrewRateDropdown();
-        await browser.sleep(5000);
 
         let foremanQuantity = '11';        
         let foremanCost = '22.22';        
@@ -572,7 +486,6 @@ export class CloseoutHelper {
         let journeymanFringe = '1';
 
         await this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
-        await browser.sleep(5000);
 
     };
 
@@ -581,7 +494,7 @@ export class CloseoutHelper {
 
         let result = await closeoutDirectLaborPage.returnTotalLaborCost();
 
-        return await result;
+        return result;
 
     };
 
@@ -593,13 +506,10 @@ export class CloseoutHelper {
 
 
         await menuPage.clickCloseoutLink();
-        await browser.sleep(5000);
 
         await closeoutPage.clickDirectLaborStartButton();
-        await browser.sleep(5000);
 
         await closeoutDirectLaborPage.clickLaborButton();
-        await browser.sleep(5000);
 
     };
 
@@ -609,7 +519,7 @@ export class CloseoutHelper {
         
         let result = await closeoutPage.returnDirectLaborTitleName();
 
-        return await result;
+        return result;
     };
 
     public async closeoutLaborIndirectLabor(): Promise<any> {
@@ -643,7 +553,7 @@ export class CloseoutHelper {
 
         result[2] = await closeoutIndirectLaborPage.returnEstimatorDescription();
 
-        return await result;
+        return result;
 
     };
 
@@ -664,7 +574,7 @@ export class CloseoutHelper {
         
         let result = await closeoutBreakdownFactoringPage.returnDefiningBreakdownsText();
 
-        return await result;
+        return result;
 
     };
 
@@ -674,13 +584,10 @@ export class CloseoutHelper {
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         await closeoutPage.clickIndirectLaborStartButton();
-        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickAddIndirectLaborButton();
-        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
-        await browser.sleep(5000);
 
     };
 
@@ -690,7 +597,7 @@ export class CloseoutHelper {
 
         let result = await closeoutIndirectLaborPage.returnNewAddIndirectLaborDescription();
 
-        return await result;
+        return result;
 
     };
 
@@ -700,10 +607,8 @@ export class CloseoutHelper {
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         await closeoutPage.clickIndirectLaborStartButton();
-        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickDeleteEstimatorTrashCan();
-        await browser.sleep(5000);
 
     };
 
@@ -713,7 +618,7 @@ export class CloseoutHelper {
         
         let result = await closeoutIndirectLaborPage.returnIsEstimatorDescriptionPresent();
 
-        return await result;
+        return result;
 
     };
 
@@ -723,14 +628,11 @@ export class CloseoutHelper {
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         await closeoutPage.clickIndirectLaborStartButton();
-        await browser.sleep(5000);
 
         let value = 'NewName'
         await closeoutIndirectLaborPage.enterValueInEstimatorDescription(value);
-        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
-        await browser.sleep(5000);
 
     };
 
@@ -740,7 +642,7 @@ export class CloseoutHelper {
         
         let result = await closeoutIndirectLaborPage.returnEstimatorDescription();
 
-        return await result;
+        return result;
 
     };
 
@@ -750,22 +652,17 @@ export class CloseoutHelper {
         const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
 
         await closeoutPage.clickIndirectLaborStartButton();
-        await browser.sleep(5000);
 
         let generalForemanHours = '11.111';
         await closeoutIndirectLaborPage.enterValueInGeneralForemanHours(generalForemanHours);
-        await browser.sleep(5000);
 
         let projectManagerHours = '22.222';
         await closeoutIndirectLaborPage.enterValueInProjectManagerHours(projectManagerHours);
-        await browser.sleep(5000);
 
         let estimatorHours = '33.333';
         await closeoutIndirectLaborPage.enterValueInEstimatorHours(estimatorHours);
-        await browser.sleep(5000);
 
         await closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
-        await browser.sleep(5000);
 
     };
 
@@ -775,7 +672,7 @@ export class CloseoutHelper {
         
         let result = await closeoutIndirectLaborPage.returnTotalIndirectLaborHours();
 
-        return await result;
+        return result;
         
     };
 
@@ -785,16 +682,12 @@ export class CloseoutHelper {
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
 
         await closeoutPage.clickBreakdownFactoringStartButton();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.selectSystemBreakdown();
-        await browser.sleep(5000);
 
     };
 
@@ -804,7 +697,7 @@ export class CloseoutHelper {
         
         let result = await closeoutBreakdownFactoringPage.returnSystemBreakdownText();
 
-        return await result;
+        return result;
 
     };
 
@@ -817,47 +710,35 @@ export class CloseoutHelper {
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         await uploadDrawingsPage.clickContinueWithoutDrawingsLink();
-        await browser.sleep(5000);
         
         await systemsPicklistPage.clickAddSystemsButton();
-        await browser.sleep(5000);
         
         await systemsPicklistPage.selectChilledWaterReturnAddSystem();
-        await browser.sleep(5000);
         
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
         
         await systemsPicklistPage.clickSaveSystemButton();
-        await browser.sleep(5000);
         
         await systemsPicklistPage.clickNextBeginTakeoffButton();        
-        await browser.sleep(5000);
 
         await headerPage.clickMenuOnTakeoffScreenButton();        
-        await browser.sleep(6000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-        await browser.sleep(5000);
         
         await closeoutPage.clickBreakdownFactoringStartButton();
-        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
-        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
-        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.selectDrawingBreakdown();
-        await browser.sleep(5000);
         
     };
 
     public async closeoutLaborBreakdownFactoringAddDrawingBreakdown(): Promise<any> {
       
         await this.helperToGetToBreakdownFactoringPage();
-        await browser.sleep(5000);
 
     };
 
@@ -867,7 +748,7 @@ export class CloseoutHelper {
         
         let result = await closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
 
-        return await result;
+        return result;
 
     };
 
@@ -876,13 +757,10 @@ export class CloseoutHelper {
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
 
         await this.closeoutLaborBreakdownFactoringAddSystemBreakdown();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
-        await browser.sleep(5000);
 
     };
 
@@ -892,7 +770,7 @@ export class CloseoutHelper {
         
         let result = await closeoutBreakdownFactoringPage.returnIsSystemBreakdownTextPresent();
 
-        return await result;
+        return result;
 
     };
 
@@ -901,13 +779,10 @@ export class CloseoutHelper {
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
         
         await this.helperToGetToBreakdownFactoringPage();
-        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
-        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
-        await browser.sleep(5000);
         
     };
 
@@ -917,7 +792,7 @@ export class CloseoutHelper {
         
         let result = await closeoutBreakdownFactoringPage.returnIsDrawingBreakdownTextPresent();
         
-        return await result;
+        return result;
         
     };
 
@@ -930,63 +805,45 @@ export class CloseoutHelper {
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
 
         await systemsPicklistPage.clickAddSystemsButton();
-        await browser.sleep(5000);
 
         await systemsPicklistPage.selectSanitaryWasteUnderGroundAddSystem();
-        await browser.sleep(5000);
 
         // this causes the screen to scroll to the bottom of the page
         await browser.executeScript('window.scrollTo(0,10000)');
 
         await systemsPicklistPage.clickSaveSystemButton();
-        await browser.sleep(5000);
 
         await systemsPicklistPage.clickNextBeginTakeoffButton();
-        await browser.sleep(5000);
 
         await ticksheetPage.clickStartTakeoffButton();
-        await browser.sleep(5000);
 
         await ticksheetPage.clickPicklistDropdown();
-        await browser.sleep(5000);
 
         await ticksheetPage.selectCastIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown();
-        await browser.sleep(5000);
 
         await ticksheetPage.clickItemDescriptionsDropdown();
-        await browser.sleep(5000);
 
         await ticksheetPage.selectSixteenthBendItemDescriptionDropdown();
-        await browser.sleep(5000);
 
         await ticksheetPage.clickSizeDropdown();
-        await browser.sleep(5000);
 
         await ticksheetPage.selectOneAndOneHalfForSixteenthBendSizeDropdown();
-        await browser.sleep(5000);
 
         let value = '10';
         await ticksheetPage.enterValueInQuantityTextbox(value);
-        await browser.sleep(5000);
 
         await ticksheetPage.clickCheckbox();
-        await browser.sleep(5000);
 
         await headerPage.clickMenuOnTakeoffScreenButton();
-        await browser.sleep(6000);
 
         await headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-        await browser.sleep(10000);
 
         await closeoutPage.clickBreakdownFactoringStartButton();
-        await browser.sleep(5000);
 
         let globalFactorValue = '2.000';
         await closeoutBreakdownFactoringPage.enterValueInGlobalFactorTextBox(globalFactorValue);
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickOpenSpaceOnPage();
-        await browser.sleep(5000);
 
     };
 
@@ -996,7 +853,7 @@ export class CloseoutHelper {
         
         let result = await closeoutBreakdownFactoringPage.returnTotalGlobalHours();
 
-        return await result;
+        return result;
         
     };
 
@@ -1006,25 +863,18 @@ export class CloseoutHelper {
         const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
 
         await closeoutPage.clickBreakdownFactoringStartButton();
-        await browser.sleep(5000);
         
         await closeoutBreakdownFactoringPage.clickAddABreakdownButton();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.selectSystemBreakdown();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickBreakdownDropdown();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.selectDrawingBreakdown();
-        await browser.sleep(5000);
 
         await closeoutBreakdownFactoringPage.clickSwitchBreakdownButton();
-        await browser.sleep(5000);
 
     };
 
@@ -1034,7 +884,7 @@ export class CloseoutHelper {
         
         let result = await closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
 
-        return await result;
+        return result;
     };
 
 }; // end CloseoutHelper
