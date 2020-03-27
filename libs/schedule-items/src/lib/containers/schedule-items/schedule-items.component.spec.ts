@@ -12,7 +12,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 
 describe('ScheduleItemsComponent', () => {
-
   beforeEach(async(() => {
     const scheduleItemsFacadeStub = <any>{
       scheduleItems$: of(),
@@ -94,28 +93,44 @@ describe('ScheduleItemsComponent', () => {
     expect(exportButton).not.toBe(null);
   });
 
-  it("the button 'Next:Systems' should be enabled when the component loads", () => {
-    const fixture = TestBed.createComponent(ScheduleItemsComponent);
+  describe('Next:Systems Button', () => {
+    it("should be enabled when the component loads", () => {
+      const fixture = TestBed.createComponent(ScheduleItemsComponent);
 
-    // Act
-    fixture.detectChanges();
+      // Act
+      fixture.detectChanges();
 
-    // Assert
-    const nextSystemButton = fixture.debugElement.query(By.css("#btnNextSystems")).injector.get(DxButtonTestDoubleComponent);
-    expect(nextSystemButton.disabled).toBeFalsy();
-  });
+      // Assert
+      const nextSystemButton = fixture.debugElement.query(By.css("#btnNextSystems")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextSystemButton.disabled).toBeFalsy();
+    });
 
-  it("the button 'Next:Systems' should be disabled if there are any optimistic updates pending", () => {
-    const testFacade = TestBed.get(ScheduleItemsFacade);
-    spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(true));
+    it("should be enabled when there are no optimistic updates pending", () => {
+      const testFacade = TestBed.get(ScheduleItemsFacade);
+      spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(false));
 
-    const fixture = TestBed.createComponent(ScheduleItemsComponent);
+      const fixture = TestBed.createComponent(ScheduleItemsComponent);
 
-    // Act
-    fixture.detectChanges();
+      // Act
+      fixture.detectChanges();
 
-    // Assert
-    const nextSystemButton = fixture.debugElement.query(By.css("#btnNextSystems")).injector.get(DxButtonTestDoubleComponent);
-    expect(nextSystemButton.disabled).toBeTruthy();
+      // Assert
+      const nextSystemButton = fixture.debugElement.query(By.css("#btnNextSystems")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextSystemButton.disabled).toBeFalsy();
+    });
+
+    it("should be disabled when there are any optimistic updates pending", () => {
+      const testFacade = TestBed.get(ScheduleItemsFacade);
+      spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(ScheduleItemsComponent);
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const nextSystemButton = fixture.debugElement.query(By.css("#btnNextSystems")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextSystemButton.disabled).toBeTruthy();
+    });
   });
 });
