@@ -15,10 +15,10 @@ describe('RestLicenseService', () => {
       return '';
     },
     get productSKUs() {
-      return ["SUB-TRUEST-12M","SUB-TRIMMET-BR-12M"]
+      return [{ sku: 'SUB-TRUEST-12M', product: 'TRUEST' }, { sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET' }];
     },
     get trialproductSKUs() {
-      return ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"]
+      return [{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST' }, { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' }];
     }
   };
 
@@ -65,7 +65,7 @@ describe('RestLicenseService', () => {
   it('should populate queryString', () => {
     const restService: RestLicenseService = TestBed.get(RestLicenseService);
 
-    const query = `sku=${configStub.productSKUs[0]}&sku=${configStub.productSKUs[1]}&trialSku=${configStub.trialproductSKUs[0]}&trialSku=${configStub.trialproductSKUs[1]}`;
+    const query = `sku=${configStub.productSKUs[0].sku}&sku=${configStub.productSKUs[1].sku}&trialSku=${configStub.trialproductSKUs[0].sku}&trialSku=${configStub.trialproductSKUs[1].sku}`;
 
     expect(restService.queryString).toBeDefined();
     expect(restService.queryString).toEqual(query.toString());
