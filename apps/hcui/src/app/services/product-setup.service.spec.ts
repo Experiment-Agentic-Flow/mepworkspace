@@ -153,8 +153,14 @@ describe('ProductSetupService', () => {
     expect(logo).toEqual('../assets/images/blueMidBkg_hrz.svg');
   });
 
-  it('should return trimble logo when product is TRIMMET', () => {
+  it('should return trimble logo when product is TRIMMET and isMenuHidden is false', () => {
     const logo = service.getHeaderIcon('TRIMMET', false);
+
+    expect(logo).toEqual('./assets/images/trimbleLogoOnly.svg');
+  });
+
+  it('should return trimble logo with title when product is TRIMMET and isMenuHidden is true', () => {
+    const logo = service.getHeaderIcon('TRIMMET', true);
 
     expect(logo).toEqual('./assets/images/trimbleLogo.svg');
   });
