@@ -1,4 +1,5 @@
 @import '../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
 
 :host ::ng-deep .dx-overlay-content {
   min-width: 300px !important;
@@ -211,7 +212,7 @@ font-weight: bold;
 }
 
 // adding :host here caused some layout problems
-::ng-deep .ostTicksheet {
+::ng-deep .ostTicksheet, ::ng-deep .noOstTicksheet {
   & .grid-takeoff {
     border-right-width: 0px;
     border-bottom-width: 0px;
@@ -247,6 +248,12 @@ font-weight: bold;
 
 // adding :host here caused some layout problems
 ::ng-deep .ostTicksheet, ::ng-deep .noOstTicksheet {
+  & .grid-takeoff {
+    border-right-width: 0px;
+    border-bottom-width: 0px;
+    height:42px !important;
+  }
+
   & .grid-takeoff-picklist {
     width: 140px;
 
@@ -272,7 +279,7 @@ font-weight: bold;
   }
 
   & .grid-takeoff-quantity {
-    width: 68px;
+    width: 67px;
 
     & .dx-texteditor-input {
       text-align: center;
@@ -284,6 +291,11 @@ font-weight: bold;
       margin:1px 0px;
     }
   }
+}
+
+::ng-deep .noOstTicksheet .add-takeoff-container {
+  border-bottom: 1px solid $col_gray_1;
+  border-right: 1px solid $col_gray_1;
 }
 
 .row.add-takeoff-header .grid-takeoff.add-takeoff-section {
