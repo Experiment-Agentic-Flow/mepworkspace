@@ -15,9 +15,7 @@ export class ScheduleItemsFacade {
   private SelectedScheduleItems: BehaviorSubject<PickListViewModel[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
 
-  optimisticUpdates$ = this.store.pipe(
-    select(scheduleItemsQuery.getOptimisticUpdates),
-  );
+  optimisticUpdates$ = this.store.select(scheduleItemsQuery.getOptimisticUpdates);
 
   anyPendingOptimisticUpdates$ = this.optimisticUpdates$.pipe(
     map(ou => {
