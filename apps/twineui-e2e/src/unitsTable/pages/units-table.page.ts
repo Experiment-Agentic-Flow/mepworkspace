@@ -158,6 +158,10 @@ export class UnitsTablePage {
     return UnitsTableGlobals.aliases = await this.aliasesTextInput.getAttribute("title");
   };
 
+  public async getSnackbarText(): Promise<string> {
+    return await this.snackBar.getText();
+  };
+
   public async getUnitText(indexNumber: number): Promise<string> {
     await this.clickUnitField(indexNumber)
     return UnitsTableGlobals.unit = await this.unitTextInput.getAttribute("title");

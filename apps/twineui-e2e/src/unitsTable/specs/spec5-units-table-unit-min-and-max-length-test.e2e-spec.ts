@@ -19,7 +19,6 @@ describe("Unit min and max length check", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.expandUnits();
     await systemLevelTablePage.clickUnitsTable();
-    await unitsTablePage.clickAddButton();
   });
 
   afterAll(async () => {
@@ -27,8 +26,7 @@ describe("Unit min and max length check", () => {
   });
 
   it("Test01 - Make sure that the unit field has no min length restrictions", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1), protractor.Key.TAB);
-    await browser.sleep(5000);
+    await unitsTablePage.addNewUnit(generateUniqueName(1));
     expect(await unitsTablePage.isUndefinedUnitDisplayed()).toBe(false);
   });
 
