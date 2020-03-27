@@ -7,6 +7,7 @@ export class UserSettingsPage {
   signOutButton = browser.element(by.id("settingsLogout"));
   contractManagementLink = browser.element(by.id("contracMenuLink"));
   signOutPromptButton = browser.element.all(by.css(".dx-button-content")).last();
+  customerName = browser.element(by.css('.company-name'));
 
   async clickMcaaTokenButton(): Promise<void> {
     await this.mcaaTokenButton.click();
@@ -68,5 +69,9 @@ async verifyContractManagementLink(): Promise<boolean> {
     }, () => {
         return false;
     })
+  }
+
+  async getCustomerName(): Promise<string> {
+    return await this.customerName.getText();
   }
 }
