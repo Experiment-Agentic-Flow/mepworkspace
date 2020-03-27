@@ -103,6 +103,27 @@
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
+            },
+            "prod-eu": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/index.html",
+                  "with": "apps/hcui/src/index.prod.html"
+                },
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.prod-eu.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
             }
           }
         },
@@ -120,6 +141,9 @@
             },
             "prod": {
               "browserTarget": "hcui:build:prod"
+            },
+            "prod-eu": {
+              "browserTarget": "hcui:build:prod-eu"
             }
           }
         },

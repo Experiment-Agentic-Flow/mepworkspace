@@ -60,7 +60,7 @@ describe('Verify UK Luckins Search E2E', () => {
   });
 
   it('Test 006 Verify Add Item to Picklist via Search Window', async () => {
-    await searchPage.addItemToPicklist(searchData.searchInputData.bend);
+    await searchPage.addItemToPicklist(searchData.searchInputData.bendDescription);
     expect(await searchPage.verifyItemInPicklist()).toBe(true);
     await ticksheetPage.clickCancelEditTakeoffButton();
   });
