@@ -1,8 +1,8 @@
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { ScheduleItemsFacade } from './schedule-items.facade';
 import { TestBed } from '@angular/core/testing';
-import { ScheduleItemsPartialState, OptimisticUpdateStatus, initialState } from './schedule-items.reducer';
+import { OptimisticUpdateStatus } from './schedule-items.reducer';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 
@@ -12,17 +12,16 @@ describe('ScheduleItemsFacade', () => {
     TestBed.configureTestingModule({
       providers: [
         ScheduleItemsFacade,
-        provideMockStore( { initialState })
+        provideMockStore()
       ]
     });
-
   });
 
   it('loadAll() should dispatch an action for both load schedule items and schedule item types', () => {
     const mockStore = TestBed.get(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
-
     const subject = TestBed.get(ScheduleItemsFacade);
+
     subject.loadAll();
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(ScheduleItemActions.loadScheduleItems());
@@ -93,9 +92,9 @@ describe('ScheduleItemsFacade', () => {
     it('should return true when there are any pending optimistic updates', () => {
       const mockStore = TestBed.get(Store);
       mockStore.select = jasmine.createSpy('select').and.returnValue(of({
-          'id-1': [OptimisticUpdateStatus.Complete],
-          'id-2': [OptimisticUpdateStatus.Complete, OptimisticUpdateStatus.PendingUpdate]
-        })
+        'id-1': [OptimisticUpdateStatus.Complete],
+        'id-2': [OptimisticUpdateStatus.Complete, OptimisticUpdateStatus.PendingUpdate]
+      })
       );
 
       const subject = TestBed.get(ScheduleItemsFacade);
@@ -103,6 +102,21 @@ describe('ScheduleItemsFacade', () => {
       const emits = [];
       subject.anyPendingOptimisticUpdates$.subscribe(result => emits.push(result));
       expect(emits[0]).toEqual(true);
+    });
+
+    it('should return false when there are no pending optimistic updates', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.select = jasmine.createSpy('select').and.returnValue(of({
+        'id-1': [OptimisticUpdateStatus.Complete],
+        'id-2': [OptimisticUpdateStatus.Complete, OptimisticUpdateStatus.PendingCreate]
+      })
+      );
+
+      const subject = TestBed.get(ScheduleItemsFacade);
+
+      const emits = [];
+      subject.anyPendingOptimisticUpdates$.subscribe(result => emits.push(result));
+      expect(emits[0]).toEqual(false);
     });
   });
 });
