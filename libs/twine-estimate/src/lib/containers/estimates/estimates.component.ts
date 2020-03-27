@@ -122,7 +122,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     return 'ticons-' + (this.sortAscending ? 'arrow_upward' : 'arrow_downward');
   }
 
-  private sortByColumn() {
+  sortByColumn() {
     let estimates = []
     switch (this.sortColumn) {
       case nameof<EstimateDto>('name'):
@@ -245,7 +245,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.confirmModal.show();
   }
 
-  private removeEstimate() {
+  removeEstimate() {
     const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
     this.estimatesFacade.deleteEstimate(estimate.id);
   }
@@ -257,7 +257,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   private confirmWhat: ModalOps;
-  private idRemoving: string;
+  idRemoving: string;
 }
 
 enum ModalOps {
