@@ -49,26 +49,26 @@ describe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
 
-  let wbses: any[] = new Array<WbsEntities>();
+  // let wbses: any[] = new Array<WbsEntities>();
 
-    for (let i = 1; i < 4; i++) {
-      let wbs:WbsEntity={
-        'id':i.toString(),
-        'name':'WBS1',
-        'code':'001',
-        'created':new Date(),
-        'cretaedBy':"User1",
-        'lastModified':new Date(),
-        'lastModifiedBy':"user1",
-        'libraryId':'Lib1',
-        'parentWorkBreakDownId':null,
-        'quantity':"2",
-        'unit':'meter',
-        'workBreakDownTypeId':"WBSType1"
-      };
-      wbses.push(wbs);
-    }
-  
+  //   for (let i = 1; i < 4; i++) {
+  //     let wbs:WbsEntity={
+  //       'id':i.toString(),
+  //       'name':'WBS1',
+  //       'code':'001',
+  //       'created':new Date(),
+  //       'cretaedBy':"User1",
+  //       'lastModified':new Date(),
+  //       'lastModifiedBy':"user1",
+  //       'libraryId':'Lib1',
+  //       'parentWorkBreakDownId':null,
+  //       'quantity':"2",
+  //       'unit':'meter',
+  //       'workBreakDownTypeId':"WBSType1"
+  //     };
+  //     wbses.push(wbs);
+  //   }
+
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
@@ -86,7 +86,7 @@ describe('WbsComponent', () => {
       clearUpdatedWbsType() {},
 
       get getSelectedWbsTypes$() {
-        return of(wbses);
+        return of([]);
       }
     };
 
