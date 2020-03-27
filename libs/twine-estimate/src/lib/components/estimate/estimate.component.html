@@ -51,7 +51,7 @@
               <div class="row align-items-center" [id]="'header' + column.binding"
                 (mouseenter)="onMouseEnterColumnHeader(column.binding)"
                 (mouseleave)="onMouseLeaveColumnHeader(column.binding)">
-                <div *ngIf="i>0 && estimateColumns[i-1]?.hidden" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                <div *ngIf="i>0 && estimateColumns[i-1]?.hidden"  [id]="column.binding + 'unhideleft'" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)" (mouseenter)="column.allowSorting=false">
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
@@ -61,12 +61,12 @@
                   {{ column?.headerName }}<span *ngIf="currentSort[column.binding]!=undefined" style="left:10px;"
                     [ngClass]="'ticons ticons-'+ (currentSort[column.binding] == true ?'arrow_upward':'arrow_downward')"></span>
                 </div>
-                <div style="width: 26px; float: right" *ngIf="isHovering(column.binding)" class="centerVertical" (click)="onMoreClicked($event);"
+                <div [id]="column.binding + 'menu'" style="width: 26px; float: right" class="centerVertical" (click)="onMoreClicked($event);"
                   (mouseenter)="column.allowSorting=false" (mouseleave)="onContextMenu(i)">
-                  <mat-icon  style="font-size: 15px; color: #6A6976; cursor:pointer;"
+                  <mat-icon *ngIf="isHovering(column.binding)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
-                <div *ngIf="i>0 && estimateColumns[i+1]?.hidden" (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                <div [id]="column.binding + 'unhideright'" *ngIf="i>0 && estimateColumns[i+1]?.hidden" (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;" (mouseenter)="column.allowSorting=false">
                   <i class="ticons ticons-chevron_left"  style="color: white; font-size: 8px;"></i>
                 </div>
