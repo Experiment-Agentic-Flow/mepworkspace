@@ -3,7 +3,6 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page"
-import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
@@ -27,8 +26,8 @@ describe("Blank cost center validation", () => {
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test02 - Verify the mandatory field error string", async () => {
-    await costLibraryCreationPage.clickCostCenterBoundingBox();
+  it("Test02 - Verify the mandatory field error string for the cost center field", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await costLibraryCreationPage.getCostCenterErrorString()).toBe(jsonCommon.errorString.requiredField);
   });
 
