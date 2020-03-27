@@ -16,7 +16,7 @@ describe('ScheduleItemsComponent', () => {
     const scheduleItemsFacadeStub = <any>{
       scheduleItems$: of(),
       scheduleItemTypes$: of(),
-      get anyPendingOptimisticUpdates$() { return of(); },
+      get anyPendingOptimisticEdits$() { return of(); },
       loadAll() { },
       saveScheduleItem() { }
     };
@@ -105,9 +105,9 @@ describe('ScheduleItemsComponent', () => {
       expect(nextSystemButton.disabled).toBeFalsy();
     });
 
-    it("should be enabled when there are no optimistic updates pending", () => {
+    it("should be enabled when there are no optimistic edits pending", () => {
       const testFacade = TestBed.get(ScheduleItemsFacade);
-      spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(false));
+      spyOnProperty(testFacade, 'anyPendingOptimisticEdits$').and.returnValue(of(false));
 
       const fixture = TestBed.createComponent(ScheduleItemsComponent);
 
@@ -119,9 +119,9 @@ describe('ScheduleItemsComponent', () => {
       expect(nextSystemButton.disabled).toBeFalsy();
     });
 
-    it("should be disabled when there are any optimistic updates pending", () => {
+    it("should be disabled when there are any optimistic edits pending", () => {
       const testFacade = TestBed.get(ScheduleItemsFacade);
-      spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(true));
+      spyOnProperty(testFacade, 'anyPendingOptimisticEdits$').and.returnValue(of(true));
 
       const fixture = TestBed.createComponent(ScheduleItemsComponent);
 

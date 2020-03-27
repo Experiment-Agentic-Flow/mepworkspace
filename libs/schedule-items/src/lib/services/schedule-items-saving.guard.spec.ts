@@ -7,7 +7,7 @@ describe('ScheduleItemsSavingGuard', () => {
   let guard: ScheduleItemsSavingGuard;
 
   const scheduleItemsFacade = <any>{
-    get anyPendingOptimisticUpdates$() { return of(); },
+    get anyPendingOptimisticEdits$() { return of(); },
   }
 
   beforeEach(() => {
@@ -20,18 +20,18 @@ describe('ScheduleItemsSavingGuard', () => {
     guard = TestBed.get(ScheduleItemsSavingGuard);
   });
 
-  it('should activate if there are no optimistic updates pending', async () => {
+  it('should activate if there are no optimistic edits pending', async () => {
     const testFacade = TestBed.get(ScheduleItemsFacade);
-    spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(false));
+    spyOnProperty(testFacade, 'anyPendingOptimisticEdits$').and.returnValue(of(false));
 
     const emissions = [];
     guard.canActivate().subscribe(v => emissions.push(v));
     expect(emissions[0]).toEqual(true);
   });
 
-  it('should not activate if there are any optimistic updates pending', async () => {
+  it('should not activate if there are any optimistic edits pending', async () => {
     const testFacade = TestBed.get(ScheduleItemsFacade);
-    spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(true));
+    spyOnProperty(testFacade, 'anyPendingOptimisticEdits$').and.returnValue(of(true));
 
     const emissions = [];
     guard.canActivate().subscribe(v => emissions.push(v));

@@ -17,7 +17,7 @@ export class ScheduleItemsFacade {
 
   optimisticUpdates$ = this.store.select(scheduleItemsQuery.getOptimisticUpdates);
 
-  anyPendingOptimisticUpdates$ = this.optimisticUpdates$.pipe(
+  anyPendingOptimisticEdits$ = this.optimisticUpdates$.pipe(
     map(ou => {
       const allStatuses = [].concat(...Object.values(ou).map(a => a[a.length - 1]));
       return allStatuses.some(s => s === OptimisticUpdateStatus.PendingUpdate);
