@@ -128,6 +128,12 @@ export class PricedItemsComponent implements OnDestroy {
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService) {
 
+    stateService.isUKLicense$.pipe(take(1)).subscribe(isUkLicense => {
+      if (isUkLicense) {
+        this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'material');
+      }
+    });
+
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
       this.summaryFacade.priceUpdateStatus$,
@@ -149,9 +155,9 @@ export class PricedItemsComponent implements OnDestroy {
     this.pickedGroups$.pipe(takeWhile(() => this.alive)).subscribe(columns => {
       if (!this.dataGrid || !this.dataGrid.instance) { return; }
       if(columns[0] === "sendQuoteModelSubject"){
-        this.applyMissingQuoteRequestFilter(); 
+        this.applyMissingQuoteRequestFilter();
       }
-      else { 
+      else {
         this.clearFilter();//remove the suppress of non quote request records
       }
       this.dataGrid.instance.clearGrouping();
@@ -504,7 +510,7 @@ export class PricedItemsComponent implements OnDestroy {
 
   applyMissingQuoteRequestFilter() {
     this.currentFilter = [
-      ['!', ['sendQuoteModelSubject', '=', null]] 
+      ['!', ['sendQuoteModelSubject', '=', null]]
     ];
     this.dataGrid.instance.filter(this.currentFilter);
   }
