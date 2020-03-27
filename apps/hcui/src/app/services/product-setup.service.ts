@@ -28,10 +28,14 @@ export class ProductSetupService {
   }
 
   getHeaderIcon(product: string, isMenuHidden: boolean): string {
+    let logo = './assets/images/trimbleLogo.svg';
     if (product === this.truEst) {
-      return isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
+      logo = isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
     }
-    return './assets/images/trimbleLogo.svg';
+    if (product === this.trimmet && !isMenuHidden) {
+      logo = './assets/images/trimbleLogoOnly.svg';
+    }
+    return logo;
   }
 
   getProduct(sku: string) {
