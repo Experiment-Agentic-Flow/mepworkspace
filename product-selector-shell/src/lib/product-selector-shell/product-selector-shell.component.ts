@@ -15,6 +15,7 @@ import {
 } from '@contentselectorworkspacenew/shared/gainsight';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
+import { Product } from 'libs/ps/util/src/lib/models/product';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -33,13 +34,14 @@ export class ProductSelectorShellComponent implements OnInit {
   parsedValue: string;
 
   private currentError: string;
+  private selectedItem: Product;
 
   constructor(
     private readonly handlerService: ErrorHandlerService,
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>,
-    private readonly productStore: Store<fromPSState.ErrorState>,
-    private readonly filterStore: Store<fromPSState.ErrorState>,
+    private readonly productStore: Store<fromPSState.ProductsState>,
+    private readonly filterStore: Store<fromPSState.FiltersState>,
     private readonly identifyService: IdentifyService,
     private readonly aptrinsicService: AptrinsicService
   ) {}
@@ -48,6 +50,7 @@ export class ProductSelectorShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
 
+    this.setSelectedItem();
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setError();
@@ -83,6 +86,7 @@ export class ProductSelectorShellComponent implements OnInit {
         : AptrinsicService.tagEditButton,
       {}
     );
+    this.sendSelectedItemInfo();
   }
 
   /**
@@ -90,6 +94,25 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   secondaryButtonClick() {
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagCancelButton, {});
+    this.sendSelectedItemInfo();
+  }
+
+  private sendSelectedItemInfo() {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagSelectedItem, {
+      [AptrinsicService.tagCategory]: this.selectedItem.category,
+      [AptrinsicService.tagDiameter1]: this.selectedItem.diameter1,
+      [AptrinsicService.tagDiameter2]: this.selectedItem.diameter2,
+      [AptrinsicService.tagManufacturer]: this.selectedItem.manufacturerName,
+      [AptrinsicService.tagId]: this.selectedItem.id
+    });
+  }
+
+  private setSelectedItem() {
+    this.productStore
+      .pipe(select(fromPSState.getSelectedProduct))
+      .subscribe(selectedItem => {
+        this.selectedItem = selectedItem;
+      });
   }
 
   /**
