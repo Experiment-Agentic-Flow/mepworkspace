@@ -49,7 +49,25 @@ describe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
 
-  
+  let wbses: any[] = new Array<WbsEntities>();
+
+    for (let i = 1; i < 4; i++) {
+      let wbs:WbsEntity={
+        'id':i.toString(),
+        'name':'WBS1',
+        'code':'001',
+        'created':new Date(),
+        'cretaedBy':"User1",
+        'lastModified':new Date(),
+        'lastModifiedBy':"user1",
+        'libraryId':'Lib1',
+        'parentWorkBreakDownId':null,
+        'quantity':"2",
+        'unit':'meter',
+        'workBreakDownTypeId':"WBSType1"
+      };
+      wbses.push(wbs);
+    }
   
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
@@ -68,7 +86,7 @@ describe('WbsComponent', () => {
       clearUpdatedWbsType() {},
 
       get getSelectedWbsTypes$() {
-        return of([]);
+        return of(wbses);
       }
     };
 
@@ -185,5 +203,10 @@ describe('WbsComponent', () => {
   it('Should be able to close settings', () => {
     component.onCloseSettings();
     expect(component.showSettings).toBeFalsy();
-  })
+  });
+
+  it('Should Set breadcrumbs',()=>{
+    component.setBreadcrumbs('breadcrumb');
+    expect(component.breadcrumbItems.length).toBe(2);
+  });
 });

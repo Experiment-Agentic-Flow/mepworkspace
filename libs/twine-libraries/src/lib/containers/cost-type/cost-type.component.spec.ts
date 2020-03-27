@@ -144,19 +144,19 @@ describe('CostTypeTableComponent', () => {
         return of([]);
       },
       get restoredCostType$() {
-        return of(undefined);
+        return of('3');
       },
       get deletedCostType$() {
-        return of(undefined);
+        return of('3');
       },
       get duplicatedCostTypeId$() {
-        return of(undefined);
+        return of('1');
       },
       get updateError$() {
-        return of(undefined);
+        return of([]);
       },
       get createdId$() {
-        return of(undefined);
+        return of('2');
       },
       loadAllCostTypes() {},
       clearDeletedCostType() {},
@@ -300,10 +300,11 @@ describe('CostTypeTableComponent', () => {
 
     let newCostType = new EditingCostTypeRow();
     newCostType.costType = new CostTypeVM();
-    newCostType.costType.id = '3';
+    newCostType.costType.id = null;
     newCostType.costType.name = 'Material';
     newCostType.isCreateSave = false;
     newCostType.pendingRestore = false;
+    newCostType.nameLogic.value='Material'
     allCostTypes.push(newCostType);
 
     fixture.detectChanges();

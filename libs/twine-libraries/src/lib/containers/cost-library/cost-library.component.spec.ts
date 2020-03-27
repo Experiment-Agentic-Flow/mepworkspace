@@ -42,12 +42,27 @@ import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/c
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { RowHelper } from '../../utils/row-helper/row-helper';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
+import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
   let fixture: ComponentFixture<CostLibraryComponent>;
   // Cost center panel id
   const ccpId = "panelCostCenters";
+
+  let library=new LibraryDataDto;
+    library.id='1';
+    library.name="Lib1";
+    library.isOnline=true;
+    library.costCenters=[];
+    const names = [{ 'id': '1', 'name': "East" }, { 'id': '2', 'name': "West" }];
+    names.forEach(n => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      library.costCenters.push(ccvm);
+    });
 
   beforeEach(async(() => {
 
@@ -58,7 +73,7 @@ describe(CostLibraryComponent.name, () => {
       getById(id:string) {
         return of({items: undefined})
       },
-      update: (id:string, patch:JsonPatch) => { }
+      update: (id:string, patch:JsonPatch) => { return library; }
     };
 
     const wbsTypeServiceStub = <any>{
@@ -240,33 +255,34 @@ describe(CostLibraryComponent.name, () => {
     expect(library.itemUsesCostTypeById("2")).toBeTruthy();
   });
 
-  // it('Should set Breadcrumbs',()=>{
-  //   let lib='';
-  //   component.library.items=[];
-  //   let item:ItemVM;
-  //   item.id='1';
-  //   item.libraryId='L1';
-  //   item.code='Labor';
-  //   component.library.items.push(item);
+  it('Should set Breadcrumbs',()=>{
+    let lib='';
+    component.library.items=[];
+    let item:ItemVM=new ItemVM();
+    item.id='1';
+    item.libraryId='L1';
+    item.code='Labor';
+    component.library.items.push(item);
 
-  //   const library = new LibraryDataVM();
-  //   library.systemCostTypes = [];
-  //   library.items = [];
+    const library = new LibraryDataVM();
+    library.systemCostTypes = [];
+    library.items = [];
 
-  //   let ctVm = new CostTypeVM();
-  //   ctVm.id = "1";
-  //   ctVm.code = "Labor";
-  //   library.systemCostTypes.push(ctVm);
+    let ctVm = new CostTypeVM();
+    ctVm.id = "1";
+    ctVm.code = "Labor";
+    library.systemCostTypes.push(ctVm);
 
-  //   ctVm = new CostTypeVM();
-  //   ctVm.id = "2";
-  //   ctVm.code = "Other";
-  //   ctVm.isDeleted = true;
-  //   library.systemCostTypes.push(ctVm);
+    ctVm = new CostTypeVM();
+    ctVm.id = "2";
+    ctVm.code = "Other";
+    ctVm.isDeleted = true;
+    library.systemCostTypes.push(ctVm);
 
-  //   component.setBreadcrumbs(lib);
-  //   expect(component.cost)
-  // })
+    component.setBreadcrumbs(lib);
+    let element = document.getElementById("add-itemButton");
+    expect(element.focus).toBeTruthy();
+  })
 
   xit('Should Add Item', () => {
 
@@ -379,6 +395,9 @@ describe(CostLibraryComponent.name, () => {
 
   it('Should Add WBS Type', () => {
     let wbs = new WbsTypeVM();
+    component.selectedChipWbsTypes = [];
+    component.onWbsTypeAdd(wbs);
+    
     wbs.id = "1";
     wbs.name = "wbsType 1";
     wbs.isJobCostCategory = false;
@@ -481,6 +500,40 @@ describe(CostLibraryComponent.name, () => {
     expect(component.library.costCenters.length).toBe(2);
   });
 
+  it('On Updating Library',()=>{
 
+    let library=new LibraryDataDto();
+    library.id='1';
+    library.name="Lib1";
+    library.isOnline=true;
+    library.costCenters=[];
+    const names = [{ 'id': '1', 'name': "East" }, { 'id': '2', 'name': "West" }];
+    names.forEach(n => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      library.costCenters.push(ccvm);
+    });
+
+    let value: { library, fieldName: "name" ,extra:''}
+    component.onLibraryUpdated(value);
+    expect(component.library.name==library.name).toBeTruthy();
+
+    let value1: { library, fieldName: "isOnline" ,extra:''}
+    component.onLibraryUpdated(value1);
+    expect(component.library.isOnline==library.isOnline).toBeTruthy();
+
+    let value2: { library, fieldName: "costCenters" ,extra:'new'}
+    component.onLibraryUpdated(value1);
+    expect(component.library.costCenters==library.costCenters).toBeTruthy();
+  });
+
+  it('On Cost Center Editor Focus Out',()=>{
+    component.costCenterInput.errorCode=null;
+    let service=TestBed.get(ChipPanelService);
+    let spy=spyOn(service.doneAdding,'emit');
+    component.onCostCenterEditorFocusOut();
+    expect(spyOn).toHaveBeenCalled();
+  })
   // Auto test will cover filtering w/ user interaction
 });
