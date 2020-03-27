@@ -26,8 +26,8 @@ export interface TwinePersistConfig {
     unitURI: string;
     wbsURI: string;
 
-    productSKUs: string[];
-    trialproductSKUs: string[];
+    productSKUs: any[];
+    trialproductSKUs: any[];
     licenseURIv2: string;
     authenticationURIv2: string;
     featureFlagURI: string;
