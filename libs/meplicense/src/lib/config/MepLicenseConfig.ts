@@ -1,6 +1,8 @@
+import { Product } from "@hcworkspace/data-models/estimate-models";
+
 export interface MepLicenseConfig {
-  productSKUs: string[];
-  trialproductSKUs: string[];
+  productSKUs: Product[];
+  trialproductSKUs: Product[];
   licenseURI: string;
   licenseURIv2: string;
   authenticationURIv2: string;
