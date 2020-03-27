@@ -35,7 +35,7 @@ describe("Max length validations", () => {
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test03 - Verify the max length error string for cost category field", async () => {
+  it("Test03 - Verify the max length error string for cost category field when the user tries to add characters beyond the max limit", async () => {
     expect(await costTypeTablePage.getNameErrorStringForNewlyAddedCostCategory()).toBe(jsonCommon.errorString.maxLength35char);
   });
 
@@ -43,11 +43,11 @@ describe("Max length validations", () => {
     expect(await costTypeTablePage.isAddButtonEnabled()).toBe(false);
   });
 
-  it("Test05 - All the existing cost category fields should be in the disabled state until the user defines the newly added cost category", async () => {
+  it("Test05 - All the existing cost category fields should be in the disabled state until the user rectifies the max length error in the cost category name field", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostCategoryFieldsEnabled()).toBe(false);
   });
 
-  it("Test06 - All the existing cost type dropdowns should be in the disabled state until the user defines the newly added cost category", async () => {
+  it("Test06 - All the existing cost type dropdowns should be in the disabled state until the user rectifies the max length error in the cost category name field", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostTypeComboBoxesEnabled()).toBe(false);
   });
 
@@ -60,16 +60,16 @@ describe("Max length validations", () => {
     expect(costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomBlue()).toBe(false);
   });
 
-  it("Test09 - ADD button should be in the enable state when there is a no duplicate name error", async () => {
+  it("Test09 - ADD button should be in the enabled state when the max length error in the cost category name field is rectified", async () => {
     await costTypeTablePage.isSnackbarDisplayed();
     expect(await costTypeTablePage.isAddButtonEnabled()).toBe(true);
   });
 
-  it("Test10 - All the existing cost category fields should be in the enable state when the user defines the newly added cost category", async () => {
+  it("Test10 - All the existing cost category fields should be in the enabled state when the user rectifies the max length error in the cost category name field", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostCategoryFieldsEnabled()).toBe(true);
   });
 
-  it("Test11 - All the existing cost type dropdowns should be in the enable state when the user defines the newly added cost category", async () => {
+  it("Test11 - All the existing cost type dropdowns should be in the enabled state when the user rectifies the max length error in the cost category name field", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostTypeComboBoxesEnabled()).toBe(true);
   });
 
