@@ -12,7 +12,6 @@ import { Store, StoreModule } from '@ngrx/store';
 import { CostTypeTableComponent } from '../../../containers/cost-type/cost-type.component';
 import { TestHelper } from '../../../../test/TestHelper';
 import { DropdownItem } from '../../../common/BaseDropdown';
-import { CostTypeSettingsComponent } from '../../cost-types/cost-type-settings/cost-type-settings.component'
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
@@ -66,7 +65,6 @@ describe('CostTypeRowComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         CostTypeRowComponent,
-        CostTypeSettingsComponent,
         CostTypeTableComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({}), TwineCommonModule],

@@ -8,7 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CosttypesFacade, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -191,8 +191,7 @@ describe('CostTypeTableComponent', () => {
         { provide: Store },
         { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
         { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
-        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        { provide: CosttypesettingsFacade }
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub }
       ]
     }).compileComponents();
   }));
