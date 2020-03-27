@@ -27,7 +27,7 @@ export class ScheduleItemsComponent {
       map(si => si.length > 0)
     );
 
-    this.disableNextBtn$ = this.scheduleItemsFacade.anyPendingOptimisticUpdates$;
+    this.disableNextBtn$ = this.scheduleItemsFacade.anyPendingOptimisticEdits$;
   }
 
   exportToExcel() {

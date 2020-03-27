@@ -13,8 +13,8 @@ export class ScheduleItemsSavingGuard implements CanActivate {
   constructor(private scheduleItemsFacade: ScheduleItemsFacade) { }
 
   canActivate(): Observable<boolean> {
-    // Return false if saving any schedule items
-    return this.scheduleItemsFacade.anyPendingOptimisticUpdates$.pipe(
+    // Return false if saving any schedule items edits
+    return this.scheduleItemsFacade.anyPendingOptimisticEdits$.pipe(
       map(pu => !pu)
     );
   }

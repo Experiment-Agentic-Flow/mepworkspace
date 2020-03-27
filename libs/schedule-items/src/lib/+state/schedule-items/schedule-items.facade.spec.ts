@@ -88,8 +88,8 @@ describe('ScheduleItemsFacade', () => {
     });
   });
 
-  describe('anyPendingOptimisticUpdates$', () => {
-    it('should return true when there are any pending optimistic updates', () => {
+  describe('anyPendingOptimisticEdits$', () => {
+    it('should return true when there are any pending optimistic edits', () => {
       const mockStore = TestBed.get(Store);
       mockStore.select = jasmine.createSpy('select').and.returnValue(of({
         'id-1': [OptimisticUpdateStatus.Complete],
@@ -100,11 +100,11 @@ describe('ScheduleItemsFacade', () => {
       const subject = TestBed.get(ScheduleItemsFacade);
 
       const emits = [];
-      subject.anyPendingOptimisticUpdates$.subscribe(result => emits.push(result));
+      subject.anyPendingOptimisticEdits$.subscribe(result => emits.push(result));
       expect(emits[0]).toEqual(true);
     });
 
-    it('should return false when there are no pending optimistic updates', () => {
+    it('should return false when there are no pending optimistic edits', () => {
       const mockStore = TestBed.get(Store);
       mockStore.select = jasmine.createSpy('select').and.returnValue(of({
         'id-1': [OptimisticUpdateStatus.Complete],
@@ -115,7 +115,7 @@ describe('ScheduleItemsFacade', () => {
       const subject = TestBed.get(ScheduleItemsFacade);
 
       const emits = [];
-      subject.anyPendingOptimisticUpdates$.subscribe(result => emits.push(result));
+      subject.anyPendingOptimisticEdits$.subscribe(result => emits.push(result));
       expect(emits[0]).toEqual(false);
     });
   });
