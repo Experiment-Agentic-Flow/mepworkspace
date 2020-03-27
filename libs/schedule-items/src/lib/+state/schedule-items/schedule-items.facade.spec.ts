@@ -2,8 +2,9 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { ScheduleItemsFacade } from './schedule-items.facade';
 import { TestBed } from '@angular/core/testing';
-import { ScheduleItemsPartialState } from './schedule-items.reducer';
+import { ScheduleItemsPartialState, OptimisticUpdateStatus } from './schedule-items.reducer';
 import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
 
 describe('ScheduleItemsFacade', () => {
   let storeStub: MockStore<ScheduleItemsPartialState>;
@@ -11,7 +12,7 @@ describe('ScheduleItemsFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideMockStore()
+        provideMockStore({ })
       ]
     });
 
@@ -67,7 +68,7 @@ describe('ScheduleItemsFacade', () => {
       const subject = new ScheduleItemsFacade(storeStub);
 
       subject.deleteScheduleItem(<any>{ id: 'scheduleitem-id' });
-  
+
       expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
     });
   });
@@ -80,6 +81,23 @@ describe('ScheduleItemsFacade', () => {
       subject.saveScheduleItemType(<any>{ id: 'itemtype-id' });
 
       expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id' }));
+    });
+  });
+
+  xdescribe('anyPendingOptimisticUpdates$', () => {
+    fit('should return true when there are any pending optimistic updates', () => {
+      const dispatchSpy = spyOn(storeStub, 'select').and.returnValue(of({
+        'id-1': [OptimisticUpdateStatus.Complete],
+        'id-2': [OptimisticUpdateStatus.Complete]
+      }));
+      const subject = new ScheduleItemsFacade(storeStub);
+
+      const emits = [];
+      subject.anyPendingOptimisticUpdates$.subscribe(result => emits.push(result));
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('should return false when there are no pending optimistic updates', () => {
     });
   });
 });
