@@ -29,7 +29,6 @@ export class AllEstimatesPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.createEstimateButton);
          
         await this.createEstimateButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -39,10 +38,8 @@ export class AllEstimatesPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.filterEstimatesTextbox);
 
         await this.filterEstimatesTextbox.clear();
-        await browser.sleep(5000);
 
         await this.filterEstimatesTextbox.sendKeys(text);
-        await browser.sleep(5000);
 
     };
 
@@ -52,7 +49,6 @@ export class AllEstimatesPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.elipsisIcon);
 
         await this.elipsisIcon.first().click();
-        await browser.sleep(5000);
 
     };
 
@@ -62,7 +58,6 @@ export class AllEstimatesPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.deleteButton);
 
         await this.deleteButton.first().click();
-        await browser.sleep(5000);
 
     };
 
@@ -72,7 +67,6 @@ export class AllEstimatesPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.areYouSureDeleteButton);
 
         await this.areYouSureDeleteButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -91,7 +85,6 @@ export class AllEstimatesPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.editButton);
 
         await this.editButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -105,7 +98,6 @@ export class AllEstimatesPage {
         await browser.executeScript('window.scrollTo(0,10000)');
 
         await this.acceptCookieForTermsOfService.click();
-        await browser.sleep(5000);
 
     };
 

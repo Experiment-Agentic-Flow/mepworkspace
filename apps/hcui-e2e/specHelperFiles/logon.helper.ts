@@ -13,7 +13,7 @@ export class LogonHelper {
         await logonPage.enterEmail(email);
 
         await logonPage.clickNextButton();
-        await browser.sleep(5000);
+        await browser.sleep(1000);
  
         // Enter Password 
         await logonPage.enterPassword(password);
@@ -23,10 +23,12 @@ export class LogonHelper {
  
     }; 
  
-    public async verifyLogon(): Promise<any> {        
- 
-        // returns the title of the page 
-        return await browser.getTitle();
+    public async verifyLogon(): Promise<any> {
+
+        // returns the title of the page
+        let result = await browser.getTitle(); 
+         
+        return result;
 
     };
 
@@ -38,7 +40,7 @@ export class LogonHelper {
         await logonPage.enterEmail(email);
 
         await logonPage.clickNextButton();
-        await browser.sleep(5000);
+        await browser.sleep(1000);
  
         // Enter Password 
         await logonPage.enterPassword(password);
@@ -54,7 +56,7 @@ export class LogonHelper {
 
         let result = await logonPage.returnFailedLogonMessage();
 
-        return await result;
+        return result;
 
     };
 

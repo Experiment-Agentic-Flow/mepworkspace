@@ -45,7 +45,9 @@ export class CloseoutIndirectLaborPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.generalFormenDescription);
 
-        return await this.generalFormenDescription.getText();
+        let result = await this.generalFormenDescription.getText();
+
+        return result;
 
     };
 
@@ -54,7 +56,9 @@ export class CloseoutIndirectLaborPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.projectManagerDescription);
 
-        return await this.projectManagerDescription.getText();
+        let result = await this.projectManagerDescription.getText();
+
+        return result;
 
     };
 
@@ -63,7 +67,9 @@ export class CloseoutIndirectLaborPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
 
-        return await this.estimatorDescription.getText();
+        let result = await this.estimatorDescription.getText();
+
+        return result;
 
     };
 
@@ -90,7 +96,9 @@ export class CloseoutIndirectLaborPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.newAddIndirectLaborDescription);
 
-        return await this.newAddIndirectLaborDescription.getText();
+        let result = await this.newAddIndirectLaborDescription.getText();
+
+        return result;
 
     };
 
@@ -108,7 +116,9 @@ export class CloseoutIndirectLaborPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
 
-        return await this.estimatorDescription.isPresent();
+        let result = await this.estimatorDescription.isPresent();
+
+        return result;
 
     };
 
@@ -118,10 +128,8 @@ export class CloseoutIndirectLaborPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
 
         this.estimatorDescription.click();
-        await browser.sleep(5000);
 
         this.estimatorDescription2.sendKeys(value);
-        await browser.sleep(5000);
 
     };
 
@@ -131,18 +139,14 @@ export class CloseoutIndirectLaborPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.generalForemanHours);
 
         await this.generalForemanHours.click();
-        await browser.sleep(5000);
 
         await this.clickSpaceOffToTheRightOfGrid();
-        await browser.sleep(5000);
 
         await this.generalForemanHours.click();
-        await browser.sleep(5000);
 
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.generalForemanHours2);
 
         await this.generalForemanHours2.sendKeys(value);
-        await browser.sleep(5000);
 
     };
  
@@ -152,18 +156,14 @@ export class CloseoutIndirectLaborPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.projectManagerHours);
 
         await this.projectManagerHours.click();
-        await browser.sleep(5000);
 
         await this.clickSpaceOffToTheRightOfGrid();
-        await browser.sleep(5000);
 
         await this.projectManagerHours.click();
-        await browser.sleep(5000);
 
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.projectManagerHours2);
 
         await this.projectManagerHours2.sendKeys(value);
-        await browser.sleep(5000);
 
     };
     
@@ -173,18 +173,14 @@ export class CloseoutIndirectLaborPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorHours);
 
         await this.estimatorHours.click();
-        await browser.sleep(5000);
 
         await this.clickSpaceOffToTheRightOfGrid();
-        await browser.sleep(5000);
 
         await this.estimatorHours.click();
-        await browser.sleep(5000);
 
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorHours2);
 
         await this.estimatorHours2.sendKeys(value);
-        await browser.sleep(5000);
 
     };
 
@@ -193,7 +189,9 @@ export class CloseoutIndirectLaborPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.totalIndirectLaborHours);
 
-        return await this.totalIndirectLaborHours.getText();
+        let result = await this.totalIndirectLaborHours.getText();
+
+        return result;
 
     };
 

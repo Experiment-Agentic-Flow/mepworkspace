@@ -31,7 +31,6 @@ export class MenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.drawingsLink);
 
         await this.drawingsLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -41,7 +40,6 @@ export class MenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.systemsLink);
 
         await this.systemsLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -51,7 +49,6 @@ export class MenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.takeoffLink);
 
         await this.takeoffLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -61,7 +58,6 @@ export class MenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.ticksheetLink);
 
         await this.ticksheetLink.click();
-        await browser.sleep(5000);
 
     };
     
@@ -71,7 +67,6 @@ export class MenuPage {
         //await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.closeoutLink);
 
         await this.closeoutLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -81,7 +76,6 @@ export class MenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.itemsLlink);
 
         await this.itemsLlink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -91,7 +85,6 @@ export class MenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.backToEstimatesLink);
 
         await this.backToEstimatesLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -101,7 +94,6 @@ export class MenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.signOutLink);
 
         await this.signOutLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -111,7 +103,6 @@ export class MenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.viewAllEstimatesLine);
 
         await this.viewAllEstimatesLine.click();
-        await browser.sleep(5000);
 
     };
 
@@ -120,12 +111,10 @@ export class MenuPage {
         const browserWaitHelper = new BrowserWaitHelper();
         
         await this.summaryLink.click();
-        await browser.sleep(5000);
 
         await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.summaryLink);
 
         await this.summaryLink.click();
-        await browser.sleep(5000);
 
     };
  
