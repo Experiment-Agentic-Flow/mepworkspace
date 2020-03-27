@@ -24,10 +24,45 @@ import {
   ProductsState,
   ErrorState
 } from '../+state/ps-shell.reducer';
-import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
+import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { HttpErrorResponse } from '@angular/common/http';
+
+const testProduct: Product = {
+  manufacturerName: 'manufacurer_test_name',
+  diameter1Description: 'dimeter_description_test_1',
+  diameter1DisplayingValue: 'dimeter_display_test_1',
+  diameter1: 'diameter_test_1',
+  diameter2Description: 'dimeter_description_test_2',
+  diameter2DisplayingValue: 'dimeter_display_test_2',
+  diameter2: 'diameter_test_2',
+  valveAngle: 'valve_angle_test',
+  pressureStage: 'pressure_test',
+  image: 'image_test',
+  maximumPressureDifference: 'perssure_test',
+  temperatureRange: 'temperature_test',
+  minimumMediumTemperature: 'min_temperature_test',
+  maximumMediumTemperature: 'max_temperature_test',
+  articleNumber: 'article_test',
+  gtin: 'gtin_test',
+  trimbimUrl: 'url_test',
+  type: 'type_test',
+  specification: 'specification_test',
+  portToPortLength: 3,
+  portToPortLengthDisplayingValue: 'port_test',
+  controlType: 'control_type_test',
+  etim: 'etim_test',
+  nominalVolumeFlowRate: 'flow_rate_test',
+  connectionType: 'connecting_type_test',
+  motorPower: 'power_test',
+  dischargeHead: 'discharge_test',
+  manufacturerId: 'manufacturer_id_test',
+  productLineId: 'product_line_id_test',
+  category: 'category_test',
+  id: 'id_test',
+  name: 'name_test'
+};
 
 const mockedState = {
   Error: {
@@ -53,7 +88,7 @@ const mockedState = {
   Products: {
     lastLoadedProducts: [],
     showProductListLoadingScreen: false,
-    selectedProduct: null,
+    selectedProduct: testProduct,
     editProduct: null,
     error: undefined,
     editTrimbleId: stringEmpty
@@ -148,6 +183,7 @@ describe('ProductSelectorShellComponent', () => {
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => stringEmpty);
     spyOn(component as any, 'setPrimaryButtonText');
     spyOn(component as any, 'setTrimbleId');
+    spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'tryLoadEditProduct');
     spyOn((component as any).productStore, 'dispatch');
@@ -157,6 +193,7 @@ describe('ProductSelectorShellComponent', () => {
     expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
+    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).tryLoadEditProduct).toHaveBeenCalledTimes(1);
   });
@@ -281,21 +318,52 @@ describe('ProductSelectorShellComponent', () => {
       component.primaryButtonTextName = buttonName;
 
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+      spyOn(component as any, 'sendSelectedItemInfo');
 
       component.primaryButtonClick();
 
       expect(
         (component as any).aptrinsicService.aptrinsicTrack
       ).toHaveBeenCalledWith(eventCalled, {});
+      expect((component as any).sendSelectedItemInfo).toHaveBeenCalledTimes(1);
     });
 
   it('clickedSecondaryButton', () => {
     spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+    spyOn(component as any, 'sendSelectedItemInfo');
 
     component.secondaryButtonClick();
 
     expect(
       (component as any).aptrinsicService.aptrinsicTrack
     ).toHaveBeenCalledWith(AptrinsicService.tagCancelButton, {});
+    expect((component as any).sendSelectedItemInfo).toHaveBeenCalledTimes(1);
+  });
+
+  it('sendSelectedItemInfo', () => {
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+    (component as any).sendSelectedItemInfo();
+
+    expect(
+      (component as any).aptrinsicService.aptrinsicTrack
+    ).toHaveBeenCalledWith(AptrinsicService.tagSelectedItem, {
+      [AptrinsicService.tagCategory]: testProduct.category,
+      [AptrinsicService.tagDiameter1]: testProduct.diameter1,
+      [AptrinsicService.tagDiameter2]: testProduct.diameter2,
+      [AptrinsicService.tagManufacturer]: testProduct.manufacturerName,
+      [AptrinsicService.tagId]: testProduct.id
+    });
+  });
+
+  it('SetSelectedItem', () => {
+    store.setState({
+      ...mockedState,
+      Products: { ...mockedState.Products, selectedProduct: testProduct }
+    });
+
+    (component as any).setSelectedItem();
+
+    expect((component as any).selectedItem).toEqual(testProduct);
   });
 });
