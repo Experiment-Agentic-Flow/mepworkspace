@@ -18,6 +18,7 @@
     "maxLength30char": "This field must be no more than 30 characters long",
     "maxLength35char": "This field must be no more than 35 characters long",
     "maxLength100char": "This field must be no more than 100 characters long",
+    "maxLength200char": "This field must be no more than 200 characters long",
     "maxLength256char": "This field must be no more than 256 characters long",
     "minLength3Char": "This field must be at least 3 characters long",
     "maxLength300char": "This field must be no more than 300 characters long",

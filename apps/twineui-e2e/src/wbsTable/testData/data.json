@@ -6,11 +6,22 @@
     "descriptionColumnHeader": "Description"
   },
 
-  "colourCode": {
-    "levelRowEditStatus": "rgba(255, 255, 255, 1)"
-  },
-
   "errorString": {
     "requiredField": "Either code or description is required"
+  },
+
+  "moreMenu": {
+    "delete": "Delete"
+  },
+
+  "snackbarText": {
+    "newWBS": "Wbs Item successfully added",
+    "delete": "WBS Items successfully deleted."
+  },
+
+  "confirmDeleteWBS": {
+    "title": "Confirm Delete WBS Hierarchy",
+    "description": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+    "typeDeleteLabel": "Type \"delete\" to confirm"
   }
 }

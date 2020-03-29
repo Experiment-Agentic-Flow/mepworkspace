@@ -1,0 +1,77 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { WBSItemsPage } from "../pages/wbs-items.page";
+import { browser, protractor } from "protractor";
+import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { async } from "q";
+import { BrowserStack } from "protractor/built/driverProviders";
+
+const wbsItemsPage = new WBSItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
+const createNewWBSUtil = new CreateNewWBSUtil();
+const jsonCommon = require('../../common/testData/data.json');
+
+describe("Parent Level Duplicate Code field validation", () => {
+
+  beforeAll(async () => {
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await createNewWBSUtil.createNewWBS(7);
+    await wbsItemsPage.addMultipleChildrenUnderAParentLevel(2, 3);
+  });
+
+  beforeEach(async () => {
+    await wbsItemsPage.clickWBSMoreButton(0);
+    await wbsItemsPage.clickCLMoreDeleteOption(0);
+    await browser.sleep(3000);
+  });
+
+  afterEach(async () => {
+    await browser.sleep(1000);
+    await wbsItemsPage.clickModalCancelButton();
+  })
+
+  afterAll(async () => {
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+  });
+
+  it("Test01 - Delete button on the Confirm Delete WBS should not be enabled upon typing something specialcharacters and characters other than 'delete'", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters , generateUniqueName(2) );
+    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSModalEnabled()).toBe(false);
+  });
+
+  it("Test02 - Delete button on the Confirm Delete WBS should not be enabled upon entering a empty string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys("     ");
+    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSModalEnabled()).toBe(false);
+  });
+
+  it("Test03 - Delete button on the Confirm Delete WBS should only be enabled upon entering 'delete'", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await browser.sleep(5000);
+    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSModalEnabled()).toBe(true);
+  });
+
+  it("Test04 - Type delete text input field should be case insensitive", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete.toString().toUpperCase());
+    await browser.sleep(5000);
+    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSModalEnabled()).toBe(true);
+  });
+
+  it("Test05 - Leading and trailing spaces should be trimmed from type delete text input field", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.deleteWithLeadingTrailingSpace, protractor.Key.TAB);
+    expect(wbsItemsPage.getTypeDeleteTextInputFieldValue()).toBe(jsonCommon.textInput.delete);
+  });
+
+  it("Test06 - Clicking the Delete button after typing 'delete' into the type delete text input field should delete the WBS", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await wbsItemsPage.clickModalDeleteButton();
+    expect(await wbsItemsPage.retrieveCount()).toBe(3);
+  });
+
+  it("Test07 - Pressing the enter key after typing 'delete' into the type delete text input field should delete the WBS Table", async () => {
+    await wbsItemsPage.deleteWBSByPressingEnterKeyAfterTypingInDeleteText();
+    await browser.sleep(2000);
+    expect(await wbsItemsPage.retrieveCount()).toBe(0);
+  });
+});

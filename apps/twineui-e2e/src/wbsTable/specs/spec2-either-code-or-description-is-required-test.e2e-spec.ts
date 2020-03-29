@@ -26,6 +26,7 @@ describe("Either code or description is required", () => {
 
   it("Test01 - User should not be allowed to tab out of the description field without entering either code or description", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB);
+    await browser.sleep(2000);
     expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(true);
   });
 
@@ -34,11 +35,11 @@ describe("Either code or description is required", () => {
   });
 
   it("Test03 - Add level 1 button should not be accessible when there is an error in either code or description field", async () => {
-    expect(await wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
+    expect(await wbsItemsPage.isAddLevelButtonEnabled()).toBe(false);
   });
 
   it("Test04 - Add child level button should be in the disabled state until the user defines either code or description", async () => {
-    expect(await wbsItemsPage.isAddChildLevelButtonDisabled()).toBe(true);
+    expect(await wbsItemsPage.isAddChildLevelButtonState()).toBe[ 'true' ];
   });
 
 });
