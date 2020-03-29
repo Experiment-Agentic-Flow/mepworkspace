@@ -2,24 +2,33 @@ import { TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { GridRowManagerService } from "./grid-row-manager.service";
 import { ReplaySubject, of } from "rxjs";
 import { NewRowConfig } from "./new-row.config";
+import { AptrinsicService } from "@hcworkspace/gainsight";
 
 describe('Grid Row Manager Service', () => {
   let dataGridStub: {
     instance: {
       addColumn, cancelEditData, columnOption, deleteRow, getCellElement, getRowElement, editCell, focus, refresh,
       onEditorPreparing, onRowValidating, onRowUpdating, onRowPrepared, getRowIndexByKey,
-      onRowRemoved, onContentReady, onOptionChanged, onKeyDown, onFocusedCellChanged, getScrollable, addRow, exportToExcel
+      onRowRemoved, onContentReady, onOptionChanged, onKeyDown, onFocusedCellChanged, getScrollable,
+      onCellClick, onEditingStart, addRow, exportToExcel
     },
     onContentReady,
     ngOnDestroy
   };
   let newRowOptionsStub: NewRowConfig<any>
 
+  const aptrinsicStub = <any> {
+    aptrinsicTrack(e, o) {},
+    GridSuffix_Added: '',
+    GridSuffix_Changed: ''
+  }
+
   beforeEach(() => {
     newRowOptionsStub = {
       newRowPosition: 'top',
       newRowData: {},
-      autoAddNewRow: false
+      autoAddNewRow: false,
+      aptrinsicPrefix: ''
     };
     dataGridStub = <any>{
       dataSource: undefined,
@@ -37,6 +46,8 @@ describe('Grid Row Manager Service', () => {
           if (name === 'rowRemoved') dataGridStub.instance.onRowRemoved = event;
           if (name === 'optionChanged') dataGridStub.instance.onOptionChanged = event;
           if (name === 'keyDown') dataGridStub.instance.onKeyDown = event;
+          if (name === 'cellClick') dataGridStub.instance.onCellClick = event;
+          if (name === 'editingStart') dataGridStub.instance.onEditingStart = event;
           if (name === 'focusedCellChanged') dataGridStub.instance.onFocusedCellChanged = event;
         },
         closeEditCell: () => { },
@@ -58,7 +69,10 @@ describe('Grid Row Manager Service', () => {
 
     TestBed.configureTestingModule({
       imports: [],
-      providers: [GridRowManagerService],
+      providers: [
+        GridRowManagerService,
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub}
+      ],
     });
   });
 
