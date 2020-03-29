@@ -43,7 +43,7 @@ describe("Min & Max length validations for code", () => {
   });
 
   it("Test05 - Add level button should be in the disabled state when there is a max length error in the WBS code field", async () => {
-    expect(await wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
+    expect(await wbsItemsPage.isAddLevelButtonEnabled()).toBe(false);
   });
 
   it("Test06 - Keystroke should be stopped upon reaching the max length plus one", async () => {
@@ -51,13 +51,14 @@ describe("Min & Max length validations for code", () => {
   });
 
   it("Test07 - On clearing the 31th character max length error message has to disappear", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_RIGHT, protractor.Key.BACK_SPACE);
     expect(wbsItemsPage.isBlueBorderBottomDisplayedForCodeField()).toBe(true);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
   });
 
   it("Test08 - Ensure that the add level button is enabled once the user rectifies the max length error", async () => {
-    expect(await wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SHIFT, protractor.Key.TAB);
+    await browser.sleep(2500);
+    expect(await wbsItemsPage.isAddLevelButtonEnabled()).toBe(true);
   });
 
 });

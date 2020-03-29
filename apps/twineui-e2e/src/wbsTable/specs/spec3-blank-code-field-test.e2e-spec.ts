@@ -16,8 +16,7 @@ describe("Blank code field validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewWBSUtil.createNewWBS(7);
-    await wbsItemsPage.enterCode(generateUniqueName(35, "alphanumeric"));
-    // (generateUniqueName(4));
+    await wbsItemsPage.enterCode(generateUniqueName(5, "alphanumeric"));
   });
 
   afterAll(async () => {
@@ -44,11 +43,11 @@ it("Test04 - Verify the required field error string for either code or descripti
 });
 
 it("Test05 - Add level 1 button should be in the disabled state when there is an error in either the WBS code or description field @smoke", async () => {
-  expect(await wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
+  expect(await wbsItemsPage.isAddLevelButtonEnabled()).toBe(false);
 });
 
 it("Test06 - Add level 2 button should be in the disabled state when there is an error in either the WBS code or description field @smoke", async () => {
-  expect(await wbsItemsPage.isAddChildLevelButtonDisabled()).toBe(true);
+  expect(await wbsItemsPage.isAddChildLevelButtonState()).toBe[ 'true' ];
 });
 
 it("Test07 - The user should be allowed to access other components in the page when there is an error in either the WBS code or description field", async () => {

@@ -1,0 +1,43 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
+import { WBSItemsPage } from "../pages/wbs-items.page";
+import { browser, protractor } from "protractor";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
+
+const leftNavigationPage = new LeftNavigationPage();
+const createNewWBSUtil = new CreateNewWBSUtil();
+const wbsItemsPage = new WBSItemsPage();
+
+const jsonCommon = require('../../common/testData/data.json');
+
+describe("Allowed characters check for code", () => {
+
+  beforeAll(async () => {
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await createNewWBSUtil.createNewWBS(7);
+  });
+
+  afterAll(async () => {
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+  });
+
+  it("Test01 - Leading and trailing spaces should be trimmed from the WBS code field", async () => {
+    await wbsItemsPage.enterCode(jsonCommon.textInput.leadingTrailingSpace);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await wbsItemsPage.getCode();
+    expect(await WBSGlobals.wbsItemCode).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+  });
+
+  it("Test02 - WBS code field should accept alphanumeric characters", async () => {
+    await wbsItemsPage.editCode(generateUniqueName(5, "alphanumeric"), 0);
+    expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(false);
+  });
+
+  it("Test03 - WBS code field should accept all the special characters", async () => {
+    await wbsItemsPage.editCode(jsonCommon.textInput.specialCharacters, 0);
+    expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(false);
+  });
+
+});

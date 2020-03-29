@@ -36,7 +36,7 @@ describe("Verify the UX of WBS Landing Page", () => {
   });
 
   it("Test04 - By default, Add level button should be in the disabled state", async () => {
-    expect(await wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
+    expect(await wbsItemsPage.isAddLevelButtonEnabled()).toBe(false);
   });
 
   it("Test05 - Verify the add level button text", async () => {
@@ -51,23 +51,19 @@ describe("Verify the UX of WBS Landing Page", () => {
     expect(await wbsItemsPage.getDescriptionColumnHeaderText()).toBe(jsonWBSItemsData.expectedText.descriptionColumnHeader);
   });
 
-  it("Test08 - Default level row should display its edit status", async () => {
-    expect(await wbsItemsPage.getLevelRowBackgroundColor(0)).toBe(jsonWBSItemsData.colourCode.levelRowEditStatus);
-  });
-
-  it("Test09 - Ensure that the initial code field has the cursor focus", async () => {
+  it("Test08 - Ensure that the initial code field has the cursor focus", async () => {
     expect(await wbsItemsPage.isBlueBorderBottomDisplayedForCodeField()).toBe(true);
   });
 
-  it("Test10 - Name of WBS from creation wizard should be populated in the breadcrumb", async () => {
+  it("Test9 - Name of WBS from creation wizard should be populated in the breadcrumb", async () => {
     expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName.toUpperCase());
   });
 
-  it("Test11 - Hierarchy levels applied shown under the breadcrumb should match the actual value", async () => {
+  it("Test10 - Hierarchy levels applied shown under the breadcrumb should match the actual value", async () => {
     expect(await wbsItemsPage.getHierarchyLevelsApplied()).toEqual(WBSGlobals.wbsHierarchyLevels);
   });
 
-  it("Test12 - Expand/Collapse icon for the default level row should not be displayed until the user adds at least one child to it", async () => {
+  it("Test11 - Expand/Collapse icon for the default level row should not be displayed until the user adds at least one child to it", async () => {
     expect(await wbsItemsPage.isExpandCollapseIconDisplayed(0)).toBe(false);
   });
 

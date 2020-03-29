@@ -58,6 +58,7 @@ describe("Parent Level Duplicate Code field validation", () => {
 
   it("Test07 - For Level 1, If the code is blank, the description must be unique among its siblings", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    await browser.sleep(1000);
     await wbsItemsPage.clearCode(0);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(true);

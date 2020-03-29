@@ -1,11 +1,13 @@
-import { element, by, browser, protractor } from "protractor";
+import { element, by, browser, protractor, promise } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { MyGlobals } from "apps/twineui-e2e/globals";
+import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonWBSItemsData = require('../testData/data.json');
 
 export class WBSItemsPage {
   static timeout = 30000;
@@ -36,51 +38,37 @@ export class WBSItemsPage {
   moreButton = element.all(by.id("Wbs-more-menuButton"));
   moreMenu = element.all(by.id("Wbs-more-menuList"));
   moreMenuItems = element.all(by.id("bsdropdown-noroute-item-Delete"));
-  modal = element.all(by.id("dialog-wbsItemsDeleteConfirmModal5e9f1562-8fc7-4491-8627-c6d0a4c5913d"));
-  confirmDeleteModalHeader = element.all(by.id("title-wbsItemsDeleteConfirmModal5e9f1562-8fc7-4491-8627-c6d0a4c5913d"));
-  confirmDeleteModalDescription = element.all(by.css("[id='paragraphs-wbsItemsDeleteConfirmModal5e9f1562-8fc7-4491-8627-c6d0a4c5913d'] div"));
-  typedeleteLabel = element.all(by.id("label-wbsItemsDeleteConfirmModal5e9f1562-8fc7-4491-8627-c6d0a4c5913d"));
-  deleteTextInputField = element.all(by.id("logic-wbsItemsDeleteConfirmModal5e9f1562-8fc7-4491-8627-c6d0a4c5913d"));
-  cancelButton = element.all(by.id("cancel-wbsItemsDeleteConfirmModal5e9f1562-8fc7-4491-8627-c6d0a4c5913dButton"));
-  deleteButton = element.all(by.css("ok-wbsItemsDeleteConfirmModal5e9f1562-8fc7-4491-8627-c6d0a4c5913dButton"));
+  modal = element.all(by.id("dialog-wbsItemsDeleteConfirmModal2c60b2e4-7401-4ab0-9255-8ffc962b72fb"));
+  confirmDeleteModalHeader = element(by.css("div[id*='title-wbsItemsDeleteConfirmModal']"));
+  confirmDeleteModalDescription = element(by.css("[id*='paragraphs-wbsItemsDeleteConfirmModal'] div"));
+  typedeleteLabel = element(by.css("div[id*=label-wbsItemsDeleteConfirmModal"));
+  deleteTextInputBar = element(by.css("div[id*='name-text-wbsItemsDeleteConfirmModal']"));
+  deleteTextInputField = element(by.css("div[id*='logic-wbsItemsDeleteConfirmModal']"));
+  cancelButton = element(by.css("[id*='cancel-wbsItemsDeleteConfirmModal']"));
+  deleteButton = element(by.css("[id*='ok-wbsItemsDeleteConfirmModal']"));
   statusText = element(by.id("online-text"));
   tableSharingToggle = element(by.className("toggleOnlineSwitch"));
   snackBar = element(by.id("snackbar"));
+  snackBarText = element(by.id("snackbar-text"));
 
   public async getBreadcrumbText(): Promise<string> {
     return await this.breadcrumb.getText();
   };
 
   public async isGearIconDisplayed(): Promise<boolean> {
-    return await this.gearIcon.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+    return await this.gearIcon.isDisplayed();
   };
 
   public async isGearPanelDisplayed(): Promise<boolean> {
-    return await this.gearPanel.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+    return await this.gearPanel.isDisplayed();
   };
 
-  public async isAddLevelButtonDisabled(): Promise<boolean> {
-    return await this.addLevel1Btn.isEnabled().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+  public async isAddLevelButtonEnabled(): Promise<boolean> {
+    return await this.addLevel1Btn.isEnabled();
   }
 
-  public async isAddChildLevelButtonDisabled(): Promise<boolean> {
-    return await this.addChildLevelButton.isEnabled().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+  public async isAddChildLevelButtonState(): Promise<string> {
+    return await this.addChildLevelButton.getAttribute("disabled");
   }
 
   public async isAddLevelButtonDisplayed(): Promise<boolean> {
@@ -231,22 +219,6 @@ export class WBSItemsPage {
     }
   };
 
-  // public async isWhiteBorderBottomDisplayedForDescriptionField(): Promise<boolean> {
-  //   let result = await this.descriptionTextInputbar.getCssValue("border-bottom-color");
-
-  //   if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
-  //     return true;
-  //   }
-
-  //   else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
-  //     return true;
-  //   }
-
-  //   else {
-  //     return false;
-  //   }
-  // };
-
   public async clearCode(index: number) {
     await browser.sleep(1000);
     let result = await this.snackBar.isDisplayed();
@@ -276,7 +248,7 @@ export class WBSItemsPage {
     return WBSGlobals.wbsItemCode = await this.codeTextInput.getAttribute('title');
   };
 
-  
+
   public async getCodeLength(): Promise<number> {
     let result = await this.getCode();
     return await result.toString().length;
@@ -371,55 +343,29 @@ export class WBSItemsPage {
     await this.getDescription();
     await browser.sleep(3000);
     for (let i = 0; i < setsToBeDefined; i++) {
-      for (let j = 0; j < noOfLevelsToBeAddedUnderEachParent - 1 ; j++) {
+      for (let j = 0; j < noOfLevelsToBeAddedUnderEachParent - 1; j++) {
         this.addChildLevelButton.get(i + j).click();
         await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+        await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.newWBS);
         await browser.sleep(3000);
+        
       }
       if (i < setsToBeDefined - 1) {
         this.addLevel1Btn.click();
         await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+        await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.newWBS);
         await browser.sleep(3000);
       }
     };
   };
 
-  // public async enterCodeAndDescription(newCode: string, newDescription: string) {
-  //   await this.enterCode(newCode);
-  //   await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-  //   await this.enterDescription(newDescription);
-  //   await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-  // };
-
   public async clickAddLevel1Button() {
     await this.addLevel1Btn.click();
   };
 
-  public async clickLevelN (indexNumber: number) {
+  public async clickLevelN(indexNumber: number) {
     await this.addChildLevelButton.get(indexNumber).click();
   }
-
-  //Method to edit an item code or description
-  //   public async enterOrEditAnItemCodeOrDescription(textInputField, inputText) {
-  //     await textInputField.click();
-  //     await textInputField.clear();
-  //     await textInputField.sendKeys(inputText, protractor.Key.TAB, protractor.Key.TAB)
-  //     await browser.sleep(2000);
-  //     textInputField.getAttribute('id').then((value) => {
-  //       if (value === 'wbs-code') {
-  //         textInputField.getAttribute('title').then((retrievedText) => {
-  //           MyGlobals.wbsItemCode = retrievedText;
-  //           return MyGlobals.wbsItemCode;
-  //         });
-  //       } else {
-  //         textInputField.getAttribute('title').then((retrievedText) => {
-  //           MyGlobals.wbsItemDescription = retrievedText;
-  //           return MyGlobals.wbsItemDescription;
-  //         });
-  //       }
-  //     });
-  //   });
-  // };
 
   public async doesKeystrokeStopsOnReachingMaxLengthPlusOneNameForCode(): Promise<boolean> {
     await this.getCode();
@@ -443,5 +389,92 @@ export class WBSItemsPage {
     }
   };
 
+  public async clickWBSMoreButton(indexNumber: number) {
+    await this.moreButton.get(indexNumber).click();
+  };
 
+  public async clickCLMoreDeleteOption(indexNumber: number) {
+    await this.moreMenuItems.get(indexNumber).click();
+  };
+
+  public async getMoreMenuOptions(indexNumber: number): Promise<string> {
+    await this.clickWBSMoreButton(indexNumber);
+    return await this.moreMenuItems.get(indexNumber).getText();
+  };
+
+  public async isWbsLineItemDeleteConfModalDisplayed(): Promise<boolean> {
+    return await this.modal.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getConfirmDeleteWBSLineItemModalTitle(): Promise<string> {
+    return await this.confirmDeleteModalHeader.getText();
+  };
+
+  public async getConfirmDeleteWBSLineItemDialogDescription(): Promise<string> {
+    return await this.confirmDeleteModalDescription.getText();
+  };
+
+  public async getTypeDeleteTextInputLabel(): Promise<string> {
+    return await this.typedeleteLabel.getText();
+  };
+
+  public async isTypeDeleteTextInputBorderBottomBlue(): Promise<boolean> {
+    let result = await this.deleteTextInputBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isDeleteButtonOnTheConfirmDeleteWBSModalEnabled(): Promise<boolean> {
+    return await this.deleteButton.isEnabled();
+  };
+
+  public async clickModalCancelButton(): Promise<void> {
+
+    try {
+
+      let result = await this.cancelButton.isDisplayed();
+
+      if (result === true) {
+        await this.cancelButton.click();
+      }
+
+    } catch (error) {
+
+    }
+  };
+
+  public async clickModalDeleteButton(): Promise<void> {
+    await this.deleteButton.click();
+    await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.delete);
+    await browser.sleep(7000);
+  }
+
+  public async deleteWBSByPressingEnterKeyAfterTypingInDeleteText() {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.delete);
+    await browser.sleep(5000);
+  };
+
+  public async getTypeDeleteTextInputFieldValue(): Promise<string> {
+    return await this.deleteTextInputField.getAttribute("title");
+  };
+
+  async retrieveCount(): Promise<number> {
+    return await this.levelRows.count();
+  }
 };
