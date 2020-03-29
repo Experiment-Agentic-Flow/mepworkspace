@@ -128,7 +128,7 @@ export class UnitRowContainerComponent implements OnInit {
     private unitsFacade: UnitsFacade,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -285,24 +285,7 @@ export class UnitRowContainerComponent implements OnInit {
       return false;
     }
 
-    let units = this.allUnits.filter(
-      i =>
-        !i.unit.isDeleted &&
-        // i.unit.id !== this.unit.unit.id &&
-        EditingUnitRow.splitAlias(this.unit.aliases).indexOf(i.unitText) > -1
-    );
-
-    if (units && units.length > 0) {
-      this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
-      this.unit.aliasesLogic.errorArgs = {
-        assetType: EditingUnitRow.joinAlias(units.map(unit => unit.unitText), ', ')
-      };
-      return false;
-    } else {
-      this.unit.unitLogic.errorCode = '';
-      this.unit.aliasesLogic.errorCode = '';
-      return true;
-    }
+    this.unit.unitLogic.errorCode = '';
   }
 
   validateUnitBlur(): boolean {
@@ -326,6 +309,16 @@ export class UnitRowContainerComponent implements OnInit {
     ) {
       this.unit.unitLogic.errorCode = 'unitAlreadyExists';
       return false;
+    }
+
+    if (EditingUnitRow.splitAlias(this.unit.aliases).indexOf(this.unit.unitText) > -1) {
+      this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
+      return false;
+    }
+    else {
+      if (this.unit.aliasesLogic.errorCode === 'unitAliasAlreadyExists') {
+        this.unit.aliasesLogic.errorCode = '';
+      }
     }
 
     let units = this.allUnits.find(
@@ -375,9 +368,7 @@ export class UnitRowContainerComponent implements OnInit {
 
       let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
 
-      if (this.unit.aliasesLogic.value !== aliases) {
-        this.unit.aliasesLogic.setValueDirect(aliases);
-      }
+      this.unit.aliasesLogic.setValueDirect(aliases);
 
       if (this.unit.aliasesLogic.hasError) {
         return false;
