@@ -25,8 +25,8 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { LogsFacade } from '@hcworkspace/logger';
 import { licenseQuery } from './license.selectors';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData } from '../../models/featureToggle-model';
- 
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+
 
 interface TestSchema {
   license: LicenseState;
@@ -36,15 +36,14 @@ describe('LicenseFacade', () => {
   let facade: LicenseFacade;
   let store: Store<TestSchema>;
   let createLicense;
-  
+
   const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
-  mockRestLicenseService.getLicense.and.returnValue( of( {} ));
+  mockRestLicenseService.getLicense.and.returnValue(of({}));
 
   const mockRestEstimateService = jasmine.createSpyObj('RestEstimateService', ['getEstimates']);
-  mockRestEstimateService.getEstimates.and.returnValue( of ( {}));
+  mockRestEstimateService.getEstimates.and.returnValue(of({}));
 
   beforeEach(() => {
-
     createLicense = (id: string, uid: string, email: string, cid: string, sku: string): License => ({
       licenseId: id,
       userId: uid,
@@ -52,23 +51,20 @@ describe('LicenseFacade', () => {
       customerId: cid,
       sku: sku
     });
-
   });
 
   describe('used in NgModule', () => {
     beforeEach(() => {
 
-      const logsFacade: LogsFacade = <any> {
-        get allLogs$() {return;},
-        loadUserLogs() {},
-        saveLog(op, msg) {}
+      const logsFacade: LogsFacade = <any>{
+        get allLogs$() { return; },
+        loadUserLogs() { },
+        saveLog(op, msg) { }
       }
 
       const featureAPI: MepFeatureService = <any>{
-        get mepFeatureFlags$() { return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_Drawings_PhysicalDrawingList', 'truEst_MCAA_Labor', 'truEst_Schedule_Items']); }
+        get mepFeatureFlags$() { return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_MCAA_Labor', 'truEst_Schedule_Items']); }
       }
-
-  
 
       @NgModule({
         imports: [
@@ -79,14 +75,14 @@ describe('LicenseFacade', () => {
         ],
         providers: [
           LicenseFacade,
-          {provide: RestLicenseService, useValue: mockRestLicenseService},
-          {provide: RestEstimateService, useValue: mockRestEstimateService},
+          { provide: RestLicenseService, useValue: mockRestLicenseService },
+          { provide: RestEstimateService, useValue: mockRestEstimateService },
           { provide: LogsFacade, useFactory: () => logsFacade },
-          { provide: MepFeatureService, useFactory: () => featureAPI},
-          {provide: PersistConfigService, useValue: {}},
+          { provide: MepFeatureService, useFactory: () => featureAPI },
+          { provide: PersistConfigService, useValue: {} },
         ]
       })
-      class CustomFeatureModule {}
+      class CustomFeatureModule { }
 
       @NgModule({
         imports: [
@@ -98,14 +94,12 @@ describe('LicenseFacade', () => {
         ],
         providers: [
           LicenseFacade,
-          {provide: RestLicenseService, useValue: mockRestLicenseService},
+          { provide: RestLicenseService, useValue: mockRestLicenseService },
           { provide: RestEstimateService, useValue: mockRestEstimateService },
         ]
       })
-      class RootModule {}
+      class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
-      
-
     });
 
     it('featureFlagData$ should return an observable of the feature flags for the current user', () => {
@@ -117,19 +111,17 @@ describe('LicenseFacade', () => {
       });
 
       facade = TestBed.get(LicenseFacade);
-      
 
       const emits = [];
       facade.featureFlagData$.subscribe(data => emits.push(data));
 
       expect(emits).toEqual([{ feature_flag: true }]);
-        
     });
 
     it('featureMCAALabor$ should return whether the current user has the TruEst_MCAA_Labor feature flag', () => {
       const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector=> {
-        if (selector === licenseQuery.featureFlagsAcquired){
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
           return of(true);
         };
         if (selector === licenseQuery.featureFlagData) {
@@ -141,13 +133,13 @@ describe('LicenseFacade', () => {
       const emits = [];
       facade.featureMCAALabor$.subscribe(data => emits.push(data));
 
-      expect(emits).toEqual([true]);      
+      expect(emits).toEqual([true]);
     });
 
     it('featureScheduleItems$ should return whether the current user has the TruEst_Schedule_Items feature flag', () => {
       const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector=> {
-        if (selector === licenseQuery.featureFlagsAcquired){
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
           return of(true);
         };
         if (selector === licenseQuery.featureFlagData) {
@@ -159,7 +151,7 @@ describe('LicenseFacade', () => {
       const emits = [];
       facade.featureScheduleItems$.subscribe(data => emits.push(data));
 
-      expect(emits).toEqual([true]);      
+      expect(emits).toEqual([true]);
     });
 
     /**
@@ -167,10 +159,9 @@ describe('LicenseFacade', () => {
      */
     it('loadAll() should return empty list with loaded == true', async done => {
       try {
-
         store = TestBed.get(Store);
         facade = TestBed.get(LicenseFacade);
-  
+
         let list = await readFirst(facade.allLicense$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -197,10 +188,9 @@ describe('LicenseFacade', () => {
      */
     it('allLicense$ should return the loaded list; and loaded flag == true', async done => {
       try {
-
         store = TestBed.get(Store);
         facade = TestBed.get(LicenseFacade);
-  
+
         let list = await readFirst(facade.allLicense$);
         let isLoaded = await readFirst(facade.loaded$);
 

@@ -13,6 +13,9 @@ import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persi
 import { SystemlevelTablesComponent } from '../components/systemlevel-tables/systemlevel-tables.component';
 import { ViewCostLibrariesComponent } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { costLibrariesFacadeStub } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
@@ -32,13 +35,17 @@ describe(LibrariesComponent.name, () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         CreateComponent,
         { provide: Store },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: SystemwbsesFacade }
+        { provide: SystemwbsesFacade },
+        { provide: TwinePersistConfigService, useValue: {  } }
       ]
     }).compileComponents();
   }));
@@ -49,8 +56,7 @@ describe(LibrariesComponent.name, () => {
     fixture.detectChanges();
   });
 
-  // TODO: Find out why it fails w/ below
-  // Error: ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked. Previous value: 'height: 128px'. Current value: 'height: 135px'.
+//comment for checkin
   xit('should create', () => {
     expect(component).toBeTruthy();
   });

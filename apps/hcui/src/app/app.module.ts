@@ -4,7 +4,7 @@ import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/nx';
 import { HttpClientModule } from '@angular/common/http';
-import { AuthenticateModule } from '@hcworkspace/authenticate';
+import { AuthenticateModule, StateService as CustomerStateServiceInterface } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -13,16 +13,14 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { PersistModule, customerReducer, licenseReducer, initialStateLicense, initialStateCust, LicenseEffects, CustomerEffects } from '@hcworkspace/persist';
+import { PersistModule, customerReducer, licenseReducer, initialStateLicense, initialStateCust, LicenseEffects, CustomerEffects, StateService as PersistStateServiceInterface } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
-import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SocketsModule } from '@hcworkspace/sockets';
@@ -43,7 +41,9 @@ import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
+import { PersistStateService } from './module-services/persist-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
+import { StateService as ShareStateServiceInterface, ShareModule } from '@hcworkspace/share';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
@@ -61,9 +61,25 @@ import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.module';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
+import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
+import { LuckinsStateService } from './module-services/luckins-state.service';
+import { ShareStateService } from './module-services/share-state.service';
+import { scheduleItemConfig } from './module-configs/schedule-items.config';
+import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
+import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
+import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
+import { CustomerStateService } from './module-services/customer-state.service';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffStateService } from './module-services/takeoff-state.service';
+import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
+import { ItemManagerModule } from '@hcworkspace/item-manager';
+import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/estimates';
+import { EstimatesStateService } from './module-services/estimates-state.service';
+import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -71,10 +87,21 @@ import { gainsightConfig } from './gainsight/gainsightConfig';
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
+    { provide: PersistStateServiceInterface, useExisting: PersistStateService },
+    { provide: CustomerStateServiceInterface, useExisting: CustomerStateService },
+    { provide: ShareStateServiceInterface, useExisting: ShareStateService },
+    { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
+    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
+    {
+      provide: ScheduleItemsNavigationService,
+      useExisting: NavigationService
+    },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -95,8 +122,8 @@ import { gainsightConfig } from './gainsight/gainsightConfig';
     EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
-    ScheduleItemsModule,
-    TicksheetModule,
+    ScheduleItemsModule.forRoot(scheduleItemConfig),
+    ItemManagerModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),
@@ -120,12 +147,14 @@ import { gainsightConfig } from './gainsight/gainsightConfig';
     MeplicenseModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
+    EstimateModelsModule,
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
     AppRoutingModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    DragDropModule
   ],
   bootstrap: [AppComponent]
 })

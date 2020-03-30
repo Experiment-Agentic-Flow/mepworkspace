@@ -1,41 +1,51 @@
-<div class="card shadow-sm my-5 mx-auto">
+<div class="card shadow-sm my-5 mx-auto" *transloco="let t; read: 'estimates'">
   <div class="card-body">
     <div class="row">
       <div class="col text-center">
-        <h4 id="txtCreateEstimate">Create your first estimate</h4>
+        <h4 id="txtCreateEstimate">{{ t('createFirstEstimate') }}</h4>
       </div>
     </div>
     <div class="row py-2">
       <div class="col-8" align="top">
-        <p id="txtGuide">We'll guide you through the process of creating your first estimate, from takeoff to closeout.
-          <br>
-          <br id="txtDefine"> First, we'll upload your drawings and walk you through defining the systems and materials
-          you'll be using. Then we'll begin takeoff.</p>
-
+        <p id="txtGuide">
+          {{ t('txtGuide') }}
+          <br />
+          <br id="txtDefine" />{{ t('txtDefine') }}
+        </p>
       </div>
       <div class="col-4 text-center">
-        <img src="assets/images/estimate.svg" width="200" height="200">
+        <img src="assets/images/estimate.svg" width="200" height="200" />
       </div>
     </div>
 
     <div class="row">
       <div class="col" style="text-align: center">
-        <button class="btn btn-primary" (click)="createEstimate()" id="btnCreateEstimate">Create your first
-          estimate</button>
+        <button class="btn btn-primary" (click)="createEstimate()" id="btnCreateEstimate">
+          {{ t('createFirstEstimate') }}
+        </button>
       </div>
     </div>
   </div>
 </div>
 
+<dx-popup
+[width]="400" 
+[height]="'fit-content'" 
+[showTitle]="true" 
+title="{{'estimates.createEstimate' | transloco}}" 
+[dragEnabled]="false"
+[closeOnOutsideClick]="false" 
+[visible]="isEstimatePopupVisible$ | async" 
+id="popupCreateEstimate" 
+[showCloseButton]="false">
 
-
-<dx-popup [width]="400" [height]="664" [showTitle]="true" title="Create Estimate" [dragEnabled]="true"
-  [closeOnOutsideClick]="false" [visible]="isEstimatePopupVisible$ | async" id="popupCreateEstimate" [showCloseButton]="false"
-  [resizeEnabled]="true" [shading]="false">
   <div id="createEstimateContent" *dxTemplate="let data of 'content'">
-    <dx-scroll-view [useNative]='false'>
-      <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated($event)"
-        (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
+    <dx-scroll-view [useNative]="false">
+      <mep-newestimate
+        [estimateViewModel]="estimateViewModel"
+        (saved)="onEstimateCreated($event)"
+        (canceled)="onEstimateSaveCanceled()"
+      ></mep-newestimate>
     </dx-scroll-view>
   </div>
 </dx-popup>

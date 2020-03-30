@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
@@ -44,15 +44,15 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
-        await addSystems(['Chilled Water (Return)', 'Heating Hot Water (Return)']);
+        await addSystems(['Chilled Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', ' Type L Hard Copper Tube PE', '1', 189);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 189);
         await navigateToSummaryPage();
         done();
     })
@@ -71,9 +71,11 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
 
         await browser.refresh();
 
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', ' Type L Hard Copper Tube PE', '1', 555);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 555);
 
         await navigateToSummaryPage();
+
+        await browser.sleep(1500);
 
         const displayedCellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 

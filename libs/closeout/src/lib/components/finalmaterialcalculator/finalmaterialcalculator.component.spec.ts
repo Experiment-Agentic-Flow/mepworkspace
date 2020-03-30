@@ -2,11 +2,14 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalmaterialcalculatorComponent } from './finalmaterialcalculator.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { MaterialPricingModel, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { MaterialPricingModel } from '@hcworkspace/data-models/estimate-models';
 import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Component, Input } from '@angular/core';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('FinalmaterialcalculatorComponent', () => {
   let component: FinalmaterialcalculatorComponent;
@@ -29,9 +32,12 @@ describe('FinalmaterialcalculatorComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule],
+      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [FinalmaterialcalculatorComponent, FinalmaterialdetailMockComponent],
-      providers: [{ provide: LicenseFacade, useFactory: () => licenseFacadeStub }]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+      ]
     }).compileComponents();
   }));
 

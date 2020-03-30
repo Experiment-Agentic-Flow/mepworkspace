@@ -2,7 +2,7 @@
   width: 1000px;
 }
 
-::ng-deep #searchForm span.dx-field-item-label-text {
+:host ::ng-deep #searchForm span.dx-field-item-label-text {
   font-size: 10px;
   color: #8C8B96;
 }
@@ -20,22 +20,29 @@ dx-button {
 }
 
 #btnSearchItemDB{
-  margin-left: 16px;
   margin-top:26px;
- // padding-right: 20px;
 }
 
 #btnClearSearchItemDB{
   margin-top:26px;
-  margin-left: 16px;
-  //padding-left: 20px;
+  margin-left: 8px;
 }
 
-::ng-deep .dx-first-row.dx-flex-layout.add-padding-left {
+:host ::ng-deep #searchForm .dx-item-content {
+  & .dx-field-item {
+    padding-right: 0;
+  }
+
+  & .dx-field-item.dx-col-1{
+    padding-left: 8px;
+  }
+}
+
+:host ::ng-deep .dx-first-row.dx-flex-layout.add-padding-left {
   padding-left: 200px;
 }
 
-::ng-deep #searchForm .dx-field-item-content{
+:host ::ng-deep #searchForm .dx-field-item-content{
   height:32px;
   outline: none;
 

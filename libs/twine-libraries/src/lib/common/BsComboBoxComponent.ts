@@ -9,8 +9,8 @@ import {
   EventEmitter,
   ChangeDetectorRef
 } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
-import { BaseDropdown, BsBaseItem } from './BaseDropdown';
+import { Key } from '@grapecity/wijmo';
+import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -39,6 +39,8 @@ export class BsComboBoxComponent extends BaseDropdown {
   @Input() inheritBackground: boolean = false;
   @Input() disabled: boolean = false;
   @Input() isCssNoBorder: boolean = false;
+  @Input() isHierarchyAvailable: boolean = false;
+  @Input() hierarchy: string;
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
@@ -48,24 +50,28 @@ export class BsComboBoxComponent extends BaseDropdown {
   get selectedItem() {
     return this._selectedItem;
   }
+  get childSelectedItem() {
+    return this.child_Selected;
+  }
   @Input() set selectedItem(value: any) {
-    if (value && this.items && this.items.length > 0) this.findSelected(value);
+    this._selectedSourceItem = value;
+    this.findSelected(this._selectedSourceItem);
   }
 
   get selectedValue() {
     return this._selectedValue;
   }
   @Input() set selectedValue(value: string) {
-    this.findSelectedValue(value);
+    this._selectedValue = value;
+    this.findSelectedValue(this._selectedValue);
   }
 
   // Copied from combo-box
   focused = false;
-  public isError: boolean = false;
-  public errorArgs: object | string[];
+  hoverErrorIcon = false;
 
   public get hasError() {
-    return this.isError;
+    return this.dropDownErrorCode;
   }
 
   // May follow simple-text-input's
@@ -107,20 +113,33 @@ export class BsComboBoxComponent extends BaseDropdown {
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
     //console.log("ngOnChanges", changes);
-    if (changes.itemsSource && changes.itemsSource.currentValue)
-      this.items = BsBaseItem.sourceToItems(
-        this.itemsSource,
-        (text: string) => new BsBaseItem(text),
-        this.textPath,
-        this.keyPath
-      );
-
-    if (this.items && this.items.length > 0) {
-      if (changes.selectedItem && changes.selectedItem.currentValue) {
-        this.findSelected(changes.selectedItem.currentValue);
-      } else if (changes.selectedValue && changes.selectedValue.currentValue) {
-        this.findSelectedValue(changes.selectedValue.currentValue);
+    if (changes.itemsSource && changes.itemsSource.currentValue) {
+      if (!this.isHierarchyAvailable) {
+        this.items = BsBaseItem.sourceToItems(
+          this.itemsSource,
+          (text: string) => new BsBaseItem(text),
+          this.textPath,
+          this.keyPath
+        );
       }
+      else {
+        //event.stopPropagation();
+        this.items = HierarchicalItem.sourceToHierachichalItems(
+          this.itemsSource,
+          (text: string) => new HierarchicalItem(text),
+          this.textPath,
+          this.keyPath,
+          undefined,
+          this.hierarchy,
+          this.hierarchyTextPath,
+          this.hierarchyKeyPath
+        );
+      }
+    }
+    if (this._selectedSourceItem) {
+      this.findSelected(this._selectedSourceItem);
+    } else if (this._selectedValue) {
+      this.findSelectedValue(this._selectedValue);
     }
   }
 
@@ -129,18 +148,44 @@ export class BsComboBoxComponent extends BaseDropdown {
     //this.changeDetectionRef.detectChanges();
   }
 
-  itemClicked(item: BsBaseItem) {
-    this._selectedItem = item;
+  itemClicked(item: any, event) {
+    let selectedItem = this.items.find(x => x.key === item.key);
+    if (this.isHierarchyAvailable && (selectedItem && selectedItem.childList && selectedItem.childList.length > 0)) {
+      event.stopPropagation();
+      this.parent_Selected = item;
+      this._selectedItem = this.parent_Selected;
+    }
+    else {
+      if (!selectedItem) {
+        this.parent_Selected = this.items.find(x => x.childList.indexOf(item) != -1);
+        this._selectedItem = this.parent_Selected;
+        this.child_Selected = item;
+        if (this.onItem) {
+          this.onItem.next(item.key);
+        }
+      }
+      else {
+        this.child_Selected = undefined;
+        this.parent_Selected = item;
+        this._selectedItem = item;
 
-    if (this.onItem) {
-      this.onItem.next(item.key);
+        if (this.onItem) {
+          this.onItem.next(item.key);
+        }
+
+        let button = document.getElementById(this.id + 'Button')
+
+        if (button) {
+          button.focus();
+        }
+
+        if (item.text != undefined) {
+          this.dropDownErrorCode = undefined;
+          this.dropDownErrorArgs = undefined;
+        }
+      }
     }
 
-    document.getElementById(this.id + 'Button').focus();
-
-    if (item.text != undefined) {
-      this.isError = false;
-    }
   }
 
   /*
@@ -157,7 +202,6 @@ export class BsComboBoxComponent extends BaseDropdown {
     */
 
   onClick() {
-    this.isError = false;
   }
 
   onKeyUp(event: KeyboardEvent) {
@@ -165,7 +209,6 @@ export class BsComboBoxComponent extends BaseDropdown {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
-        this.isError = false;
         document.getElementById(this.id).focus();
       }
       return;
@@ -179,9 +222,10 @@ export class BsComboBoxComponent extends BaseDropdown {
   onFocusOut() {
     this.validateSelectedValue();
     if (this.selectedItem != undefined) {
-      this.isError = false;
+      this.dropDownErrorCode = undefined;
+      this.dropDownErrorArgs = undefined;
     }
-    if (!this.hasError && (!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
+    if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
       if (this.OnFocusOutEvent) {
@@ -209,19 +253,44 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   private findSelected(value: any) {
     // Doesn't handle undefined/unfound value
-    let key = this.keyPath ? value[this.keyPath] : value;
-    this._selectedItem = this.items.mustFind(i => i.key == key);
+    if (value && this.items && this.items.length > 0) {
+      let key = this.keyPath ? value[this.keyPath] : value;
+
+      let selectedItem = this.items.find(i => i.key == key) || this.items.find(i => { if (i[this.hierarchy]) { i[this.hierarchy].find(y => y.key == value) } })
+
+      if (selectedItem) {
+        this._selectedItem = { ...selectedItem };
+      }
+      this.assignSelectedItem(value);
+    }
     //console.log(`found selected: ${this._selectedItem.text}`);
   }
 
   private findSelectedValue(value: any) {
-    this._selectedValue = value;
-    if (value && this.items && this.items.length > 0)
-      this._selectedItem = this.items.mustFind(i => i.key == value);
-    else
-      this._selectedItem = undefined;
+    if (value && this.items && this.items.length > 0) {
+      let selectedItem = this.items.find(i => i.key == value) || this.items.find(i => { if (i[this.hierarchy]) { i[this.hierarchy].find(y => y.key == value) } }) || undefined;
+
+      if (selectedItem) {
+        this._selectedItem = { ...selectedItem };
+      }
+      this.assignSelectedItem(value);
+    }
   }
 
-  private _selectedItem: BsBaseItem;
+  private assignSelectedItem(value: any) {
+    if (value.indexOf('@') != -1) {
+      let selected = value.split('@');
+      this.parent_Selected = this.items.find(x => x.key === selected[0]);
+      this.child_Selected = this.items.find(x => x.childList.indexOf(selected[1]) != -1);
+    }
+    else {
+      this.parent_Selected = this.items.find(x => x.key === value);;
+    }
+  }
+
+  private _selectedSourceItem: any;
+  private _selectedItem: any;
   private _selectedValue: string;
+  private parent_Selected: any;
+  private child_Selected: any;
 }

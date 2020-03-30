@@ -10,50 +10,69 @@ export class NavigationService {
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
   menuEstimateSetupItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
 
-  constructor(estimateFacade: EstimatesFacade, drawingsFacade: DrawingsFacade, licenseFacade: LicenseFacade, translocoService: TranslocoService) {
+  constructor(private estimateFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) {
+    this.buildMainMenu();
+    this.buildEstimateSetupMenu();
+  }
 
-    this.menuItems$ = combineLatest(translocoService.selectTranslateObject('menu'), estimateFacade.selectedEstimates$, drawingsFacade.allDrawings$,
-      licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$, estimateFacade.estimateSetupUrlForEstimate$).pipe(
-        map(([menu, estimate, drawings, physicalDrawingsFeature, scheduleItemsFeature, estimateSetupUrlForEstimate]) => {
+  buildMainMenu() {
+    const menuText$ = this.translocoService.selectTranslateObject('menu');
 
-          if (!scheduleItemsFeature) {
-            // User does NOT have TruEst_Schedule_Items feature flag
-            const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
+    const estimateSetupLink$ = combineLatest([menuText$, this.licenseFacade.featureScheduleItems$, this.estimateFacade.estimateSetupUrlForEstimate$]).pipe(
+      map(([menuText, featureScheduleItems, estimateSetupLink]) => {
+        return featureScheduleItems ? [{ text: menuText.estimateSetup, link: estimateSetupLink, dataTest: 'estimate-setup-link' }] : []
+      })
+    );
+    const drawingsLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$]).pipe(
+      map(([menuText, estimate, featureScheduleItems]) => {
+        const entry = [];
+        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems) {
+          entry.push({ text: menuText.drawings, link: '/drawings', dataTest: 'drawings-link' });
+        }
+        return entry;
+      })
+    );
+    const systemsLink$ = combineLatest([menuText$, this.licenseFacade.featureScheduleItems$]).pipe(
+      map(([menuText, featureScheduleItems]) => {
+        return featureScheduleItems ? [] : [{ text: menuText.systems, link: '/systems', dataTest: 'systems-link' }]
+      })
+    );
+    const takeOffLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+      map(([menuText, estimate, drawings]) => {
+        const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
+        return [{ text: menuText.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' }]
+      })
+    );
+    const summaryLink$ = menuText$.pipe(
+      map((menuText) => [{ text: menuText.summary, link: '/summary', dataTest: 'summary-link' }])
+    );
+    const closeOutLink$ = menuText$.pipe(
+      map((menuText) => [{ text: menuText.closeout, link: '/closeout', dataTest: 'closeout-link' }])
+    );
 
-            const otherMenuItems = [
-              { text: menu.systems, link: '/systems', dataTest: 'systems-link' },
-              { text: menu.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
-              { text: menu.summary, link: '/summary', dataTest: 'summary-link' },
-              { text: menu.closeout, link: '/closeout', dataTest: 'closeout-link' }
-            ]
+    this.menuItems$ = combineLatest([estimateSetupLink$, drawingsLink$, systemsLink$, takeOffLink$, summaryLink$, closeOutLink$]).pipe(
+      map(([estimateSetup, drawings, systems, takeoff, summary, closeout]) => {
+        return [].concat(estimateSetup, drawings, systems, takeoff, summary, closeout);
+      })
+    );
+  }
 
-            if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0 && physicalDrawingsFeature === true) {
-              return otherMenuItems;
-            }
-            else {
-              const drawingMenuItem = [{ text: menu.drawings, link: '/drawings', dataTest: 'drawings-link' }];
-              return drawingMenuItem.concat(otherMenuItems);
-            }
+  buildEstimateSetupMenu() {
+    const menuText$ = this.translocoService.selectTranslateObject('menu');
+
+    this.menuEstimateSetupItems$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$]).pipe(
+      map(([menuText, estimate, featureScheduleItems]) => {
+        const estimateSetupMenu = [];
+        if (featureScheduleItems) {
+          if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0) {
+            estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
           }
-          else {
-            // User has TruEst_Schedule_Items feature flag
-            const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
-
-            const otherMenuItems = [
-              { text: menu.estimateSetup, link: estimateSetupUrlForEstimate, dataTest: 'estimate-setup-link' },
-              { text: menu.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
-              { text: menu.summary, link: '/summary', dataTest: 'summary-link' },
-              { text: menu.closeout, link: '/closeout', dataTest: 'closeout-link' }
-            ]
-
-            return otherMenuItems;
-          }
-        }));
-
-    this.menuEstimateSetupItems$ = of([
-      { text: "Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link' },
-      { text: "Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' },
-      { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
-    ]);
+          estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
+          // adding 'id' property to facilitate matching when generating button(s) in component(s)
+          estimateSetupMenu.push({ id: "estimateSetupSystems", text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
+        }
+        return estimateSetupMenu;
+      })
+    );
   }
 }

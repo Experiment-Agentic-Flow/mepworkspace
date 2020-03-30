@@ -5,7 +5,7 @@
   height: auto;
 }
 
-::ng-deep #btnAddSubContractor {
+:host ::ng-deep #btnAddSubContractor {
   border-radius: 8px;
   border: 1px dashed #D0D0D7;
   width: 100%;

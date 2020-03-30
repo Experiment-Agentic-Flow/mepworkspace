@@ -1,21 +1,34 @@
-<input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="textInput.hasValue" [label]="label" [isCssMedium]="isCssMedium" [alwaysShowLabel]="alwaysShowLabel"></input-label>
+<input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="textInput.hasValue" [label]="label"
+    [isCssMedium]="isCssMedium" [alwaysShowLabel]="alwaysShowLabel"></input-label>
 <div id="{{id}}Bar" [style.height]="divHeight"
     [ngClass]="[isCssMedium?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
-    [style.border-bottom]="liveBorderBottom" [style.background-color]="liveBackgroundColor" [style.color]="liveColor">
+    [style.border-bottom]="liveBorderBottom" [style.background-color]="liveBackgroundColor" [style.color]="liveColor" [style.width]="divWidth">
     <div *ngIf="icon" [ngClass]="[(isSvgIcon)?'svgsize-small':'svg-size', (isSvgAlign)?'svg-align': '']">
-        <mat-icon inline="true" [svgIcon]="iconIsMaterial ? null : icon" attr.aria-label="Icon">{{iconIsMaterial ? icon : ''}}</mat-icon>
+        <mat-icon inline="true" [svgIcon]="iconIsMaterial ? null : icon" attr.aria-label="Icon">
+            {{iconIsMaterial ? icon : ''}}</mat-icon>
     </div>
     <div *ngIf="!icon" style="width: 6px; height: 100%;">&nbsp;</div>
     <!-- focusout is better than blur since it can bubble up -->
-    <input #input [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'']"
-           [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder" [disabled]="disabled" [title]="title" [readonly]="isReadOnly"
-           (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (click)="onFocus()" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"
-           [style.background-color]="liveBackgroundColor"
-           [style.color]="liveColor"/>
+    <input #input [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'', 'placeholder-text']"
+        [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder"
+        [disabled]="disabled" [title]="title" [readonly]="isReadOnly" (keydown)="onKeyDown($event)"
+        (keyup)="onKeyUp($event)" (click)="onFocus()" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"
+        [style.background-color]="liveBackgroundColor" [style.color]="liveColor" />
+    <div id="input-bubble-error" *ngIf="textInput.hasError && isBubbleErrorToolTip" class="bubble-error"
+        [style.padding-right]="(rightIcon)? '8px' : '16px'">
+        <i id="text-input-hover-error-icon" class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
+            (mouseover)="textInput.hoverErrorIcon = true;" (mouseout)="textInput.hoverErrorIcon = false;"></i>
+    </div>
     <div *ngIf="rightIcon" (click)="clickRightIcon()" [style.cursor]="!disabled? 'pointer' : ''">
-        <mat-icon *ngIf="!rightIconIsMaterial" inline="true" [svgIcon]="rightIcon" [ngClass]="(isCssMedium)?'svg-size-medium':'svg-size'" attr.aria-label="Icon"></mat-icon>
-        <div *ngIf="rightIconIsMaterial" [style.font-size]="iconSize" class="centerVertical"><i [ngClass]="'ticons ticons-' + rightIcon"></i></div>
+        <mat-icon *ngIf="!rightIconIsMaterial" inline="true" [svgIcon]="rightIcon"
+            [ngClass]="(isCssMedium)?'svg-size-medium':'svg-size'" attr.aria-label="Icon"></mat-icon>
+        <div *ngIf="rightIconIsMaterial" [style.font-size]="iconSize" class="centerVertical"><i
+                [ngClass]="'ticons ticons-' + rightIcon"></i></div>
     </div>
 </div>
-<text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput"></text-input-error>
-
+<div class="row">
+    <div class="col">
+        <text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error"
+            [textInput]="textInput" [isBubbleErrorToolTip]="isBubbleErrorToolTip"></text-input-error>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
+import { login } from "../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
 import { DrawingsPage } from "../../pages/drawings.page";
@@ -24,7 +24,7 @@ describe('Spec02 - Summary and physical drawings tests', () => {
   const groupingDropDownList = new GroupingDropDownList();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickContinueWithoutDrawingLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
@@ -33,9 +33,11 @@ describe('Spec02 - Summary and physical drawings tests', () => {
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('No drawing');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
+    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('TestDrawing1');
     await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Supply)', 'VIC 10 90 Elbow', '3/4', 78);
+    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('TestDrawing2');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);   

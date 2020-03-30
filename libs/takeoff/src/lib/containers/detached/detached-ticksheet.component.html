@@ -3,20 +3,20 @@
 
   <div class="title-drawings">{{t('projectDrawings')}}</div>
 
-  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail"
+  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail" [selectedEstimateId]="selectedEstimateId$ | async"
     [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
     (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencySymbol$]="currencySymbol$"
     [showTakeoffInstructions]="showTakeoffInstructions$ | async"
     [showScaleInstructions]="showScaleInstructions$ | async"
     [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)
-    || (isCreatingJobItem$ | async) || (isGettingPricing$ | async)"
+    || (isCreatingJobItem$ | async)"
     mepBusySize="large" mepBusyPosition="centre">
   </mep-takeoff-ticksheet>
 </div>
 
 <div class="footer">
   <div class="pricing-button">
-    <mep-ticksheet-totals [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
+    <mep-ticksheet-totals [fullScreenTicksheet]="true" [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
     <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()">{{t('footer.nextSummary')}}
     </button>
   </div>

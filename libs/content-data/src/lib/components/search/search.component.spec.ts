@@ -36,7 +36,10 @@ describe('SearchComponent', () => {
     showDetailsSpinner() {
       return;
     },
-    setIsSearchingStatus() {}
+    setIsSearchingStatus() {},
+    showNoItemDetails() {
+      return of();
+    }
   };
 
   const contentDataFacade: ContentDataFacade = <any>{
@@ -123,6 +126,7 @@ describe('SearchComponent', () => {
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+    const showNoItemDetailsSpy = spyOn(service, 'showNoItemDetails');
 
     component.resetForm();
 
@@ -134,6 +138,7 @@ describe('SearchComponent', () => {
     expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
     expect(isSearchingStatusSpy).toHaveBeenCalledWith(false);
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(showNoItemDetailsSpy).toHaveBeenCalledWith(false);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -181,15 +186,17 @@ describe('SearchComponent', () => {
     expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should call showItemDetails and showDetailsSpinner with false when onSearch is called', () => {
+  it('should call showItemDetails, showDetailsSpinner and showNoItemDetails with false when onSearch is called', () => {
     const service = TestBed.get(ContentDataService);
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+    const showNoItemDetailsSpy = spyOn(service, 'showNoItemDetails');
 
     component.onSearch();
 
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
     expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(showNoItemDetailsSpy).toHaveBeenCalledWith(false);
   });
 
   it('should set the selectedId to null when onSearch() is called', () => {
@@ -215,5 +222,15 @@ describe('SearchComponent', () => {
     expect(clearContentDataSpy).toHaveBeenCalled();
     expect(cancelLoadPagingSpy).toHaveBeenCalled();
     expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
+  });
+
+  it('should trigger click on the call btnSearchItemDB', () => {
+    let divElement = document.createElement('div');
+    document.getElementById = jasmine.createSpy().and.returnValue(divElement);
+    const searcBtnClickSpy = spyOn(document.getElementById("btnSearchItemDB"),'click');
+
+    component.triggerClickOnSearchBtn();
+
+    expect(searcBtnClickSpy).toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { map, mergeMap, mapTo } from 'rxjs/operators';
 
@@ -20,18 +20,17 @@ import {
   CostLibraryDeleteError,
   UpdateCostLibrary,
   CostLibraryUpdated,
-  CostLibraryUpdateError
+  CostLibraryUpdateError,
+  LoadCostLibrariesWithCostCenters
 } from './costlibraries.actions';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 
-import { CostLibraryDto } from '../../costlibraries/models/costlibrary';
-import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
 
 @Injectable()
 export class CostLibrariesEffects {
   @Effect()
   loadCostlibraries$ = this.dataPersistence.fetch(CostLibrariesActionTypes.LoadCostLibraries, {
-    run: (action: LoadCostLibraries, state: CostLibrariesPartialState) => {
+    run: () => {
       return this.costLibrariesService.getCostLibraries().pipe(
         map(data => {
           return new CostLibrariesLoaded(data);
@@ -60,7 +59,7 @@ export class CostLibrariesEffects {
 
   @Effect()
   getLibraryForSpreadsheet$ = this.dataPersistence.fetch(CostLibrariesActionTypes.GetLibraryForSpreadsheet, {
-    run: (action: GetLibraryForSpreadsheet, state: CostLibrariesPartialState) => {
+    run: (action: GetLibraryForSpreadsheet) => {
       return this.costLibrariesService.getLibraryForSpreadsheet(action.payload).pipe(
         map(data => {
           return new GotLibraryForSpreadsheet(data);
@@ -100,8 +99,22 @@ export class CostLibrariesEffects {
     }
   });
 
+  @Effect()
+  loadCostlibrariesWithCostCenters$ = this.dataPersistence.fetch(CostLibrariesActionTypes.LoadCostLibrariesWithCostCenters, {
+    run: () => {
+      return this.costLibrariesService.getCostLibrariesWithCostCenters().pipe(
+        map(data => {
+          return new CostLibrariesLoaded(data);
+        })
+      );
+    },
+    onError: (action: LoadCostLibrariesWithCostCenters, error) => {
+      console.error('Error', error);
+      return new CostLibrariesLoadError(error);
+    }
+  });
+
   constructor(
-    private actions$: Actions,
     private costLibrariesService: CostLibraryService,
     private dataPersistence: DataPersistence<CostLibrariesPartialState>
   ) {}

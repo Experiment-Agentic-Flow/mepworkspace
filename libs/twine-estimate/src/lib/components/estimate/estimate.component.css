@@ -1,0 +1,55 @@
+.grid {
+  height: 100%;
+}
+
+.row-header {
+  height: 66px;
+  align-items: center;
+  border: 0.5px solid #e2e2e7;
+  background-color: #f3f3f7;
+}
+
+.estimate-tab-row {
+  height: 40px;
+  background-color: #f3f3f7;
+  align-items: flex-end;
+}
+
+.estimate-tab {
+  padding: 7px;
+}
+
+.headerText {
+  font-family: 'Open Sans';
+  font-size: 13px;
+  font-weight: 600;
+  /* Adjust when font changes and height increases */
+  min-height: 40px;
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.cellText {
+  font-family: 'Open Sans';
+  font-size: 13px;
+  min-height: 40px;
+  white-space: normal;
+}
+
+.dropdown {
+  max-width: 250px;
+}
+
+.grid-footer-label, .grid-footer-value {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.grid-footer-label {    
+  color: #AEAEB6;
+}
+
+.grid-footer-value {
+  font-weight: 600;
+  color: #5E5E5E;
+}

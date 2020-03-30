@@ -1,10 +1,12 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 
-import { Observable } from "rxjs";
-import { map, take } from "rxjs/operators";
+import { Observable } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 
-import { EstimatesFacade, AuthFacade } from "@hcworkspace/persist";
-import { StateService } from "@hcworkspace/summary";
+import { EstimatesFacade, AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { StateService } from '@hcworkspace/summary';
+import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
+import { Currency } from '@hcworkspace/utils-common';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryStateService extends StateService {
@@ -12,16 +14,56 @@ export class SummaryStateService extends StateService {
   isPriceUpdateAvailable$: Observable<Boolean>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
+  userName$: Observable<string>;
+  userEmail$: Observable<string>;
+  currency$: Observable<Currency>;
+  isUKLicense$: Observable<boolean>;
+  luckinsDatePriceUpdateAvailable$: Observable<Date>;
+  isLuckinsPriceUpdateAvailable$: Observable<boolean>;
+  isLuckinsPriceUpdateSuccess$: Observable<boolean>;
+  isLuckinsPriceUpdateFailed$: Observable<boolean>;
+  isLuckinsPriceUpdatePending$: Observable<boolean>;
+  isLuckinsPriceUpdateUndefined$: Observable<boolean>;
 
-  constructor(estimatesFacade: EstimatesFacade, authFacade: AuthFacade) {
+  constructor(
+    estimatesFacade: EstimatesFacade,
+    authFacade: AuthFacade,
+    licenseFacade: LicenseFacade,
+    private luckinsFacade: LuckinsFacade
+  ) {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
+    this.sessionToken$ = authFacade.sessionToken$;
+
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
       take(1),
-      map(e => e.datePriceUpdateAvailable));
+      map(e => e.datePriceUpdateAvailable)
+    );
     this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
       take(1),
-      map(e => e.priceUpdateAvailable));
-    this.userId$ = authFacade.userId$
+      map(e => e.priceUpdateAvailable)
+    );
+    this.userId$ = authFacade.userId$;
+    this.currency$ = estimatesFacade.currency$;
+    this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
+
+    this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
+    this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
+    this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.isPriceUpdateSuccess$;
+    this.isLuckinsPriceUpdateFailed$ = luckinsFacade.isPriceUpdateFailed$;
+    this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
+    this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
+  }
+
+  luckinsCheckForPriceUpdate() {
+    this.luckinsFacade.checkForPriceUpdate();
+  }
+
+  luckinsCancelCheckForPriceUpdate() {
+    this.luckinsFacade.cancelCheckForPriceUpdate();
+  }
+
+  applyPriceUpdateForLuckinsItems() {
+    this.luckinsFacade.applyPriceUpdate();
   }
 }

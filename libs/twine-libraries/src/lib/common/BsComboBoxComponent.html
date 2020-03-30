@@ -1,59 +1,112 @@
 <!-- Default background to white, use comboClass to override it and set others -->
 <!-- Size is independent from class -->
-<div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor"
-    (keyup)="onKeyUp($event)">
-    <button id="{{id}}Button" class="dropdown-toggle bs-combo"
-        [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
-        [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
-        [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled" (click)="onClick()"
-        (focus)="onFocus()">
-        <div class="centerVertical">
-            <!-- Left icon if given -->
-            <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>
-            <i *ngIf="itemFontIcon && selectedItem?.icon" [ngClass]="'ticons ticons-' + selectedItem.icon"></i>
+<div class="row">
+    <div class="col">
+        <div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor"
+            (keyup)="onKeyUp($event)">
+            <button id="{{id}}Button" class="dropdown-toggle bs-combo"
+                [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
+                [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
+                [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
+                (click)="onClick()" (focus)="onFocus()">
+                <div class="centerVertical">
+                    <!-- Left icon if given -->
+                    <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass">
+                    </mat-icon>
+                    <i *ngIf="itemFontIcon && selectedItem?.icon" [ngClass]="'ticons ticons-' + selectedItem.icon"></i>
 
-            <!-- Text -->
-            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0"
-                [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
-                <span *ngIf="!selectedItem" [style.color]="hasError?'#e72b2d':''"
-                    class="placeholder-text">{{placeholder}}</span>
-                <span *ngIf="selectedItem" class="selected-text" [title]="selectedItem.text"
-                    [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}</span>
-            </div>
+                    <!-- Text -->
+                    <div id="{{id}}Sel" [style.font-size]="fontSize"
+                        style="text-align: left; width: 100%; padding-left: 0"
+                        [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
+                        <span *ngIf="!selectedItem" class="placeholder-text">{{placeholder}}</span>
+                        <span *ngIf="selectedItem" class="selected-text" [title]="selectedItem.text"
+                            [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}
+                            <span *ngIf="childSelectedItem">({{childSelectedItem.text}})</span>
+                        </span>
+                    </div>
 
-            <!-- Right icon -->
-            <div [style.color]="hasError? '#e72b2d' : iconColor" [style.cursor]="!disabled? 'pointer' : ''">
-                <mat-icon *ngIf="!fontIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize">
-                </mat-icon>
-                <div *ngIf="fontIcon" [style.font-size]="iconSize" class="centerVertical">
-                    <i [ngClass]="'ticons ticons-' + icon"></i>
+                    <div id="error-bubble-icon" *ngIf="hasError && isBubbleErrorToolTip"
+                        style="cursor: pointer; padding-right: 8px; padding-top: 4px">
+                        <i id="error-bubble-icon" class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
+                            (mouseover)="hoverErrorIcon = true;" (mouseout)="hoverErrorIcon = false;"></i>
+                    </div>
+
+                    <!-- Right icon -->
+                    <div [style.color]="iconColor" [style.cursor]="!disabled? 'pointer' : ''">
+                        <mat-icon *ngIf="!fontIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize">
+                        </mat-icon>
+                        <div *ngIf="fontIcon" [style.font-size]="iconSize" class="centerVertical">
+                            <i [ngClass]="'ticons ticons-' + icon"></i>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </button>
+
+            <!-- Based on bs-dropdown's; changes must be in sync -->
+            <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
+                [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
+                <li *ngFor="let item of visibleItems;"
+                    [ngClass]="{'dropdown-menuheight':item?.childList?.length > 0, 'dropdown-header': item?.childList?.length > 0 }"
+                    class="dropdown-Row" tabindex="-1">
+                    <!-- Default implementation -->
+                    <ng-container *ngIf="!useTemplate">
+                        <!-- Combo item doesn't have url for router link -->
+                        <a class="dropdown-item useEllipses centerVertical" tabindex="0"
+                            [ngClass]="(item?.disabled || item?.childList?.length > 0) ? 'disabled' : ''"
+                            [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
+                            href="javascript:void(0)" (click)="itemClicked(item,$event)"
+                            (keyup)="onTabSelectItem($event, item)" (keypress)="onKeyPress($event)"
+                            style="height: 100% !important; color: #363545 !important;">
+                            <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
+                                <i [ngClass]="'ticons ticons-' + item.icon"></i>
+                            </div>{{item.text}} <span *ngIf="item?.childList?.length > 0">:</span>
+                            <span *ngIf="isHierarchyAvailable && item?.childList?.length <= 0" class="flexColumnStatic"
+                                style="height: 20px; width: 25px;">
+                                <mat-icon [hidden]="item != parent_Selected" svgIcon="wizard:tickmark"
+                                    class="dropdown-selectedTick"></mat-icon>
+                            </span>
+                        </a>
+                    </ng-container>
+
+                    <!-- Custom implementation -->
+                    <ng-template *ngIf="useTemplate" [ngTemplateOutlet]="itemTemplate"
+                        [ngTemplateOutletContext]="{ item: item }">
+                    </ng-template>
+
+                    <div *ngIf="item?.childList?.length > 0" class="dropdown-list dropdown-submenu"
+                        [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
+                        <div *ngFor="let child of item.childList" class="dropdown-Row" tabindex="-1">
+                            <ng-container *ngIf="!useTemplate">
+                                <!-- Combo item doesn't have url for router link -->
+                                <a class="dropdown-item useEllipses centerVertical" tabindex="0"
+                                    [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
+                                    [title]="child.text" href="javascript:void(0)" (click)="itemClicked(child,$event)"
+                                    (keyup)="onTabSelectItem($event, child)" (keypress)="onKeyPress($event)"
+                                    style="height: 100% !important">
+                                    <div style="font-size: 20px;margin-left: 20px;" class="centerVertical iconPadding">
+                                        <i [ngClass]="'ticons ticons-library_books'"></i>
+                                    </div>{{child.text}}
+                                    <span class="flexColumnStatic" style="height: 20px; width: 25px;">
+                                        <mat-icon [hidden]="child != child_Selected" svgIcon="wizard:tickmark"
+                                            class="dropdown-selectedTick"></mat-icon>
+                                    </span>
+                                </a>
+                            </ng-container>
+
+                            <!-- Custom implementation -->
+                            <ng-template *ngIf="useTemplate" [ngTemplateOutlet]="itemTemplate"
+                                [ngTemplateOutletContext]="{ item : item}">
+                            </ng-template>
+
+                        </div>
+                    </div>
+                </li>
+            </ul>
         </div>
-    </button>
-
-    <!-- Based on bs-dropdown's; changes must be in sync -->
-    <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
-        [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
-        <li *ngFor="let item of visibleItems;" class="dropdown-Row" tabindex="-1">
-            <!-- Default implementation -->
-            <ng-container *ngIf="!useTemplate">
-                <!-- Combo item doesn't have url for router link -->
-                <a class="dropdown-item useEllipses centerVertical" tabindex="0"
-                    [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign"
-                    [style.font-size]="itemFontSize" [title]="item.text" href="javascript:void(0)"
-                    (click)="itemClicked(item)" (keyup)="onTabSelectItem($event, item)" (keypress)="onKeyPress($event)"
-                    style="height: 100% !important">
-                    <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
-                        <i [ngClass]="'ticons ticons-' + item.icon"></i>
-                    </div>{{item.text}}
-                </a>
-            </ng-container>
-
-            <!-- Custom implementation -->
-            <ng-template *ngIf="useTemplate" [ngTemplateOutlet]="itemTemplate"
-                [ngTemplateOutletContext]="{ item: item }">
-            </ng-template>
-        </li>
-    </ul>
+        <text-input-error *ngIf="dropDownErrorCode" id="{{id}}Error" [code]="dropDownErrorCode"
+            [args]="dropDownErrorArgs" [isBubbleErrorToolTip]="isBubbleErrorToolTip" [focused]="focused"
+            [hoverErrorIcon]="hoverErrorIcon">
+        </text-input-error>
+    </div>
 </div>

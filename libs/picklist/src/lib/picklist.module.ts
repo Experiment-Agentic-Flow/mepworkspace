@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { PicklistComponent } from './containers/picklist/picklist.component';
 import { RouterModule, Route } from '@angular/router';
 import { DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
-  DxListModule, DxPopupModule, DxFormModule
+  DxListModule, DxPopupModule, DxFormModule, DxDataGridModule, DxCheckBoxModule
 } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
@@ -25,6 +25,8 @@ import { PicklistsEffects, PicklistsFacade } from '@hcworkspace/persist';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
+import { AssignScheduleComponent } from './components/assign-schedule/assign-schedule.component';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 
 export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent, canActivate: [MepAuthGuard] }];
 
@@ -33,16 +35,18 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
     CommonModule,
     RouterModule,
     DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
-    DxListModule, DxPopupModule, DxFormModule,
+    DxListModule, DxPopupModule, DxFormModule, DxDataGridModule, DxCheckBoxModule,
     UtilsCommonModule,
     NgSelectModule,
     FormsModule,
     ShareModule,
     StoreModule.forFeature(PICKLISTS_FEATURE_KEY, picklistsReducer, { initialState: initialPicklistState }),
     EffectsModule.forFeature([PicklistsEffects]),
-    TranslocoModule
+    TranslocoModule,
+    DragDropModule
   ],
-  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent, PicklisteditComponent, PicklisteditjobitemComponent],
-  providers: [PicklistsFacade]  
+  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent, PicklisteditComponent, PicklisteditjobitemComponent, AssignScheduleComponent],
+  providers: [PicklistsFacade]  ,
+  exports: [AssignScheduleComponent]
 })
 export class PicklistModule {}

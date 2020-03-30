@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { BreakglobalComponent } from './breakglobal.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('BreakglobalComponent', () => {
   let component: BreakglobalComponent;
@@ -34,6 +34,7 @@ describe('BreakglobalComponent', () => {
       declarations: [ BreakglobalComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoLocaleModule.init(), TranslocoTestingModule ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
     })
@@ -64,17 +65,6 @@ describe('BreakglobalComponent', () => {
     // Should be truthy instead of null
     expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
   });
-
-  it('should handle keypress correctly', () => {
-    var fakeEvent = {
-      preventDefault : function() {},
-      keyCode : 46
-    };
-
-    spyOn(fakeEvent, 'preventDefault');
-    component.onKeyPress({event : fakeEvent});
-    expect(fakeEvent.preventDefault).toHaveBeenCalled();
-   });
 
    it('should update on dataSourceUpdating', () => {
     spyOn(component.globalFactorsChanged, 'emit');

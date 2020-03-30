@@ -1,5 +1,5 @@
 
-::ng-deep .preview-popup { 
+:host ::ng-deep .preview-popup { 
     .dx-overlay-content {
         min-height: 95vh;
         padding: 5px; 
@@ -13,15 +13,21 @@
     }
 }
 
-::ng-deep .image-container {
+:host ::ng-deep .image-container {
 	display: -webkit-flex;
   	display: flex;
  	align-items: center;
     justify-content: center;
 }
 
-::ng-deep #drawing-list .dx-item {
-    cursor: context-menu;
+:host ::ng-deep #drawing-list {
+    & .dx-item {
+        cursor: context-menu;
+    }
+
+    & .dx-scrollable-content {
+        max-height: 380px;
+    }
 }
 
 // Drawing Thumbnail Popup on click styles

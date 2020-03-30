@@ -1,0 +1,74 @@
+import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
+import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
+import { WBSItemsPage } from "../pages/wbs-items.page";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+
+const jsonWBSItemsData = require('../testData/data.json');
+
+const systemLevelTablePage = new SystemLevelTablePage();
+const createNewWBSUtil = new CreateNewWBSUtil();
+const wbsItemsPage = new WBSItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
+
+describe("Verify the UX of WBS Landing Page", () => {
+
+  beforeAll(async () => {
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await createNewWBSUtil.createNewWBS(7);
+  });
+
+  afterAll(async () => {
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+  });
+
+  it("Test01 - Verify the presence of breadcrumb", async () => {
+    expect(await wbsItemsPage.getBreadcrumbText()).toBe(jsonWBSItemsData.expectedText.breadcrumbText);
+  });
+
+  it("Test02 - Verify the presence of gear icon", async () => {
+    expect(await wbsItemsPage.isGearIconDisplayed()).toBe(true);
+  });
+
+  it("Test03 - Verify the presence of add level button", async () => {
+    expect(await wbsItemsPage.isAddLevelButtonDisplayed()).toBe(true);
+  });
+
+  it("Test04 - By default, Add level button should be in the disabled state", async () => {
+    expect(await wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
+  });
+
+  it("Test05 - Verify the add level button text", async () => {
+    expect(await wbsItemsPage.getAddLevelButtonText()).toBe(jsonWBSItemsData.expectedText.addLevelButtonText);
+  });
+
+  it("Test06 - Verify the code column header text", async () => {
+    expect(await wbsItemsPage.getCodeColumnHeaderText()).toBe(jsonWBSItemsData.expectedText.codeColumnHeader);
+  });
+
+  it("Test07 - Verify the description column header text", async () => {
+    expect(await wbsItemsPage.getDescriptionColumnHeaderText()).toBe(jsonWBSItemsData.expectedText.descriptionColumnHeader);
+  });
+
+  it("Test08 - Default level row should display its edit status", async () => {
+    expect(await wbsItemsPage.getLevelRowBackgroundColor(0)).toBe(jsonWBSItemsData.colourCode.levelRowEditStatus);
+  });
+
+  it("Test09 - Ensure that the initial code field has the cursor focus", async () => {
+    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForCodeField()).toBe(true);
+  });
+
+  it("Test10 - Name of WBS from creation wizard should be populated in the breadcrumb", async () => {
+    expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName.toUpperCase());
+  });
+
+  it("Test11 - Hierarchy levels applied shown under the breadcrumb should match the actual value", async () => {
+    expect(await wbsItemsPage.getHierarchyLevelsApplied()).toEqual(WBSGlobals.wbsHierarchyLevels);
+  });
+
+  it("Test12 - Expand/Collapse icon for the default level row should not be displayed until the user adds at least one child to it", async () => {
+    expect(await wbsItemsPage.isExpandCollapseIconDisplayed(0)).toBe(false);
+  });
+
+});

@@ -6,12 +6,14 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
 import {
-  EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, Customer,
+  EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected,
   CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate,
-  ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff, LicenseFacade
+  ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff, LicenseFacade, EstimateDuplicated
 } from "@hcworkspace/persist";
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
+import { EstimateViewModel, DuplicateEstimateViewModel, Customer } from "@hcworkspace/data-models/estimate-models";
+
 
 describe('Orchestration effects', () => {
 
@@ -43,30 +45,7 @@ describe('Orchestration effects', () => {
     expect(service).toBeTruthy();
   }));
 
-  describe('navigateToDrawings$', () => {
-    it('should redirect to estimate-setup/drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is true', () => {
-      const router = TestBed.get(Router);
-      spyOn(router, 'navigate');
-
-
-      const licenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureScheduleItems$ = of(true);
-
-
-      const estimateSelected: EstimateSelected = new EstimateSelected('id');
-      actions$ = hot('--a', { a: estimateSelected, b: true });
-      const emits = [];
-
-      const subject = TestBed.get(OrchestrationEffects);
-
-      subject.navigateToDrawings$.subscribe(e => emits.push(e));
-      getTestScheduler().flush();
-
-      expect(emits[0]).toEqual([estimateSelected, true]);
-
-      expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: true } });
-    });
-
+  describe('navigateToEstimateSetup$', () => {
     it('should redirect to estimate-setup/drawings when the EstimateCreated action is dispatched and the scheduleitems feature flag is true', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
@@ -75,41 +54,13 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(true);
 
       const estimateCreated: EstimateCreated = new EstimateCreated(<any>{});
-      actions$ = hot('--a', { a: estimateCreated, b: true });
-      const emits = [];
+      actions$ = hot('--a', { a: estimateCreated });
 
       const subject = TestBed.get(OrchestrationEffects);
-
-
-      subject.navigateToDrawings$.subscribe(e => emits.push(e));
+      subject.navigateToEstimateSetup$.subscribe();
       getTestScheduler().flush();
-
-      expect(emits[0]).toEqual([estimateCreated, true]);
 
       expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: false } });
-    });
-
-    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
-      const router = TestBed.get(Router);
-      spyOn(router, 'navigate');
-
-
-      const licenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureScheduleItems$ = of(false);
-
-
-      const estimateSelected: EstimateSelected = new EstimateSelected('id');
-      actions$ = hot('--a', { a: estimateSelected, b: false });
-      const emits = [];
-
-      const subject = TestBed.get(OrchestrationEffects);
-
-      subject.navigateToDrawings$.subscribe(e => emits.push(e));
-      getTestScheduler().flush();
-
-      expect(emits[0]).toEqual([estimateSelected, false]);
-
-      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
     });
 
     it('should redirect to drawings when the EstimateCreated action is dispatched and the scheduleitems feature flag is false', () => {
@@ -119,19 +70,94 @@ describe('Orchestration effects', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
       licenseFacade.featureScheduleItems$ = of(false);
 
-      const estimateCreated: EstimateCreated = new EstimateCreated(<any>{});
-      actions$ = hot('--a', { a: estimateCreated, b: false });
-      const emits = [];
+      const estimateSelected: EstimateCreated = new EstimateCreated(<any>{});
+      actions$ = hot('--a', { a: estimateSelected });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      subject.navigateToEstimateSetup$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
+    });
+
+    it('should redirect to estimate-setup/drawings when the EstimateDuplicated action is dispatched and the scheduleitems feature flag is true', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(true);
+
+      const model = new EstimateViewModel('test');
+      const duplicateModel = new DuplicateEstimateViewModel('test');
+
+      const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
+      actions$ = hot('--a', { a: estimateDuplicated });
 
       const subject = TestBed.get(OrchestrationEffects);
 
-
-      subject.navigateToDrawings$.subscribe(e => emits.push(e));
+      subject.navigateToEstimateSetup$.subscribe();
       getTestScheduler().flush();
 
-      expect(emits[0]).toEqual([estimateCreated, false]);
+      expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: false } });
+    });
+
+    it('should redirect to drawings when the EstimateDuplicated action is dispatched and the scheduleitems feature flag is false', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(false);
+
+      const model = new EstimateViewModel('test');
+      const duplicateModel = new DuplicateEstimateViewModel('test');
+
+      const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
+      actions$ = hot('--a', { a: estimateDuplicated });
+
+      const subject = TestBed.get(OrchestrationEffects);
+
+      subject.navigateToEstimateSetup$.subscribe();
+      getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
+    });
+  });
+
+  describe('navigateToDrawings$', () => {
+    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(false);
+
+      const estimateSelected: EstimateSelected = new EstimateSelected('id');
+      actions$ = hot('--a', { a: estimateSelected });
+
+      const subject = TestBed.get(OrchestrationEffects);
+
+      subject.navigateToDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
+    });
+
+    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is true', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(true);
+
+      const estimateSelected: EstimateSelected = new EstimateSelected('id');
+      actions$ = hot('--a', { a: estimateSelected });
+
+      const subject = TestBed.get(OrchestrationEffects);
+
+      subject.navigateToDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
     });
   });
 
@@ -207,7 +233,7 @@ describe('Orchestration effects', () => {
       expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
     });
 
-    it('should redirect to license error on license load error', () => {
+    it('should redirect to the login page on license load error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
@@ -216,7 +242,7 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.get(OrchestrationEffects);
       expect(subject.licenseLoadError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+      expect(routerSpy).toHaveBeenCalledWith(['login']);
     });
 
     it('should redirect to estimate on request trial success', () => {
@@ -331,9 +357,6 @@ describe('Orchestration effects', () => {
     });
 
   });
-
-
-
 });
 
 

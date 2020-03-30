@@ -5,6 +5,8 @@ import { CloseoutFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 class MockRouter {
   navigate() {}
@@ -22,9 +24,10 @@ describe('FinalmaterialdetailComponent', () => {
   }
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule], 
-      declarations: [ FinalmaterialdetailComponent], 
+      imports: [ RouterTestingModule,TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      declarations: [ FinalmaterialdetailComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
         { provide: Router, useValue: mockRouter }
       ],

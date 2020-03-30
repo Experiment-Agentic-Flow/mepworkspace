@@ -1,4 +1,4 @@
-import { ContextSetting }  from './../../item/models/picklist.model';
+import { ContextSetting, CreateJobItemModel }  from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -13,8 +13,10 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
           CreateNewJobItem,
           CreateNewItemError} from './picklists.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
-import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 import { LogsFacade } from '@hcworkspace/logger';
+import * as ScheduleItemActions from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.actions';
+import { PicklistsFacade } from './picklists.facade';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Injectable()
 export class PicklistsEffects {
@@ -36,9 +38,11 @@ export class PicklistsEffects {
   loadPicklistsForTenant$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklistsForTenant, {
     run: (action: LoadPicklistsForTenant, state: any) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(map (data =>  {
-        return new PicklistsLoadedForTenant(data);
-      }));
+      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(
+        map(data =>  {
+          return new PicklistsLoadedForTenant(data);
+        })
+      );
     },
 
     onError: (action: LoadPicklistsForTenant, error) => {
@@ -55,10 +59,13 @@ export class PicklistsEffects {
           context: ContextSetting.Estimate,
           systems: action.payload
         }
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(map (data =>  {
-          return new CreateSystemCreated(data);
-        }));
+        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
+          map(data => {
+            this.scheduleItemsFacade.loadUnassignedScheduleItems();
+            this.picklistsFacade.setIsModifyingSystem(false);
+            return new CreateSystemCreated(data);
+          })
+        );
       },
 
       onError: (action: CreateSystem, error) => {
@@ -78,12 +85,12 @@ export class PicklistsEffects {
           context:  ContextSetting.Estimate,
           systems: action.payload
         }
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
-          map( _ => {
-            return new DeleteSystemDeleted (systemSetupPayloadRec.systems);
-          }
-          ))
+          switchMap( () => [
+            new DeleteSystemDeleted (systemSetupPayloadRec.systems),
+            ScheduleItemActions.loadUnassignedScheduleItems()
+          ])
+        )
       },
       onError: (action: DeleteSystem, error) => {
         console.error('Error', error);
@@ -131,9 +138,9 @@ export class PicklistsEffects {
           unitPrice: action.payload.unitPrice,
           size: action.payload.size,
           shortDescription: action.payload.shortDescription,
-          fittingEntryId: action.payload.fittingEntryId
+          fittingEntryId: action.payload.fittingEntryId,
+          luckinsManufacturerName: action.payload.luckinsManufacturerName
         };
-
         return this.tickSheetService.addCustomItem(payload).pipe(
           map( customId => {
             this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');
@@ -223,5 +230,8 @@ export class PicklistsEffects {
   constructor(private tickSheetService: TicksheetService,
     private logsFacade: LogsFacade,
     private itemService: ItemService,
-    private dataPersistence: DataPersistence<PicklistsPartialState>) {}
+    private dataPersistence: DataPersistence<PicklistsPartialState>,
+    private scheduleItemsFacade: ScheduleItemsFacade,
+    private picklistsFacade: PicklistsFacade
+    ) {}
 }

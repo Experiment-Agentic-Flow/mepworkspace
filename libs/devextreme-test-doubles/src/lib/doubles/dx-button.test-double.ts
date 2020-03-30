@@ -8,6 +8,7 @@ export class DxButtonTestDoubleComponent {
     @Input() useSubmitBehavior;
     @Input() text;
     @Input() disabled;
+    @Input() validationGroup;
     @Output() onClick = new EventEmitter<any>();;
 
     clicked() { this.onClick.emit(); }

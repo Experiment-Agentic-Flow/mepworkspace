@@ -1,5 +1,5 @@
 import { deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { login } from "../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../pages/secondary-navigation.page";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
@@ -17,7 +17,7 @@ describe('Spec01 - Navigation header displays selected estimate name tests', () 
     const takeoffPage = new TakeoffPage();
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         done();
     })

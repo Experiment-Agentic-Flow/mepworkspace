@@ -29,6 +29,8 @@ import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
 import { NoneCondition, StartWithCondition } from "../../common/filters/filter-conditions"
 import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -38,7 +40,7 @@ describe(CostLibraryComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientTestingModule, FormsModule],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       // Don't declare TwineCommonModule's components here
       declarations: [
         CostLibraryComponent, ChipPanelComponent, ChipComponent, WbsRowComponent,
@@ -46,9 +48,10 @@ describe(CostLibraryComponent.name, () => {
         CostLibrarySettingsComponent
       ],
       providers: [
-        { provide: TwinePersistConfigService, useValue: 
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TwinePersistConfigService, useValue:
           {
-            costLibraryURI:"http://localhost:49792/costlibraries", 
+            costLibraryURI:"http://localhost:49792/costlibraries",
             unitURI: 'http://localhost:49791/units',
             wbsURI: 'http://localhost:60888/workbreakdowns'
           }}
@@ -74,7 +77,7 @@ describe(CostLibraryComponent.name, () => {
 
     // Must have buttons
     helper.mustHaveIds(["add-itemButton", "settingsButton", /*"gridonButton",*/ "filterButton", "panelWbsTypes"]);
-    
+
     // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds([ccpId]);
   });
@@ -136,7 +139,7 @@ describe(CostLibraryComponent.name, () => {
     const item = new ItemVM();
     item.id = "1";
     item.costs = {};
-    
+
     const filterColumnValues = ["0", "2"];
     let result = CostLibraryComponent.filterByCostCategory(item, "costs", filterColumnValues);
     expect(result).toBeTruthy();

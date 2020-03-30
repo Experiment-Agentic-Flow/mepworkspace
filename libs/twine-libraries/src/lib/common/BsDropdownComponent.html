@@ -1,8 +1,8 @@
 <!-- Add dropdown needs inline-block -->
-<div class="dropdown" style="display: inline-block; cursor: pointer;">
+<div id="bb" class="dropdown position-relative" style="display: inline-block; cursor: pointer;"> 
     <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
     <!-- Button size is independent from its class -->
-    <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown"
+    <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown" data-boundary="bb" 
         [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height" data-placement="top"
         [title]="toolTipTextForButton" (focus)="onFocus($event)">
         <div class="centerVertical">
@@ -17,7 +17,7 @@
     <!-- Others are based on this; changes must be in sync -->
     <!-- dropdown-item and href are required for up/down nav; href w/ # messes up routing, so use javascript:void(0) -->
     <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
-        <li *ngFor="let item of visibleItems">
+        <li id="{{item}}-dropdown-item" *ngFor="let item of visibleItems">
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
                 <!-- Prefer url to others -->

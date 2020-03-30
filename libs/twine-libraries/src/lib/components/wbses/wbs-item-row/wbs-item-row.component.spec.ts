@@ -15,10 +15,12 @@ import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { DropDown } from 'wijmo/wijmo.input';
-import { Key } from 'wijmo/wijmo';
+import { DropDown } from '@grapecity/wijmo.input';
+import { Key } from '@grapecity/wijmo';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsItemsRowComponent', () => {
   let component: WbsItemRowComponent;
@@ -28,13 +30,17 @@ describe('WbsItemsRowComponent', () => {
   beforeEach(async(() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
-        return of([]);
+        return of(undefined);
       },
       get createdId$() {
-        return of([]);
+        return of(undefined);
+      },
+      get getUpdated$(){
+        return of(undefined);
       },
       deleteWbsItem: () => {},
-      clearCreatedWbsItem: () => {}
+      clearCreatedWbsItem: () => {},
+      clearUpdatedWbsItem: () => {}
     };
 
     const libraryItemsFacadeStub: CostLibraryItemService = <any>{
@@ -48,6 +54,8 @@ describe('WbsItemsRowComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       declarations: [
@@ -58,6 +66,7 @@ describe('WbsItemsRowComponent', () => {
         WbsSettingsLevelComponent
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: WbsService },
@@ -78,12 +87,6 @@ describe('WbsItemsRowComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should display more menu items', () => {
-    component.moreMenuItemsToDisplay;
-    fixture.detectChanges();
-    expect(component.moreClicked).toBeTruthy();
   });
 
   it('should validate code key', () => {
@@ -122,7 +125,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbs.nameLogic.value = '';
     component.checkCodeAndDescriptionEmpty();
     expect(component.wbs.nameLogic.errorCode).toBeTruthy();
-    component.wbs.nameLogic.errorCode = 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried';
+    component.wbs.nameLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
   });
 
   it('on tab add child event', () => {
@@ -186,7 +189,7 @@ describe('WbsItemsRowComponent', () => {
     expect(component.wbsItemsDeleteConfirmModal.show).toHaveBeenCalled();
   });
 
-  it('should do something', () => {
+  it('check for duplication', () => {
     component.parentWbses = [component.wbs];
     component.wbs.wbs = new WbsVM();
 

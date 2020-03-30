@@ -21,12 +21,9 @@
       "tags": []
     },
     "takeoff": {
-      "tags": []
+      "tags": ["scope:shared", "type:feature"]
     },
     "drawings": {
-      "tags": []
-    },
-    "ticksheet": {
       "tags": []
     },
     "persist": {
@@ -107,7 +104,25 @@
     "gainsight": {
       "tags": []
     },
-    "scheduleitems": {
+    "schedule-items": {
+      "tags": []
+    },
+    "twine-estimate": {
+      "tags": []
+    },
+    "prodesign": {
+      "tags": []
+    },
+    "prodesign-e2e": {
+      "tags": []
+    },
+    "designsuite-libraries": {
+      "tags": []
+    },
+    "estimate-models": {
+      "tags": []
+    },
+    "item-manager": {
       "tags": []
     },
     "symbol-points": {

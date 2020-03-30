@@ -1,5 +1,5 @@
 import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
-import { Key } from "wijmo/wijmo";
+import { Key } from "@grapecity/wijmo";
 import { ComboHelper } from "./BaseComboComponent";
 
 export class BaseComboComponent {
@@ -24,7 +24,7 @@ export class BaseComboComponent {
     public isError: boolean = false;
     public errorArgs: object | string[];
     public get hasError() { return this.isError }
-    
+
     /*
     get borderBottom() {
         if (this.hasError)
@@ -88,7 +88,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() cssBorderBottom: string;
     @Input() required = false;
     @Input() setArrowDropdownIconColor: string
-    
+
     @Output() onFocusVisible = new EventEmitter<any>();
     @Output() OnFocusOutEvent = new EventEmitter();
     @Output() OnValidateSelectedValue = new EventEmitter<any>();
@@ -228,7 +228,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         this.OnFocusEvent.emit();
         this.onFocusVisible.emit(this.id);
 
-        if(this.focused) {
+        if (this.focused) {
             this.isError = false;
         }
 
@@ -279,7 +279,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         }
 
         // Hitting Enter on a combobox should open the dropdown if it is closed and close the dropdown if it is open.
-        if ((event.keyCode=== Key.Space || event.keyCode === Key.Enter) && this.keyIndex === -1) {
+        if ((event.keyCode === Key.Space || event.keyCode === Key.Enter) && this.keyIndex === -1) {
             this.onClick();
             this.tabDown = true;
             return;
@@ -369,13 +369,16 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
     onKeyUp(event: KeyboardEvent) {
         if (event.keyCode === Key.Tab) {
-            this.divCombo.focus();
+            if (this.divCombo) {
+                this.divCombo.focus();
+            }
+
             this.focused = true;
-            if(this.focused) {
+            if (this.focused) {
                 this.isError = false;
             }
             return;
-        }        
+        }
     }
 
     onFocusOut(event) {
@@ -393,7 +396,10 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
                 this.OnFocusOutEvent.emit();
             }
         } else {
-            this.divCombo.focus();
+            if (this.divCombo) {
+                this.divCombo.focus();
+            }
+
             this.focused = true;
             event.preventDefault();
             event.stopPropagation();

@@ -1,6 +1,6 @@
 // TODO: Move this and related files to folder bootstrap?
 import { Input, Output, EventEmitter, HostListener } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
 // Base class for Bootstrap 4 menu item
 export class BsBaseItem {
@@ -63,6 +63,49 @@ export class DropdownItem extends BsBaseItem {
   action: () => void;
 }
 
+export class HierarchicalItem extends BsBaseItem {
+  childList: BsBaseItem[];
+
+  static sourceToHierachichalItems(
+    itemsSource: any[],
+    itemCreator: (text: string) => HierarchicalItem,
+    textPath?: string,
+    keyPath?: string,
+    parentId?: string,
+    hierarchy?: any,
+    hierarchyTextPath?: string,
+    hierarchyKeyPath?: string
+  ): HierarchicalItem[] {
+    let items = new Array<HierarchicalItem>();
+
+    // Or provide type info
+    if (itemsSource.length > 0) {
+      const first = itemsSource[0];
+      let type = typeof first;
+      
+      if (!textPath || !keyPath) throw 'textPath and keyPath are required';
+      if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath))
+        throw `Properties ${textPath} and ${keyPath} not found`;
+
+      if (textPath && keyPath) {
+        // Object must have textPath and keyPath
+        itemsSource.forEach(item => items.push(HierarchicalItem.createHierarchichalItem(itemCreator, item[textPath], item[keyPath], parentId, item[hierarchy], hierarchyTextPath, hierarchyKeyPath)));
+      }
+    }
+
+    return items;
+  }
+
+  private static createHierarchichalItem(creator: (text: string) => HierarchicalItem, text: string, key: string, parentId: string, hierarchy: any, hierarchyTextPath: string, hierarchyKeyPath: string): HierarchicalItem {
+    // let is just shorter than const:)
+    let bbi = creator(text);
+    bbi.key = parentId ? `${parentId}@${key}` : key;
+    bbi.childList = hierarchy ? HierarchicalItem.sourceToHierachichalItems(hierarchy, (text: string) => new HierarchicalItem(text), hierarchyTextPath, hierarchyKeyPath, bbi.key) : undefined;
+    //console.log(`createItem: ${text}`);
+    return bbi;
+  }
+}
+
 export class BaseDropdown {
   // Required
   // Callers must set it
@@ -84,8 +127,8 @@ export class BaseDropdown {
   @Input() height = '2.5em';
 
   // Items of default type
-  @Input() items: BsBaseItem[];
-
+  @Input() items: any[];
+  @Input() costCenters: BsBaseItem[];
   // Alternative to items, set this for built-in types or objects with text/key properties
   // Elements must be same (base) type
   @Input() itemsSource: any[];
@@ -93,8 +136,15 @@ export class BaseDropdown {
   @Input() textPath: string = 'name';
   @Input() keyPath: string = 'id';
 
+  @Input() hierarchyTextPath: string = 'name';
+  @Input() hierarchyKeyPath: string = 'id';
+
   // TODO: Rename itemClicked?
   @Output() onItem = new EventEmitter<string>();
+
+  @Input() dropDownErrorCode: string;
+  @Input() dropDownErrorArgs: object | string[];
+  @Input() isBubbleErrorToolTip: true;
 
   // Use it to specify color, esp. ng::deep when needed
   // Otherwise, use iconColor/Size like bs-combo does
@@ -109,11 +159,11 @@ export class BaseDropdown {
     return this.items ? this.items.filter(i => i.visible) : [];
   }
 
-  itemClicked(item: BsBaseItem) {}
+  itemClicked(item: BsBaseItem, event) { }
 
   onKeyUp(event: KeyboardEvent, item: BsBaseItem) {
     if (event.keyCode === Key.Space) {
-      this.itemClicked(item);
+      this.itemClicked(item, event);
 
       let dropdownListElements = document.getElementsByClassName('dropdown-list show');
       let dropdownElements = document.getElementsByClassName('dropdown show');

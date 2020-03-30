@@ -1,439 +1,302 @@
-import { EquipmentViewModel, NewEquipmentViewModel } from './../../../../../persist/src/lib/+state/closeout/models/equipment';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
-import { of } from 'rxjs';
-import { CloseoutFacade, EquipmentPayloadModel, RateType, LicenseFacade } from '@hcworkspace/persist';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { of, ReplaySubject } from 'rxjs';
+import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { RateType } from '@hcworkspace/data-models/estimate-models';
+import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('EquipmenttabComponent', () => {
-  let foo: EquipmentPayloadModel;
-  let component: EquipmenttabComponent;
-  let fixture: ComponentFixture<EquipmenttabComponent>;
-
-  class EquipMock implements EquipmentPayloadModel {
-    id: string;
-    estimateId: string;
-    equipmentList: EquipmentViewModel[];
-    equipmentInitialCost: number;
-    equipmentTotalCost: number;
-  }
-
-  class EqplistMock implements EquipmentViewModel {
-    id: string;
-    equipment: string;
-    quantity: number;
-    rentalLength: number;
-    rateType: RateType;
-    rentalRate: number;
-    initialTotal: number;
-    tax: number;
-    overhead: number;
-    markup: number;
-    adjustedTotal: number;
-    delete: boolean;
-  }
-  foo = new EquipMock();
-  foo.id = '123';
-  foo.estimateId = '111';
-  foo.equipmentInitialCost = 1;
-  foo.equipmentTotalCost = 2;
-  foo.equipmentList = new Array<EqplistMock>();
-  foo.equipmentList.push({
-    id: '123',
-    equipment: '123',
-    quantity: 1,
-    rentalLength: 2,
-    rateType: RateType.Weekly,
-    rentalRate: 2,
-    initialTotal: 2,
-    tax: 2,
-    overhead: 2,
-    markup: 2,
-    adjustedTotal: 2,
-    delete: true
-  });
-
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false
-    },
-    langChanges$: of()
-  }
-
   beforeEach(async(() => {
     const closeoutFacade = <any>{
-      get equipment$() {
-        return of();
-      }
+      equipment$: of()
     };
 
-    const licenseFacadeStub = <any> {
-      get isUkLicenseFlag$() {
-        return of(true);
-      }
+    const licenseFacadeStub = <any>{
+      isUkLicenseFlag$: of(true)
     };
 
+    const gridServiceStub = {
+      rowAdded$: of(),
+      rowUpdated$: of(),
+      rowDeleted$: of(),
+      initialize: () => { },
+      setDataSource: () => { },
+      deleteRow: null,
+      addRow: null
+    };
+
+    TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub });
     TestBed.configureTestingModule({
       declarations: [EquipmenttabComponent],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        EquipmenttabComponent,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: GridRowManagerService, useFactory: () => gridServiceStub }
       ]
     })
       .compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(EquipmenttabComponent);
-    component = fixture.componentInstance;
-    component.equipmentPayloadModel = foo;
-    component.dataGrid = <any>{ instance: {
-      columnOption: jasmine.createSpy('columnOption')
-      }
-    };
-
-    fixture.detectChanges();
-  });
-
-  it('should be created', () => {
-
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
+  it('should create', () => {
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
     expect(subject).toBeTruthy();
   });
 
+  it('should provide the grid service with the instance of the grid after the view has initalised', async () => {
 
-  //retired this method but keeping here for reference
-  // it('should call change color onCellPrepared', () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
 
-  //   const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-  //   const spy = spyOn(subject, 'onCellPrepared').and.callFake(() => { });
-  //   let e = { rowType: 'data', column: { dataField: 'initialTotal' }, cellElement: { bgColor: '#f7f8fa' } };
-  //   subject.onCellPrepared(e);
-  //   expect(e.cellElement.bgColor).toBe('#f7f8fa');
-  //   expect(spy).toHaveBeenCalled();
-
-  // });
-
-  it('should populate the datasource for equipmenet grid on init', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    subject.equipmentPayloadModel = foo;
-    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;
-    subject.ngOnInit();
-    expect(subject.equipmentPayloadModel.equipmentList).toBeTruthy();
-  });
-
-  it('should call deleteRow when deleteRow is clicked', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1, key: { id: 'id-1'} } };
-    subject.deleteRow(data);
-    expect(subject.dataSourceDeleting).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith('id-1');
-  });
-
-  it('should handle dataSourceDeleting', () => {
-
-    const spy = spyOn(component.saveEquipment, 'emit');
-
-    component.equipmentPayloadModel.equipmentList = foo.equipmentList
-    component.equipmentPayloadModel.equipmentList.push({
-      id: '123',
-      equipment: '123',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-
-    component.dataSourceDeleting('123');
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should emit', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
-
-    class EquipMock implements EquipmentPayloadModel {
-      id: string; estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    const foo = new EquipMock();
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo.equipmentList = new Array<EqplistMock>();
-    const spy = spyOn(subject.saveEquipment, 'emit');
-    const translateSpy = spyOn(translocoService, 'translate');
-
-    subject.equipmentPayloadModel = new EquipMock();
-    subject.equipmentPayloadModel.equipmentList = new Array<EqplistMock>();
-
-    subject.addEquipment();
-
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
-    expect(translateSpy).toHaveBeenCalledTimes(1);
-  })
-
-  it('should emit save of equipment payload when a value is changed in the grid', () => {
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
-
-    class EqplistMock implements EquipmentViewModel {
-      id: '123';
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo = new EquipMock();
-    foo.id = '123';
-    foo.estimateId = '111';
-    foo.equipmentInitialCost = 1;
-    foo.equipmentTotalCost = 2;
-    foo.equipmentList = new Array<EqplistMock>();
-    foo.equipmentList.push({
-      id: '123',
-      equipment: '123',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    subject.equipmentPayloadModel = foo;
-    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;
-    const update = { quantity: 2 };
-    const eventData = {
-      oldData: { quantity: 1
-      },
-      newData: {  quantity: 2
-      }
-    };
-
-    const spyOnRowUpdating =  spyOn(subject, 'onRowUpdating').and.callThrough();
-    const spyconsolidateChanges = spyOn(subject, 'consolidateChanges').and.callThrough();
-    const spy = spyOn(subject.saveEquipment, 'emit');
-
-    const key = '123';
-
-    const equipmentListIndex = subject.equipmentPayloadModel.equipmentList.findIndex(x => x.id === key);
-    subject.equipmentPayloadModel.equipmentList[equipmentListIndex].quantity = update.quantity;
-    subject.onRowUpdating(eventData);
-    subject.consolidateChanges(eventData.oldData, eventData.newData);
-
-    expect(spy).toHaveBeenCalledWith(subject.equipmentPayloadModel);
-    expect(spyOnRowUpdating).toHaveBeenCalled();
-    expect(spyconsolidateChanges).toHaveBeenCalled();
-
-  })
-
-   //retired this method but keeping for reference
-  // it('should change cell background color with onCellPrepared call', () => {
-  //   var fakeEl = {
-  //     rowType: 'data',
-  //     column: { dataField: 'adjustedTotal' },
-  //     cellElement: { bgColor: '#000000' }
-  //   };
-
-  //   component.onCellPrepared(fakeEl);
-  //   expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
-  // });
-
-  it('should add function to editorOptions.onFocusIn with onEditorPreparing call', () => {
-    var fakeEl = {
-      parentType: 'dataRow',
-      editorOptions: { onFocusIn: null }
-    };
-
-    component.onEditorPreparing(fakeEl);
-    expect(fakeEl.editorOptions).toBeTruthy();
-  });
-
-  it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
-    const fakeEvent = {
-      event: {
-        keyCode : 14, // Random number not 46 (46 is delete)
-        preventDefault: function() {}
-      }
-    };
-    spyOn(fakeEvent.event, 'preventDefault');
-    component.onKeyPress(fakeEvent);
-    expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
-
-    fakeEvent.event.keyCode = 46;
-    component.onKeyPress(fakeEvent);
-    expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
-  });
-
-  it('should call onContentReady', async () => {
-
-    // Arrange
     const fixture = TestBed.createComponent(EquipmenttabComponent);
-    const e = { event: {} };
-    component = fixture.componentInstance;
-    component.equipmentPayloadModel = foo;
-    component.equipmentPayloadModel.equipmentList = foo.equipmentList;
-    component.gridRowLength = 4;
-    component.added = true;
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [] };
 
-    component.dataGrid = <any>{ instance: { totalCount() {}, getCellElement() {},  focus() {}, editCell() {},  columnOption() {}}    };
+    expect(gridServiceStub.initialize).not.toHaveBeenCalled();
 
-    const conentReadySpy =  spyOn(component, 'onContentReady').and.callThrough();
+    fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
+
+    // Assert
+    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.dataGrid);
+  });
+
+  it('should configure the grid service to add new rows to the top of the grid.', async () => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [] };
+
+    //Act
+    fixture.detectChanges();
+
+    // Assert
+    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
+  });
+
+  it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [] }
+
+    //Act
+    fixture.detectChanges();
+
+    // Assert
+    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({
+      newRowData: {
+        equipment: null,
+        quantity: 0,
+        rentalLength: 0,
+        rateType: RateType.Hourly,
+        rentalRate: 0,
+        initialTotal: 0,
+        tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+        overhead: 0,
+        markup: 0,
+        adjustedTotal: 0,
+        delete: false
+      }
+    }));
+  });
+
+  it('should provide the grid service with the data to populate the grid', async () => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [{ id: '1' }] };
+
+    fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
+
+    // Assert
+    expect(gridServiceStub.initialize.calls.first().args[2]).toEqual([{ id: '1' }]);
+  });
+
+  it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowDeleted$ = new ReplaySubject(1);
+    gridServiceStub.deleteRow = (id) => { gridServiceStub.rowDeleted$.next({ id: id }); };
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [{ id: '1' }, { id: '2' }] };
+
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
 
     // Act
-    component.onContentReady(e);
-    fixture.detectChanges();
+    subject.deleteEquipmentItem({ row: { key: { id: '2' } } });
+
     // Assert
-    expect(conentReadySpy).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith({ equipmentList: [{ id: '1' }, { id: '2', delete: true }] });
   });
 
-  it('should not update tax/overhead/markup from input change if already defined', () =>{
-    class EquipMock implements EquipmentPayloadModel {
-      id: string;
-      estimateId: string;
-      equipmentList: EquipmentViewModel[];
-      equipmentInitialCost: number;
-      equipmentTotalCost: number;
-    }
+  it('should emit a new payload that contains all items including the modified item when an item has been updated', async () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowUpdated$ = new ReplaySubject(1);
 
-    class EqplistMock implements EquipmentViewModel {
-      id: string;
-      equipment: string;
-      quantity: number;
-      rentalLength: number;
-      rateType: RateType;
-      rentalRate: number;
-      initialTotal: number;
-      tax: number;
-      overhead: number;
-      markup: number;
-      adjustedTotal: number;
-      delete: boolean;
-    }
-    foo = new EquipMock();
-    foo.id = '123';
-    foo.estimateId = '111';
-    foo.equipmentInitialCost = 1;
-    foo.equipmentTotalCost = 2;
-    foo.equipmentList = new Array<EqplistMock>();
-    foo.equipmentList.push({
-      id: '123',
-      equipment: '123',
-      quantity: 1,
-      rentalLength: 2,
-      rateType: RateType.Weekly,
-      rentalRate: 2,
-      initialTotal: 2,
-      tax: 2,
-      overhead: 2,
-      markup: 2,
-      adjustedTotal: 2,
-      delete: true
-    });
-    component.equipmentPayloadModel = foo;
-    foo.equipmentList[0].tax = 3;
-    component.equipmentPayloadModel = foo;
-    expect(component.equipmentPayloadModel.equipmentList[0].tax).toBe(2);
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [{ id: '1', description: 'item a' }, { id: '2', description: 'item b' }] }; // Current payload with existing items
 
-    foo.equipmentList[0].overhead = 3;
-    component.equipmentPayloadModel = foo;
-    expect(component.equipmentPayloadModel.equipmentList[0].overhead).toBe(2);
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
 
-    foo.equipmentList[0].markup = 3;
+    // Act
+    gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a edit' }); // Existing item edited
 
-    component.equipmentPayloadModel = foo;
-    expect(component.equipmentPayloadModel.equipmentList[0].overhead).toBe(2);
-
-    foo.equipmentList[0].initialTotal = 3;
-    component.equipmentPayloadModel = foo;
-
-    foo.equipmentList[0].initialTotal = 3;
-    component.equipmentPayloadModel = foo;
-    expect(component._equipmentPayloadModel.equipmentList[0].initialTotal).toBe(3);
-    expect(component.equipmentPayloadModel.equipmentList[0].initialTotal).toBe(3);
-
-    foo.equipmentList[0].adjustedTotal = 3;
-    component.equipmentPayloadModel = foo;
-    expect(component._equipmentPayloadModel.equipmentList[0].adjustedTotal).toBe(3);
-    expect(component.equipmentPayloadModel.equipmentList[0].adjustedTotal).toBe(3);
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith({ equipmentList: [{ id: '1', description: 'item a edit' }, { id: '2', description: 'item b' }] });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should hide tax column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
+  it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.rowAdded$ = new ReplaySubject(1);
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [] }; // // Current payload with no equipment items
+
+    const emitSpy = jasmine.createSpy('emit');
+    subject.save = <any>{ emit: emitSpy };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    gridServiceStub.rowAdded$.next({ id: '1', description: 'item a' }); // New item edited
+
+    // Assert
+    expect(emitSpy).toHaveBeenCalledWith({ equipmentList: [{ id: '1', description: 'item a' }] });
+  });
+
+  it('should update existing item totals when new data is received so that server side calculations are reflected', () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 }
+    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
+      updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
     });
 
-    it('should hide overhead column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [] };
+    fixture.detectChanges();
+
+    // Act
+    subject.payloadModel = <any>{ equipmentList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }] };
+
+    // Assert
+    expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
+    expect(localItemForTest.adjustedTotal).toEqual(10);
+    expect(localItemForTest.initialTotal).toEqual(20);
+  });
+
+  it('should NOT update item totals when setting the payload for the first time', () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = { equipmentList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }] };
+    fixture.detectChanges();
+
+    expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();
+  });
+
+  it('should validate that a description has been specified', () => {
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+
+    expect(subject.validateNotEmpty({ value: null })).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: undefined })).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: '' })).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: ' ' })).toBeFalsy();
+
+    expect(subject.validateNotEmpty({ value: 'item' })).toBeTruthy();
+  });
+
+  describe('Licensing', () => {
+    it('should hide `tax` column for UK license', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      subject.payloadModel = <any>{ equipmentList: [] };
+
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
+
+      // Act
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
+    });
+
+    it('should hide `overhead` column for UK license', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      subject.payloadModel = <any>{ equipmentList: [] };
+
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
+
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
     });
 
     it('should NOT hide `overhead` and `tax` columns for US license', () => {
-
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));
+      licenseFacade.isUkLicenseFlag$ = of(false);
 
-      fixture = TestBed.createComponent(EquipmenttabComponent);
-      component = fixture.componentInstance;
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      subject.payloadModel = <any>{ equipmentList: [] };
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
 
-      component.equipmentPayloadModel = foo;
-      component.equipmentPayloadModel.equipmentList = foo.equipmentList;
-      component.dataGrid = <any>{ instance: {
-          columnOption: jasmine.createSpy('columnOption'),
-        }
-      };
       fixture.detectChanges();
 
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+  });
+
+  it('should preventDefault only on delete keypress when caught with onKeyPress', () => {
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [] };
+    fixture.detectChanges();
+
+    const fakeEvent = {
+      event: {
+        keyCode: 88,
+        preventDefault: function () { }
+      }
+    };
+    spyOn(fakeEvent.event, 'preventDefault');
+    subject.onKeyPress(fakeEvent);
+    expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
+
+    fakeEvent.event.keyCode = 46;
+    subject.onKeyPress(fakeEvent);
+    expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 });

@@ -1,0 +1,412 @@
+{
+  "lastModified": "Laatst gewijzigd",
+  "lastModifiedBy": "Laatst gewijzigd door",
+  "createdOn": "Aanmaakdatum",
+  "delete": "Wis",
+  "owner": "Eigenaar",
+  "cancel": "Annuleren",
+  "online": "Online",
+  "offline": "Offline",
+  "ok": "OK",
+  "duplicate": "Dupliceren",
+  "undo": "ONGEDAAN MAKEN",
+  "retry": "OPNIEUW",
+  "settings": "Instellingen",
+  "filterIcon": "Filter",
+  "somethingWentWrong": "nl - Something Went Wrong",
+  "add": "NL - ADD",
+  "app": {
+    "signOut": "Afmelden",
+    "collapseNav": "Het deelvenster Navigatie samenvouwen",
+    "expandNav": "Het deelvenster Navigatie uitvouwen"
+  },
+  "addCostCenters": "Nieuwe kostenplaats/locatie toevoegen",
+  "wbs": {
+    "title": "WBS-systeemniveautabel",
+    "addButton": "NIVEAU TOEVOEGEN {{value}}",
+    "hierarchyAppliedTitle": "Hiërarchieniveaus toegepast",
+    "breadcrumbTitle": "WERKVERDELINGSSTRUCTUREN (WBS)",
+    "modalPopup": {
+      "deleteConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
+      "deleteConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "cantDeleteTitle": "WBS-hiërarchie kan niet worden verwijderd",
+      "cantDeleteDescription": "Naar de geselecteerde WBS-hiërarchie (en/of onderliggende hiërarchieniveaus) wordt momenteel door een kostenbibliotheek verwezen en die kan niet worden verwijderd.",
+      "deleteError": "Fout opgetreden bij verwijderen van WBS-item.",
+      "cantTakeOfflineTitle": "Kan WBS-tabel op systeemniveau niet offline maken",
+      "cantTakeOfflineDescription": "De geselecteerde WBS (Work Breakdown Structure) systeemniveautabel wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden gewijzigd in offline."
+    },
+    "itemsContainer": {
+      "deleteSuccess": "WBS-items zijn verwijderd."
+    },
+    "itemRowHeader": {
+      "code": "Code",
+      "description": "Beschrijving",
+      "codePlaceholder": "Code opgeven...",
+      "descriptionPlaceholder": "Beschrijving toevoegen...",
+      "addSuccess": "WBS-object is toegevoegd.",
+      "level": "NIVEAU"
+    },
+    "setting": {
+      "namePlaceholder": "Voer een naam in...",
+      "title": "Delen van WBS-tabel",
+      "description": "Delen van WBS-tabel toestaan",
+      "online": "Online",
+      "offline": "Offline",
+      "hierarchiesTitle": "WBS-hiërarchieniveaus",
+      "hierarchiesNumberTitle": "Totaal aantal hiërarchieën"
+    },
+    "settingLevel": {
+      "settingLevelLabel": "Hiërarchieniveau {{value}}",
+      "settingLevelValue": "Niveau {{value}}"
+  }
+  },
+  "createCL": {
+    "titleClWizard": "NIEUWE KOSTENBIBLIOTHEEK AANMAKEN",
+    "labelName": "Naam kostenbibliotheek",
+    "escText": "Esc",
+    "clLabel": "Naam kostenbibliotheek",
+    "clPlaceholder": "Naam kostenbibliotheek",
+    "costCenterPlaceholder": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
+    "clChipWbs": "Werkverdelingsstructuren (WBS) kiezen",
+    "createButton": "AANMAKEN",
+    "enableMultiDimension": "Multidimensionale prijzen voor artikelen inschakelen",
+    "costCenterLabelName": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
+    "muliPricingOn": "Door dit in te schakelen, bieden artikelen de mogelijkheid om meerdere prijzen voor een bepaald artikel te definiëren, om verschillende kostenplaatsen of regionale prijsverschillen te ondersteunen",
+    "defaultCostLibraryName": "Kostenbibliotheek [{{value}}]"
+  },
+  "wbsCL": {
+    "escTextWbs": "Esc",
+    "wbsPageTitle": "WERKVERDELINGSSTRUCTUUR HIËRARCHIE DEFINIËREN",
+    "wbsNameLabel": "Naam werkverdelingsstructuur (WBS)",
+    "wbsNamePlaceholder": "Naam werkverdelingsstructuur (WBS)",
+    "wbsCreateInfo": "Als u een eigen WBS-hiërarchie wilt maken, moeten we wat gegevens verzamelen over de hiërarchie die u wilt definiëren.",
+    "wbsSpinnerLabel": "WBS-hiërarchieniveaus",
+    "createButtonWbs": "AANMAKEN",
+    "defaultHierarchyName": "Werkverdelingsstructuur [{{value}}]",
+    "defaultWbsTypeName": "Niveau {{value}}",
+    "defaultWbsTypeLabel": "Hiërarchieniveau {{value}}"
+  },
+  "libraries": {
+    "title": "KOSTENBIBLIOTHEKEN EN TABELLEN OP SYSTEEMNIVEAU",
+    "costLibraries": {
+      "title": "Kostenbibliotheken",
+      "addButton": "KOSTENBIBLIOTHEEK TOEVOEGEN",
+      "view": {
+        "costLibraryName": "",
+        "moreButton": {
+          "enableSharing": "Bibliotheek delen inschakelen",
+          "disableSharing": "Bibliotheek delen uitschakelen"
+        },
+        "modalPopup": {
+          "deleteConfirmationTitle": "Kostenbibliotheek verwijderen bevestigen",
+          "deleteConfirmationDescription": "Als u de geselecteerde kostenbibliotheek verwijdert, worden alle items en verzamelingen (en bijbehorende gegevens) permanent verwijderd. Deze bewerking kan niet ongedaan worden gemaakt.",
+          "deleteText": "Typ \"{{value}}\" om te bevestigen "
+        },
+        "snackBar": {
+          "successfullyDeleted": "Kostenbibliotheek is verwijderd",
+          "successfullySetToOnline": "Kostenbibliotheek is ingesteld op online",
+          "successfullySetToOffline": "Kostenbibliotheek is ingesteld op offline"
+        }
+      }
+    },
+    "systemLevelTables": {
+      "title": "TABELLEN OP SYSTEEMNIVEAU",
+      "name": "Naam",
+      "status": "Status",
+      "newTable": "NIEUWE TABEL",
+      "tableName": {
+        "costTypeTable": "Kostentype tabel",
+        "wbsTable": "Werkverdelingsstructuren (WBS)",
+        "unitsTable": "Eenhedentabel",
+        "costTypes": "Kostentypen",
+        "units": "Eenheden"
+      },
+      "modalPopup": {
+        "cantDeleteWbsTitle": "Kan WBS-tabel op systeemniveau niet verwijderen",
+        "cantDeleteWbsDescription": "De geselecteerde WBS (Work Breakdown Structure) systeemniveautabel wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden verwijderd.",
+        "cantChangeWbsOfflineTitle": "Kan WBS-tabel op systeemniveau niet offline maken",
+        "cantChangeWbsOfflineDescription": "De geselecteerde WBS (Work Breakdown Structure) systeemniveautabel wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden gewijzigd in offline.",
+        "deleteWbsConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
+        "deleteWbsConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "deleteText": "Typ \"{{value}}\" om te bevestigen"
+      },
+      "moreButton": {
+        "enableSharing": "Delen van WBS-tabel inschakelen",
+        "disableSharing": "Delen van WBS-tabel uitschakelen"
+      },
+      "snackBar": {
+        "successfullyDeleted": "WBS is verwijderd"
+      }
+    }
+  },
+  "costTypes": {
+    "title": "Kostentypen systeemniveautabel",
+    "breadcrumbTitle": "KOSTENTYPEN",
+    "breadcrumbTableName": "KOSTENTYPENTABEL",
+    "addButton": "TOEVOEGEN\t",
+    "addSuccess": "Kostentype is toegevoegd.",
+    "deleteSuccess": "Kostentype is verwijderd.",
+    "costCategoryPlaceHolder": "Voer een kostencategorie naam in...",
+    "costTypePlaceHolder": "Selecteer een kostentype...",
+    "costTypesHeader": {
+      "costCategory": "Kostencategorie",
+      "costType": "Kostentype",
+      "dateModified": "Datum gewijzigd"
+    },
+    "modalPopup": {
+      "CostCategoryCantChangeWarningTitle": "Kostencategorie kan niet worden gewijzigd",
+      "CostCategoryCantChangeWarningParagraph": "Het wijzigen van de geselecteerde kostencategorie wordt niet ondersteund, omdat items in een of meer van uw kostenbibliotheken er momenteel naar verwijzen.",
+      "CostTypeCantChangeWarningTitle": "Kostentype kan niet worden gewijzigd",
+      "CostTypeCantChangeWarningParagraph": "Het wijzigen van het geselecteerde kostentype wordt niet ondersteund, omdat items in een of meer van uw kostenbibliotheken er momenteel naar verwijzen.",
+      "deleteText": "Typ \"{{value}}\" om te bevestigen "
+    },
+    "costTypeTemplate":{
+      "labor": "Arbeid",
+      "equipment": "Uitrusting",
+      "material": "Materiaal",
+      "subcontractor": "Onderaannemer",
+      "other": "Overig"
+    }
+  },
+  "units": {
+    "title": "Eenheden systeemniveautabel",
+    "breadcrumbTitle": "EENHEDEN",
+    "breadcrumbTableName": "EENHEDENTABEL",
+    "addButton": "TOEVOEGEN",
+    "addSuccess": "Eenheid is toegevoegd",
+    "deleteSuccess": "Eenheid is verwijderd",
+    "unitPlaceHolder": "Eenheid opgeven...",
+    "aliasesPlaceHolder": "Meerdere aliassen scheiden met komma's...",
+    "descriptionPlaceHolder": "Beschrijving opgeven...",
+    "unitsTableHeader": {
+      "unit": "Eenheid",
+      "aliases": "Aliassen",
+      "description": "Beschrijving",
+      "type": "Type",
+      "system": "Systeem"
+    },
+    "modalPopup": {
+      "cantDeleteUnit": "Kan eenheid niet verwijderen",
+      "cantDeleteUnitParagraph": "De geselecteerde eenheid wordt momenteel door andere eenheden gebruikt en kan niet worden verwijderd."
+    },
+    "rowExpanded": {
+      "convertingUnitsTitle": "Eenheden converteren",
+      "convertingUnitsDescription": "Als u tussen US Customary en metrische eenheden converteert, moet u een standaard omrekeneenheid kiezen - dit zorgt ervoor dat eenheden naadloos tussen de twee systemen worden geconverteerd.",
+      "conversionUnitLable": "Standaard omrekeneenheid",
+      "conversionFactorsTitle": "Unieke omrekenfactoren",
+      "conversionFactorsDescription": "Als u unieke omrekenfactoren voor de eenheid moet definiëren, geeft u de unieke omrekenfactoren op die moeten worden toegepast.",
+      "convertFrom": "Converteren van",
+      "convertTo": "Converteren naar",
+      "conversionPlaceHolder": "Omrekenwaarde opgeven..."
+    },
+    "unitType": {
+      "count": "Aantal",
+      "length": "Lengte",
+      "weight": "Gewicht",
+      "money": "Geld",
+      "time": "Tijd",
+      "area": "Oppervlakte",
+      "volume": "Volume",
+      "custom": "Aangepast"
+    },
+    "unitSystem": {
+      "none": "Geen",
+      "USCustomary": "US Customary",
+      "metric": "Metrisch"
+    }
+  },
+  "errorMessages": {
+    "fieldMustBeMoreChars": "Dit veld moet uit minimaal {{minLength}} tekens bestaan",
+    "fieldMustBeFewerChars": "Dit veld mag niet meer dan {{maxLength}} tekens lang zijn",
+    "blankFieldNotAllowed": "Dit veld mag niet leeg zijn",
+    "fieldMustBeNumeric": "Dit veld moet een getal zijn",
+    "fieldMustBeNumericInRange": "Dit veld moet een getal zijn van {{minimumValue}} tot {{maximumValue}}.",
+    "fieldMustBeNumericGreaterThan": "Dit veld moet een getal zijn dat groter dan of gelijk aan {{maximumValue}} is.",
+    "fieldMustBeNumericLessThan": "Dit veld moet een getal zijn dat kleiner dan of gelijk aan {{minimumValue}} is.",
+    "fieldMustBeAlphaNumeric": "Dit veld mag alleen letters, cijfers en spaties bevatten",
+    "fieldMustBeSpecial1": "Dit veld mag alleen letters, cijfers, spaties of een of meer van -&apos;&quot;._+!@#$%&amp;*;:,?=~()[] bevatten",
+    "fieldMustBeSpecial": "Dit veld mag alleen letters, cijfers, spaties of een of meer van -&apos;&quot;._+!@#$%&amp;*^ bevatten",
+    "fieldMustBeSpecialAlias": "Alias bevat een niet-ondersteund teken (+-/^*;<>(){}[])",
+    "fieldMustBeSpecialUnit": "Eenheid bevat een niet-ondersteund teken (+-/^*,;<>(){}[])",
+    "fieldMustBeSpecial2": "Dit veld mag alleen letters, cijfers, spaties of een of meer van -.,_~:#@() bevatten",
+    "fieldMustBeCtrlCharFree": "Dit veld mag geen tekens bevatten zoals Tab, CarriageReturn, NewLine, enz.",
+    "charNotAllowedUnit": "Dit veld mag alleen letters, cijfers, spaties of een of meer van -./^*&apos;&quot;@#$%&amp;[] bevatten",
+    "nameAlreadyExists": "Deze naam wordt al gebruikt door een andere {{assetType}}",
+    "fieldValueAlreadyExists": "Deze {{value}} wordt al gebruikt door een andere {{value}}",
+    "fieldIsRequired": "Dit veld is vereist",
+    "chipNameCannotBeBlank": "Naam mag niet blanco zijn",
+    "costCenterAlreadyExists": "Dubbele namen van kostenplaatsen niet toegestaan",
+    "costTypeAlreadyExists": "Dubbele namen van kostentypen niet toegestaan",
+    "wbsItemCodeAlreadyExists": "Dubbele codes niet toegestaan",
+    "wbsItemDescriptionAlreadyExists": "Dubbele beschrijvingen niet toegestaan",
+    "eitherWbsItemCodeOrItemDescriptionIsRequried": "Ofwel code of beschrijving is vereist",
+    "chipNameMaxLength": "Naam mag niet meer dan {{maxLength}} tekens lang zijn",
+    "costLibraryAlreadyExists": "Dubbele namen van kostenbibliotheken niet toegestaan",
+    "itemCodeAlreadyExists": "Dubbele itemcodes niet toegestaan",
+    "invalidEmailAddress": "Ongeldig e-mailadres",
+    "maximumSupportedLevelsReached": "Maximum van 7 ondersteunde niveaus is bereikt",
+    "wbsAlreadyExists": "Dubbele namen van WBS-hiërarchieën niet toegestaan",
+    "wbsHierarchyLevelAlreadyExists": "Dubbele namen van WBS-niveaus niet toegestaan",
+    "mustBeginWithNonNumber": "Mag niet met een getal beginnen",
+    "unitMustBeginWithNonNumber": "Eenheid moet met een niet-getal beginnen",
+    "mustBeginWithNonNumberAlias": "Alias moet met een niet-getal beginnen",
+    "unitAlreadyExists": "Dubbele eenheden niet toegestaan",
+    "unitAliasMaxCharacter": "Alias overschrijdt de maximum limiet voor ondersteunde tekens (15)",
+    "unitAliasAlreadyExists": "alias is al gedefinieerd als een eenheid",
+    "unitAliasAlreadyExistsinUnit": "Eenheid is al gedefinieerd als een alias voor eenheid {{assetType}}",
+    "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
+    "noMatchesFound": "Geen overeenkomsten gevonden",
+    "estimateAlreadyExists": "nl - Duplicate Estimate names not permitted"
+  },
+  "costLibrary": {
+    "title": "Kostenbibliotheken",
+    "addButton": "ITEM TOEVOEGEN",
+    "noMatchesFound": "Geen overeenkomsten gevonden",
+    "panelTitleWbs": "WERKVERDELINGSSTRUCTUREN (WBS)",
+    "addButtonTitleWbs": "+ WBS toevoegen",
+    "panelTitleCc": "KOSTENPLAATSEN",
+    "addButtonTitleCc": "+ Kostenplaats toevoegen",
+    "filterItemCode": "Item code",
+    "filterCostCategory": "Kostencategorie",
+    "filterBlank": "(Blanco's)"
+  },
+  "costLibrarySetting": {
+    "namePlaceholder": "Voer een naam in...",
+    "lastModified": "Laatst gewijzigd",
+    "lastModifiedBy": "Laatst gewijzigd door",
+    "createdOn": "Aanmaakdatum",
+    "sharingTitle": "Kostenbibliotheek delen",
+    "sharingLabel": "Kostenbibliotheek delen toestaan",
+    "online": "Online",
+    "offline": "Offline",
+    "manageWbsTitle": "Bijbehorende WBS beheren",
+    "manageWbsLabel": "Als u eerder gekoppelde WBS'en verwijdert, worden ook gedefinieerde WBS-hiërarchieën verwijderd",
+    "pricingTitle": "Multidimensionale prijzen",
+    "pricingLabel": "Items toestaan om meerdere prijzen te ondersteunen",
+    "enabled": "Ingeschakeld",
+    "disabled": "Uitgeschakeld",
+    "manageCostCenterTitle": "Gekoppelde kostenplaats/locatie beheren",
+    "manageCostCenterLabel": "Als u eerder gekoppelde kostenplaatsen/locaties verwijdert, worden ook gedefinieerde kostentype gegevens verwijderd",
+    "cantDisableModal_title": "Kan multidimensionale prijzen niet uitschakelen",
+    "cantDisableModal_para1": "Het uitschakelen van multidimensionale prijzen zal ertoe leiden dat gerelateerde kostentype gegevens worden verwijderd uit {{library.name}}.",
+    "cantDisableModal_para2": "Als u multidimensionale prijzen wilt uitschakelen, moet u eerst alle toegewezen kostenplaatsen/locaties verwijderen.",
+    "priceEnabled_title": "Multidimensionale prijzen ingeschakeld",
+    "priceEnabled_para1": "U hebt momenteel items in {{library.name}} die nog niet zijn toegewezen aan een kostenplaats of locatie.",
+    "priceEnabled_para2": "Om gebruik te maken van deze functie, moeten items worden toegewezen aan ten minste één kostenplaats of locatie. Voer een kostenplaats-/locatienaam in, waarna items automatisch worden toegewezen.",
+    "priceEnabled_label": "Kostenplaats of locatie:",
+    "removeCenter_title": "Kostenplaats/locatie verwijderen bevestigen",
+    "removeCenter_para1": "Als u de geselecteerde kostenplaats/locatie verwijdert, worden gerelateerde kostentype gegevens verwijderd. Deze bewerking kan niet ongedaan worden gemaakt.",
+    "removeCenter_label": "Typ \"verwijderen\" om te bevestigen",
+    "removeCenter_remove": "Verwijderen",
+    "removeLastCenter_title": "Hertoewijzing van kostentype gegevens bevestigen",
+    "removeLastCenter_para1": "Als u de laatste kostenplaats/locatie verwijdert, wordt alle informatie over het kostentype in {{library.name}} opnieuw toegewezen aan de standaardinstelling van het systeem en worden multidimensionale prijzen uitgeschakeld.",
+    "removeWbs_title": "WBS verwijderen bevestigen",
+    "removeWbs_para1": "Als u de geselecteerde werkverdelingsstructuur verwijdert, worden alle gekoppelde items uit WBS-hiërarchieën in deze kostenbibliotheek verwijderd. Deze bewerking kan niet ongedaan worden gemaakt."
+   },
+  "sidePanel": {
+    "close": "Sluiten"
+  },
+  "itemsContainer": {
+    "code": "Item code",
+    "description": "Beschrijving",
+    "takeOffUnit": "Eenheid",
+    "formulaId": "Beschrijving",
+    "costTypes": "Kostencategorie",
+    "placeHolders": {
+      "code": "Code opgeven...",
+      "description": "Geef een korte beschrijving...",
+      "takeOffUnit": "Selecteer een formule...",
+      "formulaId": "Selecteer een eenheid...",
+      "costTypes": "Selecteer een of meer categorieën"
+    },
+    "comingSoon": "Binnenkort beschikbaar...",
+    "snackbar": {
+      "itemAdded": "Item is toegevoegd",
+      "itemDeleted": "Item \"[[0]]\" is verwijderd",
+      "itemDuplicated": "Item is gedupliceerd"
+    }
+  },
+  "itemRowContainer": {
+    "tabTitleCosts": "Kosten",
+    "tabTitleWbs": "Werkverdelingsstructuren (WBS)",
+    "noCost1": "Geen kostenvelden",
+    "noCost2": "Probeer een kostencategorie voor dit item toe te voegen, door te selecteren in de bovenstaande lijst Kostentypen.",
+    "noCost1FilteredOut": "Geen kosteninformatie beschikbaar",
+    "noCost2FilteredOut": "Probeer een kostenplaatsfilter in te schakelen om informatie weer te geven.",
+    "noWbs1": "Geen WBS-informatie beschikbaar",
+    "noWbs2": "Probeer een WBS-filter in te schakelen om informatie weer te geven.",
+    "noWbsTypes1": "Geen WBS-informatie beschikbaar",
+    "noWbsTypes2": "Probeer een of meer WBS'en toe te voegen voor deze kostenbibliotheek."
+  },
+  "itemFormGrandRow": {
+    "grand": "Grand"
+  },
+  "wbsRow": {
+    "Unassigned_Wbs": "(Niet toegewezen)",
+    "incompleteHierarchyWarning": "TODO: IncompleteHierarchyWarning",
+    "wbsAssignmentUpdateError": "TODO: WbsAssignmentUpdateError"
+  },
+  "filterComboBox": {
+    "filterByValues": "Filter op waarden",
+    "selectAll": "Alles selecteren",
+    "clear": "Wissen",
+    "ok": "OK",
+    "cancel": "Annuleren",
+    "filterByConditions": "Filter op voorwaarden"
+  },
+  "filter": {
+    "FCT_None": "Geen",
+    "FCT_Empty": "Is leeg",
+    "FCT_NotEmpty": "Is niet leeg",
+    "FCT_Contain": "Tekst bevat",
+    "FCT_NotContain": "Tekst bevat niet",
+    "FCT_StartWith": "Tekst begint met",
+    "FCT_EndWith": "Tekst eindigt op",
+    "FCT_Exact": "Tekst is exact",
+    "FCT_DateIs": "Datum is",
+    "FCT_DateBefore": "Datum is vóór",
+    "FCT_DateAfter": "Datum is na",
+    "FCT_Greater": "Groter dan",
+    "FCT_GreaterEqual": "Groter dan of gelijk aan",
+    "FCT_Less": "Kleiner dan",
+    "FCT_LessEqual": "Kleiner dan of gelijk aan",
+    "FCT_Equal": "Is gelijk aan",
+    "FCT_NotEqual": "Is niet gelijk aan",
+    "FCT_Between": "Is tussen",
+    "FCT_NotBetween": "Is niet tussen"
+  },
+  "filterCondition": {
+    "value": "Waarde"
+  },
+  "estimates": {
+    "estimate": {
+      "addEstimateItem":{
+        "addItemToEstimate": "nl - Add Item to Estimate",
+        "takeOffItems": "nl - Takeoff Items ({{count}})",
+        "attributes": "nl - Attributes ({{count}})",
+        "addAttribute": "nl - Add Attribute",
+        "noItemsSelected": "nl - No items selected yet!",
+        "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items",
+        "noItemsAvailable": "nl - No items available!"
+      },
+      "addItems": "nl - Add Items"
+    },
+    "title": "nl - Estimates",
+    "createButton": "nl - + CREATE ESTIMATE",
+    "deleteEstimate": {
+      "title": "nl - Confirm Delete Estimate",
+      "para1": "nl - Deleting {{estimateName}} will remove it permanently.",
+      "label": "nl - Type \"nl - delete\" to confirm",
+      "success": "nl - Estimate successfully deleted"
+    },
+    "createEstimate": {
+      "title": "nl - Create New Estimate",
+      "estimateName": "nl - Estimate Name",
+      "projectSize": "nl - Project Size",
+      "untitled": "nl - Estimate"
+    },
+    "takeOffItem":{
+      "placeHolder": "nl - Provide a brief description..."
+    }
+  }
+}

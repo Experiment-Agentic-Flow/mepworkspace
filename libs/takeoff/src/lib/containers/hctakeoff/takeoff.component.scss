@@ -1,28 +1,28 @@
-::ng-deep #toast {
+:host ::ng-deep #toast {
   padding: 10px;
 }
-::ng-deep #toast ul {
+:host ::ng-deep #toast ul {
   text-align: center;
   list-style-type: none;
   margin: 20px 0;
 }
-::ng-deep #toast ul li {
+:host ::ng-deep #toast ul li {
   display: inline-block;
   width: 160px;
   margin: 10px;
 }
-::ng-deep #toast ul li img {
+:host ::ng-deep #toast ul li img {
   width: 100px;
 }
-::ng-deep .dx-toast-content {
+:host ::ng-deep .dx-toast-content {
   min-width: 300px;
   max-width: 400px;
   font-size: 14pt;
 }
 
-.footer.left-panel-padding{
-  padding-left: 448px;
-}
+// .footer.left-panel-padding{
+//   padding-left: 448px;
+// }
 
 .ticksheet-footer-controls{
   display: flex;
@@ -31,11 +31,11 @@
 }
 
 .ticksheet-footer-controls .control-section{
-  padding: 12px 0px;
+  padding: 0px;
 }
 
 .ticksheet-footer-controls .inner-container{
-  padding: 0px 22px;
+  padding: 12px 22px;
 }
 
 .ticksheet-footer-controls .control-section .control-section-title{
@@ -49,12 +49,23 @@
   width: 36px;
 }
 
+.ticksheet-footer-controls .control-section.current-drawing-select .inner-container {
+  padding-right: 0px;
+}
 
-// .footer .pricing-button{
-//   margin-left: 0;
-//   padding: 12px 24px 12px 0;
-//   display: flex;
-// }
+.ticksheet-footer-controls .control-section.footer-scales .footer-scale-display {
+  font-weight: bold;
+  height: calc(100% - 15px);
+  display: flex;
+  align-items: center;
+} 
+
+.footer .pricing-button{
+  margin-left: 0;
+  background-color: white;
+  border-left: none;
+  border-top: none;
+}
 
 // .ticksheet-footer-controls .control-section{
 
@@ -65,7 +76,10 @@
   //  right: 0;
    bottom: 0;
    left: 0;
-   width: 470px;
+   width: 448px;
+   padding-left:10px;
+   padding-right:10px;
+   background-color: white;
   // padding: 1rem;
   //background-color: #d60d0d;
   // text-align: center;
@@ -81,18 +95,22 @@
   z-index: 1505;
 }
 
-.fixed-left-panel:not(.expanded-left-panel){
-  padding-bottom: 40px;
-}
-
 .expanded-left-panel {
-  height: calc(100% - 44px);
+  height: calc(100% - 118px);
+  border-radius: 0px;
 }
 
 .sidebar-controls{
   padding: 10px 0;
   font-weight: 600;
   cursor: pointer;
+}
+
+#fullscreen-ticksheet-link i {
+  text-decoration: none;
+  display: inline-block;
+  font-size: 18px;
+  vertical-align: middle;
 }
 
 mep-takeoff-ticksheet {
@@ -127,4 +145,22 @@ mep-takeoff-ticksheet {
   padding-left: 0;
   padding-right: 0;
   margin-left: 0;
+}
+
+.section-totals {
+  border-right: 1px solid #E2E2E7;
+}
+
+.control-section-navigate {
+  display: flex;
+  padding-right: 16px;
+}
+
+.expand-list {
+  position: absolute;
+  bottom: 72px;
+  left:0px;
+  background:white;
+  padding: 0px 8px;
+  box-shadow: 1px -1px 2px 0 rgba(174,174,182,0.5);
 }

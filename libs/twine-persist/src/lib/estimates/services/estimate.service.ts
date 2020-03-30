@@ -1,33 +1,45 @@
-import { Injectable } from '@angular/core';
-//import { Observable } from 'rxjs';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient, HttpHeaders  } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
+import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
 
 @Injectable({
   providedIn: 'root'
 })
-// TODO: Prefix Twine?
-export class EstimateService /*extends CrudService*/ {
-  constructor() {
-    this.estimates = [
-      new EstimateDto("Estimate 1", "Joe Estimator", new Date(2019, 7, 21)),
-      new EstimateDto("Estimate 2", "Joe Estimator", new Date(2019, 7, 18)),
-      new EstimateDto("Sample Estimate", "Trimble Inc", new Date(2019, 7, 3))
-    ];
+export class EstimateService {
+  constructor(protected client: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
+    this.apiUri = env.estimateURI;
   }
   
-  get(): EstimateDto[] {
-    return this.estimates;
+  get(): Observable<EstimateDto[]> {
+    return this.client.get<EstimateDto[]>(`${this.apiUri}/list`, { headers: this.getHeaders });
   }
 
-  add(value: CreateEstimateDto): EstimateDto/*Observable<EstimateDto>*/ {
-    //return this.postRequest<T>("", value);
-    const dto = new EstimateDto(value.name, "Me", new Date(Date.now()));
-    this.estimates.push(dto);
-    return dto;
+  getById(id: string): Observable<EstimateDto> {
+    return this.client.get<EstimateDto>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
   }
 
-  // TODO: Delete and restore
+  add(value: CreateEstimateDto): Observable<EstimateDto> {
+    return this.client.post<EstimateDto>(this.apiUri, value, { headers: this.getHeaders });
+  }
 
-  // These are for w/o real client
-  estimates: EstimateDto[] = [];
+  delete(id: string): Observable<boolean> {
+    return this.client.delete<boolean>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
+  }
+
+  // EstimateProcessor uses add for update!
+  update(value: EstimateDto): Observable<EstimateDto> {
+    return this.client.post<EstimateDto>(this.apiUri, value, { headers: this.getHeaders });
+  }
+
+  private get getHeaders(): HttpHeaders {
+    let languageId = localStorage.getItem('languageId');
+    this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');
+    return this.headers;
+  }
+
+  private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'TWINE' });
+  private readonly apiUri: string;
 }

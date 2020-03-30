@@ -1,29 +1,41 @@
-import { TakeoffViewModel, TakeoffView } from './models/takeoff-model';
 import {Action} from '@ngrx/store';
-import { TakeoffDeleteRequest } from './models/takeoff-delete';
-import { CanvasCommand } from '@hcworkspace/canvas';
+import { TakeoffViewModel, TakeoffView, TakeoffDeleteRequest, AuditTrailRecord, CanvasCommand, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',
+
   LoadTakeoff = "[Takeoff] Load Takeoff",
   TakeoffLoaded = "[Takeoff] Takeoff Loaded",
   TakeoffRecordsLoaded = "[Takeoff] Takeoff Records Loaded",
   TakeoffLoadError = "[Takeoff] Takeoff Load Error",
+
   SaveTakeoff = "[Takeoff] Save Takeoff",
   TakeoffSaved = "[Takeoff] Takeoff Saved",
   TakeoffSaveError = "[Takeoff] Takeoff Save Error",
+
   UpdateTakeoff = "[Takeoff] Update Takeoff",
   TakeoffUpdated = "[Takeoff] Takeoff Updated",
+
   DeleteTakeoff = "[Takeoff] Delete Takeoff",
   TakeoffDeleted = "[Takeoff] Takeoff Deleted",
   DeleteTakeoffError = "[Takeoff] Takeoff Deleted Error",
+
   UnloadTakeoff = "[Takeoff]  UnloadTakeoff",
+
   AddTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Added",
   ClearTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Cleared",
+
   ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale",
-  RunStarted = "[Takeoff] Run Started",
-  RunEnded = "[Takeoff] Run Ended",
-  RunCancelled = "[Takeoff] Run Cancelled"
+
+  StartNewRun = "[Takeoff] Start New Run",
+  NewRunStarted = "[Takeoff] New Run Started",
+  UpdateNewRun = "[Takeoff] Update New Run",
+  NewRunUpdated = "[Takeoff] New Run Updated",
+  EndNewRun = "[Takeoff] End New Run",
+  NewRunEnded = "[Takeoff] New Run Ended",
+  CancelNewRun = "[Takeoff] Cancel New Run",
+  NewRunCancelled = "[Takeoff] New Run Cancelled",
+  UpdateNewRunQuantity = "[Takeoff] New Run Quantity Updated"
 }
 
 export class ApiErrorTakeoff implements Action {
@@ -105,28 +117,59 @@ export class ChangeTakeoffScale implements Action {
   constructor(public payload: string, public scale: any) { }
  }
 
- export class RunStarted implements Action {
-  readonly type = TakeoffActionTypes.RunStarted;
-  constructor( public payload: string ) {}
+
+
+ export class StartNewRun implements Action {
+  readonly type = TakeoffActionTypes.StartNewRun;
+  constructor( public drawingId: string, public estimateId, public options: any ) {}
 }
 
-export class RunEnded implements Action {
-  readonly type = TakeoffActionTypes.RunEnded;
-  constructor( public payload: string ) {}
+ export class NewRunStarted implements Action {
+  readonly type = TakeoffActionTypes.NewRunStarted;
+  constructor( public payload: TakeoffViewModel ) {}
 }
 
-export class RunCancelled implements Action {
-  readonly type = TakeoffActionTypes.RunCancelled;
-  constructor( public payload: string ) {}
+export class UpdateNewRun implements Action {
+  readonly type = TakeoffActionTypes.UpdateNewRun;
+  constructor( public options: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
 }
 
+export class NewRunUpdated implements Action {
+  readonly type = TakeoffActionTypes.NewRunUpdated;
+  constructor( public options: AuditTrailRecord, public canvasMetrics: CanvasObject[], public isUkLicense: boolean ) {}
+}
+
+export class EndNewRun implements Action {
+  readonly type = TakeoffActionTypes.EndNewRun;
+  constructor( public autoRun: boolean, public includes: any) {}
+}
+
+export class NewRunEnded implements Action {
+  readonly type = TakeoffActionTypes.NewRunEnded;
+  constructor( public payload: TakeoffView, public generateCommand: boolean, public nextRun: TakeoffViewModel ) {}
+}
+
+export class CancelNewRun implements Action {
+  readonly type = TakeoffActionTypes.CancelNewRun;
+  constructor() {}
+}
+
+export class NewRunCancelled implements Action {
+  readonly type = TakeoffActionTypes.NewRunCancelled;
+  constructor() {}
+}
+
+export class UpdateNewRunQuantity implements Action {
+  readonly type = TakeoffActionTypes.UpdateNewRunQuantity;
+  constructor( public quantity: number, public isUkLicense: boolean ) {}
+}
 
 export type TakeoffAction = ApiErrorTakeoff |
 LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
 TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |
 DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
-ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale |
-RunStarted | RunEnded | RunCancelled;
+ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale | StartNewRun |
+NewRunStarted | UpdateNewRun | NewRunUpdated | EndNewRun | NewRunEnded | CancelNewRun | NewRunCancelled | UpdateNewRunQuantity;
 
 export const fromTakeoffActions = {
   ApiErrorTakeoff,
@@ -143,7 +186,13 @@ export const fromTakeoffActions = {
   ChangeTakeoffScale,
   DeleteTakeoff,
   TakeoffDeleted,
-  RunStarted,
-  RunEnded,
-  RunCancelled
+  StartNewRun: StartNewRun,
+  NewRunStarted: NewRunStarted,
+  UpdateNewRun: UpdateNewRun,
+  NewRunUpdated: NewRunUpdated,
+  EndNewRun: EndNewRun,
+  NewRunEnded: NewRunEnded,
+  CancelNewRun: CancelNewRun,
+  NewRunCancelled: NewRunCancelled,
+  UpdateNewRunQuantity
 };

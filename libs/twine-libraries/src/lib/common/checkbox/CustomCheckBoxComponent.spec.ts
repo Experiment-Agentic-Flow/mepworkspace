@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { WjInputModule } from "wijmo/wijmo.angular2.input"
 import { TestHelper } from "../../../test/TestHelper"
 import { CustomCheckBoxComponent } from "./CustomCheckBoxComponent"
 
@@ -14,7 +13,6 @@ describe(CustomCheckBoxComponent.name, () => {
                 CustomCheckBoxComponent,
             ],
             imports: [
-                WjInputModule
             ]
         });
     }));
@@ -103,5 +101,42 @@ describe(CustomCheckBoxComponent.name, () => {
         let circle = helper.getByClassName("hover-circle");
         expect(circle.style.backgroundColor).toBe(TestHelper.hexToRgb(comp.focusingColor), "Focusing color not match");
         expect(circle.style.opacity).toBe(comp.focusingOpacity.toString(), "Focusing opacity not match");
+    });    
+
+    it("should work onMouseUp", () => {
+        comp.disabled = false;
+        fixture.detectChanges();
+        comp.onMouseUp();
+        expect(comp.clicking).toBeFalsy();
     });
+
+    it("should work onMouseUp", () => {
+        comp.disabled = true;
+        fixture.detectChanges();
+        comp.onMouseUp();
+        expect(comp.clicking).toBeFalsy();
+    });
+    
+    it("should be focused", () => {
+        comp.focusing = false;
+        fixture.detectChanges();
+        spyOn(comp.onFocusEvent, 'next')
+        comp.onFocus();
+        expect(comp.focusing).toBeTruthy();
+        expect(comp.onFocusEvent.next).toHaveBeenCalled();
+
+        comp.onFocusOut();
+        expect(comp.focusing).toBeFalsy();
+    });
+
+    it("should be onMouseEnter", () => {
+        comp.disabled = false;
+        fixture.detectChanges();
+        comp.onMouseEnter();
+        expect(comp.hovering).toBeTruthy();
+
+        comp.onMouseLeave();
+        expect(comp.hovering ).toBeFalsy();
+    });
+    
 });

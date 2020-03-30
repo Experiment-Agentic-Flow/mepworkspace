@@ -3,9 +3,10 @@ import { CrewrateComponent } from './crewrate.component';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, LaborPayloadModel, LaborRateType, LaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/data-models/estimate-models';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CrewrateComponent', () => {
@@ -51,6 +52,7 @@ describe('CrewrateComponent', () => {
         MockComponent(SwitchRateComponent)
        ],
        providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ],
@@ -149,13 +151,18 @@ describe('CrewrateComponent', () => {
 
   describe('ngAfterViewInit', () => {
     it('should hide "Burden" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
+
+    it('should hide "Total" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("total", "visible", false);
     });
 
     it('should display "Burden" and "Fringe" columns for US license', () => {

@@ -8,7 +8,11 @@ import { ClearToken } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
 
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
@@ -39,22 +43,30 @@ describe('DrawingComponent', () => {
   }
 
   beforeEach(async(() => {
+    const loggerConfig: LoggerConfig = <any>{};
+    const logsFacade: LogsFacade = <any>{};
+
     TestBed.configureTestingModule({
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useValue: {
           select() { return of() },
           dispatch() {}
         } },
         { provide: DrawingsConfig, useValue: {} },
+        { provide: MepFeatureConfigService, useValue: {}},
         { provide: DrawingsFacade, useValue: {
           loaded$: of(),
           allDrawings$: of(),
           convertingDrawings$: of(),
-        } }
+        } },
+        //these are referenced in MepFeatureService which inject MepFeatureConfigService
+        { provide: LoggerConfig, useFactory: () => loggerConfig },
+        { provide: LogsFacade, useFactory: () => logsFacade }
       ],
       declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent,
         DxButtonStubComponent, NgBusyStubDirective],
-      imports:[ TranslocoTestingModule ]
+      imports:[ RouterTestingModule, HttpClientTestingModule, TranslocoTestingModule ]
     })
     .overrideComponent(DrawingComponent, { set: { changeDetection: ChangeDetectionStrategy.Default } })
     .compileComponents();

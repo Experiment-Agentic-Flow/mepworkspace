@@ -21,11 +21,12 @@ export class SettingsMenuComponent  {
 
   mcaaToken$: BehaviorSubject<string>;
   mcaaLinkDate$: BehaviorSubject<Date>;
-  mcaaExpired$: BehaviorSubject<boolean>;  
+  mcaaExpired$: BehaviorSubject<boolean>;
   mcaaAuthDetailsSub: Subscription;
   isTrimbleAdmin$ = this.authFacade.isTrimbleAdmin$
   ampURI = this.authConfig.ampURI;
-  
+  contractManagementAppURI = this.authConfig.contractManagementAppURI;
+
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
     private licenseFacade: LicenseFacade,
@@ -34,12 +35,12 @@ export class SettingsMenuComponent  {
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
-    this.mcaaExpired$ = new BehaviorSubject(false);    
+    this.mcaaExpired$ = new BehaviorSubject(false);
     this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
     ).subscribe(mcaaDetails => {
       this.mcaaToken$.next(mcaaDetails.mcaaToken);
       this.mcaaLinkDate$.next(mcaaDetails.mcaaLinkDate);
-      this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);     
+      this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
     });
   }
 

@@ -1,4 +1,4 @@
-import { PersistConfigService, SystemSetupViewModel, ContextSetting, PickListSetupViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -10,7 +10,7 @@ import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 describe('SystemhostlistComponent', () => {
   let component: SystemhostlistComponent;
@@ -21,7 +21,7 @@ describe('SystemhostlistComponent', () => {
     const logsFacade: LogsFacade = <any> {
       get allLogs$() {return;},
       loadUserLogs() {},
-      saveLog(op, msg) {}
+      saveLog() {}
     }
 
     TestBed.configureTestingModule({
@@ -92,9 +92,7 @@ describe('SystemhostlistComponent', () => {
       let called = false;
 
 
-      component.isUpdating.subscribe((id: string, index: number) => {
-        id = idVal;
-        index = indexVal;
+      component.isUpdating.subscribe(() => {
         called = true;
 
       });
@@ -126,9 +124,7 @@ describe('SystemhostlistComponent', () => {
       }
       let called = false;
 
-      component.saveSystem.subscribe((systemVar: SystemSetupViewModel, index: number) => {
-        systemVar = system;
-        index = indexVal;
+      component.saveSystem.subscribe((systemVar: SystemSetupViewModel) => {
         called = true;
 
       });
@@ -142,7 +138,7 @@ describe('SystemhostlistComponent', () => {
 
      let called = false;
 
-      component.isUpdating.subscribe((result: boolean) => {
+      component.isUpdating.subscribe(() => {
         called = true;
       });
 
@@ -174,8 +170,7 @@ describe('SystemhostlistComponent', () => {
       const indexVal = 1;
       const idVal = "1"
       let called = false;
-      component.deleteSystemForEstimate.subscribe((id: string) => {
-        id = idVal;
+      component.deleteSystemForEstimate.subscribe(() => {
         called = true;
       });
 
@@ -201,8 +196,15 @@ describe('SystemhostlistComponent', () => {
     it('should detect name used', () => {
       const res = component.isSystemNameValid('test', 'pkp');
       expect(res).toBe(false);
-    })
+    });
 
+    it('should emit model when onMoveScheduleItems called', () => {
+
+      spyOn(component.moveScheduleItems, 'emit');
+      component.onMoveScheduleItems(0);
+
+      expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(0);
+    });
 
   });
 });

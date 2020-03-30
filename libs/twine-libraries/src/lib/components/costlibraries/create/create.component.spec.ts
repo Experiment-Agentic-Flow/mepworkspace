@@ -19,8 +19,10 @@ import { CostLibrariesFacade, CostLibraryCreateDto, CostCenter } from '@hcworksp
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(CreateComponent.name, () => {
   let component: CreateComponent;
@@ -48,10 +50,11 @@ describe(CreateComponent.name, () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [CreateComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
         TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent],
-      providers: [{ provide: Store },
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+      { provide: Store },
       { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
       { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
       { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
@@ -112,7 +115,7 @@ describe(CreateComponent.name, () => {
     expect(component.name.errorCode).toBeFalsy();
   });
 
-  it("should not create cost library w/o name", () => {
+  it("should not create cost library w/o name", () => {  
     component.name.value = "";
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
@@ -129,6 +132,13 @@ describe(CreateComponent.name, () => {
     component.name.value = maxLength;
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
+  });
+
+  it("should create cost library with 100 char length", () => {
+    const nameLength = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqr"
+    component.name.value = nameLength;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeFalsy();
   });
 
   it("should create cost library", () => {
@@ -149,47 +159,49 @@ describe(CreateComponent.name, () => {
     expect(newService).toHaveBeenCalled();
   });
 
-  /* TODO: Add expect to cases like this
   it('on Tab by esc key should navigate back to libraries page', () => {
+    const spy = spyOn(component, 'cancel');
     component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);
-    fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by enter key should navigate back to libraries page', () => {
     component.onTabKeyEscape({ keyCode: Key.Enter } as KeyboardEvent);
     fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by space key should navigate back to libraries page', () => {
     component.onTabKeyEscape({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('on Tab by enter key should switch on/off cost center toggle', () => {
+    const spy = spyOn(component, 'setSwitchOnOrOff');
     component.onTabKeySwitchGroup({ keyCode: Key.Enter } as KeyboardEvent);
     fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by space key should switch on/off cost center toggle', () => {
     component.onTabKeySwitchGroup({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
-  });*/
+    expect(spy).toHaveBeenCalled();
+  });
 
   it("should not create cost library with name as sample cost library", () => {
     component.name.value = "sample cost library";
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toMatch('FieldDataError_CostLibraryAlreadyExists');
+    expect(component.name.errorCode).toMatch('costLibraryAlreadyExists');
   });
 
-  /* TODO: Add expect to cases like this
-  it("choose available system wbses to create for cost library", () => {
-    component.selectedSystemWbses({ id: '1', isSelected: true } as ChipItem);
+  it("should select available system wbses to create for cost library", () => {
+    let item = ({ id: '1', isSelected: true } as ChipItem);
+    component.selectedSystemWbses(item);
+    expect(item.isSelected).toBeTruthy();
   });
 
   it("unselect the selected system wbses to create for cost library", () => {
-    component.selectedSystemWbses({ id: '1', isSelected: false } as ChipItem);
-  });*/
+    let item = ({ id: '1', isSelected: false } as ChipItem);
+    component.selectedSystemWbses(item);
+    expect(item.isSelected).toBeFalsy();
+  });
 
   it("create button should be disabled when cost center field has error", () => {
     component.enableOrDisableButtons = true;

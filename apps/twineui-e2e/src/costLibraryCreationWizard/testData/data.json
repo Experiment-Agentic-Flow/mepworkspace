@@ -1,0 +1,36 @@
+{
+
+  "titles": {
+    "pageTitle": "CREATE NEW COST LIBRARY"
+  },
+
+  "buttonText": {
+    "esc": "Esc",
+    "create": "CREATE"
+  },
+
+  "fieldLabel": {
+    "name": "Cost Library Name",
+    "wbs": "Choose Work Breakdown Structures (WBS)",
+    "multiPricing": "Enable multi-dimensional pricing for items"
+  },
+
+  "hintText": {
+    "multiPricing": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
+  },
+
+  "expectedText": {
+    "defaultCLName": "Cost Library"
+  },
+
+  "errorString":{
+    "duplicateCLName": "Duplicate Cost Library names not permitted",
+    "duplicateCCName" : "Duplicate Cost Center names not permitted",
+    "maxLength30char": "Name cannot be more than 30 characters long"
+  },
+
+  "inputText": {
+    "costCenterName": "East"
+  }
+
+}

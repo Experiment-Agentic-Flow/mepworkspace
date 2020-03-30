@@ -2,15 +2,14 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HotkeyModule } from 'angular2-hotkeys';
 
+import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
-  CanvasModule,
   MEPCanvas,
-  ToolsService,
   TOOL_TYPE,
   COMMAND,
   TOOL_CATEGORY,
   CANVAS_CALLBACK,
-} from '@hcworkspace/canvas';
+} from '@hcworkspace/data-models/estimate-models';
 
 import { SymbolPointsComponent } from './symbol-points.component';
 

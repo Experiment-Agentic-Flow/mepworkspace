@@ -103,6 +103,27 @@
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
+            },
+            "prod-eu": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/index.html",
+                  "with": "apps/hcui/src/index.prod.html"
+                },
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.prod-eu.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
             }
           }
         },
@@ -120,6 +141,9 @@
             },
             "prod": {
               "browserTarget": "hcui:build:prod"
+            },
+            "prod-eu": {
+              "browserTarget": "hcui:build:prod-eu"
             }
           }
         },
@@ -365,35 +389,6 @@
         }
       }
     },
-    "ticksheet": {
-      "root": "libs/ticksheet",
-      "sourceRoot": "libs/ticksheet/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/ticksheet/src/test.ts",
-            "tsConfig": "libs/ticksheet/tsconfig.spec.json",
-            "karmaConfig": "libs/ticksheet/karma.conf.js",
-            "sourceMap": true
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/ticksheet/tsconfig.lib.json",
-              "libs/ticksheet/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
-          }
-        }
-      }
-    },
     "persist": {
       "root": "libs/persist",
       "sourceRoot": "libs/persist/src",
@@ -528,26 +523,26 @@
         }
       }
     },
-    "scheduleitems": {
-      "root": "libs/scheduleitems",
-      "sourceRoot": "libs/scheduleitems/src",
+    "schedule-items": {
+      "root": "libs/schedule-items",
+      "sourceRoot": "libs/schedule-items/src",
       "projectType": "library",
       "prefix": "mep",
       "architect": {
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/scheduleitems/src/test.ts",
-            "tsConfig": "libs/scheduleitems/tsconfig.spec.json",
-            "karmaConfig": "libs/scheduleitems/karma.conf.js"
+            "main": "libs/schedule-items/src/test.ts",
+            "tsConfig": "libs/schedule-items/tsconfig.spec.json",
+            "karmaConfig": "libs/schedule-items/karma.conf.js"
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/scheduleitems/tsconfig.lib.json",
-              "libs/scheduleitems/tsconfig.spec.json"
+              "libs/schedule-items/tsconfig.lib.json",
+              "libs/schedule-items/tsconfig.spec.json"
             ],
             "exclude": [
               "**/node_modules/**"
@@ -1460,6 +1455,297 @@
             "main": "libs/gainsight/src/test.ts",
             "tsConfig": "libs/gainsight/tsconfig.spec.json",
             "karmaConfig": "libs/gainsight/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "twine-estimate": {
+      "projectType": "library",
+      "root": "libs/twine-estimate",
+      "sourceRoot": "libs/twine-estimate/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/twine-estimate/tsconfig.lib.json",
+              "libs/twine-estimate/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/twine-estimate/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/twine-estimate/src/test.ts",
+            "tsConfig": "libs/twine-estimate/tsconfig.spec.json",
+            "karmaConfig": "libs/twine-estimate/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
+    },
+    "prodesign": {
+      "projectType": "application",
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/prodesign",
+      "sourceRoot": "apps/prodesign/src",
+      "prefix": "mep",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/prodesign",
+            "index": "apps/prodesign/src/index.html",
+            "main": "apps/prodesign/src/main.ts",
+            "polyfills": "apps/prodesign/src/polyfills.ts",
+            "tsConfig": "apps/prodesign/tsconfig.app.json",
+            "aot": false,
+            "assets": [
+              "apps/prodesign/src/favicon.ico",
+              "apps/prodesign/src/assets"
+            ],
+            "styles": [
+              "apps/prodesign/src/styles.scss",
+              "./node_modules/@trimbleinc/modus-framework/dist/modus.min.css"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/prodesign/src/environments/environment.ts",
+                  "with": "apps/prodesign/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/prodesign/src/environments/environment.ts",
+                  "with": "apps/prodesign/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "prodesign:build"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "prodesign:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "prodesign:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "apps/prodesign/tsconfig.app.json",
+              "apps/prodesign/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!apps/prodesign/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/prodesign/src/test.ts",
+            "tsConfig": "apps/prodesign/tsconfig.spec.json",
+            "karmaConfig": "apps/prodesign/karma.conf.js",
+            "polyfills": "apps/prodesign/src/polyfills.ts",
+            "styles": [],
+            "scripts": [],
+            "assets": []
+          }
+        }
+      }
+    },
+    "prodesign-e2e": {
+      "root": "apps/prodesign-e2e",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "apps/prodesign-e2e/protractor.conf.js",
+            "devServerTarget": "prodesign:serve"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "prodesign:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": "apps/prodesign-e2e/tsconfig.e2e.json",
+            "exclude": [
+              "**/node_modules/**",
+              "!apps/prodesign-e2e/**"
+            ]
+          }
+        }
+      }
+    },
+    "designsuite-libraries": {
+      "projectType": "library",
+      "root": "libs/designsuite-libraries",
+      "sourceRoot": "libs/designsuite-libraries/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/designsuite-libraries/tsconfig.lib.json",
+              "libs/designsuite-libraries/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/designsuite-libraries/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/designsuite-libraries/src/test.ts",
+            "tsConfig": "libs/designsuite-libraries/tsconfig.spec.json",
+            "karmaConfig": "libs/designsuite-libraries/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "item-manager": {
+      "projectType": "library",
+      "root": "libs/item-manager",
+      "sourceRoot": "libs/item-manager/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/item-manager/tsconfig.lib.json",
+              "libs/item-manager/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/item-manager/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/item-manager/src/test.ts",
+            "tsConfig": "libs/item-manager/tsconfig.spec.json",
+            "karmaConfig": "libs/item-manager/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
+    },
+    "estimate-models": {
+      "projectType": "library",
+      "root": "libs/data-models/estimate-models",
+      "sourceRoot": "libs/data-models/estimate-models/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/data-models/estimate-models/tsconfig.lib.json",
+              "libs/data-models/estimate-models/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/data-models/estimate-models/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/data-models/estimate-models/src/test.ts",
+            "tsConfig": "libs/data-models/estimate-models/tsconfig.spec.json",
+            "karmaConfig": "libs/data-models/estimate-models/karma.conf.js"
           }
         }
       },

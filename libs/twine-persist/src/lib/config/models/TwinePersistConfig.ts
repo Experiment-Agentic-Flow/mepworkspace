@@ -2,6 +2,7 @@ export interface TwinePersistConfig {
     // NOTE: this is basically a copy of PersistConfig.  Twine is not using much of what
     // is here (mainly the Twine-specific "costLibraryURI", "unitURI", and "wbsURI").
     // At some point it would make sense to factor out the common properties.
+    env:string;
     production: boolean;
     estimateURI: string;
     consumerURI: string;
@@ -25,13 +26,14 @@ export interface TwinePersistConfig {
     unitURI: string;
     wbsURI: string;
 
-    productSKUv2: string;
-    trialproductSKU: string;
+    productSKUs: any[];
+    trialproductSKUs: any[];
     licenseURIv2: string;
     authenticationURIv2: string;
     featureFlagURI: string;
-
     takeoffV2_URI: string;
     useTakeoffV2: boolean;
     logRocketProjectId: string;
+    companySettingsURI: string;
+    contractManagementURI: string;
 }

@@ -2,10 +2,13 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FinalrentalequipmentComponent } from './finalrentalequipment.component';
-import { CloseoutFacade, RentalEquipmentPricingModel } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { RentalEquipmentPricingModel } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 class MockRouter {
   navigate() {}
@@ -22,10 +25,11 @@ describe('FinalrentalequipmentComponent', () => {
   }
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule],
+      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalrentalequipmentComponent ],
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
         { provide: Router, useValue: mockRouter }
       ]
     })

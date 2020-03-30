@@ -1,8 +1,8 @@
 import { Component, Output, EventEmitter } from "@angular/core"
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { BsBaseModal, BaseModalData } from "./bs-base-modal"
 
-export class ConfirmModalData extends BaseModalData 
+export class ConfirmModalData extends BaseModalData
 {
   // May switch back to TI when it supports not firing editComplete when clicking out
   validatorKey: (logic: any) => boolean;
@@ -46,6 +46,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
   get hasChanges() { return this._hasChanges; }
 
   focused: boolean = false;
+  hoverErrorIcon: boolean = false;
 
   cancelText: string;
   @Output() cancelClicked = new EventEmitter();
@@ -60,7 +61,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
   }
 
   get okDisabled() {
-    return this.validatorKey? 
+    return this.validatorKey?
       (this.hasError || !this.hasValue)
       :(this.value.trim().toLocaleLowerCase() !== this.confirmText.toLocaleLowerCase());
   }
@@ -94,7 +95,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
     super.show();
     const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
     if (input) {
-      input.focus() 
+      input.focus()
     }
   }
 

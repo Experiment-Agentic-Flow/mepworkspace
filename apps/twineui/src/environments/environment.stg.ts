@@ -1,4 +1,5 @@
 export const environment = {
+  env: "stg",
   production: true,
   showToasts: false,
   isUnitTestEnvironment : false,
@@ -15,7 +16,7 @@ export const environment = {
   picklistURI : "https://stg-services.trimbleplatform.ninja/estimates/picklist/v2",
   systemURI : "https://stg-services.trimbleplatform.ninja/estimates/system/v2",
   honeycombProductSKU : "HON-LCC-PROD-D",
-  takeoffURI : "https://stg-services.trimbleplatform.ninja/takeoffs",
+  takeoffURI : "https://stg-services.trimbleplatform.ninja/takeoffs/v2/takeoff",
   toolsURI : "toolsuri-goes-here",
   settingsURI : "settingsuri-goes-here",
   drawingsURI : "https://stg-services.trimbleplatform.ninja/drawings",
@@ -33,16 +34,24 @@ export const environment = {
   authenticationURIv2 : "https://stg-services.trimbleplatform.ninja/authentications/v2",
   featureFlagURI : "https://stg-services.trimbleplatform.ninja/featureflags",
 
-  productSKU : "SUB-TRUEST-12M",
-  trialproductSKU : "SOF-TRUEST-TRIAL",
+  productSKUs: [{ sku: "Twine" }],
+  trialproductSKUs: [{ sku: "Twine" }],
 
   luckinsURI : "https://stg-services.trimbleplatform.ninja/luckinsservice",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
   ipServiceURI: "https://api.ipify.org?format=json",
+  ampURI: "https://ecom-stg.trimblepaas.com/account",
 
   costLibraryURI: "https://stg-services.trimbleplatform.ninja/costlibraries",
   unitURI: "https://stg-services.trimbleplatform.ninja/units",
   wbsURI: "https://stg-services.trimbleplatform.ninja/workbreakdowns",
+  logRocketProjectId: "4ozw0m/twine-stg",
+  companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
+  contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api",
+  contractManagementAppURI: "https://test.mep-jasper.com",
 
-  logRocketProjectId: "4ozw0m/twine-stg"
+  useWijmo: true,
+  wijmoLIC: "Trimble,stg-twine.trimbleplatform.ninja,189333918686117#B0JdcNqVlcQFjbDJHNHVWSG9kRE3UM9J6MjlXTwkmNFJVT82kT4k6NzczRvh7SHdFRXF5KrYmV5VUchdVdHl4LQhTbidHS6MEc8MGZWxmWwFGasFUaVJWSThnVMd6YQhDWZRzavdVc4c4cZF4KrJnbEdFMwA7d4QWbjJEV7t4Ls3GWVN7U7A7cPx6bvZ6UqVkVrl6TzNme5Y4UjNHcMdUVwJURUpEUrMXVCRlcFJDdUhDUHJmWKlHe9R6QBBFUz86T5FGcDFDOjxUSrAHRDRWVwBFOyAnM9F7cvdWYBNmQ48mVh5ETrQlYvoETLFzN5QUSz36ZyUWdEJiOiMlIsICRzYUNwETQiojIIJCLwYzMwcDM8cTO0IicfJye#4Xfd5nIzMEMCJiOiMkIsISZy36Qg2Wbql6ViojIOJyebpjIkJHUiwiI5QjMyYDMgMDMzADMyAjMiojI4J7QiwiIhpmbp9mLtJ7bmRXYsBXZsJWbpJHduUmbpdHdtcGdzJiOiMXbEJCLiUGbi5WayRlI0ISYONkIsIyNxEjN8YDOxkzMzMTO8EjI0ICZJJCL3JSM6BjMwIjI0IiclZnIsU6csFmZ0IiczRmI1pjIs9WQisnOiQkIsISP3c7Spp6NDZXUjN6KtRWaadmVXVVcr3US0pXdSNGZJFGOhlWVrM6QNZEbHZDdshTe4oWel34brdFWBJjdplXRid5Q84WNrQ6VHx6Mt3WQXRGakd7TiZnWN3mUrlkeYtca"
 };
+
+///log rocket account: twine@mxdev.pro

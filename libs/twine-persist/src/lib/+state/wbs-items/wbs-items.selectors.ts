@@ -24,18 +24,6 @@ const getAllWbsItems = createSelector(
     return isLoaded ? state.wbsItemList : [];
   }
 );
-const getSelectedId = createSelector(
-  getWbsItemsState,
-  (state: WbsItemsState) => state.selectedId
-);
-const getSelectedWbsItems = createSelector(
-  getAllWbsItems,
-  getSelectedId,
-  (wbsItems, id) => {
-    const result = wbsItems.find(it => it['id'] === id);
-    return result ? Object.assign({}, result) : undefined;
-  }
-);
 
 const getCreated = createSelector(
   getWbsItemsState,
@@ -49,7 +37,6 @@ export const wbsItemsQuery = {
   getLoaded,
   getError,
   getAllWbsItems,
-  getSelectedWbsItems,
   getCreatedId,
   getCreated,
   getUpdated

@@ -7,12 +7,15 @@
   display: inline-block;
 }
 
-::ng-deep tr.dx-header-row>td.dx-datagrid-action {
+:host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
     text-align: left !important;
 }
 
-  
-::ng-deep #btnAddGeneralExpense {
+:host ::ng-deep .dx-revert-button {
+  display: none !important;
+}
+
+:host ::ng-deep #btnAddGeneralExpense {
   border-radius: 8px;
   border: 1px dashed $col_gray_2;
   padding: 20px;
@@ -41,7 +44,6 @@
 #btnAddGeneralExpense:hover {
   background-color: gainsboro;
 }
-
 
 .closeout-footer {
   width: 100%;
@@ -80,4 +82,15 @@ color: $col_gray_dark_2;
 
 .closeout-footer-totalcost {
 margin-left: 24px;
+}
+
+.deleteGeneralExpenseIcon {
+  margin: -10px;
+  padding: 10px 2px;
+  cursor: pointer;
+  color: #8C8B96;
+}
+
+:host ::ng-deep  #gridGeneralExpense .dx-highlight-outline::after {  
+  border-color: transparent;  
 }

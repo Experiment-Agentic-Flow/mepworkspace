@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -103,7 +103,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName1, fileName2], [dataArray.slice(0, 3),dataArray.slice(3, 6)]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -130,7 +130,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
 
         const displayedTotolLaborSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)');
 
-        expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup1);
+        expect(displayedTotolLaborSummaryForGroup).toContain(expectedTotalLaborSummaryForGroup1);
     })
 
     it('Test02 ensure that total labor summary is correct for group when ungrouped by drawing column - group 2', async () => {
@@ -143,7 +143,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
 
         const displayedTotolLaborSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)');
 
-        expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup2);
+        expect(displayedTotolLaborSummaryForGroup).toContain(expectedTotalLaborSummaryForGroup2);
     })
 
     it('Test03 ensure that labor total is correct', async () => {
@@ -163,15 +163,5 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
         expect(displayedLaborTotal).toEqual(expectedLaborTotal+' hrs');
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec11-ungrouping-and-total-labor-summary-labor-total-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+   
 });

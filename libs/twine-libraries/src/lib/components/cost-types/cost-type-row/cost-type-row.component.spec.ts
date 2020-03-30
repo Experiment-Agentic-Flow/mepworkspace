@@ -12,17 +12,15 @@ import { Store, StoreModule } from '@ngrx/store';
 import { CostTypeTableComponent } from '../../../containers/cost-type/cost-type.component';
 import { TestHelper } from '../../../../test/TestHelper';
 import { DropdownItem } from '../../../common/BaseDropdown';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
-import { CostTypeSettingsComponent } from '../../cost-types/cost-type-settings/cost-type-settings.component'
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { NonCostTypesDeletedPipe, EditingCostTypeRow } from './editing-cost-type-row';
+import { EditingCostTypeRow } from './editing-cost-type-row';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { CostTypeTemplate, CostTypeTemplates } from './cost-type-templates';
-import { BaseModalData } from '../../../common/modals/bs-base-modal';
+import { CostTypeTemplates } from './cost-type-templates';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CostTypeRowComponent', () => {
   let component: CostTypeRowComponent;
@@ -30,97 +28,8 @@ describe('CostTypeRowComponent', () => {
   let costTypeService: CosttypeService;
   let allCostTypes: EditingCostTypeRow[] = [];
   let allCostTypeDtos: CostTypeDto[] = [];
-  let costTypesTemplates: CostTypeTemplate[] = [];
+  let newCostType: EditingCostTypeRow;
 
-  //All CostType
-  let costType = new CostTypeDto();
-  costType.id = '1',
-    costType.code = "",
-    costType.name = "Labor",
-    costType.order = 1,
-    costType.iconName = "user",
-    costType.lastModified = undefined,
-    costType.quantityAdjustmentMethod = 1,
-    costType.costAdjustmentMethod = 1,
-    costType.conversionFlags = 0,
-    costType.displayNameCode = "Crew",
-    costType.displayNameConversion = "Productivity",
-    costType.displayNameConversionAdjusted = "Productivity - Adjusted",
-    costType.displayNameQuantity = "Hours",
-    costType.displayNameQuantityAdjustment = "Factor",
-    costType.displayNameQuantityAdjustmentMethod = "",
-    costType.displayNameQuantityAdjusted = "Hours - Adjusted",
-    costType.displayNameUnit = "Productivity Unit",
-    costType.displayNameRate = "Rate",
-    costType.displayNameCostAdjustment = "Adjustment",
-    costType.displayNameCostAdjustmentMethod = "",
-    costType.displayNameRateAdjusted = "Rate - Adjusted",
-    costType.displayNameUnitCost = "Unit Cost",
-    costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted",
-    costType.displayNameTotal = "Total",
-    costType.displayNameTotalAdjusted = "Total - Adjusted",
-    costType.displayNameGrossUnitCost = "Gross Unit Cost",
-    costType.displayNameGrossTotal = "Gross Total",
-    allCostTypeDtos.push(costType);
-
-  costType = new CostTypeDto();
-  costType.id = '2',
-    costType.code = "",
-    costType.name = "Equipment",
-    costType.order = 2,
-    costType.iconName = "equipment_cost",
-    costType.lastModified = undefined,
-    costType.quantityAdjustmentMethod = 1,
-    costType.costAdjustmentMethod = 1,
-    costType.conversionFlags = 0,
-    costType.displayNameCode = "Fleet",
-    costType.displayNameConversion = "Productivity",
-    costType.displayNameConversionAdjusted = "Productivity - Adjusted",
-    costType.displayNameQuantity = "Hours",
-    costType.displayNameQuantityAdjustment = "Factor",
-    costType.displayNameQuantityAdjustmentMethod = "",
-    costType.displayNameQuantityAdjusted = "Hours - Adjusted",
-    costType.displayNameUnit = "Productivity Unit",
-    costType.displayNameRate = "Rate",
-    costType.displayNameCostAdjustment = "Adjustment",
-    costType.displayNameCostAdjustmentMethod = "",
-    costType.displayNameRateAdjusted = "Rate - Adjusted",
-    costType.displayNameUnitCost = "Unit Cost",
-    costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted",
-    costType.displayNameTotal = "Total",
-    costType.displayNameTotalAdjusted = "Total - Adjusted",
-    costType.displayNameGrossUnitCost = "Gross Unit Cost",
-    costType.displayNameGrossTotal = "Gross Total",
-    allCostTypeDtos.push(costType);
-
-  costType = new CostTypeDto();
-  costType.id = '3';
-  costType.name = 'Material';
-  costType.order = 3;
-  allCostTypeDtos.push(costType);
-
-  let newCostType1 = new EditingCostTypeRow();
-  newCostType1.costType = new CostTypeVM();
-  newCostType1.costType.id = undefined;
-  newCostType1.costType.name = 'Other';
-  newCostType1.isCreateSave = false;
-  newCostType1.pendingRestore = false;
-  allCostTypes.push(newCostType1);
-
-  allCostTypes = allCostTypeDtos.map(costTypeDto => {
-    let costTypeVM = new CostTypeVM();
-    costTypeVM.loadFromDto(costTypeDto);
-    costTypeVM.pendingDelete = false;
-    costTypeVM.pendingDuplicate = false;
-    costTypeVM.isDeleted = false;
-    return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
-  });
-
-  let newCostType = new EditingCostTypeRow();
-  newCostType.costType = new CostTypeVM();
-  newCostType.isCreateSave = false;
-  allCostTypes.push(newCostType);
-  const patch = new JsonPatch();
 
   beforeEach(async(() => {
     const costtypeFacadeStub = <any>{
@@ -140,30 +49,30 @@ describe('CostTypeRowComponent', () => {
         return of([]);
       },
       loadAllCostTypes() { },
-      createCostType: (costType: CostTypeDto) => { },
+      createCostType: () => { },
       editCostType: () => { },
       clearCostTypeEditError: () => { },
-      deleteCostType: (id: string) => { },
-      duplicateCostType: (costType: CostTypeDto) => { },
-      restoreCostType: (id: string) => { },
-      hardDeleteCostType: (id: string) => { },
+      deleteCostType: () => { },
+      duplicateCostType: () => { },
+      restoreCostType: () => { },
+      hardDeleteCostType: () => { },
     };
 
     const costTypeServiceStub = <any>{
-      getExisitingCostTypeData(costType: any) { return of([]); }
+      getExisitingCostTypeData() { return of([]); }
     }
 
     TestBed.configureTestingModule({
       declarations: [
         CostTypeRowComponent,
-        CostTypeSettingsComponent,
-        CostTypeTableComponent,
-        NonCostTypesDeletedPipe
+        CostTypeTableComponent
       ],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({}), TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
-      { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costtypes" } },
-      { provide: CosttypeService, useFactory: () => costTypeServiceStub }]
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({}), TwineCommonModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
+        { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costtypes" } },
+        { provide: CosttypeService, useFactory: () => costTypeServiceStub }]
     }).compileComponents();
   }));
 
@@ -171,18 +80,108 @@ describe('CostTypeRowComponent', () => {
     fixture = TestBed.createComponent(CostTypeRowComponent);
     component = fixture.componentInstance;
     costTypeService = TestBed.get(CosttypeService);
+
+    //All CostType
+    let costType = new CostTypeDto();
+    costType.id = '1';
+    costType.code = "";
+    costType.name = "Labor";
+    costType.order = 1;
+    costType.iconName = "user";
+    costType.lastModified = undefined;
+    costType.quantityAdjustmentMethod = 1;
+    costType.costAdjustmentMethod = 1;
+    costType.conversionFlags = 0;
+    costType.displayNameCode = "Crew";
+    costType.displayNameConversion = "Productivity";
+    costType.displayNameConversionAdjusted = "Productivity - Adjusted";
+    costType.displayNameQuantity = "Hours";
+    costType.displayNameQuantityAdjustment = "Factor";
+    costType.displayNameQuantityAdjustmentMethod = "";
+    costType.displayNameQuantityAdjusted = "Hours - Adjusted";
+    costType.displayNameUnit = "Productivity Unit";
+    costType.displayNameRate = "Rate";
+    costType.displayNameCostAdjustment = "Adjustment";
+    costType.displayNameCostAdjustmentMethod = "";
+    costType.displayNameRateAdjusted = "Rate - Adjusted";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted";
+    costType.displayNameTotal = "Total";
+    costType.displayNameTotalAdjusted = "Total - Adjusted";
+    costType.displayNameGrossUnitCost = "Gross Unit Cost";
+    costType.displayNameGrossTotal = "Gross Total";
+    allCostTypeDtos.push(costType);
+
+    costType = new CostTypeDto();
+    costType.id = '2';
+    costType.code = "";
+    costType.name = "Equipment";
+    costType.order = 2;
+    costType.iconName = "equipment_cost";
+    costType.lastModified = undefined;
+    costType.quantityAdjustmentMethod = 1;
+    costType.costAdjustmentMethod = 1;
+    costType.conversionFlags = 0;
+    costType.displayNameCode = "Fleet";
+    costType.displayNameConversion = "Productivity";
+    costType.displayNameConversionAdjusted = "Productivity - Adjusted";
+    costType.displayNameQuantity = "Hours";
+    costType.displayNameQuantityAdjustment = "Factor";
+    costType.displayNameQuantityAdjustmentMethod = "";
+    costType.displayNameQuantityAdjusted = "Hours - Adjusted";
+    costType.displayNameUnit = "Productivity Unit";
+    costType.displayNameRate = "Rate";
+    costType.displayNameCostAdjustment = "Adjustment";
+    costType.displayNameCostAdjustmentMethod = "";
+    costType.displayNameRateAdjusted = "Rate - Adjusted";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted";
+    costType.displayNameTotal = "Total";
+    costType.displayNameTotalAdjusted = "Total - Adjusted";
+    costType.displayNameGrossUnitCost = "Gross Unit Cost";
+    costType.displayNameGrossTotal = "Gross Total";
+    allCostTypeDtos.push(costType);
+
+    costType = new CostTypeDto();
+    costType.id = '3';
+    costType.name = 'Material';
+    costType.order = 3;
+    allCostTypeDtos.push(costType);
+
+    let newCostType1 = new EditingCostTypeRow();
+    newCostType1.costType = new CostTypeVM();
+    newCostType1.costType.id = undefined;
+    newCostType1.costType.name = 'Other';
+    newCostType1.isCreateSave = false;
+    newCostType1.pendingRestore = false;
+    allCostTypes.push(newCostType1);
+
+    allCostTypes = allCostTypeDtos.map(costTypeDto => {
+      let costTypeVM = new CostTypeVM();
+      costTypeVM.loadFromDto(costTypeDto);
+      costTypeVM.isDeleted = false;
+      return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
+    });
+
+    newCostType = new EditingCostTypeRow();
+    newCostType.costType = new CostTypeVM();
+    newCostType.isCreateSave = false;
+    allCostTypes.push(newCostType);
+
     component.costType = new EditingCostTypeRow();
     component.allCostTypes = allCostTypes;
-    var costType = new CostTypeVM();
-    costType.pendingDelete = true;
-    component.costType.costType = costType;
+    let costTypeVM = new CostTypeVM();
+    component.costType.costType = costTypeVM;
+    component.costType.pendingDelete = true;
     component.setCostType = allCostTypes[1];
     component.setAllCostTypes = allCostTypes;
     component.setDivCostTypeRow = document.createElement('div');
     component.costTypesTemplates = [];
     component.costTypesTemplates = CostTypeTemplates.getTemplates();
-    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Duplicate'));
+    // TODO: transloco
+    var moreMenuItems = new DropdownItem('duplicate');  
     moreMenuItems.key = MoreKeys.Duplicate;
+
     fixture.detectChanges();
   });
 
@@ -194,14 +193,14 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = '';
     component.validateNameBlur();
     expect(component.costType.nameLogic.errorCode).toBeTruthy();
-    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldIsRequired');
+    expect(component.costType.nameLogic.errorCode).toBe('fieldIsRequired');
   });
 
   it('should not create cost category with less than 3 char length', () => {
     component.costType.nameLogic.value = 'AB';
     component.validateNameBlur();
     expect(component.costType.nameLogic.errorCode).toBeTruthy();
-    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+    expect(component.costType.nameLogic.errorCode).toBe('fieldMustBeMoreChars');
   });
 
   it('should have required UI items', () => {
@@ -215,7 +214,7 @@ describe('CostTypeRowComponent', () => {
     component.validateNameKey();
     fixture.detectChanges();
     expect(component.costType.nameLogic.errorCode).toBeTruthy();
-    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
+    expect(component.costType.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
   });
 
   it('should not allow undefined values', () => {
@@ -247,7 +246,7 @@ describe('CostTypeRowComponent', () => {
     expect(costTypeFacade.deleteCostType).toHaveBeenCalled();
   });
 
-  it('should focus out of cost type field', () => {
+  it('should display error when focus out of cost type field', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
     component.costType.costType.id = undefined;
@@ -255,7 +254,7 @@ describe('CostTypeRowComponent', () => {
 
     component.onCostTypeFocusOut();
     fixture.detectChanges();
-    expect(component.comboBoxCostType.isError).toBeTruthy();
+    expect(component.comboBoxCostType.dropDownErrorCode).toBeDefined();
   });
 
   it('should create new cost type', () => {
@@ -290,7 +289,6 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
 
-    let costTypeFacade = TestBed.get<CosttypesFacade>(CosttypesFacade);
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template));
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
@@ -306,11 +304,11 @@ describe('CostTypeRowComponent', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
     let template = allCostTypeDtos.find(x => x.id === '1');
-  
+
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Material';
- 
+
     let costTypeFacade = TestBed.get<CosttypesFacade>(CosttypesFacade);
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined));
 
@@ -329,12 +327,11 @@ describe('CostTypeRowComponent', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
     let template = allCostTypeDtos.find(x => x.id === '1');
-  
+
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
- 
-    let costTypeFacade = TestBed.get<CosttypesFacade>(CosttypesFacade);
+
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template));
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
@@ -346,13 +343,13 @@ describe('CostTypeRowComponent', () => {
     expect(component.costTypesTemplates[0].order).toBe(1);
   });
 
-  it('applyChanges - Update CT', () => { 
+  it('applyChanges - Update CT', () => {  
     component.allCostTypes = allCostTypes;
     const facadeStub = TestBed.get(CosttypesFacade);
     component.costType.nameLogic.value = 'test';
     component.costType.costType.loadFromDto(allCostTypeDtos[1]);
 
-    let template = allCostTypeDtos.find(x => x.id === '1');  
+    let template = allCostTypeDtos.find(x => x.id === '1');
     component.costType.costTypeTemplate = template;
     const costTypeDto = component.costType.toCostTypeVM().toDto();
     CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);
@@ -361,27 +358,13 @@ describe('CostTypeRowComponent', () => {
     component.applyChanges()
     expect(updateCostTypeSpy).toHaveBeenCalled();
   });
-  
-  // it('should validate duplicate cost type name', () => {
-  //   component.costType = new EditingCostTypeRow();
-  //   component.costType.costType = new CostTypeVM();
-  //   let template = allCostTypeDtos.find(x => x.id === '1');
-  //   component.costType.costTypeTemplate = template;
-  //   component.costType.costType.id = undefined;
-  //   component.costType.nameLogic.value = 'Labor';
-  //   component.allCostTypes = allCostTypes;
-  //   component.validateNameBlur();
-  //   expect(component.costType.nameLogic.errorCode).toBeTruthy();
-  // });
 
   it('showCostTypeCantChangeModal', () => {
-    const data = new BaseModalData();
     component.showCostTypeCantChangeModal();
     expect(component.costTypeCantChangeModal.show).toBeTruthy();
   });
 
   it('showCostCategoryCantChangeModal', () => {
-    const data = new BaseModalData();
     component.showCostCategoryCantChangeModal();
     expect(component.costCategoryCantChangeModal.show).toBeTruthy();
   });

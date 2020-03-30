@@ -1,5 +1,5 @@
 import { Component, Input, Output, AfterViewInit, EventEmitter } from "@angular/core"
-import { Key } from "wijmo/wijmo"
+import { Key } from "@grapecity/wijmo"
 import { TextInputLogic } from "./textinput/TextInputLogic"
 import { BaseComboComponent } from "./combobox/BaseComboComponent"
 import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete/SearchProviders"
@@ -25,6 +25,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() includeMagicLabel: boolean;
     @Input() label: string;
     @Input() alwaysShowLabel: boolean = false;
+    @Input() isBubbleErrorToolTip: boolean = false;
     // Turn it off for callers like DEL to get suggestions themselves
     @Input() shouldGetSuggestions: boolean = true;
 
@@ -40,6 +41,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     // Size
     @Input() width: string;
     @Input() height = '2.5em';
+
+    // Copied from combo-box
+    focused = false;
+    hoverErrorIcon = false;
 
     get inputDivHeight(): string {
         if (this._inputDivHeight !== undefined) {
@@ -63,16 +68,16 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     get backgroundColor() {
         if (this.inheritBackground) {
-          return 'inherit';
+            return 'inherit';
         } else if (this.disabled) {
-          return '#F9F9FB';
+            return '#F9F9FB';
         }
-    
+
         return 'white';
     }
-    
+
     get color() {
-        return this.disabled? '#9D9DA6' : '#363545';
+        return this.disabled ? '#9D9DA6' : '#363545';
     }
 
     // TItem overrides
@@ -169,15 +174,17 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onKeyUp(event: KeyboardEvent) {
-        //console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}`);
-        if(this.textInput.hasError) {
+        //console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}, ${this.textInput.hasError}`);
+        /*if (this.textInput.hasError) {
             this.visible = false;
             return;
-        }
+        }*/
 
         if (event.keyCode === Key.Enter) {
-            this.enterSuggestion();
-            this.hideDropdown();
+            if (!this.textInput.hasError) {
+                this.enterSuggestion();
+                this.hideDropdown();
+            }
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
             this.textInput.errorCode = "";
 
@@ -189,7 +196,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                     if (ret > 0) {
                         this.gotSuggestions();
                     } else {
-                        this.textInput.errorCode = "FieldDataError_NoMatchesFound"
+                        this.textInput.errorCode = "noMatchesFound"
                     }
                 } else {
                     this.gotSuggestions();
@@ -200,8 +207,15 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     onRightIconClick() {
         this.visible = !this.visible;
-        if (this.visible)
-            document.getElementById(`${this.id}Input`).focus();
+        if (this.visible) {
+            // Force reload
+            this.searchProvider.reloadSuggestions();
+
+            let input = document.getElementById(`${this.id}Input`);
+            if (input) {
+                input.focus();
+            }
+        }
     }
 
     onTabSelectItem(event: KeyboardEvent, item: ISearchType) {
@@ -212,7 +226,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private hideDropdown() {
-        // If inputs like yards find no results, then the dropdown won't open when clicking arrow or pressing down key 
+        // If inputs like yards find no results, then the dropdown won't open when clicking arrow or pressing down key
         // May show "No unit found"; may treat clicking arrow differently than clicking input where the former shows whole list
         // but the latter shows matching ones
         // If it can't open again once closed, try these
@@ -228,13 +242,13 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         let dropdownListElements = document.getElementsByClassName('dropdown-menu dropdown-list show');
         let dropdownElements = document.getElementsByClassName('dropdown show');
         if (dropdownListElements && dropdownListElements.length > 0) {
-          let dropdownElement = dropdownElements.item(0) as HTMLElement;
-          let dropdownListElement = dropdownListElements.item(0) as HTMLElement;
-  
-          if (dropdownElement && dropdownListElement) {
-            dropdownListElement.classList.remove('show');
-            dropdownElement.classList.remove('show');
-          }
+            let dropdownElement = dropdownElements.item(0) as HTMLElement;
+            let dropdownListElement = dropdownListElements.item(0) as HTMLElement;
+
+            if (dropdownElement && dropdownListElement) {
+                dropdownListElement.classList.remove('show');
+                dropdownElement.classList.remove('show');
+            }
         }
         // TODO: This is for pressing Esc again on button after closing menu, to focus out
         // Close dropdown

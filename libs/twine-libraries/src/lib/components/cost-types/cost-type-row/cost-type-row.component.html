@@ -1,4 +1,4 @@
-<div [ngClass]="costType?.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="costTypeRowFocusOut($event)"
+<div [ngClass]="costType?.isNewCostType ? 'row-header-new' : 'row-header'" *transloco="let tl; read:'costTypes'" (focusout)="costTypeRowFocusOut($event)"
   tabindex="-1">
   <div class="row align-items-center w-100 ml-0"
     style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
@@ -8,12 +8,11 @@
     <div class="col-4" style="width: 294px; padding-right:20px"
       [ngClass]="isDisabled?'disabledExistingRows':'enabledExistingDiv'">
       <text-input #textCostCategory [id]="'costcategory-name-' + costType?.costType?.id"
-        [textInput]="costType?.nameLogic" bind-placeHolder="'Enter a cost category name...'"
-        i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
+        [textInput]="costType?.nameLogic" placeHolder="{{tl('costCategoryPlaceHolder')}}"
         [maxLength]="costTypeNameMaxLength + 1" [isCssMedium]="true" [backgroundColor]="getColor"
         [cssBorderBottom]="borderBottom" [title]="costType?.name" [isCssNoBorder]="true"
         (editingComplete)="saveOrUpdate()" [simulateNextInputControlOnEnter]="false" data-role="tagsinput"
-        [disabled]="isDisabled">
+        [disabled]="isDisabled" [isBubbleErrorToolTip]="true">
       </text-input>
     </div>
     <div class="col-4" style="width: 360px; ">
@@ -22,9 +21,9 @@
         <bs-combo-box #bsComboBoxCostType [id]="'costtype-' + costType?.costType?.id" [itemsSource]="costTypesTemplates"
           [selectedValue]="costType.costTypeTemplate ? costType.costTypeTemplate.id : undefined"
           (onItem)="templateComboBoxChanged($event)" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
-          bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
+          placeholder="{{tl('costTypePlaceHolder')}}" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
           iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" (focusout)="onCostTypeFocusOut()"
-          isCssNoBorder="true">
+          isCssNoBorder="true" [isBubbleErrorToolTip]="true">
         </bs-combo-box>
       </div>
     </div>

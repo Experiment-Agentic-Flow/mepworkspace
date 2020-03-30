@@ -8,8 +8,8 @@ import {
   Output,
   EventEmitter
 } from '@angular/core';
-import { CanvasCommandRequest, COMMAND } from '../../models/canvasCommand';
 import { ToolsService } from '../../services/tools.service';
+import { CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-context-menu',
@@ -21,6 +21,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   @Input() display: boolean;
   @Input() selection: any;
   @Input() tools: any;
+  @Input() runValid: boolean;
 
   @Output() contextMenuEvent = new EventEmitter<CanvasCommandRequest>();
 

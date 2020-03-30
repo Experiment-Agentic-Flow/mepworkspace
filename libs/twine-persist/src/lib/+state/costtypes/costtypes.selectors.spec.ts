@@ -3,9 +3,10 @@ import { costtypesQuery } from './costtypes.selectors';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
-xdescribe('Costtypes Selectors', () => {
+describe('Costtypes Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getCosttypesId = it => it['id'];
+  let UPDATEDERROR_MSG = 'No Updated Error';
 
   let storeState;
 
@@ -160,37 +161,115 @@ xdescribe('Costtypes Selectors', () => {
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
-        loaded: true
+        loaded: true,
+        created: undefined,
+        createdId: undefined,
+        duplicatedId: undefined,
+        deletedCostTypeId: undefined,
+        restoredCostTypeId: undefined,
+        updatedError: undefined
       }
     };
   });
 
-  xdescribe('Costtypes Selectors', () => {
-    it('getAllCostTypes() should return the list of Costtypes', () => {
-      const results = costtypesQuery.getAllCostTypes(storeState);
-      const selId = getCosttypesId(results[1]);
+  it('getAllCostTypes() should return the list of Costtypes', () => {
+    const results = costtypesQuery.getAllCostTypes(storeState);
+    const selId = getCosttypesId(results[1]);
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
-    });
+    expect(results.length).toBe(3);
+    expect(selId).toBe('PRODUCT-BBB');
+  });
 
-    it('getSelectedCostTypes() should return the selected Entity', () => {
-      const result = costtypesQuery.getSelectedCostTypes(storeState);
-      const selId = getCosttypesId(result);
+  it("getLoaded() should return the current 'loaded' status", () => {
+    const result = costtypesQuery.getLoaded(storeState);
 
-      expect(selId).toBe('PRODUCT-BBB');
-    });
+    expect(result).toBe(true);
+  });
 
-    it("getLoaded() should return the current 'loaded' status", () => {
-      const result = costtypesQuery.getLoaded(storeState);
+  it("getError() should return the current 'error' storeState", () => {
+    const result = costtypesQuery.getError(storeState);
 
-      expect(result).toBe(true);
-    });
+    expect(result).toBe(ERROR_MSG);
+  });
 
-    it("getError() should return the current 'error' storeState", () => {
-      const result = costtypesQuery.getError(storeState);
+  it("getUpdatedError() should return the current 'updatederror' storeState", () => {
+    let result = costtypesQuery.getUpdatedError(storeState);
+    expect(result).toBeUndefined();
+    let costType = new CostTypeDto();
+    storeState = {
+      costtypes: {
+        ...storeState.costtypes,
+        updatedError: { costType: costType, error: 'error' }
+      }
+    };
 
-      expect(result).toBe(ERROR_MSG);
-    });
+    result = costtypesQuery.getUpdatedError(storeState);
+    expect(result.error).toBe('error');
+    expect(result.costType).toBe(costType);
+  });
+
+  it("getCreated() should return the current 'created' status", () => {
+    let result = costtypesQuery.getCreated(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      costtypes: {
+        ...storeState.costtypes,
+        created: storeState.costtypes.list[0]
+      }
+    };
+    result = costtypesQuery.getCreated(storeState);
+    expect(result.id).toBe('PRODUCT-AAA');
+  });
+
+  it('getDuplicateCostTypeID() should return the current duplicate status', () => {
+    let result = costtypesQuery.getDuplicatedCostTypeId(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      costtypes: {
+        ...storeState.costtypes,
+        duplicatedId: storeState.costtypes.list[1].id
+      }
+    };
+    result = costtypesQuery.getDuplicatedCostTypeId(storeState);
+    expect(result).toBe('PRODUCT-BBB');
+  });
+
+  it("getCreatedId() should return the current 'createdId' storeState", () => {
+    let result = costtypesQuery.getCreatedId(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      costtypes: {
+        ...storeState.costtypes,
+        createdId: storeState.costtypes.list[1].id
+      }
+    };
+    result = costtypesQuery.getCreatedId(storeState);
+    expect(result).toBe('PRODUCT-BBB');
+  });
+
+  it("getDeletedCosttype() should return the current 'deletedCosttypeId' storeState", () => {
+    let result = costtypesQuery.getDeletedCostType(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      costtypes: {
+        ...storeState.costtypes,
+        deletedCostTypeId: storeState.costtypes.list[1].id
+      }
+    };
+    result = costtypesQuery.getDeletedCostType(storeState);
+    expect(result).toBe('PRODUCT-BBB');
+  });
+
+  it("getRestoredCosttype() should return the current 'RestoredCosttypeId' storeState", () => {
+    let result = costtypesQuery.getRestoredCostType(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      costtypes: {
+        ...storeState.costtypes,
+        restoredCostTypeId: storeState.costtypes.list[1].id
+      }
+    };
+    result = costtypesQuery.getRestoredCostType(storeState);
+    expect(result).toBe('PRODUCT-BBB');
   });
 });

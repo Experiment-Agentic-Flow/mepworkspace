@@ -1,15 +1,16 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../common/utils/navigation-helper.util";
-import { addTakeoffItem, uploadMoreTakeoffItems } from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { addTakeoffItem} from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { browser } from "protractor";
 
 describe('Spec21 - Ungrouped Priced Items - Adding priced items from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsAddingNewItemFromTakeOffTests');
@@ -20,7 +21,7 @@ describe('Spec21 - Ungrouped Priced Items - Adding priced items from takeoff tes
     const localisation = 'en-US';
    
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
@@ -28,7 +29,8 @@ describe('Spec21 - Ungrouped Priced Items - Adding priced items from takeoff tes
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',189);
+        await browser.sleep(1500);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','1',189);
         await navigateToSummaryPage();
         done();
     })
@@ -43,7 +45,7 @@ describe('Spec21 - Ungrouped Priced Items - Adding priced items from takeoff tes
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '24.000');
 
         await navigateToTicksheetPage();
-        await uploadMoreTakeoffItems('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','4',189.00);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','4',189.00);
 
         await navigateToSummaryPage();
 

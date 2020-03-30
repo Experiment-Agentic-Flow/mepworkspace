@@ -1,0 +1,288 @@
+@import '../../../../../../trimbleStyles/colors.scss';
+
+#send-quote-content {
+  width: 384px;
+  position: absolute;
+  right: 0;
+  top:48px;
+  background-color: white;
+  height: calc(100% - 48px);
+  border-left: 1px solid $col_gray_1;
+  z-index: 1550;
+  display: block;
+}
+
+#send-quote-content.not-shown {
+  display: none;
+}
+
+.field-label {
+  font-size: 10px;
+  color: $col_gray_6;
+}
+
+.field-input {
+  border: 1px solid $col_gray_1;
+  outline: none;
+  width: 100%;
+  height: 32px;
+  padding-left: 8px;
+}
+
+div.field-label:not(:first-of-type){
+  padding-top: 8px;
+}
+
+.send-quote-header {
+  height: 48px;
+  padding:0px 16px;
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+
+.send-quote-header i {
+  margin-left: auto;
+  cursor: pointer;
+}
+
+//not using at moment and will retire if pencil edit 
+//on template form field: 'subject' goes away
+// .send-quote-header .t-input-error-message {
+//   width: 100%;
+//   flex-basis: 100%;
+// }
+
+.send-quote-title {
+  display: flex;
+  width: 100%;
+  align-items: center;
+}
+
+.send-quote-title-edit-holder{
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#send-quote-title-edit {
+  border: 1px solid $col_gray_1;
+  outline: none;
+  width: 100%;
+  flex-basis: 100%;
+  height: 32px;
+  padding-left: 8px;
+  font-size: 18px;
+}
+
+#send-quote-title-edit.ng-invalid {
+  border-bottom: 2px solid $col_red_dark;
+}
+
+.send-quote-scrollable {
+  height: calc(100% - 96px);
+  overflow-y: auto;
+  display:flex;
+  flex-direction: column;
+}
+
+.subject-info{
+  padding: 8px;
+  border-top: 1px solid $col_gray_1;
+}
+
+.estimator-info{
+  padding: 16px;
+  border-top: 1px solid $col_gray_1;
+}
+
+.vendor-info {
+  border-top: 1px solid $col_gray_1;
+  padding: 16px 16px 8px 16px;
+}
+
+.single-vendor {
+  padding-bottom: 16px;
+  display: flex;
+}
+
+.single-vendor:not(:first-of-type) {
+  border-top: 1px solid $col_gray_1;
+  padding-top: 16px;
+}
+
+.single-vendor-fields {
+  width: 100%;
+}
+
+.delete-vendor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+}
+
+.delete-vendor i {
+  padding-top: 12px;
+  color: $col_gray_6;
+  cursor: pointer;
+}
+
+.add-vendor {
+  border-top: 1px solid $col_gray_1;
+  font-size: 14px;
+  padding-top: 8px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.add-vendor-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed $col_gray_1;
+  border-radius: 8px;
+  color: $col_blue_dark;
+  width: 100%;
+  height: 100%;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.add-vendor-button:hover {
+  background-color: $col_blue_pale_2;
+  border-color: $col_blue_dark;
+}
+
+.add-vendor .add-vendor-button i {
+  color: $col_blue_dark;
+  font-size: 18px;
+  padding-right: 8px;
+}
+
+.send-options {
+  border-top: 1px solid $col_gray_1;
+  padding: 8px 16px; 
+}
+
+.selected-items-count {
+  border: 1px solid #E3DECF;
+  border-radius: 2px;
+  background-color: $col_yellow_pale_darkened;
+  height:48px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: $col_gray_9;
+}
+
+.num-items {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.num-items-wording {
+  font-size: 10px;
+}
+
+.message-holder {
+  border-top: 1px solid #E3DECF;
+  padding: 16px;
+  flex-grow: 1;
+}
+
+#send-quote-message {
+  height: 200px;
+  width: 100%;
+  resize: none;
+  padding: 8px;
+  height: calc(100% - 15px);
+  min-height: 200px;
+  border: 1px solid $col_gray_1;
+}
+
+.additional-attachments label {
+  border-top: 1px solid #E3DECF;
+  height: 42px;
+  display:flex;
+  align-items: center;
+  font-size: 12px;
+  padding: 0px 8px;
+  cursor: pointer;
+  color: $col_trimble_gray;
+}
+
+.additional-attachments label i {
+  font-size: 24px;
+}
+
+.additional-attachments input.upload-multiple {
+  // Can't have display: none because it won't be included in form POST. This keeps it hidden while including in form
+  width: 0.1px;
+	height: 0.1px;
+	opacity: 0;
+	overflow: hidden;
+  position: absolute;
+  top: 0;
+	z-index: -1;
+}
+
+.additional-attachments .additional-attachment {
+  background-color: $col_gray_half;
+  padding: 0px 8px;
+  height: 40px;
+  line-height: 38px;
+  vertical-align: middle;
+  font-weight: 600;
+  border: 1px solid #E2E2E7;
+  margin: 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+
+  & span {
+    text-overflow: ellipsis;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+  }
+
+  & i.ticons-trash_outline {
+    float: right;
+    cursor: pointer;
+    margin-left: auto;
+  }
+}
+
+.additional-attachments .additional-attachment:first-of-type {
+  margin-top: -4px;
+}
+
+
+.send-quote-buttons {
+  border-top: 1px solid $col_gray_1;
+  padding: 8px;
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}
+
+.send-quote-buttons button {
+  flex-grow: 1;
+  width: 0;
+}
+
+#cancel-send-quote-button {
+margin-right: 4px;
+}
+
+#confirm-send-quote-button {
+  margin-left: 4px;
+}

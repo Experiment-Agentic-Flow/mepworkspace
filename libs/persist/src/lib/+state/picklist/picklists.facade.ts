@@ -3,20 +3,23 @@ import { select, Store } from '@ngrx/store';
 import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
 import {
   LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected,
-  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, InitializeSize, StartSpinnerForGettingPricing, SelectedItemPriceLoaded
+  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, ResetSelectedSize as ResetSelectedSize, StartGettingPricing, SelectedItemPriceLoaded, SetItemSizeList
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
-import { CreateJobItemModel } from '../../ticksheet/models/newitem-model'
-import { CustomSizeData } from '../../item/models/picklist.model';
-import { PricingViewModel } from '../../item/models/pricingview-model';
+import { CustomSizeData, PricingViewModel, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable()
 export class PicklistsFacade {
+
+  private isModifyingSystem: BehaviorSubject<boolean> = new BehaviorSubject(false); // Used to indicate if a system is being modified
+  isModifyingSystem$ = this.isModifyingSystem.asObservable();
 
   loaded$ = this.store.pipe(select(picklistsQuery.getLoaded));
   creating$ = this.store.pipe(select(picklistsQuery.getPicklistCreating));
   allPicklists$ = this.store.pipe(select(picklistsQuery.getAllPicklists));
   selectedPicklists$ = this.store.pipe(select(picklistsQuery.getSelectedPicklists));
+  selectedTakeoffItem$ = this.store.pipe(select(picklistsQuery.getSelectedTakeoffItem));
 
   loadedPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getLoadedPicklistsForTenant));
   allPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getAllPicklistsForTenant));
@@ -24,12 +27,13 @@ export class PicklistsFacade {
   loadedFlatSystems$ = this.store.pipe(select(picklistsQuery.getloadedFlatSystems));
   allFlatSystems$ = this.store.pipe(select(picklistsQuery.getAllFlatSystems));
   takeoffPicklistId$ = this.store.pipe(select(picklistsQuery.getTakeoffPicklistId));
+  takeoffPicklist$ = this.store.pipe(select(picklistsQuery.getTakeoffPicklist));
 
   loadedPicklistParts$ = this.store.pipe(select(picklistsQuery.getloadedPicklistParts));
   allPicklistParts$ = this.store.pipe(select(picklistsQuery.getAllPicklistParts));
 
   allItemSizes$ = this.store.pipe(select(picklistsQuery.getAllItemSizes));
-  selectedItemSize$ = this.store.pipe(select(picklistsQuery.getSelecetedItemSize));
+  selectedItemSize$ = this.store.pipe(select(picklistsQuery.getSelectedItemSize));
   autoAssignedSize$ = this.store.pipe(select(picklistsQuery.getAutoAssignedSize));
   takeoffItemPricing$ = this.store.pipe(select(picklistsQuery.getTakeoffItemPricing));
 
@@ -94,8 +98,8 @@ export class PicklistsFacade {
     this.store.dispatch(new ItemSizeSelected(size, key));
   }
 
-  intializeSize(size: string){
-    this.store.dispatch(new InitializeSize(size))
+  resetSelectedSize(){
+    this.store.dispatch(new ResetSelectedSize())
   }
 
   addCustomSize(size: CustomSizeData) {
@@ -106,7 +110,15 @@ export class PicklistsFacade {
     this.store.dispatch(new SelectedItemPriceLoaded(item, item.itemSize));
   }
 
-  startSpinnerForGettingPricing() {
-    this.store.dispatch(new StartSpinnerForGettingPricing());
+  setItemSizeList(id: string) {
+    this.store.dispatch(new SetItemSizeList(id) ) ;
+  }
+
+  startGettingPricing() {
+    this.store.dispatch(new StartGettingPricing());
+  }
+
+  setIsModifyingSystem(isModifyingSystem: boolean) {
+    this.isModifyingSystem.next(isModifyingSystem);
   }
 }

@@ -2,25 +2,29 @@ a {
     color: black;
 }
 
-::ng-deep .ng-dropdown-panel.ng-select-bottom {
+:host ::ng-deep .ng-dropdown-panel.ng-select-bottom {
     width: 356px;
     box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
 }
 
-::ng-deep .ng-dropdown-panel-items.scroll-host {
+:host ::ng-deep .ng-dropdown-panel-items.scroll-host {
     padding: 10px 0; 
 }
 
-::ng-deep .ng-dropdown-panel-items.scroll-host div.ng-option {
+:host ::ng-deep .ng-dropdown-panel-items.scroll-host div.ng-option {
     padding: 8px 8px 8px 16px;
 }
 
-::ng-deep .ng-dropdown-panel-items.scroll-host div.ng-option.ng-option-marked {
+:host ::ng-deep .ng-dropdown-panel-items.scroll-host div.ng-option.ng-option-marked {
     background-color: #F3F3F7;
 }
 
-::ng-deep .ng-dropdown-panel .ng-dropdown-footer {
+:host ::ng-deep .ng-dropdown-panel .ng-dropdown-footer {
     padding: 0;
+}
+
+:host ::ng-deep .ng-option.ng-option-marked span {
+    font-size: 12px !important;
 }
 
 .system-select-option{
@@ -73,5 +77,5 @@ a {
 }
 
 #systemSelect {
-    width:200px;
+    width:288px;
 }

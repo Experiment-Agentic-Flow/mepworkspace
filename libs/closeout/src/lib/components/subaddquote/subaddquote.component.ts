@@ -1,6 +1,8 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { SubContractorGroup, ContractPayloadModel, SubContractor, NewContractPayloadModel, CloseoutFacade } from '@hcworkspace/persist';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { NewContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-subaddquote',
@@ -21,13 +23,13 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
   subContractorsSingle: SubContractor =
     {
       id: null,
-      name: 'Add Quote',
+      name: this.translocoService.translate('closeout.subcontractorsTab.addQuote'),
       using: false,
       lumpSum: 0,
       deleted: false,
       active: false
     };
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
 
   ngOnInit() {
     //fetch the existing model in state
@@ -44,7 +46,7 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     this.subContractorGroupModel.subContractors.push(this.subContractorsSingle);
     const subContractorGroupModelIndex = this.contractPayloadModel.groups.findIndex(x => x.id === this.subContractorGroupModel.id)
     this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
-    
+
     //if only one subContractor, we're creating a subContractor
     //and need context to which subcontractorgroup to add
     //the subcontractor/quote to

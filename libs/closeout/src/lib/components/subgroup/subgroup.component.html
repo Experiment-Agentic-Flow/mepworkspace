@@ -1,29 +1,29 @@
 
 
-<div [attr.id]="'subContractor_' + index" class="row">
+<div [attr.id]="'subContractor_' + index" class="row" *transloco="let t; read: 'closeout'">
   <div class="col subGroup-values">
     <div class="row">
       <div class="col subGroup-name">
         <div *ngIf="!isEditing" (click)="beginEdit.emit(subGroup)">
           <strong>
-            <h4> 
+            <h4>
               {{subGroup.name}}
               <div class="trimble-button trimble-pencil" id="iconEditSubGroup" [ngClass]="{'trimble-button-disabled': isEditing }"
                 (click)="beginEdit.emit(subGroup)"></div>
             </h4>
           </strong>
-           
+
         </div>
         <div *ngIf="isEditing">
           <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
             pattern=".*\S+.*" mepAutoFocus [(ngModel)]="subGroup.name" #nameEdit="ngModel">
-          <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
+        <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">{{ t('subcontractorsTab.nameRequired') }}</div>
         </div>
       </div>
     </div>
   </div>
 </div>
-<!-- 
+<!--
   <div class="col-auto icons-tray">
 
     <i class="trimble-button trimble-trash" id="iconDeleteSubGroup" (click)="deleteSubGroup.emit(subGroup.id)">

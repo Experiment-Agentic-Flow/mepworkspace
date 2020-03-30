@@ -2,6 +2,7 @@ import { TwinePersistConfig } from "@hcworkspace/twine-persist";
 import { environment } from "../../environments/environment";
 
 export const persistConfig: TwinePersistConfig = {
+    env: environment.env,
     production : environment.production,
     estimateURI: environment.estimateURI,
     consumerURI: environment.consumerURI,
@@ -24,10 +25,12 @@ export const persistConfig: TwinePersistConfig = {
     unitURI: environment.unitURI,
     wbsURI: environment.wbsURI,
     logRocketProjectId: environment.logRocketProjectId,
+    companySettingsURI: environment.companySettingsURI,
+    contractManagementURI: environment.contractManagementURI,
 
     //devnote: intentionally not added; trying to loosen the coupling between twine and hcui environment files
-    productSKUv2: '',
-    trialproductSKU: '',
+    productSKUs: [],
+    trialproductSKUs: [],
     licenseURIv2: environment.licenseURIv2,
     authenticationURIv2:  environment.authenticationURIv2,
     featureFlagURI: environment.featureFlagURI,

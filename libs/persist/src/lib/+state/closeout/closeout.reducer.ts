@@ -1,10 +1,8 @@
 import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
-import { EquipmentPayloadModel } from './models/equipment';
-import { GeneralExpensePayloadModel } from './models/generalExpense';
-import { ContractPayloadModel } from './models/subContractors';
-import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, SubContractorsPricingModel } from './models/finalPricing';
-import { LaborPayloadModel } from './models/labor';
-import { BreakdownPayloadModel } from './models/breakdown';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
+  FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, 
+  SubContractorsPricingModel, BreakdownPayloadModel } from '@hcworkspace/data-models/estimate-models';
+
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';

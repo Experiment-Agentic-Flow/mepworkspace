@@ -1,0 +1,70 @@
+{
+  "textInput": {
+    "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
+    "singleNumeric": "1",
+    "leadingTrailingSpace": "  Twine  Est  ",
+    "delete": "delete",
+    "remove": "remove",
+    "decimalValue": "77.86",
+    "deleteWithLeadingTrailingSpace": "  delete  ",
+    "input100Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
+    "input101Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw",
+    "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr",
+    "input256Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
+    "input300Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmn",
+    "input400Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv"
+  },
+  "errorString": {
+    "maxLength30char": "This field must be no more than 30 characters long",
+    "maxLength35char": "This field must be no more than 35 characters long",
+    "maxLength100char": "This field must be no more than 100 characters long",
+    "maxLength256char": "This field must be no more than 256 characters long",
+    "minLength3Char": "This field must be at least 3 characters long",
+    "maxLength300char": "This field must be no more than 300 characters long",
+    "numericInputField": "This field must be a number",
+    "noMatchesFound": "No matches found",
+    "requiredField": "This field is required"
+  },
+  "borderBottomRgb": {
+    "blueBorderBottom": "rgb(0, 154, 217)",
+    "redBorderBottom": "rgb(231, 43, 45)",
+    "whiteBorderBottom": "rgba(234, 234, 239, 1)",
+    "greyBorderBottom": "rgb(157, 157, 166)"
+  },
+  "borderBottomRgba": {
+    "blueBorderBottom": "rgba(0, 154, 217, 1)",
+    "redBorderBottom": "rgba(231, 43, 45, 1)",
+    "whiteBorderBottom": "rgba(255, 255, 255, 1)",
+    "greyBorderBottom": "rgba(157, 157, 166, 1)"
+  },
+  "expectedText": {
+    "escButtonText": "Esc",
+    "leadingTrailingSpace": "Twine Est"
+  },
+  "buttonText": {
+    "create": "CREATE"
+  },
+  "colorCodeRgb": {
+    "selectedChipBgColor": "rgb(64, 178, 226)",
+    "deselectedChipBgColor": "rgb(234, 234, 239)",
+    "deleteConfirmModalOkButtonEnabled": "rgb(0, 67, 123)",
+    "deleteConfirmModalOkButtonDisabled": "rgb(23, 125, 182)"
+  },
+  "colorCodeRgba": {
+    "selectedChipBgColor": "rgba(64, 178, 226, 1)",
+    "deselectedChipBgColor": "rgba(234, 234, 239, 1)",
+    "deleteConfirmModalOkButtonEnabled": "rgba(0, 67, 123, 1)",
+    "deleteConfirmModalOkButtonDisabled": "rgba(23, 125, 182, 1)"
+  },
+  "wbsStatus": {
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "sampleCLAndWBSes": {
+    "costLibrary": "Sample Cost Library",
+    "wbses": [
+      "UniFormat",
+      "MasterFormat"
+    ]
+  }
+}

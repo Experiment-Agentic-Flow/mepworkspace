@@ -6,6 +6,9 @@ import { PricedItemsPage } from "../../summary/pricedItems/pages/priced-items.pa
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { browserWaitUntilElementIsClickable } from "./browser-wait-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
+import { RegionPage } from "../../../../hceu/region-selection/pages/region.page";
+import { CustomersPage } from "../../../app/pages/customers.page";
+import { TermsOfServicePage } from "../../../app/pages/terms-of-service.page"
 
 export async function navigateToEstimatesPage(): Promise<void> {
   const estimatesPage = new EstimatesPage(); 
@@ -16,6 +19,10 @@ export async function navigateToEstimatesPage(): Promise<void> {
     until.elementToBeClickable(estimatesPage.createYourFirstEstimateButton),
     until.elementToBeClickable(estimatesPage.createEstimateButton)
 ), 120000)
+}
+
+export async function navigateToCloseoutPage(): Promise<void> {
+  await browser.get(browser.baseUrl + '/closeout');
 }
 
 export async function navigateToSystemsPage(): Promise<void> {
@@ -51,4 +58,25 @@ export async function navigateToDrawingsPage(): Promise<void> {
 
   await browser.get(browser.baseUrl + '/drawings');
   await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 1200000);
+}
+
+export async function navigateToRegionPage(): Promise<void> {
+  const regionPage = new RegionPage();
+
+  await browser.get(browser.baseUrl + '/region');
+  await browserWaitUntilElementIsClickable(regionPage.regionDropDown, 1200000);
+}
+
+export async function navigateToCustomerPage(): Promise<void> {
+  const customersPage = new CustomersPage();
+
+  await browser.get(browser.baseUrl + '/customers');
+  await browserWaitUntilElementIsClickable(customersPage.selectCustomersBox, 1200000);
+}
+
+export async function navigateToEULAPage(): Promise<void> {
+  const termsOfServicePage = new TermsOfServicePage();
+
+  await browser.get(browser.baseUrl + '/eula');
+  await browserWaitUntilElementIsClickable(termsOfServicePage.acceptButton, 1200000);
 }
