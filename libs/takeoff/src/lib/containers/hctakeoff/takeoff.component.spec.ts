@@ -247,7 +247,8 @@ describe('TakeoffComponent', () => {
     rotateDrawing: () => null,
     loadDrawing: () => null,
     endRun: () => null,
-    setRunValid: () => null
+    setRunValid: () => null,
+    svgExport: () => null,
   };
 
   mockDrawings = [
