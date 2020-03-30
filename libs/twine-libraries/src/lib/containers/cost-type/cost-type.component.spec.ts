@@ -303,8 +303,10 @@ describe('CostTypeTableComponent', () => {
     component.allCostTypes[0].pendingRestore = true;
     let costTypesFacade = TestBed.get(CosttypesFacade);
     let restoredCostType = spyOnProperty(costTypesFacade, 'restoredCostType$', 'get');
-    restoredCostType.and.returnValue(of('3'));
+    restoredCostType.and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.and.returnValue(of(allCostTypeDtos));
     component.ngOnInit();
-    // expect(component.allCostTypes[0].pendingRestore).toBeFalsy();
+    expect(component.allCostTypes[0].pendingRestore).toBeFalsy();
   });
 });
