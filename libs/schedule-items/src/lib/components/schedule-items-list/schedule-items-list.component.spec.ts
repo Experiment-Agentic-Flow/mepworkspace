@@ -364,43 +364,8 @@ describe('ScheduleItemsListComponent', () => {
     });
   });
 
-  describe('rowPrepared', () => {
-    it('should set add rowDisabled to the CSS class list on the row element if isUsed is true', () => {
-      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-      const subject = fixture.componentInstance;
-
-      const classList = {
-        add: null,
-        _cssClass: '',
-      }
-
-      classList.add = (cssClass) => {
-        classList._cssClass = cssClass;
-      }
-
-      const eventData = {
-        rowType: 'data',
-        data: {
-          isUsed: true
-        },
-        rowElement: {
-          classList: classList
-        },
-        column: { dataField: 'quantityType' },
-        cellElement: { style: { opacity: 1 } }
-      }
-
-      // Act
-      subject.onRowPrepared(eventData);
-      subject.onCellPrepared(eventData);
-
-      // Assert
-      expect(classList._cssClass).toEqual('disabledRow');
-    });
-  });
-
-  describe('editingStart', () => {
-    it('should allow the edit if isUsed is true AND user is editing the Symbol', () => {
+  describe('Schedule Items that have been used for TakeOff', ()=> {
+    it('should allow Symbol to be edited', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
@@ -419,7 +384,7 @@ describe('ScheduleItemsListComponent', () => {
       expect(eventData.cancel).toEqual(false);
     });
 
-    it('should allow the edit if isUsed is true AND user is editing the Description', () => {
+    it('should allow Description to be edited', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
@@ -438,26 +403,7 @@ describe('ScheduleItemsListComponent', () => {
       expect(eventData.cancel).toEqual(false);
     });
 
-    it('should cancel the edit if the row is not editable because isUsed is true AND user is editing the Item Type', () => {
-      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-      const subject = fixture.componentInstance;
-
-      const eventData = {
-        cancel: false,
-        data: {
-          isUsed: true
-        },
-        column: { dataField: 'itemTypeId' }
-      }
-
-      // Act
-      subject.onEditingStart(<any>eventData);
-
-      // Assert
-      expect(eventData.cancel).toEqual(true);
-    });
-
-    it('should allow the edit if isUsed is true AND user is editing the Labor', () => {
+    it('should allow Labor to be edited', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
@@ -476,7 +422,7 @@ describe('ScheduleItemsListComponent', () => {
       expect(eventData.cancel).toEqual(false);
     });
 
-    it('should allow the edit if isUsed is true AND user is editing the Price', () => {
+    it('should allow Price to be edited', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
@@ -495,7 +441,66 @@ describe('ScheduleItemsListComponent', () => {
       expect(eventData.cancel).toEqual(false);
     });
 
-    it('should cancel the edit if the row is not editable because isUsed is true AND user is editing Quantity Type', () => {
+    it('should display Item Type as read only', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        rowType: 'data',
+        data: {
+          isUsed: true
+        },
+        column: { dataField: 'itemTypeId' },
+        cellElement: { style: { opacity: 1 } }
+      }
+
+      // Act
+      subject.onCellPrepared(eventData);
+
+      // Assert
+      expect(eventData.cellElement.style.opacity).toEqual(0.5);
+    });
+
+    it('should NOT allow the Item Type to be edited', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        cancel: false,
+        data: {
+          isUsed: true
+        },
+        column: { dataField: 'itemTypeId' }
+      }
+
+      // Act
+      subject.onEditingStart(<any>eventData);
+
+      // Assert
+      expect(eventData.cancel).toEqual(true);
+    });
+
+    it('should display QuantityType as read only', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        rowType: 'data',
+        data: {
+          isUsed: true
+        },
+        column: { dataField: 'quantityType' },
+        cellElement: { style: { opacity: 1 } }
+      }
+
+      // Act
+      subject.onCellPrepared(eventData);
+
+      // Assert
+      expect(eventData.cellElement.style.opacity).toEqual(0.5);
+    });
+
+    it('should NOT allow the Quantity Type to be edited', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
@@ -513,10 +518,38 @@ describe('ScheduleItemsListComponent', () => {
       // Assert
       expect(eventData.cancel).toEqual(true);
     });
-  });
 
-  describe('deleteRow', () => {
-    it('should not call gridService.deleteRow() if the row is not editable because isUsed is true', () => {
+    it('should show the delete option as unavailable', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const classList = {
+        add: null,
+        _cssClass: '',
+      }
+      classList.add = (cssClass) => {
+        classList._cssClass = cssClass;
+      }
+
+      const eventData = {
+        rowType: 'data',
+        data: {
+          isUsed: true
+        },
+        rowElement: {
+          classList: classList
+        },
+        column: { dataField: 'quantityType' },
+      }
+
+      // Act
+      subject.onRowPrepared(eventData);
+
+      // Assert
+      expect(classList._cssClass).toEqual('disabledTrashCan');
+    });
+
+    it('should NOT be deleted', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
@@ -538,8 +571,10 @@ describe('ScheduleItemsListComponent', () => {
       // Assert
       expect(gridServiceStub.deleteRow).not.toHaveBeenCalled();
     });
+  });
 
-    it('should call gridService.deleteRow() if the row is editable because isUsed is false', () => {
+  describe('Delete Schedule Item', () => {
+    it('should request the row be deleted', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
@@ -560,6 +595,39 @@ describe('ScheduleItemsListComponent', () => {
 
       // Assert
       expect(gridServiceStub.deleteRow).toHaveBeenCalledWith("12345");
+    });
+
+    it('should show the delete option as available', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const classList = {
+        add: null,
+        _cssClass: '',
+      }
+
+      classList.add = (cssClass) => {
+        classList._cssClass = cssClass;
+      }
+
+      const eventData = {
+        rowType: 'data',
+        data: {
+          isUsed: false
+        },
+        rowElement: {
+          classList: classList
+        },
+        column: { dataField: 'quantityType' },
+        cellElement: { style: { opacity: 1 } }
+      }
+
+      // Act
+      subject.onRowPrepared(eventData);
+      subject.onCellPrepared(eventData);
+
+      // Assert
+      expect(classList._cssClass).not.toEqual('disabledTrashCan');
     });
   });
 });

@@ -76,7 +76,9 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.scheduleItemsFacade.addScheduleItem(newScheduleItem);
       });
 
-    this.gridService.rowUpdated$
+    this.gridService.rowUpdated$.pipe(
+      takeWhile(() => this.alive)
+    )
       .subscribe(editedScheduleItem => {
         const insertedItemType = this.itemTypes.find(type => type.id === editedScheduleItem.itemTypeId && type.isNew)
         if (insertedItemType) {
@@ -138,7 +140,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   onRowPrepared(e) {
     // Solely to show the trashcan as disabled; the cell styling is done by onCellPrepared()
     if (e.rowType === 'data' && e.data && e.data.isUsed) {
-      e.rowElement.classList.add('disabledRow');
+      e.rowElement.classList.add('disabledTrashCan');
     }
   }
 
