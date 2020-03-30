@@ -116,7 +116,7 @@ describe(CostLibraryComponent.name, () => {
 
   afterEach(() => {
     TestBed.resetTestingModule();
-});
+  });
 
   it('should create', () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
@@ -267,7 +267,6 @@ describe(CostLibraryComponent.name, () => {
     expect(library.itemUsesCostTypeById("2")).toBeTruthy();
   });
 
-  // TODO: Fix
   it('Should set Breadcrumbs', () => {
     let lib = '';
     let cost = new CostVM();
@@ -306,7 +305,6 @@ describe(CostLibraryComponent.name, () => {
   })
 
   xit('Should Add Item', () => {
-
     component.library = new LibraryDataVM();
     component.library.systemCostTypes = [];
     component.library.items = new Array();
@@ -558,9 +556,7 @@ describe(CostLibraryComponent.name, () => {
     expect(component.library.costCenters.length).toBe(1);
   });
 
-  // TODO: Fix
   it('On Updating Library', () => {
-
     let library = new LibraryDataDto();
     library.id = '1';
     library.name = "Lib1";
