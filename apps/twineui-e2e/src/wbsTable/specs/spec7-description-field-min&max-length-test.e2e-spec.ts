@@ -4,10 +4,13 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 import { WBSItemsPage } from "../pages/wbs-items.page";
 import { browser, protractor } from "protractor";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
 const createNewWBSUtil = new CreateNewWBSUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const wbsItemsPage = new WBSItemsPage();
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
 
@@ -15,6 +18,9 @@ describe("Min & Max length validations for description", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
   });
 

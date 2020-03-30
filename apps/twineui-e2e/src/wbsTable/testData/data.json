@@ -7,7 +7,9 @@
   },
 
   "errorString": {
-    "requiredField": "Either code or description is required"
+    "requiredField": "Either code or description is required",
+    "duplicateWBSName": "Duplicate WBS hierarchy names not permitted",
+    "duplicateWBSLevel": "Duplicate WBS level names not permitted"
   },
 
   "moreMenu": {

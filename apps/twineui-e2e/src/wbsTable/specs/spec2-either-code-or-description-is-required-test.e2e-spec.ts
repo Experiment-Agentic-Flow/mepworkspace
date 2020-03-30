@@ -5,10 +5,13 @@ import { WBSItemsPage } from "../pages/wbs-items.page";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { browserWaitUntilElementIsClickable } from "common_e2e_files/utils/browser-wait-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonWBSItemsData = require('../testData/data.json');
 
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const wbsItemsPage = new WBSItemsPage();
@@ -17,6 +20,9 @@ describe("Either code or description is required", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
   });
 

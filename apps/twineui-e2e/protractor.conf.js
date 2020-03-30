@@ -197,7 +197,7 @@ exports.config = {
         // './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
         // './src/**/spec2-units-table-add-button-test.e2e-spec.ts',
 
-        './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
         // './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-code-field-test.e2e-spec.ts',
         // './src/**/specs/spec4-code-field-min&max-length-test.e2e-spec.ts',
@@ -208,7 +208,12 @@ exports.config = {
         // './src/**/spec9-parent-level-duplicate-validations-test.e2e-spec.ts',
         // './src/**/spec10-child-level-duplicate-validations-test.e2e-spec.ts',
         // './src/**/spec11-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
-        // './src/**/spec12-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts'
+        // './src/**/spec12-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/spec13-wbs-expand-collapse-validaitons-test.e2e-spec.ts',
+        './src/**/spec14-blank-wbs-name-settings-panel-test.e2e-spec.ts',
+        './src/**/spec15-wbs-name-settings-panel-min&max-validation-test.e2e-spec.ts',
+        './src/**/spec16-wbs-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/spec17-duplicate-WBS-name-settings-panel-validations-test.e2e-spec.ts'
     ],
 
     suites: {

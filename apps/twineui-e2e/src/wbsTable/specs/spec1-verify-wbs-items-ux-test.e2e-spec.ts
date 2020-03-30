@@ -4,9 +4,12 @@ import { WBSItemsPage } from "../pages/wbs-items.page";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
 const jsonWBSItemsData = require('../testData/data.json');
 
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const wbsItemsPage = new WBSItemsPage();
@@ -16,6 +19,9 @@ describe("Verify the UX of WBS Landing Page", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
   });
 

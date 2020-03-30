@@ -37,6 +37,7 @@
     "blueBorderBottom": "rgba(0, 154, 217, 1)",
     "redBorderBottom": "rgba(231, 43, 45, 1)",
     "whiteBorderBottom": "rgba(255, 255, 255, 1)",
+    "whiteBorderBottom1": "rgba(54, 53, 69, 1)",
     "greyBorderBottom": "rgba(157, 157, 166, 1)"
   },
   "expectedText": {
