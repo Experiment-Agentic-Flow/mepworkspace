@@ -208,9 +208,4 @@ export class WbsComponent implements OnInit, OnDestroy {
       wbs.setFocusOnErrorElement();
     }
   }
-
-  onScroll() {
-    // TwineCommon.hideDropdownOnScroll();
-    // event.stopPropagation();
-  }
 }
