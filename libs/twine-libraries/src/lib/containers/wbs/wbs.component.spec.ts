@@ -20,19 +20,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { DateTimeFormats } from '../../common/localization/DateTimeFormats';
-import { systemWbsesFacadeStub, costLibrariesFacadeStub } from '../../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
-import { TranslocoService } from '@ngneat/transloco';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { WbsTypeDeleteError } from 'libs/twine-persist/src/lib/+state/systemwbses/systemwbses.actions';
-import { WbsItemsPartialState } from 'libs/twine-persist/src/lib/+state/wbs-items/wbs-items.reducer';
-import { TranslocoMissingHandler } from '@ngneat/transloco/lib/transloco-missing-handler';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-
-//Can't measure the dynamic height using get property 'gridContainerHeight' in spec
-//TODO: Remove x after fixing test to pass
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -53,7 +43,7 @@ describe('WbsComponent', () => {
   let allWbses: any[] = new Array<WbsEntities>();
   let allWbseVM: EditingWbsRow[] = [];
   let allWbsTypeDtos: WbsTypeDto[] = [];
-  let newWbs: WbsVM[]=[];
+  let newWbs: WbsVM[] = [];
 
   let wbs = new WbsTypeDto();
   wbs.id = '1';
@@ -80,28 +70,28 @@ describe('WbsComponent', () => {
   wbs.lastModifiedBy = "user 3"
   allWbsTypeDtos.push(wbs);
 
-  let wb=new WbsVM();
-  wb.id='1';
-  wb.name="WbsVM 1";
-  wb.lastModifiedBy="user 1";
-  wb.lastModified=new Date();
-  wb.parentWorkBreakDownId='1';
+  let wb = new WbsVM();
+  wb.id = '1';
+  wb.name = "WbsVM 1";
+  wb.lastModifiedBy = "user 1";
+  wb.lastModified = new Date();
+  wb.parentWorkBreakDownId = '1';
   newWbs.push(wb);
 
-  wb=new WbsVM();
-  wb.id='2';
-  wb.name="WbsVM 2";
-  wb.lastModifiedBy="user 2";
-  wb.lastModified=new Date();
-  wb.parentWorkBreakDownId='2';
+  wb = new WbsVM();
+  wb.id = '2';
+  wb.name = "WbsVM 2";
+  wb.lastModifiedBy = "user 2";
+  wb.lastModified = new Date();
+  wb.parentWorkBreakDownId = '2';
   newWbs.push(wb);
 
-  wb=new WbsVM();
-  wb.id='3';
-  wb.name="WbsVM 3";
-  wb.lastModifiedBy="user 3";
-  wb.lastModified=new Date();
-  wb.parentWorkBreakDownId='3';
+  wb = new WbsVM();
+  wb.id = '3';
+  wb.name = "WbsVM 3";
+  wb.lastModifiedBy = "user 3";
+  wb.lastModified = new Date();
+  wb.parentWorkBreakDownId = '3';
   newWbs.push(wb);
 
   beforeEach(async(() => {
@@ -162,7 +152,7 @@ describe('WbsComponent', () => {
     allWbses = allWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
     component.wbsHierarchies = allWbsTypeDtos.filter(f => f.parentWorkBreakDownTypeId != null);
     component.wbsTypeData = allWbsTypeDtos.find(f => f.parentWorkBreakDownTypeId == null);
-    allWbseVM=newWbs.map(wbsvm=>EditingWbsRow.fromWbsVM(wbsvm));
+    allWbseVM = newWbs.map(wbsvm => EditingWbsRow.fromWbsVM(wbsvm));
     component.allWbses = [...allWbseVM];
     fixture.detectChanges();
   });
@@ -294,7 +284,6 @@ describe('WbsComponent', () => {
     component.formWbes(allWbses, parentWbs);
   });
 
-  // TODO: Fix
   it('Should open settings panel', () => {
     component.settingsPanel = new SidePanelComponent();
     component.openSettings();
@@ -304,5 +293,23 @@ describe('WbsComponent', () => {
   it('Should close settings panel', () => {
     component.onCloseSettings();
     expect(component.showSettings).toBe(false);
+  });
+
+  it('else part for open settings panel', () => {
+    component.settingsPanel = undefined;
+    component.openSettings();
+    expect(component.showSettings).toBe(false);
+  });
+
+  it('should check ngOnInit calls - getUpdated', () => {
+    let wbs = new WbsTypeDto();
+    wbs.id = undefined;
+    wbs.name = 'test 1';
+
+    let systemwbsesFacade = TestBed.get(SystemwbsesFacade);
+    let selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getUpdated$', 'get');
+    selectedWbsTypes.and.returnValue(of(wbs));
+    component.ngOnInit();
+    expect(component.wbsTypeData.id).not.toBe(wbs.id);
   });
 });
