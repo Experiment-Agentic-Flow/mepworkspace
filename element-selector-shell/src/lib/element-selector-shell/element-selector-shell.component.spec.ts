@@ -14,7 +14,8 @@ import { TreeViewComponent } from '../tree-view/tree-view.component';
 import {
   UtilsService,
   SelectableProperties,
-  MeasureUnit
+  MeasureUnit,
+  SelectedItem
 } from '@contentselectorworkspacenew/es/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
@@ -32,10 +33,12 @@ import {
   SelectablePropertiesState,
   FiltersState,
   TrimbleIdState,
-  EditComponentState
+  EditComponentState,
+  SelectedItemState
 } from '../+state/es-shell.reducer';
 import * as actions from '../+state/es-shell.actions';
 import { HttpErrorResponse } from '@angular/common/http';
+import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -45,6 +48,7 @@ describe('ElementSelectorShellComponent', () => {
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
     EditComponent: EditComponentState;
+    SelectedItem: SelectedItemState;
   }>;
 
   let component: ElementSelectorShellComponent;
@@ -128,6 +132,11 @@ describe('ElementSelectorShellComponent', () => {
     },
     EditComponent: {
       editComponent: undefined
+    },
+    SelectedItem: {
+      manufacturerName: 'test_manufacturerName',
+      productLineName: 'test_productLineName',
+      properties: []
     }
   };
 
@@ -229,6 +238,7 @@ describe('ElementSelectorShellComponent', () => {
       () => {}
     );
     spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
+    spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
     spyOnProperty(UserConfig, 'Category').and.returnValue(
       UserConfig.PipesCategory
     );
@@ -244,6 +254,7 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).loadEditComponent).toHaveBeenCalledTimes(1);
+    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -283,6 +294,44 @@ describe('ElementSelectorShellComponent', () => {
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
       expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
     });
+
+  using
+    .cases(
+      [null, null, null],
+      ['testManufacturer', null, [{ property: 'property', selectedValue: [] }]],
+      [
+        'testManufacturer',
+        'testProductLine',
+        [{ property: 'property', selectedValue: [] }]
+      ]
+    )
+    .it(
+      'setSelectedItem',
+      (
+        returnedManufacturerName,
+        returnedProductLineName,
+        retunedProperties
+      ) => {
+        store.setState({
+          ...mockedState,
+          SelectedItem: {
+            manufacturerName: returnedManufacturerName,
+            productLineName: returnedProductLineName,
+            properties: retunedProperties
+          }
+        });
+
+        component.setSelectedItem();
+
+        expect(component.selectedManufacturerName).toEqual(
+          returnedManufacturerName
+        );
+        expect(component.selectedProductLineName).toEqual(
+          returnedProductLineName
+        );
+        expect(component.selectedProperties).toEqual(retunedProperties);
+      }
+    );
 
   using
     .cases(
@@ -375,4 +424,76 @@ describe('ElementSelectorShellComponent', () => {
         ).toHaveBeenCalledTimes(1);
       }
     );
+  using
+    .cases(
+      ['place', AptrinsicService.placeButton],
+      ['edit', AptrinsicService.editButton]
+    )
+    .it('primaryButtonMethod', (primaryButtonName, aptrinsicTag) => {
+      spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(
+        () => {}
+      );
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(
+        () => {}
+      );
+
+      component.primaryButtonTextName = primaryButtonName;
+      component.primaryButtonMethod();
+
+      expect(
+        (component as any).aptrinsicService.aptrinsicTrack
+      ).toHaveBeenCalledWith(aptrinsicTag, {});
+      expect(
+        (component as any).sendSelectedItemDataToGainsight
+      ).toHaveBeenCalledTimes(1);
+    });
+
+  it('secondaryButtonMethod', () => {
+    spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(
+      () => {}
+    );
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(
+      () => {}
+    );
+
+    component.secondaryButtonMethod();
+
+    expect(
+      (component as any).aptrinsicService.aptrinsicTrack
+    ).toHaveBeenCalledWith(AptrinsicService.cancelButton, {});
+    expect(
+      (component as any).sendSelectedItemDataToGainsight
+    ).toHaveBeenCalledTimes(1);
+  });
+
+  it('sendSelectedItemDataToGainsight', () => {
+    const manufacturerName = 'testManufacturer';
+    const productLineName = 'testProductLine';
+    const properties = [
+      { property: 'type', selectedValue: { displayValue: 'test' } }
+    ];
+
+    const propertyName =
+      properties[0].property.charAt(0).toUpperCase() +
+      properties[0].property.slice(1);
+    const parameter = {
+      [AptrinsicService.selectedManufacturer]: manufacturerName,
+      [AptrinsicService.selectedProductLine]: productLineName,
+      [propertyName]: properties[0].selectedValue.displayValue
+    };
+
+    component.selectedManufacturerName = manufacturerName;
+    component.selectedProductLineName = productLineName;
+    component.selectedProperties = properties as SelectedItem[];
+
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(
+      () => {}
+    );
+
+    (component as any).sendSelectedItemDataToGainsight();
+
+    expect(
+      (component as any).aptrinsicService.aptrinsicTrack
+    ).toHaveBeenCalledWith(AptrinsicService.selectedElement, parameter);
+  });
 });

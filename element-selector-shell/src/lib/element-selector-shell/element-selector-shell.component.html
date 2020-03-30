@@ -1,7 +1,11 @@
 <div class="body-class">
   <app-filters class="filter-list"></app-filters>
-  <div class="selectable-properties"
-       [ngClass]="{ 'height-fitting': !this.isPipeSelector, 'height-flowpath': this.isPipeSelector }"
+  <div
+    class="selectable-properties"
+    [ngClass]="{
+      'height-fitting': !this.isPipeSelector,
+      'height-flowpath': this.isPipeSelector
+    }"
   >
     <app-tree-view
       class="minw-250 tree-view no-padding-left no-padding-right"
@@ -29,6 +33,8 @@
     [boundObjectName]="boundObjectName"
     [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
     [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
+    (primaryMethod)="primaryButtonMethod()"
+    (secondaryMethod)="secondaryButtonMethod()"
   >
   </app-ok-cancel-buttons>
 </div>

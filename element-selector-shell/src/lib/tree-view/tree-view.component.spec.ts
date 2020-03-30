@@ -31,6 +31,7 @@ import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
+import * as fromESActions from '../+state/es-shell.actions';
 import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
@@ -212,6 +213,17 @@ describe('TreeViewComponent', () => {
     .it('test select item event', (event, expectedResult) => {
       spyOn((component as any).filtersStore, 'dispatch');
       spyOn(component, 'selectItem').and.callThrough();
+      const manufacturerName = 'testManufacturer';
+      component.manufacturers = [
+        {
+          id: event.itemData.manufacturerId,
+          name: manufacturerName,
+          categories: undefined,
+          disabled: undefined,
+          tags: undefined,
+          productLineList: undefined
+        }
+      ];
       component.searchValue = 'test';
       component.selectedProductLine = TreeViewComponentMocks.productLine;
 
@@ -221,9 +233,31 @@ describe('TreeViewComponent', () => {
       expect(component.selectedProductLine).toEqual(
         expectedResult.selectedProductLine
       );
-      expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
-        expectedResult.callTimes
-      );
+      if (expectedResult.callTimes !== 0) {
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(
+          fromESActions.changeProductLine({
+            newSelectedProductLine:
+              event.itemData.id === TreeViewComponentMocks.productLine.id
+                ? ''
+                : event.itemData.id
+          })
+        );
+
+        expect(
+          (component as any).selectedItemStore.dispatch
+        ).toHaveBeenCalledWith(
+          fromESActions.changeSelectedItemManufacturer({
+            manufacturer: manufacturerName
+          })
+        );
+        expect(
+          (component as any).selectedItemStore.dispatch
+        ).toHaveBeenCalledWith(
+          fromESActions.changeSelectedItemProductLine({
+            productLine: event.itemData.name
+          })
+        );
+      }
     });
 
   describe('tryToSelect cases', () => {
@@ -638,7 +672,7 @@ describe('TreeViewComponent', () => {
       );
   });
 
-  fdescribe('onItemExpanded cases', () => {
+  describe('onItemExpanded cases', () => {
     afterEach(() => {
       TestBed.resetTestingModule();
     });

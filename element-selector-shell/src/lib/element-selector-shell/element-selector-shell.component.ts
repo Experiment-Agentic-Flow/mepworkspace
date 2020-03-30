@@ -17,6 +17,8 @@ import {
 } from '@contentselectorworkspacenew/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { DxRecurrenceEditorComponent } from 'devextreme-angular';
+import { SelectedItem } from 'libs/es/util/src/lib/selected-item';
+import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -35,6 +37,9 @@ export class ElementSelectorShellComponent implements OnInit {
   currentError: string;
   parsedValue: string;
   isPipeSelector: boolean;
+  selectedManufacturerName: string;
+  selectedProductLineName: string;
+  selectedProperties: SelectedItem[];
 
   readonly totalColumnsNumberRef = 4;
   readonly boundMethodNamePrimaryButton = 'getSelectionResult';
@@ -49,7 +54,9 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeSelProps: Store<
       fromESState.SelectablePropertiesState
     >,
+    private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
+    private readonly aptrinsicService: AptrinsicService,
     private readonly identifyService: IdentifyService
   ) {}
 
@@ -65,6 +72,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setTrimbleId();
     this.setNumberOfPropertyColumns();
     this.setError();
+    this.setSelectedItem();
     this.loadEditComponent();
 
     // Default user
@@ -103,6 +111,23 @@ export class ElementSelectorShellComponent implements OnInit {
         fromESShellAction.initializeFilters({ editComponent: null })
       );
     }
+  }
+
+  /**
+   * Sets selected item
+   */
+  setSelectedItem() {
+    this.storeSelectedItem
+      .pipe(select(fromESState.getSelectedManufacturer))
+      .subscribe(data => {
+        this.selectedManufacturerName = data;
+      });
+    this.storeSelectedItem
+      .pipe(select(fromESState.getSelectedProductline))
+      .subscribe(data => (this.selectedProductLineName = data));
+    this.storeSelectedItem
+      .pipe(select(fromESState.getSelectedProperties))
+      .subscribe(data => (this.selectedProperties = data));
   }
 
   /**
@@ -182,5 +207,53 @@ export class ElementSelectorShellComponent implements OnInit {
         this.primaryButtonTextName = 'place';
       }
     }
+  }
+
+  /**
+   * Method called on place/edit button
+   */
+  primaryButtonMethod() {
+    this.aptrinsicService.aptrinsicTrack(
+      this.primaryButtonTextName === 'place'
+        ? AptrinsicService.placeButton
+        : AptrinsicService.editButton,
+      {}
+    );
+    this.sendSelectedItemDataToGainsight();
+  }
+
+  /**
+   * Method called on cancel button
+   */
+  secondaryButtonMethod() {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicService.cancelButton, {});
+    this.sendSelectedItemDataToGainsight();
+  }
+
+  /**
+   * Sends selected item data to gainsight
+   */
+  private sendSelectedItemDataToGainsight() {
+    let gainsightParameters;
+    gainsightParameters = {
+      [AptrinsicService.selectedManufacturer]: this.selectedManufacturerName
+    };
+    gainsightParameters = {
+      ...gainsightParameters,
+      [AptrinsicService.selectedProductLine]: this.selectedProductLineName
+    };
+    this.selectedProperties.forEach(prop => {
+      let propertyName = prop.property;
+      propertyName =
+        propertyName.charAt(0).toUpperCase() + propertyName.slice(1);
+      gainsightParameters = {
+        ...gainsightParameters,
+        [propertyName]: prop.selectedValue.displayValue
+      };
+    });
+    this.aptrinsicService.aptrinsicTrack(
+      AptrinsicService.selectedElement,
+      gainsightParameters
+    );
   }
 }

@@ -41,6 +41,7 @@ export class TreeViewComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>,
     private readonly editCompStore: Store<fromESState.EditComponentState>,
+    private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly aptrinsicService: AptrinsicService
   ) {}
 
@@ -173,6 +174,21 @@ export class TreeViewComponent implements OnInit {
           newSelectedProductLine: this.selectedProductLine.id
         })
       );
+
+      if (itemData.id !== undefined) {
+        this.selectedItemStore.dispatch(
+          fromESShellAction.changeSelectedItemManufacturer({
+            manufacturer: this.manufacturers.filter(
+              manufacturer => manufacturer.id === itemData.manufacturerId
+            )[0].name
+          })
+        );
+        this.selectedItemStore.dispatch(
+          fromESShellAction.changeSelectedItemProductLine({
+            productLine: itemData.name
+          })
+        );
+      }
     }
   }
 
