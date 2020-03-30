@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -21,68 +21,68 @@ describe('Spec04 - Grouped Priced Items - Total price summary Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: '1',
+            fittingEntryId: '101033',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 34.00,
-            unitPrice: 2999.99,
+            unitPrice: 17.80,
             discountMultiplier: 1,
-            unitLabor: 1.027,
+            unitLabor: 1.185,
             drawingName: 'E1.1 - Trimble WCO'
         },
         {
             id: '1',
-            fittingEntryId: '1',
+            fittingEntryId: '101033',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 129.00,
-            unitPrice: 2999.99,
-            unitLabor: 1.027,
+            unitPrice: 17.80,
+            unitLabor: 1.185,
             discountMultiplier: 1,
             drawingName: 'E1.1 - Trimble WCO'
         },
         {
             id: '2',
-            fittingEntryId: "14",
+            fittingEntryId: "3139",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
-            sizeId: '3/4',
+            sizeId: '1/4',
             quantity: 82.00,
-            unitPrice: 8.6,
-            unitLabor: 0.052,
+            unitPrice: 25.94,
+            unitLabor: 0.053,
             discountMultiplier: 1.000,
-            netPrice: 8.6,
+            netPrice: 25.94,
         },
         {
             id: '3',
-            fittingEntryId: "14",
+            fittingEntryId: "3139",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
-            sizeId: '3/4',
+            sizeId: '1/4',
             quantity: 926.00,
-            unitPrice: 8.6,
-            unitLabor: 0.052,
+            unitPrice: 25.94,
+            unitLabor: 0.053,
             discountMultiplier: 1.000,
-            netPrice: 8.6,
+            netPrice: 25.94,
         },
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -110,7 +110,7 @@ describe('Spec04 - Grouped Priced Items - Total price summary Tests', () => {
 
         const displayedTotalPriceSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)');
 
-        expect(displayedTotalPriceSummary[2]).toEqual(expectedTotalPriceSummaryForGroupRow1);
+        expect(displayedTotalPriceSummary).toContain(expectedTotalPriceSummaryForGroupRow1);
     })
 
     it('Test 2 ensure that total price summary is correct for second group - "Heating Hot Water (Return)"', async () => {
@@ -120,7 +120,7 @@ describe('Spec04 - Grouped Priced Items - Total price summary Tests', () => {
         expectedTotalPriceSummaryForGroupRow2 = totalPriceForRow0;
         const displayedTotalPriceSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)');
 
-        expect(displayedTotalPriceSummary[2]).toEqual(expectedTotalPriceSummaryForGroupRow2);
+        expect(displayedTotalPriceSummary).toContain(expectedTotalPriceSummaryForGroupRow2);
     })
 
     it('Test 3 ensure that project total is correct when items are grouped', async () => {
@@ -130,16 +130,4 @@ describe('Spec04 - Grouped Priced Items - Total price summary Tests', () => {
         const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
-
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec4-total-price-summary-and-project-total-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
 });

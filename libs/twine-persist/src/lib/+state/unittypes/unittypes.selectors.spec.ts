@@ -8,9 +8,10 @@ describe('Unittypes Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createUnittypes = (id: string, name = '', iconName: string = ''): UnitTypeDto => ({
+    const createUnittypes = (id: string, name = '', localizedTypeName = "", iconName: string = ''): UnitTypeDto => ({
       id,
       typeName: name || `name-${id}`,
+      localizedTypeName,
       iconName
     });
     storeState = {

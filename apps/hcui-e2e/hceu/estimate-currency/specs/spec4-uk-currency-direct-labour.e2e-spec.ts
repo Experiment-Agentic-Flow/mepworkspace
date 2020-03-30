@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
@@ -7,13 +7,13 @@ import { CloseoutDirectLaborPage } from "../../../src/libs/closeout/pages/closeo
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in direct labour screen', () => {
-  const estimateName = generateUniqueName('UK login e2e direct labour');
+  const estimateName = generateUniqueName('UK currency localisation direct labour');
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutDirectLabourPage = new CloseoutDirectLaborPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickDirectLaborStartButton();
@@ -30,15 +30,11 @@ describe('Verify UK currency in direct labour screen', () => {
     expect(await closeoutDirectLabourPage.getAverageOrCalculatedCrewRateCostHeader()).toContain('Cost (£)');
   });
 
-  it('Test 03 Ensure calculated crew rate total header displayed with UK currency symbol', async()=>{
-    expect(await closeoutDirectLabourPage.getCalculatedCrewRateTotalHeader()).toContain('Total (£)');
-  });
-
-  it('Test 04 Ensure total labour cost displayed in UK currency', async()=>{
+  it('Test 03 Ensure total labour cost displayed in UK currency', async()=>{
     expect(await closeoutDirectLabourPage.returnTotalLaborCost()).toContain('£0.00');
   });
 
-  it('Test 05 Ensure estimate total displayed in UK currency', async()=>{
+  it('Test 04 Ensure estimate total displayed in UK currency', async()=>{
     expect(await closeoutDirectLabourPage.getProjectTotal()).toContain('£0.00');
   });
 

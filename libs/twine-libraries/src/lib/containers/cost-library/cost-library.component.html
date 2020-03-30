@@ -1,9 +1,7 @@
-<div class="row h-100">
+<div class="row h-100" *transloco="let tl; read:'costLibrary'">
   <div class="col d-flex flex-column">
-    <!--Title-->
     <div id="library-title" class="row">
-      <combo-title title="Cost Libraries"
-        i18n-title="Cost Libraries@@Libraries_CostLibraries"
+      <combo-title title="{{tl('title')}}"
         isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
@@ -19,9 +17,8 @@
               <!-- Breadcrumb -->
               <div class="col-auto crumb-title pl-1" id="bcrumb0">
                 <a style="cursor: pointer;" tabindex="0"
-                  (keyup)="onKeyUpBreadcrumb($event,'/libraries')" (click)="navigateTo('/libraries')"
-                  i18n="@@Generic_CostLibraries">
-                  COST LIBRARIES
+                  (keyup)="onKeyUpBreadcrumb($event,'/libraries')" (click)="navigateTo('/libraries')">
+                  {{tl('title') | uppercase}}
                 </a>
                 &nbsp;&gt;&nbsp;
               </div>
@@ -33,7 +30,7 @@
                 <icon-button
                   id="settings"
                   fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"
-                  i18n-title="Settings@@Settings" title="Settings"
+                  title="{{'settings' | transloco}}"
                   (onButton)="settingsPanel.show()">
                 </icon-button>
                 <!-- TODO: Uncomment when needed
@@ -48,12 +45,12 @@
                 <icon-button
                   id="filter" #filter
                   fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" pressedColor="#009AD9"
-                  i18n-title="Filter@@Filter" title="Filter"
+                  title="{{'filterIcon' | transloco}}"
                   (onButton)="toggleFilter()">
                 </icon-button>
-                <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em" style="margin-left: 10px;"
-                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item" [disabled]="!library"
-                              (onButton)="addItem()">
+                <primary-button id="add-item" class="section-action" height="2.5em" style="margin-left: 10px;"
+                  text="{{tl('addButton')}}" [disabled]="!library" charIcon="+" [rightIcon]="false"
+                  (onButton)="addItem()">
                 </primary-button>
               </div>
             </div>
@@ -77,8 +74,8 @@
               <div class="col-6 pr-3">
                 <chip-panel #panelWbsTypes id="panelWbsTypes"
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
-                  panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
-                  addButtonTitle="+ Add WBS" i18n-addButtonTitle="+ Add WBS@@CostLibraryComponent_Labels_AddWbsType"
+                  panelTitle="{{tl('panelTitleWbs')}}"
+                  addButtonTitle="{{tl('addButtonTitleWbs')}}"
                   [itemsSource]="getChipWbsTypes()"
                   (onSelect)="onSelectWbsType($event)">
                   <!-- Add new wbs type editor -->
@@ -98,8 +95,8 @@
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel #panelCostCenters id="panelCostCenters"
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
-                  panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
-                  addButtonTitle="+ Add Cost Center" i18n-addButtonTitle="+ Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
+                  panelTitle="{{tl('panelTitleCc')}}"
+                  addButtonTitle="{{tl('addButtonTitleCc')}}"
                   [itemsSource]="getChipCostCenters()"
                   (onSelect)="onSelectCostCenter($event)">
                   <!-- Notice [] for id and restoreFocusOnError, where the latter gives up focus for other inputs -->
@@ -110,14 +107,15 @@
                     [textInput]="costCenterInput" placeHolder="" [divHeight]="'30px'" [isCssMedium]="true" [restoreFocusOnError]="false"
                     (initialized)="panelCostCentersEditor.autoFocus(true)"
                     (editingComplete)="addCostCenter()"
-                    (focusout)="onCostCenterEditorFocusOut()">
+                    (focusout)="onCostCenterEditorFocusOut()"
+                    [isBubbleErrorToolTip]="true">
                   </text-input>
                 </chip-panel>
-                <text-input-error id="panelCostCentersError" [textInput]="costCenterInput"></text-input-error>
+                <text-input-error id="panelCostCentersError" [textInput]="costCenterInput" [isBubbleErrorToolTip]="true"></text-input-error>
               </div>
             </div>
             <div *ngIf="showFilter" class="row" style="width:100%">
-              <filters [recordSrc]="library.items" [source]="filterSource" [selectedOptionsToFilter] ="filterSourceComp" (filterResult)="updateSearchResult($event)"></filters>
+              <filters [recordSrc]="existingItems" [source]="filterSource" [selectedOptionsToFilter] ="filterSourceComp" (filterResult)="updateSearchResult($event)"></filters>
             </div>
           </div>
         </div>
@@ -129,19 +127,11 @@
           </div>
         </div>
         <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;"
-          (close)="clSettings.onPanelClose()" [focusOutHide]="true">
+          (close)="clSettings.onPanelClose()" [focusOutHide]="focusOutHideSidePanel">
           <cost-library-settings #clSettings [library]="library" (libraryUpdated)="onLibraryUpdated($event)" (costCenterRemoved)="removeCostCenter($event)"
-            (wbsTypeRemoved)="onRemoveWbsType($event)"></cost-library-settings>
+            (wbsTypeRemoved)="onRemoveWbsType($event)" (modalChanged)="onModalChanged($event)"></cost-library-settings>
         </side-panel>
       </div>
     </div>
   </div>
 </div>
-
-<!-- For TypeScript strings -->
-<ng-container>
-<!--<span hidden id="Generic_CostLibraries" i18n="@@Generic_CostLibraries">COST LIBRARIES</span>-->
-<span hidden id="Filter_Item_Code" i18n="Library filter item code column name@@CostLibraryComponent_Filter_Item_Code">Item Code</span>
-<span hidden id="Filter_Cost_Category" i18n="Library filter cost category column name@@CostLibraryComponent_Filter_Cost_Category">Cost Category</span>
-<span hidden id="CostType_Name_Blanks" i18n="Cost type name Blanks@@CostLibraryComponent_CostType_Name_Blanks">(Blanks)</span>
-</ng-container>

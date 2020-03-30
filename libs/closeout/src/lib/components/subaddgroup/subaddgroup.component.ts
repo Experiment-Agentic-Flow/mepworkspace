@@ -1,6 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewContractPayloadModel } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { NewContractPayloadModel, SubContractorGroup, ContractPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-subaddgroup',
@@ -22,7 +24,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
   alive = true;
   subContractorGroupSingle: SubContractorGroup = {
     id: null,
-    name: 'Add Group',
+    name: this.translocoService.translate('closeout.subcontractorsTab.addGroup'),
     subtotal: 0,
     tax: 0,
     markup: 0,
@@ -42,7 +44,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
     deleted: false
   }
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
 
 
   ngOnInit() {

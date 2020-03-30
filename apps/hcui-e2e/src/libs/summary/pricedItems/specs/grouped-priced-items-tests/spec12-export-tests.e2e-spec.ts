@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { exportSelectedRows } from "../../utils/export-helper.util";
@@ -117,13 +117,13 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
             quantity: 0,
             unitPrice: 0.00,
             unitLabor: 0.000,
-            discountMultiplier: null,
+            discountMultiplier: 0,
             netPrice: 0.00,
         },
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [drawingName], [dataArray]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -163,18 +163,6 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
 
     it('Test05 ensure that discount multiplier in exported file is null when list price is 0 - row 3', async () => {
         expect(await worksheet.getRow(6).getCell(7).value).toEqual(dataArray[4].unitPrice);
-        expect(await worksheet.getRow(6).getCell(9).value).toEqual(null);
+        expect(await worksheet.getRow(6).getCell(9).value).toEqual(0);
     })
-
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec12-export-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
 });

@@ -1,18 +1,18 @@
 <!-- <p>
   finalmaterialdetail works!
 </p> -->
-<div class="grey-border-bottom">
+<div class="grey-border-bottom" *transloco="let t; read: 'closeout'">
   <div class="row line-item grey-border-bottom">
     <div class="col-10">
       <div class="line-item-title">
-        <span>Priced Items<span class="clickable-text view-button" (click)="onViewPricedItems()">(View)</span></span>
+        <span>{{ t('finalPricingTab.pricedItems') }} <span class="clickable-text view-button" (click)="onViewPricedItems()">({{ t('finalPricingTab.view') }})</span></span>
       </div>
     </div>
 
     <div class="col-2">
       <div class="line-item-total">
-        <div>Total Cost</div>
-        <p> {{(materialPricing | async)?.pricedItemsTotalCost | currency: (currencySymbol$ | async)}}</p>
+        <div>{{ t('totalCost') }}</div>
+        <p> {{ currencySymbol$ | async }}{{(materialPricing | async)?.pricedItemsTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</p>
       </div>
     </div>
   </div>
@@ -20,14 +20,14 @@
   <div *ngIf="showQuotedItems" class="row line-item">
     <div class="col-10">
       <div class="line-item-title">
-        <span>Quoted Items  <span class="clickable-text view-button" (click)="onViewQuotedItems()">(View)</span></span>
+        <span>{{ t('finalPricingTab.quotedItems') }}  <span class="clickable-text view-button" (click)="onViewQuotedItems()">({{ t('finalPricingTab.view') }})</span></span>
       </div>
     </div>
 
     <div class="col-2">
       <div class="line-item-total">
-        <div>Total Cost</div>
-        <p> {{(materialPricing | async)?.quotedItemsTotalCost | currency: (currencySymbol$ | async)}}</p>
+        <div>{{ t('totalCost') }}</div>
+        <p> {{ currencySymbol$ | async }}{{(materialPricing | async)?.quotedItemsTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</p>
       </div>
     </div>
   </div>

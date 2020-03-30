@@ -3,19 +3,21 @@
 @import './styles/devextreme-overrides';
 @import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
 @import './assets/icons/trimble-icons.css';
+@import '@grapecity/wijmo.styles/wijmo.css';
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
 }
 
-html, body {
+html,
+body {
   color: $trimble_gray;
   background-color: $honey_bg;
   font-family: $primary-font;
   font-size: $font-size-regular;
 }
 
-input{
+input {
   font-family: $primary-font;
   font-size: $font-size-small;
   color: $trimble_gray;
@@ -28,8 +30,18 @@ input{
   font-size: 2em;
   height: 2em;
   width: 2em;
-  color: #7B7A86;
+  color: #7b7a86;
   cursor: pointer;
+}
+
+.disableSelection {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  outline: 0;
 }
 
 .icon-button:hover {
@@ -47,7 +59,7 @@ input{
   width: 98%;
 }
 
-.btn-close{
+.btn-close {
   width: 25px;
   height: 25px;
   padding: 5px;
@@ -65,11 +77,9 @@ input{
   stroke: green !important;
 }
 
-
 .cursor-pointer {
   cursor: pointer;
 }
-
 
 .grey-background {
   background-color: $gray_half;
@@ -81,7 +91,7 @@ input{
 
 .fab-dark-grey {
   background-color: $trimble_gray;
-  color:$white;
+  color: $white;
 }
 
 .total-text {
@@ -90,7 +100,7 @@ input{
 
 .active {
   border-bottom: 2px solid $blue_light;
-  color:$blue_light;
+  color: $blue_light;
   border-radius: 0;
 }
 
@@ -99,46 +109,77 @@ input{
 
 /* Drawing Select and scale change inside app header */
 .fixed-top-left-header {
-  position: fixed; top: 2px; left: 70px; z-index: 10010; width:450px;
+  position: fixed;
+  top: 2px;
+  left: 70px;
+  z-index: 10010;
+  width: 450px;
 }
 
 .fixed-top-center-header {
-  position: fixed;top: 5px;right: 45%;z-index: 10001;color:#fff;
+  position: fixed;
+  top: 5px;
+  right: 45%;
+  z-index: 10001;
+  color: #fff;
 }
 
 /* Ticksheet collapse caret */
 .fixed-collapse-caret {
-  position: fixed; top: 50px; left: 450px; z-index: 10001;
+  position: fixed;
+  top: 50px;
+  left: 450px;
+  z-index: 10001;
 }
 
 .fixed-expand-caret {
-  position: fixed; top: 50px; left: 0; z-index: 10001;
+  position: fixed;
+  top: 50px;
+  left: 0;
+  z-index: 10001;
 }
 
 /* Ticksheet and initial drawing scale */
 .fixed-left-panel {
-  position: fixed; width:450px; top: 50px; left: 0; z-index: 10001;
+  position: fixed;
+  width: 450px;
+  top: 50px;
+  left: 0;
+  z-index: 10001;
 }
 
 /* external and single use toolbar  */
 .fixed-top-middle {
-  position: fixed; top: 50px; left:625px; z-index: 10001;
+  position: fixed;
+  top: 50px;
+  left: 625px;
+  z-index: 10001;
 }
 
 /* external and single use toolbar  */
 .fixed-top-right {
-  position: fixed; top: 50px; right:10px; z-index: 10001;
+  position: fixed;
+  top: 50px;
+  right: 10px;
+  z-index: 10001;
 }
 
 /* toolbar, labor/material and next button */
 .fixed-bottom-bar {
-  position: fixed;bottom: 0;left: 0;z-index: 10005; width:100%; max-width: 100%;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 10005;
+  width: 100%;
+  max-width: 100%;
 }
 
 .fixed-bottom-left-panel {
-  position: fixed;bottom:125px;left:450px;z-index: 10001;
+  position: fixed;
+  bottom: 125px;
+  left: 450px;
+  z-index: 10001;
 }
-
 
 .white-bg {
   background-color: $white;
@@ -149,17 +190,69 @@ input{
 }
 
 .h-90 {
-  min-height: 90%
+  min-height: 90%;
 }
 
 .narrow {
-  width:100px;
+  width: 100px;
 }
 
 .midwidth {
-  width:175px;
+  width: 175px;
 }
 
 .wide {
-  width:250px;
+  width: 250px;
+}
+
+.wj-row {
+  .wj-cell {
+    background: #ffffff;
+  }
+}
+
+.wj-cell.wj-header {
+  background: #f3f3f7;
+  font-weight: 600;
+  color: #363545;
+}
+
+.wj-rowheaders {
+  .wj-cell.wj-header {
+    background: #ffffff;
+  }
+}
+
+.wj-cell {
+  padding: 7px;
+}
+
+.ctx-menu {
+  padding: 10px 0px;
+  min-width: 194;
+}
+
+.ctx-menu .wj-listbox-item {
+  padding: 4px 12px;
+  color: #363545;
+  font-family: 'Open Sans';
+  font-size: 14px;
+  line-height: 19px;
+  height: 26.38px;
+  width: 194px;
+}
+
+.ctx-menu .wj-state-selected {
+  background-color: #cfe1ee;
+}
+
+.wj-colheaders {
+  .wj-cell.wj-header {
+    padding: 0px;
+  }
+  div {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
 }

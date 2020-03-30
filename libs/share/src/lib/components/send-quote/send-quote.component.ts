@@ -1,0 +1,135 @@
+import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { MantaEmailRequest, AttachedFile } from '../../models/send-quote.model';
+import { VendorInfo } from "../../models/vendor-info.model";
+import { NgForm } from '@angular/forms';
+
+@Component({
+  selector: 'mep-send-quote',
+  templateUrl: './send-quote.component.html',
+  styleUrls: ['./send-quote.component.scss']
+})
+export class SendQuoteComponent implements OnInit {
+
+  @Output() closeSendQuotePanel = new EventEmitter<any>();
+  @Output() sendQuotePanel = new EventEmitter<any>();
+  @Input() showSendQuotePanel: boolean;
+  @Input() sendQuoteModel: MantaEmailRequest;
+  @Input() numSelected: number;
+
+  @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
+  @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
+  editingSubject: boolean = false;
+
+  vendorList;
+
+  constructor() { }
+
+  ngOnInit() {
+  }
+
+  cancelSendQuote(){
+    this.closeSendQuotePanel.emit("close");
+  }
+
+  submitForm(form: NgForm){
+    if(form.valid){
+      this.sendQuote();
+      return true;
+    }
+    return false; // Need to return false or else it submits anyways which leads to weird behavior
+  }
+
+  sendQuote() {
+    this.sendQuotePanel.emit(this.sendQuoteModel);
+  }
+
+  addVendor() {
+    this.sendQuoteModel.vendors.push(
+      { vendorName: "",
+        vendorEmail: "" }
+    );
+  }
+
+  deleteVendor(index) {
+    // Check for valid index, simply do nothing if index is invalid
+    if(index < 0 || index > this.sendQuoteModel.vendors.length - 1) {
+      return;
+    }
+
+    this.sendQuoteModel.vendors.splice(index, 1);
+  }
+
+  startEditSubject() {
+    this.editingSubject = true;
+    setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
+      this.selectVendorQuoteTitleInput();
+    },0); 
+  }
+
+  endEditSubject() {
+    if(this.submitQuoteForm.form.controls['send-quote-title'].valid) {
+      this.editingSubject = false;
+    }
+    else {
+      this.selectVendorQuoteTitleInput();
+    }
+  }
+
+  selectVendorQuoteTitleInput() {
+    this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+  }
+
+  // Custom "trackBy" function as *ngFor was having weird issues without this
+  // https://github.com/angular/angular/issues/10423 (<-- link which helped)
+  indexTracker(index: number, value: any) {
+    return index;
+  }
+
+  uploadedFilesChange(event) {
+    var eventFiles: File[] = event.srcElement.files;
+    for(var i = 0; i < eventFiles.length; i++){
+      this.processFileForModel(eventFiles[i]);
+    }
+  }
+
+  async processFileForModel(file: File) {
+    // Check if file already exists, if not add it
+    var exists = false;
+    for(var i = 0; i < this.sendQuoteModel.attachments.length; i++) {
+      if(this.sendQuoteModel.attachments[i].fileName == file.name) {
+        exists = true;
+        i = this.sendQuoteModel.attachments.length;
+      }
+    }
+
+    if(exists) {
+      //console.log("Duplicate file '" + file.name + "' already attached to quote request");
+      return;
+    }
+    else {
+      this.convertToBase64String(file).then(result => {
+        this.sendQuoteModel.attachments.push({
+          fileName: file.name,
+          fileData: <string>result }
+          );
+      });
+    }
+  }
+
+  deleteAttachment(fileIndex: number) {
+    this.sendQuoteModel.attachments.splice(fileIndex, 1)
+  }
+
+  convertToBase64String(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file); // This converts to base64 string (with some extra stuff in front)
+      reader.onload = () => {
+        let stringResult = (<string>reader.result);
+        stringResult = stringResult.substring(stringResult.indexOf(',') + 1); // Strips out preceding info in base64 string
+        resolve(stringResult);
+      }
+      reader.onerror = error => reject(error);
+    });
+  }
+}

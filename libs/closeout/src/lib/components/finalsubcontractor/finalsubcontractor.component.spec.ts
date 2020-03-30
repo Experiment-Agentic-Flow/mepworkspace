@@ -2,9 +2,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FinalsubcontractorComponent } from './finalsubcontractor.component';
-import { SubContractorsPricingModel } from '@hcworkspace/persist';
+import { SubContractorsPricingModel } from '@hcworkspace/data-models/estimate-models';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 class MockRouter {
   navigate() {}
@@ -19,16 +21,18 @@ describe('FinalsubcontractorComponent', () => {
   beforeEach(async(() => {
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule],
+      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalsubcontractorComponent ],
-      providers: [{ provide: Router, useValue: mockRouter }]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: Router, useValue: mockRouter }]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
 
-    
+
     const dummySubContractorsPricingModel: SubContractorsPricingModel = {
       subtotal: 0,
       adjustment: 0,

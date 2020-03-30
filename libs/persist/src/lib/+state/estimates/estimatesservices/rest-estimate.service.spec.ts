@@ -2,22 +2,23 @@ import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;
-  const config: PersistConfig = <any>{  };
+  const config: PersistConfig = <any>{};
 
   beforeEach(() => {
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
-      loadUserLogs() {},
-      saveLog(op, msg) {}
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() { return; },
+      loadUserLogs() { },
+      saveLog(op, msg) { }
     }
 
     TestBed.configureTestingModule({
@@ -25,10 +26,11 @@ describe('RestEstimateService', () => {
         HttpClientTestingModule
       ],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         RestEstimateService,
-        { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: PersistConfigService, useFactory: () => config }
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: PersistConfigService, useFactory: () => config },
+        { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) }
       ]
     });
 
@@ -44,10 +46,9 @@ describe('RestEstimateService', () => {
   }));
 
   describe('getEstimate', () => {
-
     it('should make return the specified estimate from the server', () => {
       const configStub = TestBed.get(PersistConfigService);
-      configStub.estimateURI = 'http://service/estimates/estimate'
+      configStub.estimateURI = 'http://service/estimates/estimate';
 
       const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject = TestBed.get(RestEstimateService);
@@ -60,7 +61,53 @@ describe('RestEstimateService', () => {
         method: 'GET'
       });
 
-      req.flush({ id: 'estimate-id'});
+      req.flush({ id: 'estimate-id' });
+
+      expect(emissions[0]).toEqual({ id: 'estimate-id' });
+    });
+  });
+
+  describe('createEstimate', () => {
+    it('should pass "copyJobItems=false" in the URI when featureScheduleItems is enabled', () => {
+      const configStub = TestBed.get(PersistConfigService);
+      configStub.estimateURI = 'http://service/estimates/estimate';
+
+      const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject = TestBed.get(RestEstimateService);
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(true);
+
+      const emissions = []
+      subject.createEstimate('estimate-id').subscribe(e => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimates/estimate?copyJobItems=false',
+        method: 'POST'
+      });
+      req.flush({ id: 'estimate-id' });
+
+      expect(emissions[0]).toEqual({ id: 'estimate-id' });
+    });
+
+    it('should pass "copyJobItems=true" in the URI when featureScheduleItems is not enabled', () => {
+      const configStub = TestBed.get(PersistConfigService);
+      configStub.estimateURI = 'http://service/estimates/estimate';
+
+      const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject = TestBed.get(RestEstimateService);
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(false);
+
+      const emissions = []
+      subject.createEstimate('estimate-id').subscribe(e => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimates/estimate?copyJobItems=true',
+        method: 'POST'
+      });
+      req.flush({ id: 'estimate-id' });
 
       expect(emissions[0]).toEqual({ id: 'estimate-id' });
     });
@@ -103,5 +150,45 @@ describe('RestEstimateService', () => {
 
       expect(test$).toBeObservable(cold('---a|', { a: { estimateId: 'estimate-id', thumbnailPath: null, rotation: null } }));
     }));
+  });
+
+  describe('transferEstimateToContractManagement()', () => {
+    it('should call transferEstimateToContractManagement() and httpClient post with correct URL.', () => {
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+
+      config.contractManagementURI = 'https://contractManagement';
+
+      const result = service.transferEstimateToContractManagement(estimateId);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+
+      config.contractManagementURI = 'https://contractManagement';
+
+      let transferStatus: boolean;
+
+      service.transferEstimateToContractManagement(estimateId).subscribe(result => transferStatus = result);
+
+      const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+
+      const expected = <any>{ status: true };
+
+      testRequest.flush(expected);
+      expect(transferStatus).toEqual(expected);
+    });
   });
 });

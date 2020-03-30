@@ -1,0 +1,78 @@
+{
+  "wbsTreeInCollapsedState": {
+    "uniFormat": [ 
+      "A - Substructure",
+      "B - Shell",
+      "C - Interiors",
+      "D - Services",
+      "G - Sitework",
+      "Z - General" 
+    ],
+    "masterFormat": [
+      "010000 - General Requirements",
+      "310000 - Earthwork",
+      "320000 - Exterior Improvements",
+      "030000 - Concrete",
+      "330000 - Utilities",
+      "040000 - Masonry",
+      "060000 - Wood, Plastics, and Composites",
+      "070000 - Thermal and Moisture Protection",
+      "080000 - Openings",
+      "090000 - Finishes",
+      "100000 - Specialties",
+      "140000 - Conveying Equipment",
+      "210000 - Fire Suppression",
+      "220000 - Plumbing",
+      "230000 - Heating, Ventilating, and Air-Conditioning (HVAC)",
+      "260000 - Electrical",
+      "270000 - Communications"
+    ]
+  },
+
+  "middlePaneCLItems": {
+    "G1010SiteClearing": [
+      "Caulking at Expansion Joints"
+    ],
+    "G2050Landscaping": [
+      "Slab on Grade Rebar #5 Grade 60",
+      "Steel Trowel Finish",
+      "Resin Based Curing Compound",
+      "Brick Veneer - Standard Size Face Brick",
+      "Nails - Framing"
+    ]
+  },
+
+  "colorCodeRgb": {
+    "selectedRowAddEstimateDialog": "rgb(188, 213, 231)",
+    "deselectedRowAddEstimateDialog": "rgb(232, 232, 232)"
+  },
+
+  "colorCodeRgba": {
+    "selectedRowAddEstimateDialog": "rgba(188, 213, 231, 1)",
+    "deselectedRowAddEstimateDialog": "rgba(232, 232, 232, 1)"
+  },
+
+  "availableViews": {
+    "systemViews": [
+      "Takeoff View",
+      "All Details View"
+    ]
+  },
+
+  "contextMenu": {
+    "takeoffView": [
+      "Insert Column Left",
+      "Insert Column Right",
+      "Hide Column",
+      "Remove Column"
+    ],
+    "otherViews": [
+      "Insert Column Left",
+      "Insert Column Right",
+      "Hide Column",
+      "Remove Column",
+      "Sort Column A-Z",
+      "Sort Column Z-A"
+    ]
+  }
+}

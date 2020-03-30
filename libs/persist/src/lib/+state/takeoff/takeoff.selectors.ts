@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { TakeoffState } from './takeoff.reducer';
+import { TakeoffState } from '@hcworkspace/data-models/estimate-models';
 
 // Lookup the 'Takeoff' feature state managed by NgRx
 const getTakeoffState = createFeatureSelector<TakeoffState>('takeoff');
@@ -45,7 +45,7 @@ const getTakeoffSaving = createSelector(
 );
 
 const getTakeoffDeleting = createSelector(
-  getTakeoffState, 
+  getTakeoffState,
   (state: TakeoffState) => {
     return state.takeoffDeleting;
   }
@@ -113,6 +113,15 @@ const getRunValid = createSelector(
   }
 );
 
+const getNewRun = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.newRun : null;
+  }
+);
+
+
 export const takeoffQuery = {
   getLoaded,
   getError,
@@ -127,5 +136,6 @@ export const takeoffQuery = {
   getTakeoffSaving,
   getTakeoffDeleting,
   getRunActive,
-  getRunValid
+  getRunValid,
+  getNewRun
 };

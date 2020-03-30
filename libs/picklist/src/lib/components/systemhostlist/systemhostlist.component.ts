@@ -1,6 +1,7 @@
-import { SystemSetupViewModel, ItemService, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
+import { SystemSetupViewModel, ItemService, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -12,12 +13,15 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @ViewChild(DxListComponent, { static: true }) list: DxListComponent;
   @Input() systemsForEstimate: SystemSetupViewModel[];
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
+  @Input() selectedScheduleItems: PickListSetupViewModel[];   
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
+  @Output() moveScheduleItems: EventEmitter<number> = new EventEmitter();
   selected: SystemSetupViewModel;
   context: ContextSetting = ContextSetting.Estimate;
   anySystemUpdating = false;
+  @Input() inAddMode = false;
   
   constructor(private itemService: ItemService) {
   }
@@ -27,8 +31,8 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   onItemSelected(e) {
 
-    //cannot edit a JobItem System
-    if (e.itemData.jobItem) {
+    //cannot edit a JobItem System or switch to edit while moving schedule item
+    if (e.itemData.jobItem || (this.selectedScheduleItems && this.selectedScheduleItems.length > 0)) {
       return;
     }
     //only update one at a time, finish updating current before
@@ -55,7 +59,9 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   onSaveChanges(system: SystemSetupViewModel, i) {
     this.systemsForEstimate[i].update = false;
     this.saveSystem.emit(system);
-    this.anySystemUpdating = false;
+    // this is hack to get change detection to fire, the approach of hiding/disabling elements based on the state of a sibling 
+    // which is what I think is being attempted by this flag needs to to be re-worked.
+    setTimeout(()=> this.anySystemUpdating = false); 
   }
 
   onCancelChanged(event, i: number) {
@@ -75,6 +81,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   onDeleteSystem(id: string) {
     this.deleteSystemForEstimate.emit(id);
+    this.anySystemUpdating = false;
   }
 
   isValid = (systemName: string, id: string) => {
@@ -89,7 +96,10 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     return true;
   }
 
-
+  onMoveScheduleItems(index: number) {
+    this.moveScheduleItems.emit(index);
+  }
+  
   ngOnDestroy() {
   }
 }

@@ -1,8 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { CloseoutFacade, ContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { ContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/data-models/estimate-models'
 import { SubaddgroupComponent } from './subaddgroup.component'
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
@@ -12,14 +14,26 @@ describe('SubaddgroupComponent', () => {
     sub$: of(),
     updateSub() {},
     saveSub() {}
-  }
+  };
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ SubaddgroupComponent ],
-      imports: [DevextremeTestDoublesModule],
-      providers: [SubaddgroupComponent,
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
+      providers: [ SubaddgroupComponent,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     })
     .compileComponents();
@@ -93,4 +107,15 @@ describe('SubaddgroupComponent', () => {
   //     this.closeoutFacade.updateSub(this.subContractorGroupSingle);
   //   }
   // }
+
+  it('should translate Add Group title when SubAddGroup component is created', () => {
+    const translocoService = TestBed.get(TranslocoService);
+    const spy = spyOn(translocoService, 'translate');
+
+    fixture = TestBed.createComponent(SubaddgroupComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
 });

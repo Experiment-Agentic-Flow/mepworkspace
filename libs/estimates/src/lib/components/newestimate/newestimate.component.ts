@@ -1,5 +1,4 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, statusRecord, draft } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -7,9 +6,10 @@ import { of, combineLatest } from 'rxjs';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
-import { DateutilsService } from '@hcworkspace/utils-common';
-import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
+import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import moment = require('moment');
+import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade, AuthFacade, LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-newestimate',
@@ -45,6 +45,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = "en-US";
 
+  region: Region;
+
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
@@ -62,7 +64,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService, private translocoService: TranslocoService) {
+    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
+    private customerFacade: CustomerFacade) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
@@ -73,6 +76,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
+
+    customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => this.region = companySettings.region);
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 
@@ -223,11 +228,15 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.estimateViewModel.mcaaLaborChosen = true;
     }
 
+    this.estimateViewModel.region = this.region;
+
     // UPDATE
     if (result) {
       //eliminate leading/trailing spaces
       if (this.estimateViewModel.estimateid) {
         this.estimateViewModel.estimateid = this.estimateViewModel.estimateid.trim();
+        // Convert empty string to null. Avoids dupe estimate ID bug where orig estimateid was empty string.
+        if ( this.estimateViewModel.estimateid === "" ) { this.estimateViewModel.estimateid = null; }
       }
       if (this.estimateViewModel.name) {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();

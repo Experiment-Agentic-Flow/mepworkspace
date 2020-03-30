@@ -4,7 +4,7 @@ import { Directive, ElementRef, HostListener } from "@angular/core";
   selector: "[keep-focus-on-error]"
 })
 export class KeepFocusOnErrorDirective {
-  constructor(private _hostElement: ElementRef) {}
+  constructor(private _hostElement: ElementRef) { }
 
   static readonly ErrorAttribute = "data-error-message";
 
@@ -24,6 +24,12 @@ export class KeepFocusOnErrorDirective {
   }
 
   private handleLeave(): void {
-    if (this.hasError) this._hostElement.nativeElement.focus();
+    if (this.hasError) {
+      let element = this._hostElement.nativeElement;
+
+      if (element) {
+        element.focus();
+      }
+    }
   }
 }

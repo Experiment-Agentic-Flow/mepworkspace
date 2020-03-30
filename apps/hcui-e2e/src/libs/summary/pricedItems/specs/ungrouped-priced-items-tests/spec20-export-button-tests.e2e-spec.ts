@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -76,7 +76,7 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -89,21 +89,21 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
     })
 
     it('Test01 ensure that export button text is correct by default', async () => {
-        expect(await pricedItemsPage.getExportButtonText()).toEqual('Export all items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download BOM');
     })
 
     it('Test02 ensure that export button text is correct when at least one row is selected', async () => {
         await pricedItemsPage.selectRows(0);
-        expect(await pricedItemsPage.getExportButtonText()).toEqual('Export selected items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download Selected Items');
     })
 
     it('Test03 ensure that export button text is correct when no rows are selected', async () => {
         await pricedItemsPage.unselectRows(0);
-        expect(await pricedItemsPage.getExportButtonText()).toEqual('Export all items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download BOM');
     })
 
     it('Test04 ensure that export button text is correct when all rows are selected', async () => {
         await pricedItemsPage.selectAllRows();
-        expect(await pricedItemsPage.getExportButtonText()).toEqual('Export selected items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download Selected Items');
     })
 });

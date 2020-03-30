@@ -13,15 +13,18 @@ import { takeWhile } from 'rxjs/operators';
 })
 export class SearchComponent implements OnInit {
   @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
-  @ViewChild("searchTermTextBox", { static: true }) searchTermTextBoxInstance: DxSelectBoxComponent;
+  @ViewChild('searchTermTextBox', { static: true }) searchTermTextBoxInstance: DxSelectBoxComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   manufacturers: [];
   isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
   private alive = true;
   searchItemStatus: boolean;
 
-  constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade, private licenseFacade: LicenseFacade) {
-  }
+  constructor(
+    private contentDataService: ContentDataService,
+    private facade: ContentDataFacade,
+    private licenseFacade: LicenseFacade
+  ) {}
 
   ngOnInit() {
     this.initSearchTerm();
@@ -29,10 +32,11 @@ export class SearchComponent implements OnInit {
   }
 
   spySearchPopupVisible() {
-    this.contentDataService.searchItemStatus$.pipe(
-        watch('Search Item Popup Visible', 500),
+    this.contentDataService.searchItemStatus$
+      .pipe(
         takeWhile(() => this.alive)
-      ).subscribe(searchPopupVisible => {
+      )
+      .subscribe(searchPopupVisible => {
         if (searchPopupVisible) {
           setTimeout(() => {
             this.searchTermTextBoxInstance.instance.focus();
@@ -54,6 +58,7 @@ export class SearchComponent implements OnInit {
     this.contentDataService.showGridSpinner(true);
     this.contentDataService.showItemDetails(false);
     this.contentDataService.showDetailsSpinner(false);
+    this.contentDataService.showNoItemDetails(false);
 
     const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
@@ -63,6 +68,14 @@ export class SearchComponent implements OnInit {
     this.facade.loadAll(catalogBody);
   }
 
+  triggerClickOnSearchBtn() {
+    //we need to trigger the click on the search btn because a direct call to onSearch() is not supported
+    let searchBtn = document.getElementById('btnSearchItemDB');
+    if (searchBtn) {
+      searchBtn.click();
+    }
+  }
+
   resetForm() {
     this.cancelRequests();
     this.contentDataService.showItemDetails(false);
@@ -70,6 +83,7 @@ export class SearchComponent implements OnInit {
     this.searchForm.instance.resetValues();
     this.contentDataService.setIsSearchingStatus(false);
     this.contentDataService.showGridSpinner(false);
+    this.contentDataService.showNoItemDetails(false);
   }
 
   cancelRequests() {
@@ -84,5 +98,4 @@ export class SearchComponent implements OnInit {
     //resets tsiItemCode or fittingEntryId behaviour subjects when search is closed
     this.contentDataService.setItemEntryId(null);
   }
-
 }

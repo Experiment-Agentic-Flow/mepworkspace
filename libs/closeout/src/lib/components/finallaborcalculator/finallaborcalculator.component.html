@@ -2,21 +2,21 @@
   finallaborcalculator works!
 </p> -->
 <feature-toggle-provider [features]="featureFlagData$ | async">
-  <div class="row calc-row grey-border-bottom">
+  <div class="row calc-row grey-border-bottom" *transloco="let t; read: 'closeout'">
     <div class="col-xl-2 col-12 grey-border-right">
-      <div class="calc-title">Labor</div>
+      <div class="calc-title">{{ 'labor' | transloco }}</div>
     </div>
     <div class="col-xl-2 col-2">
         <div class="final-pricing-subtotal">
-          <div>Sub-Total</div>
-        <p> {{ _laborPricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
+          <div>{{ t('subTotal') }}</div>
+        <p> {{ currencySymbol$ | async }}{{ _laborPricingModel.subtotal | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
       </div>
     </div>
     <div class="col-xl-8 col-10">
       <div class="row" style="padding: 10px 0;">
         <div class="col-3 col-xl-3">
           <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="final-pricing-adjustment" id="labor-tax-box">
-            <div>Tax</div>
+            <div>{{ t('tax') }}</div>
             <dx-number-box id="tax" [(value)]="_laborPricingModel.tax" format="#0.##%"  (onValueChanged)="onDataChange($event)" valueChangeEvent="change"
               [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
             </dx-number-box>
@@ -24,7 +24,7 @@
         </div>
         <div class="col-3 col-xl-3">
           <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="final-pricing-adjustment" id="labor-overhead-box">
-            <div>Overhead</div>
+            <div>{{ t('overhead') }}</div>
             <dx-number-box id="overhead" [(value)]="_laborPricingModel.overhead" format="#0.##%"
             (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
             </dx-number-box>
@@ -32,7 +32,7 @@
         </div>
         <div class="col-3 col-xl-3">
           <div class="final-pricing-adjustment">
-            <div>Markup</div>
+            <div>{{ t('markup') }}</div>
             <dx-number-box id="markup" [(value)]="_laborPricingModel.markup" format="#0.##%"
             (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
             </dx-number-box>
@@ -40,8 +40,8 @@
         </div>
         <div class="col-3 col-xl-3">
           <div class="final-pricing-total">
-            <div>Total</div>
-            <p> {{ _laborPricingModel.total | currency: (currencySymbol$ | async) }} </p>
+            <div>{{ 'total' | transloco }}</div>
+            <p> {{ currencySymbol$ | async }}{{ _laborPricingModel.total | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
           </div>
         </div>
       </div>

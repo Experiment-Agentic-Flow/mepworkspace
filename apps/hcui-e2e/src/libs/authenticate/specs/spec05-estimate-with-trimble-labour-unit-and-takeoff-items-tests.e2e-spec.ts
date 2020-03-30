@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
+import { login } from "../utils/login-helper.util";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { UserSettingsPage } from "../pages/user-settings.page";
 import { EnterMcaaTokenPopUpPage } from "../pages/enter-MCAA-token.page";
@@ -33,7 +33,7 @@ describe('Spec05 - Estimates with Trimble labor unit and MCAA authentication tes
   const drawingName = 'E1.1 - Trimble WCO';
   
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await indexPage.userSettings.click();
     await userSettingsPage.clickMcaaTokenButton();
     await enterMcaaTokenPopUpPage.enterMcaaToken('56A3D6EFC7D3D75F0C99E68688888888');
@@ -47,7 +47,7 @@ describe('Spec05 - Estimates with Trimble labor unit and MCAA authentication tes
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
     await navigateToTicksheetPage();
-    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', ' Type L Hard Copper Tube PE', '1', 189);
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 189);
     await navigateToSummaryPage();
     done();
   })

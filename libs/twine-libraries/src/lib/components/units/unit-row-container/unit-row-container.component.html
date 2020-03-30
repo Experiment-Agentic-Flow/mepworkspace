@@ -1,22 +1,22 @@
-<div class="row align-items-center" style="outline:none;" tabindex="-1" (focusout)="onUnitRowFocusOut($event)"
-  (focus)="onUnitRowFocus($event, true)" (mousedown)="onUnitRowMouseDown($event)" #unitRowContainer>
+<div *transloco="let tl; read:'units'" class="row align-items-center" style="outline:none;" tabindex="-1"
+  (focusout)="onUnitRowFocusOut($event)" (focus)="onUnitRowFocus($event, true)" (mousedown)="onUnitRowMouseDown($event)"
+  #unitRowContainer>
   <div class="col">
-    <div class="row align-items-center p-2 text-center" style="min-height:52px;"
+    <div id="unit-row" class="row align-items-center p-2 text-center" style="min-height:52px;"
       [style.border-left]="unit?.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
       <div class="col-auto" style="width:40px;">
-        <i [ngClass]="unit?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+        <i id="unit-expand-collapse-icon" [ngClass]="unit?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
           (keyup)="onKeyupExpandOrCollapse($event)" (keypress)="onKeypressExpandOrCollapse($event)"
           (click)="toggleExpandUnit()" tabindex="0" (focus)="onUnitRowFocus($event)" #unitRowExpandCollapse
           style="cursor: pointer; font-size: 24px;"></i>
       </div>
       <div class="col-auto" style="width:calc(100% - 90px);">
         <div class="row align-items-center">
-          <div class="col-2 text-left" style="cursor: text;">
+          <div id="unit-name" class="col-2 text-left" style="cursor: text;">
             <text-input #textUnit *ngIf="isEditable; else nonSelectedRowUnit" [id]="'unit-' + unit?.unit?.id"
-              [textInput]="unit?.unitLogic" bind-placeHolder="'Specify Unit...'"
-              i18n-bind-placeHolder="Placeholder for Unit@@UnitRowContainerComponent_UnitPlaceholder"
-              [isCssMedium]="true" (focusout)="saveChanges()" [title]="toolTipUnitName"
-              [maxLength]="consts.maxLengths.unit + 1"
+              [textInput]="unit?.unitLogic" placeHolder="{{tl('unitPlaceHolder')}}" [isCssMedium]="true"
+              (focusout)="saveChanges()" [title]="toolTipUnitName" [maxLength]="consts.maxLengths.unit + 1"
+              [isBubbleErrorToolTip]="true"
               [disabled]="isDisabled || unit?.unit.isBaseUnit || unit?.isAssociatedWithOtherUnit"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
             </text-input>
@@ -28,13 +28,12 @@
               </div>
             </ng-template>
           </div>
-          <div class="col-4 text-left pl-2" style="cursor: text;">
+          <div id="unit-aliases" class="col-4 text-left pl-2" style="cursor: text;">
             <text-input #textAliases *ngIf="isEditable; else nonSelectedRowAliases"
               [id]="'unit-aliases-' + unit?.unit?.id" [textInput]="unit?.aliasesLogic"
-              bind-placeHolder="'Separate Multiple aliases with commas...'"
-              i18n-bind-placeHolder="Placeholder for aliases@@UnitRowContainerComponent_AliasesPlaceholder"
-              [isCssMedium]="true" [title]="toolTipAliasName" [disabled]="isDisabled" (focusout)="saveChanges()"
-              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+              placeHolder="{{tl('aliasesPlaceHolder')}}" [isCssMedium]="true" [title]="toolTipAliasName"
+              [disabled]="isDisabled" (focusout)="saveChanges()" [restoreFocusOnError]="false"
+              [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
             </text-input>
             <ng-template #nonSelectedRowAliases>
               <div class="row">
@@ -45,13 +44,12 @@
               </div>
             </ng-template>
           </div>
-          <div class="col-2 text-left pl-2" style="cursor: text;">
+          <div id="unit-description" class="col-2 text-left pl-2" style="cursor: text;">
             <text-input #textName *ngIf="isEditable; else nonSelectedRowName" [id]="'unit-name-' + unit?.unit?.id"
-              [textInput]="unit?.nameLogic" bind-placeHolder="'Specify Description...'"
-              i18n-bind-placeHolder="Placeholder for name@@UnitRowContainerComponent_NamePlaceholder"
-              [isCssMedium]="true" [title]="toolTipName" (focusout)="saveChanges()"
-              [maxLength]="consts.maxLengths.name + 1" [disabled]="isDisabled" [restoreFocusOnError]="false"
-              [simulateNextInputControlOnEnter]="false">
+              [textInput]="unit?.nameLogic" placeHolder="{{tl('descriptionPlaceHolder')}}" [isCssMedium]="true"
+              [title]="toolTipName" (focusout)="saveChanges()" [maxLength]="consts.maxLengths.name + 1"
+              [disabled]="isDisabled" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false"
+              [isBubbleErrorToolTip]="true">
             </text-input>
             <ng-template #nonSelectedRowName>
               <div class="row">
@@ -61,7 +59,7 @@
               </div>
             </ng-template>
           </div>
-          <div class="col-2 pl-2" style="cursor: pointer">
+          <div id="unit-type" class="col-2 pl-2" style="cursor: pointer">
             <bs-combo-box #comboBoxUnitType *ngIf="isEditable; else nonSelectedRowUnitType"
               [id]="'unit-type' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'"
               iconSize="24px" height="37px" width="100%" menuWidth="100%" [itemFontIcon]="true" [items]="localUnitTypes"
@@ -72,12 +70,12 @@
             <ng-template #nonSelectedRowUnitType>
               <div class="row">
                 <div class="col">
-                  <div class="row align-items-center unit-row-type-label" [title]="unitType?.typeName">
+                  <div class="row align-items-center unit-row-type-label" [title]="unitType?.localizedTypeName">
                     <div class="col-auto pr-2 unit-row-label" style="padding-top: 7px;">
                       <i [ngClass]="'ticons ticons-'+ unitType?.iconName"></i>
                     </div>
-                    <div class="col text-left text-truncate">
-                      <span>{{  unitType?.typeName }}</span>
+                    <div id="unit-typeName" class="col text-left text-truncate">
+                      <span>{{  unitType?.localizedTypeName }}</span>
                     </div>
                     <div class="col-auto" style="padding-top: 9px; font-size: 24px; padding-right: 6px;">
                       <i class="ticons ticons-arrow_drop_down"></i>
@@ -87,7 +85,7 @@
               </div>
             </ng-template>
           </div>
-          <div class="col-2 pl-2 text-left" style="cursor: pointer">
+          <div id="unit-system" class="col-2 pl-2 text-left" style="cursor: pointer">
             <bs-combo-box #comboBoxUnitSystem *ngIf="isEditable; else nonSelectedRowUnitSystem"
               [id]="'unit-system' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'"
               iconSize="24px" height="37px" width="100%" menuWidth="100%" [items]="localUnitSystems"
@@ -97,7 +95,7 @@
             </bs-combo-box>
             <ng-template #nonSelectedRowUnitSystem>
               <div class="row align-items-center">
-                <div class="col text-truncate">
+                <div id="unit-systemName" class="col text-truncate">
                   <span class="unit-row-label" [title]="unitSystemName"> {{ unitSystemName }} </span>
                 </div>
                 <div class="col-auto" style="padding-top: 9px; font-size: 24px; padding-right: 6px;">
@@ -108,13 +106,14 @@
           </div>
         </div>
       </div>
-      <div class="col-auto pr-1 pl-0 text-right" style="width:40px; cursor: pointer;">
+      <div id="unit-more-menu" class="col-auto pr-1 pl-0 text-right" style="width:40px; cursor: pointer;">
         <more-menu *ngIf="!unit?.unit?.isBaseUnit" [id]="'unit-more-menu' + unit?.unit?.id" [items]="moreItems"
-          [disabled]="isDisabled" (onItem)="onMoreMenuItem($event, unit)" (focus)="onUnitRowFocus($event)"></more-menu>
+          [disabled]="isDisabled" (onItem)="onMoreMenuItem($event, unit)" (focus)="onUnitRowFocus($event)">
+        </more-menu>
       </div>
     </div>
     <div class="row">
-      <div class="col">
+      <div id="unit-row-eaxpanded"  class="col">
         <hcworkspace-unit-row-expanded *ngIf="unit?.isExpanded" (onFieldChanges)="saveChanges()" [unit]="unit"
           [isDisabled]="isDisabled" [defaultConversionUnits]="defaultConversionUnits" [targetUnits]="targetUnits"
           [noneUnitSystemId]="noneUnitSystemId">

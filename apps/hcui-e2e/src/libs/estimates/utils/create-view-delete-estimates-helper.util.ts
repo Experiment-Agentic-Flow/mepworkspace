@@ -28,7 +28,8 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
     const estimatesPage = new EstimatesPage();
 
     const currentUrl = await browser.getCurrentUrl();
-    if(currentUrl != browser.baseUrl+'/estimates'){
+
+    if(currentUrl !== browser.baseUrl+'/estimates'){
         await navigateToEstimatesPage();
     }
 
@@ -40,7 +41,7 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
 
     const createEstimatePage = new CreateEstimatePopUpPage();
     await createEstimatePage.enterEstimateName(estimateName);
-
+    await createEstimatePage.enterEstimateId(estimateName);
     if (laborUnit !== EstimateLaborUnits.NoLaborUnitRequired) {
         await createEstimatePage.selectLaborUnit(laborUnit)
     }
@@ -53,28 +54,6 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
     await browserWaitUntilInvisibilityOf(createEstimatePage.createEstimatePopup, 120000);
 }
 
-export async function createNewUKEstimate(estimateName) {
-    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-    await browser.waitForAngularEnabled(false);
-
-    const estimatesPage = new EstimatesPage();
-    //await estimatesPage.navigate();
-
-    await estimatesPage.createEstimateButton.isDisplayed().then(() => {
-        return estimatesPage.clickCreateEstimateButton();
-    }, () => {
-        return estimatesPage.clickCreateYourFirstEstimateButton();
-    });
-
-    const createEstimatePage = new CreateEstimatePopUpPage();
-    await createEstimatePage.hasPageLoaded();
-    await createEstimatePage.enterEstimateName(estimateName);
-    await createEstimatePage.selectMetricUnit();
-    await createEstimatePage.saveEstimate();
-
-    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
-}
-
 export async function editEstimate(estimateName) {
     const estimatesPage = new EstimatesPage();
     const createEstimatePage = new CreateEstimatePopUpPage();
@@ -83,6 +62,23 @@ export async function editEstimate(estimateName) {
     await estimatesPage.getEditEstimateButtonElement(estimateName).click();
     await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 120000);
 }
+
+export async function openDuplicateEstimate(estimateName) {
+    const estimatesPage = new EstimatesPage();
+    const createEstimatePage = new CreateEstimatePopUpPage();
+
+    await estimatesPage.clickEstimateMenuLink(estimateName);
+    await estimatesPage.getDuplicateEstimateButtonElement(estimateName).click();
+    await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 120000);
+}
+
+export async function duplicateEstimate(estimateName) {
+    const createEstimatePage = new CreateEstimatePopUpPage();
+
+    await createEstimatePage.enterEstimateName(estimateName);
+    await createEstimatePage.enterEstimateId(estimateName);
+    await createEstimatePage.duplicateEstimateButton.click();
+    await browserWaitUntilInvisibilityOf(createEstimatePage.createEstimatePopup, 120000);} 
 
 export async function deleteAllEstimates() {
     const isWaitForAngularEnabled = await browser.waitForAngularEnabled();

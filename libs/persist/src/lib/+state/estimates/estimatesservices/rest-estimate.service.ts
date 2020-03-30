@@ -1,12 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { map } from 'rxjs/operators';
+import { map, take, switchMap } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Estimate, DuplicateEstimateViewModel } from '../estimates/models/estimate';
-import { DrawingView } from '../estimates/models/thumbnail-model';
+import { LicenseFacade } from '../../license/license.facade';
+import { Estimate, DuplicateEstimateViewModel, PersistConfig, DrawingView } from '@hcworkspace/data-models/estimate-models';
+
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +14,9 @@ import { DrawingView } from '../estimates/models/thumbnail-model';
 
 export class RestEstimateService {
 
-  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
+  constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient,
+    private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
+  }
 
   getEstimates(): Observable<Estimate[]> {
     return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/list');
@@ -30,13 +32,18 @@ export class RestEstimateService {
     );
   }
 
-  getThumbNails(payload: string[]) : Observable<DrawingView[]> {
-    return this.httpClient.post<DrawingView[]>(this.env.drawingsURI + '/drawing/list', payload  );
+  getThumbNails(payload: string[]): Observable<DrawingView[]> {
+    return this.httpClient.post<DrawingView[]>(this.env.drawingsURI + '/drawing/list', payload);
   }
 
-
   createEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(this.env.estimateURI , estimate);
+    return this.licenseFacade.featureScheduleItems$.pipe(
+      take(1),
+      switchMap(featureScheduleItems => {
+        const url = this.env.estimateURI + '?copyJobItems=' + !featureScheduleItems;
+        return this.httpClient.post<Estimate>(url, estimate);
+      })
+    );
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
@@ -58,7 +65,11 @@ export class RestEstimateService {
   saveConfigureMaterialsandItemsSeed() {
     return this.httpClient.get(this.env.systemURI + '/setupTenantSystems').pipe(
       //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
-      );
+    );
+  }
+
+  transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
+    return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
   }
 }
 

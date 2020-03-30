@@ -1,40 +1,66 @@
-
-import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
-import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
-import { confirm, custom } from 'devextreme/ui/dialog';
+import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
+import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
+import { custom } from 'devextreme/ui/dialog';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-system-update',
   templateUrl: './system-update.component.html',
   styleUrls: ['./system-update.component.scss']
 })
-export class SystemUpdateComponent implements OnInit {
+export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Input() isUpdate: boolean;
   @Input() systemForEstimate: SystemSetupViewModel;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Input() anySystemUpdating: boolean;
+  @Input() selectedScheduleItems;
+
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
-  isHovering: boolean;
-  systemUsed = false;
-  isUpdatingSystem = false;
-  trackPicklistSelects: PickListSetupViewModel[];
+  @Output() moveScheduleItems: EventEmitter<SystemSetupViewModel> = new EventEmitter(); // Emit model we are adding schedule items to
 
-  constructor() {
+  isHovering: boolean;
+  scrolledRemoveBtn = false;
+  systemUsed = false;
+  trackPicklistSelects: PickListSetupViewModel[];
+  initialModel: SystemSetupViewModel;
+  numAdded: number = 0;
+  invalidValidationGroup = null;
+
+  // Reused filtered lists (by schedule/job item)
+  get itemLists(): PickListSetupViewModel[] {
+    return this.systemForEstimate.pickLists.filter(x => !x.jobItem);
+  };
+
+  get scheduleItemLists(): PickListSetupViewModel[] {
+    return this.systemForEstimate.pickLists.filter(x => x.jobItem);
+  };
+
+  constructor(private aptrinsicService: AptrinsicService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
     this.isHovering = false;
-    this.onFormSubmit = this.onFormSubmit.bind(this);
   }
 
   ngOnInit() {
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
     this.determineSystemUsed();
+    this.initialModel = this.systemForEstimate;
   }
 
+  ngAfterContentChecked() {
+    if (this.isUpdate && !this.scrolledRemoveBtn) {
+      const removeButton = document.getElementById('btnRemoveSystemTop');
+      if (removeButton) {
+        this.scrolledRemoveBtn = true;
+        removeButton.scrollIntoView({ behavior: "smooth", block: 'center' });
+      }
+    }
+  }
 
   determineSystemUsed() {
     // if any of the materials are used then the system is used
@@ -44,45 +70,58 @@ export class SystemUpdateComponent implements OnInit {
     }
   }
 
-  onPicklistSelectedChanged(e: PickListSetupViewModel, item: PickListSetupViewModel, index) {
+  onPicklistSelectedChanged(newPicklist: PickListSetupViewModel, oldPicklist: PickListSetupViewModel, index) {
     const picklistRec = this.trackPicklistSelects[index];
     if (picklistRec) {
-      this.trackPicklistSelects[index] = e;
+      this.trackPicklistSelects[index] = newPicklist;
     }
-    else {this.trackPicklistSelects.push(e); }
+    else {
+      this.trackPicklistSelects.push(newPicklist);
+    }
+
+    if(this.invalidValidationGroup != null) {
+      this.invalidValidationGroup.validate();
+    }
   }
 
-  onRemovePicklistSelected(e, index) {
+  onRemovePicklistSelected(id, index) {
+    //const idIndex = this.systemForEstimate.pickLists.findIndex(x => x.tid == id);
+
     this.systemForEstimate.pickLists.splice(index, 1);
+
     this.trackPicklistSelects.splice(index, 1);
   }
 
+  onSaveSystem(e) {
+    this.scrolledRemoveBtn = false;
 
-  onFormSubmit(e) {
-    if (this.systemForEstimate.jobItem) {
-      this.systemForEstimate.pickLists.forEach(x =>
-        x.jobItem = true
-      );
-    }
+    const systemNameValidator = e.validationGroup.validate();
 
-    if (!this.systemForEstimate.jobItem) {
+    if (systemNameValidator.isValid) {
+      this.invalidValidationGroup = null;
       this.systemForEstimate.pickLists = this.trackPicklistSelects;
-    }
 
-    this.saveChanges.emit(this.systemForEstimate);
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+      this.saveChanges.emit(this.systemForEstimate);
+      this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
+    }
+    else {
+      this.invalidValidationGroup = e.validationGroup;
+    }
   }
 
   onCancel(e) {
     e.stopPropagation();
     this.isHovering = true;
+    this.scrolledRemoveBtn = false;
+    this.systemForEstimate = this.initialModel;
+
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
   }
 
-  addPicklist(event) {
+  addMaterial(event) {
     //dev note...the values would be gathered through a form in a popup
     this.systemForEstimate.pickLists.push({
       id: null,
@@ -91,15 +130,15 @@ export class SystemUpdateComponent implements OnInit {
       used: false,
       imageBase64: null, //deprecated
       estimateId: this.systemForEstimate.estimateId,
-      tid: null,
+      tid: 'new-system-added' + this.numAdded,
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
       discriminator: this.systemForEstimate.discriminator
     });
+    this.numAdded += 1;
     return false;
   }
-
 
   onColorChange(color: string) {
     this.systemForEstimate.color = color;
@@ -120,7 +159,7 @@ export class SystemUpdateComponent implements OnInit {
         onClick: (e) => {
           return true;
         }
-      } ],
+      }],
       showTitle: true
     }).show();
 
@@ -142,13 +181,12 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   isPicklistNameValid(picklistId: string): boolean {
-
     const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
     this.trackPicklistSelects.forEach(x => {
-      if (x.id === picklistId) {
+      if (x.tid === picklistId) {
         picklistRecsCollection.push(x);
       }
-    })
+    });
 
     if (picklistRecsCollection.length > 1) {
       return false;
@@ -156,7 +194,26 @@ export class SystemUpdateComponent implements OnInit {
     else {
       return true;
     }
-
   }
 
+  moveSelectedScheduleItems(event) {
+    let aptrinsicAction: string = null;
+    if(event instanceof MouseEvent) { // comes from click
+      aptrinsicAction = "Click";
+      event.stopPropagation();
+    }
+    else { // Comes from drag drop
+      aptrinsicAction = "Drag";
+    }
+
+    if(this.selectedScheduleItems) {
+      this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.SI_MoveScheduleItems,
+      {
+        [this.aptrinsicService.ListNum] : this.selectedScheduleItems.length,
+        [this.aptrinsicService.Action] : aptrinsicAction
+      });
+    }
+
+    this.moveScheduleItems.emit(this.systemForEstimate);
+  }
 }

@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
@@ -7,13 +7,13 @@ import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/close
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in final pricing screen', () => {
-  const estimateName = generateUniqueName('UK login e2e final pricing');
+  const estimateName = generateUniqueName('UK currency localisation final pricing');
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickFinalPricingTab();

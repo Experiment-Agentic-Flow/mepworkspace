@@ -28,7 +28,7 @@
     <div *ngIf="isExpanded" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;" [style.display]="isExpanded ? 'block' : 'none'">
         <div [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'" style="box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);">
             <twn-tabs tabWidth="350px" linePadding="16px" [reselectTab]="isExpanded && item && item.isNewRow">
-                <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white"
+                <twn-tab id="{{id}}-tab1" tabTitle="{{myTl('tabTitleCosts')}}" icon="common:costtypes" style="background-color:white"
                     [disabled]="itemRow.item.isNewRow">
                     <div *ngIf="isExpanded && itemRow.costItems.length; else noCost">
                         <!-- Don't set height here for below or ExpressionChangedAfterItHasBeenCheckedError will be thrown for dev -->
@@ -72,19 +72,19 @@
                                 </td>
                                 <td>
                                     <div *ngIf=" ! allCostsCentersAreUnselected" style="text-align: left">
-                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoCost1">No Cost Fields</div>
-                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoCost2">Try adding a cost category for this item by selecting from the Cost Types list above.</div>
+                                        <div class="nocost-text" style="font-size: 20px">{{myTl('noCost1')}}</div>
+                                        <div class="nocost-text" style="font-size: 14px">{{myTl('noCost2')}}</div>
                                     </div>
                                     <div *ngIf="allCostsCentersAreUnselected" style="text-align: left">
-                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1 FilteredOut@@ItemRowContainer_NoCost1_FilteredOut">No Cost Information Available</div>
-                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2 FilteredOut@@ItemRowContainer_NoCost2_FilteredOut">Try enabling a cost center filter to view information.</div>
+                                        <div class="nocost-text" style="font-size: 20px">{{myTl('noCost1FilteredOut')}}</div>
+                                        <div class="nocost-text" style="font-size: 14px">{{myTl('noCost2FilteredOut')}}</div>
                                     </div>
                                 </td>
                             </tr>
                         </table>
                     </ng-template>
                 </twn-tab>
-                <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab"
+                <twn-tab id="{{id}}-tab2" tabTitle="{{myTl('tabTitleWbs')}}" icon="common:wbstab"
                     [disabled]="itemRow.item.isNewRow">
                     <!-- Ditto -->
                     <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
@@ -110,8 +110,8 @@
                                 </td>
                                 <td>
                                     <div style="text-align: left">
-                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoWbs1">No WBS Information Available</div>
-                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoWbs2">Try enabling a WBS filter to view information.</div>
+                                        <div class="nocost-text" style="font-size: 20px">{{myTl('noWbs1')}}</div>
+                                        <div class="nocost-text" style="font-size: 14px">{{myTl('noWbs2')}}</div>
                                     </div>
                                 </td>
                             </tr>
@@ -126,8 +126,8 @@
                                     </td>
                                     <td>
                                         <div style="text-align: left">
-                                            <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoWbsTypes1">No WBS Information Available</div>
-                                            <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoWbsTypes2">Try adding one or more WBS for this cost library.</div>
+                                            <div class="nocost-text" style="font-size: 20px">{{myTl('noWbsTypes1')}}</div>
+                                            <div class="nocost-text" style="font-size: 14px">{{myTl('noWbsTypes2')}}</div>
                                         </div>
                                     </td>
                                 </tr>

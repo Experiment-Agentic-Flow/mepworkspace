@@ -1,11 +1,44 @@
 .field-error-message {
-    /* Use min-height to make sure long message won't be clipped at bottom */
-    min-height: 17px;
-    width: 100%;
-    color: #E72B2D;
-    font-family: "Open Sans";
-    font-size: 14px;
-    font-weight: 600;
-    /* Left align in case some messages are long */
-    text-align: left;
+  /* Use min-height to make sure long message won't be clipped at bottom */
+  min-height: 17px;
+  width: 100%;
+  color: #e72b2d;
+  font-family: 'Open Sans';
+  font-size: 14px;
+  font-weight: 600;
+  /* Left align in case some messages are long */
+  text-align: left;
+}
+
+.speech-bubble {
+  background: #ce3c44;
+  border-radius: 0.2em;
+  padding: 5px;
+  font-size: 12px;
+  font-family: open sans;
+  min-width: 90px;
+  max-width: 190px;
+  min-height: 28px;
+  color: white;
+  text-align: center;
+  z-index: 1000;
+}
+
+.speech-bubble-overlay {
+  top: calc(100% + 5px);
+  position: absolute;
+}
+
+.speech-bubble:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: calc(50% - 4px);
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-bottom-color: #ce3c44;
+  border-top: 0;
+  margin-left: -20px;
+  margin-top: -4px;
 }

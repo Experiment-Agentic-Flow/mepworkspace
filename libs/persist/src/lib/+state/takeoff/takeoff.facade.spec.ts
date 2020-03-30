@@ -1,30 +1,20 @@
-import { TakeoffView } from './models/takeoff-model';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
-
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-
 import { NxModule } from '@nrwl/nx';
-
 import { TakeoffEffects } from './takeoff.effects';
 import { TakeoffFacade } from './takeoff.facade';
-
 import { TakeoffRecordsLoaded } from './takeoff.actions';
-import {
-  TakeoffState,
-  initialTakeoffState,
-  takeoffReducer
-
-} from './takeoff.reducer';
+import { takeoffReducer } from './takeoff.reducer';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { of } from 'rxjs';
-import { TakeoffDataModel } from './models/takeoff-model';
 import { TakeoffService } from './services/takeoff.service';
-import { AuditTrailRecord } from './interfaces/takeoffObjects';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CANVAS_OBJECT_TYPE, CanvasObject, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
+import { TakeoffState, initialTakeoffState, TakeoffDataModel, AuditTrailRecord, TakeoffView, CanvasObject, 
+  CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 
 
@@ -48,6 +38,7 @@ describe('TakeoffFacade', () => {
       footerPriceTotal: null,
       canvasMetrics: [],
       auditTrail: [],
+      newRun: null,
       takeoffSaving: false,
       takeoffDeleting: false,
       runActive: false,
@@ -68,10 +59,12 @@ describe('TakeoffFacade', () => {
 
       @NgModule({
         imports: [
+          TranslocoTestingModule,
           StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
           EffectsModule.forFeature([TakeoffEffects])
         ],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
           TakeoffFacade,
           { provide: LogsFacade, useFactory: () => logsFacade},
           { provide: PersistConfigService, useValue: {} },

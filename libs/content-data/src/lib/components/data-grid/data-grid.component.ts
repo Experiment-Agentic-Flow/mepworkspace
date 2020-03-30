@@ -46,7 +46,7 @@ export class DataGridComponent implements OnInit {
 
     this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => {
       this.isUkLicense = result;
-      if(this.isUkLicense){
+      if (this.isUkLicense) {
         this.sortingMode = 'none';
         this.enableHeaderFilterAndSearch = false;
       }
@@ -55,7 +55,7 @@ export class DataGridComponent implements OnInit {
     this.searchResults$
       .pipe(
         map(results => {
-          if(!this.firstInit) {
+          if (!this.firstInit) {
             this.contentDataService.showGridSpinner(false);
             this.contentDataService.setIsSearchingStatus(false);
 
@@ -126,12 +126,17 @@ export class DataGridComponent implements OnInit {
     if (event.data.tsiItemCode) {
       this.contentDataService.showDetailsSpinner(true);
       this.contentDataService.showItemDetails(false);
+      this.contentDataService.showNoItemDetails(false);
     }
   }
 
   onOptionChanged(event) {
-    if(this.isUkLicense){
-      if (event.fullName === "paging.pageIndex") {
+    if (event.fullName === 'paging.pageIndex') {
+      //deselect rows when switching pages
+      const keys = this.dataGrid.instance.getSelectedRowKeys();
+      this.dataGrid.instance.deselectRows(keys);
+
+      if (this.isUkLicense) {
         //cancel previous request
         this.contentDataFacade.cancelLoadPaging();
 
@@ -143,12 +148,12 @@ export class DataGridComponent implements OnInit {
         this.contentDataFacade.clearSelectedId();
 
         //skip and take handle the number of items per page
-        let skip = this.pageSize*event.value;
+        const skip = this.pageSize * event.value;
         const take = this.pageSize;
-        let itemsOnPage = this.searchResult.slice(skip, skip + take);
+        const itemsOnPage = this.searchResult.slice(skip, skip + take);
 
         //check if items are already loaded for this page
-        if(this.itemsAreLoaded(itemsOnPage)){
+        if (this.itemsAreLoaded(itemsOnPage)) {
           //reset these in order to not show spinner and show datagrid lines when items are loaded
           this.showRowAndColumnLines = true;
           this.contentDataService.showGridSpinner(false);
@@ -167,11 +172,11 @@ export class DataGridComponent implements OnInit {
     }
   }
 
-  itemsAreLoaded(itemsOnPage: LuckinsSearchResultsViewModel[]): boolean{
+  itemsAreLoaded(itemsOnPage: LuckinsSearchResultsViewModel[]): boolean {
     let isLoaded = true;
-    for(let item of itemsOnPage){
+    for (const item of itemsOnPage) {
       //check by catalogueNumber (should be set when item was previously loaded) if item is loaded
-      if(item.catalogueNumber == null){
+      if (item.catalogueNumber == null) {
         isLoaded = false;
         break;
       }

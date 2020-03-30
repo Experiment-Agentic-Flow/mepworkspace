@@ -14,10 +14,12 @@ import { WbsComponent } from '../../../containers/wbs/wbs.component';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
@@ -29,14 +31,15 @@ describe('WbsSettingsComponent', () => {
         return of([]);
       },
       get getUpdated$() {
-        return of([0]);
+        return of(undefined);
       },
       get updateError$() {
         return of([]);
       },
       loadAllSystemWbses() {},
       updateWbsType(id: string, patch: JsonPatch) {},
-      clearWbsTypeUpdateError() {}
+      clearWbsTypeUpdateError() {},
+      clearUpdatedWbsType() {}
     };
 
     const costLibraryServiceStub = <any>{
@@ -50,7 +53,7 @@ describe('WbsSettingsComponent', () => {
         return of([]);
       },
       get getUpdated$() {
-        return of([]);
+        return of(undefined);
       },
 
       loadAll() {},
@@ -58,7 +61,7 @@ describe('WbsSettingsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TwineCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
+      imports: [TwineCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsSettingsComponent,
         WbsSettingsLevelComponent,
@@ -110,9 +113,8 @@ describe('WbsSettingsComponent', () => {
 
   it('should not create Wbs with more than 35 char length', () => {
     const maxLength = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJ';
-
-    component.name.value = maxLength;
-    component.validateNameKey();
+    component.name.setInitialValue(maxLength);
+    component.name.validateKey();
     expect(component.name.errorCode).toBeTruthy();
   });
 

@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -28,13 +28,13 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 34.00,
-            unitPrice: 2999.99,
+            unitPrice: 17.80,
             discountMultiplier: 1.000,
-            unitLabor: 1.027,
-            netPrice: 2999.99
+            unitLabor: 1.185,
+            netPrice: 17.80
         },
         {
             id: '1',
@@ -44,13 +44,13 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 129.00,
-            unitPrice: 2999.99,
-            unitLabor: 1.027,
+            unitPrice: 17.80,
             discountMultiplier: 1.000,
-            netPrice: 2999.99
+            unitLabor: 1.185,
+            netPrice: 17.80
         },
         {
             id: '2',
@@ -60,13 +60,13 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '4',
             quantity: 129.00,
-            unitPrice: 4589.99,
-            unitLabor: 2.333,
+            unitPrice: 60.65,
+            unitLabor: 3.630,
             discountMultiplier: 1.000,
-            netPrice: 4589.99
+            netPrice: 60.65
         },
         {
             id: '3',
@@ -79,15 +79,15 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
             quantity: 2.00,
-            unitPrice: 49.99,
-            unitLabor: 0.250,
+            unitPrice: 120.50,
+            unitLabor: 0.683,
             discountMultiplier: 1.000,
-            netPrice: 49.99
+            netPrice: 120.50
         },
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName1, fileName2], [dataArray.slice(0, 3),dataArray.slice(3, 4)]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -119,7 +119,7 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
 
         const displayedTotolLaborSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('E1.1 - Trimble WCO');
 
-        expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup1);
+        expect(displayedTotolLaborSummaryForGroup).toContain(expectedTotalLaborSummaryForGroup1);
     })
 
     it('Test02 ensure that total labor summary is correct for group - group 2', async () => {
@@ -128,7 +128,7 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
 
         const displayedTotolLaborSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('E2.1 - Trimble WCO');
 
-        expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup2);
+        expect(displayedTotolLaborSummaryForGroup).toContain(expectedTotalLaborSummaryForGroup2);
     })
 
     it('Test03 ensure that labor total is correct', async () => {
@@ -139,16 +139,4 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
 
         expect(displayedLaborTotal).toEqual(expectedLaborTotal + ' hrs');
     })
-
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec8-total-labor-summary-and-multi-level-grouping-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
 });

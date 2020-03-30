@@ -1,15 +1,11 @@
 import { Injectable } from '@angular/core';
-
 import { Store } from '@ngrx/store';
-
-import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled } from './takeoff.actions';
-import { TakeoffDeleteRequest } from './models/takeoff-delete';
-import { TakeoffViewModel } from './models/takeoff-model'
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff,
+   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun } from './takeoff.actions';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { DateutilsService } from '@hcworkspace/utils-common';
-import { CanvasCommand } from '@hcworkspace/canvas';
+import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +27,7 @@ export class TakeoffFacade {
   takeoffDeleting$ = this.store.select(takeoffQuery.getTakeoffDeleting);
 
   runActive$ = this.store.select(takeoffQuery.getRunActive);
+  newRun$ = this.store.select(takeoffQuery.getNewRun);
   runValid$ = this.store.select(takeoffQuery.getRunValid);
 
   private _isTicksheetCollapsed$ = new BehaviorSubject(false);
@@ -111,16 +108,32 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  runStarted(takeoffId: string){
-    this.store.dispatch(new RunStarted(takeoffId));
+  startRun(drawingId: string, estimateId: string, options?: any) {
+    this.store.dispatch(new StartNewRun(drawingId, estimateId, options));
   }
 
-  runEnded(takeoffId: string){
-    this.store.dispatch(new RunEnded(takeoffId));
+  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){
+    this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense));
   }
 
-  runCancelled(takeoffId: string){
-    this.store.dispatch(new RunCancelled(takeoffId));
+  updateNewRunQuantity(quantity: number, isUkLicense: boolean){
+    this.store.dispatch(new UpdateNewRunQuantity(quantity, isUkLicense));
+  }
+
+  endRun(){
+    this.store.dispatch(new EndNewRun(false, null));
+  }
+
+  endNewRun(autoRun: boolean, includes?: RunIncludes){
+    this.store.dispatch(new EndNewRun(autoRun, includes));
+  }
+
+  cancelNewRun(){
+    this.store.dispatch(new CancelNewRun());
+  }
+
+  runCancelled(){
+    this.store.dispatch(new NewRunCancelled());
   }
 
   deleteTakeoff(drawingId: string, deleteId: any) {
@@ -128,7 +141,6 @@ export class TakeoffFacade {
       drawingId: drawingId,
       groupId: deleteId
     };
-    //console.log('delteFacadecalled');
     this.store.dispatch(new DeleteTakeoff(data));
   }
 

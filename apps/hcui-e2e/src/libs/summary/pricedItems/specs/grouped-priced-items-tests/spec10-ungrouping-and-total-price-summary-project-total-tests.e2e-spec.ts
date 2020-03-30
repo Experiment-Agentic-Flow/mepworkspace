@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -104,7 +104,7 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName1, fileName2], [dataArray.slice(0, 3),dataArray.slice(3, 6)]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -133,7 +133,7 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
 
         const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)');
 
-        expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup1);
+        expect(displayedTotolPriceSummaryForGroup).toContain(expectedTotalPriceSummaryForGroup1);
     })
 
     it('Test02 ensure that total price summary is correct for group when ungrouped by drawing column - group 2', async () => {
@@ -148,7 +148,7 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
 
         const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)');
 
-        expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup2);
+        expect(displayedTotolPriceSummaryForGroup).toContain(expectedTotalPriceSummaryForGroup2);
     })
 
     it('Test03 ensure that project total is correct', async () => {
@@ -168,15 +168,5 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec10-ungrouping-and-total-price-summary-project-total-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });

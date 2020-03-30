@@ -2,26 +2,25 @@ import { Store, MemoizedSelector } from '@ngrx/store';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { 
-  LoadSummary, 
-  UpdatePricedItemDiscountMultiplier, 
-  UpdatePricedItemNetPrice, 
-  UpdatePricedItemLaborHours, 
+import {
+  LoadSummary,
+  UpdatePricedItemDiscountMultiplier,
+  UpdatePricedItemNetPrice,
+  UpdatePricedItemLaborHours,
   UpdateSelectedPricedItems,
-  BulkUpdatePricedItemDiscountMultiplier, 
-  SaveSummary, 
-  ApplyPricingUpdate, 
-  UpdatePricedItemVendor} from './summary.actions';
+  BulkUpdatePricedItemDiscountMultiplier,
+  SaveSummary,
+  ApplyPricingUpdate,
+  UpdatePricedItemVendor,
+  SaveAndRefreshPage } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
-import { cold } from 'jasmine-marbles';
 
 
 describe('SummaryFacade', () => {
   let storeStub: Store<SummaryState>;
 
   beforeEach(() => {
-
-    storeStub = storeStub = <any>{
+    storeStub = <any>{
       select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }
@@ -45,9 +44,9 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.saveSummary(<any>{ id: 'summary-id' });
+    subject.saveSummary();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new SaveSummary(<any>{ id: 'summary-id' }));
+    expect(dispatchSpy).toHaveBeenCalledWith(new SaveSummary());
   });
 
   it('pricedItems$ should return the priced items from the store', done => {
@@ -73,12 +72,12 @@ describe('SummaryFacade', () => {
     const selectedItems = ['priced item 1', 'priced item 2'];
 
     spyOn(storeStub, 'select').and.callFake((selector) => {
-      if(selector === summaryQuery.getSelectedPricedItemIds) { 
+      if(selector === summaryQuery.getSelectedPricedItemIds) {
         return of(selectedItems);
     }});
 
     const subject = new SummaryFacade(<any>storeStub);
-    
+
     subject.selectedPricedItemIds$.subscribe(data => {
       expect(data).toEqual(<any>selectedItems);
       done();
@@ -92,7 +91,9 @@ describe('SummaryFacade', () => {
     spyOn(storeStub, 'select').and.callFake((selector) => {
       return of(selector({
         [SUMMARY_FEATURE_KEY]: {
-          summary: {},
+          summary: {
+            pricedItems: []
+          },
           summaryLoaded: true
         }
       }));
@@ -115,7 +116,10 @@ describe('SummaryFacade', () => {
     spyOn(storeStub, 'select').and.callFake((selector) => {
       return of(selector({
         [SUMMARY_FEATURE_KEY]: {
-          summary: { id: 'summary-id' },
+          summary: {
+            id: 'summary-id',
+            pricedItems: []
+          },
           summaryLoaded: true
         }
       }));
@@ -124,7 +128,7 @@ describe('SummaryFacade', () => {
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.summary$.subscribe(data => {
-      expect(data).toEqual(<any>{ id: 'summary-id' });
+      expect(data).toEqual(<any>{ id: 'summary-id', pricedItems: [] });
       expect(summarySpy).toHaveBeenCalled();
       done();
     });
@@ -189,7 +193,7 @@ describe('SummaryFacade', () => {
 
   it('applyPricingUpdate should dispatch an ApplyPricingUpdate action', () => {
 
-    const store = <any>{ 
+    const store = <any>{
       select() { return EMPTY; },
     }
 
@@ -212,4 +216,14 @@ describe('SummaryFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemVendor({ ids: ['id'], vendor: "Sears"}));
   });
 
+  it('saveAndRefreshPage should dispatch a SaveAndRefreshPage action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.saveAndRefreshPage();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new SaveAndRefreshPage());
+  });
 });

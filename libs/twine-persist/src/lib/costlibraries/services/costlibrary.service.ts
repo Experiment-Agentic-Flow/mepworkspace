@@ -6,7 +6,6 @@ import { CrudService } from '../../CrudService';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
-import { LibraryForSpreadsheet } from '../../+state/costlibraries/costlibraries.reducer';
 
 @Injectable({
   providedIn: 'root'
@@ -39,5 +38,9 @@ export class CostLibraryService extends CrudService {
 
   checkWbsTypeIsInUseAndOnline(wbsTypeId: string): Observable<boolean>{
     return this.getRequest<boolean>(`${wbsTypeId}/inUsedAndOnline`);
+  }
+
+  getCostLibrariesWithCostCenters(): Observable<CostLibraryDto[]> {
+    return this.getRequest<CostLibraryDto[]>("LibrariesWithCostCenter");
   }
 }

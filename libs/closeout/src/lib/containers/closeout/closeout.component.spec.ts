@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
-import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, EstimatesFacade, Currency, SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/persist';
+import { CloseoutFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, EquipmentViewModel, GeneralExpenseViewModel, GeneralExpensePayloadModel, LaborPayloadModel, SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/data-models/estimate-models';
 import { ActivatedRoute } from '@angular/router';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Router } from '@angular/router';
 import { Directive, Input, Component } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import * as helper from '@angular/common';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AptrinsicService } from '@hcworkspace/gainsight';
+import { Currency } from '@hcworkspace/utils-common';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -28,13 +30,13 @@ class RouterLinkTestDoubleDirective {
   @Component({ template: '', selector: 'mep-equipmenttab' })
   class EquipmentMockComponent {
     @Input() currencySymbol$: Observable<string>;
-    @Input() equipmentPayloadModel: EquipmentPayloadModel;
+    @Input() payloadModel: EquipmentPayloadModel;
   }
 
   @Component({ template: '', selector: 'mep-getab' })
   class GetabMockComponent {
     @Input() currencySymbol$: Observable<string>;
-    @Input() generalExpensePayloadModel: GeneralExpensePayloadModel;
+    @Input() payloadModel: GeneralExpensePayloadModel;
   }
 
   @Component({ template: '', selector: 'mep-subgrouplist' })
@@ -141,6 +143,7 @@ describe('CloseoutComponent', () => {
         RouterLinkTestDoubleDirective
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ActivatedRoute, useFactory: () => activatedRoute },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: Store, useFactory: () => storeStub },
@@ -177,7 +180,7 @@ describe('CloseoutComponent', () => {
     class EquipmentPayloadModelMock implements EquipmentPayloadModel {
       id: string;
       estimateId: string;
-      equipmentList: import("../../../../../persist/src").EquipmentViewModel[];
+      equipmentList: EquipmentViewModel[];
       equipmentInitialCost: number;
       equipmentTotalCost: number;
     }
@@ -190,7 +193,7 @@ describe('CloseoutComponent', () => {
   it('should save general expense', () => {
     class GeneralExpensePayloadModelMock implements GeneralExpensePayloadModel {
       id: string; estimateId: string;
-      generalExpenseList: import("../../../../../persist/src").GeneralExpenseViewModel[];
+      generalExpenseList: GeneralExpenseViewModel[];
       generalExpenseInitialCost: number;
       generalExpenseTotalCost: number;
 
@@ -404,8 +407,6 @@ describe('CloseoutComponent', () => {
     expect(closeoutFacade.saveLabor).toHaveBeenCalled();
   });
 
-
-
   it('should save general labor calc burden', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
       id: string; estimateId: string;
@@ -459,8 +460,6 @@ describe('CloseoutComponent', () => {
     component.onSaveLabor(laborPayloadModel);
     expect(closeoutFacade.saveLabor).toHaveBeenCalled();
   });
-
-
 
   it('should update footer nav for mep-crewrate', () => {
     const callingComponentMock = 'mep-crewrate';
@@ -577,79 +576,6 @@ describe('CloseoutComponent', () => {
 
   });
 
-  // it('should showPreviousPanel when labor passed', () => {
-
-  //   const panel = 'labor'
-  //   component.selectedPanel = panel;
-
-  //   const callingComponentMock = 'mep-crewrate';
-  //   component.callingComponetRef = callingComponentMock;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-
-  // it('should showPreviousPanel when equipment passed', () => {
-
-  //   const panel = 'equipment'
-  //   component.selectedPanel = panel;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-
-  // it('should showPreviousPanel when ge passed', () => {
-
-  //   const panel = 'ge'
-  //    component.selectedPanel = panel;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-
-  // it('should showPreviousPanel when subContractors passed', () => {
-
-  //   const panel = 'subContractors'
-  //   component.selectedPanel = panel;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-  // it('should showPreviousPanel when final passed', () => {
-
-  //   const panel = 'final'
-  //   component.selectedPanel = panel;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-
-
   it('should showNextPanelNext when labor passed', () => {
 
     const panel = 'labor'
@@ -657,8 +583,6 @@ describe('CloseoutComponent', () => {
 
     const callingComponentMock = 'mep-crewrate';
     component.callingComponetRef = callingComponentMock;
-  //  const spyshowLabor = spyOn(component, 'showLabor')
-
     const translocoService = TestBed.get(TranslocoService);
     const translateSpy = spyOn(translocoService, 'translate');
 
@@ -669,25 +593,19 @@ describe('CloseoutComponent', () => {
 
   });
 
-
   it('should showNextPanel when equipment passed', () => {
 
     const panel = 'equipment'
     component.selectedPanel = panel;
-   // const spyshowLabor = spyOn(component, 'showLabor')
-
     component.showNextPanel();
     expect(component.showGE).toBeTruthy();
 
   });
 
-
   it('should showNextPanel when ge passed', () => {
 
     const panel = 'ge'
-     component.selectedPanel = panel;
-  //  const spyshowLabor = spyOn(component, 'showLabor')
-
+    component.selectedPanel = panel;
     component.showNextPanel();
     fixture.detectChanges();
 
@@ -695,12 +613,10 @@ describe('CloseoutComponent', () => {
 
   });
 
-
   it('should showNextPanel when subContractors passed', () => {
 
     const panel = 'subContractors'
     component.selectedPanel = panel;
-  //  const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showNextPanel();
     fixture.detectChanges();
@@ -708,19 +624,6 @@ describe('CloseoutComponent', () => {
     expect(component.showFinal).toBeTruthy();
 
   });
-
-//   it('should showNextPanel when final passed', () => {
-
-//     const panel = 'final'
-//     component.selectedPanel = panel;
-//  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-//     component.showNextPanel();
-//     fixture.detectChanges();
-
-//     expect(component.showLabor).toBeTruthy();
-
-//   });
 
   it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol$', () => {
     const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);

@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { MaterialPricingModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { MaterialPricingModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-finalmaterial',

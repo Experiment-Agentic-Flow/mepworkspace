@@ -1,3 +1,5 @@
+import { Product } from "@hcworkspace/data-models/estimate-models";
+
 export const environment = {
     isUnitTestEnvironment : false,
     production : true,
@@ -11,9 +13,9 @@ export const environment = {
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     licenseURI : "https://services.trimbleplatform.com/licenses",
     estimateURI : "https://services.trimbleplatform.com/estimates/estimate",
-    consumerURI : "https://services.trimbleplatform.ninja/estimates/consumer",
-    picklistURI : "https://services.trimbleplatform.ninja/estimates/picklist/v2",
-    systemURI : "https://services.trimbleplatform.ninja/estimates/system/v2",
+    consumerURI : "https://services.trimbleplatform.com/estimates/consumer",
+    picklistURI : "https://services.trimbleplatform.com/estimates/picklist",
+    systemURI : "https://services.trimbleplatform.com/estimates/system",
     honeycombProductSKU : "HON-LCC-PROD-D",
     takeoffURI : "https://services.trimbleplatform.com/takeoffs",
     takeoffV2_URI: "https://services.trimbleplatform.com/takeoffs/V2",
@@ -28,6 +30,8 @@ export const environment = {
     pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
     mcaaWebLemURI : "https://services.trimbleplatform.com/mcaaweblems",
 
+    scheduleItemsURI : "https://services.trimbleplatform.com/estimates/scheduleitem",
+
     socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
 
@@ -35,13 +39,22 @@ export const environment = {
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
     featureFlagURI : "https://services.trimbleplatform.com/featureflags",
 
-    productSKU : "SUB-TRUEST-12M",
-    trialproductSKU : "SOF-TRUEST-TRIAL",
+    productSKUs: [
+      <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+    ],
+    trialproductSKUs: [
+      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: ' TRIAL', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: ' TRIAL', regions: ['UK', 'CH'] }
+    ],
 
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-prd.trimblepaas.com/account",
-
-    useTakeoffV2: false
+    useTakeoffV2: true,
+    companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
+    contractManagementAppURI: "https://test.mep-jasper.com",
+    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
 };
+

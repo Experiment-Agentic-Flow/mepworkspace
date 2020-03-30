@@ -1,6 +1,7 @@
-import { PickListViewModel, ItemService } from '@hcworkspace/persist';
+import { ItemService } from '@hcworkspace/persist';
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
+import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'

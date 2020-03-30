@@ -1,143 +1,236 @@
-// import { TestBed, async } from '@angular/core/testing';
-// import { AppComponent } from './app.component';
-// import { Component, Input, Directive } from '@angular/core';
-// import { RouterTestingModule } from '@angular/router/testing';
-// import { Store, StoreModule } from '@ngrx/store';
-// import { of, empty, ReplaySubject, BehaviorSubject, pipe, Subject } from 'rxjs';
-// import { By } from '@angular/platform-browser';
-// import { getTestScheduler, hot, cold } from 'jasmine-marbles';
-// import { Router, NavigationStart, NavigationEnd } from '@angular/router';
-// import * as operators from 'rxjs/operators';
-// import { TestScheduler } from 'rxjs/testing';
-// import { LoggerModule } from '@hcworkspace/logger';
-// import { EffectsModule } from '@ngrx/effects';
-// import { OrchestrationEffects } from './+state/orchestration.effects';
-// import { PersistConfigService } from '@hcworkspace/persist';
-// import { HttpClientTestingModule } from '@angular/common/http/testing';
-// import { DataPersistence } from '@nrwl/nx';
-// import { LoggerConfigService } from '@hcworkspace/logger';
+import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
+import { NavigationService } from './services/navigation.service';
+import { TestBed, async, ComponentFixture } from '@angular/core/testing';
+import { AppComponent } from './app.component';
+import { Component, Input, Directive } from '@angular/core';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { Router, Routes } from '@angular/router';
+import { LoggerConfigService } from '@hcworkspace/logger';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { DataPersistence } from '@nrwl/nx';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { HttpClientModule } from '@angular/common/http';
+import { ProductSetupService } from './services/product-setup.service';
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'dx-popover', template: '' })
-// class DxPopoverStubComponent {
-//   @Input() visible;
-//   @Input() closeOnOutsideClick;
-// }
+@Component({ selector: 'mep-parentnav', template: '' })
+class MepParentNavStubComponent {
+  @Input() menuData$;
+  @Input() showTopNav;
+}
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'mep-active-user', template: '' })
-// class MepActiveUserStubComponent { }
+@Component({ selector: 'mep-settings-menu', template: '' })
+class SettingsMenuStubComponent { }
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'mep-parentnav', template: '' })
-// class MepParentNavStubComponent {
-//   @Input() menuData;
-// }
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
 
-// // tslint:disable-next-line:directive-selector
-// @Directive({ selector: '[dxTemplateOf]' })
-// class DxTemplateStubDirective {
-//   @Input() dxTemplateOf;
-// }
+@Component({ selector: 'hotkeys-cheatsheet', template: '' })
+class CheatSheetStubComponent { }
 
-// @Directive({ selector: '[mepBusy]' })
-// class BusyStubDirective {
-//   @Input() mepBusy;
-//   @Input() mepBusySize;
-// }
+@Component({ template: '' })
+class StubComponent { }
 
-// xdescribe('AppComponent', () => {
-//   beforeEach(async(() => {
-//     let subject = new Subject();
-//     let events = subject.asObservable();
-//     const routerStub = {
-//        events : events
-//     }
+describe('AppComponent', () => {
+  let subject: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+  let routes: Routes;
 
-//     TestBed.configureTestingModule({
-//       imports: [HttpClientTestingModule, RouterTestingModule, LoggerModule, StoreModule.forRoot({}), EffectsModule.forRoot([OrchestrationEffects])],
-//       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
-//         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective],
-//       providers: [
-//         DataPersistence,
-//         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => of() }) },
-//         { provide: Router, useFactory: () => routerStub },
-//         { provide: PersistConfigService, useValue: {}},
-//         { provide: LoggerConfigService, useValue: {}}
-//       ]
-//     }).compileComponents();
-//   }));
+  beforeEach(async(() => {
+    routes = [
+      { path: 'takeoff', component: StubComponent },
+      { path: 'ticksheet', component: StubComponent },
+      { path: 'eula', component: StubComponent },
+      { path: 'region', component: StubComponent },
+      { path: 'customers', component: StubComponent }
+    ];
 
-//   it('should create the app', async(() => {
+    const storeStub = {
+      select: () => of(),
+      dispatch: () => { },
+      pipe: () => of()
+    };
+    const navigationServiceStub: NavigationService = <any>{
+      get menuItems$() {
+        return;
+      }
+    };
+    const authFacadeStub: AuthFacade = <any>{
+      get sessionToken$() {
+        return of('token123');
+      },
+      get isLogRocketEnabled$() {
+        return of(true);
+      }
+    };
+    const customerFacadeStub: CustomerFacade = <any>{
+      get sku$() {
+        return of(null);
+      }
+    };
+    const productSetupStub: ProductSetupService = <any>{
+      setFavicon() {},
+      getHeaderIcon() {},
+      setGenericPage() {},
+      getProduct() {}
+    };
 
-//     const fixture = TestBed.createComponent(AppComponent);
-//     const subject = fixture.debugElement.componentInstance;
+    TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule.withRoutes(routes),
+        HttpClientModule,
+        FeatureToggleModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
+      ],
+      declarations: [
+        AppComponent,
+        MepParentNavStubComponent,
+        BusyStubDirective,
+        SettingsMenuStubComponent,
+        CheatSheetStubComponent,
+        StubComponent
+      ],
+      providers: [
+        DataPersistence,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Store, useFactory: () => storeStub },
+        { provide: NavigationService, useFactory: () => navigationServiceStub },
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthConfigService, useValue: {} },
+        { provide: LoggerConfigService, useValue: {} },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: ProductSetupService, useFactory: () => productSetupStub }
+      ]
+    }).compileComponents();
+  }));
 
-//     expect(subject).toBeTruthy();
-//   }));
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
 
-//   it('should toggle a busy indicator when app navigation is taking longer than the specified duration', () => {
+    const linkElement = document.createElement('link');
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+  });
 
-//     const router = TestBed.get(Router);
+  it('should create the app', () => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    expect(subject).toBeTruthy();
+  });
 
-//     const scheduler = new TestScheduler((actual, expected) => {
-//       expect(actual).toEqual(expected);
-//     });
+  it('should set isMenuHidden false when route url is /takeoff', async done => {
+    const router: Router = TestBed.get(Router);
 
-//     // tslint:disable-next-line:no-shadowed-variable
-//     scheduler.run(({ hot, expectObservable }) => {
+    router.navigate(['/takeoff']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
 
-//       // emit navigation start, wait 300ms and then emit navigation end.
-//       spyOnProperty(router, 'events').and.returnValue(hot('a 300ms b', { a: new NavigationStart(1, ''), b: new NavigationEnd(1, '', '') }));
+      expect(subject.isMenuHidden).toBe(false);
+      done();
+    });
+  });
 
-//       const fixture = TestBed.createComponent(AppComponent);
-//       fixture.detectChanges();
+  it('should set isMenuHidden false when route url is /ticksheet', async done => {
+    const router: Router = TestBed.get(Router);
 
-//       expectObservable(fixture.componentInstance.showBusy$).toBe('250ms a 50ms b', { a: true, b: false })
-//     });
-//   });
+    router.navigate(['/ticksheet']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
 
-//   it('should NOT display a busy indicator if app navigation completes within the specified duration', () => {
-//     const router = TestBed.get(Router);
+      expect(subject.isMenuHidden).toBe(false);
+      done();
+    });
+  });
 
-//     const scheduler = new TestScheduler((actual, expected) => {
-//       expect(actual).toEqual(expected);
-//     });
-//     // tslint:disable-next-line:no-shadowed-variable
-//     scheduler.run(({ hot, expectObservable }) => {
+  it('should set isMenuHidden true when route url is not /ticksheet or /takeoff', async done => {
+    const router: Router = TestBed.get(Router);
 
-//       // emit navigation start, wait 100ms and then emit navigation end.
-//       spyOnProperty(router, 'events').and.returnValue(hot('a 100ms b', { a: new NavigationStart(1, ''), b: new NavigationEnd(1, '', '') }));
+    router.navigate(['/region']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
 
-//       const fixture = TestBed.createComponent(AppComponent);
-//       fixture.componentInstance.ngOnInit();
+      expect(subject.isMenuHidden).toBe(true);
+      done();
+    });
+  });
 
-//       expectObservable(fixture.componentInstance.showBusy$).toBe('- 100ms (a)', { a: false})
-//     });
+  it('should set isLogoHidden true and call setGenericPage when route url is /region', async done => {
+    const router: Router = TestBed.get(Router);
+    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
-//   });
+    router.navigate(['/region']).then(() => {
+      expect(subject.isLogoHidden).toBe(true);
+      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
+      done();
+    });
+  });
 
-//   it('main content div should have margin-top: 50px when menu is hidden', () => {
-//     const fixture = TestBed.createComponent(AppComponent);
+  it('should set isLogoHidden true and call setGenericPage when route url is /eula', async done => {
+    const router: Router = TestBed.get(Router);
+    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
-//     const subject: AppComponent = fixture.debugElement.componentInstance;
-//     subject.hideMenu = true;
-//     fixture.detectChanges();
+    router.navigate(['/eula']).then(() => {
+      expect(subject.isLogoHidden).toBe(true);
+      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
+      done();
+    });
+  });
 
-//     const mainContent = fixture.debugElement.query(By.css('#main-content'));
+  it('should set isLogoHidden true and call setGenericPage when route url is /customers', async done => {
+    const router: Router = TestBed.get(Router);
+    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
-//     expect(mainContent.styles['margin-top']).toBe('50px');
-//   });
+    router.navigate(['/customers']).then(() => {
+      expect(subject.isLogoHidden).toBe(true);
+      expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
+      done();
+    });
+  });
 
-//   it('main content div should have margin-top: 100px when menu is visable', () => {
-//     const fixture = TestBed.createComponent(AppComponent);
+  it('should set isLogoHidden false and call setFavicon when route url is not /region, /eula or /customers', async done => {
+    const router: Router = TestBed.get(Router);
+    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const productSetupServiceSpy = spyOn(productSetupService, 'setFavicon');
+    const product = 'TRUEST';
+    spyOn(productSetupService, 'getProduct').and.returnValue(product);
 
-//     const subject: AppComponent = fixture.debugElement.componentInstance;
-//     subject.hideMenu = false;
-//     fixture.detectChanges();
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
 
-//     const mainContent = fixture.debugElement.query(By.css('#main-content'));
+    router.navigate(['/takeoff']).then(() => {
+      expect(subject.isLogoHidden).toBe(false);
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(product);
+      done();
+    });
+  });
 
-//     expect(mainContent.styles['margin-top']).toBe('100px');
-//   });
-// });
+  it('should call getHeaderIcon with TRIMMET product and isMenuHidden variables', () => {
+    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+    const product = 'TRIMMET';
+    spyOn(productSetupService, 'getProduct').and.returnValue(product);
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.headerIcon$.subscribe(() => {
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(product, subject.isMenuHidden);
+    });
+  });
+});

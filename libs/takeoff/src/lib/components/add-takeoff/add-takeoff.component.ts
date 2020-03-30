@@ -1,0 +1,309 @@
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChange,
+  ViewChild,
+  ChangeDetectionStrategy
+} from '@angular/core';
+
+import DataSource from 'devextreme/data/data_source';
+import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+
+@Component({
+  selector: 'mep-add-takeoff',
+  templateUrl: './add-takeoff.component.html',
+  styleUrls: ['./add-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class AddTakeoffComponent implements OnInit, OnChanges {
+  @Input() isRunActive = false;
+  @Input() isRunValid = false;
+  @Input() busy = false;
+  @Input() isDisabled = false;
+  @Input() isStartTakeoffAllowed = false;
+  @Input() newRunOptions = null;
+
+  @Input() groupedSystems: DataSource = null;
+  @Input() systems: FlatSystemsView[] = null;
+  @Input() sizes: string[] = null;
+  @Input() configureMaterialParts: TakeoffPartView[] = null;
+  @Input() selectedSystem: string;
+  @Input() selectedItem: string;
+  @Input() selectedSize: string;
+  @Input() newRun;
+
+  @Output() onStartNewTakeoff = new EventEmitter();
+  @Output() onCancelNewTakeoff = new EventEmitter();
+  @Output() onEndNewTakeoff = new EventEmitter();
+
+  @Output() onAddNewTakeoffSystemChanged = new EventEmitter();
+  @Output() onAddNewTakeoffItemChanged = new EventEmitter();
+  @Output() onAddNewTakeoffSizeChanged = new EventEmitter();
+  @Output() onAddNewTakeoffQuantityChanged = new EventEmitter();
+
+  @Output() onCreateCustomItem = new EventEmitter();
+  @Output() onCreateNewSize = new EventEmitter();
+
+  lockSystem = true;
+  lockItem = false;
+  lockSize = false;
+  manualEdit = false;
+  showNewTakeoffForm = false;
+  openSystem = false;
+
+  newTakeoff: AuditTrailRecord = {
+    takeoffId: '',
+    id: '',
+    quantity: 0,
+    isValid: false,
+    systemColor: '',
+    systemId: '',
+    systemName: '',
+    picklistId: '',
+    picklistName: '',
+    jobItem: false,
+    itemId: '',
+    flatId: '',
+    fittingEntryId: '',
+    type: '',
+    customItem: false,
+    sizeId: '',
+    unitPrice: null,
+    unitLabor: 0,
+    itemName: '',
+    materialName: '',
+    itemType: '',
+    manufacturerName: '',
+    userQuantityEdit: false,
+    drawingName: '',
+    estimateId: '',
+    priceTotal: 0,
+    laborTotal: 0,
+    sortOrder: null,
+    version: 0,
+    catalog: null
+  };
+
+  sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
+  @ViewChild('addNewTakeoffSystemSelect', { static: false }) addNewTakeoffSystemSelect;
+  @ViewChild('tbNewTakeoffQuantity', { static: false }) tbNewTakeoffQuantity;
+  @ViewChild('addNewTakeoffItemSelect', { static: false }) addNewTakeoffItemSelect;
+  @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
+  @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
+
+  constructor() {}
+
+  ngOnInit() {}
+
+  ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
+    for (const propName in changes) {
+      if (changes.hasOwnProperty(propName)) {
+        if (propName === 'newRun') {
+          if (this.newRun && this.newRun.secondaryPayload) {
+            this.setSelectedValues(this.newRun.secondaryPayload);
+            if (this.newRun.secondaryPayload.userQuantityEdit && this.isRunValid) {
+              //user updated quantity manually and hit enter
+              this.endNewTakeoff();
+              this.newTakeoff.quantity = 0;
+              this.tbNewTakeoffQuantity.value = 0;
+            }
+          } else if (!this.newRun) {
+            //newRun was cancelled outside of add takeoff
+            this.resetNewTakeoff();
+          }
+        }
+      }
+    }
+  }
+
+  setSelectedValues(newRun) {
+    const newObject = { ...newRun }; //create a new object so we dont mutate state
+    this.newTakeoff.flatId = newObject.flatId;
+    this.newTakeoff.itemId = newObject.itemId;
+    this.newTakeoff.sizeId = newObject.sizeId;
+
+    if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
+      this.openSystem = false;
+      if (this.addNewTakeoffItemSelect) {
+        setTimeout(
+          (() => {
+            this.addNewTakeoffItemSelect.focus();
+            this.addNewTakeoffItemSelect.open();
+          }).bind(this),
+          250
+        );
+      }
+      //this.addNewTakeoffItemSelect.focus();
+    } else if (this.newTakeoff.itemId && !this.newTakeoff.sizeId) {
+      if (this.sizesSelectBoxNewTakeoff) {
+        setTimeout(
+          (() => {
+            if (this.sizesSelectBoxNewTakeoff) {
+              this.sizesSelectBoxNewTakeoff.instance.focus();
+              this.sizesSelectBoxNewTakeoff.instance.open();
+            }
+          }).bind(this),
+          250
+        );
+      }
+      if (this.sizesSelectBoxNgNewTakeoff) {
+        setTimeout(
+          (() => {
+            this.sizesSelectBoxNgNewTakeoff.focus();
+          }).bind(this),
+          250
+        );
+      }
+    } else if (this.newTakeoff.itemId && this.newTakeoff.sizeId && this.newTakeoff.quantity === 0 && this.newRun.secondaryPayload.quantity ===0) {
+      if (this.tbNewTakeoffQuantity) {
+        setTimeout(
+          (() => {
+            if (this.tbNewTakeoffQuantity) {
+              this.tbNewTakeoffQuantity.instance.focus();
+            }
+          }).bind(this),
+          250
+        );
+      }
+    } else if (!this.newTakeoff.flatId) {
+      if (this.addNewTakeoffSystemSelect) {
+        setTimeout(
+          (() => {
+            if (this.addNewTakeoffSystemSelect) {
+              this.addNewTakeoffSystemSelect.instance.focus();
+              this.addNewTakeoffSystemSelect.instance.open();
+            }
+          }).bind(this),
+          250
+        );
+      }
+    }
+  }
+
+  adjustSystemWidth(e) {
+
+      e.component._popup.option('width', 300);
+
+  }
+
+  //ADD NEW TAKEOFF NEW WORKFLOW METHODS
+  //Start takeoff emits event to fire
+
+  startNewTakeoff() {
+    this.showNewTakeoffForm = true;
+    this.onStartNewTakeoff.emit();
+  }
+
+  endNewTakeoff() {
+    const includes: RunIncludes = {
+      drawingId: '',
+      system: this.lockSystem,
+      item: this.lockItem,
+      size: this.lockSize
+    };
+    this.onEndNewTakeoff.emit(includes);
+  }
+
+  cancelNewTakeoff() {
+    this.resetNewTakeoff();
+    this.onCancelNewTakeoff.emit();
+  }
+
+  private resetNewTakeoff() {
+    this.newTakeoff.takeoffId = '';
+    this.newTakeoff.id = '';
+    this.newTakeoff.quantity = 0;
+    this.newTakeoff.isValid = false;
+    this.newTakeoff.systemColor = '';
+    this.newTakeoff.systemId = '';
+    this.newTakeoff.systemName = '';
+    this.newTakeoff.picklistId = '';
+    this.newTakeoff.picklistName = '';
+    this.newTakeoff.jobItem = false;
+    this.newTakeoff.itemId = '';
+    this.newTakeoff.flatId = '';
+    this.newTakeoff.fittingEntryId = '';
+    this.newTakeoff.type = '';
+    this.newTakeoff.customItem = false;
+    this.newTakeoff.sizeId = '';
+    this.newTakeoff.unitPrice = null;
+    this.newTakeoff.unitLabor = 0;
+    this.newTakeoff.itemName = '';
+    this.newTakeoff.materialName = '';
+    this.newTakeoff.itemType = '';
+    this.newTakeoff.manufacturerName = '';
+    this.newTakeoff.userQuantityEdit = false;
+    this.newTakeoff.drawingName = '';
+    this.newTakeoff.estimateId = '';
+    this.newTakeoff.priceTotal = 0;
+    this.newTakeoff.laborTotal = 0;
+    this.newTakeoff.sortOrder = null;
+    this.newTakeoff.version = 0;
+    this.newTakeoff.catalog = null;
+    this.showNewTakeoffForm = false;
+    this.openSystem = false;
+  }
+
+  addNewTakeoffSystemChanged(event) {
+    if (event && event.value) {
+      this.onAddNewTakeoffSystemChanged.emit(event.value);
+    }
+  }
+
+  addNewTakeoffItemChanged(event) {
+    if (event) {
+      this.onAddNewTakeoffItemChanged.emit(event);
+    }
+  }
+
+  addNewTakeoffSizeChanged(event) {
+    if (event && event.value) {
+      this.onAddNewTakeoffSizeChanged.emit(event);
+    }
+  }
+
+  addNewTakeoffQuantityChanged(event) {
+    console.log('quantitychanged');
+    this.onAddNewTakeoffQuantityChanged.emit(event ? event.value : 0);
+  }
+
+  quantityEnter(event) {
+    let temp = this.newRun;
+    console.log('enterhit');
+    this.endNewTakeoff();
+  }
+
+  itemCustomSearch(searchTerm, itemData) {
+    return (
+      itemData.itemName.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0 ||
+      itemData.product.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0
+    );
+  }
+
+  itemSearchEnterClick() {
+    if (document.getElementsByClassName('ng-option-marked').length === 0) {
+      const createItemDiv = document.getElementById('createNewItemDivNewTakeoff');
+      if (createItemDiv) {
+        createItemDiv.click();
+      }
+    }
+  }
+
+  createCustomItem(itemName: string, picklistId: string) {
+    this.onCreateCustomItem.emit({ itemName: itemName, picklistId: picklistId });
+  }
+
+  createNewSize() {
+    this.onCreateNewSize.emit();
+  }
+
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }
+}

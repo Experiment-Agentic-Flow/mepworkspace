@@ -1,20 +1,17 @@
-<div class="row align-items-center cost-type-rows w-100" style="height: 56px">
+<div class="row align-items-center w-100">
   <!-- uncomment when row indentation is required -->
   <!-- <div class="col-auto h-100" [ngStyle]="{'padding-left': getPaddingBasedOnLevels(level.levelNo)+'px'}"></div> -->
 
-  <div class="col h-100">
-    <wbs-item-row class="w-100" [wbs]="wbs" [parentWbses]="parentWbses"
-      [wbsHierarchies]="wbsHierarchies" [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
+  <div class="col">
+    <wbs-item-row class="w-100" [wbs]="wbs" [parentWbses]="parentWbses" [wbsHierarchies]="wbsHierarchies"
+      [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
     </wbs-item-row>
   </div>
 </div>
-<div *ngIf="wbs?.isExpanded">
-  <wbs-items-container *ngFor="let child of wbs?.children" [wbs]="child"
-    [wbsHierarchies]="wbsHierarchies" [parentWbses]="parentWbses" [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
-  </wbs-items-container>
+<div class="row" *ngIf="wbs?.isExpanded">
+  <div class="col">
+    <wbs-items-container *ngFor="let child of wbs?.children" [wbs]="child" [wbsHierarchies]="wbsHierarchies"
+      [parentWbses]="parentWbses" [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
+    </wbs-items-container>
+  </div>
 </div>
-<ng-container>
-  <span hidden id="WbsItemsContainerComponent_WbsDeleted"
-    i18n="Snackbar message for Wbs Items deletion@@WbsItemsContainerComponent_WbsDeleted">WBS Items successfully
-    deleted</span>
-</ng-container>

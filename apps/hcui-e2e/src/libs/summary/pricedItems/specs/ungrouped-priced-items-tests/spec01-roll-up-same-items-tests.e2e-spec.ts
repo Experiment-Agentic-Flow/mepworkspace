@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage} from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
@@ -27,7 +27,7 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             sizeId: '1',
             quantity: 189,
             unitPrice: 6.54,
-            unitLabor: 0.0455,
+            unitLabor: 0.046,
             discountMultiplier: 1.000,
             netPrice: 6.54
         },
@@ -43,7 +43,7 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             sizeId: '1',
             quantity: 193,
             unitPrice: 6.54,
-            unitLabor: 0.0455,
+            unitLabor: 0.046,
             discountMultiplier: 1.000,
             netPrice: 6.54
         },
@@ -146,7 +146,7 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();

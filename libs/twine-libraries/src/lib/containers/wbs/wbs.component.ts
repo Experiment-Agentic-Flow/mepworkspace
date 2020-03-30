@@ -1,12 +1,12 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
+import { WbsSettingsVM, WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
+import { takeUntil, filter } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -23,65 +23,36 @@ export class WbsComponent implements OnInit, OnDestroy {
   isSidePanel: false;
   wbsSettings = new WbsSettingsVM();
   showSettings = false;
+  wbsLoaded = false;
   private unsubscribe = new Subject<void>();
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
+  @ViewChild('wbsSettingsPanel', { static: false }) wbsSettingsPanel: WbsSettingsComponent;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade, private wbsItemsFacade: WbsItemsFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService, private readonly _snackbarService: SnackbarService) {}
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
 
-    this.systemWbsesFacade
-      .getSelectedWbsTypes$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(selectedWbsTypes => {
-        if (selectedWbsTypes) {
-          this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
-          this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
-          this.setBreadcrumbs(this.wbsTypeData.name);
+    this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
+      if (selectedWbsTypes) {
+        this.wbsLoaded = true;
+        this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
+        this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
+        this.setBreadcrumbs(this.wbsTypeData.name);
 
-          let wbses: WbsEntities = [];
+          const wbses: WbsEntities = [];
           this.wbsHierarchies
             .filter(t => t.wbses != null && t.wbses.length > 0)
             .forEach(t => {
               wbses.push(...t.wbses);
             });
 
-          let lastModifiedDetails = [];
-          lastModifiedDetails = [this.wbsTypeData, ...this.wbsHierarchies].map(h => {
-            return {
-              lastModified: h.lastModified,
-              lastModifiedBy: h.lastModifiedBy
-            };
-          });
-
           this.wbses = this.formWbses(wbses);
 
-          if (this.wbses.length == 0) {
+          if (this.wbses.length === 0) {
             this.addLevel();
-          } else {
-            lastModifiedDetails.push(
-              ...this.allWbses.map(h => {
-                return {
-                  lastModified: h.wbs.lastModified,
-                  lastModifiedBy: h.wbs.lastModifiedBy
-                };
-              })
-            );
           }
-          let item = lastModifiedDetails.max((item1, item2) => {
-            if (item1.lastModified > item2.lastModified) {
-              return 1;
-            } else if (item1.lastModified < item2.lastModified) {
-              return -1;
-            }
-            return 0;
-          });
-          this.wbsSettings.wbsTypeData = this.wbsTypeData;
-          this.wbsSettings.wbsHierarchies = this.wbsHierarchies;
-          this.wbsSettings.lastModified = item.lastModified;
-          this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
         }
       });
 
@@ -92,11 +63,29 @@ export class WbsComponent implements OnInit, OnDestroy {
         }
       }
     });
+
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        if (this.wbsTypeData) {
+          this.setBreadcrumbs(this.wbsTypeData.name);
+        }
+      });
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        if (this.wbsTypeData) {
+          this.setBreadcrumbs(this.wbsTypeData.name);
+        }
+      });
   }
 
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+    this._snackbarService.clearEntry();
   }
 
   get hasWbsError(): boolean {
@@ -105,16 +94,16 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   addLevel() {
     if (!this.hasWbsError) {
-      this.wbses.forEach(wbs => {
-        wbs.isExpanded = false;
+      this.wbses.forEach(w => {
+        w.isExpanded = false;
       })
 
-      let wbs = new WbsVM();
+      const wbs = new WbsVM();
       wbs.workBreakDownTypeId = this.wbsHierarchies[0].id;
       wbs.parentWorkBreakDownId = null;
       wbs.wbsType = this.wbsHierarchies[0];
 
-      let wbsRow = EditingWbsRow.fromWbsVM(wbs);
+      const wbsRow = EditingWbsRow.fromWbsVM(wbs);
       wbsRow.levelNo = 1;
       wbsRow.isRowSelected = true;
       this.wbses.push(wbsRow);
@@ -122,7 +111,7 @@ export class WbsComponent implements OnInit, OnDestroy {
       EditingWbsRow.errorId = 'new';
 
       setTimeout(() => {
-        if (wbsRow.codeInput) {
+        if (wbsRow.codeInput && wbsRow.codeInput.input && wbsRow.codeInput.input.nativeElement) {
           wbsRow.codeInput.input.nativeElement.focus();
         }
       }, 0);
@@ -132,21 +121,21 @@ export class WbsComponent implements OnInit, OnDestroy {
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
-    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries/wbsType']);
+    this.breadcrumbItems.push([this.translation.translate('wbs.breadcrumbTitle'), '/libraries/wbsType']);
     this.breadcrumbItems.push([libName, '']);
   }
 
   formWbses(wbses: WbsEntities): EditingWbsRow[] {
-    let result: EditingWbsRow[] = [];
+    const result: EditingWbsRow[] = [];
 
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId == null)
       .forEach(wbs => {
-        let wbsVM = new WbsVM();
+        const wbsVM = new WbsVM();
         wbsVM.loadFromDto(wbs);
         wbsVM.wbsType = this.wbsHierarchies[0];
 
-        let wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
         wbsRow.levelNo = 1;
         result.push(wbsRow);
         this.allWbses.push(wbsRow);
@@ -159,14 +148,14 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   formWbes(wbses: WbsEntities, parentWbs: EditingWbsRow) {
     wbses
-      .filter(wbs => wbs.parentWorkBreakDownId == parentWbs.wbs.id)
+      .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
       .forEach(wbs => {
-        let wbsVM = new WbsVM();
+        const wbsVM = new WbsVM();
         wbsVM.loadFromDto(wbs);
         wbsVM.parent = parentWbs.wbs;
         wbsVM.wbsType = this.wbsHierarchies[parentWbs.levelNo];
 
-        let wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
         wbsRow.levelNo = parentWbs.levelNo + 1;
         wbsRow.editingWbsRowParent = parentWbs;
         parentWbs.children.push(wbsRow);
@@ -179,23 +168,49 @@ export class WbsComponent implements OnInit, OnDestroy {
   openSettings() {
     if (this.settingsPanel) {
       this.showSettings = true;
+      let lastModifiedDetails = [];
+      lastModifiedDetails = [this.wbsTypeData, ...this.wbsHierarchies].map(h => {
+        return {
+          lastModified: h.lastModified,
+          lastModifiedBy: h.lastModifiedBy
+        };
+      });
+      lastModifiedDetails.push(
+        ...this.allWbses.filter(wbs => wbs.wbs.lastModified && wbs.wbs.lastModifiedBy).map(h => {
+          return {
+            lastModified: h.wbs.lastModified,
+            lastModifiedBy: h.wbs.lastModifiedBy
+          };
+        })
+      );
+      const item = lastModifiedDetails.max((item1, item2) => {
+        if (item1.lastModified > item2.lastModified) {
+          return 1;
+        } else if (item1.lastModified < item2.lastModified) {
+          return -1;
+        }
+        return 0;
+      });
+      this.wbsSettings.wbsTypeData = this.wbsTypeData;
+      this.wbsSettings.wbsHierarchies = this.wbsHierarchies;
+      this.wbsSettings.lastModified = item.lastModified;
+      this.wbsSettings.lastModifiedBy = item.lastModifiedBy;
+      this.wbsSettingsPanel.loadWbsSettingsData(this.wbsSettings, true);
       this.settingsPanel.show();
     }
   }
 
   onCloseSettings() {
     this.showSettings = false;
-    let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+    const wbs = this.allWbses.find(w => w.wbsHasError);
 
-    if(wbs){
+    if (wbs) {
       wbs.setFocusOnErrorElement();
     }
   }
 
-  onScroll(event: MouseEvent) {
+  onScroll() {
     // TwineCommon.hideDropdownOnScroll();
     // event.stopPropagation();
   }
-
-
 }

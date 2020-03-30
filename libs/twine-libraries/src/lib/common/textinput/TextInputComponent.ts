@@ -11,8 +11,9 @@ import {
   SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { TextInputLogic } from './TextInputLogic';
+import * as $ from 'jquery';
 
 @Component({
   selector: 'text-input',
@@ -20,7 +21,7 @@ import { TextInputLogic } from './TextInputLogic';
   styleUrls: ['./TextInputComponent.css']
 })
 export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
-  @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: false }) input: ElementRef;
+  @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: true }) input: ElementRef;
 
   @Input() id: string;
   // TODO: Wrap A6's FormControl inside TIL
@@ -53,6 +54,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() alwaysShowLabel: boolean = false;
   @Input() includeMagicLabel: boolean;
 
+  @Input() isBubbleErrorToolTip: boolean = false;
+
   // Size
   get divHeight(): string {
     if (this._divHeight !== undefined) {
@@ -64,6 +67,9 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     this._divHeight = height;
   }
   private _divHeight: string;
+
+  // For some reason, if parent is wide (> 345px), 100% in CSS may not work, so add this prop to set exact width
+  @Input() divWidth: string = "100%";
 
   // Styles/classes
   @Input() inheritBackground: boolean = false;
@@ -271,7 +277,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 index = 0;
               }
 
-              (focusable[index] as HTMLElement).focus();
+              let element = focusable[index] as HTMLElement;
+
+              if (element) {
+                element.focus();
+              }
             }
           }
         }
@@ -314,17 +324,19 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         if (i.type == 'text') tabToInputs.push(i);
       });
 
-      let index = -1;
-      let activeIndex = tabToInputs.indexOf(activeElement);
-      if (reverseDirection) {
-        if (activeIndex == 0) index = tabToInputs.length - 1;
-        else index = activeIndex - 1;
-      } else {
-        index = (activeIndex + 1) % tabToInputs.length;
-      }
+      if (tabToInputs) {
+        let index = -1;
+        let activeIndex = tabToInputs.indexOf(activeElement);
+        if (reverseDirection) {
+          if (activeIndex == 0) index = tabToInputs.length - 1;
+          else index = activeIndex - 1;
+        } else {
+          index = (activeIndex + 1) % tabToInputs.length;
+        }
 
-      if (index >= 0 && index < tabToInputs.length) {
-        nextInput = tabToInputs[index];
+        if (index >= 0 && index < tabToInputs.length) {
+          nextInput = tabToInputs[index];
+        }
       }
     } catch (ex) {
       // TODO: what to do?

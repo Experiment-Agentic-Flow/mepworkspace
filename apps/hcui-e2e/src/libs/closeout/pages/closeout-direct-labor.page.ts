@@ -72,7 +72,17 @@ export class CloseoutDirectLaborPage {
     calculatedCrewRateTotalHeader = element(by.css('[data-test-header="total"]'));
 
     projectTotal = element.all(by.css('.total-value')).last();
-
+    directLabourTitle = browser.element(by.css('.direct-labor-header'));
+    directLabourText = browser.element(by.css('.direct-labor-text'));
+    totallabourCostTitle = browser.element.all(by.css('.closeout-footer-title')).last();
+    totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
+    estimateTotalTitle = browser.element.all(by.css('.total-title')).last();
+    burdenTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Burden"]'));
+    fringeTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Fringe"]'));
+    totalTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Total"]'));
+    burdenTextBoxes = browser.element.all(by.css('[data-test-field="burden"]'));
+    fringeTextBoxes = browser.element.all(by.css('[data-test-field="fringe"]'));
+    totalTextBoxes = browser.element.all(by.css('[data-test-field="total"]'));
 
     public async returnDescriptionTitleName(): Promise<any> {
 
@@ -503,5 +513,71 @@ export class CloseoutDirectLaborPage {
     async getProjectTotal(): Promise<string>{
         return await this.projectTotal.getText();
     }
- 
+
+    async getDirectLabourTitle(): Promise<string>{
+        return await this.directLabourTitle.getText();
+    }
+
+    async getDirectLabourText(): Promise<string>{
+        return await this.directLabourText.getText();
+    }
+
+    async getTotalLabourCostTitle(): Promise<string>{
+        return await this.totallabourCostTitle.getText();
+    }
+
+    async getTotalLabourHoursTitle(): Promise<string>{
+        return await this.totalLabourHoursTitle.getText();
+    }
+
+    async getEstimateTotalTitle(): Promise<string>{
+        return await this.estimateTotalTitle.getText();
+    }
+
+    async getLabourButtonText(): Promise<string>{
+        return await this.laborButton.getText();
+    }
+
+    async isBurdenColumnTitleDisplayed(): Promise<boolean> {
+        return this.burdenTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
+    async isFringeColumnTitleDisplayed(): Promise<boolean> {
+        return this.fringeTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isTotalColumnTitleDisplayed(): Promise<boolean> {
+        return this.totalTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isBurdenColumnTextboxesDisplayed(): Promise<number> {
+        return this.burdenTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
+    async isFringeColumnTextboxesDisplayed(): Promise<number> {
+        return this.fringeTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
+    async isTotalColumnTextboxesDisplayed(): Promise<number> {
+        return this.totalTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
 }; // end CloseoutDirectLaborPage

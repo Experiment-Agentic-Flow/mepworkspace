@@ -4,7 +4,8 @@ import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
-import { CloseoutFacade, BreakdownPayloadModel, NewSystemBreakdownViewModel, Breakdown, UpdatablePropertyNamesBreakdown } from '@hcworkspace/persist';
+import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/persist';
+import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-breaksystem',
   templateUrl: './breaksystem.component.html',
@@ -47,12 +48,6 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
       e.editorOptions.onFocusIn = function (args) {
         args.element.querySelector('.dx-texteditor-input').select();
       }
-    }
-  }
-
-  onKeyPress(e) {
-    if (e.event.keyCode === 46) {
-      e.event.preventDefault();
     }
   }
 

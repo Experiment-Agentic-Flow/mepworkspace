@@ -3,6 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ColorselectorComponent } from './colorselector.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
+import { ColorSelectorService } from '../../services/colorselector.service';
 
 describe('ColorselectorComponent', () => {
   let component: ColorselectorComponent;
@@ -12,7 +13,14 @@ describe('ColorselectorComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
-      declarations: [ ColorselectorComponent ]
+      declarations: [ ColorselectorComponent ],
+      providers: [
+        { provide: ColorSelectorService, useValue: {
+          getColorList(){
+            return [ '#6E0707','#C97800','#144707','#000B69','#45005F','#DE1919','#E9C700','#5CCF3D','#1264DB'];
+          }
+         } },
+      ]
     })
     .compileComponents();
   }));
@@ -27,6 +35,15 @@ describe('ColorselectorComponent', () => {
     component.systemColor = "red";
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  describe('Constructor', () => {
+    it('should set colors to the list of colors in the ColorselectorService', () => {
+      fixture = TestBed.createComponent(ColorselectorComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component.colors).toEqual([ '#6E0707','#C97800','#144707','#000B69','#45005F','#DE1919','#E9C700','#5CCF3D','#1264DB']);
+    });
   });
  
   it('should return the color when selected', () => {

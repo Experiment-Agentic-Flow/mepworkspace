@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { CustomerState } from './customer.reducer';
+import { CustomerState, CompanySettings, Customer } from '@hcworkspace/data-models/estimate-models';
+
 
 // Lookup the 'Customer' feature state managed by NgRx
 const getCustomerState = createFeatureSelector<CustomerState>('customer');
@@ -42,7 +43,7 @@ const getSingleCustomer = createSelector(
   getCustomerState,
   (state: CustomerState) => {
     return state.list[0];
-  } 
+  }
 );
 
 const customerSelected = createSelector(
@@ -71,6 +72,27 @@ const getCustomer = createSelector(
   (state: CustomerState) => state.customer
 );
 
+const getCompanySettings = createSelector(
+  customerSelected,
+  getCustomerState,
+  (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.companySettings : null
+);
+
+const getCompanySettingsPending = createSelector(
+  getCustomerState,
+  (state: CustomerState) => state.isCompanySettingsPending
+);
+
+const getRegion = createSelector(
+  getCompanySettings,
+  (companySettings: CompanySettings) => companySettings ? companySettings.region : null
+);
+
+const getSku = createSelector(
+  getSelectedCustomer,
+  (currentCustomer: Customer) => currentCustomer ? currentCustomer.sku : null
+);
+
 export const customerQuery = {
   getLoaded,
   getError,
@@ -80,5 +102,9 @@ export const customerQuery = {
   getSingleCustomer,
   customerSelected,
   selectedOrSingle,
-  getCustomer
+  getCustomer,
+  getCompanySettings,
+  getCompanySettingsPending,
+  getRegion,
+  getSku
 };

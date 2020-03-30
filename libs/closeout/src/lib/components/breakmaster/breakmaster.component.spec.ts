@@ -2,15 +2,15 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { BreakmasterComponent } from './breakmaster.component';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
-import { CloseoutFacade, BreakdownType } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { BreakdownType } from '@hcworkspace/data-models/estimate-models';
 import { BreakglobalComponent } from '../breakglobal/breakglobal.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
-import { BreakswitchComponent } from '../breakswitch/breakswitch.component';
 import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
@@ -50,9 +50,9 @@ describe('BreakmasterComponent', () => {
                     MockComponent(BreaksystemComponent),
                     MockComponent(BreakdrawingComponent),
                     MockComponent(BreakglobalComponent),
-                    MockComponent(BreakremoveComponent),
-                    MockComponent(BreakswitchComponent)],
+                    MockComponent(BreakremoveComponent)],
                     providers: [
+                      { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
                       { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
                       { provide: TranslocoService, useFactory: () => translocoServiceStub }
                     ],
@@ -105,7 +105,6 @@ describe('BreakmasterComponent', () => {
     expect(component.showSystemBreakdown).toBeFalsy();
     expect(component.showDrawingBreakdown).toBeTruthy();
 
-    expect(component.switchBreakdDownPopupVisible).toBeFalsy();
     expect(closeoutFacadeStub.saveBreakdown).toHaveBeenCalled();
 
 
@@ -115,8 +114,6 @@ describe('BreakmasterComponent', () => {
 
     expect(component.showSystemBreakdown).toBeTruthy();
     expect(component.showDrawingBreakdown).toBeFalsy();
-
-    expect(component.switchBreakdDownPopupVisible).toBeFalsy();
   });
 
   it('should toggle remove popup with function calls', () => {
@@ -127,13 +124,6 @@ describe('BreakmasterComponent', () => {
 
     component.onCancelBreakdownRemove('doesnt matter');
     expect(component.removeBreakdDownPopupVisible).toBeFalsy();
-  });
-
-  it('should hide switch popup on cancel', () => {
-    component.switchBreakdDownPopupVisible = true;
-
-    component.onCancelBreakdownSwitch('doesnt matter');
-    expect(component.switchBreakdDownPopupVisible).toBeFalsy();
   });
 
   it('should remove breakdown payload type', () => {
@@ -169,7 +159,7 @@ describe('BreakmasterComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it('should translate modal title and button text on init for Drawing', () => {
@@ -181,28 +171,7 @@ describe('BreakmasterComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(spy).toHaveBeenCalledTimes(2);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should translate modal title and button text on change breakdown for Drawing', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
-    component.switchBreakdownType = BreakdownType.Drawing;
-
-    const spy = spyOn(translocoService, 'translate');
-
-    component.onSwitchBreakdownType(true);
-
-    expect(spy).toHaveBeenCalledTimes(2);
-  });
-
-  it('should translate modal title and button text on change breakdown for System', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
-    component.switchBreakdownType = BreakdownType.System;
-
-    const spy = spyOn(translocoService, 'translate');
-
-    component.onSwitchBreakdownType(true);
-
-    expect(spy).toHaveBeenCalledTimes(2);
-  });
 });

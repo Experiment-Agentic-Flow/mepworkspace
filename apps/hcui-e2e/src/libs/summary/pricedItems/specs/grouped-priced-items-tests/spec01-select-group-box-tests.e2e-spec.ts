@@ -1,18 +1,18 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { browser, protractor } from "protractor";
 import { navigateToSummaryPage } from "../../../../common/utils/navigation-helper.util";
-import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsSelectGroupBoxTests');
     const groupingDropDownList = new GroupingDropDownList();
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await navigateToSummaryPage();
         done();
@@ -30,8 +30,8 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
 
     it('Test 2 ensure that correct number and names of group by columns are displayed in the group select drop down list - first and default group select box and drop down list', async () => {
         await groupingDropDownList.clickGroupSelectBox(0);
-        expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(6);
-        expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer', 'Vendor']);
+        expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(7);
+        expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer', 'Vendor','Quote']);
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     })
 
@@ -82,6 +82,6 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
 
     it('Test 9 ensure that select group box is not displayed or enabled when grouped by all columns', async () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Vendor, 5);
-        await expect(groupingDropDownList.isGroupSelectBoxDisplayed(6)).toBeFalsy();
+        await expect(groupingDropDownList.isGroupSelectBoxDisplayed(6)).toBeTruthy();
     });
 })

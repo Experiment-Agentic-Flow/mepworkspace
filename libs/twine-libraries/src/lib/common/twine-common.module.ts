@@ -54,6 +54,13 @@ import { BsConfirmModalComponent } from "./modals/bs-confirm-modal.component"
 import { WaitingTextComponent } from "./WaitingTextComponent";
 import { HeaderComponent } from "./HeaderComponent";
 import { UserAvatarComponent } from "./UserAvatarComponent";
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SpinnerComponent } from './spinner/spinner.component';
+import { BsComponentModalComponent } from './modals/bs-component-modal.component';
+import { CreationWizardComponent } from './creation-wizard/creation-wizard.component';
+import { BscomponentComboboxComponent } from './bscomponent-combobox/bscomponent-combobox.component';
+import { NonDeletedPipe } from './pipes/pipe';
 
 @NgModule({
   imports: [
@@ -65,7 +72,9 @@ import { UserAvatarComponent } from "./UserAvatarComponent";
     ChipLiteModule,
     TwineCommonDirectivesModule,
     TwineDataSourcesModule,
-    TwineCommonSimpleControlsModule
+    TwineCommonSimpleControlsModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     Attribute,
@@ -113,8 +122,13 @@ import { UserAvatarComponent } from "./UserAvatarComponent";
     MoreComponent,
     WaitingTextComponent,
     HeaderComponent,
-    UserAvatarComponent
-  ],
+    UserAvatarComponent,
+    SpinnerComponent,
+    BsComponentModalComponent,
+    CreationWizardComponent,
+    BscomponentComboboxComponent,
+    NonDeletedPipe
+   ],
   exports: [
     ChipLiteModule,
     TwineCommonDirectivesModule,
@@ -165,7 +179,12 @@ import { UserAvatarComponent } from "./UserAvatarComponent";
     MoreComponent,
     WaitingTextComponent,
     HeaderComponent,
-    UserAvatarComponent
+    UserAvatarComponent,
+    SpinnerComponent,
+    BsComponentModalComponent,
+    CreationWizardComponent,
+    BscomponentComboboxComponent,
+    NonDeletedPipe
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [

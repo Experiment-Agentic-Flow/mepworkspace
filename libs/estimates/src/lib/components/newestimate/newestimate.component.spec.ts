@@ -1,5 +1,4 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency, MeasurementSystem ,draft} from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -8,8 +7,11 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
-import { DateutilsService } from '@hcworkspace/utils-common';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DateutilsService, Currency } from '@hcworkspace/utils-common';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade, AuthFacade, LicenseFacade, PersistConfigService, CustomerFacade } from '@hcworkspace/persist';
+
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {
@@ -52,17 +54,23 @@ describe('NewestimateComponent', () => {
       langChanges$: of()
     }
 
+    const customerFacadeStub = {
+     companySettings$: of(<any>{ region: 'US' })
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations: [NewestimateComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -94,6 +102,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
+      region: 'US',
       status: draft
     };
 
@@ -135,6 +144,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
+      region: 'US',
       status: draft
     };
 
@@ -183,6 +193,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
+      region: 'US',
       status: draft
 
     };
@@ -230,6 +241,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
+      region: 'US',
       status: draft
     };
 
@@ -282,6 +294,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
+      region: 'US',
       status: draft
     };
 
@@ -380,6 +393,22 @@ describe('NewestimateComponent', () => {
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
     expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
+  });
+
+  it('should set Region on Form Submit', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+     const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    }
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.region).toEqual('US');
   });
 
 

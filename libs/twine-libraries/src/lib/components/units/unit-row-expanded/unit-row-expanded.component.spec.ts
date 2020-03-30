@@ -6,6 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('UnitsRowExpandedComponent', () => {
   let component: UnitRowExpandedComponent;
@@ -18,7 +20,12 @@ describe('UnitsRowExpandedComponent', () => {
         MatIconModule,
         FormsModule,
         HttpClientModule,
-        TwineCommonModule
+        TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
       ],
       declarations: [UnitRowExpandedComponent]
     }).compileComponents();

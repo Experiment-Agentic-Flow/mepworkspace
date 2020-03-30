@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked } from
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
+import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsTypeVM as WbsType, WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
@@ -22,6 +22,7 @@ import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { nameof } from "../../../utils/nameof";
 import { TwineCommon } from "../../../utils/common/common";
 import { ItemFieldNames } from "apps/twineui/src/app/dto/item";
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     selector: "items-container",
@@ -31,10 +32,10 @@ import { ItemFieldNames } from "apps/twineui/src/app/dto/item";
     ]
 })
 
-export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
-    
+export class ItemsContainerComponent implements OnInit, AfterViewChecked {
+
     private _library: LibraryDataVM
-    @Input() 
+    @Input()
     set library(lib: LibraryDataVM) {
         this._library = lib;
         this.initializeForNewLibrary();
@@ -43,7 +44,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         return this._library;
     }
     @Input() selectedChipWbsTypes: WbsTypeVM[];
-    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
+    @Output() fieldChanged = new EventEmitter<{ itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object }>();
     @Output() itemDeleted = new EventEmitter<Item>();
 
     public currentCostCentersSelected: CostCenter[] = [];
@@ -52,34 +53,35 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
     // Total width = 1300px; paddings include 40 (left) and 36 (right)
-    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: string}[] = [
+    public itemColumnInfos: { fieldName: string, fieldDisplayName: string, width: string }[] = [
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
-        {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
-        {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
-        {fieldName: ItemFieldNames.takeOffUnit, fieldDisplayName: "Unit", width: "12%"},//150
-        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
-        {fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Category", width: "19%"},//250
+        { fieldName: "code", fieldDisplayName: "Item Code", width: "12%" },//150
+        { fieldName: "description", fieldDisplayName: "Description", width: "38%" },//500
+        { fieldName: ItemFieldNames.takeOffUnit, fieldDisplayName: "Unit", width: "12%" },//150
+        { fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%" },//250
+        { fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Category", width: "19%" },//250
     ];
-  
+
     public focusHelper = new FocusHelper();
 
-    public expanded : Expanded = new Expanded();
-  
+    public expanded: Expanded = new Expanded();
+
     constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
-        private readonly snackbarService: SnackbarService) {
+        private readonly snackbarService: SnackbarService,
+        private readonly translation: TranslocoService) {
         this.rowHelper.reset();
     }
 
     private initializeForNewLibrary() {
-        const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
-        
+        const jobCostCategoryWbsType = this.library.wbsTypes ? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
+
         if (jobCostCategoryWbsType)
             this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
         // TODO: remove this mock data at some point
-        if ( ! this.library.formulas || this.library.formulas.length === 0) {
+        if (!this.library.formulas || this.library.formulas.length === 0) {
             this.library.formulas = [];
-            this.library.formulas.push({id: "1", name: "Coming Soon..."});
+            this.library.formulas.push({ id: "1", name: this.myTl('comingSoon') });
             //this.library.formulas.push({id: "1", name: "Slab Area"});
             //this.library.formulas.push({id: "2", name: "Slab Volume"});
         }
@@ -93,17 +95,21 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.currentCostCentersSelected = [...library.costCenters];
     }
 
+    public myTl(key: string): string {
+        return this.translation.translate('itemsContainer.' + key);
+    }
+
     ngOnInit() {
         //this.initializeForNewLibrary();
         const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
         this.contentWrapper = elems[0] as HTMLDivElement;
 
-        const holders: {[key: string]: string} = {};
-        holders[ItemFieldNames.code] = LocalizationManager.getElementText('IFIR_Code');
-        holders['description'] = LocalizationManager.getElementText('IFIR_Description');
-        holders['formulaId'] = LocalizationManager.getElementText('IFIR_Formula');
-        holders[ItemFieldNames.takeOffUnit] = LocalizationManager.getElementText('IFIR_Unit');
-        holders[ItemFieldNames.costTypes] = LocalizationManager.getElementText('IFIR_CostTypes');
+        const holders: { [key: string]: string } = {};
+        holders[ItemFieldNames.code] = this.myTl('placeHolders.code');
+        holders['description'] = this.myTl('placeHolders.description');
+        holders['formulaId'] = this.myTl('placeHolders.formulaId');
+        holders[ItemFieldNames.takeOffUnit] = this.myTl('placeHolders.takeOffUnit');
+        holders[ItemFieldNames.costTypes] = this.myTl('placeHolders.costTypes');
         ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
@@ -158,10 +164,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //this.itemRows.clear();
         this.itemRows = [];
 
-        if (items){
-            items.forEach( item => {
+        if (items) {
+            items.forEach(item => {
                 const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-                
+
                 this.itemRows.push(itemRow);
             });
         }
@@ -181,7 +187,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         // scan the items looking for an existing new item or an existing in-error-state item
         for (const itemRowScan of this.itemRows) {
-            if ( ! itemRowScan.item.code) {
+            if (!itemRowScan.item.code) {
                 itemRowNew = itemRowScan;
                 elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowScan, fieldNameToSetFocusOnNew);
                 break;
@@ -189,16 +195,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             if (itemRowScan.errorIds.length > 0) {
                 itemRowError = itemRowScan;
-                elementIdFocus = itemRowScan.errorIds[itemRowScan.errorIds.length-1]; // last id added
+                elementIdFocus = itemRowScan.errorIds[itemRowScan.errorIds.length - 1]; // last id added
                 break;
             }
         }
-        
-             // if no existing new or errorstate item, proceed with doing the new
-        if ( ! itemRowNew && ! itemRowError) {
- 
+
+        // if no existing new or errorstate item, proceed with doing the new
+        if (!itemRowNew && !itemRowError) {
+
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-  
+
             // get element id of new item code field
             elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
 
@@ -215,10 +221,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             //this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
             itemRowNew.showTheseCostCenters(this.currentCostCentersSelected);
-            
+
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
-       }
+        }
 
         // set focus on either the new item that existsed, or the new item that was created, or on the error state field
         if (elementIdFocus) {
@@ -231,14 +237,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     // Still need the string part?
     public deleteItemRow(itemIdOrRow: string | ItemRow) {
         let itemRow: ItemRow;
-        
+
         if (itemIdOrRow instanceof ItemRow)
             itemRow = itemIdOrRow;
         else
-            itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
+            itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);
 
         if (itemRow) {
-            if (!itemRow.item.isNewRow){
+            if (!itemRow.item.isNewRow) {
                 this.itemService.delete(itemRow.id).subscribe(
                     () => {
                         this.onItemRowDeleted(itemRow);
@@ -251,7 +257,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    private onItemRowDeleted(itemRow: ItemRow){
+    private onItemRowDeleted(itemRow: ItemRow) {
         // we want to move the focus to the next item, so find out where we are now
         let index = this.itemRows.indexOf(itemRow);
 
@@ -262,34 +268,36 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         // if the deleted row was the last row, we will put the focus on the previous row
         if (index >= this.itemRows.length)
-            index = this.itemRows.length-1;
+            index = this.itemRows.length - 1;
 
         // if we have a legit new row index to focus on, proceed
         if (index >= 0 && index < this.itemRows.length) {
-            const itemRowFocus =  this.itemRows[index]; 
-            
+            const itemRowFocus = this.itemRows[index];
+
             if (itemRowFocus) {
                 // set the focus to the description input elelment on the appropriate item
                 const fieldNameToSetFocusOn = nameof<Item>("description");
-                this.focusHelper.requestFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
+                this.focusHelper.requestFocusOnId(ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
 
         // Show snackbar for existing items only
-        if (!itemRow.item.isNewRow)
-            this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
-        else if (this.cloneItem && this.cloneItem === itemRow.item){
+        if (!itemRow.item.isNewRow){
+            const locMsg = this.translation.translate('itemsContainer.snackbar.itemDeleted').replace("[[0]]", itemRow.item.code);
+            this.showSnackbar(locMsg, SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+        }
+        else if (this.cloneItem && this.cloneItem === itemRow.item) {
             this.cloneItem = undefined;
         }
 
         this.itemDeleted.emit(itemRow.item);
 
-        if (this.expanded.itemRow){
+        if (this.expanded.itemRow) {
             this.expanded.itemRow = null;
         }
     }
 
-    public onItemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemDeleted(deletion: { itemRow: ItemRow, item: Item | CostItem }) {
         if (deletion.item instanceof CostItem) {
             //alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
         }
@@ -300,7 +308,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public onItemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemAdded(addition: { itemRow: ItemRow, item: Item | CostItem }) {
         if (addition.item instanceof CostItem) {
             //alert(`pretend we saved-to-persist the addition of the CostType '${addition.item.costType.name}' of the item '${addition.itemRow.item.description}'`); 
         }
@@ -310,11 +318,17 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public onItemExpandedOrCollapsed(changed: {itemRow: ItemRow, isExpanded: boolean}) {
+    public onItemExpandedOrCollapsed(changed: { itemRow: ItemRow, isExpanded: boolean }) {
         this.buildItemRows(this.library.items);
         if (!changed.isExpanded) {
             // Focus on icon of collapsed row
-            setTimeout(() => document.getElementById(`irc${changed.itemRow.id}:expand-collapse`).focus(), 250);
+            setTimeout(() => {
+                let element = document.getElementById(`irc${changed.itemRow.id}:expand-collapse`);
+
+                if (element) {
+                    element.focus()
+                }
+            }, 250);
         }
         /*
         let test = false;
@@ -335,7 +349,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }*/
     }
 
-    public onItemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemDuplicated(clone: { itemRow: ItemRow, item: Item | CostItem }) {
         if (clone.item instanceof CostItem) {
             console.log("TODO: Duplicate cost item?")
         }
@@ -346,13 +360,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     // Still need the string part?
-    private duplicateItemRow(itemIdOrRow: string | ItemRow){
+    private duplicateItemRow(itemIdOrRow: string | ItemRow) {
         let itemRow: ItemRow;
-        
+
         if (itemIdOrRow instanceof ItemRow)
             itemRow = itemIdOrRow;
         else
-            itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
+            itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);
 
         if (itemRow) {
             //const cloneDto = new ItemDto();
@@ -371,7 +385,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 Object.assign(costItem, itemRow.item.costs[key]);
                 this.cloneItem.costs[key] = costItem;
             });
-            
+
             this.cloneItem.wbses = {};
             Object.keys(itemRow.item.wbses).forEach(key => {
                 const wbsItem = new WbsItem();
@@ -381,7 +395,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             // Add it to lib
             this._library.items.push(this.cloneItem);
-            
+
             // add it to the UI
             this.addItemRow(this.cloneItem);
         }
@@ -390,10 +404,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     // Remember clone item to show snackbar after clicking Duplicate menu
     private cloneItem: Item;
 
-    public onItemFieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
-        if (this.cloneItem && change.item === this.cloneItem){
-            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
-            this.cloneItem = undefined;
+    public onItemFieldChanged(change: { itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object }) {
+        if (change.values && change.values["id"]) {
+            if (!this.cloneItem) {
+                this.showSnackbar(this.translation.translate('itemsContainer.snackbar.itemAdded'), SnackbarEntryActionType.None, undefined);
+            }
+            else if (change.item === this.cloneItem) {
+                const locMsg = this.translation.translate('itemsContainer.snackbar.itemDuplicated');
+                this.showSnackbar(locMsg, SnackbarEntryActionType.None, undefined);
+                this.cloneItem = undefined;
+            }
         }
 
         // Relay the message
@@ -425,27 +445,27 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public filterCostCenters(costCenters?: CostCenter[]) {
         this.currentCostCentersSelected = costCenters;
 
-        this.itemRows.forEach( itemRow => {
+        this.itemRows.forEach(itemRow => {
             itemRow.showTheseCostCenters(costCenters);
         });
     }
-    
+
     public filterWbsTypes(wbsTypes?: WbsType[]) {
-        this.itemRows.forEach( itemRow => {
+        this.itemRows.forEach(itemRow => {
             itemRow.showTheseWbsTypes(wbsTypes);
         });
     }
 
-    itemsFiltered(items: Item[]){
+    itemsFiltered(items: Item[]) {
         this.buildItemRows(items);
     }
 
     public costCenterAdded(costCenter: CostCenter) {
         this.currentCostCentersSelected.push(costCenter);
 
-        this.itemRows.forEach( itemRow => {
+        this.itemRows.forEach(itemRow => {
             if (!itemRow.item.isNewRow)
-                this.costCenterAddToItem(itemRow, costCenter);    
+                this.costCenterAddToItem(itemRow, costCenter);
         });
     }
 
@@ -457,10 +477,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
-            if ( ! costTypesInUse.includes(costItem.costType))
+            if (!costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
-        
+
         costTypesInUse.forEach(costType => {
             const costPath = FieldUtils.composeCostPath(costType, costCenter);
             const costDto = {};
@@ -469,9 +489,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             patch.add(costPath, costDto);
         });
- 
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
-         // TODO: Ask API to do it like it did for remove
+
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // TODO: Ask API to do it like it did for remove
         this.itemService.update(item.id, patch).subscribe(() => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
@@ -480,19 +500,19 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 costItem.costCenter = costCenter;
                 itemRow.item.costs[costKey] = costItem;
             });
-                    
+
             itemRow.addCostCenterToShow(costCenter);
-            itemRow.loadItemRowCostItems();            
-            itemRow.loadItemRowGrandCostItems();                        
+            itemRow.loadItemRowCostItems();
+            itemRow.loadItemRowGrandCostItems();
         },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
-        });
+            error => {
+                // TODO: show error state
+                console.log("error updating cost " + error);
+            });
     }
 
     public costCenterRenamed(costCenter: CostCenter, oldName: string) {
-        this.itemRows.forEach( itemRow => {
+        this.itemRows.forEach(itemRow => {
             this.costCenterRenameInItem(itemRow, costCenter, oldName);
         });
     }
@@ -507,10 +527,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // figure out which cost types are in use for this item
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
-            if ( ! costTypesInUse.includes(costItem.costType))
+            if (!costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
-        
+
         // create patches for each rename - dictionary keys are not renamable, so
         // we create a new entry using the old one and delete the old one
         costTypesInUse.forEach(costType => {
@@ -522,9 +542,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 //const costsDto = costs.toDto();
                 //patch.remove(costPathOld);            
                 //patch.add(costPathNew, costsDto);
-                 
+
                 //TODO test this
-                patch.move(costPathNew, costPathOld);            
+                patch.move(costPathNew, costPathOld);
             }
         });
 
@@ -536,16 +556,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
                 // move the data in the viewmodels
                 itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
-                delete(itemRow.item.costs[costKeyOld]);
+                delete (itemRow.item.costs[costKeyOld]);
             });
-                
-            itemRow.loadItemRowCostItems();            
-            itemRow.loadItemRowGrandCostItems();                        
+
+            itemRow.loadItemRowCostItems();
+            itemRow.loadItemRowGrandCostItems();
         },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
-        });
+            error => {
+                // TODO: show error state
+                console.log("error updating cost " + error);
+            });
     }
 
     public costCenterDeleted(name: string) {
@@ -555,7 +575,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.currentCostCentersSelected.remove(costCenter);
         }
 
-        this.itemRows.forEach( itemRow => {
+        this.itemRows.forEach(itemRow => {
             this.costCenterDeleteFromItem(itemRow, name);
         });
     }
@@ -567,22 +587,22 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
-            if ( ! costTypesInUse.includes(costItem.costType))
+            if (!costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
- 
+
         costTypesInUse.forEach(costType => {
             const costKey = FieldUtils.composeCostKey(costType, name);
-            delete(itemRow.item.costs[costKey]);
+            delete (itemRow.item.costs[costKey]);
         });
-            
+
         itemRow.loadItemRowCostItems();
         itemRow.loadItemRowGrandCostItems();
     }
 
     // Snackbar stuff
-    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+    public showSnackbar(message: string, actionType: SnackbarEntryActionType, data: any) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, message, actionType, data => this.onSnackbarUndo(data), data);
     }
 
     public showSnackbarError(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
@@ -590,7 +610,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     private onSnackbarUndo(data: any) {
-        if (data.action == MoreKeys.Delete){
+        if (data.action == MoreKeys.Delete) {
             // Restore soft-deleted
             this.itemService.restore(data.item.id).subscribe(
                 () => this.onItemRestored(data.item),
@@ -600,7 +620,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    private onItemRestored(item: Item){
+    private onItemRestored(item: Item) {
         item.pendingDelete = false;
         this._library.items.push(item);
 
@@ -608,10 +628,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.updateItemRows(itemRow);
 
         // Tell others that the item is restored in DB. notice restored below
-        this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id, restored: true}});
+        this.fieldChanged.emit({ itemRow: undefined, item: item, values: { fieldName: "id", newValue: item.id, restored: true } });
     }
 
-    private updateItemRows(itemRowAdded: ItemRow){
+    private updateItemRows(itemRowAdded: ItemRow) {
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
         //this.itemRows.push(itemRow);
 
@@ -627,35 +647,35 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.itemRows.forEach(itemRow => {
             this.costCenterSwitchInItem(itemRow, costCenter, oldName);
             Object.keys(itemRow.item.costs).forEach(key => {
-                itemRow.costItemUpdatedSubject.next({item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId});
+                itemRow.costItemUpdatedSubject.next({ item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId });
             });
 
             itemRow.grandCostItems.forEach(gci => {
                 gci.costCenter = costCenter;
-                itemRow.grandCostItemUpdatedSubject.next({item: gci, fieldName: Item.KeyCostCenterId});
+                itemRow.grandCostItemUpdatedSubject.next({ item: gci, fieldName: Item.KeyCostCenterId });
             });
         });
     }
 
     private costCenterSwitchInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
-        const newName = costCenter? costCenter.name: undefined;
+        const newName = costCenter ? costCenter.name : undefined;
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
 
         // figure out which cost types are in use for this item
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
-            if ( ! costTypesInUse.includes(costItem.costType))
+            if (!costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
-        
+
         costTypesInUse.forEach(costType => {
             const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
             const costKeyNew = FieldUtils.composeCostKey(costType, newName);
 
             // move the data in the viewmodels
             itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
-            delete(itemRow.item.costs[costKeyOld]);
+            delete (itemRow.item.costs[costKeyOld]);
 
             itemRow.item.costs[costKeyNew].costCenter = costCenter;
         });
@@ -665,43 +685,42 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private padContentWrapper() {
         if (this.contentWrapper) {
-            const n = this.library.items.length > 0? this.library.items.length : 1;
+            const n = this.library.items.length > 0 ? this.library.items.length : 1;
             // 64 = row height
             const total = n * 64;
-            if (total < this.contentWrapper.parentElement.clientHeight) 
-            {
+            if (total < this.contentWrapper.parentElement.clientHeight) {
                 this.contentWrapper.style.minHeight = (total + 200) + "px"; // 200 = height of CT dropdown
             }
         }
     }
 
-    onScroll(){
+    onScroll() {
         TwineCommon.hideDropdownOnScroll();
     }
 }
 
 export class Expanded {
-  itemRow: ItemRow = null;
-  //scrollY: number = 0;
+    itemRow: ItemRow = null;
+    //scrollY: number = 0;
 
-  get isExpanded() : boolean {
-      return this.itemRow != undefined;
-  }
+    get isExpanded(): boolean {
+        return this.itemRow != undefined;
+    }
 }
 
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection
 export class TestCollectionField<T> {
-    constructor (private collection: T[], private match: (element: T, match: string | number) => boolean) {
+    constructor(private collection: T[], private match: (element: T, match: string | number) => boolean) {
     }
 
     public isUnique(item: T, value: string | number): boolean {
         for (const element of this.collection) {
             if (item !== element && this.match(element, value)) {
-                return false;        
+                return false;
             }
         }
-    
-    return true;
+
+        return true;
     }
 
 
@@ -711,7 +730,7 @@ export class TestCollectionField<T> {
             if (this.match(element, value))
                 elements.push(element);
         }
-    
-    return elements;
+
+        return elements;
     }
 }

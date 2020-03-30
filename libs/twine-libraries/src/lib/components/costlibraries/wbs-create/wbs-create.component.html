@@ -1,4 +1,4 @@
-<div class="container-fluid m-0 p-0 h-100" style="overflow: auto;">
+<div class="container-fluid m-0 p-0 h-100" style="overflow: auto;" *transloco="let tl; read:'wbsCL'">
   <div class="d-flex flex-row-reverse">
     <div style="margin: 4px 28px 0px 14px;">
       <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)"
@@ -6,26 +6,32 @@
     </div>
   </div>
   <div class="d-flex flex-row-reverse bd-highlight">
-    <div id="esc-text" class="esc-text" (click)="cancel()" (keyup)="onTabKeyEscape($event)">Esc</div>
+    <div id="esc-text" class="esc-text" (click)="cancel()" (keyup)="onTabKeyEscape($event)">
+      {{'wbsCL.escTextWbs'| transloco }}</div>
   </div>
-  <div class="content" ondragstart="return true;" ondrop="return false;"
-    style="width:689px !important">
+  <div class="content" ondragstart="return true;" ondrop="return false;" style="width:689px !important">
 
     <!-- Title -->
     <div class="centerVertical" style="cursor: default;">
-      <div *ngIf="showingCreateFromOptions" id="wizard1-title" class="create-new-wbs center-item" i18n="WbsCreate Page 1 Title@@WbsCreateComponent_Page_1_Title">CREATE NEW WORK BREAKDOWN STRUCTURE TABLE</div>
-      <div *ngIf="showingDefineWbsHierarchy" id="wizard2-title" class="create-new-wbs center-item" i18n="WbsCreate Page 2 Title@@WbsCreateComponent_Page_2_Title">DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY</div>
+      <div *ngIf="showingCreateFromOptions" id="wizard1-title" class="create-new-wbs center-item"
+        i18n="WbsCreate Page 1 Title@@WbsCreateComponent_Page_1_Title">CREATE NEW WORK BREAKDOWN STRUCTURE TABLE</div>
+      <div *ngIf="showingDefineWbsHierarchy" id="wizard2-title" class="create-new-wbs center-item"
+        i18n="WbsCreate Page 2 Title@@WbsCreateComponent_Page_2_Title">{{'wbsCL.wbsPageTitle'| transloco }}</div>
       <!-- These are for future 3-panel wizard -->
-      <div *ngIf="showingDefineWbsTypesSingle" id="wizard3-title" class="create-new-wbs center-item" i18n="WbsCreate Page 3 Title Flat@@WbsCreateComponent_Page_3_Title_Flat">NAME THE WBS TYPE</div>
-      <div *ngIf="showingDefineWbsTypesHierarchical" id="wizard3-title" class="create-new-wbs center-item" i18n="WbsCreate Page 3 Title Hier@@WbsCreateComponent_Page_3_Title_Hier">NAME EACH OF THE WBS TYPES</div>
+      <div *ngIf="showingDefineWbsTypesSingle" id="wizard3-title" class="create-new-wbs center-item"
+        i18n="WbsCreate Page 3 Title Flat@@WbsCreateComponent_Page_3_Title_Flat">NAME THE WBS TYPE</div>
+      <div *ngIf="showingDefineWbsTypesHierarchical" id="wizard3-title" class="create-new-wbs center-item"
+        i18n="WbsCreate Page 3 Title Hier@@WbsCreateComponent_Page_3_Title_Hier">NAME EACH OF THE WBS TYPES</div>
     </div>
 
     <!-- Step indicator -->
     <div>
       <div class="wbs-step-indicator">
-          <mat-icon *ngIf="stepIndicator == 12" id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
-          <mat-icon *ngIf="stepIndicator == 22" id="wizard2-step-indicator" svgIcon="wizard:eststep20f2complete" inline="true"></mat-icon>
-          <!--
+        <mat-icon *ngIf="stepIndicator == 12" id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete"
+          inline="true"></mat-icon>
+        <mat-icon *ngIf="stepIndicator == 22" id="wizard2-step-indicator" svgIcon="wizard:eststep20f2complete"
+          inline="true"></mat-icon>
+        <!--
           <mat-icon *ngIf="stepIndicator == 13" id="wizard3-step-indicator" svgIcon="wizard:eststep10f3complete" inline="true"></mat-icon>
           <mat-icon *ngIf="stepIndicator == 23" id="wizard4-step-indicator" svgIcon="wizard:eststep20f3complete" inline="true"></mat-icon>
           <mat-icon *ngIf="stepIndicator == 33" id="wizard5-step-indicator" svgIcon="wizard:eststep30f3complete" inline="true"></mat-icon>
@@ -43,8 +49,11 @@
 
           <i class="ticons ticons-circle flex-column" style="font-size:24px;color:#BFBFC6"></i>
           <div class="flex-column" style="opacity: 0.5;">
-            <div id="create-template" class="common-wbs" i18n="WbsCreate From Template@@WbsCreateComponent_Page_1_FromTemplate">Create From Template</div>
-            <div id="wbs-template" class="typesOf-wbs" i18n="WbsCreate From Template Details@@WbsCreateComponent_Page_1_FromTemplate_details">We've provided some templates of the most common types of Work Breakdown Structures to help get you started.</div>
+            <div id="create-template" class="common-wbs"
+              i18n="WbsCreate From Template@@WbsCreateComponent_Page_1_FromTemplate">Create From Template</div>
+            <div id="wbs-template" class="typesOf-wbs"
+              i18n="WbsCreate From Template Details@@WbsCreateComponent_Page_1_FromTemplate_details">We've provided some
+              templates of the most common types of Work Breakdown Structures to help get you started.</div>
           </div>
         </div>
 
@@ -53,8 +62,11 @@
 
           <i class="ticons ticons-circle flex-column" style="font-size:24px;color:#BFBFC6"></i>
           <div class="flex-column" style="opacity: 0.5;">
-            <div id="existing-wbs" class="wbs-table-defintions" i18n="WbsCreate From Import@@WbsCreateComponent_Page_1_FromImport">Import Existing WBS Table</div>
-            <div id="import-existing-wbs" class="wbs-table-edit" i18n="WbsCreate From Import@@WbsCreateComponent_Page_1_FromImport_Details">Import existing WBS table definitions and edit the Work Breakdown Structures as needed.</div>
+            <div id="existing-wbs" class="wbs-table-defintions"
+              i18n="WbsCreate From Import@@WbsCreateComponent_Page_1_FromImport">Import Existing WBS Table</div>
+            <div id="import-existing-wbs" class="wbs-table-edit"
+              i18n="WbsCreate From Import@@WbsCreateComponent_Page_1_FromImport_Details">Import existing WBS table
+              definitions and edit the Work Breakdown Structures as needed.</div>
 
           </div>
         </div>
@@ -64,8 +76,11 @@
 
           <i class="ticons ticons-disabled flex-column" style="font-size:24px;color:#005F9E"></i>
           <div class="flex-column">
-            <div id="create-wbs" class="wbs-option" i18n="WbsCreate Custom@@WbsCreateComponent_Page_1_FromImport_Custom">Create Your Own</div>
-            <div id="wbs-hierarchy" class="wbs-table-control" i18n="WbsCreate Custom@@WbsCreateComponent_Page_1_Custom_Details">Want complete control of your Work Breakdown Structure? Then this option is for you - define what your hierarchy looks like</div>
+            <div id="create-wbs" class="wbs-option"
+              i18n="WbsCreate Custom@@WbsCreateComponent_Page_1_FromImport_Custom">Create Your Own</div>
+            <div id="wbs-hierarchy" class="wbs-table-control"
+              i18n="WbsCreate Custom@@WbsCreateComponent_Page_1_Custom_Details">Want complete control of your Work
+              Breakdown Structure? Then this option is for you - define what your hierarchy looks like</div>
           </div>
         </div>
       </div>
@@ -75,10 +90,14 @@
     <!-- This is just testing code, not active and not styled  -->
     <div *ngIf="showingRadioOptions">
       <div>
-        <input type="radio" id="single-wbs=types" style="height:25px; width:25px; vertical-align: middle;" [checked]="! createHierarchyOfWbsTypes" (click)="setCreatingSingle()" /><span class="create-new-wbs">Create a single Wbs Type</span>
+        <input type="radio" id="single-wbs=types" style="height:25px; width:25px; vertical-align: middle;"
+          [checked]="! createHierarchyOfWbsTypes" (click)="setCreatingSingle()" /><span class="create-new-wbs">Create a
+          single Wbs Type</span>
       </div>
       <div>
-        <input type="radio" id="hierarchical-wbs-types" style="height:25px; width:25px; vertical-align: middle;" [checked]="createHierarchyOfWbsTypes" (click)="setCreatingHierarchy()" /><span class="create-new-wbs">Create a hierachy of Wbs Types</span>
+        <input type="radio" id="hierarchical-wbs-types" style="height:25px; width:25px; vertical-align: middle;"
+          [checked]="createHierarchyOfWbsTypes" (click)="setCreatingHierarchy()" /><span class="create-new-wbs">Create a
+          hierachy of Wbs Types</span>
       </div>
     </div>
 
@@ -86,11 +105,10 @@
     <!-- Define name of the hierarchy -->
     <div *ngIf="showingDefineWbsHierarchy">
       <!-- Wbs Hierachy Name field -->
-      <div class="flexRowStatic wbs-name-row" style="margin-top:15px">
-        <text-input [id]="'name'" [textInput]="name" [includeMagicLabel]="true"
-          label="Work Breakdown Structure (WBS) Name" [maxLength]="consts.maxLengths.wbsHierarchyName + 1"
-          i18n-bind-label="Work Breakdown Structure Name Label@@WbsCreateComponent_Work Breakdown Structure Name Label"
-          placeHolder="Work Breakdown Structure (WBS) Name" [isCssTextInput]="true" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+      <div class="flexRowStatic wbs-name-row" style="margin-top:15px;">
+        <text-input [id]="'name'" [textInput]="name" [includeMagicLabel]="true" label="{{tl('wbsNameLabel')}}"
+          [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="name.value" placeHolder="{{tl('wbsNamePlaceholder')}}"
+          [isCssTextInput]="true" [restoreFocusOnError]="false" [isBubbleErrorToolTip]="true" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
 
@@ -100,16 +118,17 @@
           [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
 
           <div class="flex-column">
-            <div id="wbs-hierarchy" class="wbs-create-hierarchy" i18n="WbsCreate Hierarchy Instructions@@WbsCreateComponent_WBS_Hierarchy_Instructions">To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.</div>
+            <div id="wbs-hierarchy" class="wbs-create-hierarchy"
+              i18n="WbsCreate Hierarchy Instructions@@WbsCreateComponent_WBS_Hierarchy_Instructions">
+              {{'wbsCL.wbsCreateInfo'| transloco }}</div>
             <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
               <label id="wbs-hierarchy-field-label" class="field-name"
-                i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
-                Hierarchy Levels</label>
+                i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">{{'wbsCL.wbsSpinnerLabel'| transloco }}</label>
               <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="numberOfLevelsLogic" [minimumValue]="1"
-                [maximumValue]="consts.maxLengths.numberOfHierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)"
+                [maximumValue]="consts.maxLengths.numberOfHierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)" [title]="numberOfLevelsLogic.value"
                 (focusout)="hierarchiesAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)"
                 (index)="hierarchiesAdd($event)" (keyup)="hierarchysValidation($event)"
-                style="cursor:pointer;width:35%;">
+                style="cursor:pointer;width:35%;" [isBubbleErrorToolTip]="true" >
               </plusminus-text-input>
             </div>
           </div>
@@ -120,17 +139,18 @@
     <!-- fill in the names of the WbsType(s) -->
     <div *ngIf="showingDefineWbsTypes">
       <div>
-        <div  class="d-flex flex-row">
+        <div class="d-flex flex-row">
           <div class="flexRowStatic wbs-name-row" style="margin-top: 20px;">
           </div>
         </div>
-        <div *ngIf="showingDefineWbsTypes" class="flex-column hierarchy-level-scrollbar">
+        <div *ngIf="showingDefineWbsTypes" class="flex-column">
           <div *ngFor="let hierarchyLevel of hierarchyLevels">
             <div style="margin-top: 15px; width: 99%;">
-              <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name"
-                [includeMagicLabel]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1"
-                [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
-                (focusout)="hierarchyLevelFocusOut(hierarchyLevel)" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+              <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name" [includeMagicLabel]="true"
+                [maxLength]="consts.maxLengths.wbsTypeName + 1" [title]="hierarchyLevel.name.value" [label]="hierarchyLevel.label"
+                [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
+                (focusout)="hierarchyLevelFocusOut(hierarchyLevel)" [restoreFocusOnError]="false"
+                [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
               </text-input>
             </div>
           </div>
@@ -141,7 +161,7 @@
 
     <!-- The Previous, Next, and Create buttons -->
     <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
-      <div *ngIf="showingPreviousButton"  id="previous-button" style="margin-top: 30px;">
+      <div *ngIf="showingPreviousButton" id="previous-button" style="margin-top: 30px;">
         <primary-button width="180px" height="44px" id="previous" text="PREVIOUS"
           i18n-text="Previous Button label@@WbsCreateComponent_PreviousButtonLabel" title="Previous"
           i18n-title="Previous Button hint@@WbsCreateComponent_PreviousArrowAriaLabel" [svgIcon]="'wizard:leftarrow'"
@@ -150,8 +170,7 @@
       </div>
       <div *ngIf="showingCreateButton" class="flex-fill"></div>
       <div *ngIf="showingCreateButton" id="create-button" style="margin-left: 330px;margin-top: 30px;">
-        <primary-button  width="180px" height="44px" id="create" text="CREATE"
-          i18n-text="Create page button label@@WbsCreateComponent_CreateButton" title="Create"
+        <primary-button width="180px" height="44px" id="create" text="{{tl('createButtonWbs')}}" title="{{tl('createButtonWbs')}}"
           i18n-title="Create page aria label for arrow@@WbsCreateComponent_CreateArrowAriaLabel"
           [disabled]="createButtonDisabled" (onButton)="createWbs()">
         </primary-button>
@@ -167,15 +186,3 @@
     </div>
   </div>
 </div>
-
-<ng-container>
-    <span hidden id="default_wbs_hierarchy_name" i18n="@@Default_Wbs_Hierarchy_Name">
-        Work Breakdown Structure [[[0]]]
-    </span>
-    <span hidden id="default_wbs_type_name" i18n="@@Default_Wbs_Type_Name">
-        Level [[0]]
-    </span>
-    <span hidden id="default_wbs_type_label" i18n="@@Default_Wbs_Type_Label">
-        Hierarchy Level [[0]]
-    </span>
-</ng-container>

@@ -1,5 +1,5 @@
-import { PersistConfig } from "@hcworkspace/persist";
 import { environment } from "../../environments/environment";
+import { PersistConfig } from "@hcworkspace/data-models/estimate-models";
 
 
 export const persistConfig: PersistConfig = {
@@ -22,11 +22,12 @@ export const persistConfig: PersistConfig = {
     productSKU: environment.honeycombProductSKU,
     closeoutURI: environment.closeoutURI,
     drawingsURI: environment.drawingsURI,
-    productSKUv2: environment.productSKU,
-    trialproductSKU: environment.trialproductSKU,
+    productSKUs: environment.productSKUs,
+    trialproductSKUs: environment.trialproductSKUs,
     licenseURIv2: environment.licenseURIv2,
     authenticationURIv2: environment.authenticationURIv2,
     featureFlagURI: environment.featureFlagURI,
-
-    useTakeoffV2: environment.useTakeoffV2
+    useTakeoffV2: environment.useTakeoffV2,
+    companySettingsURI: environment.companySettingsURI,
+    contractManagementURI: environment.contractManagementURI
   }

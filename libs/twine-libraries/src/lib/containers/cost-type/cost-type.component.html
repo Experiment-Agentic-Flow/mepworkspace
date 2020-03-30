@@ -1,10 +1,7 @@
-<div class="container-fluid w-100s m-0 p-0">
+<div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'costTypes'">
   <!--Title-->
   <div id="libraries-title" class="row w-100 m-0">
-    <combo-title title="Cost Types System-Level Table"
-      i18n-title="Cost Types System-Level Tables@@Libraries_CostTypesSystemLevelTables"
-      isVisibleSearchIcon="true" style="width: 100%">
-    </combo-title>
+    <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%"></combo-title>
   </div>
 
   <div id="div-costtype-table" class="box-system" style="background-color:white;">
@@ -20,8 +17,8 @@
                 </span>
                 -->
         <span id="costtype-add-button" class="mr-5 new-library-text">
-          <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addCostType()"
-            [disabled]="snackBarIsOpen || hasCostTypeError">
+          <primary-button charIcon="+" text="{{tl('addButton')}}" [rightIcon]="false" height="2.5em"
+            (onButton)="addCostType()" [disabled]="snackBarIsOpen || hasCostTypeError">
           </primary-button>
         </span>
       </div>
@@ -29,47 +26,31 @@
     <div class="row align-items-center w-100 header-row">
       <div class="col-1">&nbsp;</div>
       <div id="Cost-Category-label" class="col-4 cost-category-header" data-toggle="tooltip" data-placement="top"
-        title="Cost Category">
-        Cost Category
+        title="{{ tl('costTypesHeader.costCategory') }}">
+        {{ 'costTypes.costTypesHeader.costCategory' | transloco }}
       </div>
       <div id="Cost-Type-label" class="col-4 cost-type-header" data-toggle="tooltip" data-placement="top"
-        title="Cost Type">
-        Cost Type
+        title="{{ tl('costTypesHeader.costType') }}">
+        {{ 'costTypes.costTypesHeader.costType' | transloco }}
       </div>
       <div id="Date-Modified-label" class="col-2 date-modified-header" data-toggle="tooltip" data-placement="top"
-        title="Date Modified">
-        Date Modified
+        title="{{ tl('costTypesHeader.dateModified') }}">
+        {{ 'costTypes.costTypesHeader.dateModified' | transloco }}
       </div>
       <div class="col-1"></div>
     </div>
-    <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
+    <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" *ngIf="costTypesLoaded">
       <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0"
-        *ngFor="let costType of allCostTypes | nonCostTypesDeleted">
+        *ngFor="let costType of allCostTypes | nonDeleted:'costType.isDeleted'">
         <hcworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
-          [divCostTypeRow]="divCostTypeRow" (onNewRowDelete)="onNewRowDelete($event)"
-          (onEscNewRow)="escapeNewRow($event, costType)">
+          [divCostTypeRow]="divCostTypeRow" (onNewRowDelete)="onNewRowDelete($event)">
         </hcworkspace-cost-type-row>
       </div>
     </div>
+    <hcworkspace-spinner [loading]="!costTypesLoaded"></hcworkspace-spinner>
     <!-- uncomment it when settings panel in scope
           <side-panel #costTypeSettingsPanel id="costTypeSettingsPanel" class="drop-shadow-left" (close)="onCloseSettings()" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
                 <hcworkspace-costtypesettings *ngIf="showSettingsPanel" ></hcworkspace-costtypesettings>
         </side-panel> -->
   </div>
 </div>
-
-<ng-container>
-  <span hidden id="Generic_Add" i18n="@@Generic_Add">ADD</span>
-  <span hidden id="Generic_Cost_Types" i18n="@@Generic_Cost_Types">COST TYPES</span>
-  <span hidden id="Cost_Types_List" i18n="@@Cost_Types_List">Cost Type Table</span>
-  <span hidden id="CostTypeComponent_CostTypeDeleted"
-    i18n="Snackbar message for cost type deletion@@CostTypeComponent_CostTypeDeleted">Cost type successfully deleted</span>
-  <span hidden id="CostTypeComponent_CostTypeAdded"
-    i18n="Snackbar message for cost type creation@@CostTypeComponent_CostTypeAdded">Cost type successfully added</span>
-  <span hidden id="CostTypeCantChangeWarning_Title" i18n="CostTypeCantChangeWarning@@Title">Unable to Change Cost Type</span>
-  <span hidden id="CostCategoryCantChangeWarning_Title" i18n="CostCategoryCantChangeWarning@@Title">Unable to Change Cost Category</span>
-  <span hidden id="CostCategoryCantChangeWarning_Paragraph" i18n="CostCategoryCantChangeWarning@@Paragraph">Changing the
-    selected cost category is not supported as item in one or more of your cost libraries are currently referencing it.</span>
-  <span hidden id="CostTypeCantChangeWarning_Paragraph" i18n="CostTypeCantChangeWarning@@Paragraph">Changing the
-    selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.</span>
-</ng-container>
