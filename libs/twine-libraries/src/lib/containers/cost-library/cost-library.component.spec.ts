@@ -91,7 +91,7 @@ describe(CostLibraryComponent.name, () => {
         CostLibrarySettingsComponent
       ],
       providers: [
-        
+
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: TwinePersistConfigService, useValue:
@@ -113,6 +113,10 @@ describe(CostLibraryComponent.name, () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+});
 
   it('should create', () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
