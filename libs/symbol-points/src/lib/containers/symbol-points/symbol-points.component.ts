@@ -187,46 +187,26 @@ export class SymbolPointsComponent implements OnInit {
     return snapAngles;
   }
 
-  // canvas component Output() event handlers
-  onDataChanged(event: any) {
+  /**
+   * canvas component Output() event handlers
+   * @param event
+   */
+  onDataChanged(event: { action: string }) {
     if (event && event.action !== null) {
-      switch (event.action) {
-        case 'save':
-          break;
-        case 'delete':
-          break;
-        default:
-          console.log('Invalid data action');
-      }
+      //TODO: handle data change as needed or remove handler
+      console.log('Symbol Point canvas data changed.', event);
     }
   }
 
-  onInputRequired(event: any) {}
+  onInputRequired(event: any) {
+    //TODO: handle input required event as needed or remove handler
+    console.log('Input required handler: ', event);
+  }
 
   onNotifyUser(event: { name: CANVAS_CALLBACK; data: any }) {
     if (!event) return;
 
     switch (event.name) {
-      case CANVAS_CALLBACK.openContextMenuCallBack:
-        this.openContextMenu(event.data);
-        break;
-      case CANVAS_CALLBACK.closeContextMenuCallBack:
-        this.closeContextMenu();
-        break;
-      case CANVAS_CALLBACK.toolChangedCallBack:
-        this.handleToolChanged(event);
-        break;
-      case CANVAS_CALLBACK.cancelRunCallBack:
-        //notify('Run cancelled', 'info', 2000);
-        break;
-      case CANVAS_CALLBACK.startLoadScreenCallBack:
-        this.loading = true;
-        console.log('loading started');
-        break;
-      case CANVAS_CALLBACK.completeLoadScreenCallBack:
-        this.loading = false;
-        console.log('loading ended');
-        break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         this.svgExport();
         this.activeRun = event.data.currentRun;
@@ -236,11 +216,14 @@ export class SymbolPointsComponent implements OnInit {
           this.setContent(event.data.svg);
         }
         break;
+      case CANVAS_CALLBACK.cancelRunCallBack:
+      case CANVAS_CALLBACK.startLoadScreenCallBack:
+      case CANVAS_CALLBACK.completeLoadScreenCallBack:
       case CANVAS_CALLBACK.displayTooltipCallBack:
         // ignored
         break;
       default:
-        console.log('No handler for canvas notify callback: ' + event.name);
+        console.log(`No handler for symbol points canvas callback "${event.name}".`);
         break;
     }
   }
@@ -251,25 +234,6 @@ export class SymbolPointsComponent implements OnInit {
       category: TOOL_CATEGORY.commands,
       command: COMMAND.svgExport,
     }, 'export svg for symbol point');
-  }
-
-  handleToolChanged(event) {
-    //placeholder
-  }
-
-  openContextMenu(event) {
-    this.contextInfo = event.contextInfo;
-    this.contextPosition.left = event.contextInfo.clickPoint.x + 'px';
-    this.contextPosition.top = event.contextInfo.clickPoint.y + 'px';
-    this.displayContext = true;
-  }
-
-  closeContextMenu() {
-    this.displayContext = false;
-  }
-
-  onContextMenuEvent(request: CanvasCommandRequest) {
-    this.processCommandRequest(request);
   }
 
   processCommandRequest(request: CanvasCommandRequest) {
@@ -283,20 +247,8 @@ export class SymbolPointsComponent implements OnInit {
         );
         break;
 
-      case COMMAND.endRun:
-        command = this.toolsService.buildEndTakeoffCommand();
-        break;
-
-      case COMMAND.cancelRun:
-        command = this.toolsService.buildCancelTakeoffCommand();
-        break;
-
-      case COMMAND.deleteByTakeoffId:
-        command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
-        break;
-
       default:
-        console.log('No handler for ticksheet canvas event' + request.command);
+        console.log(`No handler for symbol points canvas event "${request.command}".`);
         break;
     }
 
