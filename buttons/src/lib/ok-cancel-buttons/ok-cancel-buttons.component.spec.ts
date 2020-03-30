@@ -50,11 +50,13 @@ describe('OkCancelButtonsComponent', () => {
       }
     };
     spyOn(window[component.boundObjectName], 'boundMethodNamePrimaryButton');
+    spyOn(component.primaryMethod, 'emit').and.callThrough();
     component.primaryBoundMethod();
 
     expect(
       window[component.boundObjectName].boundMethodNamePrimaryButton
     ).toHaveBeenCalledTimes(1);
+    expect(component.primaryMethod.emit).toHaveBeenCalledTimes(1);
   });
 
   it('secondaryBoundMethod', () => {
@@ -65,10 +67,12 @@ describe('OkCancelButtonsComponent', () => {
       boundMethodNameSecondaryButton() {}
     };
     spyOn(window[component.boundObjectName], 'boundMethodNameSecondaryButton');
+    spyOn(component.secondaryMethod, 'emit').and.callThrough();
     component.secondaryBoundMethod();
 
     expect(
       window[component.boundObjectName].boundMethodNameSecondaryButton
     ).toHaveBeenCalledTimes(1);
+    expect(component.secondaryMethod.emit).toHaveBeenCalledTimes(1);
   });
 });
