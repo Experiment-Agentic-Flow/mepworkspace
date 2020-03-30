@@ -1754,6 +1754,200 @@
           "styleext": "scss"
         }
       }
+    },
+    "symbol-points": {
+      "projectType": "library",
+      "root": "libs/symbol-points",
+      "sourceRoot": "libs/symbol-points/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/symbol-points/tsconfig.lib.json",
+            "project": "libs/symbol-points/ng-package.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/symbol-points/tsconfig.lib.json", "libs/symbol-points/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/symbol-points/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/symbol-points/src/test.ts",
+            "tsConfig": "libs/symbol-points/tsconfig.spec.json",
+            "karmaConfig": "libs/symbol-points/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "livecountcustomelements": {
+      "projectType": "application",
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/livecount-custom-elements",
+      "sourceRoot": "apps/livecount-custom-elements/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/livecount-custom-elements",
+            "deleteOutputPath": false,
+            "index": "",
+            "main": "apps/livecount-custom-elements/src/main.ts",
+            "polyfills": "apps/livecount-custom-elements/src/polyfills.ts",
+            "tsConfig": "apps/livecount-custom-elements/tsconfig.app.json",
+            "aot": false,
+            "assets": ["apps/livecount-custom-elements/src/assets"],
+            "styles": ["apps/livecount-custom-elements/src/styles.scss"],
+            "scripts": ["canvaslib/mep.canvas.js"]
+          },
+          "configurations": {
+            "dev": {
+              "outputPath": "dist/apps/livecount-custom-elements/prod",
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
+                  "with": "apps/livecount-custom-elements/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "none",
+              "sourceMap": false,
+              "extractCss": false,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": true,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "stg": {
+              "outputPath": "dist/apps/livecount-custom-elements/prod",
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
+                  "with": "apps/livecount-custom-elements/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "none",
+              "sourceMap": false,
+              "extractCss": false,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": true,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "production": {
+              "outputPath": "dist/apps/livecount-custom-elements/prod",
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
+                  "with": "apps/livecount-custom-elements/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "none",
+              "sourceMap": false,
+              "extractCss": false,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": true,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "livecount-custom-elements:build"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "livecount-custom-elements:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "livecount-custom-elements:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "apps/livecount-custom-elements/tsconfig.app.json",
+              "apps/livecount-custom-elements/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!apps/livecount-custom-elements/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/livecount-custom-elements/src/test.ts",
+            "tsConfig": "apps/livecount-custom-elements/tsconfig.spec.json",
+            "karmaConfig": "apps/livecount-custom-elements/karma.conf.js",
+            "polyfills": "apps/livecount-custom-elements/src/polyfills.ts",
+            "styles": [],
+            "scripts": [],
+            "assets": []
+          }
+        }
+      }
     }
   },
   "cli": {
