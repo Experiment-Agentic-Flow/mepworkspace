@@ -227,7 +227,9 @@ export class ElementSelectorShellComponent implements OnInit {
    */
   secondaryButtonMethod() {
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.cancelButton, {});
-    this.sendSelectedItemDataToGainsight();
+    if (this.enablePrimaryButton) {
+      this.sendSelectedItemDataToGainsight();
+    }
   }
 
   /**
