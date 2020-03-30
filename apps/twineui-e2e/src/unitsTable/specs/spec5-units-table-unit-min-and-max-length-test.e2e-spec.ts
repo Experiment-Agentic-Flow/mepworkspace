@@ -55,24 +55,24 @@ describe("Unit min and max length check", () => {
   });
 
   it("Test07 - The user should be allowed to edit other fields in a unit of measure which has max length error in the unit field", async () => {
-    const aliases = await generateUniqueName(4);
-    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 1, aliases);
-    expect(await UnitsTableGlobals.aliases).toBe(aliases);
+    const alias = await generateUniqueName(4);
+    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 1, 1, alias);
+    expect(await UnitsTableGlobals.aliases[0]).toBe(alias);
   });
 
-  it("Test08 - On clearing the 16th character max length error message has to disappear", async () => {
+  it("Test08 - On clearing the 16th character, max length error message displayed in the unit field has to disappear", async () => {
     await unitsTablePage.clickUnitField(UnitsTableGlobals.unitRowsCount - 1);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(unitsTablePage.isUnitFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test09 - Ensure that the add button is enabled once the user rectifies the max length error in a unit field", async () => {
+  it("Test09 - Ensure that the add button is enabled once the user rectifies the max length error in the unit field", async () => {
     expect(await unitsTablePage.isAddButtonEnabled()).toBe(true);
   });
 
-  it("Test10 - The user should be able to edit other units of measure once the user rectifies the max length error in a unit field", async () => {
-    const aliases = await generateUniqueName(4);
-    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 2, aliases);
-    expect(await UnitsTableGlobals.aliases).toBe(aliases);
+  it("Test10 - The user should be able to edit other units of measure once the user rectifies the max length error in the unit field", async () => {
+    const alias = await generateUniqueName(4);
+    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 2, 1, alias);
+    expect(await UnitsTableGlobals.aliases[0]).toBe(alias);
   });
 })

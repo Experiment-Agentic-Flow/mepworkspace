@@ -200,7 +200,14 @@ exports.config = {
         // './src/**/spec4-units-table-add-new-unit-test.e2e-spec.ts',
         // './src/**/spec5-units-table-unit-min-and-max-length-test.e2e-spec.ts',
         // './src/**/spec6-units-table-unit-allowed-characters-test.e2e-spec.ts',
-        './src/**/spec7-units-table-duplicate-unit-test.e2e-spec.ts'
+        // './src/**/spec7-units-table-duplicate-unit-test.e2e-spec.ts',
+        // './src/**/spec8-units-table-aliases-field-fundamental-checks-test.e2e-spec.ts',
+        // './src/**/spec9-units-table-aliases-allowed-characters-test.e2e-spec.ts',
+        // './src/**/spec10-units-table-aliases-min-max-length-test.e2e-spec.ts',
+        // './src/**/spec11-units-table-aliases-duplicate-check-test.e2e-spec.ts',
+        // './src/**/spec12-units-table-aliases-case-sensitive-test.e2e-spec.ts',
+        // './src/**/spec13-units-table-description-max-length-test.e2e-spec.ts',
+        './src/**/spec14-units-table-description-allowed-characters-test.e2e-spec.ts'
     ],
 
     suites: {

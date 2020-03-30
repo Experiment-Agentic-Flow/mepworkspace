@@ -30,9 +30,14 @@
 
   "errorString": {
     "unitBeginWithNonNumber": "Unit must begin with a non-number",
-    "unsupportedCharacters": "Unit contains an unsupported character (+-/^*,;<>(){}[])",
+    "unsupportedCharactersUnit": "Unit contains an unsupported character (+-/^*,;<>(){}[])",
     "duplicateUnit": "Duplicate Units not permitted",
-    "unitAlreadyDefinedAsAnAlias": "Unit is already defined as an alias for Unit "
+    "unitAlreadyDefinedAsAnAlias": "Unit is already defined as an alias for Unit ",
+    "aliasBeginWithNonNumber": "Alias must begin with a non-number",
+    "unsupportedCharactersAlias": "Alias contains an unsupported character (+-/^*;<>(){}[])",
+    "aliasMaxlength": "Alias exceeds the maximum supported character (15) limit",
+    "duplicateAlias": " ",
+    "aliasAlreadyDefinedAsAnUnit": " "
   },
 
   "userInput": {

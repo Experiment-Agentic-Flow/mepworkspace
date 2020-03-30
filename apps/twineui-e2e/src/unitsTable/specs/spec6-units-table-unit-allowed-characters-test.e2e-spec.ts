@@ -52,9 +52,9 @@ describe("Unit field - Allowed characters check", () => {
   });
 
   it("Test06 - The user should be allowed to edit other fields in a unit of measure when the user enters an unsupported character into the unit field", async () => {
-    const aliases = await generateUniqueName(4);
-    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 1, aliases);
-    expect(await UnitsTableGlobals.aliases).toBe(aliases);
+    const alias = await generateUniqueName(4);
+    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 1, 1, alias);
+    expect(await UnitsTableGlobals.aliases[0]).toBe(alias);
   });
 
   it("Test07 - The unit should not accept unsupported special characters", async () => {
@@ -63,7 +63,7 @@ describe("Unit field - Allowed characters check", () => {
   });
 
   it("Test08 - Verify the  unsupported special characters error message displayed in the unit field", async () => {
-    expect(await unitsTablePage.getUnitFieldErrorString()).toBe(jsonUnitsTableData.errorString.unsupportedCharacters);
+    expect(await unitsTablePage.getUnitFieldErrorString()).toBe(jsonUnitsTableData.errorString.unsupportedCharactersUnit);
   });
 
   it("Test09 - The unit should accept some of the specified special characters", async () => {
@@ -76,9 +76,9 @@ describe("Unit field - Allowed characters check", () => {
   });
 
   it("Test11 - The user should be able to edit other units of measure once the user rectifies the unsupported character error in the unit field", async () => {
-    const aliases = await generateUniqueName(4);
-    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 2, aliases);
-    expect(await UnitsTableGlobals.aliases).toBe(aliases);
+    const alias = await generateUniqueName(4);
+    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 2, 1, alias);
+    expect(await UnitsTableGlobals.aliases[0]).toBe(alias);
   });
 
   it("Test12 - The unit should accept backslash and double quotation", async () => {

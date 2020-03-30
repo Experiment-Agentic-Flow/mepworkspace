@@ -18,11 +18,14 @@ export class UnitsTablePage {
   unitField = element.all(by.id("unit-name"));
   unitBorderBottom = element.all(by.css("div[id*='unit-'][class='text-input-div-medium text-input-div-flat-border']"));
   unitFieldError = element(by.css("span[id*='unit'][class='speech-bubble speech-bubble-overlay']"));
+  aliasesFieldError = element(by.css("span[id*='unit-aliases-'][class='speech-bubble speech-bubble-overlay']"));
+  descriptionFieldError = element(by.css("span[id*='unit-name-'][class='speech-bubble speech-bubble-overlay']"));
   undefinedUnitBar = element(by.id("unit-undefinedBar"));
   undefinedUnitError = element(by.id("unit-undefinedError"));
   aliasesField = element.all(by.id("unit-aliases"));
-  aliasesBorderBottom = element(by.css("div[id*='unit-aliases-'][class='text-input-div-medium text-input-div-flat-border']"))
+  aliasesBorderBottom = element(by.css("div[id*='unit-aliases-'][class='text-input-div-medium text-input-div-flat-border']"));
   descriptionField = element.all(by.id("unit-description"));
+  descriptionBorderBottom = element(by.css("div[id*='unit-name-'][class='text-input-div-medium text-input-div-flat-border']"));
   unitTextInput = element(by.css("div[id='unit-name'] text-input div input[id*='unit-']"));
   newUnitTextInput = element(by.id("unit-undefined"));
   aliasesTextInput = element(by.css("input[id*='unit-aliases-']"));
@@ -124,7 +127,7 @@ export class UnitsTablePage {
     await this.getAliasesFromAUnitOfMeasure(indexNumber);
     await browser.sleep(2000);
 
-    for (let i = UnitsTableGlobals.aliases.length; i > 0; i--) {
+    for (let i = UnitsTableGlobals.aliasesForAUnitOfMeasure.length; i > 0; i--) {
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
     }
@@ -141,21 +144,30 @@ export class UnitsTablePage {
     await this.getUnitText(indexNumber);
   };
 
-  public async enterNewAliases(indexNumber: number, alias: string = generateUniqueName(4), numberOfAliasesToBeDefined: number = 1) {
+  public async enterNewAliases(indexNumber: number, numberOfAliasesToBeDefined: number = 1, alias: string = generateUniqueName(4)) {
     await this.aliasesField.get(indexNumber).click();
-    for (let i = 1; i <= numberOfAliasesToBeDefined; i++) {
-      if (i > 1) {
-        await this.aliasesTextInput.sendKeys(alias, ", ");
+
+    if (numberOfAliasesToBeDefined > 1) {
+      for (let i = 1; i <= numberOfAliasesToBeDefined; i++) {
+        if (i === numberOfAliasesToBeDefined) {
+          await this.aliasesTextInput.sendKeys(generateUniqueName(4));
+        }
+        else {
+          await this.aliasesTextInput.sendKeys(generateUniqueName(4) + ",");
+        }
       }
-      else {
-        await this.aliasesTextInput.sendKeys(alias);
-      }
+    }
+    else {
+      await this.aliasesTextInput.sendKeys(alias);
     }
   };
 
-  public async getAliasesFromAUnitOfMeasure(indexNumber: number): Promise<string> {
-    await this.clickAliasesField(indexNumber)
-    return UnitsTableGlobals.aliases = await this.aliasesTextInput.getAttribute("title");
+
+  public async getAliasesFromAUnitOfMeasure(indexNumber: number): Promise<string[]> {
+    await this.clickAliasesField(indexNumber);
+    UnitsTableGlobals.aliasesForAUnitOfMeasure =  await this.aliasesTextInput.getAttribute("title");
+    UnitsTableGlobals.aliases = await UnitsTableGlobals.aliasesForAUnitOfMeasure.split(",");
+    return await UnitsTableGlobals.aliases;
   };
 
   public async getSnackbarText(): Promise<string> {
@@ -167,9 +179,9 @@ export class UnitsTablePage {
     return UnitsTableGlobals.unit = await this.unitTextInput.getAttribute("title");
   };
 
-  public async editAliasesField(indexNumber: number, alias: string = generateUniqueName(4), numberOfAliasesToBeDefined: number = 1) {
+  public async editAliasesField(indexNumber: number, numberOfAliasesToBeDefined: number = 1, alias: string = generateUniqueName(4)) {
     await this.clearTheAliasesField(indexNumber);
-    await this.enterNewAliases(indexNumber, alias, numberOfAliasesToBeDefined);
+    await this.enterNewAliases(indexNumber, numberOfAliasesToBeDefined, alias);
     await this.getAliasesFromAUnitOfMeasure(indexNumber);
   };
 
@@ -269,6 +281,22 @@ export class UnitsTablePage {
     };
   };
 
+  public async isAnAliasesFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.aliasesBorderBottom.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
   public async isUndefinedUnitDisplayed(): Promise<boolean> {
     return await this.undefinedUnitBar.isDisplayed().then(() => {
       return true;
@@ -295,6 +323,38 @@ export class UnitsTablePage {
 
   public async isUnitFieldBorderBottomRed(): Promise<boolean> {
     let result = await this.unitBorderBottom.first().getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isUnitDescriptionFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.descriptionBorderBottom.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isUnitDescriptionFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.descriptionBorderBottom.getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
@@ -347,6 +407,14 @@ export class UnitsTablePage {
 
   public async getUnitFieldErrorString(): Promise<string> {
     return await this.unitFieldError.getText();
+  };
+
+  public async getAliasesFieldErrorString(): Promise<string> {
+    return await this.aliasesFieldError.getText();
+  };
+
+  public async getUnitDescriptionFieldErrorString(): Promise<string> {
+    return await this.descriptionFieldError.getText();
   };
 
   public async getUnitRowsCount(): Promise<number> {
