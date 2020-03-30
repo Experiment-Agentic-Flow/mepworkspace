@@ -128,12 +128,6 @@ export class PricedItemsComponent implements OnDestroy {
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService) {
 
-    stateService.isUKLicense$.pipe(take(1)).subscribe(isUkLicense => {
-      if (isUkLicense) {
-        this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'material');
-      }
-    });
-
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
       this.summaryFacade.priceUpdateStatus$,
@@ -226,6 +220,8 @@ export class PricedItemsComponent implements OnDestroy {
         //price update routine for UK side
         this.checkForLuckinsPriceUpdate();
         this.saveSummaryOnLuckinsPriceUpdateSuccess();
+
+        this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'material');
       } else {
         this.countryCode = "en-US";
       }
