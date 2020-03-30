@@ -30069,6 +30069,7 @@ var MEPCanvas = (function(self) {
   }
 
   function changeTool(tool) {
+    self.changeMode({name:'Select'});
     if (tool.style) {
       self.changeToolProperties(tool.style);
     }
@@ -30115,7 +30116,7 @@ var MEPCanvas = (function(self) {
       showAnnotations();
     }
 
-    if (self.mode.name === "Pan" || self.mode.name === "Align" || self.mode.name === "Auto Count") {
+    if (self.mode.name === self.MODES.pan || self.mode.name === "Align" || self.mode.name === "Auto Count") {
       disableAll();
       self.utils.setCursors(self.CURSORS.default, self.CURSORS.default);
     } else if (self.mode.name === self.MODES.select && self.runInProgress) {
@@ -30124,8 +30125,7 @@ var MEPCanvas = (function(self) {
       enableAll();
     }
 
-    // self.canvas.selection = self.mode.name !== "Pan" && self.mode.name !== "Align";
-    self.canvas.selection = false;
+
   }
 
   function changeToolProperties(properties) {
@@ -30591,7 +30591,9 @@ var MEPCanvas = (function(self) {
   }
 
   function enableAll() {
+    self.canvas.selection = true;
     self.readOnly = false;
+    self.selection = true;
     var objects = self.canvas.getObjects();
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -30628,7 +30630,11 @@ var MEPCanvas = (function(self) {
       zoom = 1;
     }
 
+
     zoom = Math.abs(zoom);
+
+    if (zoom > 5) zoom = 5;
+    if (zoom < 0.1) zoom = 0.1;
 
     let point = new fabric.Point(self.canvas.width / 2, self.canvas.height / 2);
 
@@ -30677,6 +30683,7 @@ var MEPCanvas = (function(self) {
   }
 
   function endRun(continueRun) {
+    self.changeMode({name:'Select'});
     self.canvas.fire(self.EVENTS.endRun, { continueRun: continueRun });
   }
 
@@ -31130,7 +31137,12 @@ var MEPCanvas = (function (self) {
         panning: 'grabbing',
         hover: 'move',
         activeTool: 'crosshair'
-    }
+    };
+
+    self.MODES = {
+        pan: 'pan',
+        select: 'select'
+    };
 
     return self;
 }(MEPCanvas || {}));
@@ -33262,7 +33274,7 @@ var MEPCanvas = (function(self) {
     
     // Right click context menu
     fabric.util.addListener(document.getElementsByClassName("upper-canvas")[0], "contextmenu", function(event) {
-      if (self.mode.name === "Pan" || self.mode.name === "Auto Count" || self.mode.name.toLowerCase() === "reviewondrawing" || self.canvasLock) {
+      if (self.mode.name === self.MODES.pan || self.mode.name === "Auto Count" || self.mode.name.toLowerCase() === "reviewondrawing" || self.canvasLock) {
         event.preventDefault();
         return;
       }
@@ -33522,7 +33534,7 @@ var MEPCanvas = (function(self) {
 
     // object modified; fired after drag event
     function onObjectModified(event) {
-      if (self.mode.name === "Pan" || self.mode.name === "Auto Count") {
+      if (self.mode.name === self.MODES.pan || self.mode.name === "Auto Count") {
         return;
       }
 
@@ -33631,7 +33643,7 @@ var MEPCanvas = (function(self) {
 
       var toggleCount = false;
       if (self.processEvent.select) {
-        if (self.mode.name === "Pan" || self.mode.name === "Auto Count") {
+        if (self.mode.name === self.MODES.pan || self.mode.name === "Auto Count") {
           return;
         }
         if (e.e !== undefined) {
@@ -33693,7 +33705,7 @@ var MEPCanvas = (function(self) {
     //object being moved via cursor  updates connections and decorations
     function onObjectMoving(e) {
       if (self.processEvent.moving) {
-        if (self.mode.name === "Pan" || self.mode.name === "Auto Count" || self.tool.name !== "") {
+        if (self.mode.name === self.MODES.pan || self.mode.name === "Auto Count" || self.tool.name !== "") {
           return;
         }
         self.processEvent.added = false;
@@ -33804,7 +33816,7 @@ var MEPCanvas = (function(self) {
       if(event && event.button)
         button = event.button;
 
-      let allowed = !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar || button === 1);
+      let allowed = !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar || button === 1 || self.mode.name === self.MODES.pan);
 
       return allowed;
     };
@@ -34466,7 +34478,7 @@ var MEPCanvas = (function (self) {
     self.bindToolArrowLine = function() {
 
         var isArrowline = function() {
-            return 'arrowLine' === self.tool.name;
+            return 'arrowLine' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         var options = {
@@ -34569,7 +34581,7 @@ var MEPCanvas = (function (self) {
     self.bindToolAutoCount = function() {
         var mouseState, rectangle, mouseStartCoord;
         var isAutoCount = function() {
-            return 'autocount' === self.tool.name;
+            return 'autocount' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
         var options = {
             groupId: '',
@@ -34989,7 +35001,7 @@ var MEPCanvas = (function (self) {
         var mouseState, circle, mouseStartCoord;
         var checkedDetailScale = false;
         var isCircle = function() {
-            return 'circle' === self.tool.name;
+            return 'circle' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         self.canvas.on('mouse:down',
@@ -35080,7 +35092,7 @@ var MEPCanvas = (function(self) {
   // TODO refactor, this tool has become a Frankensteinian monster of epic proportions
   self.bindToolConnectedLine = function() {
     var isConnectedLine = function() {
-      return self.tool && "connectedLine" === self.tool.name && self.keys.activeCode !== 32;
+      return self.tool && "connectedLine" === self.tool.name && self.keys.activeCode !== 32 && self.mode.name !== self.MODES.pan;
     };
 
     var options = {
@@ -35424,7 +35436,11 @@ var MEPCanvas = (function(self) {
           line.showDecorations(true);
         }
         line.setCoords();
+        line.visible = true;
         self.canvas.requestRenderAll();
+      }
+      else if(line){
+        line.visible = false;
       }
     });
 
@@ -35818,7 +35834,7 @@ var MEPCanvas = (function (self) {
     self.bindToolConnectedPolygon = function () {
 
         var isConnectedPolygon = function () {
-            return self.tool && 'connectedPolygon' === self.tool.name;
+            return self.tool && 'connectedPolygon' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         function Point(x1, y1) {
@@ -36118,7 +36134,7 @@ var MEPCanvas = (function (self) {
     self.bindToolDimensionLine = function() {
 
         var isDimensionLine = function() {
-            return 'dimensionLine' === self.tool.name;
+            return 'dimensionLine' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         var options = {
@@ -36281,7 +36297,7 @@ var MEPCanvas = (function (self) {
     self.bindToolHighlighter = function () {
 
         var isHighlighter = function () {
-            return self.tool && 'highlighter' === self.tool.name;
+            return self.tool && 'highlighter' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         var options = {
@@ -36407,7 +36423,7 @@ var MEPCanvas = (function (self) {
 
     self.bindToolLinkedView = function () {
         var isLinkedView = function () {
-            return self.tool && 'linkedView' === self.tool.name;
+            return self.tool && 'linkedView' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         var runStarted = false;
@@ -36587,7 +36603,7 @@ var MEPCanvas = (function (self) {
 var MEPCanvas = (function(self) {
   self.bindToolPointSVGGroup = function() {
     var isPointGroup = function() {
-      return self.tool && "pointGroup" === self.tool.name && self.keys.activeCode !== 32;
+      return self.tool && "pointGroup" === self.tool.name && self.keys.activeCode !== 32 && self.mode.name !== self.MODES.pan;
     };
 
     var runStarted;
@@ -36798,7 +36814,7 @@ var MEPCanvas = (function (self) {
         };
         var checkedDetailScale = false;
         var isRectangle = function() {
-            return self.tool && 'rectangle' === self.tool.name;
+            return self.tool && 'rectangle' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         self.canvas.on('mouse:down',
@@ -36916,7 +36932,7 @@ var MEPCanvas = (function (self) {
         };
 
         var isRectangleWorkspace = function() {
-            return self.tool && 'rectangleWorkspace' === self.tool.name;
+            return self.tool && 'rectangleWorkspace' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         self.canvas.on('mouse:down',
@@ -37002,7 +37018,7 @@ var MEPCanvas = (function (self) {
 
     self.bindToolSearchResult = function () {
         var isSearchResult = function () {
-            return self.tool && 'searchResults' === self.tool.name;
+            return self.tool && 'searchResults' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         var runStarted = false;
@@ -37172,7 +37188,7 @@ var MEPCanvas = (function (self) {
         };
 
         var isStickyNote = function() {
-            return self.tool && 'stickyNote' === self.tool.name;
+            return self.tool && 'stickyNote' === self.tool.name && self.mode.name !== self.MODES.pan;
         };
 
         self.canvas.on('mouse:down',
