@@ -124,6 +124,7 @@ describe(ItemsContainerComponent.name, () => {
       costCenters.push(cc);
     };
 
+    comp.currentCostCentersSelected=costCenters;
     const wbsTypes: WbsType[] = [];
     for (let i = 1; i < 4; i++) {
       let wbs= new WbsType();
