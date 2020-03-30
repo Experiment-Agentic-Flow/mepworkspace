@@ -51,9 +51,9 @@ describe('WbsComponent', () => {
   let fixture: ComponentFixture<WbsComponent>;
   // let wbses: any[] = new Array<WbsEntities>();
   let allWbses: any[] = new Array<WbsEntities>();
-  //let allWbses: EditingWbsRow[] = [];
+  let allWbseVM: EditingWbsRow[] = [];
   let allWbsTypeDtos: WbsTypeDto[] = [];
-  let newWbs: EditingWbsRow;
+  let newWbs: WbsVM[]=[];
 
   let wbs = new WbsTypeDto();
   wbs.id = '1';
@@ -79,6 +79,30 @@ describe('WbsComponent', () => {
   wbs.lastModified = new Date();
   wbs.lastModifiedBy = "user 3"
   allWbsTypeDtos.push(wbs);
+
+  let wb=new WbsVM();
+  wb.id='1';
+  wb.name="WbsVM 1";
+  wb.lastModifiedBy="user 1";
+  wb.lastModified=new Date();
+  wb.parentWorkBreakDownId='1';
+  newWbs.push(wb);
+
+  wb=new WbsVM();
+  wb.id='2';
+  wb.name="WbsVM 2";
+  wb.lastModifiedBy="user 2";
+  wb.lastModified=new Date();
+  wb.parentWorkBreakDownId='2';
+  newWbs.push(wb);
+
+  wb=new WbsVM();
+  wb.id='3';
+  wb.name="WbsVM 3";
+  wb.lastModifiedBy="user 3";
+  wb.lastModified=new Date();
+  wb.parentWorkBreakDownId='3';
+  newWbs.push(wb);
 
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
@@ -138,23 +162,8 @@ describe('WbsComponent', () => {
     allWbses = allWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
     component.wbsHierarchies = allWbsTypeDtos.filter(f => f.parentWorkBreakDownTypeId != null);
     component.wbsTypeData = allWbsTypeDtos.find(f => f.parentWorkBreakDownTypeId == null);
-    component.allWbses = [...allWbses];
-
-    // let wbs: WbsEntity = {
-    //   'id': '21',
-    //   'name': 'WBS1',
-    //   'code': '001',
-    //   'created': new Date(),
-    //   'cretaedBy': "User1",
-    //   'lastModified': new Date(),
-    //   'lastModifiedBy': "user1",
-    //   'libraryId': 'Lib1',
-    //   'parentWorkBreakDownId': null,
-    //   'quantity': "2",
-    //   'unit': 'meter',
-    //   'workBreakDownTypeId': "WBSType1"
-    // };
-    // wbses.push(wbs);
+    allWbseVM=newWbs.map(wbsvm=>EditingWbsRow.fromWbsVM(wbsvm));
+    component.allWbses = [...allWbseVM];
     fixture.detectChanges();
   });
 
@@ -286,7 +295,7 @@ describe('WbsComponent', () => {
   });
 
   // TODO: Fix
-  xit('Should open settings panel', () => {
+  it('Should open settings panel', () => {
     component.settingsPanel = new SidePanelComponent();
     component.openSettings();
     expect(component.showSettings).toBe(true);
