@@ -91,7 +91,7 @@ describe('RestLicenseService', () => {
       const testRequest = httpTestingController.expectOne(configStub.licenseURIv2 + '/license/createtrial');
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(configStub.licenseURIv2 + '/license/createtrial');
-      expect(testRequest.request.body).toEqual({trialSku: configStub.trialproductSKUs[0]});
+      expect(testRequest.request.body).toEqual({trialSku: configStub.trialproductSKUs[0].sku});
     });
   });
 });
