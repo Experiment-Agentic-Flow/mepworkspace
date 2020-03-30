@@ -35,7 +35,7 @@ describe("Duplicate unit validations", async () => {
     expect(await unitsTablePage.isUndefinedUnitFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - Duplicate check has to be made as soon as the user tabs out of the unit field", async () => {
+  it("Test02 - The duplicate check has to be made as soon as the user tabs out of the unit field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await unitsTablePage.isUndefinedUnitFieldBorderBottomRed()).toBe(true);
   });
@@ -55,7 +55,7 @@ describe("Duplicate unit validations", async () => {
   });
 
   it("Test06 - The unit which is already defined as an alias for another unit of measure is not allowed", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(UnitsTableGlobals.aliases, protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(UnitsTableGlobals.aliases[0], protractor.Key.TAB);
     expect(await unitsTablePage.isUndefinedUnitFieldBorderBottomRed()).toBe(true);
   });
 
@@ -74,13 +74,13 @@ describe("Duplicate unit validations", async () => {
   });
 
   it("Test10 - The user should be able to edit other units of measure once the user rectifies the duplicate unit error", async () => {
-    const aliases = await generateUniqueName(4);
-    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 2, aliases);
-    expect(await UnitsTableGlobals.aliases).toBe(aliases);
+    const alias = await generateUniqueName(4);
+    await unitsTablePage.editAliasesField(UnitsTableGlobals.unitRowsCount - 2, 1, alias);
+    expect(await UnitsTableGlobals.aliases[0]).toBe(alias);
   });
 
   it("Test11 - The unit field should be case sensitive - scenario 2", async () => {
-    await unitsTablePage.editUnitField(UnitsTableGlobals.unitRowsCount-1, UnitsTableGlobals.aliases.toLocaleUpperCase());
+    await unitsTablePage.editUnitField(UnitsTableGlobals.unitRowsCount-1, UnitsTableGlobals.aliases[0].toLocaleUpperCase());
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await unitsTablePage.isUnitFieldBorderBottomRed()).toBe(false);

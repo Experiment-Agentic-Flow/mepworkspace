@@ -5,6 +5,7 @@ export class UnitsTableGlobals {
   static unitsList = new Array();
   static unitRowsCount: number;
   static unit = "";
-  static aliases = "";
+  static aliases = [];
   static unitDescription = "";
+  static aliasesForAUnitOfMeasure = "";
 }
