@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { MatIconModule } from "@angular/material/icon";
 import { FormsModule } from '@angular/forms';
+import { Key } from '@grapecity/wijmo';
 
 import { AutoCompleteComponent } from "./AutoCompleteComponent"
 import { TextInputComponent } from "./textinput/TextInputComponent"
@@ -8,11 +9,12 @@ import { TextInputErrorComponent } from "./textinput/TextInputErrorComponent"
 import { InputLabelComponent } from "./inputlabel/InputLabelComponent";
 import { ErrorMessagesComponent } from "./errormessages/ErrorMessagesComponent";
 import { TextInputLogic } from "./textinput/TextInputLogic";
-import { UnitSearchProvider } from "./autoComplete/SearchProviders"
+import { UnitSearchProvider, ISearchType } from "./autoComplete/SearchProviders"
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { TestHelper } from "../../test/TestHelper"
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { EventEmitter } from "@angular/core";
 
 describe(AutoCompleteComponent.name, () => {
   let component: AutoCompleteComponent;
@@ -20,48 +22,49 @@ describe(AutoCompleteComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-        declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-        imports: [MatIconModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      imports: [MatIconModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     });
   }));
 
   beforeEach(() => {
-      fixture = TestBed.createComponent(AutoCompleteComponent);
-      component = fixture.componentInstance;
-      component.id = "ac";
+    fixture = TestBed.createComponent(AutoCompleteComponent);
+    component = fixture.componentInstance;
+    component.id = "ac";
 
-      const provider = new UnitSearchProvider();
-      component.searchProvider = provider;
+    const provider = new UnitSearchProvider();
+    component.searchProvider = provider;
+    component.searchProvider.suggested = new EventEmitter<"ac">();
 
-      const units: UnitDto[] = [];
-      let unit = new UnitDto();
-      unit.id = "1";
-      unit.name = "Feet";
-      unit.unit = "ft";
-      unit.abbreviations = "FT";
-      units.push(unit);
+    const units: UnitDto[] = [];
+    let unit = new UnitDto();
+    unit.id = "1";
+    unit.name = "Feet";
+    unit.unit = "ft";
+    unit.abbreviations = "FT";
+    units.push(unit);
 
-      unit = new UnitDto();
-      unit.id = "2";
-      unit.name = "Meters";
-      unit.unit = "m";
-      units.push(unit);
+    unit = new UnitDto();
+    unit.id = "2";
+    unit.name = "Meters";
+    unit.unit = "m";
+    units.push(unit);
 
-      provider.setItems(units);
-      provider.reloadSuggestions();
+    provider.setItems(units);
+    provider.reloadSuggestions();
 
-      component.textInput = new TextInputLogic();
-      component.placeHolder = "Select a unit...";
-      component.overrideCss = true;
-      component.isCssNoBorder = true;
-      component.height="37px";
-      component.width="100%";
-      component.menuWidth="100%";
-      component.rightIcon="arrow_drop_down";
-      component.rightIconIsMaterial=true;
-      component.iconSize="24px";
+    component.textInput = new TextInputLogic();
+    component.placeHolder = "Select a unit...";
+    component.overrideCss = true;
+    component.isCssNoBorder = true;
+    component.height = "37px";
+    component.width = "100%";
+    component.menuWidth = "100%";
+    component.rightIcon = "arrow_drop_down";
+    component.rightIconIsMaterial = true;
+    component.iconSize = "24px";
 
-      fixture.detectChanges();
+    fixture.detectChanges();
   });
 
   it("should create", () => {
@@ -81,13 +84,130 @@ describe(AutoCompleteComponent.name, () => {
     expect(input.placeholder).toBe(component.placeHolder);
   });
 
+
+  //TODO -Else part not covered
+  it('onKeyUp', () => {
+    component.textInput.value = "";
+    component.shouldGetSuggestions = false;
+    component.id = "ac";
+    component.onKeyUp({keyCode: Key.Space} as KeyboardEvent);
+    fixture.detectChanges();
+
+    component.onKeyUp({keyCode: Key.Tab} as KeyboardEvent);
+
+    component.textInput.value = "abc";
+    component.id = "ac";
+    component.onKeyUp({keyCode: Key.Space} as KeyboardEvent);
+    fixture.detectChanges();
+  })
+
+  it('ngAfterViewInit', () => {
+    component.id = "ac";
+    component.tabPressed = false;
+    component.searchProvider.suggested.emit("ac")
+    component.ngAfterViewInit();
+    expect(component.tabPressed).toBeFalsy();
+
+    component.id = "ace";
+    component.tabPressed = true;
+    component.searchProvider.suggested.emit("abc")
+    component.ngAfterViewInit();
+    expect(component.searchProvider.suggested).toBeDefined();
+    })
+
   it('should show error when no matches found', () => {
-    component.textInput.value = "a" ;
-    component.onKeyUp({code: 'a'} as KeyboardEvent);
+    component.textInput.value = "a";
+    component.onKeyUp({ code: 'a' } as KeyboardEvent);
     fixture.detectChanges();
 
     expect(component.textInput.errorCode).toBe('noMatchesFound')
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${component.id}Error`]);
+    fixture.detectChanges();
+
+    component.textInput.errorCode = "";
+    component.onKeyUp({ keyCode: Key.Enter } as KeyboardEvent);
+    expect(component.textInput.hasError).toBeFalsy();
+
+    component.textInput.errorCode = "error";
+    component.onKeyUp({ keyCode: Key.Enter } as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.textInput.hasError).toBeTruthy();
   });
+
+  it('onKeyDown', () => {
+    component.keyIndex = -1;
+    component.onKeyDown({keyCode: Key.Enter} as KeyboardEvent)
+
+    component.keyIndex = 1;
+    component.onKeyDown({keyCode: Key.Enter} as KeyboardEvent)
+
+    component.onKeyDown({keyCode: Key.Tab} as KeyboardEvent)
+
+    component.textInput.errorCode = "error";
+    component.onKeyDown({keyCode: Key.Tab} as KeyboardEvent);
+    fixture.detectChanges();   
+    expect(component.textInput.hasError).toBeTruthy();
+
+  });
+
+  it('onFocus', () => {
+    component.OnFocusEventAutoComplete = undefined;
+    component.onFocus()
+    expect(component.textInput.focused).toBe(true);
+
+    component.OnFocusEventAutoComplete = new EventEmitter();
+    const spy = spyOn(component.OnFocusEventAutoComplete, 'emit')
+    component.onFocus()
+    expect(spy).toHaveBeenCalled();
+
+    component.onFocusOut();
+    expect(component.textInput.focused).toBeFalsy();
+  })
+  it('backgroundColor', () => {
+    component.backgroundColor;
+    expect(component.backgroundColor).toBe('white');
+
+    component.disabled = true;
+    component.color;
+    component.backgroundColor;
+    fixture.detectChanges();
+
+    component.inheritBackground = true;
+    component.backgroundColor;
+    expect(component.backgroundColor).toBe('inherit');
+    fixture.detectChanges();
+
+    component.inputDivHeight = "30";    
+    component.inputDivHeight;
+    expect(component._inputDivHeight).toBe("30");
+  });
+
+  it('onTabSelectItem', () => {
+    let item: ISearchType;
+    component.onTabSelectItem({ keyCode: Key.End } as KeyboardEvent, item);
+    fixture.detectChanges();
+
+    const spy = spyOn(component, 'selectSuggestion')
+    component.onTabSelectItem(({ keyCode: Key.Enter } || { keyCode: Key.Space }) as KeyboardEvent, item);
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('onRightIconClick', () => {
+    component.visible = false;
+    component.onRightIconClick();
+    fixture.detectChanges();
+    expect(component.visible).toBeTruthy();
+
+    component.visible = false;
+    component.id = undefined;
+    component.onRightIconClick();
+    fixture.detectChanges();
+    expect(component.visible).toBeTruthy();
+
+    component.visible = true;
+    component.onRightIconClick();
+    expect(component.visible).toBeFalsy();
+  })
 });
