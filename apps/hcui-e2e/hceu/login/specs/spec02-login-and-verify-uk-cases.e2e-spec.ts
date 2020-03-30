@@ -49,6 +49,7 @@ describe('Verify UK Login in EULA, Cusotmers, Region and Contract Management Lin
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("TruEst");
   });
 
+  //Commenting till the issue is resolved
   /*it('Test006 Ensure Contract Management Link takes us to respective URL', async () => {
     await honeycombIndexPage.clickUserSettingsButton();
     await userSettingsPage.clickContractManagementLink();
