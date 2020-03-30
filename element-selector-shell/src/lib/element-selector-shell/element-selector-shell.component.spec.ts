@@ -447,24 +447,26 @@ describe('ElementSelectorShellComponent', () => {
         (component as any).sendSelectedItemDataToGainsight
       ).toHaveBeenCalledTimes(1);
     });
+  using
+    .cases([true, 1], [false, 0])
+    .it('secondaryButtonMethod', (enableButtonValue, expectedCallTimes) => {
+      component.enablePrimaryButton = enableButtonValue;
+      spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(
+        () => {}
+      );
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(
+        () => {}
+      );
 
-  it('secondaryButtonMethod', () => {
-    spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(
-      () => {}
-    );
-    spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(
-      () => {}
-    );
+      component.secondaryButtonMethod();
 
-    component.secondaryButtonMethod();
-
-    expect(
-      (component as any).aptrinsicService.aptrinsicTrack
-    ).toHaveBeenCalledWith(AptrinsicService.cancelButton, {});
-    expect(
-      (component as any).sendSelectedItemDataToGainsight
-    ).toHaveBeenCalledTimes(1);
-  });
+      expect(
+        (component as any).aptrinsicService.aptrinsicTrack
+      ).toHaveBeenCalledWith(AptrinsicService.cancelButton, {});
+      expect(
+        (component as any).sendSelectedItemDataToGainsight
+      ).toHaveBeenCalledTimes(expectedCallTimes);
+    });
 
   it('sendSelectedItemDataToGainsight', () => {
     const manufacturerName = 'testManufacturer';
