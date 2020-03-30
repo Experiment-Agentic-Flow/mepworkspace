@@ -12,7 +12,7 @@ import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
-import { CanvasModule, MEPCanvasProvider } from '@hcworkspace/canvas';
+import { CanvasModule } from '@hcworkspace/canvas';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -78,4 +78,3 @@ export const takeoffRoutes: Route[] = [
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
 export class TakeoffModule {}
-
