@@ -21,6 +21,8 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarEntry } from
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { ChangeDetectorRef } from '@angular/core';
 
 describe('CostTypeTableComponent', () => {
   let component: CostTypeTableComponent;
@@ -192,13 +194,20 @@ describe('CostTypeTableComponent', () => {
       return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
     });
 
+    allCostTypes[0].nameInput = new TextInputComponent({ detectChanges: () => { } } as ChangeDetectorRef);
+    allCostTypes[0].nameInput.input = {
+      nativeElement: {
+        focus: () => { }
+      }
+    }
+
     let newCostType = new EditingCostTypeRow();
     newCostType.costType = new CostTypeVM();
     newCostType.costType.id = null;
     newCostType.costType.name = 'Material';
     newCostType.isCreateSave = false;
     newCostType.pendingRestore = false;
-    newCostType.nameLogic.value = 'Material'
+    newCostType.nameLogic.value = 'Material';
     allCostTypes.push(newCostType);
 
     fixture.detectChanges();
@@ -250,7 +259,9 @@ describe('CostTypeTableComponent', () => {
 
   it('add new cost type row while clicking add button', () => {
     component.addCostType();
-    expect(component.hasCostTypeError).toBeTruthy();
+    expect(component.hasCostTypeError).toBe(true);
+    // for else part
+    component.addCostType();
   });
 
   it('onNewRowDelete', () => {
@@ -297,7 +308,6 @@ describe('CostTypeTableComponent', () => {
     expect(newCostType.isCreateSave).toBe(false);
   });
 
-  // TODO: All cost types getting empty after ngOnInit()
   it('should check ngOnInit calls - restoreCostType', () => {
     component.allCostTypes = allCostTypes;
     component.allCostTypes[0].pendingRestore = true;
@@ -308,5 +318,93 @@ describe('CostTypeTableComponent', () => {
     allCostTypeService.and.returnValue(of(allCostTypeDtos));
     component.ngOnInit();
     expect(component.allCostTypes[0].pendingRestore).toBeFalsy();
+  });
+
+  it('should check ngOnInit calls - createdId$', () => {
+    component.allCostTypes = allCostTypes;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'createdId$', 'get').and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.and.returnValue(of(allCostTypeDtos));
+    component.ngOnInit();
+    expect(component.showSnackbar).toBeTruthy();
+  });
+
+  it('should check ngOnInit calls - duplicatedCostTypeId$', () => {
+    component.allCostTypes = allCostTypes;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.and.returnValue(of(allCostTypeDtos));
+    component.ngOnInit();
+    expect(component.duplicatedCostTypeId).toBe('1');
+  });
+
+  it('should check ngOnInit calls - deletedCostType$', () => {
+    component.allCostTypes = allCostTypes;
+    component.allCostTypes[0].pendingDelete = true;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    let deletedCostType = spyOnProperty(costTypesFacade, 'deletedCostType$', 'get');
+    deletedCostType.and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.and.returnValue(of(allCostTypeDtos));
+    component.ngOnInit();
+    expect(component.allCostTypes[0].pendingDelete).toBeFalsy();
+  });
+
+  it('else part - should check ngOnInit calls - createdId$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'createdId$', 'get').and.returnValue(of('1'));
+    component.ngOnInit();
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
+  it('else part - should check ngOnInit calls - duplicatedCostTypeId$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    component.ngOnInit();
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
+  it('else part - should check ngOnInit calls - deletedCostType$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'deletedCostType$', 'get').and.returnValue(of('1'));
+    component.ngOnInit();
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
+  it('else part - should check ngOnInit calls - restoredCostType$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'restoredCostType$', 'get').and.returnValue(of('1'));
+    component.ngOnInit();
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
+  it('else part - should check ngOnInit calls - loaded$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'loaded$', 'get').and.returnValue(of(false));
+    component.ngOnInit();
+    expect(component.costTypesLoaded).toBe(true);
+  });
+
+  it('should restore cost type row if cost type is undefined', () => {
+    const costTypeFacade = TestBed.get(CosttypesFacade);
+    const spy = spyOn(costTypeFacade, 'restoreCostType');
+    component.onUndoDelete(undefined);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should check nameInput ngOnInit calls - duplicatedCostTypeId$', () => {
+    component.allCostTypes = allCostTypes;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypes[0].nameInput = new TextInputComponent({ detectChanges: () => { } } as ChangeDetectorRef);
+    allCostTypes[0].nameInput.input = {
+      nativeElement: {}
+    }
+    allCostTypeService.and.returnValue(of(allCostTypes));
+    component.ngOnInit();
+    expect(component.duplicatedCostTypeId).toBe('1');
   });
 });
