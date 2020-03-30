@@ -15,7 +15,10 @@ import {
   Property,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
+import {
+  SelectableProperties,
+  SelectedItem
+} from '@contentselectorworkspacenew/es/util';
 
 // ------------------------------------------- Interfaces  -------------------------------------------
 /**
@@ -70,6 +73,15 @@ export interface EditComponentState {
   editComponent: any;
 }
 
+/**
+ * Selected item state interface
+ */
+export interface SelectedItemState {
+  manufacturerName: string;
+  productLineName: string;
+  properties: SelectedItem[];
+}
+
 // ------------------------------------------- Initial States  -------------------------------------------
 /**
  * Initial Error State
@@ -121,6 +133,15 @@ export const initialTrimbleIdState: TrimbleIdState = {
  */
 export const initialEditComponentState: EditComponentState = {
   editComponent: undefined
+};
+
+/**
+ * Initial Selected item state
+ */
+export const initialSelectedItemState: SelectedItemState = {
+  manufacturerName: '',
+  productLineName: '',
+  properties: []
 };
 
 // ------------------------------------------- Selectors  -------------------------------------------
@@ -275,6 +296,26 @@ export const getEditComponent = createSelector(
   (state: EditComponentState) => state.editComponent
 );
 
+// SELECTED ITEM SECTION
+export const getSelectedItemState = createFeatureSelector<SelectedItemState>(
+  'SelectedItem'
+);
+
+export const getSelectedManufacturer = createSelector(
+  getSelectedItemState,
+  (state: SelectedItemState) => state.manufacturerName
+);
+
+export const getSelectedProductline = createSelector(
+  getSelectedItemState,
+  (state: SelectedItemState) => state.productLineName
+);
+
+export const getSelectedProperties = createSelector(
+  getSelectedItemState,
+  (state: SelectedItemState) => state.properties
+);
+
 // REDUCERS
 
 const errorReducer = createReducer(
@@ -416,6 +457,28 @@ const editComponentReducer = createReducer(
   )
 );
 
+const selectedItemReducer = createReducer(
+  initialSelectedItemState,
+  on(ESActions.changeSelectedItemManufacturer, (state, { manufacturer }) => ({
+    ...state,
+    manufacturerName: manufacturer
+  })),
+  on(ESActions.changeSelectedItemProductLine, (state, { productLine }) => ({
+    ...state,
+    productLineName: productLine
+  })),
+  on(ESActions.changeSelectedItemProperties, (state, { item }) => {
+    const index = state.properties.findIndex(
+      prop => prop.property === item.property
+    );
+    const resultedProperties = state.properties.slice();
+    index === -1
+      ? resultedProperties.push(item)
+      : (resultedProperties[index] = item);
+    return { ...state, properties: resultedProperties };
+  })
+);
+
 // reducers
 export function reducerError(
   state: ErrorState | undefined,
@@ -457,4 +520,11 @@ export function reducerEditComponent(
   action: Action
 ): EditComponentState {
   return editComponentReducer(state, action);
+}
+
+export function reducerSelectedItem(
+  state: SelectedItemState | undefined,
+  action: Action
+): SelectedItemState {
+  return selectedItemReducer(state, action);
 }

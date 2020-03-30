@@ -23,7 +23,8 @@ import {
   reducerSelectableProperties,
   reducerTrimbleId,
   reducerError,
-  reducerEditComponent
+  reducerEditComponent,
+  reducerSelectedItem
 } from './+state/es-shell.reducer';
 import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
@@ -58,6 +59,7 @@ import { EsGainsightModule } from '@contentselectorworkspacenew/es/gainsight';
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
     StoreModule.forFeature('Error', reducerError),
     StoreModule.forFeature('EditComponent', reducerEditComponent),
+    StoreModule.forFeature('SelectedItem', reducerSelectedItem),
     EffectsModule.forRoot([ESEffects]),
     SharedDataAccessMsdsModule,
     EsGainsightModule,

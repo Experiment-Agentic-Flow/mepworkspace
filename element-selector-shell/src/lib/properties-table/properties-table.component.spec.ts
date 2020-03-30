@@ -715,6 +715,7 @@ describe('PropertiesTableComponent', () => {
         spyOn(component as any, 'filterUnselectedColumns');
         spyOn(component as any, 'filterSelectedColumns');
         spyOn(component as any, 'makeSoftSelection');
+        spyOn((component as any).selectedItemStore, 'dispatch');
 
         (component as any).selectDeselectElement(
           selectedItem,
@@ -737,6 +738,20 @@ describe('PropertiesTableComponent', () => {
         expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(
           methodsCalledTimes
         );
+        expect(
+          (component as any).selectedItemStore.dispatch
+        ).toHaveBeenCalledTimes(methodsCalledTimes);
+        if (methodsCalledTimes !== 0) {
+          const item = {
+            selectedValue: selectedItem,
+            property: property.propertyName
+          };
+          expect(
+            (component as any).selectedItemStore.dispatch
+          ).toHaveBeenCalledWith(
+            fromESActions.changeSelectedItemProperties({ item })
+          );
+        }
         if (selectedItemExpectedValue) {
           expect((component as any).selectedItem.selectedValue.value).toBe(
             selectedItemExpectedValue
@@ -867,40 +882,65 @@ describe('PropertiesTableComponent', () => {
       [
         [],
         PropertiesTableComponentMocks.selectablePropertiesWithOneDisabledTypeItem,
-        'testTrimbleId'
+        'testTrimbleId',
+        0
       ],
       [
         ['Type'],
         PropertiesTableComponentMocks.selectablePropertiesWithOneEnabledTypeItem,
-        'testTrimbleId'
+        'testTrimbleId',
+        1
       ],
       [
         ['Diameter1', 'Diameter2'],
         PropertiesTableComponentMocks.selectablePropertiesWithOneDisabledTypeItem,
-        ''
+        '',
+        0
       ],
       [
         ['Diameter1', 'Diameter2'],
         PropertiesTableComponentMocks.invalidTypeSelectableProp,
-        ''
+        '',
+        0
       ]
     )
     .it(
       'test makeSoftSelection',
-      (unselectedProperties, selectableProperties, expectedFoundTrimbleId) => {
+      (
+        unselectedProperties,
+        selectableProperties,
+        expectedFoundTrimbleId,
+        expectedCallTimes
+      ) => {
         component.unselectedProperties = unselectedProperties;
         component.selectableProperties = selectableProperties;
         spyOn(
           component as any,
           'findTrimbleIdBasedOnProperties'
         ).and.returnValue('testTrimbleId');
-        spyOn((component as any).storeTrimbleId, 'dispatch');
+        spyOn((component as any).storeTrimbleId, 'dispatch').and.callThrough();
 
         (component as any).makeSoftSelection();
 
         expect((component as any).storeTrimbleId.dispatch).toHaveBeenCalledWith(
           fromESActions.foundTrimbleId({ trimbleId: expectedFoundTrimbleId })
         );
+
+        if (expectedCallTimes !== 0) {
+          const softSelectedItem = selectableProperties[
+            unselectedProperties[0]
+          ].find(selectableProperty => selectableProperty.disabled === false);
+          softSelectedItem.softSelected = true;
+          const item = {
+            property: unselectedProperties[0],
+            selectedValue: softSelectedItem
+          };
+          expect(
+            (component as any).selectedItemStore.dispatch
+          ).toHaveBeenCalledWith(
+            fromESActions.changeSelectedItemProperties({ item })
+          );
+        }
       }
     );
 
