@@ -15,7 +15,7 @@ import {
 } from '@contentselectorworkspacenew/shared/gainsight';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
-import { Product } from 'libs/ps/util/src/lib/models/product';
+import { Product } from '@contentselectorworkspacenew/ps/util';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -98,6 +98,10 @@ export class ProductSelectorShellComponent implements OnInit {
   }
 
   private sendSelectedItemInfo() {
+    if (!this.selectedItem) {
+      return;
+    }
+
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagSelectedItem, {
       [AptrinsicService.tagCategory]: this.selectedItem.category,
       [AptrinsicService.tagDiameter1]: this.selectedItem.diameter1,

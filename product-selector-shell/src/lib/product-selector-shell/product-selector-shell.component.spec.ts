@@ -340,6 +340,20 @@ describe('ProductSelectorShellComponent', () => {
     expect((component as any).sendSelectedItemInfo).toHaveBeenCalledTimes(1);
   });
 
+  it('sendSelectedItemInfo- when the product is null ', () => {
+    store.setState({
+      ...mockedState,
+      Products: { ...mockedState.Products, selectedProduct: null }
+    });
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+    (component as any).sendSelectedItemInfo();
+
+    expect(
+      (component as any).aptrinsicService.aptrinsicTrack
+    ).not.toHaveBeenCalled();
+  });
+
   it('sendSelectedItemInfo', () => {
     spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
