@@ -1,8 +1,9 @@
 <div style="margin-top: 15px; width: 99%;" *transloco="let tl; read:'wbs.settingLevel'">
   <text-input [id]="hierarchyLevel?.id" #textInput [textInput]="hierarchyLevel?.nameLogic" [includeMagicLabel]="true"
-    label="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNo})}}" placeHolder="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNo})}}"
-    [isCssTextInput]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1" (focusout)="hierarchyLevelFocusOut($event)"
+    label="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNo})}}"
+    placeHolder="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNo})}}" [isCssTextInput]="true"
+    [maxLength]="consts.maxLengths.wbsTypeName + 1" (focusout)="hierarchyLevelFocusOut($event)"
     [restoreFocusOnError]="false" (editingCompleted)="hierarchyLevel?.nameLogic.dirty = true"
-    [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
+    [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true" [title]="hierarchyLevel?.name">
   </text-input>
 </div>
