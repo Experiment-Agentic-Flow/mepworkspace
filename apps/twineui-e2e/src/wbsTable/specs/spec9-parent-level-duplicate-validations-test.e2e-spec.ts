@@ -6,16 +6,23 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { async } from "q";
+import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
 const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+
 const jsonCommon = require('../../common/testData/data.json');
 
 describe("Parent Level Duplicate Code field validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
     await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
     await wbsItemsPage.clickAddLevel1Button();

@@ -5,4 +5,5 @@ export class WBSGlobals {
   static wbsLevelNames = new Array();
   static wbsItemCode = "";
   static wbsDescription = "";
+  static wbsLevel = "";
 }
