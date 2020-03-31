@@ -3,7 +3,7 @@
     <div class="col m-0 p-0">
       <!-- Move it a bit left -->
       <h1 id="wbsTypeName" style="font-size: 20px; margin-left: -6px">
-        <text-input #wbsTypeNameInput [id]="'name-'" [textInput]="name" bind-placeHolder="tl('namePlaceholder')"
+        <text-input #wbsTypeNameInput [id]="'wbsTypeName'" [textInput]="name" bind-placeHolder="tl('namePlaceholder')"
           [isCssMedium]="true" [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="toolTipWbsName"
           [isCssNoBorder]="true" [escapeKeyReverts]="true" (editingComplete)="changeName()"
           [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">

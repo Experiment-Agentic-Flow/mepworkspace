@@ -15,10 +15,10 @@ describe('RestLicenseService', () => {
       return '';
     },
     get productSKUs() {
-      return ["SUB-TRUEST-12M","SUB-TRIMMET-BR-12M"]
+      return [{ sku: 'SUB-TRUEST-12M', product: 'TRUEST' }, { sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET' }];
     },
     get trialproductSKUs() {
-      return ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"]
+      return [{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST' }, { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' }];
     }
   };
 
@@ -65,7 +65,7 @@ describe('RestLicenseService', () => {
   it('should populate queryString', () => {
     const restService: RestLicenseService = TestBed.get(RestLicenseService);
 
-    const query = `sku=${configStub.productSKUs[0]}&sku=${configStub.productSKUs[1]}&trialSku=${configStub.trialproductSKUs[0]}&trialSku=${configStub.trialproductSKUs[1]}`;
+    const query = `sku=${configStub.productSKUs[0].sku}&sku=${configStub.productSKUs[1].sku}&trialSku=${configStub.trialproductSKUs[0].sku}&trialSku=${configStub.trialproductSKUs[1].sku}`;
 
     expect(restService.queryString).toBeDefined();
     expect(restService.queryString).toEqual(query.toString());
@@ -81,4 +81,17 @@ describe('RestLicenseService', () => {
     expect(restService.buildQuery).toHaveBeenCalledTimes(2);
   });
 
+  describe('requestTrial', () => {
+    it('should create trial by calling license service with the trial sku', () => {
+      const restService: RestLicenseService = TestBed.get(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      restService.requestTrial().subscribe();
+
+      const testRequest = httpTestingController.expectOne(configStub.licenseURIv2 + '/license/createtrial');
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(configStub.licenseURIv2 + '/license/createtrial');
+      expect(testRequest.request.body).toEqual({trialSku: configStub.trialproductSKUs[0].sku});
+    });
+  });
 });

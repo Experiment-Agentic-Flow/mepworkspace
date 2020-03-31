@@ -1,0 +1,28 @@
+.editor {
+  display: flex;
+}
+
+.canvasbg {
+  border: 2px solid #bfbfc6;
+  border-radius: 5px;
+  background-size: 10px 10px;
+  background-image: linear-gradient(to right, #e6e6eb 1px, transparent 1px),
+    linear-gradient(to bottom, #e6e6eb 1px, transparent 1px);
+
+  width: 512px;
+  height: 512px;
+}
+
+.toolbar {
+  border: 1px solid #e6e6eb;
+  border-radius: 5px;
+}
+
+.preview {
+  svg {
+    height: 56px;
+    width: 56px;
+  }
+
+  border: 1px solid #bfbfc6;
+}

@@ -5,6 +5,7 @@ import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debo
 import { Injectable } from '@angular/core';
 import { NewRowModel } from './new-row.model';
 import { NewRowConfig } from './new-row.config';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }> {
@@ -22,6 +23,9 @@ export class GridRowManagerService<T extends { id: string }> {
   private dataSourceUpdate$ = new ReplaySubject(1);
   private lastKeyPress = '';
   private _dataGrid: DxDataGridComponent;
+  private addRowTrigger = '';
+  private cellEditDataField = '';
+  private originalCellValue = undefined;
 
   /**
    * Emits when a newly added row has passed validation.
@@ -40,7 +44,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   get dataGrid() { return this._dataGrid }
 
-  constructor() {
+  constructor(private aptrinsic: AptrinsicService) {
     this.rowAdded$ = this.addedRow.asObservable().pipe(
       takeWhile(() => this.isAlive),
       map((item) => _.cloneDeep(_.omit(item, 'inserted')))
@@ -53,6 +57,9 @@ export class GridRowManagerService<T extends { id: string }> {
       takeWhile(() => this.isAlive),
       map((item) => _.cloneDeep(item)),
     );
+
+    this.onEditingStart = this.onEditingStart.bind(this);
+    this.onRowUpdating = this.onRowUpdating.bind(this);
   }
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, data: T[] = null) {
@@ -68,6 +75,8 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('rowUpdating', this.onRowUpdating);
     this.dataGrid.instance.on('rowRemoved', this.onRowRemoved);
     this.dataGrid.instance.on('keyDown', this.onKeyDown);
+    this.dataGrid.instance.on('cellClick', this.onCellClick);
+    this.dataGrid.instance.on('editingStart', this.onEditingStart);
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
     this.dataGrid.customizeExportData = this.customizeExportData;
@@ -178,6 +187,11 @@ export class GridRowManagerService<T extends { id: string }> {
     this.gridItems.forEach(i => delete i['inserted']);
     const newRowData = this.newRowModel.initalizeNewRow(addInEditMode);
     this.gridItems.push(newRowData);
+
+    if (this.config.aptrinsicPrefix && this.addRowTrigger) {
+      this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + this.aptrinsic.GridSuffix_Added, { [this.aptrinsic.Trigger]: this.addRowTrigger });
+    }
+
     return newRowData.id;
   }
 
@@ -262,6 +276,12 @@ export class GridRowManagerService<T extends { id: string }> {
   * Note: This event will always fire for a new row that has been edited regardless of if "required" validations fail as we purposely bypass them.
   */
   private onRowUpdating = (e) => {
+    const newValue = this.cellEditDataField ? e.newData[this.cellEditDataField] : undefined;
+    if (newValue !== undefined && newValue !== this.originalCellValue) {
+      this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + this.cellEditDataField + ' ' + this.aptrinsic.GridSuffix_Changed,
+        { [this.aptrinsic.Trigger]: this.addRowTrigger });
+    }
+  
     // Don't save if this is a new row and all the required fields have not been filled.
     // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row. 
     // The model could be re-initalized (resulting in the valid flags being reset) at the same time this event fires and the save being lost.
@@ -309,6 +329,13 @@ export class GridRowManagerService<T extends { id: string }> {
       this.newRowModel.reset();
       this.gridItems.pop()
     }
+
+    // Editing a new row using the tab key to move between cells will when valid, create another new row. 
+    // The below is to start edit of that subsequent new row when the user presses enter.
+    if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
+      this.addRowTrigger = 'Enter';
+    }
+
     // Editing a new row using the tab key to move between cells will when valid, create another new row. 
     // The below is to start edit of that subsequent new row when the user presses enter.
     if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
@@ -321,6 +348,19 @@ export class GridRowManagerService<T extends { id: string }> {
         }
       }, 200);
     }
+
+    if (e.event.key === 'Tab') {
+      this.addRowTrigger = 'Tab';
+    }
+  }
+
+  private onCellClick = (e) => {
+    this.addRowTrigger = 'Click';
+  }
+
+  private onEditingStart = (e) => {
+    this.cellEditDataField = e.column.dataField
+    this.originalCellValue = e.data[this.cellEditDataField];
   }
 
   private focusCell(rowIndex, visbleColumnIndex) {

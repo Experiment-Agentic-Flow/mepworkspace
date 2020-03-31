@@ -28,38 +28,44 @@ describe("Sort Estimate List", () => {
   });
 
   it("Test01 - Estimates list has to be sorted in descending order by default", async () => {
-    await estimateLandingPage.getLastModifiedListDefaultOrder();
-    expect(await SortTableGlobals.defaultOrder).toEqual(SortTableGlobals.defaultOrder.reverse());
-  });
-
-  it("Test02 - Verify that the users list is sorted in ascending order based on Estimate name", async () => {
-    await estimateLandingPage.sortEstimatesListBasedOnEstimateName();
-    expect(await SortTableGlobals.defaultOrder.sort()).toEqual(SortTableGlobals.retrievedOrderAscending);
-  });
-
-  it("Test03 - Verify that the users list is sorted in descending order based on Estimate name", async () => {
-    await estimateLandingPage.sortEstimatesListBasedOnEstimateName("des");
-    expect(await SortTableGlobals.defaultOrder.reverse()).toEqual(SortTableGlobals.retrievedOrderDescending)
-  });
-
-  it("Test04 - Verify that the users list is sorted in ascending order based on Owner name", async () => {
-    await estimateLandingPage.sortEstimatesListBasedOnOwnerName();
-    expect(await SortTableGlobals.defaultOrder.sort()).toEqual(SortTableGlobals.retrievedOrderAscending);
-  });
-
-  it("Test05 - Verify that the users list is sorted in descending order based on Owner name", async () => {
-    await estimateLandingPage.sortEstimatesListBasedOnOwnerName("des");
-    expect(await SortTableGlobals.defaultOrder.reverse()).toEqual(SortTableGlobals.retrievedOrderDescending)
-  });
-
-  it("Test06 - Verify that the users list is sorted in ascending order based on Last Modified", async () => {
-    await estimateLandingPage.sortEstimatesListBasedOnLastModified();
-    expect(await SortTableGlobals.defaultOrder.sort()).toEqual(SortTableGlobals.retrievedOrderAscending);
-  });
-
-  it("Test07 - Verify that the users list is sorted in descending order based on Last Modified", async () => {
     await estimateLandingPage.sortEstimatesListBasedOnLastModified("des");
-    expect(await SortTableGlobals.defaultOrder.reverse()).toEqual(SortTableGlobals.retrievedOrderDescending)
+    expect(await SortTableGlobals.listOfItemsInAColumn).toEqual(SortTableGlobals.listItemsSortedInDesOrder);
+  });
+
+  it("Test02 - Verify that the estimates list is sorted in ascending order based on Estimate name", async () => {
+    await estimateLandingPage.clickOnTheColHeader(0);
+    await estimateLandingPage.sortEstimatesListBasedOnEstimateName();
+    expect(await SortTableGlobals.listOfItemsInAColumn).toEqual(SortTableGlobals.listItemsSortedInAscOrder);
+  });
+
+  it("Test03 - Verify that the estimates list is sorted in descending order based on Estimate name", async () => {
+    await estimateLandingPage.clickOnTheColHeader(0);
+    await estimateLandingPage.sortEstimatesListBasedOnEstimateName("des");
+    expect(await SortTableGlobals.listOfItemsInAColumn).toEqual(SortTableGlobals.listItemsSortedInDesOrder);
+  });
+
+  it("Test04 - Verify that the estimates list is sorted in ascending order based on Owner name", async () => {
+    await estimateLandingPage.clickOnTheColHeader(1);
+    await estimateLandingPage.sortEstimatesListBasedOnOwnerName();
+    expect(await SortTableGlobals.listOfItemsInAColumn).toEqual(SortTableGlobals.listItemsSortedInAscOrder);
+  });
+
+  it("Test05 - Verify that the estimates list is sorted in descending order based on Owner name", async () => {
+    await estimateLandingPage.clickOnTheColHeader(1);
+    await estimateLandingPage.sortEstimatesListBasedOnOwnerName("des");
+    expect(await SortTableGlobals.listOfItemsInAColumn).toEqual(SortTableGlobals.listItemsSortedInDesOrder);
+  });
+
+  it("Test06 - Verify that the estimates list is sorted in ascending order based on Last Modified", async () => {
+    await estimateLandingPage.clickOnTheColHeader(2);
+    await estimateLandingPage.sortEstimatesListBasedOnLastModified();
+    expect(await SortTableGlobals.listOfItemsInAColumn).toEqual(SortTableGlobals.listItemsSortedInAscOrder);
+  });
+
+  it("Test07 - Verify that the estimates list is sorted in descending order based on Last Modified", async () => {
+    await estimateLandingPage.clickOnTheColHeader(2);
+    await estimateLandingPage.sortEstimatesListBasedOnLastModified("des");
+    expect(await SortTableGlobals.listOfItemsInAColumn).toEqual(SortTableGlobals.listItemsSortedInDesOrder);
   });
 
 });
