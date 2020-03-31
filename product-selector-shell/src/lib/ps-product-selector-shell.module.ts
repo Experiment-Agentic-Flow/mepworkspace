@@ -40,6 +40,7 @@ import {
 import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
+import { PsGainsightModule } from '@contentselectorworkspacenew/ps/gainsight';
 
 @NgModule({
   imports: [
@@ -65,7 +66,8 @@ import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/sha
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
     StoreModule.forFeature('Error', reducerErrors),
     EffectsModule.forRoot([PSEffects]),
-    EffectsModule.forFeature([PSEffects])
+    EffectsModule.forFeature([PSEffects]),
+    PsGainsightModule
   ],
   declarations: [
     FiltersComponent,
