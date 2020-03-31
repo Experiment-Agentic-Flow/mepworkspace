@@ -15,3 +15,10 @@ function generateRandomCharacters(characters, length): string {
   };
   return result.trim();
 };
+
+export function generateRandomDecimalValue(precisionValue: number): number {
+  const precision = precisionValue; 
+  let randomDecimalValue: number;
+  randomDecimalValue = Math.floor(Math.random() * (10 * precision - 1 * precision) + 1 * precision) / (1*precision);
+  return randomDecimalValue;
+};

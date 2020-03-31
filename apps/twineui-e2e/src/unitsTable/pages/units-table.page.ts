@@ -1,9 +1,10 @@
-import { element, by, browser, protractor } from "protractor";
+import { element, by, browser, protractor, promise } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { pageScrollTop } from "../../common/utils/page-scroll-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
+import { async } from "q";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonUnitsTableData = require('../testData/data.json');
@@ -39,10 +40,22 @@ export class UnitsTablePage {
   convertToNumericValueUndefined = element(by.id("textConvertToundefined"));
   convertFromUnit = element(by.css("input[id*='textConvertDisable']"));
   unitTypeCombobox = element(by.css("button[id*='unit-type']"));
+  unitTypeDropdownList = element(by.css("ul[id*='unit-type']"));
+  unitSystemDropdownList = element(by.css("ul[id*='unit-system']"));
+  unitTypeListItems = element.all(by.css("ul[id*='unit-type'] li a"));
+  unitSystemListItems = element.all(by.css("ul[id*='unit-system'] li a"));
+  unitTypeSelected = element(by.css("div[id*='unit-type'][class='useEllipses']"));
+  unitSystemSelected = element(by.css("div[id*='unit-system'][class='useEllipses']"));
+  disabledUnitSystemSelected = element(by.css("div[id*='unit-system'][class='useEllipses disabled']"));
+  convertToSelected = element(by.css("div[id*='convert-to'][class='useEllipses']"));
+  defaultConUnitSelected = element(by.css("div[id*='default-conversion-unit'][class='useEllipses']"));
+  disabledDefaultConUnitSelected = element(by.css("div[id*='default-conversion-unit'][class='useEllipses disabled']"));
   unitSystemCombobox = element(by.css("button[id*='unit-system']"));
   defaultConversionUnitCombobox = element(by.css("button[id*='default-conversion-unit']"));
   convertFromNumericInput = element(by.css("input[id*='textConvertFrom']"));
   convertToNumericInput = element(by.css("input[id*='textConvertTo']"));
+  convertFromNumericInputBorderBottom = element(by.css("div[id*='textConvertFrom'][class='text-input-div-medium text-input-div-flat-border']"));
+  convertToNumericInputBorderBottom = element(by.css("div[id*='textConvertTo'][class='text-input-div-medium text-input-div-flat-border']"));
   convertToCombobox = element(by.css("button[id*='convert-to']"));
   snackBar = element(by.id("snackbar-text"));
   snackBarUndo = element(by.css("table[id='snackbar'] tr td:nth-child(2) span"));
@@ -253,6 +266,12 @@ export class UnitsTablePage {
     await browser.sleep(5000);
   };
 
+  public async addNewUnitAndSelectAUnitType(unit: string = generateUniqueName(4), typeToBeSelected: string) {
+    await this.addNewUnit(unit);
+    await this.clickUnitTypeCombobox();
+    await this.selectUnitType(typeToBeSelected);
+  };
+
   public async isAddButtonEnabled(): Promise<boolean> {
     return await this.addButton.isEnabled();
   };
@@ -353,6 +372,38 @@ export class UnitsTablePage {
     };
   };
 
+  public async isConvertFromNumericFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.convertFromNumericInputBorderBottom.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isConvertToNumericFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.convertToNumericInputBorderBottom.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
   public async isUnitDescriptionFieldBorderBottomRed(): Promise<boolean> {
     let result = await this.descriptionBorderBottom.getCssValue("border-bottom-color");
 
@@ -425,8 +476,36 @@ export class UnitsTablePage {
     return await this.undefinedUnitTypeSelected.getText();
   };
 
+  public async getUnitTypeSelectedValue(): Promise<string> {
+    return UnitsTableGlobals.selectedUnitType = await this.unitTypeSelected.getText();
+  };
+
+  public async getUnitSystemSelectedValue(): Promise<string> {
+    return UnitsTableGlobals.selectedUnitSystem = await this.unitSystemSelected.getText();
+  };
+
+  public async getUnitSystemInDisabledStateSelectedValue(): Promise<string> {
+    return UnitsTableGlobals.selectedUnitSystem = await this.disabledUnitSystemSelected.getText();
+  };
+
+  public async getConvertToSelectedValue(): Promise<string> {
+    return await this.convertToSelected.getText();
+  };
+
+  public async getDefaultConversionUnitSelectedValue(): Promise<string> {
+    return await this.defaultConUnitSelected.getText();
+  };
+
+  public async getDefaultConversionUnitInDisabledStateSelectedValue(): Promise<string> {
+    return await this.disabledDefaultConUnitSelected.getText();
+  };
+
   public async isUndefinedUnitSystemComboboxEnabled(): Promise<boolean> {
     return await this.undefinedUnitSystemCombobox.isEnabled();
+  };
+
+  public async isUnitSystemComboboxEnabled(): Promise<boolean> {
+    return await this.unitSystemCombobox.isEnabled();
   };
 
   public async getUndefinedUnitSystemSelectedValue(): Promise<string> {
@@ -437,18 +516,80 @@ export class UnitsTablePage {
     return await this.defaultConversionUnitUndefined.isEnabled();
   };
 
+  public async isDefaultConversionUnitComboboxEnabled(): Promise<boolean> {
+    return await this.defaultConversionUnitCombobox.isEnabled();
+  };
+
   public async getDefaultConversionUnitUndefinedSelectedValue(): Promise<string> {
     return await this.undefinedUnitSystemCombobox.getText();
   };
 
-  public async getConvertFromValueOfAnUndefinedUnit(): Promise<number> {
+  public async getConvertFromNumericValueOfAnUndefinedUnit(): Promise<number> {
     const result = await this.convertFromNumericValueUndefined.getAttribute("title");
     return await Number.parseInt(result);
   };
 
-  public async getConvertToValueOfAnUndefinedUnit(): Promise<number> {
+  public async getConvertFromNumericValueOfAUnit(): Promise<number> {
+    const result = await this.convertFromNumericInput.getAttribute("title");
+    return await Number.parseFloat(result);
+  };
+
+  public async clickConvertFromNumericField() {
+    await this.convertFromNumericInput.click();
+  };
+
+  public async clickConvertToNumericField() {
+    await this.convertToNumericInput.click();
+  };
+
+  public async clearConvertFromNumericValue() {
+    await this.clickConvertFromNumericField();
+    const result = await this.convertFromNumericInput.getAttribute("title");
+
+    for (let i = result.length; i > 0; i--) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    };
+  };
+
+  public async clearConvertToNumericValue() {
+    await this.clickConvertToNumericField();
+    const result = await this.convertToNumericInput.getAttribute("title");
+
+    for (let i = result.length; i > 0; i--) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    };
+  };
+
+  public async enterValueIntoConvertFromNumericInputField(value: number) {
+    await this.clickConvertFromNumericField();
+    await browser.driver.switchTo().activeElement().sendKeys(value);
+  };
+
+  public async enterValueIntoConvertToNumericInputField(value: number) {
+    await this.clickConvertToNumericField();
+    await browser.driver.switchTo().activeElement().sendKeys(value);
+  };
+
+  public async editConvertFromNumericValue(value: number) {
+    await this.clearConvertFromNumericValue();
+    await this.enterValueIntoConvertFromNumericInputField(value);
+  };
+
+  public async editConvertToNumericValue(value: number) {
+    await this.clearConvertToNumericValue();
+    await this.enterValueIntoConvertToNumericInputField(value);
+  };
+
+  public async getConvertToNumericValueOfAnUndefinedUnit(): Promise<number> {
     const result = await this.convertToNumericValueUndefined.getAttribute("title");
     return await Number.parseInt(result);
+  };
+
+  public async getConvertToNumericValueOfAUnit(): Promise<number> {
+    const result = await this.convertToNumericInput.getAttribute("title");
+    return await Number.parseFloat(result);
   };
 
   public async isConvertFromUnitEnabled(): Promise<boolean> {
@@ -478,4 +619,78 @@ export class UnitsTablePage {
     return results.every(result => !result)
   };
 
+  public async clickUnitTypeCombobox() {
+    await this.unitTypeCombobox.click();
+    await browserWaitUntilVisibilityOf(this.unitTypeDropdownList, UnitsTablePage.timeout);
+  };
+
+  public async clickUnitSystemCombobox() {
+    await this.unitSystemCombobox.click();
+    await browserWaitUntilVisibilityOf(this.unitSystemDropdownList, UnitsTablePage.timeout);
+  };
+
+  public async getUnitTypeDropDownListItems(): Promise<string[]> {
+    const arr = await [];
+    await this.unitTypeListItems.each(async (item) => {
+      const text = await item.getAttribute("title");
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async getUnitSystemDropDownListItems(): Promise<string[]> {
+    const arr = await [];
+    await this.unitSystemListItems.each(async (item) => {
+      const text = await item.getAttribute("title");
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async selectUnitType(typeToBeSelected: string) {
+    await this.unitTypeListItems.filter(async (item) => {
+      const availableType = await item.getText();
+      return availableType === typeToBeSelected;
+    }).click();
+    await waitForTextToBePresentInElement(this.unitTypeSelected, typeToBeSelected);
+  };
+
+  public async selectUnitSystem(systemToBeSelected: string) {
+    await this.unitSystemListItems.filter(async (item) => {
+      const availableSystem = await item.getText();
+      return availableSystem === systemToBeSelected;
+    }).click();
+    await waitForTextToBePresentInElement(this.unitTypeSelected, systemToBeSelected);
+  };
+
+  public async getTheListOfUnitsOfGivenType(type: string): Promise<string[]> {
+    UnitsTableGlobals.listOfUnitsOfGivenType = await [];
+    const title = await type;
+    const unitsList = element.all(by.xpath("//div[@id='unit-typeName']//child::span[contains(text(),'" + title + "')]//ancestor::div[@class='row align-items-center']//child::div[@id='unit-name']"));
+    await unitsList.each(async (item) => {
+      const text = await item.getText();
+      await UnitsTableGlobals.listOfUnitsOfGivenType.push(text);
+    });
+    await console.log(UnitsTableGlobals.listOfUnitsOfGivenType);
+    return await UnitsTableGlobals.listOfUnitsOfGivenType;
+  };
+
+  public async getListOfUnitOfGivenTypeButOppositeSystem(unitType: string, unitSystem: string): Promise<string[]> {
+    UnitsTableGlobals.listOfUnitsOfGivenTypeButOppositeSystem = await [];
+    const type = await unitType;
+    let system: string;
+    if (unitSystem === jsonUnitsTableData.expectedText.system[0]) {
+      system = await jsonUnitsTableData.expectedText.system[1];
+    }
+    else {
+      system = await jsonUnitsTableData.expectedText.system[0];
+    }
+    const unitsList = element.all(by.xpath("//div[@id='unit-typeName']//child::span[contains(text(),'" + type + "')]//ancestor::div[@id='unit-type']//following-sibling::div[@id='unit-system']//div[@class='row align-items-center']//div[@id='unit-systemName']//child::span[contains(text(),'" + system + "')]//ancestor::div[@class='row align-items-center']//child::div[@id='unit-name']"));
+    await unitsList.each(async (item) => {
+      const text = await item.getText();
+      await UnitsTableGlobals.listOfUnitsOfGivenTypeButOppositeSystem.push(text);
+    });
+    await console.log(UnitsTableGlobals.listOfUnitsOfGivenTypeButOppositeSystem);
+    return await UnitsTableGlobals.listOfUnitsOfGivenTypeButOppositeSystem;
+  };
 }
