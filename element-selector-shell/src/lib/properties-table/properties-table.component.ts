@@ -74,6 +74,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     private readonly filterStore: Store<fromESState.FiltersState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly editComponentStore: Store<fromESState.EditComponentState>,
+    private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly service: DataAccessMsdsService,
     private readonly utilService: util.UtilsService,
@@ -413,15 +414,19 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   ) {
     if (item && item.value && item.value !== util.noPropValue) {
       this.selectedItem = {
-        selectedValue: item,
+        selectedValue: _.cloneDeep(item),
         property: propertyName
       };
+      this.selectedItemStore.dispatch(
+        fromESActions.changeSelectedItemProperties({
+          item: this.selectedItem
+        })
+      );
       this.clearPreviousFilters();
       this.updateSelection(propertyIndex);
       this.filterUnselectedColumns();
       this.filterSelectedColumns();
       this.makeSoftSelection();
-
       this.searchValuesMap[propertyName] = util.emptyString;
     }
   }
@@ -633,10 +638,14 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
           unselectedProperty
         ].find(selectableProperty => selectableProperty.disabled === false);
         softSelectedItem.softSelected = true;
-        softSelectedItems.push({
+        const item: util.SelectedItem = {
           property: unselectedProperty,
-          selectedValue: softSelectedItem
-        });
+          selectedValue: _.cloneDeep(softSelectedItem)
+        };
+        this.selectedItemStore.dispatch(
+          fromESActions.changeSelectedItemProperties({ item })
+        );
+        softSelectedItems.push(item);
       } else {
         allUnselectedColumnsAreSoftSelected = false;
       }

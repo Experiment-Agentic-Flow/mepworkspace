@@ -24,11 +24,17 @@ import {
   getSelectablePropertiesLoadingScreen,
   getFittings,
   initialEditComponentState,
-  reducerEditComponent
+  reducerEditComponent,
+  reducerSelectedItem,
+  initialSelectedItemState,
+  getSelectedManufacturer,
+  getSelectedProductline,
+  getSelectedProperties
 } from './es-shell.reducer';
 import {
   MeasureUnit,
-  SelectableProperties
+  SelectableProperties,
+  SelectedItem
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from '@contentselectorworkspacenew/shared/data-access-msds';
 
@@ -110,6 +116,11 @@ describe('ESShell Reducer', () => {
     },
     EditComponent: {
       editComponent: undefined
+    },
+    SelectedItem: {
+      manufacturerName: 'test_manufacturerName',
+      productLineName: 'test_productLineName',
+      properties: []
     }
   };
 
@@ -472,6 +483,44 @@ describe('ESShell Reducer', () => {
       });
   });
 
+  describe('SelectedItem', () => {
+    it('undefined selected item state', () => {
+      const result = reducerSelectedItem(undefined, {} as any);
+      expect(result).toEqual(initialSelectedItemState);
+    });
+
+    using
+      .cases(
+        [
+          // unknown action
+          {} as any,
+          initialSelectedItemState
+        ],
+        [
+          ESActions.changeSelectedItemManufacturer({ manufacturer: newValue }),
+          { ...initialSelectedItemState, manufacturerName: newValue }
+        ],
+        [
+          ESActions.changeSelectedItemProductLine({ productLine: newValue }),
+          { ...initialSelectedItemState, productLineName: newValue }
+        ],
+        [
+          ESActions.changeSelectedItemProperties({
+            item: { property: newValue, selectedValue: null }
+          }),
+          {
+            ...initialSelectedItemState,
+            properties: [{ property: newValue, selectedValue: null }]
+          }
+        ]
+      )
+      .it('actions', (action, expectedSelectedItem) => {
+        const aux = reducerSelectedItem(initialSelectedItemState, action);
+        const result = reducerSelectedItem(aux, action);
+        expect(result).toEqual(expectedSelectedItem);
+      });
+  });
+
   describe('Selectors', () => {
     it('getError()', () => {
       const results = getError(storeState);
@@ -527,6 +576,21 @@ describe('ESShell Reducer', () => {
     it('getTrimbleId()', () => {
       const results = getTrimbleId(storeState);
       expect(results).toBe(storeState.TrimbleId.trimbleId);
+    });
+
+    it('getSelectedManufacturer', () => {
+      const results = getSelectedManufacturer(storeState);
+      expect(results).toBe(storeState.SelectedItem.manufacturerName);
+    });
+
+    it('getSelectedProductLine', () => {
+      const results = getSelectedProductline(storeState);
+      expect(results).toBe(storeState.SelectedItem.productLineName);
+    });
+
+    it('getSelectedProperties', () => {
+      const results = getSelectedProperties(storeState);
+      expect(results).toBe(storeState.SelectedItem.properties);
     });
   });
 });
