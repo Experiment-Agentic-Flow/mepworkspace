@@ -59,12 +59,12 @@ describe("Add new unit button", () => {
       expect(await unitsTablePage.getDefaultConversionUnitUndefinedSelectedValue()).toBe('');
     });
 
-    it("Test09 - Convert From text field should be pre-populated with the integer value 1 for the newly added unit row", async () => {
-      expect(await unitsTablePage.getConvertFromValueOfAnUndefinedUnit()).toEqual(1);
+    it("Test09 - Convert From numeric field should be pre-populated with the value 1 for the newly added unit row", async () => {
+      expect(await unitsTablePage.getConvertFromNumericValueOfAnUndefinedUnit()).toEqual(1);
     });
 
     it("Test10 - Convert to text field should be pre-populated with the integer value 1 for the newly added unit row", async () => {
-      expect(await unitsTablePage.getConvertToValueOfAnUndefinedUnit()).toEqual(1);
+      expect(await unitsTablePage.getConvertToNumericValueOfAnUndefinedUnit()).toEqual(1);
     });
 
     it("Test11 - Convert from text input field should be in the disabled state", async () => {

@@ -207,7 +207,10 @@ exports.config = {
         // './src/**/spec11-units-table-aliases-duplicate-check-test.e2e-spec.ts',
         // './src/**/spec12-units-table-aliases-case-sensitive-test.e2e-spec.ts',
         // './src/**/spec13-units-table-description-max-length-test.e2e-spec.ts',
-        './src/**/spec14-units-table-description-allowed-characters-test.e2e-spec.ts'
+        // './src/**/spec14-units-table-description-allowed-characters-test.e2e-spec.ts',
+        // './src/**/spec15-units-table-unit-type-and-system-combobox-test.e2e-spec.ts',
+        // './src/**/spec16-units-table-convert-from-section-test.e2e-spec.ts',
+        // './src/**/spec17-units-table-convert-to-section-test.e2e-spec.ts'
     ],
 
     suites: {

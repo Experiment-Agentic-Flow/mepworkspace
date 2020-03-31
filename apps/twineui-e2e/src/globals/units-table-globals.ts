@@ -5,7 +5,11 @@ export class UnitsTableGlobals {
   static unitsList = new Array();
   static unitRowsCount: number;
   static unit = "";
+  static selectedUnitType = "";
+  static selectedUnitSystem = "";
   static aliases = [];
+  static listOfUnitsOfGivenType = [];
+  static listOfUnitsOfGivenTypeButOppositeSystem = [];
   static unitDescription = "";
   static aliasesForAUnitOfMeasure = "";
 }
