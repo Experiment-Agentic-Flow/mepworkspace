@@ -1,19 +1,36 @@
-export interface ItemManagerObject {
+export interface IItemManagerObject {
   id: string; //unique
   name: string;
-  parentId: string;
+  parentId: string; //Parent Folder Id, can be null
 }
 
-export class ItemManagerViewModel implements ItemManagerObject {
+export class ItemManagerObject implements IItemManagerObject {
   id: string;  
   name: string;
   parentId: string;
+  sortOrder: number;
+  isItemList: boolean; //a type of folder that distinguishes itself from a plain folder in that it will have a part list
+  partList: PartViewModel[];
+  parentFolders: ItemManagerObject[];
+  childFolders: ItemManagerObject[];
 }
 
-export class FolderViewModel extends ItemManagerViewModel {
-  
-}
-
-export class ItemListViewModel extends ItemManagerViewModel {
-
+export interface PartViewModel { //equates to a file...can never be a parent/always a child
+  id: string;
+  name: string;
+  material: string;
+  itemType: string;
+  jointType: string;
+  size: string;
+  manufacturer: string;
+  //costs: Cost[];
+  //price: number;
+  //netPrice: number;
+  //multiplier: number;
+  trimbleLabor: number;
+  mCAALabor: number;
+  quantityType: string;
+  context: string;
+  catalog: string;
+  estimateId: string;
 }

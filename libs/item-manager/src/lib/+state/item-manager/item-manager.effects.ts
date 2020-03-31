@@ -1,26 +1,66 @@
+import { ItemManagerService } from './../../services/item-manager.service';
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
+import { map, catchError, concatMap } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ItemManagerEffects {
   constructor(private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>, private dataPersistence: DataPersistence<ItemManagerPartialState>, 
-    private translocoService: TranslocoService) {}
+    private translocoService: TranslocoService, private itemManagerService: ItemManagerService) {}
 
-  @Effect() loadManagedItems$ = this.dataPersistence.fetch(ItemManagerActions.loadManagedItems.type, {
-    run: (action: any, state: ItemManagerPartialState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return ItemManagerActions.managedItemsLoadSuccess([])
-    },
-    onError: (_: any, error) => {
-      return ItemManagerActions.managedItemsLoadError(this.translocoService.translateObject('itemManager.loadError'));
-    }
+  loadFolder$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadFolder.type),
+    concatMap( action => {
+      return this.itemManagerService.loadFolder(action.payload).pipe(
+        map( retrievedFolder => {
+          return ItemManagerActions.loadFolderSuccess(retrievedFolder);
+        }),
+        catchError(_ => {
+          return of(
+            // ItemManagerActions.saveFolderUndo(action.payload.id)),
+            ItemManagerActions.loadFolderError(this.translocoService.translateObject('itemManager.loadError'))
+          );
+        })
+      )
+    })
+  ))
+  
+  saveFolder$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.saveFolder.type),
+    concatMap( action => {
+      return this.itemManagerService.saveFolder(action.payload).pipe(
+        map(savedFolder => {
+          return ItemManagerActions.saveFolderSuccess(savedFolder);
+        }),
+        catchError(_ => {
+          return of(
+            // ItemManagerActions.saveFolderUndo(action.payload.id)),
+            ItemManagerActions.saveFolderError(this.translocoService.translateObject('itemManager.saveError'))
+          );
+        })
+      );
+    })
+  ))
 
-  });
-
+  editFolder$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.editFolder.type),
+    concatMap( action => {
+      return this.itemManagerService.editFolder(action.payload).pipe(
+        map(editedFolder => {
+          return ItemManagerActions.editFolderSuccess(editedFolder);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.editFolderError(this.translocoService.translateObject('itemManager.editError'))
+          );
+        })
+      );
+    })
+  ))
 
 }
