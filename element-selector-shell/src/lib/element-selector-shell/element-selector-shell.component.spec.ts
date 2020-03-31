@@ -282,6 +282,9 @@ describe('ElementSelectorShellComponent', () => {
 
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
       expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
+      expect(component.parsedValue).toEqual(
+        JSON.stringify({ trimble_id: returnedTrimbleId })
+      );
     });
 
   using
