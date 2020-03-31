@@ -45,7 +45,7 @@ export const environment = {
     //takeoffURI : "http://localhost:49792/takeoffs",
     // takeoffV2_URI: "http://localhost:49792/takeoffs/v2",
     //luckinsURI : "http://localhost:49792",
-    companySettingsURI: "http://localhost:49793/companysettings",
+    //companySettingsURI: "http://localhost:49793/companysettings",
     //summaryURI : "http://localhost:44074/summaries/summary",
     // summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
     //drawingsURI: "http://localhost:49791/drawings",
@@ -72,7 +72,7 @@ export const environment = {
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
     useTakeoffV2: true,
-    //companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
+    companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
     contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api'
 
