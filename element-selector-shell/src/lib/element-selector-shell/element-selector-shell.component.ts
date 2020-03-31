@@ -16,7 +16,6 @@ import {
   GainsightUser
 } from '@contentselectorworkspacenew/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
-import { DxRecurrenceEditorComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -115,8 +114,7 @@ export class ElementSelectorShellComponent implements OnInit {
         this.foundTrimbleId = data;
         this.enablePrimaryButton = !!this.foundTrimbleId;
         this.parsedValue = JSON.stringify({
-          trimble_id: this.foundTrimbleId,
-          error_code: this.currentError
+          trimble_id: this.foundTrimbleId
         });
       });
   }
@@ -149,14 +147,10 @@ export class ElementSelectorShellComponent implements OnInit {
       }
       // if an authorization error occurs, the selector will emit the error, which will be handled by error handling service
       this.currentError = JSON.stringify(error);
-      this.parsedValue = JSON.stringify({
-        trimble_id: this.foundTrimbleId,
-        error_code: this.currentError
-      });
       const boundObjectSetErrorMethod = 'setErrorCode';
       if (window[this.boundObjectName]) {
         window[this.boundObjectName][boundObjectSetErrorMethod](
-          this.currentError
+          error.status.toString()
         );
       }
     });
