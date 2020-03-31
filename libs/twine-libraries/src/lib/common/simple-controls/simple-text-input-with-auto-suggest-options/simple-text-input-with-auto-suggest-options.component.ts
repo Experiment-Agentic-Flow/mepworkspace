@@ -42,9 +42,9 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
   /**
    * Gets the constant value for the attribute that indicates an error.
    */
-  get errorAttribute(): string {
-    return TextInputValidatorBase.ErrorAttribute;
-  }
+  // get errorAttribute(): string {
+  //   return TextInputValidatorBase.ErrorAttribute;
+  // }
 
   focus(): void {
     let element = this.input.nativeElement;
@@ -56,7 +56,7 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
 
   // For a simple control, we really don't want to have logic like this not in the template,
   // but since Angular doesn't support lambdas in template yet, it is what it is.
-  private findMatch(item: any): boolean {
+   findMatch(item: any): boolean {
     return this.input.nativeElement.value.toLowerCase() === this.formatter(item).toLowerCase();
   }
 }
