@@ -57,8 +57,66 @@ describe(CostLibraryComponent.name, () => {
   let fixture: ComponentFixture<CostLibraryComponent>;
   // Cost center panel id
   const ccpId = "panelCostCenters";
+  const costCenter: CostCenterVM[] = [];
+  const costType: CostTypeVM[] = [];
+  let cc = new LibraryDataDto();
+  cc.id = '01';
+  cc.name = 'Library1';
+  cc.notes = '';
+  cc.workBreakdownTypeIds = [];
+  cc.isOnline = true;
 
+  const names = [{ 'id': '1', 'name': 'East' }, { 'id': '2', 'name': 'West' }];
+  names.forEach(name => {
+    let ccvm = new CostCenterVM();
+    ccvm.id = name.id;
+    ccvm.name = name.name;
+    costCenter.push(ccvm);
+  });
 
+  const cost = new CostVM();
+  cost.code = "001";
+  cost.costType = new CostTypeVM();
+  cost.costType.code = "01:001";
+
+  const item: ItemVM = new ItemVM();
+  item.id = '1';
+  item.libraryId = 'L1';
+  item.code = 'Labor';
+  item.costs = { cost };
+
+  let ctVm = new CostTypeVM();
+  ctVm.id = "1";
+  ctVm.code = "Labor";
+  costType.push(ctVm);
+
+  ctVm = new CostTypeVM();
+  ctVm.id = "2";
+  ctVm.code = "Other";
+  ctVm.isDeleted = true;
+  costType.push(ctVm);
+
+  let library = new Array<WbsTypeVM>();
+  let wbs = new WbsTypeVM();
+  wbs.id = "1";
+  wbs.name = "wbsType 1";
+  wbs.isJobCostCategory = false;
+  wbs.isOnline = true;
+  library.push(wbs);
+
+  wbs = new WbsTypeVM();
+  wbs.id = "2";
+  wbs.name = "wbsType 2";
+  wbs.isJobCostCategory = false;
+  wbs.isOnline = true;
+  library.push(wbs);
+
+  wbs = new WbsTypeVM();
+  wbs.id = "3";
+  wbs.name = "wbsType 3";
+  wbs.isJobCostCategory = true;
+  wbs.isOnline = false;
+  library.push(wbs);
 
   beforeEach(async(() => {
 
@@ -120,13 +178,17 @@ describe(CostLibraryComponent.name, () => {
 
   it('should create', () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
-    let cc = new LibraryDataDto();
-    cc.id = '01';
-    cc.name = 'Library1';
-    cc.notes = '';
-    cc.workBreakdownTypeIds = [];
+    expect(component).toBeTruthy();
+  });
+
+  // Auto test will cover user interactions
+
+  it('Should check ngOnInit calls', () => {
+
     const Service = TestBed.get(CostLibraryService);
-    let svc = spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(of(cc));
+    let spy = spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(of(cc));
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
 
     let wbstypes = new Array<WbsTypeDto>();
     let sys = new WbsTypeDto();
@@ -135,6 +197,8 @@ describe(CostLibraryComponent.name, () => {
     wbstypes.push(sys);
     const wbsService = TestBed.get(WbsTypeService);
     let wbssvc = spyOn(wbsService, 'get').and.returnValue(of(wbstypes));
+    component.ngOnInit();
+    expect(wbssvc).toHaveBeenCalled();
 
     let wbs = new WbsDto();
     wbs.id = '1';
@@ -142,6 +206,8 @@ describe(CostLibraryComponent.name, () => {
     let wbses = new Array<WbsDto>().push(wbs);
     const wService = TestBed.get(WbsService);
     let wsvc = spyOn(wService, 'get').and.returnValue(of(wbses));
+    component.ngOnInit();
+    expect(wsvc).toHaveBeenCalled();
 
     let costtypes = new CostTypeVM();
     costtypes.id = '1';
@@ -149,6 +215,8 @@ describe(CostLibraryComponent.name, () => {
     let cType = new Array<CostTypeVM>().push(costtypes);
     const cService = TestBed.get(CosttypeService);
     let csvc = spyOn(cService, 'getAllCostTypes').and.returnValue(of(cType));
+    component.ngOnInit();
+    expect(csvc).toHaveBeenCalled();
 
     let unit = new UnitDto();
     unit.id = '1';
@@ -156,10 +224,11 @@ describe(CostLibraryComponent.name, () => {
     let units = new Array<UnitDto>().push(unit);
     const uService = TestBed.get(UnitService);
     let usvc = spyOn(uService, 'get').and.returnValue(of(units));
-    expect(component).toBeTruthy();
-  });
 
-  // Auto test will cover user interactions
+    component.ngOnInit();
+    expect(usvc).toHaveBeenCalled();
+
+  });
 
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
@@ -173,13 +242,7 @@ describe(CostLibraryComponent.name, () => {
 
   it('should have panel with cost centers', () => {
     component.library.costCenters = [];
-
-    const names = ["East", "West"];
-    names.forEach(name => {
-      let ccvm = new CostCenterVM();
-      ccvm.id = ccvm.name = name;
-      component.library.costCenters.push(ccvm);
-    });
+    component.library.costCenters = [...costCenter];
 
     fixture.detectChanges();
 
@@ -187,8 +250,8 @@ describe(CostLibraryComponent.name, () => {
     helper.mustHaveIds([ccpId, `${ccpId}AddButton`]);
 
     names.forEach(name => {
-      let elem = helper.getById(`${ccpId}-${name}-text`) as HTMLElement;
-      expect(elem.innerText).toBe(name);
+      let elem = helper.getById(`${ccpId}-${name.id}-text`) as HTMLElement;
+      expect(elem.innerText).toBe(name.name);
     });
 
     // TODO: FIX! onAddingCostCenter seems to have changed.
@@ -207,34 +270,33 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it("can filter by item code with condition", () => {
-    const item = new ItemVM();
-    item.id = "1";
-    item.code = "ABC";
 
     const filterColumnValues = ["1"];
     let condition = new NoneCondition();
+    let result = CostLibraryComponent.filterByItemCode(item, "library", filterColumnValues, condition);
+    expect(result).toBeFalsy();
 
-    let result = CostLibraryComponent.filterByItemCode(item, "code", filterColumnValues, condition);
+    result = CostLibraryComponent.filterByItemCode(item, "code", filterColumnValues, condition);
     expect(result).toBeTruthy();
 
     condition = new StartWithCondition();
     condition.input1 = "a";
 
     result = CostLibraryComponent.filterByItemCode(item, "code", filterColumnValues, condition);
-    expect(result).toBeTruthy();
+    expect(result).toBeFalsy();
   });
 
   it("can filter by cost category", () => {
-    const item = new ItemVM();
-    item.id = "1";
-    item.costs = {};
+    const itemVM = new ItemVM();
+    itemVM.id = "1";
+    itemVM.costs = {};
 
     const filterColumnValues = ["0", "2"];
-    let result = CostLibraryComponent.filterByCostCategory(item, "costs", filterColumnValues);
+    let result = CostLibraryComponent.filterByCostCategory(itemVM, "costs", filterColumnValues);
     expect(result).toBeTruthy();
 
-    item.costs["code1"] = { code: "code1", costType: { id: "2" } as CostTypeVM } as CostVM;
-    result = CostLibraryComponent.filterByCostCategory(item, "costs", filterColumnValues);
+    itemVM.costs["code1"] = { code: "code1", costType: { id: "2" } as CostTypeVM } as CostVM;
+    result = CostLibraryComponent.filterByCostCategory(itemVM, "costs", filterColumnValues);
     expect(result).toBeTruthy();
   });
 
@@ -243,19 +305,7 @@ describe(CostLibraryComponent.name, () => {
     library.systemCostTypes = [];
     library.items = [];
 
-    let ctVm = new CostTypeVM();
-    ctVm.id = "1";
-    ctVm.code = "Labor";
-    library.systemCostTypes.push(ctVm);
-
-    ctVm = new CostTypeVM();
-    ctVm.id = "2";
-    ctVm.code = "Other";
-    ctVm.isDeleted = true;
-    library.systemCostTypes.push(ctVm);
-
-    let item = new ItemVM();
-    item.costs = {};
+    library.systemCostTypes = costType;
     library.items.push(item);
 
     item.costs["Labor"] = new CostVM();
@@ -269,34 +319,15 @@ describe(CostLibraryComponent.name, () => {
 
   it('Should set Breadcrumbs', () => {
     let lib = '';
-    let cost = new CostVM();
-    cost.code = "001";
-    cost.costType = new CostTypeVM();
-    cost.costType.code = "01:001";
     component.library.items = [];
-    let item: ItemVM = new ItemVM();
-    item.id = '1';
-    item.libraryId = 'L1';
-    item.code = 'Labor';
-    item.costs = { cost };
+    item.costs={};
     component.library.items.push(item);
     component.library.systemCostTypes = [];
-
 
     const library = new LibraryDataVM();
     library.systemCostTypes = [];
     library.items = [];
-
-    let ctVm = new CostTypeVM();
-    ctVm.id = "1";
-    ctVm.code = "Labor";
-    library.systemCostTypes.push(ctVm);
-
-    ctVm = new CostTypeVM();
-    ctVm.id = "2";
-    ctVm.code = "Other";
-    ctVm.isDeleted = true;
-    library.systemCostTypes.push(ctVm);
+    library.systemCostTypes = costType;
     component.library.systemCostTypes = library.systemCostTypes;
 
     component.setBreadcrumbs(lib);
@@ -320,7 +351,7 @@ describe(CostLibraryComponent.name, () => {
     });
 
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper, null, null, null);
-    component.itemsContainerComponent.currentCostCentersSelected = costCenters;
+    component.itemsContainerComponent.currentCostCentersSelected = [...costCenter];
     component.addItem();
     expect(component.library.items.length).toBe(0);
 
@@ -385,17 +416,21 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('should be able to get cost centers chip details', () => {
+    let costCenters = new Array();
+    const names = [{ 'id': '1', 'name': "East" }, { 'id': '2', 'name': "West" }];
+    names.forEach(n => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      costCenters.push(ccvm);
+    });
+
     component.library = new LibraryDataVM();
     component.library.costCenters = [];
     component.library.systemCostTypes = [];
     component.library.items = [];
     component.library.id = "L1";
-    const names = ["East", "West"];
-    names.forEach(name => {
-      let ccvm = new CostCenterVM();
-      ccvm.id = ccvm.name = name;
-      component.library.costCenters.push(ccvm);
-    });
+    component.library.costCenters = [...costCenter];
 
     let result: CostCenterVM[];
     result = component.getChipCostCenters();
@@ -434,47 +469,25 @@ describe(CostLibraryComponent.name, () => {
     wbs.isOnline = true;
 
     component.selectedChipWbsTypes = [];
-    let cc = new LibraryDataDto();
-    cc.id = "01";
-    cc.name = "CostLibrary1";
-    cc.isOnline = true;
+
     const Service = TestBed.get(CostLibraryService);
     let svc = spyOn(Service, 'update').and.returnValue(of(cc));
+    component.library.wbsTypes = [];
+    component.library.wbsTypes=library;
 
     component.onWbsTypeAdd(wbs);
     fixture.detectChanges();
-    expect(component.selectedChipWbsTypes.length).toBe(0);
+    expect(component.selectedChipWbsTypes.length).toBe(1);
   });
 
   it('Should be able to remove WBS Type', () => {
     component.library = new LibraryDataVM();
     component.library.wbsTypes = new Array();
-    let wbs = new WbsTypeVM();
-    wbs.id = "1";
-    wbs.name = "wbsType 1";
-    wbs.isJobCostCategory = false;
-    wbs.isOnline = true;
-    component.library.wbsTypes.push(wbs);
 
-    wbs = new WbsTypeVM();
-    wbs.id = "2";
-    wbs.name = "wbsType 2";
-    wbs.isJobCostCategory = false;
-    wbs.isOnline = true;
-    component.library.wbsTypes.push(wbs);
-
-    wbs = new WbsTypeVM();
-    wbs.id = "3";
-    wbs.name = "wbsType 3";
-    wbs.isJobCostCategory = true;
-    wbs.isOnline = false;
-    component.library.wbsTypes.push(wbs);
+    component.library.wbsTypes=library;
 
     component.selectedChipWbsTypes = [];
-    let cc = new LibraryDataDto();
-    cc.id = "01";
-    cc.name = "CostLibrary1";
-    cc.isOnline = true;
+
     const Service = TestBed.get(CostLibraryService);
     let svc = spyOn(Service, 'update').and.returnValue(of(cc));
     component.onRemoveWbsType("2");
@@ -518,13 +531,10 @@ describe(CostLibraryComponent.name, () => {
   it('On Adding Cost Center', () => {
     component.library.costCenters = new Array();
     let selectedChip = new ChipSelection();
-    selectedChip.selected = ["East", "West"];
-    const names = ["North", "West"];
-    names.forEach(name => {
-      let ccvm = new CostCenterVM();
-      ccvm.id = ccvm.name = name;
-      component.library.costCenters.push(ccvm);
-    });
+    selectedChip.selected = [];
+    component.library.costCenters = [...costCenter];
+    selectedChip.selected.push("1");
+
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     let spy = spyOn(component.itemsContainerComponent, 'filterCostCenters')
     component.onSelectCostCenter(selectedChip);
@@ -533,6 +543,10 @@ describe(CostLibraryComponent.name, () => {
 
   it('Should be able to Delete Cost Center', () => {
     component.library.costCenters = [];
+    component.library.costCenters = [...costCenter];
+    component.removeCostCenter('1');
+
+    component.library.costCenters = [];
     let names = [{ 'id': '1', 'name': "East" }];
     names.forEach(n => {
       let ccvm = new CostCenterVM();
@@ -540,20 +554,12 @@ describe(CostLibraryComponent.name, () => {
       ccvm.name = n.name;
       component.library.costCenters.push(ccvm);
     });
-    component.removeCostCenter('1');
 
-    names = [{ 'id': '1', 'name': "East" }, { 'id': '2', 'name': "West" }];
-    names.forEach(n => {
-      let ccvm = new CostCenterVM();
-      ccvm.id = n.id;
-      ccvm.name = n.name;
-      component.library.costCenters.push(ccvm);
-    });
     const costCenterService = TestBed.get(CostCenterService);
     let svc = spyOn(costCenterService, 'delete').and.returnValue(of(true));
     component.removeCostCenter('1');
     fixture.detectChanges();
-    expect(component.library.costCenters.length).toBe(1);
+    expect(component.library.costCenters.length).toBe(0);
   });
 
   it('On Updating Library', () => {
@@ -570,10 +576,6 @@ describe(CostLibraryComponent.name, () => {
       library.costCenters.push(ccvm);
     });
 
-    let cc = new CostCenterDto();
-    cc.id = '1';
-    cc.name = 'South';
-    cc.libraryId = 'Lib1';
     const costCenterService = TestBed.get(CostCenterService);
     let svc = spyOn(costCenterService, 'add').and.returnValue(of(cc));
 
@@ -613,40 +615,22 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('Should trigger on Field change', () => {
-    let cost = new CostVM();
-    cost.code = "001";
-    cost.costType = new CostTypeVM();
-    cost.costType.code = "01:001";
+
     component.library.items = [];
-    let item: ItemVM = new ItemVM();
-    item.id = '1';
-    item.libraryId = 'L1';
-    item.code = 'Labor';
-    item.costs = { cost };
     component.library.items.push(item);
     component.library.systemCostTypes = [];
-
 
     let library = new LibraryDataVM();
     library.systemCostTypes = [];
     library.items = [];
+    library.systemCostTypes = costType;
 
-    let ctVm = new CostTypeVM();
-    ctVm.id = "1";
-    ctVm.code = "Labor";
-    library.systemCostTypes.push(ctVm);
-
-    ctVm = new CostTypeVM();
-    ctVm.id = "2";
-    ctVm.code = "Other";
-    ctVm.isDeleted = true;
-    library.systemCostTypes.push(ctVm);
     component.library.systemCostTypes = library.systemCostTypes;
 
-    item = new Item();
-    item.id = '1';
-    item.code = "001";
-    item.libraryId = "L1";
+    let item1 = new ItemVM();
+    item1.id = '1';
+    item1.code = "001";
+    item1.libraryId = "L1";
 
     const jobCostCategoryWbsItems = new Array<WbsItem>();
     for (let i = 1; i < 4; i++) {
@@ -661,61 +645,33 @@ describe(CostLibraryComponent.name, () => {
     library.id = "L1";
     library.name = "Library 1";
 
-    const itemRow = new ItemRow(item, library, jobCostCategoryWbsItems);
-    let values = { fieldName: "id", newValue: item.id, restored: true };
-    let event = { itemRow, item, values };
-
-    let cc = new CostCenterDto();
-    cc.id = '1';
-    cc.name = 'South';
-    cc.libraryId = 'Lib1';
+    const itemRow = new ItemRow(item1, library, jobCostCategoryWbsItems);
+    let values = { fieldName: "id", newValue: item1.id, restored: true };
+    let event = { itemRow, item: item1, values };
 
     const costCenterService = TestBed.get(CostLibraryService);
     let svc = spyOn(costCenterService, 'getById').and.returnValue(of(cc));
     component.setBreadcrumbs("");
     component.onItemFieldChanged(event);
     expect(svc).toHaveBeenCalled();
+
+    values = { fieldName: "code", newValue: item1.id, restored: true };
+    event = { itemRow, item: item1, values };
+    component.setBreadcrumbs("");
+    component.onItemFieldChanged(event);
+    expect(svc).toHaveBeenCalled();
   });
 
   it('Should triggered on Item Delete', () => {
-    let item = new ItemVM();
-    item.id = '1';
-    item.code = "001";
-    item.libraryId = "L1";
-
-    let cc = new CostCenterDto();
-    cc.id = '1';
-    cc.name = 'South';
-    cc.libraryId = 'Lib1';
-
-    let cost = new CostVM();
-    cost.code = "001";
-    cost.costType = new CostTypeVM();
-    cost.costType.code = "01:001";
     component.library.items = [];
-    item = new ItemVM();
-    item.id = '1';
-    item.libraryId = 'L1';
-    item.code = 'Labor';
-    item.costs = { cost };
     component.library.items.push(item);
     component.library.systemCostTypes = [];
-
 
     let library = new LibraryDataVM();
     library.systemCostTypes = [];
     library.items = [];
 
-    let ctVm = new CostTypeVM();
-    ctVm.id = "1";
-    ctVm.code = "Labor";
-    library.systemCostTypes.push(ctVm);
-
-    ctVm = new CostTypeVM();
-    ctVm.id = "2";
-    ctVm.code = "Other";
-    ctVm.isDeleted = true;
-    library.systemCostTypes.push(ctVm);
+    library.systemCostTypes = costType;
     component.library.systemCostTypes = library.systemCostTypes;
 
     const costCenterService = TestBed.get(CostLibraryService);
@@ -739,10 +695,6 @@ describe(CostLibraryComponent.name, () => {
 
     component.costCenterInput.value = "New cost center";
     const costCenterService = TestBed.get(CostCenterService);
-    let cc = new LibraryDataDto();
-    cc.id = "01";
-    cc.name = "CostLibrary1";
-    cc.isOnline = true;
     let svc = spyOn(costCenterService, 'add').and.returnValue(of(cc));
     component.addCostCenter();
     expect(svc).toHaveBeenCalled();
@@ -760,13 +712,8 @@ describe(CostLibraryComponent.name, () => {
 
   it('Should validate CostCenter InputBlur', () => {
     component.library.costCenters = [];
+    component.library.costCenters = [...costCenter];
 
-    const names = ["East", "West"];
-    names.forEach(name => {
-      let ccvm = new CostCenterVM();
-      ccvm.id = ccvm.name = name;
-      component.library.costCenters.push(ccvm);
-    });
     component.costCenterInput.value = "south";
     component.costCenterInput.dirty = true;
     expect(component.validateCostCenterInputBlur()).toBeTruthy();
@@ -807,9 +754,6 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('Should update Search Result', () => {
-    const item = new ItemVM();
-    item.id = "1";
-    item.code = "ABC";
     let itemList = new Array<ItemVM>();
     itemList.push(item);
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper, null, null, null);
