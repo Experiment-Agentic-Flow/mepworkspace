@@ -55,6 +55,6 @@ export const environment = {
     useTakeoffV2: true,
     companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
+    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api'
 };
 
