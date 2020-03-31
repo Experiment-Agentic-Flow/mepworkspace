@@ -8,7 +8,10 @@ import {
   Property,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
+import {
+  SelectableProperties,
+  SelectedItem
+} from '@contentselectorworkspacenew/es/util';
 
 /**
  * Initialize Filters action
@@ -113,4 +116,19 @@ export const loadToBeEditedComponentSuccess = createAction(
 export const loadToBeEditedComponentFail = createAction(
   '[EditComponent] Load Edit Component Fail',
   props<{ errorObject: any; errorType: string }>()
+);
+
+export const changeSelectedItemManufacturer = createAction(
+  '[Selected Item] Change manufacturer',
+  props<{ manufacturer: string }>()
+);
+
+export const changeSelectedItemProductLine = createAction(
+  '[Selected Item] Change productLine',
+  props<{ productLine: string }>()
+);
+
+export const changeSelectedItemProperties = createAction(
+  '[Selected Item] Change Property',
+  props<{ item: SelectedItem }>()
 );

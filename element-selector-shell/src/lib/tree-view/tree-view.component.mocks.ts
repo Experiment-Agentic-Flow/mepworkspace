@@ -8,6 +8,7 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { keyCodes, eventType } from '@contentselectorworkspacenew/es/util';
+import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
 
 export class TreeViewComponentMocks {
   static get store() {
@@ -1015,6 +1016,37 @@ export class TreeViewComponentMocks {
         return TreeViewComponentMocks.elementMock;
       },
       length: 1
+    };
+  }
+
+  static get selectGenericManufacturer() {
+    return {
+      itemData: {
+        name: AptrinsicService.genericManufacturer
+      }
+    };
+  }
+
+  static get selectNonGenericManufacturer() {
+    return {
+      itemData: {
+        name: 'TestManufacturer'
+      }
+    };
+  }
+
+  static get genericManufacturerEvent() {
+    return AptrinsicService.selectGenericManufacturer;
+  }
+
+  static get nongenericManufacturerEvent() {
+    return AptrinsicService.selectManufacturer;
+  }
+
+  static get nongenericManufacturerParameters() {
+    return {
+      [AptrinsicService.newManufacturer]: this.selectNonGenericManufacturer
+        .itemData.name
     };
   }
 }
