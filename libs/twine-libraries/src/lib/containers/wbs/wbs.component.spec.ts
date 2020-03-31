@@ -39,7 +39,7 @@ export const wbsItemsFacadeStub = <any>{
 describe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
-  // let wbses: any[] = new Array<WbsEntities>();
+  let wbses: any[] = new Array<WbsEntities>();
   let allWbses: any[] = new Array<WbsEntities>();
   let allWbseVM: EditingWbsRow[] = [];
   let allWbsTypeDtos: WbsTypeDto[] = [];
@@ -55,7 +55,7 @@ describe('WbsComponent', () => {
 
   wbs = new WbsTypeDto();
   wbs.id = '2';
-  wbs.parentWorkBreakDownTypeId = null;
+  wbs.parentWorkBreakDownTypeId = '1';
   wbs.name = 'test 2';
   wbs.lastModified = new Date();
   wbs.lastModifiedBy = "user 2"
@@ -94,6 +94,22 @@ describe('WbsComponent', () => {
   wb.parentWorkBreakDownId = '3';
   newWbs.push(wb);
 
+  let entity:WbsEntity={
+      id:'1',
+      name:'WbsEntity 1',
+      code:'001',
+      created: new Date(),
+      cretaedBy:'User 1',
+      lastModified:new Date(),
+      lastModifiedBy:'User 1',
+      libraryId:'Library 1',
+      parentWorkBreakDownId:'1',
+      quantity:'1',
+      unit:'meter',
+      workBreakDownTypeId:'1'
+  };
+
+  wbses.push(entity);
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
@@ -229,7 +245,7 @@ describe('WbsComponent', () => {
     let selectedWbsTypes = spyOnProperty(systemwbsesFacade, 'getSelectedWbsTypes$', 'get');
     selectedWbsTypes.and.returnValue(of([...allWbsTypeDtos]));
     component.ngOnInit();
-    expect(component.wbsHierarchies.length).toBe(1);
+    expect(component.wbsHierarchies.length).toBe(2);
   });
 
   it('should check ngOnInit calls - getUpdated', () => {
@@ -280,8 +296,12 @@ describe('WbsComponent', () => {
     let parentWbs = new EditingWbsRow();
     parentWbs.wbs = new WbsVM();
     parentWbs.wbs.id = '1';
+    parentWbs.wbs.name="WbsVM 1";
+    parentWbs.wbs.lastModifiedBy="user 1";
+    parentWbs.wbs.lastModified=new Date();
+    parentWbs.wbs.parentWorkBreakDownId='1';
     parentWbs.levelNo = 1;
-    component.formWbes(allWbses, parentWbs);
+    component.formWbes(wbses, parentWbs);
   });
 
   it('Should open settings panel', () => {
