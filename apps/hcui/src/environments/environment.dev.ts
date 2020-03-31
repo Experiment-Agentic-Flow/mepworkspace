@@ -44,8 +44,8 @@ export const environment = {
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
     ],
     trialproductSKUs: [
-      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: ' TRIAL', regions: ['US', 'CA'] },
-      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: ' TRIAL', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
     ],
 
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",

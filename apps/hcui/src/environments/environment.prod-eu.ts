@@ -1,3 +1,5 @@
+import { Product } from "@hcworkspace/data-models/estimate-models";
+
 export const environment = {
   isUnitTestEnvironment : false,
   production : false,
@@ -37,8 +39,12 @@ export const environment = {
   authenticationURIv2 : "https://dev-services.trimbleplatform.ninja/authentications/v2",
   featureFlagURI : "https://dev-services.trimbleplatform.ninja/featureflags",
 
-  productSKUs : ["SUB-TRUEST-12M", "SUB-TRIMMET-BR-12M"],
-  trialproductSKUs : ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"],
+  productSKUs: [
+    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+  ],
+  trialproductSKUs: [
+    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
+  ],
 
   luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
