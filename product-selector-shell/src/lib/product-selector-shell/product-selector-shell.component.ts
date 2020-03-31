@@ -83,8 +83,7 @@ export class ProductSelectorShellComponent implements OnInit {
           !!this.foundTrimbleId &&
           this.foundTrimbleId !== UserConfig.TrimbleIdForEdit;
         this.parsedValue = JSON.stringify({
-          trimble_id: this.foundTrimbleId,
-          error_code: null
+          trimble_id: this.foundTrimbleId
         });
       });
   }
@@ -103,14 +102,10 @@ export class ProductSelectorShellComponent implements OnInit {
       }
       // if an authorization error occurs, the selector will emit the error, which will be handled by error handling service
       this.currentError = JSON.stringify(error);
-      this.parsedValue = JSON.stringify({
-        trimble_id: this.foundTrimbleId,
-        error_code: this.currentError
-      });
       const boundObjectSetErrorMethod = 'setErrorCode';
       if (window[this.boundObjectName]) {
         window[this.boundObjectName][boundObjectSetErrorMethod](
-          this.currentError
+          error.status.toString()
         );
       }
     });
