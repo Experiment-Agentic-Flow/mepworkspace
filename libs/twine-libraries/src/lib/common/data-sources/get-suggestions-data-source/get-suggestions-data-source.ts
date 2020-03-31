@@ -16,15 +16,15 @@ import {
     template: "",
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class GetSuggestionsDataSourceComponent implements OnChanges {
+export class GetSuggestionsDataSourceComponent  {
 
     constructor(private _cdr: ChangeDetectorRef) {}
 
-    ngOnChanges(changes: SimpleChanges) {
-        // var getSuggestions = changes.getSuggestions;
-        // if(getSuggestions && getSuggestions.currentValue !== getSuggestions.previousValue)
+    // ngOnChanges(changes: SimpleChanges) {
+    //     // var getSuggestions = changes.getSuggestions;
+    //     // if(getSuggestions && getSuggestions.currentValue !== getSuggestions.previousValue)
             
-    }
+    // }
 
     @Input() getSuggestions: (value: string) => any[];
 
