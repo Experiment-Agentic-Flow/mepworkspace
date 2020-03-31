@@ -85,7 +85,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   selectedPicklist$ = this.picklistFacade.takeoffPicklist$;
   selectedPicklistId = null;
   selectedItem$ = this.picklistFacade.selectedTakeoffItem$;
-  selectedItem = null;
   selectedSize$ = this.picklistFacade.selectedItemSize$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
   isLoadingParts = false;
@@ -304,12 +303,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
         if (this.currentTarget !== null && isLoaded && parts.findIndex(x => x.fittingEntryId === this.currentTarget) !== -1) {
           this.picklistFacade.selectTakeoffItem(this.currentTarget);
-        }
-      });
-
-      this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
-        if(result != null) {
-          this.selectedItem = result;
         }
       });
   }
@@ -1089,24 +1082,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
-
-    if (this.isUKLicense && this.selectedItem && this.selectedItem.catalog === Catalog.Luckins) {
-      console.log('fetching price for Luckins items..');
-      this.fetchPriceForLuckinsItems(this.selectedItem.fittingEntryId);
-    } else {
-      this.picklistFacade.selectItemSize(sizeId, rowIndex);
-    }
-
-    // this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
-    //   if(result != null) {
-    //     if (this.isUKLicense && result.catalog === Catalog.Luckins) {
-    //       console.log('fetching price for Luckins items..');
-    //       this.fetchPriceForLuckinsItems(result.fittingEntryId);
-    //     } else {
-    //       this.picklistFacade.selectItemSize(sizeId, rowIndex);
-    //     }
-    //   }
-    // });
+    this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
+      if(result != null) {
+        if (this.isUKLicense && result.catalog === Catalog.Luckins) {
+          console.log('fetching price for Luckins items..');
+          this.fetchPriceForLuckinsItems(result.fittingEntryId);
+        } else {
+          this.picklistFacade.selectItemSize(sizeId, rowIndex);
+        }
+      }
+    });
   }
 
   isManuallyChanged(cell) {
@@ -1311,7 +1296,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   endNewTakeoff(event) {
     event.drawingId = this.activeDrawing ? this.activeDrawing.id : this.selectedEstimateId;
 
-   // this.picklistFacade.resetSelectedSize();
+    if(this.isUKLicense) {
+      this.picklistFacade.resetSelectedSize();
+    }
     this.takeoffFacade.endNewRun(true, event);
   }
 
