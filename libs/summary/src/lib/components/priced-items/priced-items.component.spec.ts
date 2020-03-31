@@ -1301,7 +1301,7 @@ describe('Priced items component', () => {
     fixture.componentInstance.applyMissingQuoteRequestFilter();
     expect(filterQuoteRequestSpy).toHaveBeenCalled();
     expect(filterSpy).toHaveBeenCalledWith([
-      ['!', ['sendQuoteModelSubject', '=', null]] 
+      ['!', ['sendQuoteModelSubject', '=', null]]
     ]);
   });
 });
@@ -1678,4 +1678,32 @@ describe('Priced items component', () => {
 
     expect(spyOnSaveAndRefreshSummary).not.toHaveBeenCalled();
   });
+
+  it('should remove "material" option from groupPickerOptions when there is a UK license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const materialInfo = {"name" : "Material", "dataField" : "material"}
+
+    expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(materialInfo));
+  });
+
+  it('should keep "material" option in the groupPickerOptions when there is no UK license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const materialInfo = {"name" : "Material", "dataField" : "material"}
+
+    expect(component.groupPickerOptions).toContain(jasmine.objectContaining(materialInfo));
+  });
+
+
 });

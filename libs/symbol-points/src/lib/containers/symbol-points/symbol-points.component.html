@@ -1,0 +1,26 @@
+<div class="editor">
+  <div class="toolbar">
+    <mep-toolbar [tools]="toolsPrimary" (toolSelectedEvent)="onPrimaryToolSelected($event)"></mep-toolbar>
+    <div class="preview">
+      <svg viewbox="0 0 512 512" [innerHtml]="content"></svg>
+    </div>
+    <mep-toolbar [tools]="toolsSecondary" (toolSelectedEvent)="onSecondaryToolSelected($event)"></mep-toolbar>
+  </div>
+
+  <div class="canvasbg">
+    <!-- Canvas -->
+    <mep-canvas
+      [canvasCommand]="activeCommand"
+      [userSettings]="activeUserSettings"
+      [appSettings]="appSettings"
+      [activeAnnotations]="activeAnnotations"
+      [activeDrawing]="activeDrawing"
+      [rotationChange]="currentRotation"
+      (dataChangedEvent)="onDataChanged($event)"
+      (inputRequiredEvent)="onInputRequired($event)"
+      (notificationEvent)="onNotifyUser($event)"
+    >
+    </mep-canvas>
+  </div>
+
+</div>
