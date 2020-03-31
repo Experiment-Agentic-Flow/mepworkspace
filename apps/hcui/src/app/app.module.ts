@@ -80,6 +80,7 @@ import { ItemManagerModule } from '@hcworkspace/item-manager';
 import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/estimates';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
+import { itemManagerConfig } from './module-configs/item-manager.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -123,7 +124,7 @@ import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
-    ItemManagerModule,
+    ItemManagerModule.forRoot(itemManagerConfig),
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),

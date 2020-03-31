@@ -50,8 +50,8 @@ export const environment = {
     // summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
     //drawingsURI: "http://localhost:49791/drawings",
     //scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
-
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
+    // itemManagerURI: "http://localhost:5025/inventories/folder",
 
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -74,6 +74,6 @@ export const environment = {
     useTakeoffV2: true,
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api'
-
+    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api",
+    itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder"
 };
