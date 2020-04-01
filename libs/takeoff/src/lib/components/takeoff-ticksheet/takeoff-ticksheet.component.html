@@ -311,7 +311,7 @@
                   </div>
 
                   <div *dxTemplate="let ekp of 'barEditTemplate'">
-                    <div *ngIf="ekp.data.customItem === false">
+                    <div *ngIf="ekp.data.catalog !== 'Custom'">
                       <ng-select
                         class="ticksheetItemSelect"
                         #sizesSelectBoxNg
@@ -327,7 +327,7 @@
                       >
                       </ng-select>
                     </div>
-                    <div *ngIf="ekp.data.customItem">
+                    <div *ngIf="ekp.data.catalog === 'Custom'">
                       <ng-select
                         class="ticksheetItemSelect"
                         #sizesSelectBoxNg
