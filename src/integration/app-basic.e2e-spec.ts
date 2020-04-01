@@ -280,11 +280,11 @@ describe('Product Selector - valve category', () => {
 
       textEditorInputs.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
-    const resetButtons = page.getResetButtons().get(i);
-    await browserWaitHelper.waitForElementToBeClickable(resetButtons);
+      const resetButtons = page.getResetButtons().get(i);
+      await browserWaitHelper.waitForElementToBeClickable(resetButtons);
 
-    await resetButtons.click();
-    await browser.driver.sleep(sleepTime);
+      await resetButtons.click();
+      await browser.driver.sleep(sleepTime);
       expect(
         resetButtons.isDisplayed()
       ).toBe(false);
@@ -347,11 +347,11 @@ describe('Product Selector - valve category', () => {
 
      await selectedBoxInput.click();
      await browser.driver.sleep(sleepTime);
-      await selectedBoxInput.sendKeys(wrongString);
-      await browser.driver.sleep(sleepTime);
+     await selectedBoxInput.sendKeys(wrongString);
+     await browser.driver.sleep(sleepTime);
 
-      const noResultMessage = page.getEmptyMessages().get(i);
-      await browserWaitHelper.verifyElementVisibility(noResultMessage);
+     const noResultMessage = page.getEmptyMessages().get(i);
+     await browserWaitHelper.verifyElementVisibility(noResultMessage);
     }
   });
 
@@ -456,7 +456,7 @@ describe('Product Selector - pump category', () => {
       .sendKeys(wrongString);
     await browser.driver.sleep(sleepTime);
     const datagridNodata = page.getDatagridNodata();
-    await browserWaitHelper.verifyElementTextPresence(datagridNodata, noPumpsFound)
+    await browserWaitHelper.verifyElementTextPresence(datagridNodata, noPumpsFound);
   });
 
   it('Test if Diameter is empty', async () => {

@@ -10,7 +10,7 @@ export class BrowserWaitHelper {
 
   async verifyElementPresence(element: ElementFinder) {
     const id = await element.getId();
-    const tagName = await element.getTagName(); 
+    const tagName = await element.getTagName();
     await browser.wait(
       this.EC.presenceOf(element),
       this.timeout,

@@ -179,7 +179,7 @@ describe('Product Selector Advanced - valve category', async () => {
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
-    
+
     const dxTagRemoveButoon = page.getDxTagRemoveButoon().get(0);
     await browserWaitHelper.waitForElementToBeClickable(dxTagRemoveButoon);
 
@@ -265,7 +265,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
     await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
-    
+
     const diameterHeaders = page.getDiameterHeaders().get(1);
     await browserWaitHelper.verifyElementTextPresence(diameterHeaders, 'Inch');
 
@@ -549,7 +549,7 @@ describe('Product Selector Advanced - valve category', async () => {
     await firstGridElement.click();
     await browser.driver.sleep(sleepTime);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
-    
+
     await firstGridElement.click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getNoSelectionText()).toBe(noSelectTextForValve);
@@ -792,8 +792,8 @@ describe('Product Selector Advanced - valve category', async () => {
   // it is only tested for valve category; for pumps it would be the same tests
   it('Test if reset filters button is displayed', async () => {
     await browser.driver.sleep(sleepTime);
-   const resetFiltersButton = page.getResetFiltersButton();
-   await browserWaitHelper.verifyElementVisibility(resetFiltersButton);
+    const resetFiltersButton = page.getResetFiltersButton();
+    await browserWaitHelper.verifyElementVisibility(resetFiltersButton);
   });
 
   it('Test if reset filters button is disabled on first page load', async () => {
