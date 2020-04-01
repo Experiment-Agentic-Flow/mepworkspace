@@ -51,7 +51,8 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   attachments: [],
   id: null,
   estimateId: null,//this is the loosely defined value that end user can provided
-  dueDate: null //estimate due date
+  dueDate: null, //estimate due date
+  //attachedFiles: []
 };
 
 @Component({
@@ -148,9 +149,9 @@ export class PricedItemsComponent implements OnDestroy {
     this.pickedGroups$.pipe(takeWhile(() => this.alive)).subscribe(columns => {
       if (!this.dataGrid || !this.dataGrid.instance) { return; }
       if(columns[0] === "sendQuoteModelSubject"){
-        this.applyMissingQuoteRequestFilter(); 
+        this.applyMissingQuoteRequestFilter();
       }
-      else { 
+      else {
         this.clearFilter();//remove the suppress of non quote request records
       }
       this.dataGrid.instance.clearGrouping();
@@ -219,6 +220,8 @@ export class PricedItemsComponent implements OnDestroy {
         //price update routine for UK side
         this.checkForLuckinsPriceUpdate();
         this.saveSummaryOnLuckinsPriceUpdateSuccess();
+
+        this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'material');
       } else {
         this.countryCode = "en-US";
       }
@@ -503,7 +506,7 @@ export class PricedItemsComponent implements OnDestroy {
 
   applyMissingQuoteRequestFilter() {
     this.currentFilter = [
-      ['!', ['sendQuoteModelSubject', '=', null]] 
+      ['!', ['sendQuoteModelSubject', '=', null]]
     ];
     this.dataGrid.instance.filter(this.currentFilter);
   }
