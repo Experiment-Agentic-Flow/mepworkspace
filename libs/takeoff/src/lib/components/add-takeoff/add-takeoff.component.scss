@@ -174,7 +174,7 @@ font-weight: bold;
 // adding :host to these .float-btn selections caused some layout problems
 ::ng-deep .noOstTicksheet .add-takeoff-row .float-btn {
   position: absolute;
-  left: 462px;
+  left: 448px;
 }
 
 ::ng-deep .ostTicksheet .add-takeoff-row .float-btn {
@@ -296,6 +296,8 @@ font-weight: bold;
 ::ng-deep .noOstTicksheet .add-takeoff-container {
   border-bottom: 1px solid $col_gray_1;
   border-right: 1px solid $col_gray_1;
+  
+  position: relative; // Required for correct placement of ng-select dropdown
 }
 
 .row.add-takeoff-header .grid-takeoff.add-takeoff-section {
