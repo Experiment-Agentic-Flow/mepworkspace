@@ -994,7 +994,18 @@
           "options": {
             "main": "libs/twine-libraries/src/test.ts",
             "tsConfig": "libs/twine-libraries/tsconfig.spec.json",
-            "karmaConfig": "libs/twine-libraries/karma.conf.js"
+            "karmaConfig": "libs/twine-libraries/karma.conf.js",
+            "codeCoverageExclude": [
+              "libs/twine-libraries/src/lib/common/ui-commands/**/*.ts",
+              "libs/twine-libraries/src/lib/common/errormessages/**/*.ts",
+              "libs/twine-libraries/src/lib/utils/common/**/*.ts",
+              "libs/twine-libraries/src/lib/common/reactive/**/*.ts",
+              "libs/twine-libraries/src/lib/common/ribbonbar/**/*.ts",
+              "libs/twine-libraries/src/lib/common/directives/on-keys/**/*.ts",
+              "libs/twine-libraries/src/lib/common/localization/**/*.ts",
+              "libs/twine-libraries/src/lib/common/autoComplete/**/*.ts",
+              "libs/twine-libraries/src/lib/common/directives/text-input/**/*.ts"
+            ]
           }
         },
         "lint": {
