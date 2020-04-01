@@ -73,7 +73,21 @@ const appRoutes: Routes = [
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-    { path: 'itemmanager', component: ItemManagerComponent, canActivate: [MepFeatureGuard, ItemManagerGuard]},
+    { 
+        path: 'itemmanager', // This path is so we can have an empty itemmanager path and use the same path (directly below)
+        redirectTo: 'itemmanager/',
+        pathMatch: 'full'
+    },
+    {   
+        path: 'itemmanager/:folderId', 
+        component: ItemManagerComponent,
+        canActivate: [MepFeatureGuard, ItemManagerGuard] 
+    },
+    {   
+        path: 'itemmanager/lists/:listId', 
+        component: ItemManagerComponent,
+        canActivate: [MepFeatureGuard, ItemManagerGuard]
+    },
     {
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],

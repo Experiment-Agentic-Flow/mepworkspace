@@ -4,25 +4,25 @@
 
 // target modal-dialog to set width and preserve horizontal centering
 // this custom class is set via 'windowClass' open modal option, becomes parent of modal-dialog
-.modalAddNewContainer .modal-dialog {
+.modalContainer .modal-dialog {
   max-width: 392px;
   & .modal-content {
     border-radius: 0;
   }
 }
 
-#modalAddNewContainer {
+#modalContainer {
   padding: 24px;
 }
 
-.modalAddNewLabel {
+.modalLabel {
   color: $col_gray_6;
   font-size: 10px;
   margin-bottom: 3px;
   height: 16px;
 }
 
-#modalAddNewHeader {
+#modalHeader {
   width: 346px;
   margin-bottom: 16px;
   & h1 {
@@ -31,7 +31,7 @@
   }
 }
 
-#modalAddNewBody {
+#modalBody {
   width: 346px;
   display: flex;
   margin-bottom: 24px;
@@ -41,15 +41,31 @@
   }
 }
 
-#modalAddNewFooter {
+#modalFooter {
   width: 346px;
   display: flex;
   justify-content: space-between;
 }
 
-.modalAddNewButton {
+.modalButton {
   width: 167px;
   height: 32px;
   font-size: 12px;
   padding: 0;
+}
+
+::ng-deep .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal {
+  & .dx-overlay-content.dx-popup-normal.dx-resizable {
+    width: auto !important;
+    height: auto !important;
+    padding: 0px;
+    margin: 0px;
+
+    & .dx-popup-content {
+      width: auto !important;
+      height: auto !important;
+      padding: 0px;
+      margin: 0px;
+    }
+  }
 }

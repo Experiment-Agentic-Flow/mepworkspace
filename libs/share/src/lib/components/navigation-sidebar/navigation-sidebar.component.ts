@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
+import { NavigationElement } from '../../models/navigation-list.model';
 
 @Component({
   selector: 'mep-navigation-sidebar',
@@ -7,8 +8,9 @@ import { Component, OnInit } from '@angular/core';
 })
 export class NavigationSidebarComponent implements OnInit {
 
-  constructor() { 
-  }
+  @Input() navData: NavigationElement[];
+
+  constructor() { }
 
   ngOnInit() {
   }
