@@ -22,7 +22,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
-describe("WBS GearPanel WBS name validations", () => {
+describe("WBS GearPanel WBS name duplicate validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();

@@ -30,6 +30,7 @@ describe("Allowed characters check for code", () => {
   });
 
   it("Test01 - Leading and trailing spaces should be trimmed from the WBS code field", async () => {
+    await browser.sleep(3000);
     await wbsItemsPage.enterCode(jsonCommon.textInput.leadingTrailingSpace);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await wbsItemsPage.getCode();

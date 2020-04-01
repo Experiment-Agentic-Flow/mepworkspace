@@ -30,6 +30,7 @@ describe("Blank code field validations", () => {
   });
 
 it("Test01 - Upon clearing the WBS code no error message should be displayed", async () => {
+  await browser.sleep(3000);
   await wbsItemsPage.clearCode(0);
   expect(await wbsItemsPage.isBlueBorderBottomDisplayedForCodeField()).toBe(true);
 });

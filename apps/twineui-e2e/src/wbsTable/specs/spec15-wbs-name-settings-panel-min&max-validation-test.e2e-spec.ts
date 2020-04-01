@@ -19,7 +19,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
-describe("WBS GearPanel WBS name validations", () => {
+describe("WBS GearPanel WBS name min & max validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -30,11 +30,6 @@ describe("WBS GearPanel WBS name validations", () => {
     await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
     await wbsItemsPage.clickGearIcon();
   });
-
-  // beforeEach(async () => {
-  //   // await wbsItemsPage.clickExpandCollapseIcon(0);
-  //   await wbsItemsPage.clickGearIcon();
-  // });
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
