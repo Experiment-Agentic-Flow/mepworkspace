@@ -55,15 +55,8 @@
   border-color: transparent;
 }
 
-:host ::ng-deep .disabledRow {
-  opacity: 1;  // Leave non-icon cells full opaque
+:host ::ng-deep .disabledTrashCan {
   & .grid-icons {
     opacity: 0.5;
-  }
-}
-:host ::ng-deep .disabledRow.dx-state-hover td {
-  opacity: 1;  // Leave non-icon cells full opaque
-  & .grid-icons {
-    opacity: 0.5 !important;
   }
 }
