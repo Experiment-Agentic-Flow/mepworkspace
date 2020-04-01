@@ -1,22 +1,33 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ITEMMANAGER_FEATURE_KEY, ItemManagerState } from './item-manager.reducer';
+import { ItemManagerObject } from '../../models/item-manager.model';
 
 const getItemManagerState = createFeatureSelector<ItemManagerState>(ITEMMANAGER_FEATURE_KEY);
 
-const getLoaded = createSelector(
+const getFolders = createSelector(
   getItemManagerState,
-  (state: ItemManagerState) => state.managedItemsLoaded
+  (state: ItemManagerState) => state.childFolders
 );
 
-const getManagedItems = createSelector(
+const getParentFolders = createSelector(
   getItemManagerState,
-  getLoaded,
-  (state: ItemManagerState, isLoaded) => {
-    return isLoaded ? state.managedItems : [];
-  }
+  (state: ItemManagerState) => state.parentFolders
 );
+
+const getCurrentFolderInfo = createSelector(
+  getItemManagerState,
+  (state: ItemManagerState) => {
+    return <ItemManagerObject>{
+      id: state.id,
+      name: state.name,
+      childFolders: state.childFolders,
+      parentFolders: state.parentFolders
+    }
+  }
+)
 
 export const itemManagerQuery = {
-  getLoaded,
-  getManagedItems
+  getFolders,
+  getParentFolders,
+  getCurrentFolderInfo
 };
