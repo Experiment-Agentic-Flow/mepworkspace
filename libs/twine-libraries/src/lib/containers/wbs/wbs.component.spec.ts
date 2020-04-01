@@ -52,7 +52,7 @@ describe('WbsComponent', () => {
       {
         id: '1',
         code: 'code 1',
-        name: 'test wbs',
+        name: 'c wbs',
         parentWorkBreakDownId: null,
         workBreakDownTypeId: '2',
         lastModified: new Date(),
@@ -61,11 +61,56 @@ describe('WbsComponent', () => {
       {
         id: '2',
         code: 'code 2',
-        name: 'test wbs 1',
+        name: 'b wbs',
         parentWorkBreakDownId: null,
         workBreakDownTypeId: '2',
         lastModified: new Date(),
         lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '3',
+        code: 'code',
+        name: 'a wbs',
+        parentWorkBreakDownId: null,
+        workBreakDownTypeId: '2',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '4',
+        code: '',
+        name: 'e wbs',
+        parentWorkBreakDownId: null,
+        workBreakDownTypeId: '2',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '5',
+        code: '',
+        name: 'f wbs',
+        parentWorkBreakDownId: null,
+        workBreakDownTypeId: '2',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '6',
+        code: '',
+        name: 'd wbs',
+        parentWorkBreakDownId: null,
+        workBreakDownTypeId: '2',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '6',
+        code: '',
+        name: 'd wbs',
+        parentWorkBreakDownId: null,
+        workBreakDownTypeId: '2',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 2'
       } as WbsEntity
     ]
   } as WbsTypeEntity;
@@ -91,6 +136,60 @@ describe('WbsComponent', () => {
         workBreakDownTypeId: '3',
         lastModified: new Date(),
         lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '5',
+        code: 'code 5',
+        name: 'test wbs 2',
+        parentWorkBreakDownId: '2',
+        workBreakDownTypeId: '6',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '6',
+        code: 'code 4',
+        name: 'test wbs 3',
+        parentWorkBreakDownId: '2',
+        workBreakDownTypeId: '6',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '7',
+        code: '',
+        name: 'test wbs 8',
+        parentWorkBreakDownId: '2',
+        workBreakDownTypeId: '6',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '8',
+        code: '',
+        name: 'test wbs 9',
+        parentWorkBreakDownId: '2',
+        workBreakDownTypeId: '6',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '7',
+        code: '',
+        name: 'test wbs 7',
+        parentWorkBreakDownId: '2',
+        workBreakDownTypeId: '6',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
+      } as WbsEntity,
+      {
+        id: '8',
+        code: '',
+        name: 'test wbs 7',
+        parentWorkBreakDownId: '2',
+        workBreakDownTypeId: '6',
+        lastModified: new Date(),
+        lastModifiedBy: 'user 1'
       } as WbsEntity
     ]
   } as WbsTypeEntity;
@@ -109,7 +208,7 @@ describe('WbsComponent', () => {
   wb.name = "WbsVM 2";
   wb.lastModifiedBy = "user 2";
   wb.lastModified = new Date();
-  wb.parentWorkBreakDownId = '2';
+  wb.parentWorkBreakDownId = '1';
   newWbs.push(wb);
 
   wb = new WbsVM();
@@ -117,7 +216,7 @@ describe('WbsComponent', () => {
   wb.name = "WbsVM 3";
   wb.lastModifiedBy = "user 3";
   wb.lastModified = new Date();
-  wb.parentWorkBreakDownId = '3';
+  wb.parentWorkBreakDownId = '2';
   newWbs.push(wb);
 
   beforeEach(async(() => {
