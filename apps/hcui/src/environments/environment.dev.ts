@@ -31,6 +31,7 @@ export const environment = {
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
 
     scheduleItemsURI : "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
+    itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder",
 
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
@@ -44,8 +45,8 @@ export const environment = {
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
     ],
     trialproductSKUs: [
-      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: ' TRIAL', regions: ['US', 'CA'] },
-      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: ' TRIAL', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
     ],
 
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
@@ -55,5 +56,5 @@ export const environment = {
     useTakeoffV2: true,
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
+    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api'
 };
