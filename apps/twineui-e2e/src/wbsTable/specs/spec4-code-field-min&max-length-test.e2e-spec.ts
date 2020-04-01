@@ -29,6 +29,7 @@ describe("Min & Max length validations for code", () => {
   });
 
   it("Test01 - Make sure that WBS code field has no min length restrictions", async () => {
+    await browser.sleep(3000);
     await wbsItemsPage.enterCode(generateUniqueName(1));
     expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(false);
   });

@@ -6,4 +6,5 @@ export class WBSGlobals {
   static wbsItemCode = "";
   static wbsDescription = "";
   static wbsLevel = "";
+
 }

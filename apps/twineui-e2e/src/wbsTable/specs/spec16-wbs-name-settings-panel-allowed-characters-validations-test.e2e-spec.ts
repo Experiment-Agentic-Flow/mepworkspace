@@ -19,7 +19,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
-describe("WBS GearPanel WBS name validations", () => {
+describe("WBS GearPanel WBS name allowed characters validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -37,8 +37,7 @@ describe("WBS GearPanel WBS name validations", () => {
   });
 
   it("Test01 - Leading and trailing spaces should be trimmed from the WBS name field", async () => {
-    // await wbsItemsPage.cleargearPanelWBSName();
-    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.leadingTrailingSpace);
+    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
     expect(await wbsItemsPage.getGearPanelWBSName()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 

@@ -29,6 +29,7 @@ describe("Min & Max length validations for description", () => {
   });
 
   it("Test01 - Make sure that WBS description field has no min length restrictions", async () => {
+    await browser.sleep(3000);
     await wbsItemsPage.enterDescription(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(false);

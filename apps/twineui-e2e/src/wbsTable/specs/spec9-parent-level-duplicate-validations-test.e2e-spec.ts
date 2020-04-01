@@ -33,6 +33,7 @@ describe("Parent Level Duplicate Code field validation", () => {
   });
 
   it("Test01 - For Level 1, The item code, if it exists, has to be unique among its siblings", async () => {
+    await browser.sleep(3000);
     await wbsItemsPage.enterCode(WBSGlobals.wbsItemCode);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(true);
