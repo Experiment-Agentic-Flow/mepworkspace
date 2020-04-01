@@ -60,7 +60,7 @@ describe("Verify the UX of WBS Landing Page", () => {
   });
 
   it("Test10 - Name of WBS from creation wizard should be populated in the breadcrumb", async () => {
-    expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName);
+    expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName.toUpperCase());
   });
 
   it("Test11 - Hierarchy levels applied shown under the breadcrumb should match the actual value", async () => {

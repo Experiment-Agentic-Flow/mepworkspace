@@ -19,7 +19,7 @@ describe("Item Duplicate validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewLibraryUtil.createNewLibraryWithAWBS();
     await itemsPage.addItem(0);
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(), protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB);
     await itemsPage.getDescriptionText(0);
     await itemsPage.assignAnUnit(0);
     await itemsPage.assignUnassignACostCategory(0);
@@ -41,7 +41,7 @@ describe("Item Duplicate validations", () => {
   });
 
   it("Test03 - Verify that snackbar is displayed when duplicating an item row", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(), protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB);
     expect(await itemsPage.getSnackbarText()).toBe(jsonItems.snackbar.duplicate);
   });
 
@@ -71,7 +71,7 @@ describe("Item Duplicate validations", () => {
 
   it("Test08 - Verify whether the user is able edit the description for the duplicated row ", async () => {
     await itemsPage.clickDescriptionField(1);
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(), protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB);
     expect(await itemsPage.isDescriptionForBothItemsSame(0,1)).toBe(false);
   });
 

@@ -34,7 +34,7 @@ describe("WBS level name text input field allowed characters check", () => {
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
   });
 
-  it("Test03 - WBS name field should accept all the special characters", async () => {
+  it("Test03 - WBS level name field should accept all the special characters", async () => {
     await wbsCreationPage.enterWBSLevelNameValue(0, jsonCommon.textInput.specialCharacters);
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
   });

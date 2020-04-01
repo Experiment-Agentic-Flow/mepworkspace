@@ -49,8 +49,8 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     authFacade.userName$.subscribe(data => this.userName = data);
   }
 
-  private untitled: string;
-  private estimates: EstimateDto[] = [];
+  untitled: string;
+  estimates: EstimateDto[] = [];
   private userName: string;
 
   ngOnInit() {

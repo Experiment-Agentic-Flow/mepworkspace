@@ -63,17 +63,31 @@ const estimateSetupRoutes: Route[] = [
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService], data: { title: 'Trimble' } },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
-    { path: 'eula', component: EulaComponent, data: { title: 'Trimble' } },
-    { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard], data: { title: 'Trimble' } },
+    { path: 'eula', component: EulaComponent },
+    { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-    { path: 'itemmanager', component: ItemManagerComponent, canActivate: [MepFeatureGuard, ItemManagerGuard]},
+    { 
+        path: 'itemmanager', // This path is so we can have an empty itemmanager path and use the same path (directly below)
+        redirectTo: 'itemmanager/',
+        pathMatch: 'full'
+    },
+    {   
+        path: 'itemmanager/:folderId', 
+        component: ItemManagerComponent,
+        canActivate: [MepFeatureGuard, ItemManagerGuard] 
+    },
+    {   
+        path: 'itemmanager/lists/:listId', 
+        component: ItemManagerComponent,
+        canActivate: [MepFeatureGuard, ItemManagerGuard]
+    },
     {
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],

@@ -41,7 +41,7 @@ describe("Edit the cost category name which is in use by a CL item", () => {
     expect(await costTypeTablePage.getCostTypeValue(1)).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
   });
 
-  it("Test02 - When the user tries to change the existing cost category name(which is not associated with any of the CL items) with the name of the previously deleted cost type which is currently being referenced by a cost library item, the deleted cost category's type has to be populated for the existing cost category", async () => {
+  it("Test02 - When the user tries to change the existing cost category name(which is not associated with any of the CL items) with the name of the previously deleted cost type which is currently being referenced by a cost library item, the type of the existing cost category should be populated with the deleted cost category's type", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
     await costTypeTablePage.editExistingRowCostCategoryName(CostTypeTableGlobals.costCategoryName);

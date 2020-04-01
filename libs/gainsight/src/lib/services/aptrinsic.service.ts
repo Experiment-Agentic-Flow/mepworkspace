@@ -1,12 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
 import { GainsightConfigService } from './GainsightConfigService';
-import { GainsightConfig } from '@hcworkspace/gainsight';
+import { GainsightAccount, GainsightUser } from '../models/gainsight-models';
+import { GainsightConfig } from '../config/GainsightConfig';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AptrinsicService {
-
   CL_ChangeDirectLaborType: string;
   NewType: string;
   WasOldFilledIn: string;
@@ -30,6 +30,11 @@ export class AptrinsicService {
   CL_ChangeCalcLaborName: string;
   RowNum: string;
   NewName: string;
+
+  // Grid row service variables
+  GridSuffix_Added: string;
+  GridSuffix_Changed: string;
+  Trigger: string;
 
   SI_MoveScheduleItems: string;
   Action: string;
@@ -60,13 +65,21 @@ export class AptrinsicService {
     this.RowNum = constants.RowNum;
     this.NewName = constants.NewName;
 
+    // Grid row service variables
+    this.GridSuffix_Added = constants.GridSuffix_Added;
+    this.GridSuffix_Changed = constants.GridSuffix_Changed;
+    this.Trigger = constants.Trigger;
+
     this.SI_MoveScheduleItems = constants.SI_MoveScheduleItems;
     this.Action = constants.Action;
     this.ListNum = constants.ListNum;
-   }
-
-  aptrinsicTrack(event, parameters) {
-    window['aptrinsic']("track", event, parameters );
   }
 
+  aptrinsicTrack(event, parameters) {
+    window['aptrinsic']('track', event, parameters);
+  }
+
+  aptrinsicIdentify(user: GainsightUser, account: GainsightAccount) {
+    window['aptrinsic']('identify', user, account);
+  }
 }

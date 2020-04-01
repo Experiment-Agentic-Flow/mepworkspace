@@ -19,19 +19,19 @@ describe("Allowed characters check", () => {
     await costLibraryCreationPage.clickEscButton();
   });
 
-  it("Test01 - Leading and trailing spaces should be trimmed from the cost library name field", async () => {
+  it("Test01 - Leading and trailing spaces should be trimmed from the CL name field", async () => {
     await browser.sleep(3000);
     await costLibraryCreationPage.enterCostLibraryname(jsonCommon.textInput.leadingTrailingSpace);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costLibraryCreationPage.getCostLibraryName()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
-  it("Test02 - Cost library name field should accept alphanumeric characters", async () => {
+  it("Test02 - CL name field should accept alphanumeric characters", async () => {
     await costLibraryCreationPage.enterCostLibraryname(jsonCommon.textInput.inputAlphanumeric);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test03 - Cost library name field should accept all the special characters", async () => {
+  it("Test03 - CL name field should accept all the special characters", async () => {
     await costLibraryCreationPage.enterCostLibraryname(jsonCommon.textInput.specialCharacters);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
