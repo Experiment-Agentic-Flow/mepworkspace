@@ -114,6 +114,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       quantityType: QuantityType.countBased,
       quantityTypeName: this.lookupQuantityTypeName(QuantityType.countBased)
     }
+    config.aptrinsicPrefix = 'Schedule Item';
 
     this.gridService.initialize(this.scheduleItemsGrid, config);
   }
