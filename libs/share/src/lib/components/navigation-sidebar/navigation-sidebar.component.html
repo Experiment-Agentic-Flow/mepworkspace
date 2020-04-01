@@ -1,9 +1,10 @@
-<div class="navigation-sidebar" *transloco="let t; read: 'sidebar'">
+<div class="navigation-sidebar">
   <ul class="nav-list">
-    <li class="nav-link">
-      <span>
+    <li class="nav-link" *ngFor="let link of navData">
+      <!-- <span>
         {{ t('itemLibrary') }}
-      </span>
+      </span> -->
+      <a href="{{link.path}}">{{link.name}}</a>
     </li>
     <!-- <li class="nav-link">
       <span>
