@@ -55,7 +55,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   //readonly breadcrumbItems: [string, string][] = [];
 
   costLibraryId: string;
-  private sub: any;
+  sub: any;
 
   // Use settings panel to rename or remove
   readonly wbsTypeChipConfig = new FilterChipConfig();
@@ -82,7 +82,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private unitService: UnitService,
-    private chipPanelService: ChipPanelService, 
+    private chipPanelService: ChipPanelService,
     private translation: TranslocoService) {
     this.library = new LibraryDataVM();
 
@@ -343,7 +343,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       );
   }
 
-  private pendingAddWbsTypeIds: string[] = [];
+  pendingAddWbsTypeIds: string[] = [];
 
   onRemoveWbsType(id: string) {
     const ids: string[] = [];
@@ -634,7 +634,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.itemsFiltered(result);
   }
 
-  private dataItemCode: FilterSource;
+  dataItemCode: FilterSource;
   private dataCostCategory: FilterSource;
   // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
   private costTypesWithNone: CostTypeVM[] = [];
