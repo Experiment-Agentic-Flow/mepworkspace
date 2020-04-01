@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+
 import { NavigationSidebarComponent } from './navigation-sidebar.component';
 
 describe('NavigationSidebarComponent', () => {
@@ -8,7 +8,6 @@ describe('NavigationSidebarComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule],
       declarations: [ NavigationSidebarComponent ]
     })
     .compileComponents();
