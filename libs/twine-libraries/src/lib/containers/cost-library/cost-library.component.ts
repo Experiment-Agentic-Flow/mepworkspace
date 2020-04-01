@@ -55,7 +55,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   //readonly breadcrumbItems: [string, string][] = [];
 
   costLibraryId: string;
-  private sub: any;
+  sub: any;
 
   // Use settings panel to rename or remove
   readonly wbsTypeChipConfig = new FilterChipConfig();
@@ -82,7 +82,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private unitService: UnitService,
-    private chipPanelService: ChipPanelService, 
+    private chipPanelService: ChipPanelService,
     private translation: TranslocoService) {
     this.library = new LibraryDataVM();
 
@@ -343,7 +343,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       );
   }
 
-  private pendingAddWbsTypeIds: string[] = [];
+  pendingAddWbsTypeIds: string[] = [];
 
   onRemoveWbsType(id: string) {
     const ids: string[] = [];
@@ -515,115 +515,115 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   // WBS stuff
-  private async AddWbsType(wbsTypeIn: WbsTypeDto) {
-    let wbsType: WbsTypeDto;
+  // private async AddWbsType(wbsTypeIn: WbsTypeDto) {
+  //   let wbsType: WbsTypeDto;
 
-    try {
-      let wbstype$ = this.wbsTypeService.add(wbsTypeIn);
-      wbsType = await wbstype$.toPromise();
-    } catch (err) {
-      console.log(err.message);
-    }
+  //   try {
+  //     let wbstype$ = this.wbsTypeService.add(wbsTypeIn);
+  //     wbsType = await wbstype$.toPromise();
+  //   } catch (err) {
+  //     console.log(err.message);
+  //   }
 
-    return wbsType;
-  }
+  //   return wbsType;
+  // }
 
-  private async AddWbs(wbsIn: WbsDto) {
-    let wbs: WbsDto;
+  // private async AddWbs(wbsIn: WbsDto) {
+  //   let wbs: WbsDto;
 
-    try {
-      let wbs$ = this.wbsService.add(wbsIn);
-      wbs = await wbs$.toPromise();
-    } catch (err) {
-      console.log(err.message);
-    }
+  //   try {
+  //     let wbs$ = this.wbsService.add(wbsIn);
+  //     wbs = await wbs$.toPromise();
+  //   } catch (err) {
+  //     console.log(err.message);
+  //   }
 
-    return wbs;
-  }
+  //   return wbs;
+  // }
 
-  private async UpdateLibraryWbs(library: LibraryDto) {
+  // private async UpdateLibraryWbs(library: LibraryDto) {
 
-    try {
-      let patch = new JsonPatch();
-      patch.replace("workBreakdownTypeIds", library.workBreakdownTypeIds);
-      let library$ = this.costLibraryService.update(this.library.id, patch);
-      await library$.toPromise();
-    } catch (err) {
-      console.log(err.message);
-    }
-  }
+  //   try {
+  //     let patch = new JsonPatch();
+  //     patch.replace("workBreakdownTypeIds", library.workBreakdownTypeIds);
+  //     let library$ = this.costLibraryService.update(this.library.id, patch);
+  //     await library$.toPromise();
+  //   } catch (err) {
+  //     console.log(err.message);
+  //   }
+  // }
 
-  private async importChildren(wbsTypes: WbsTypeDto[], parentLevel: number, parent: WbsDto, nChildren: number) {
-    for (let ix = 0; ix < nChildren; ix++) {
-      let wbs = new WbsDto();
-      wbs.code = parent.code + (ix + 1);
-      wbs.name = wbsTypes[parentLevel + 1].name + " " + parent.code + (ix + 1);
-      wbs.parentWorkBreakDownId = parent.id;
-      wbs.workBreakDownTypeId = wbsTypes[parentLevel + 1].id;
-      wbs = await this.AddWbs(wbs);
+  // private async importChildren(wbsTypes: WbsTypeDto[], parentLevel: number, parent: WbsDto, nChildren: number) {
+  //   for (let ix = 0; ix < nChildren; ix++) {
+  //     let wbs = new WbsDto();
+  //     wbs.code = parent.code + (ix + 1);
+  //     wbs.name = wbsTypes[parentLevel + 1].name + " " + parent.code + (ix + 1);
+  //     wbs.parentWorkBreakDownId = parent.id;
+  //     wbs.workBreakDownTypeId = wbsTypes[parentLevel + 1].id;
+  //     wbs = await this.AddWbs(wbs);
 
-      if (parentLevel + 2 < wbsTypes.length) {
-        await this.importChildren(wbsTypes, parentLevel + 1, wbs, nChildren);
-      }
-    }
-  }
+  //     if (parentLevel + 2 < wbsTypes.length) {
+  //       await this.importChildren(wbsTypes, parentLevel + 1, wbs, nChildren);
+  //     }
+  //   }
+  // }
 
-  importTestData() {
-    this.wbsTypeService.get().subscribe(
-      data => {
-        let wbsTypes = data as WbsTypeDto[];
-        if (wbsTypes.length == 0) {
-          let ok = confirm("Click OK to create 4-level CSI system wbs test data");
-          if (ok)
-            this.importTestWbses();
-        } else {
-          alert("System wbs data already exists");
-        }
-      },
-      error => {
+  // importTestData() {
+  //   this.wbsTypeService.get().subscribe(
+  //     data => {
+  //       let wbsTypes = data as WbsTypeDto[];
+  //       if (wbsTypes.length == 0) {
+  //         let ok = confirm("Click OK to create 4-level CSI system wbs test data");
+  //         if (ok)
+  //           this.importTestWbses();
+  //       } else {
+  //         alert("System wbs data already exists");
+  //       }
+  //     },
+  //     error => {
 
-      });
-  }
+  //     });
+  // }
 
-  private async importTestWbses() {
-    //create a 4 level csi type hierarchy
-    var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
-    var wbsTypes: WbsTypeDto[] = [];
-    for (let ix = 0; ix < hier4.length; ix++) {
-      let wbstype = new WbsTypeDto();
-      wbstype.order = ix + 1;
-      wbstype.code = hier4[ix];
-      wbstype.name = hier4[ix];
-      if (ix > 0)
-        wbstype.parentWorkBreakDownTypeId = wbsTypes[ix - 1].id;
+  // private async importTestWbses() {
+  //   //create a 4 level csi type hierarchy
+  //   var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
+  //   var wbsTypes: WbsTypeDto[] = [];
+  //   for (let ix = 0; ix < hier4.length; ix++) {
+  //     let wbstype = new WbsTypeDto();
+  //     wbstype.order = ix + 1;
+  //     wbstype.code = hier4[ix];
+  //     wbstype.name = hier4[ix];
+  //     if (ix > 0)
+  //       wbstype.parentWorkBreakDownTypeId = wbsTypes[ix - 1].id;
 
-      wbstype = await this.AddWbsType(wbstype);
-      wbsTypes[ix] = wbstype;
-    }
+  //     wbstype = await this.AddWbsType(wbstype);
+  //     wbsTypes[ix] = wbstype;
+  //   }
 
-    //create heir4 wbses
-    let level = 1;
-    for (let ix = 0; ix < 3; ix++) {
-      let wbs = new WbsDto();
-      wbs.code = "" + (ix + 1);
-      wbs.name = wbsTypes[level].name + " " + (ix + 1);
-      wbs.workBreakDownTypeId = wbsTypes[level].id;
-      wbs = await this.AddWbs(wbs);
+  //   //create heir4 wbses
+  //   let level = 1;
+  //   for (let ix = 0; ix < 3; ix++) {
+  //     let wbs = new WbsDto();
+  //     wbs.code = "" + (ix + 1);
+  //     wbs.name = wbsTypes[level].name + " " + (ix + 1);
+  //     wbs.workBreakDownTypeId = wbsTypes[level].id;
+  //     wbs = await this.AddWbs(wbs);
 
-      await this.importChildren(wbsTypes, level, wbs, 3);
-    }
+  //     await this.importChildren(wbsTypes, level, wbs, 3);
+  //   }
 
-    let library = new LibraryDto();
-    library.id = this.library.id;
-    library.name = this.library.name;
-    library.notes = this.library.notes;
-    library.workBreakdownTypeIds = [];
-    library.workBreakdownTypeIds.push(wbsTypes[0].id);
-    await this.UpdateLibraryWbs(library);
+  //   let library = new LibraryDto();
+  //   library.id = this.library.id;
+  //   library.name = this.library.name;
+  //   library.notes = this.library.notes;
+  //   library.workBreakdownTypeIds = [];
+  //   library.workBreakdownTypeIds.push(wbsTypes[0].id);
+  //   await this.UpdateLibraryWbs(library);
 
-    //this.library.wbsTypes.push(csiWbsType);
-    //library.systemWbsTypes.push(csiWbsType);
-  }
+  //   //this.library.wbsTypes.push(csiWbsType);
+  //   //library.systemWbsTypes.push(csiWbsType);
+  // }
 
   // Filtering stuff
   toggleFilter() {
@@ -634,7 +634,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.itemsFiltered(result);
   }
 
-  private dataItemCode: FilterSource;
+  dataItemCode: FilterSource;
   private dataCostCategory: FilterSource;
   // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
   private costTypesWithNone: CostTypeVM[] = [];
