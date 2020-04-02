@@ -319,6 +319,7 @@ describe('ProductSelectorShellComponent', () => {
 
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
       spyOn(component as any, 'sendSelectedItemInfo');
+      spyOn(component as any, 'sendSelectedIndexInfo');
 
       component.primaryButtonClick();
 
@@ -326,33 +327,29 @@ describe('ProductSelectorShellComponent', () => {
         (component as any).aptrinsicService.aptrinsicTrack
       ).toHaveBeenCalledWith(eventCalled, {});
       expect((component as any).sendSelectedItemInfo).toHaveBeenCalledTimes(1);
+      expect((component as any).sendSelectedIndexInfo).toHaveBeenCalledTimes(1);
     });
 
-  it('clickedSecondaryButton', () => {
-    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
-    spyOn(component as any, 'sendSelectedItemInfo');
+  using
+    .cases([false, 0], [true, 1])
+    .it('clickedSecondaryButton', (primaryButtonEnabled, expectedCallTimes) => {
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+      spyOn(component as any, 'sendSelectedItemInfo');
+      spyOn(component as any, 'sendSelectedIndexInfo');
 
-    component.secondaryButtonClick();
+      component.enablePrimaryButton = primaryButtonEnabled;
+      component.secondaryButtonClick();
 
-    expect(
-      (component as any).aptrinsicService.aptrinsicTrack
-    ).toHaveBeenCalledWith(AptrinsicService.tagCancelButton, {});
-    expect((component as any).sendSelectedItemInfo).toHaveBeenCalledTimes(1);
-  });
-
-  it('sendSelectedItemInfo- when the product is null ', () => {
-    store.setState({
-      ...mockedState,
-      Products: { ...mockedState.Products, selectedProduct: null }
+      expect(
+        (component as any).aptrinsicService.aptrinsicTrack
+      ).toHaveBeenCalledWith(AptrinsicService.tagCancelButton, {});
+      expect((component as any).sendSelectedItemInfo).toHaveBeenCalledTimes(
+        expectedCallTimes
+      );
+      expect((component as any).sendSelectedIndexInfo).toHaveBeenCalledTimes(
+        expectedCallTimes
+      );
     });
-    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
-
-    (component as any).sendSelectedItemInfo();
-
-    expect(
-      (component as any).aptrinsicService.aptrinsicTrack
-    ).not.toHaveBeenCalled();
-  });
 
   it('sendSelectedItemInfo', () => {
     spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
@@ -379,5 +376,21 @@ describe('ProductSelectorShellComponent', () => {
     (component as any).setSelectedItem();
 
     expect((component as any).selectedItem).toEqual(testProduct);
+  });
+
+  it('sendSelectedIndexInfo', () => {
+    const index = 1;
+    let pageNumber = Math.trunc(index / ProductListComponent.pageSize);
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+    (component as any).selectedItem = { index };
+
+    (component as any).sendSelectedIndexInfo();
+
+    expect(
+      (component as any).aptrinsicService.aptrinsicTrack
+    ).toHaveBeenCalledWith(AptrinsicService.tagScrollBarUsed, {
+      [AptrinsicService.tagPageNumber]: pageNumber++,
+      [AptrinsicService.tagSelectedElementIndex]: index
+    });
   });
 });
