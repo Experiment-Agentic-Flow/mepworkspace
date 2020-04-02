@@ -19,6 +19,9 @@ import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.mode
 import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
+import { TextInput1Component } from 'libs/twine-libraries/src/lib/common/reactive/TextInput1Component';
+import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 
 describe('WbsSettingsLevelComponent', () => {
   let component: WbsSettingsLevelComponent;
@@ -108,5 +111,48 @@ describe('WbsSettingsLevelComponent', () => {
     component.setHierarchyLevel = hierarchyLevels[2];
     hierarchyLevels[1].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevel.nameLogic.validateBlur();
+  });
+
+  xit('Should focus based on hierarchy level',()=>{
+    let hierarchyLevel = new HierarchyLevel();
+    hierarchyLevel.id = '1';
+    hierarchyLevel.nameLogic.setInitialValue('');
+    const spy = spyOn(component.saveHierarchy, 'emit').and.callThrough();
+    let event= {} as FocusEvent;
+    component.hierarchyLevelFocusOut(event);
+    expect(spy).toHaveBeenCalled();
+
+    hierarchyLevel = new HierarchyLevel();
+    hierarchyLevel.id = '2';
+    hierarchyLevel.nameLogic.setInitialValue('Level 2');
+    hierarchyLevel.nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
+    component.hierarchyLevelFocusOut(event);
+    expect(spy).toHaveBeenCalled();
+
+    hierarchyLevel = new HierarchyLevel();
+    hierarchyLevel.id = '3';
+    hierarchyLevel.nameLogic.setInitialValue('Level 3');
+    component.hierarchyLevelFocusOut(event);
+    expect(spy).toHaveBeenCalled();
+    
+  });
+
+  xit('Should focus based on hierarchy level',()=>{
+    
+    let hierarchyLevel = new HierarchyLevel();
+    hierarchyLevel.id = '1';
+    hierarchyLevel.nameLogic.setInitialValue('');
+    expect(component.validateHierarchyLevelKey()).toBeTruthy();
+
+    hierarchyLevel = new HierarchyLevel();
+    hierarchyLevel.id = '2';
+    hierarchyLevel.nameLogic.setInitialValue('A large name for hierarchy level to test error');
+    expect(component.validateHierarchyLevelKey()).toBeFalsy();
+    expect(this.hierarchyLevel.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
+
+    hierarchyLevel = new HierarchyLevel();
+    hierarchyLevel.id = '3';
+    hierarchyLevel.nameLogic.setInitialValue('Level 3');
+    expect(component.validateHierarchyLevelKey()).toBeTruthy();
   });
 });

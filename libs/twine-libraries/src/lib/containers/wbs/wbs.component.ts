@@ -35,7 +35,7 @@ export class WbsComponent implements OnInit, OnDestroy {
     EditingWbsRow.errorId = '';
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
-      if (selectedWbsTypes) {
+      if (selectedWbsTypes && selectedWbsTypes.length>0) {
         this.wbsLoaded = true;
         this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
         this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
@@ -231,10 +231,5 @@ export class WbsComponent implements OnInit, OnDestroy {
     if (wbs) {
       wbs.setFocusOnErrorElement();
     }
-  }
-
-  onScroll() {
-    // TwineCommon.hideDropdownOnScroll();
-    // event.stopPropagation();
   }
 }

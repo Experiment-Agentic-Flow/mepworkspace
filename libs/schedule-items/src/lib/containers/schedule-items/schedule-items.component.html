@@ -25,7 +25,7 @@
     {{ t('exportScheduleItems') }}
   </button>
   <div class="next-button">
-    <dx-button #btnNextSystems text="{{ t('nextSystems') }}" [routerLink]="nextLocation$ | async" type="default"
+    <dx-button #btnNextSystems text="{{ t('nextSystems') }}" [routerLink]="nextLocation$ | async" type="default" [disabled]="disableNextBtn$ | async"
       class="btn float-right" id="btnNextSystems">
     </dx-button>
   </div>

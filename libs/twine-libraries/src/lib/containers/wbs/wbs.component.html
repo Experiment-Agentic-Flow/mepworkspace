@@ -59,7 +59,7 @@
     </div>
     <div class="contanier scroll-bar-wrap" style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);"
       *ngIf="wbsLoaded">
-      <div id="wbs-hierarchy-rows" class="scroll-box" (scroll)="onScroll($event)">
+      <div id="wbs-hierarchy-rows" class="scroll-box">
         <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
           [parentWbses]="wbses" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
       </div>
