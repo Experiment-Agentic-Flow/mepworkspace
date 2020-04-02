@@ -713,6 +713,7 @@ export class EstimateGridPage {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     await this.getListOfTakeOffItemDescriptions();
     await this.clickAddButtonAddEstimateItemDialog();
+    await browser.sleep(2000);
   };
 
   public async doubleClickOnAItemDescriptionEstGrid(indexNumber: number) {
