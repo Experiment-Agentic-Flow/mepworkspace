@@ -31,6 +31,11 @@ export class AptrinsicService {
   RowNum: string;
   NewName: string;
 
+  // Grid row service variables
+  GridSuffix_Added: string;
+  GridSuffix_Changed: string;
+  Trigger: string;
+
   SI_MoveScheduleItems: string;
   Action: string;
   ListNum: string;
@@ -59,6 +64,11 @@ export class AptrinsicService {
     this.CL_ChangeCalcLaborName = constants.CL_ChangeCalcLaborName;
     this.RowNum = constants.RowNum;
     this.NewName = constants.NewName;
+
+    // Grid row service variables
+    this.GridSuffix_Added = constants.GridSuffix_Added;
+    this.GridSuffix_Changed = constants.GridSuffix_Changed;
+    this.Trigger = constants.Trigger;
 
     this.SI_MoveScheduleItems = constants.SI_MoveScheduleItems;
     this.Action = constants.Action;
