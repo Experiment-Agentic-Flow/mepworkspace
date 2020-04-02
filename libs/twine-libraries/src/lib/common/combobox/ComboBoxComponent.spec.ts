@@ -8,7 +8,7 @@ import { EventEmitter } from "@angular/core";
 import { TestHelper } from "libs/twine-libraries/src/test/TestHelper";
 import { Key } from '@grapecity/wijmo';
 
-fdescribe(ComboBoxComponent.name, () => {
+describe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;
   let fixture: ComponentFixture<ComboBoxComponent>;
 
@@ -57,7 +57,7 @@ fdescribe(ComboBoxComponent.name, () => {
   it('loadSelectedText', () => {
     component.onScroll(event);
     fixture.detectChanges();
-    
+
     component.selectedValue = "1"
     component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
     component.loadSelectedText();
@@ -71,12 +71,13 @@ fdescribe(ComboBoxComponent.name, () => {
     component.onSelect(undefined);
     fixture.detectChanges();
     expect(component.source).toBeDefined();
-
-    component.magicLabelHack = "name";
-    component.alwaysShowLabel = true;
-    component.onSelect(component.source[0]);
-    fixture.detectChanges();
     expect(component.source).toBeDefined();
+
+    // component.magicLabelHack = "name";
+    // component.alwaysShowLabel = true;
+    // component.onSelect(component.source[0]);
+    // fixture.detectChanges();
+    // expect(component.source).toBeDefined();
 
     component.alwaysShowLabel = false;
     component.showMagicLabel;
