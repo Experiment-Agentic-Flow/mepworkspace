@@ -93,8 +93,8 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Output() OnFocusOutEvent = new EventEmitter();
     @Output() OnValidateSelectedValue = new EventEmitter<any>();
 
-    private divCombo: HTMLElement;
-    private divComboItems: HTMLElement;
+    divCombo: HTMLElement;
+    divComboItems: HTMLElement;
 
     //visible property declared in base component
     // public visible = false;
@@ -104,16 +104,16 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
     // Scrolling
     private readonly maxScrollHeight = 5;
-    private scrollHeight = this.maxScrollHeight;
-    private topIndex = -1;
-    private keyIndex = -1;
+    public scrollHeight = this.maxScrollHeight;
+    public topIndex = -1;
+    public keyIndex = -1;
 
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
         super();
     }
 
-    ngAfterViewInit() {
+    ngAfterViewInit() {        
         if (this.userOption) {
             this.divComboItems = Object.throwIfUndefined(document.getElementById(`${this.id}SuggestionsWithIcon`));
         }

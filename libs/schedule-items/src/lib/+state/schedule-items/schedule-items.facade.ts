@@ -5,7 +5,7 @@ import { ScheduleItemsPartialState, OptimisticUpdateStatus } from './schedule-it
 import { scheduleItemsQuery } from './schedule-items.selectors';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { map, withLatestFrom, delay, tap } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { BehaviorSubject } from 'rxjs';
 import { PickListViewModel } from '../../models/picklist.model';
@@ -14,9 +14,14 @@ import { PickListViewModel } from '../../models/picklist.model';
 export class ScheduleItemsFacade {
   private SelectedScheduleItems: BehaviorSubject<PickListViewModel[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
-  
-  optimisticUpdates$ = this.store.pipe(
-    select(scheduleItemsQuery.getOptimisticUpdates),
+
+  optimisticUpdates$ = this.store.select(scheduleItemsQuery.getOptimisticUpdates);
+
+  anyPendingOptimisticEdits$ = this.optimisticUpdates$.pipe(
+    map(ou => {
+      const allStatuses = [].concat(...Object.values(ou).map(a => a[a.length - 1]));
+      return allStatuses.some(s => s === OptimisticUpdateStatus.PendingUpdate);
+    })
   );
 
   scheduleItems$ = this.store.pipe(

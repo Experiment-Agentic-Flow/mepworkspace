@@ -1,3 +1,5 @@
+import { Product } from "@hcworkspace/data-models/estimate-models";
+
 export const environment = {
     production: false,
     isUnitTestEnvironment: false,
@@ -48,11 +50,17 @@ export const environment = {
     // summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
     //drawingsURI: "http://localhost:49791/drawings",
     //scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
-   
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
+    // itemManagerURI: "http://localhost:5025/inventories/folder",
 
-    productSKUs: ["SUB-TRUEST-12M", "SUB-TRIMMET-BR-12M"],
-    trialproductSKUs: ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"],
+    productSKUs: [
+      <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+    ],
+    trialproductSKUs: [
+      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
+    ],
 
     // productSKU : "HNYCMB-01",
     // trialproductSKU : "HNYCMB-01-TRIAL",
@@ -66,6 +74,6 @@ export const environment = {
     useTakeoffV2: true,
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
-    
+    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+    itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder"
 };

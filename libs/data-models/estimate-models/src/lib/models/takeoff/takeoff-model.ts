@@ -27,3 +27,10 @@ export interface TakeoffView
     message: string;
 }
 
+export interface UniqueTakeoffs
+{
+  fittingEntryId: string;
+  unitPrice: number;
+  unitLabor: number;
+}
+
