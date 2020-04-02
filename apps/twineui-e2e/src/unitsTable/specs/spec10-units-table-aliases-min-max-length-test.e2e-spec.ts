@@ -12,7 +12,6 @@ const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 
 const jsonUnitsTableData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 
 describe("Aliases minimum and maximum length check", () => {
 
@@ -25,6 +24,7 @@ describe("Aliases minimum and maximum length check", () => {
   });
 
   afterAll(async () => {
+    await unitsTablePage.deleteAllUserDefinedUnits();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 

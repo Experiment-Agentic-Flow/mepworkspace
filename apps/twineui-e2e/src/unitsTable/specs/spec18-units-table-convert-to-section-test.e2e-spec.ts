@@ -11,10 +11,7 @@ const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 
-const jsonUnitsTableData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
-
-describe("Convert From section", () => {
+describe("convert to section", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -26,40 +23,37 @@ describe("Convert From section", () => {
   });
 
   afterAll(async () => {
+    await unitsTablePage.deleteAllUserDefinedUnits();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Convert from numeric input field accepts values greater than 0", async () => {
+  it("Test01 - Convert to numeric input field accepts values greater than 0", async () => {
     const value: number = await Number.parseInt(generateUniqueName(2, "numeric"));
-    await unitsTablePage.editConvertFromNumericValue(value);
+    await unitsTablePage.editConvertToNumericValue(value);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await unitsTablePage.getConvertFromNumericValueOfAUnit()).toEqual(value);
+    expect(await unitsTablePage.getConvertToNumericValueOfAUnit()).toEqual(value);
   });
 
-  it("Test02 - Convert from numeric input field accepts decimal value", async () => {
+  it("Test02 - Convert to numeric input field accepts decimal value", async () => {
     const value: number = await generateRandomDecimalValue(100);
-    await unitsTablePage.editConvertFromNumericValue(value);
+    await unitsTablePage.editConvertToNumericValue(value);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await unitsTablePage.getConvertFromNumericValueOfAUnit()).toEqual(value);
+    expect(await unitsTablePage.getConvertToNumericValueOfAUnit()).toEqual(value);
   });
 
-  it("Test03 - Upon clearing the convert from value no error message should be displayed", async () => {
-    await unitsTablePage.clearConvertFromNumericValue();
-    expect(await unitsTablePage.isConvertFromNumericFieldBorderBottomBlue()).toBe(true);
+  it("Test03 - Upon clearing the convert to value no error message should be displayed", async () => {
+    await unitsTablePage.clearConvertToNumericValue();
+    expect(await unitsTablePage.isConvertToNumericFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test04 - Convert from numeric field should retain its default value even after the user clears the value and tabs out of it", async () => {
+  it("Test04 - Convert to numeric field should retain its default value even after the user clears the value and tabs out of it", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await unitsTablePage.getConvertFromNumericValueOfAUnit()).toEqual(1);
+    expect(await unitsTablePage.getConvertToNumericValueOfAUnit()).toEqual(1);
   });
 
-  it("Test05 - Convert from value should revert back to 1 when the user enters 0 and tabs out of it", async () => {
-    await unitsTablePage.editConvertFromNumericValue(0);
+  it("Test05 - Convert to value should revert back to 1 when the user enters 0 and tabs out of it", async () => {
+    await unitsTablePage.editConvertToNumericValue(0);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await unitsTablePage.getConvertFromNumericValueOfAUnit()).toEqual(1);
-  });
-
-  it("Test06 - Convert from field should be populated with the value entered into the unit field", async () => {
-    expect(await unitsTablePage.getConvertFromUnitValue()).toBe(UnitsTableGlobals.unit);
+    expect(await unitsTablePage.getConvertToNumericValueOfAUnit()).toEqual(1);
   });
 });

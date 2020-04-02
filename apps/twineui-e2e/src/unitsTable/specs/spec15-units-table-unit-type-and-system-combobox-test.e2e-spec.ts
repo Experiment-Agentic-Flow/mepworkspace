@@ -12,7 +12,6 @@ const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 
 const jsonUnitsTableData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 
 describe("Unit type and system combobox and its impact on conversion section", () => {
 
@@ -24,6 +23,7 @@ describe("Unit type and system combobox and its impact on conversion section", (
   });
 
   afterAll(async () => {
+    await unitsTablePage.deleteAllUserDefinedUnits();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 

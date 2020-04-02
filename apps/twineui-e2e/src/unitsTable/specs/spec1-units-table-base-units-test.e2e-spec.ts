@@ -63,7 +63,7 @@ describe("Validate base units", () => {
   });
 
   it("Test07 - Other than the Aliases and Description fields the rest all should be in the disabled state for a base unit", async () => {
-    expect(await unitsTablePage.isAllTheFieldsExceptForAliasAndDesDisabledForABaseUnit()).toBe(true);
+    expect(await unitsTablePage.isAllTheFieldsExceptForAliasAndDesDisabledForAUnit()).toBe(true);
   });
 
   it("Test08 - User should be allowed to collapse a base unit by clicking on the expand/collapse icon", async () => {

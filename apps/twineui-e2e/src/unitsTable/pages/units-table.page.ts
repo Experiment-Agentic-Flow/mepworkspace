@@ -41,9 +41,13 @@ export class UnitsTablePage {
   convertFromUnit = element(by.css("input[id*='textConvertDisable']"));
   unitTypeCombobox = element(by.css("button[id*='unit-type']"));
   unitTypeDropdownList = element(by.css("ul[id*='unit-type']"));
+  defaultConversionUnitDropdownList = element(by.css("ul[id*='default-conversion-unit']"));
+  convertToDropdownList = element(by.css("ul[id*='convert-to']"));
   unitSystemDropdownList = element(by.css("ul[id*='unit-system']"));
   unitTypeListItems = element.all(by.css("ul[id*='unit-type'] li a"));
   unitSystemListItems = element.all(by.css("ul[id*='unit-system'] li a"));
+  defaultConversionUnitListItems = element.all(by.css("ul[id*='default-conversion-unit'] li a"));
+  convertToDropDownListItems = element.all(by.css("ul[id*='convert-to'] li a"));
   unitTypeSelected = element(by.css("div[id*='unit-type'][class='useEllipses']"));
   unitSystemSelected = element(by.css("div[id*='unit-system'][class='useEllipses']"));
   disabledUnitSystemSelected = element(by.css("div[id*='unit-system'][class='useEllipses disabled']"));
@@ -59,6 +63,15 @@ export class UnitsTablePage {
   convertToCombobox = element(by.css("button[id*='convert-to']"));
   snackBar = element(by.id("snackbar-text"));
   snackBarUndo = element(by.css("table[id='snackbar'] tr td:nth-child(2) span"));
+  moreButton = element.all(by.css("button[id*='unit-more-menu']"));
+  deleteButton = element.all(by.id("bsdropdown-noroute-item-Delete"));
+  moreMenu = element.all(by.css("ul[id*='unit-more-menu']"));
+  cannotDeleteUnitDialog = element(by.id("dialog-unitCantDeleteModal"));
+  cannotDeleteUnitDialogTitle = element(by.id("title-unitCantDeleteModal"));
+  cannotDeleteUnitDialogDescription = element(by.id("paragraphs-unitCantDeleteModal"));
+  cannotDeleteUnitDialogOkButton = element(by.id("buttons-unitCantDeleteModal"));
+  unitNames = element.all(by.id("unit-name"));
+  unitAliases = element.all(by.id("unit-aliases"));
 
   public async getUnitsTableNameFromTheBreadcrumb(): Promise<string> {
     await browserWaitUntilVisibilityOf(this.bcrumbUnitsTableName, UnitsTablePage.timeout);
@@ -71,13 +84,11 @@ export class UnitsTablePage {
   };
 
   public async getUnitsNameList(): Promise<any> {
-    await browser.sleep(4000);
     UnitsTableGlobals.unitsNameList = await new Array();
-    await this.expandCollapseIcon.each(async (icon) => {
-      await browser.sleep(1000);
-      await icon.click();
-      let unitName = await this.unitTextInput.getAttribute('title');
-      await UnitsTableGlobals.unitsNameList.push(unitName.toLocaleLowerCase());
+    await this.unitNames.each(async (name) => {
+      await browser.actions().mouseMove(name).perform();
+      const eachName = await name.getText();
+      await UnitsTableGlobals.unitsNameList.push(eachName.toLocaleLowerCase()); 
     })
     await pageScrollTop();
     return await UnitsTableGlobals.unitsNameList.sort();
@@ -85,17 +96,14 @@ export class UnitsTablePage {
 
 
   public async getUnitsAliasesList(): Promise<any> {
-    await browser.sleep(4000);
     UnitsTableGlobals.unitsAliasesList = await new Array();
-    await this.expandCollapseIcon.each(async (icon) => {
-      await browser.sleep(1000);
-      await browser.actions().mouseMove(icon);
-      await icon.click();
-      let aliases = await this.aliasesTextInput.getAttribute('title');
+    await this.unitAliases.each(async (aliasesForAnUnit) => {
+      await browser.actions().mouseMove(aliasesForAnUnit);
+      const aliases = await aliasesForAnUnit.getText();
       if (aliases !== '') {
         if (aliases.includes(', ')) {
-          let eachAlias = await aliases.split(', ');
-          let arrLength = await eachAlias.length;
+          const eachAlias = await aliases.split(', ');
+          const arrLength = await eachAlias.length;
           for (let i = 0; i < arrLength; i++) {
             await UnitsTableGlobals.unitsAliasesList.push(eachAlias[i].toLocaleLowerCase());
           }
@@ -112,7 +120,6 @@ export class UnitsTablePage {
     await this.getUnitsNameList();
     await this.getUnitsAliasesList();
     UnitsTableGlobals.unitsList = await UnitsTableGlobals.unitsNameList.concat(UnitsTableGlobals.unitsAliasesList);
-    await console.log(UnitsTableGlobals.unitsList.sort());
     return await UnitsTableGlobals.unitsList.sort();
   };
 
@@ -178,7 +185,7 @@ export class UnitsTablePage {
 
   public async getAliasesFromAUnitOfMeasure(indexNumber: number): Promise<string[]> {
     await this.clickAliasesField(indexNumber);
-    UnitsTableGlobals.aliasesForAUnitOfMeasure =  await this.aliasesTextInput.getAttribute("title");
+    UnitsTableGlobals.aliasesForAUnitOfMeasure = await this.aliasesTextInput.getAttribute("title");
     UnitsTableGlobals.aliases = await UnitsTableGlobals.aliasesForAUnitOfMeasure.split(",");
     return await UnitsTableGlobals.aliases;
   };
@@ -188,7 +195,7 @@ export class UnitsTablePage {
   };
 
   public async getUnitText(indexNumber: number): Promise<string> {
-    await this.clickUnitField(indexNumber)
+    await this.clickUnitField(indexNumber);
     return UnitsTableGlobals.unit = await this.unitTextInput.getAttribute("title");
   };
 
@@ -241,6 +248,15 @@ export class UnitsTablePage {
 
   public async clickExpandCollapseIcon(indexNumber: number) {
     await this.expandCollapseIcon.get(indexNumber).click();
+    await browser.sleep(2000);
+  };
+
+  public async expandAUnitRow(indexNumber: number) {
+    const result = await this.expandCollapseIcon.get(indexNumber).getAttribute("class");
+
+    if (result !== "ticons ticons-chevron_down") {
+      await this.expandCollapseIcon.get(indexNumber).click();
+    }
   };
 
   public async isAUnitRowExpanded(indexNumber: number): Promise<boolean> {
@@ -266,10 +282,22 @@ export class UnitsTablePage {
     await browser.sleep(5000);
   };
 
-  public async addNewUnitAndSelectAUnitType(unit: string = generateUniqueName(4), typeToBeSelected: string) {
+  public async addNewUnitWithDesiredTypeAndSystem(unit: string = generateUniqueName(4), typeToBeSelected: string, systemToBeSelected: string) {
     await this.addNewUnit(unit);
-    await this.clickUnitTypeCombobox();
-    await this.selectUnitType(typeToBeSelected);
+
+    const existingType = await this.getUnitTypeSelectedValue();
+    if (existingType !== typeToBeSelected) {
+      await this.clickUnitTypeCombobox();
+      await this.selectUnitType(typeToBeSelected);
+      await browser.sleep(2000);
+    }
+
+    const existingSystem = await this.getUnitSystemSelectedValue();
+    if (existingSystem !== systemToBeSelected) {
+      await this.clickUnitSystemCombobox();
+      await this.selectUnitSystem(systemToBeSelected);
+      await browser.sleep(2000);
+    }
   };
 
   public async isAddButtonEnabled(): Promise<boolean> {
@@ -508,6 +536,14 @@ export class UnitsTablePage {
     return await this.unitSystemCombobox.isEnabled();
   };
 
+  public async isUnitFieldEnabled(): Promise<boolean> {
+    return await this.unitTextInput.isEnabled();
+  };
+
+  public async isUnitTypeComboboxEnabled(): Promise<boolean> {
+    return await this.unitTypeCombobox.isEnabled();
+  };
+
   public async getUndefinedUnitSystemSelectedValue(): Promise<string> {
     return await this.undefinedUnitSystemCombobox.getText();
   };
@@ -614,7 +650,7 @@ export class UnitsTablePage {
     return await arr;
   };
 
-  public async isAllTheFieldsExceptForAliasAndDesDisabledForABaseUnit(): Promise<boolean> {
+  public async isAllTheFieldsExceptForAliasAndDesDisabledForAUnit(): Promise<boolean> {
     const results = await this.getTheStateOfEachBaseUnitRowDOMElement();
     return results.every(result => !result)
   };
@@ -622,6 +658,16 @@ export class UnitsTablePage {
   public async clickUnitTypeCombobox() {
     await this.unitTypeCombobox.click();
     await browserWaitUntilVisibilityOf(this.unitTypeDropdownList, UnitsTablePage.timeout);
+  };
+
+  public async clickDefaultConversionUnitCombobox() {
+    await this.defaultConversionUnitCombobox.click();
+    await browserWaitUntilVisibilityOf(this.defaultConversionUnitDropdownList, UnitsTablePage.timeout);
+  };
+
+  public async clickConvertToCombobox() {
+    await this.convertToCombobox.click();
+    await browserWaitUntilVisibilityOf(this.convertToDropdownList, UnitsTablePage.timeout);
   };
 
   public async clickUnitSystemCombobox() {
@@ -647,20 +693,100 @@ export class UnitsTablePage {
     return await arr;
   };
 
+  public async getDefaultConversionUnitDropDownListItems(): Promise<string[]> {
+    const arr = await [];
+    await this.defaultConversionUnitListItems.each(async (item) => {
+      const text = await item.getAttribute("title");
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async getConvertToDropDownListItems(): Promise<string[]> {
+    const arr = await [];
+    await this.convertToDropDownListItems.each(async (item) => {
+      const text = await item.getAttribute("title");
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
   public async selectUnitType(typeToBeSelected: string) {
-    await this.unitTypeListItems.filter(async (item) => {
-      const availableType = await item.getText();
-      return availableType === typeToBeSelected;
-    }).click();
-    await waitForTextToBePresentInElement(this.unitTypeSelected, typeToBeSelected);
+    await this.getUnitTypeSelectedValue();
+
+    if (UnitsTableGlobals.selectedUnitType !== typeToBeSelected) {
+      const result = await this.unitTypeDropdownList.isDisplayed();
+
+      if (result === false) {
+        await this.clickUnitTypeCombobox();
+      }
+
+      await this.unitTypeListItems.filter(async (item) => {
+        const availableType = await item.getText();
+        return availableType === typeToBeSelected;
+      }).click();
+      await waitForTextToBePresentInElement(this.unitTypeSelected, typeToBeSelected);
+    }
   };
 
   public async selectUnitSystem(systemToBeSelected: string) {
-    await this.unitSystemListItems.filter(async (item) => {
-      const availableSystem = await item.getText();
-      return availableSystem === systemToBeSelected;
-    }).click();
-    await waitForTextToBePresentInElement(this.unitTypeSelected, systemToBeSelected);
+    await this.getUnitSystemSelectedValue();
+
+    if (UnitsTableGlobals.selectedUnitSystem !== systemToBeSelected) {
+      const result = await this.unitSystemDropdownList.isDisplayed();
+
+      if (result === false) {
+        await this.clickUnitSystemCombobox();
+      }
+
+      await this.unitSystemListItems.filter(async (item) => {
+        const availableSystem = await item.getText();
+        return availableSystem === systemToBeSelected;
+      }).click();
+      await waitForTextToBePresentInElement(this.unitTypeSelected, systemToBeSelected);
+    }
+  };
+
+  public async selectDefaultConversionUnit(unitToBeSelected?: string) {
+    const existingConversionUnit = await this.getDefaultConversionUnitSelectedValue();
+
+    if (existingConversionUnit !== unitToBeSelected) {
+      const result = await this.defaultConversionUnitDropdownList.isDisplayed();
+
+      if (result === false) {
+        await this.clickDefaultConversionUnitCombobox();
+        await browser.sleep(2000);
+      }
+
+      await this.defaultConversionUnitListItems.filter(async (item) => {
+        await browser.actions().mouseMove(item).perform();
+        const availableUnit = await item.getText();
+        return availableUnit === unitToBeSelected;
+      }).click();
+
+      await waitForTextToBePresentInElement(this.unitTypeSelected, unitToBeSelected);
+    }
+  };
+
+  public async selectConvertToUnit(unitToBeSelected: string) {
+    const existingConvertToUnit = await this.getConvertToSelectedValue();
+
+    if (existingConvertToUnit !== unitToBeSelected) {
+      const result = await this.convertToDropdownList.isDisplayed();
+
+      if (result === false) {
+        await this.clickConvertToCombobox();
+        await browser.sleep(2000);
+      }
+
+      await this.convertToDropDownListItems.filter(async (item) => {
+        await browser.actions().mouseMove(item).perform();
+        const availableUnit = await item.getText();
+        return availableUnit === unitToBeSelected;
+      }).click();
+
+      await waitForTextToBePresentInElement(this.unitTypeSelected, unitToBeSelected);
+    }
   };
 
   public async getTheListOfUnitsOfGivenType(type: string): Promise<string[]> {
@@ -671,7 +797,6 @@ export class UnitsTablePage {
       const text = await item.getText();
       await UnitsTableGlobals.listOfUnitsOfGivenType.push(text);
     });
-    await console.log(UnitsTableGlobals.listOfUnitsOfGivenType);
     return await UnitsTableGlobals.listOfUnitsOfGivenType;
   };
 
@@ -690,7 +815,84 @@ export class UnitsTablePage {
       const text = await item.getText();
       await UnitsTableGlobals.listOfUnitsOfGivenTypeButOppositeSystem.push(text);
     });
-    await console.log(UnitsTableGlobals.listOfUnitsOfGivenTypeButOppositeSystem);
     return await UnitsTableGlobals.listOfUnitsOfGivenTypeButOppositeSystem;
+  };
+
+  public async clickMoreButton(indexNumber: number) {
+    await this.moreButton.get(indexNumber).click();
+  };
+
+  public async clickMoreDeleteButton(indexNumber: number) {
+    const result = await this.moreMenu.get(indexNumber - 5).isDisplayed();
+
+    if (result === false) {
+      await this.clickMoreButton(indexNumber - 5);
+      await browser.sleep(1000);
+    }
+
+    await this.deleteButton.get(indexNumber - 5).click();
+  };
+
+  public async getDeleteSnackbarText(): Promise<string> {
+    return await this.snackBar.getText();
+  };
+
+  public async clickUndoOption() {
+    const result = await this.snackBarUndo.isDisplayed();
+
+    if (result === true) {
+      await this.snackBarUndo.click();
+      await browser.sleep(3000);
+    }
+  };
+
+  public async isCantDeleteUnitDialogDisplayed(): Promise<boolean> {
+    return await this.cannotDeleteUnitDialog.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getCantDeleteUnitDialogTitle(): Promise<string> {
+    return await this.cannotDeleteUnitDialogTitle.getText();
+  };
+
+  public async getCantDeleteUnitDialogDescription(): Promise<string> {
+    return await this.cannotDeleteUnitDialogDescription.getText();
+  };
+
+  public async clickOkButtonOnCantDeleteUnitDialog() {
+
+    try {
+
+      let result = await this.cannotDeleteUnitDialog.isDisplayed();
+
+      if (result === true) {
+        await this.cannotDeleteUnitDialogOkButton.click();
+      }
+
+    } catch (error) {
+
+    }
+  };
+
+  public async addNewUnitOnlyWhenAddButtonIsEnabled() {
+    const result = await this.isAddButtonEnabled();
+    if (result === true) {
+      await this.addNewUnit();
+    };
+  };
+
+  public async deleteAllUserDefinedUnits() {
+    await this.getUnitRowsCount();
+
+    if (UnitsTableGlobals.unitRowsCount > 72) {
+      for (let i = UnitsTableGlobals.unitRowsCount; i > 72; i--) {
+        await this.clickMoreDeleteButton(i - 1);
+        await waitForTextToBePresentInElement(this.snackBar, jsonUnitsTableData.snackbarText.deleteUnit);
+        await browser.sleep(5000);
+      };
+    }
   };
 }
