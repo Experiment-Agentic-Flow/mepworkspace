@@ -16,9 +16,9 @@ import { KeysDownDirective } from '../../directives/on-keys/keysdown.directive';
 import { SimpleTextInputWithAutoSuggestOptionsComponent } from '../../simple-controls/simple-text-input-with-auto-suggest-options/simple-text-input-with-auto-suggest-options.component';
 
 
-describe('SelectedItemDataSourceComponent', () => {
-  let component: SelectedItemDataSourceComponent;
-  let fixture: ComponentFixture<SelectedItemDataSourceComponent>;
+describe('GetSuggestionsDataSourceComponent', () => {
+  let component: GetSuggestionsDataSourceComponent;
+  let fixture: ComponentFixture<GetSuggestionsDataSourceComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -28,7 +28,7 @@ describe('SelectedItemDataSourceComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SelectedItemDataSourceComponent);
+    fixture = TestBed.createComponent(GetSuggestionsDataSourceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

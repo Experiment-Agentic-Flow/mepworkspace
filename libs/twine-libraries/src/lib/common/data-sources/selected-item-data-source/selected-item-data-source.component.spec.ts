@@ -1,11 +1,11 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from "@angular/core";
-import { TextInputValidatorBase } from "../../directives/text-input/text-input-validator-base";
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
+import { TextInputValidatorBase } from '../../directives/text-input/text-input-validator-base';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from "@angular/material/icon";
+import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
 import { Router } from '@angular/router';
 
@@ -15,14 +15,18 @@ import { SelectedItemDataSourceComponent } from '../../data-sources/selected-ite
 import { KeysDownDirective } from '../../directives/on-keys/keysdown.directive';
 import { SimpleTextInputWithAutoSuggestOptionsComponent } from '../../simple-controls/simple-text-input-with-auto-suggest-options/simple-text-input-with-auto-suggest-options.component';
 
-
 describe('SelectedItemDataSourceComponent', () => {
   let component: SelectedItemDataSourceComponent;
   let fixture: ComponentFixture<SelectedItemDataSourceComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [SimpleTextInputWithAutoSuggestOptionsComponent,GetSuggestionsDataSourceComponent,SelectedItemDataSourceComponent,KeysDownDirective],
+      declarations: [
+        SimpleTextInputWithAutoSuggestOptionsComponent,
+        GetSuggestionsDataSourceComponent,
+        SelectedItemDataSourceComponent,
+        KeysDownDirective
+      ],
       imports: [FormsModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     });
   }));
@@ -33,9 +37,30 @@ describe('SelectedItemDataSourceComponent', () => {
     fixture.detectChanges();
   });
 
-  it("should create", () => {
+  it('should create', () => {
     expect(component).toBeDefined();
   });
 
-  
+  // it('should create1', () => {
+  //   const spy = spyOnProperty(component, 'selectedItem').and.returnValue('item');
+  //   expect(component.selectedItem).toBe('item');
+  //   expect(spy).toHaveBeenCalled();
+
+  //   // component.selectedItem();
+  //   // fixture.detectChanges();
+  //   // expect(component.selectedItem).toBe('item');
+  //   // expect(spy).toHaveBeenCalled();
+  // });
+
+  // it('should create2', () => {
+
+  //   const items: Array<string>  = ['hasdg','asdasd','dasd','dasdasd'];
+
+  //   const spy = spyOnProperty(component, 'items').and.returnValue([items]);
+  //   component.select()
+  //   expect(component.selectedItem).toBe('hasdg');
+  //   expect(spy).toHaveBeenCalled();
+
+    
+  // });
 });
