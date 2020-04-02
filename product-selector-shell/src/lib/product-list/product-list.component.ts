@@ -23,6 +23,7 @@ import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
   styleUrls: ['./product-list.component.scss']
 })
 export class ProductListComponent implements OnInit {
+  public static readonly pageSize = 11;
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
@@ -32,7 +33,7 @@ export class ProductListComponent implements OnInit {
   readonly availableElementsDisplayedNumber = 7;
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
-
+  indexCounter = 1;
   customStore: CustomStore;
   isPumpSelector = false;
   selectedRowItem: any;
@@ -242,6 +243,7 @@ export class ProductListComponent implements OnInit {
           this.validationLoadData,
           this.getParsedProducts,
           this.middleAditionalIndex,
+          this.indexCounter,
           true
         );
         if (this.dataGrid && this.dataGrid.instance) {
@@ -265,6 +267,7 @@ export class ProductListComponent implements OnInit {
     validationLoadData: any,
     getParsedProducts: any,
     midlleIndex: number,
+    selectedItemIndex: number,
     resetPage = false,
     store = this.productsStore
   ) {
@@ -294,6 +297,14 @@ export class ProductListComponent implements OnInit {
                 }
               );
             }
+
+            for (let i = 0; i < result.entitiesResulted.length; i++) {
+              result.entitiesResulted[i] = {
+                ...result.entitiesResulted[i],
+                index: selectedItemIndex++
+              };
+            }
+
             entities = entities.concat(result.entitiesResulted);
             validationLoadData.isNextPage = !!result.isNextPage;
 
@@ -314,6 +325,13 @@ export class ProductListComponent implements OnInit {
             manufacturersList,
             resetPage
           );
+
+          for (let i = 0; i < result.entitiesResulted.length; i++) {
+            result.entitiesResulted[i] = {
+              ...result.entitiesResulted[i],
+              index: selectedItemIndex++
+            };
+          }
 
           entities = entities.concat(result.entitiesResulted);
           validationLoadData.isNextPage = result.isNextPage;

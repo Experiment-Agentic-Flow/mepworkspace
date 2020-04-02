@@ -11,6 +11,7 @@ import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
+import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -243,19 +244,29 @@ describe('ProductListComponent', () => {
 
   using
     .cases(
-      [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1],
+      [
+        { entitiesResulted: [], isNextPage: false },
+        undefined,
+        true,
+        1,
+        [],
+        undefined
+      ],
       [
         { entitiesResulted: [], isNextPage: false },
         ProductListMocks.parsedProduct,
         false,
-        1
+        1,
+        [],
+        undefined
       ],
-      [undefined, ProductListMocks.parsedProduct, true, 1],
       [
         { entitiesResulted: [], isNextPage: false },
         ProductListMocks.parsedProduct,
         true,
-        1
+        1,
+        [],
+        undefined
       ],
       [
         {
@@ -264,22 +275,40 @@ describe('ProductListComponent', () => {
         },
         ProductListMocks.parsedProduct,
         true,
+        1,
+        [{ ...ProductListMocks.componentResults, index: 1 }],
+        1
+      ],
+      [
+        {
+          entitiesResulted: [ProductListMocks.componentResults],
+          isNextPage: false
+        },
+        ProductListMocks.parsedProduct,
+        false,
+        1,
+        [{ ...ProductListMocks.componentResults, index: 1 }],
         1
       ]
     )
     .it(
       'setCustomStore',
-      (
+      async (
         parsedProducts,
         editProduct: Product,
         firstTimeEdit: boolean,
-        callsGetParsedProducts
+        callsGetParsedProducts,
+        expectedResult,
+        expectedIndex
       ) => {
         const dataService = (component as any).dataService;
         const validationLoadData = { firstTimeEdit, isNextPage: true };
 
         spyOn(component as any, 'getParsedProducts').and.returnValue(
           parsedProducts
+        );
+        spyOn((component as any).productsStore, 'dispatch').and.callFake(
+          () => {}
         );
         (component as any).setCustomStore(
           dataService,
@@ -290,12 +319,25 @@ describe('ProductListComponent', () => {
           [{ productLineList: [] }],
           editProduct,
           validationLoadData,
-          (component as any).getParsedProducts
+          (component as any).getParsedProducts,
+          1,
+          1
         );
-        component.customStore.load();
+
+        const result = await component.customStore.load();
+
         expect((component as any).getParsedProducts).toHaveBeenCalledTimes(
           callsGetParsedProducts
         );
+        expect((component as any).productsStore.dispatch).toHaveBeenCalledWith(
+          fromPSShellAction.loadProductsSuccess({
+            lastLoadedProducts: result
+          })
+        );
+        expect(result).toEqual(expectedResult);
+        if (result[0]) {
+          expect(result[0].index).toEqual(expectedIndex);
+        }
       }
     );
 
