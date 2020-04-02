@@ -82,7 +82,8 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   primaryButtonClick() {
     this.aptrinsicService.aptrinsicTrack(
-      this.primaryButtonTextName === AptrinsicService.tagPlaceButtonName
+      this.primaryButtonTextName.toLowerCase() ===
+        AptrinsicService.tagPlaceButtonName
         ? AptrinsicService.tagPlaceButton
         : AptrinsicService.tagEditButton,
       {}
