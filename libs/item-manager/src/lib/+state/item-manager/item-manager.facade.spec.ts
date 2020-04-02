@@ -1,20 +1,10 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
-
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
-
-import { ItemManagerEffects } from './item-manager.effects';
+import { Store } from '@ngrx/store';
 import { ItemManagerFacade } from './item-manager.facade';
-
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-
-import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerState, ItemManagerPartialState, Entity, initialState, itemManagerReducer } from './item-manager.reducer';
+import { ItemManagerState, ItemManagerPartialState, initialState, itemManagerReducer } from './item-manager.reducer';
+import { ItemManagerObject } from '../../models/item-manager.model';
 
 interface TestSchema {
   itemManager: ItemManagerState;
@@ -22,49 +12,53 @@ interface TestSchema {
 
 describe('ItemManagerFacade', () => {
   let storeStub: MockStore<ItemManagerPartialState>;
+  let mockFolder: ItemManagerObject;
 
   beforeEach(() => {
+    mockFolder = {
+      id: null,
+      name: null,
+      sortOrder: 0,
+      childFolders:[],
+      partList: [],
+      parentFolders: null,
+      isItemList: false,
+      parentId: null
+    }
+
     TestBed.configureTestingModule({
       providers: [
         provideMockStore()
       ]
     });
-
     storeStub = TestBed.get(Store);
   });
 
-
-  it('loadAll() should dispatch an action to load managed items', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
-    const subject = new ItemManagerFacade(storeStub);
-
-    subject.loadAll();
-
-    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadManagedItems());
+  describe('loadFolder', () => {
+    it('should dispatch an action to load a folder', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.loadFolder("test-folder-id");
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadFolder("test-folder-id"));
+    });
   });
 
-  // describe('used in NgModule', () => {
-  //   beforeEach(() => {
-  //     @NgModule({
-  //       imports: [
-  //         StoreModule.forFeature('itemManager', itemManagerReducer, { initialState }),
-  //         EffectsModule.forFeature([ItemManagerEffects])
-  //       ],
-  //       providers: [ItemManagerFacade]
-  //     })
-  //     class CustomFeatureModule {}
+  describe('saveFolder', () => {
+    it('should dispatch an action to save a folder', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.saveFolder(mockFolder)
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.saveFolder(mockFolder));
+    });
+  });
 
-  //     @NgModule({
-  //       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
-  //     })
-  //     class RootModule {}
-  //     TestBed.configureTestingModule({ imports: [RootModule] });
+  describe('editFolder', () => {
+    it('should dispatch an action to edit a folder', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.editFolder(mockFolder)
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editFolder(mockFolder));
+    });
+  });
 
-  //     store = TestBed.get(Store);
-  //     facade = TestBed.get(ItemManagerFacade);
-  //   });
-
-
-
-  // });
 });
