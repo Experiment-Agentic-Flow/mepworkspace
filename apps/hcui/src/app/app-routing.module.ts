@@ -19,14 +19,14 @@ import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import { scheduleItemsRoutes } from '@hcworkspace/schedule-items'
+import { scheduleItemsRoutes, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard } from '@hcworkspace/schedule-items'
 import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-setup-physical-drawings.guard';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
-import { UnassignedScheduleItemsGuard } from 'libs/schedule-items/src/lib/services/unassigned-schedule-items.guard';
 import { ItemManagerGuard } from 'libs/item-manager/src/lib/services/item-manager.guard';
 import { ItemManagerComponent } from 'libs/item-manager/src/lib/containers/item-manager/item-manager.component';
+
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
@@ -73,22 +73,36 @@ const appRoutes: Routes = [
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-    { path: 'itemmanager', component: ItemManagerComponent, canActivate: [MepFeatureGuard, ItemManagerGuard]},
+    { 
+        path: 'itemmanager', // This path is so we can have an empty itemmanager path and use the same path (directly below)
+        redirectTo: 'itemmanager/',
+        pathMatch: 'full'
+    },
+    {   
+        path: 'itemmanager/:folderId', 
+        component: ItemManagerComponent,
+        canActivate: [MepFeatureGuard, ItemManagerGuard] 
+    },
+    {   
+        path: 'itemmanager/lists/:listId', 
+        component: ItemManagerComponent,
+        canActivate: [MepFeatureGuard, ItemManagerGuard]
+    },
     {
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],
         canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard]
     },
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, UnassignedScheduleItemsGuard],
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService }
     },
     {
         path: 'ticksheet', component: DetachedTicksheetComponent,
-        canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard],
+        canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService }
     },
-    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
+    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, ScheduleItemsSavingGuard] },
     {
         path: 'drawings',
         children: [...drawingRoutes, estimateNameRoute],
@@ -105,7 +119,7 @@ const appRoutes: Routes = [
         data: { context: 'TENANT' }
     },
     {
-        path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
+        path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, ScheduleItemsSavingGuard],
         resolve: {
             equipments: EquipmentResolverService,
             generalexpenses: GeneralExpenseResolverService,

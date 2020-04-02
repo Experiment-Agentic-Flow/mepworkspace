@@ -51,7 +51,7 @@ describe("Validate the difference between Takeoff View and All Details View", ()
     await estimateGridPage.addSampleCostLibraryItemsToEstimateGrid(4);
     await estimateGridPage.pushAddedItemsToTheTakeoffOrderList();
     await estimateGridPage.getListOfItemDescriptionFromEstGrid();
-    const arrLength = EstimateGridGlobals.listOfItemDescriptionEstGrid.length;
+    const arrLength = await EstimateGridGlobals.listOfItemDescriptionEstGrid.length;
     expect(await EstimateGridGlobals.listOfItemDescriptionEstGrid[arrLength - 1]).toBe(EstimateGridGlobals.listOfTakeoffItemDescription[0]);
   });
 

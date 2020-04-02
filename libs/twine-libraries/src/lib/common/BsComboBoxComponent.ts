@@ -288,9 +288,9 @@ export class BsComboBoxComponent extends BaseDropdown {
     }
   }
 
-  private _selectedSourceItem: any;
-  private _selectedItem: any;
-  private _selectedValue: string;
-  private parent_Selected: any;
-  private child_Selected: any;
+  public _selectedSourceItem: any;
+  public _selectedItem: any;
+  public _selectedValue: string;
+  public parent_Selected: any;
+  public child_Selected: any;
 }

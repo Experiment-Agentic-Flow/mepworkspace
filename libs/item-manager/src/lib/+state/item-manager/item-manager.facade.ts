@@ -1,20 +1,29 @@
 import { Injectable } from '@angular/core';
-
 import { select, Store } from '@ngrx/store';
-
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
+import { ItemManagerObject } from '../../models/item-manager.model';
 
 @Injectable()
 export class ItemManagerFacade {
-
-  managedItems$ = this.store.pipe(select(itemManagerQuery.getManagedItems));
-  managedItemsLoaded$ = this.store.pipe(select(itemManagerQuery.getLoaded));
+ 
+  childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
+  parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
+  currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
-  loadAll() {
-    this.store.dispatch(ItemManagerActions.loadManagedItems());
+  loadFolder(parentId) {
+    this.store.dispatch(ItemManagerActions.loadFolder(parentId));
   }
+
+  saveFolder(saveFolder: ItemManagerObject) {
+    this.store.dispatch(ItemManagerActions.saveFolder(saveFolder));
+  }
+
+  editFolder(editFolder: ItemManagerObject) {
+    this.store.dispatch(ItemManagerActions.editFolder(editFolder));
+  }
+
 }
