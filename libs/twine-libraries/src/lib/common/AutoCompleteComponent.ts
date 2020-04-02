@@ -55,7 +55,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() set inputDivHeight(height: string) {
         this._inputDivHeight = height;
     }
-    private _inputDivHeight: string;
+    _inputDivHeight: string;
 
     @Input() iconSize: string;
     // Custom class for the box
@@ -148,7 +148,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
     }
 
-    private tabPressed = false;
+    tabPressed = false;
 
     onKeyDown(event: KeyboardEvent) {
         //console.log(`ac(${this.id}).onKeyDown: ${event.keyCode}`);

@@ -4,6 +4,8 @@ import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../test/TestHelper"
 
 import { BsDropdownComponent } from "./BsDropdownComponent"
+import { DropdownItem } from "./BaseDropdown";
+import { Router } from "@angular/router";
 
 describe(BsDropdownComponent.name, () => {
   let component: BsDropdownComponent;
@@ -61,4 +63,34 @@ describe(BsDropdownComponent.name, () => {
     expect(elem).toBeDefined();
     expect(elem.innerText).toBe(component.charIcon);
   });
+
+  it('should get focus', () => {
+    const spy= spyOn(component.focus, 'emit')
+    let event: FocusEvent
+    component.onFocus(event);
+    expect(spy).toHaveBeenCalled();
+  })
+
+  it('should do actions when item clicked', () => {
+    const spy = spyOn(component.onItem, 'emit')
+    component.itemClicked({text:'item', key:'1'} as DropdownItem);
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.itemClicked({text:'item', key:'1', url: 'item', action: () => {}} as DropdownItem);
+    fixture.detectChanges();
+    expect(routerSpy).toHaveBeenCalled();
+
+  });
+  it('ngOnChanges', () => {
+    component.textPath = "name";
+    component.keyPath = "id";
+    const available = [{name:"item1", id: "1", text:"item1", key:"1", url: "item1"}, {name:"item2", id: "2", text:"item2", key:"2", url: "item1" }, {name:"item3", id: "3", text:"item3", key:"3", url: "item1", action: (text) => {text}}]
+    component.itemsSource = available;
+    component.ngOnChanges({ itemsSource: <any>{ currentValue: available } });
+    expect(component.itemsSource.length).toBe(3);
+  }); 
+
 });
