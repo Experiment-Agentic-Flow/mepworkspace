@@ -8,7 +8,7 @@ import { EventEmitter } from "@angular/core";
 import { TestHelper } from "libs/twine-libraries/src/test/TestHelper";
 import { Key } from '@grapecity/wijmo';
 
-describe(ComboBoxComponent.name, () => {
+fdescribe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;
   let fixture: ComponentFixture<ComboBoxComponent>;
 
@@ -54,51 +54,50 @@ describe(ComboBoxComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  // it('loadSelectedText', () => {
-  //   component.selectedValue = "1"
-  //   component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-  //   component.loadSelectedText();
-  //   expect(component.selectedText).toBe(component.source[0].name);
-  //   fixture.detectChanges();
+  it('loadSelectedText', () => {
+    component.onScroll(event);
+    fixture.detectChanges();
+    
+    component.selectedValue = "1"
+    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
+    component.loadSelectedText();
+    expect(component.selectedText).toBe(component.source[0].name);
+    fixture.detectChanges();
 
-  //   component.selectedValue = "5"
-  //   component.loadSelectedText();
-  //   fixture.detectChanges();
+    component.selectedValue = "5"
+    component.loadSelectedText();
+    fixture.detectChanges();
 
-  //   component.onSelect(undefined);
-  //   fixture.detectChanges();
-  //   expect(component.source).toBeDefined();
+    component.onSelect(undefined);
+    fixture.detectChanges();
+    expect(component.source).toBeDefined();
 
-  //   component.magicLabelHack = "name";
-  //   component.alwaysShowLabel = true;
-  //   component.onSelect(component.source[0]);
-  //   fixture.detectChanges();
-  //   expect(component.source).toBeDefined();
+    component.magicLabelHack = "name";
+    component.alwaysShowLabel = true;
+    component.onSelect(component.source[0]);
+    fixture.detectChanges();
+    expect(component.source).toBeDefined();
 
-  //   component.alwaysShowLabel = false;
-  //   component.showMagicLabel;
-  //   expect(component.alwaysShowLabel).toBeFalsy();
-  //   fixture.detectChanges();
+    component.alwaysShowLabel = false;
+    component.showMagicLabel;
+    expect(component.alwaysShowLabel).toBeFalsy();
+    fixture.detectChanges();
 
-  //   component.alwaysShowLabel = true;
-  //   component.showMagicLabel;
-  //   fixture.detectChanges();
+    component.alwaysShowLabel = true;
+    component.showMagicLabel;
+    fixture.detectChanges();
 
-  //   component.disabled = true;
-  //   component.onClick();
-  //   fixture.detectChanges();
-  //   expect(component.focused).toBeTruthy();
+    component.disabled = true;
+    component.onClick();
+    fixture.detectChanges();
+    expect(component.focused).toBeTruthy();
 
-  //   component.visible = true;
-  //   component.disabled = false;
-  //   component.onClick();
-  //   fixture.detectChanges();
-  //   // expect(component.tabDown).toBeTruthy();
-  //   expect(component.visible).toBeFalsy();
-
-  //   component.onScroll(event);
-  //   fixture.detectChanges();
-  // });
+    component.visible = true;
+    component.disabled = false;
+    component.onClick();
+    fixture.detectChanges();
+    expect(component.visible).toBeFalsy();
+  });
 
   // it('onFocusOut', () => {
   //   let event = {preventDefault: () => {}, stopPropagation: () => {}} as Event;
