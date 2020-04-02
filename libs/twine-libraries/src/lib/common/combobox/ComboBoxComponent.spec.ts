@@ -8,7 +8,7 @@ import { EventEmitter } from "@angular/core";
 import { TestHelper } from "libs/twine-libraries/src/test/TestHelper";
 import { Key } from '@grapecity/wijmo';
 
-fdescribe(ComboBoxComponent.name, () => {
+describe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;
   let fixture: ComponentFixture<ComboBoxComponent>;
 
@@ -43,16 +43,16 @@ fdescribe(ComboBoxComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  // it('onFocusMethod', () => {
-  //   component.OnFocusEvent = undefined;
-  //   component.onFocusMethod(event)
-  //   fixture.detectChanges();
+  it('onFocusMethod', () => {
+    component.OnFocusEvent = undefined;
+    component.onFocusMethod(event)
+    fixture.detectChanges();
 
-  //   component.OnFocusEvent = new EventEmitter();
-  //   const spy = spyOn(component.OnFocusEvent, 'emit')
-  //   component.onFocusMethod(event)
-  //   expect(spy).toHaveBeenCalled();
-  // });
+    component.OnFocusEvent = new EventEmitter();
+    const spy = spyOn(component.OnFocusEvent, 'emit')
+    component.onFocusMethod(event)
+    expect(spy).toHaveBeenCalled();
+  });
 
   // it('loadSelectedText', () => {
   //   component.selectedValue = "1"
