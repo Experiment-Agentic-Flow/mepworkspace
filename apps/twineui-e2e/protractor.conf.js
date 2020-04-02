@@ -182,6 +182,8 @@ exports.config = {
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
+        // './src/**/specs/grid/spec8-hide-unhide-est-grid-column-test.e2e-spec.ts',
+        // './src/**/specs/grid/spec9-remove-est-grid-column-test.e2e-spec.ts'
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
