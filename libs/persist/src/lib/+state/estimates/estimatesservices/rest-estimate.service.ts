@@ -5,7 +5,7 @@ import { map, take, switchMap } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from '../../license/license.facade';
-import { Estimate, DuplicateEstimateViewModel, PersistConfig, DrawingView } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, DuplicateEstimateViewModel, PersistConfig, DrawingView, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({
@@ -13,9 +13,10 @@ import { Estimate, DuplicateEstimateViewModel, PersistConfig, DrawingView } from
 })
 
 export class RestEstimateService {
+  private useV2: boolean = this.env.useTakeoffV2;
 
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient,
-    private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
+  private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
   }
 
   getEstimates(): Observable<Estimate[]> {
@@ -66,6 +67,20 @@ export class RestEstimateService {
     return this.httpClient.get(this.env.systemURI + '/setupTenantSystems').pipe(
       //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
     );
+  }
+
+  getUniqueTakeoffForUkEstimate(estimateId: string): Observable<UniqueTakeoffs[]> {
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap(isUkLicense => {
+        if(isUkLicense) {
+          if(this.useV2) {
+            return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+          } else {
+            return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffURI + '/takeoff/getuniquetakeoff/' + estimateId);
+          }
+        }
+      }));
   }
 
   transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
