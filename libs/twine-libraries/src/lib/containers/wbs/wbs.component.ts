@@ -35,7 +35,7 @@ export class WbsComponent implements OnInit, OnDestroy {
     EditingWbsRow.errorId = '';
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
-      if (selectedWbsTypes) {
+      if (selectedWbsTypes && selectedWbsTypes.length>0) {
         this.wbsLoaded = true;
         this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
         this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
@@ -130,6 +130,18 @@ export class WbsComponent implements OnInit, OnDestroy {
 
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId == null)
+      .sort((a, b) => { 
+        if (a.code > b.code)
+          return 1;
+        else if (a.code < b.code)
+          return -1 
+        else if (a.name > b.name)
+          return 1;
+        else if (a.name < b.name)
+          return -1;
+        
+        return 0;
+      })
       .forEach(wbs => {
         const wbsVM = new WbsVM();
         wbsVM.loadFromDto(wbs);
@@ -149,6 +161,18 @@ export class WbsComponent implements OnInit, OnDestroy {
   formWbes(wbses: WbsEntities, parentWbs: EditingWbsRow) {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
+      .sort((a, b) => { 
+        if (a.code > b.code)
+          return 1;
+        else if (a.code < b.code)
+          return -1 
+        else if (a.name > b.name)
+          return 1;
+        else if (a.name < b.name)
+          return -1;
+        
+        return 0;
+      })
       .forEach(wbs => {
         const wbsVM = new WbsVM();
         wbsVM.loadFromDto(wbs);
@@ -207,10 +231,5 @@ export class WbsComponent implements OnInit, OnDestroy {
     if (wbs) {
       wbs.setFocusOnErrorElement();
     }
-  }
-
-  onScroll() {
-    // TwineCommon.hideDropdownOnScroll();
-    // event.stopPropagation();
   }
 }

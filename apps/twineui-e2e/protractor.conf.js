@@ -14,8 +14,8 @@ exports.config = {
         username: '',
         password: '',
         // baseUrl:  'http://localhost:4200/'
-        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        // baseUrl: 'https://staging.stimating.com/twine/'
+        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -43,7 +43,7 @@ exports.config = {
         // './src/**/specs/spec12-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
         // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
-        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts'
+        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts',
         
         // './src/**/specs/spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
         // './src/**/specs/spec2-cost-library-name-default-test.e2e-spec.ts',
@@ -181,7 +181,9 @@ exports.config = {
         // './src/**/specs/grid/spec4-edit-numeric-field-in-estimate-grid-test.e2e-spec.ts',
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
-        './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts'
+        // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
+        // './src/**/specs/grid/spec8-hide-unhide-est-grid-column-test.e2e-spec.ts',
+        // './src/**/specs/grid/spec9-remove-est-grid-column-test.e2e-spec.ts'
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
@@ -194,8 +196,34 @@ exports.config = {
         // "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
         // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts",
 
-        // './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
-        // './src/**/spec2-units-table-add-button-test.e2e-spec.ts'
+        './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
+        './src/**/spec2-units-table-add-button-test.e2e-spec.ts',
+        './src/**/spec3-units-table-blank-unit-test.e2e-spec.ts',
+        './src/**/spec4-units-table-add-new-unit-test.e2e-spec.ts',
+        './src/**/spec5-units-table-unit-min-and-max-length-test.e2e-spec.ts',
+        './src/**/spec6-units-table-unit-allowed-characters-test.e2e-spec.ts',
+        './src/**/spec7-units-table-duplicate-unit-test.e2e-spec.ts',
+        './src/**/spec8-units-table-aliases-field-fundamental-checks-test.e2e-spec.ts',
+        './src/**/spec9-units-table-aliases-allowed-characters-test.e2e-spec.ts',
+        './src/**/spec10-units-table-aliases-min-max-length-test.e2e-spec.ts',
+        './src/**/spec11-units-table-aliases-duplicate-check-test.e2e-spec.ts',
+        './src/**/spec12-units-table-aliases-case-sensitive-test.e2e-spec.ts',
+        './src/**/spec13-units-table-description-max-length-test.e2e-spec.ts',
+        './src/**/spec14-units-table-description-allowed-characters-test.e2e-spec.ts',
+        './src/**/spec15-units-table-unit-type-and-system-combobox-test.e2e-spec.ts',
+        './src/**/spec16-units-table-default-conversion-unit-and-convert-to-combobox-test.e2e-spec.ts',
+        './src/**/spec17-units-table-convert-from-section-test.e2e-spec.ts',
+        './src/**/spec18-units-table-convert-to-section-test.e2e-spec.ts',
+        './src/**/spec19-units-table-edit-unit-which-is-in-use-in-another-uom-default-conversion-unit-test.e2e-spec.ts',
+        './src/**/spec20-units-table-edit-unit-which-is-in-use-in-another-uom-convert-to-test.e2e-spec.ts',
+        './src/**/spec21-units-table-delete-unit-which-is-in-use-in-another-uom-default-conversion-unit-test.e2e-spec.ts',
+        './src/**/spec22-units-table-delete-unit-which-is-in-use-in-another-uom-convert-to-unit-test.e2e-spec.ts',
+        './src/**/spec23-units-table-cannot-delete-unit-which-is-in-use-test.e2e-spec.ts',
+        './src/**/spec24-units-table-cannot-delete-unit-dialog-test.e2e-spec.ts',
+        './src/**/spec25-units-table-delete-unit-test.e2e-spec.ts',
+        './src/**/spec26-units-table-delete-unit-when-there-is-field-data-error-test.e2e-spec.ts',
+        './src/**/spec27-units-table-undo-delete-test.e2e-spec.ts',
+        './src/**/spec28-units-table-expand-collapse-unit-row-test.e2e-spec.ts'
     ],
 
     suites: {
@@ -216,8 +244,8 @@ exports.config = {
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
-        browser.get("https://dev-twine.trimbleplatform.ninja/")
-        // browser.get("https://staging.stimating.com/twine/");
+        // browser.get("https://dev-twine.trimbleplatform.ninja/")
+        browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,

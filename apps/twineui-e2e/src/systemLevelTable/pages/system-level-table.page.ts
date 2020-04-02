@@ -198,7 +198,7 @@ export class SystemLevelTablePage {
 
   public async clickUnitsTable() {
     await this.unitsTableSubmenu.click();
-    await browser.sleep(4000);
+    await browser.sleep(7000);
   };
 
   public async clickWBSMoreButton(indexNumber: number) {

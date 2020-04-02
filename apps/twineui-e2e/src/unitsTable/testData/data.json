@@ -14,13 +14,41 @@
       "Length",
       "Money",
       "Area",
-      "Time",
-      "Volume"
+      "Volume",
+      "Time"
     ],
     "system": [
       "US Customary",
       "Metric"
     ],
     "systemNone": "None"
+  },
+
+  "snackbarText": {
+    "addUnit": "Unit successfully added",
+    "deleteUnit": "Unit successfully deleted"
+  },
+
+  "errorString": {
+    "unitBeginWithNonNumber": "Unit must begin with a non-number",
+    "unsupportedCharactersUnit": "Unit contains an unsupported character (+-/^*,;<>(){}[])",
+    "duplicateUnit": "Duplicate Units not permitted",
+    "unitAlreadyDefinedAsAnAlias": "Unit is already defined as an alias for Unit ",
+    "aliasBeginWithNonNumber": "Alias must begin with a non-number",
+    "unsupportedCharactersAlias": "Alias contains an unsupported character (+-/^*;<>(){}[])",
+    "aliasMaxlength": "Alias exceeds the maximum supported character (15) limit",
+    "duplicateAlias": " ",
+    "aliasAlreadyDefinedAsAnUnit": " "
+  },
+
+  "userInput": {
+    "supportedSpecialCharacters1": "~!@#$%&_|:?`='.",
+    "supportedSpecialCharacters2": "\\\"",
+    "unsupportedSpecialCharacters": "+-/^*,;<>(){}[]"
+  },
+
+  "cannotDeleteUnit": {
+    "title": "Cannot Delete Unit",
+    "description": "The selected unit is currently being used by other units and cannot be deleted."
   }
 }
