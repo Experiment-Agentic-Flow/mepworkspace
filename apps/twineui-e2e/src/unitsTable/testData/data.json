@@ -25,7 +25,8 @@
   },
 
   "snackbarText": {
-    "addUnit": "Unit successfully added"
+    "addUnit": "Unit successfully added",
+    "deleteUnit": "Unit successfully deleted"
   },
 
   "errorString": {
@@ -44,5 +45,10 @@
     "supportedSpecialCharacters1": "~!@#$%&_|:?`='.",
     "supportedSpecialCharacters2": "\\\"",
     "unsupportedSpecialCharacters": "+-/^*,;<>(){}[]"
+  },
+
+  "cannotDeleteUnit": {
+    "title": "Cannot Delete Unit",
+    "description": "The selected unit is currently being used by other units and cannot be deleted."
   }
 }

@@ -20,6 +20,7 @@ describe("Add new unit", () => {
   });
 
   afterAll(async () => {
+    await unitsTablePage.deleteAllUserDefinedUnits();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 

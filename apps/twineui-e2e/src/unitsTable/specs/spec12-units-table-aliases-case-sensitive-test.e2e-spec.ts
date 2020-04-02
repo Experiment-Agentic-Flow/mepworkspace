@@ -24,6 +24,7 @@ describe("Aliases case sensitive", () => {
   });
 
   afterAll(async () => {
+    await unitsTablePage.deleteAllUserDefinedUnits();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 

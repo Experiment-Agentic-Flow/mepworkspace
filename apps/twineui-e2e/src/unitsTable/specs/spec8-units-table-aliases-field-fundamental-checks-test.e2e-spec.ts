@@ -24,6 +24,7 @@ describe("Aliases fundamental checks", () => {
   });
 
   afterAll(async () => {
+    await unitsTablePage.deleteAllUserDefinedUnits();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
@@ -52,7 +53,7 @@ describe("Aliases fundamental checks", () => {
   });
 
   it("Test05 - Comma separated blank spaces entered into the alias field should be trimmed on focus out", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    await unitsTablePage.clearTheAliasesField(UnitsTableGlobals.unitRowsCount - 1);
     await browser.driver.switchTo().activeElement().sendKeys(" , , , ", protractor.Key.TAB);
     await unitsTablePage.getAliasesFromAUnitOfMeasure(UnitsTableGlobals.unitRowsCount - 1);
     expect(await UnitsTableGlobals.aliasesForAUnitOfMeasure).toBe('');
