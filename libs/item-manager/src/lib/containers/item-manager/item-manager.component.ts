@@ -211,6 +211,10 @@ export class ItemManagerComponent implements OnInit {
     this.modalParameters.input = null;
   }
 
+  addNewButtonClick() {
+    this.resetActiveElement(true);
+  }
+
   editButtonClick() {
     this.updateElement(this.getActiveElementType());
   }
@@ -282,7 +286,6 @@ export class ItemManagerComponent implements OnInit {
 
   createNewElement(elementType) {
     this.modalParameters = null;
-    this.isBenignClick = true;
     if(elementType === "folder") {
       this.modalParameters = {
         action: "create",

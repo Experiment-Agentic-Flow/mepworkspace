@@ -335,6 +335,13 @@ describe('ItemManagerComponent', () => {
     expect(component.isBenignClick).toEqual(true);
   });
 
+  it('addNewButtonClick should call resetActiveElement', () => {
+    spyOn(component, 'resetActiveElement');
+
+    component.addNewButtonClick();
+    expect(component.resetActiveElement).toHaveBeenCalledWith(true);
+  });
+
   it('newFolderButtonClick should call createNewElement with "folder"', () => {
     spyOn(component, 'createNewElement');
 
