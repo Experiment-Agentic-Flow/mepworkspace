@@ -15,7 +15,7 @@ describe('Customer Selectors', () => {
       accountName: accountName || `name-${accountId}`,
       expiration: '',
       licenseState: 1,
-      sku: '',
+      sku: 'SUB-TRUEST-12M',
       uuid: ''
     });
 
@@ -112,6 +112,13 @@ describe('Customer Selectors', () => {
 
       expect(result).not.toBeNull();
       expect(result).toBe('UK');
+    });
+
+    it('getSku() should return the sku from the customer state', () => {
+      const result = customerQuery.getSku(storeState);
+
+      expect(result).not.toBeNull();
+      expect(result).toBe('SUB-TRUEST-12M');
     });
   });
 });

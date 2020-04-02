@@ -70,8 +70,10 @@ export class EstimateGridPage {
   itemDescriptionEstGrid = element.all(by.id("cellItemDescription"));
   unitColHeader = element(by.id("headerUnit"));
   unitCell = element.all(by.id("cellUnit"));
+  gridColumnHeaders = element.all(by.css("div[class='col headerText centerVertical align-items-center']"));
   sortColumnAToZ = element(by.xpath("//div[contains(text(),'Sort Column A-Z')]"));
   sortColumnZToA = element(by.xpath("//div[contains(text(),'Sort Column Z-A')]"));
+  verticalCue = element.all(by.css("div[class='col-auto h-100 align-items-center']"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
@@ -209,6 +211,57 @@ export class EstimateGridPage {
       await arr.push(text);
     });
     return await arr;
+  };
+
+  public async getEstimateGridColumnHeaders(): Promise<string[]> {
+    const arr = await [];
+    await this.gridColumnHeaders.each(async (item) => {
+      const text = await item.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async clickContextMenuOption(indexNumber: number) {
+    await this.contextMenuItems.get(indexNumber).click();
+  };
+
+  public async isTakeOffQuantityColumnHeaderDisplayed(): Promise<boolean> {
+    return await this.takeoffQuantityColHeader.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isVerticalCueDisplayed(indexNumber:number): Promise<boolean> {
+    return await this.verticalCue.get(indexNumber).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async verifyTheBackgroundColourOfVerticalCue(indexNumber:number): Promise<boolean> {
+    await this.isVerticalCueDisplayed(indexNumber);
+
+    const result = await this.verticalCue.get(indexNumber).getAttribute("background-color");
+
+    if (result === jsonEstimateGridData.colorCodeRgb.verticalCue) {
+      return true;
+    }
+
+    else if (result === jsonEstimateGridData.colorCodeRgba.verticalCue) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async clickVerticalCueInTheColumnHeader(indexNumber:number) {
+    await this.verticalCue.get(indexNumber).click();
   };
 
   public async clickItemDescSortIndicator() {
