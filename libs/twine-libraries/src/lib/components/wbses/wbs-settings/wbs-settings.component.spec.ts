@@ -20,6 +20,7 @@ import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
@@ -128,6 +129,7 @@ describe('WbsSettingsComponent', () => {
     component.onTabKeyEvent({ keyCode: Key.Enter } as KeyboardEvent);
     component.beginEdit();
     fixture.detectChanges();
+    //expect(component.wbsTypeNameInput.input.nativeElement.focus).toHaveBeenCalled();
   });
 
   it('should toggle online', () => {
@@ -156,6 +158,39 @@ describe('WbsSettingsComponent', () => {
     level.nameLogic.setInitialValue('Level 1');
     level.nameLogic.dirty = true;
     component.levels = [level];
+    component.onSaveHierarchy();
     component.saveSettings();
   });
+
+  it('Should Validate Name key',()=>{
+    component.name.value="Name";
+    expect(component.validateNameKey()).toBeTruthy();
+
+    component.name.value="very Large value to test Name validation";
+    expect(component.validateNameKey()).toBeFalsy();
+  }) ; 
+
+  xit('Should toggle WBS Type online on Enter',()=>{
+    component.name.value="Name";
+    component.wbsType = new WbsTypeVM();
+    component.wbsType.name = 'Test';
+    component.wbsType.id = '1';
+    component.wbsType.isOnline=false;
+    let event={ keyCode: Key.Enter} as KeyboardEvent;
+    component.onKeyUpOnline(event);
+    //expect(component.saveSettings()).toHaveBeenCalled();
+
+    component.wbsType = new WbsTypeVM();
+    component.wbsType.name = 'Test';
+    component.wbsType.id = '1';
+    component.wbsType.isOnline=true;
+    component.wbsTypeCantChangeOnlineModal=new BsSimpleModalComponent();
+    const service = TestBed.get(CostLibraryService);
+    const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
+
+    component.onKeyUpOnline(event);
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+
+  })
 });

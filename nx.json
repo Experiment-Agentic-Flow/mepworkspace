@@ -124,6 +124,12 @@
     },
     "item-manager": {
       "tags": []
+    },
+    "symbol-points": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "livecountcustomelements": {
+      "tags": ["custom-elements"]
     }
   }
 }
