@@ -244,29 +244,18 @@ describe('ProductListComponent', () => {
 
   using
     .cases(
-      [
-        { entitiesResulted: [], isNextPage: false },
-        undefined,
-        true,
-        1,
-        [],
-        undefined
-      ],
+      [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1],
       [
         { entitiesResulted: [], isNextPage: false },
         ProductListMocks.parsedProduct,
         false,
-        1,
-        [],
-        undefined
+        1
       ],
       [
         { entitiesResulted: [], isNextPage: false },
         ProductListMocks.parsedProduct,
         true,
-        1,
-        [],
-        undefined
+        1
       ],
       [
         {
@@ -275,8 +264,6 @@ describe('ProductListComponent', () => {
         },
         ProductListMocks.parsedProduct,
         true,
-        1,
-        [{ ...ProductListMocks.componentResults, index: 1 }],
         1
       ],
       [
@@ -286,8 +273,6 @@ describe('ProductListComponent', () => {
         },
         ProductListMocks.parsedProduct,
         false,
-        1,
-        [{ ...ProductListMocks.componentResults, index: 1 }],
         1
       ]
     )
@@ -297,9 +282,7 @@ describe('ProductListComponent', () => {
         parsedProducts,
         editProduct: Product,
         firstTimeEdit: boolean,
-        callsGetParsedProducts,
-        expectedResult,
-        expectedIndex
+        callsGetParsedProducts
       ) => {
         const dataService = (component as any).dataService;
         const validationLoadData = { firstTimeEdit, isNextPage: true };
@@ -334,10 +317,6 @@ describe('ProductListComponent', () => {
             lastLoadedProducts: result
           })
         );
-        expect(result).toEqual(expectedResult);
-        if (result[0]) {
-          expect(result[0].index).toEqual(expectedIndex);
-        }
       }
     );
 
@@ -357,19 +336,28 @@ describe('ProductListComponent', () => {
 
   it('selectItem when rowElement not equal with selectedRowItem', () => {
     const list = document.getElementById('gridContainer').classList;
+    const id = 'testId';
 
     component.selectedRowItem = { classList: list };
     list.add('dx-row');
     const event = {
-      rowElement: { classList: list }
+      rowElement: { classList: list },
+      component: { getRowIndexByKey: parameter => 1 },
+      data: { id }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn(event.component, 'getRowIndexByKey').and.callThrough();
+    spyOn(component as any, 'dispatchSelectedElement').and.callFake(() => {});
     spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
     spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
 
     component.selectItem(event);
 
-    expect((component as any).productsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(event.component.getRowIndexByKey).toHaveBeenCalledWith(id);
+    expect((component as any).dispatchSelectedElement).toHaveBeenCalledTimes(1);
+    expect((component as any).dispatchSelectedElement).toHaveBeenCalledWith({
+      ...event.data,
+      index: 2
+    });
     expect(component.selectedRowItem.classList.remove).toHaveBeenCalledTimes(1);
     expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
   });
