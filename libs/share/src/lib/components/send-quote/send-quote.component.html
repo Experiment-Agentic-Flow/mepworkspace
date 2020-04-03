@@ -36,14 +36,14 @@ subject, enforcing unuiqueness w/directive-->
     <div class="estimator-info">
       <div class="field-label">Estimator Name</div>
       <input id="estimator-name" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromName" 
-        required maxlength="255" name="estimator-name" #estimatorname="ngModel" (ngModelChange)="nameChanged($event)"/>
+        required maxlength="255" name="estimator-name" #estimatorname="ngModel" (blur)="nameChanged($event)"/>
       <div class="t-input-error-message" *ngIf="estimatorname.invalid && submitQuoteForm.submitted">
         Estimator name is required
       </div>
 
       <div class="field-label">Estimator Email</div>
       <input id="estimator-email" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromAddress"
-        required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" (ngModelChange)="emailChanged($event)"/>
+        required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" (blur)="emailChanged($event)"/>
       <div class="t-input-error-message" *ngIf="estimatoremail.invalid && submitQuoteForm.submitted">
         <div *ngIf="estimatoremail.errors.required">
             Estimator email is required
@@ -111,7 +111,8 @@ subject, enforcing unuiqueness w/directive-->
 
     <div class="message-holder" *transloco="let t; read: 'summary'">
       <div class="field-label">Message</div>
-      <textarea id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent" (keyup)="textAreaKeyUp($event)"></textarea>
+      <textarea id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent" 
+        (keyup)="textAreaKeyUp($event)" maxlength="5000"></textarea>
     </div>
 
     <div class="additional-attachments">
