@@ -222,9 +222,11 @@ div.field-label:not(:first-of-type){
   font-size: 24px;
 }
 
-.additional-attachments > div.t-input-error-message {
-  margin-top: -8px;
+.additional-attachments > div > div.t-input-error-message {
+  margin-top: -6px;
+  padding-bottom: 10px
 }
+
 
 .additional-attachments div.t-input-error-message {
   padding: 0 8px 8px 8px;
