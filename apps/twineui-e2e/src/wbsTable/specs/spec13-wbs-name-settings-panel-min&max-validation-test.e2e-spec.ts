@@ -18,39 +18,47 @@ const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
-describe("WBS GearPanel WBS name allowed characters validations", () => {
+describe("Gear Panel WBS name min & max validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
     await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
     await wbsItemsPage.clickGearIcon();
-    await wbsItemsPage.cleargearPanelWBSName();
   });
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Leading and trailing spaces should be trimmed from the WBS name field", async () => {
-    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
-    expect(await wbsItemsPage.getGearPanelWBSName()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+  it("Test01 - Make sure that the WBS name field has no min length restrictions", async () => {
+    await wbsItemsPage.clearWBSNameGearPanel();
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1), protractor.Key.TAB);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomWhite()).toBe(true);
   });
 
-  it("Test02 - WBS name field should accept alphanumeric characters", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
-    browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(35, "alphanumeric"));
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+  it("Test02 - WBS name field has to accept upto 35 characters", async () => {
+    await wbsItemsPage.clearWBSNameGearPanel();
+    browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(35));
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test03 - WBS name field should accept all the special characters", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
-    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+  it("Test03 - WBS name field must be no more than 35 characters long", async () => {
+    await wbsItemsPage.clearWBSNameGearPanel();
+    browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(40));
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRed()).toBe(true);
   });
 
+  it("Test04 - Verify the max length error string for WBS table name", async () => {
+    expect(await wbsItemsPage.getWBSNamelErrorStringGearPane()).toBe(jsonCommon.errorString.maxLength35char);
+  });
+
+  it("Test05 - On clearing the 36th character max length error message has to disappear in WBS name field", async () => {
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
+  });
 });

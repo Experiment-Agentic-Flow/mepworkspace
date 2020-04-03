@@ -13,14 +13,15 @@ const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonWBSItemsData = require('../testData/data.json');
 
-describe("Parent Level Duplicate Code field validation", () => {
+describe("Duplicate code and description check 1", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
@@ -32,11 +33,11 @@ describe("Parent Level Duplicate Code field validation", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - For Level 1, The item code, if it exists, has to be unique among its siblings", async () => {
+  it("Test01 - For Level 1, The item code, if it exists has to be unique among its siblings", async () => {
     await browser.sleep(3000);
     await wbsItemsPage.enterCode(WBSGlobals.wbsItemCode);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(true);
+    expect(await wbsItemsPage.IsCodeFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test02 - Verify the duplicate code error string", async () => {
@@ -44,24 +45,24 @@ describe("Parent Level Duplicate Code field validation", () => {
     expect(await wbsItemsPage.getCodeErrorString()).toBe(jsonCommon.errorString.duplicateCode);
   });
 
-  it("Test03 - User should be allowed to tab out of the code field when it has an error message associated with it", async () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForDescriptionField()).toBe(true);
+  it("Test03 - User should be allowed to tab out of the code field when there is a duplicate code error message", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test04 - For Level 1, If the code is not blank, the description need not be unique among its siblings", async () => {
-    await wbsItemsPage.enterDescription(WBSGlobals.wbsDescription);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(true);
+    await browser.driver.switchTo().activeElement().sendKeys(WBSGlobals.wbsDescription, protractor.Key.TAB);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomWhite()).toBe(true);
   });
 
   it("Test05 - For Level 1, Item code should be case sensitive among its siblings", async () => {
     await wbsItemsPage.editCode(WBSGlobals.wbsItemCode.toUpperCase(), 1);
-    expect(await wbsItemsPage.isWhiteBorderBottomDisplayedForCodeField()).toBe(true);
+    expect(await wbsItemsPage.IsCodeFieldBorderBottomWhite()).toBe(true);
   });
 
   it("Test06 - Upon editing, no error message should be displayed when the user clears the code", async () => {
     await wbsItemsPage.clearCode(1);
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForCodeField()).toBe(true);
+    expect(await wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test07 - For Level 1, If the code is blank, the description must be unique among its siblings", async () => {
@@ -69,12 +70,17 @@ describe("Parent Level Duplicate Code field validation", () => {
     await browser.sleep(1000);
     await wbsItemsPage.clearCode(0);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(true);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test08 - For Level 1, Description should be case sensitive among its siblings", async () => {
+  it("Test08 - Verify the duplicate description error string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    expect(await wbsItemsPage.getDescriptionErrorString()).toBe(jsonWBSItemsData.errorString.duplicateDescription);
+  });
+
+  it("Test09 - For Level 1, Description should be case sensitive among its siblings", async () => {
     await wbsItemsPage.editDescription(WBSGlobals.wbsDescription.toUpperCase(), 0);
-    expect(await wbsItemsPage.isWhiteBorderBottomDisplayedForDescriptionField()).toBe(true);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomWhite()).toBe(true);
   });
 
 });

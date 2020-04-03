@@ -16,21 +16,15 @@
 
   "errorString": {
     "requiredField": "Either code or description is required",
-    "duplicateWBSName": "Duplicate WBS hierarchy names not permitted",
-    "duplicateWBSLevel": "Duplicate WBS level names not permitted"
+    "duplicateDescription": "Duplicate descriptions not permitted"
   },
 
   "moreMenu": {
     "delete": "Delete"
   },
 
-  "textInput": {
-    "wbsLevelNewName": "Division",
-    "wbsLevelCaseInsensitive" : "LEVEL 2"
-  },
-
   "snackbarText": {
-    "newWBS": "Wbs Item successfully added",
+    "add": "WBS Item successfully added",
     "delete": "WBS Items successfully deleted."
   },
 

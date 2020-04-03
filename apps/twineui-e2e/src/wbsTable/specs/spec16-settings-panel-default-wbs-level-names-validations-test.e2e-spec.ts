@@ -5,27 +5,33 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 import { browser } from "protractor";
 import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { SLTGlobals } from "../../globals/system-level-table-global";
 import { prototype } from "stream";
 import { protractor } from "protractor/built/ptor";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { async } from "q";
+import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 
 const jsonWBSItemsData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
 const wbsItemsPage = new WBSItemsPage();
+const systemLevelTablePage = new SystemLevelTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
-describe("WBS GearPanel WBS name min & max validations", () => {
+const wbsLevelName: string = generateUniqueName(4);
+
+describe("WBS GearPanel WBS level default names validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
+    await systemLevelTablePage.getTheNameOfAnyExistingWBSTable();
     await createNewWBSUtil.createNewWBS(7);
     await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
     await wbsItemsPage.clickGearIcon();
@@ -35,30 +41,23 @@ describe("WBS GearPanel WBS name min & max validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Make sure that WBS name field has no min length restrictions", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
-    browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1), protractor.Key.TAB);
-    expect(await wbsItemsPage.isWhiteBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+  it("Test01 - WBS level populated in the settings panel should match with ones that were defined at the time creation of WBS", async () => {
+    expect(await wbsItemsPage.getExistingWBSLevelNamesListInGearPanel()).toEqual(jsonWBSItemsData.expectedText.defaultWBSLevelNames);
   });
 
-  it("Test02 - WBS name field has to accept upto 35 characters", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
-    browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(35));
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+  it("Test02 - WBS level name text input field should be user-editable", async () => {
+    await wbsItemsPage.editAWBSLevelNameTextInputFieldGearPanel(0, wbsLevelName);
+    expect(await wbsItemsPage.getWBSLevelNameGearPanel(0)).toBe(wbsLevelName);
   });
 
-  it("Test03 - WBS name field must be no more than 35 characters long", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
-    browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(40));
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+  it("Test03 -  Changes made to the level names in the settings panel should get reflected in the WBS Table", async () => {
+    await browser.sleep(1500);
+    expect(await wbsItemsPage.getWBSTableLevelNameValue(0)).toBe(wbsLevelName);
   });
 
-  it("Test04 - Verify the max length error string for WBS table name", async () => {
-    expect(await wbsItemsPage.getGearPanelWBSNameErrorString()).toBe(jsonCommon.errorString.maxLength35char);
-  });
-
-  it("Test05 - On clearing the 36th character max length error message has to disappear in WBS name field", async () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+  it("Test04 -  A WBS level name should get reverted back to its default value even if the user clears the existing name and tabs out of it", async () => {
+    await wbsItemsPage.clearWBSLevelNameTextInputFieldGearPanel(0);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await wbsItemsPage.getWBSLevelNameGearPanel(0)).toBe(jsonWBSItemsData.expectedText.defaultWBSLevelNames[0]);
   });
 });

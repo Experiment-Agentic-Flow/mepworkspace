@@ -58,10 +58,10 @@ describe("Verify the UX of WBS Landing Page", () => {
   });
 
   it("Test08 - Ensure that the initial code field has the cursor focus", async () => {
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForCodeField()).toBe(true);
+    expect(await wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test9 - Name of WBS from creation wizard should be populated in the breadcrumb", async () => {
+  it("Test09 - Name of WBS from creation wizard should be populated in the breadcrumb", async () => {
     expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName.toUpperCase());
   });
 
