@@ -131,7 +131,14 @@ export class ProductListComponent implements OnInit {
       this.selectedRowItem = event.rowElement;
       this.selectedRowItem.classList.add(util.selectedItemCss);
     }
-    const selectedItem = this.selectedRowItem ? event.data : null;
+
+    let selectedItem = this.selectedRowItem ? event.data : null;
+
+    if (selectedItem) {
+      let editProductIndex = event.component.getRowIndexByKey(selectedItem.id);
+      selectedItem = { ...selectedItem, index: ++editProductIndex };
+    }
+
     this.dispatchSelectedElement(selectedItem);
   }
 
@@ -298,13 +305,6 @@ export class ProductListComponent implements OnInit {
               );
             }
 
-            for (let i = 0; i < result.entitiesResulted.length; i++) {
-              result.entitiesResulted[i] = {
-                ...result.entitiesResulted[i],
-                index: selectedItemIndex++
-              };
-            }
-
             entities = entities.concat(result.entitiesResulted);
             validationLoadData.isNextPage = !!result.isNextPage;
 
@@ -325,13 +325,6 @@ export class ProductListComponent implements OnInit {
             manufacturersList,
             resetPage
           );
-
-          for (let i = 0; i < result.entitiesResulted.length; i++) {
-            result.entitiesResulted[i] = {
-              ...result.entitiesResulted[i],
-              index: selectedItemIndex++
-            };
-          }
 
           entities = entities.concat(result.entitiesResulted);
           validationLoadData.isNextPage = result.isNextPage;
