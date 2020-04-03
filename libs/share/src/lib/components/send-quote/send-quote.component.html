@@ -120,9 +120,6 @@ subject, enforcing unuiqueness w/directive-->
       <label for="send-quote-files">
         <i class="ticons ticons-attach_file"></i> Additional Attachments
       </label>
-      <div class="t-input-error-message" *ngIf="totalFileSizeMB > 25">
-        Can not send file(s): Please ensure that all of your files combined are less than 25 MB. Current total is {{totalFileSizeMB.toFixed(2)}}MB
-      </div>
       <input id="send-quote-files" name="send-quote-files" class="upload-multiple" type="file" multiple
         (change)="uploadedFilesChange($event)" />
       <div *ngFor="let attachment of sendQuoteModel.attachments; let i = index">
@@ -131,9 +128,14 @@ subject, enforcing unuiqueness w/directive-->
           <i class="ticons ticons-trash_outline" (click)="deleteAttachment(i)"></i>
         </div>
         <div class="t-input-error-message" *ngIf="checkFileSizeLimit(attachedFiles[i]) > 10">
-          Can not send file: Max file size is 10MB. <br/>
-          {{attachment.fileName}} is {{checkFileSizeLimit(attachedFiles[i]).toFixed(2)}}MB
+          File too large: Max file size is 10MB. This file is {{checkFileSizeLimit(attachedFiles[i]).toFixed(2)}}MB
         </div>
+      </div>
+      <div class="t-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB > 25">
+        Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB.toFixed(2)}}MB
+      </div>
+      <div class="t-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB <= 25 && sendQuoteModel.attachments.length > 50">
+        Please upload 50 or fewer attachments
       </div>
     </div>
 
