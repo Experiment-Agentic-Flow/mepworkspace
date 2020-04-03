@@ -42,25 +42,25 @@ describe("WBS GearPanel WBS level duplicate validations", () => {
   it("Test01 - Duplicate WBS level names not permitted", async () => {
     await browser.sleep(3000);
     await wbsItemsPage.editAWBSLevelNameTextInputFieldGearPanel(0, jsonWBSItemsData.expectedText.defaultWBSLevelNames[1]);
-    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(true);
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRedGearPanel(0)).toBe(true);
   });
 
   it("Test02 - Verify the duplicate WBS level name error string displayed in the settings panel", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getWBSLevelNameErrorString(0)).toBe(jsonWBSItemsData.errorString.duplicateWBSLevel);
+    expect(await wbsItemsPage.getWBSLevelNameErrorStringGearPanel(0)).toBe(jsonWBSItemsData.errorString.duplicateWBSLevel);
   });
 
   it("Test03 - Verify the number of duplicate WBS level errors - Case 1", async () => {
-    expect(await wbsItemsPage.getWBSLevelNameDuplicateErrorsCount()).toEqual(1);
+    expect(await wbsItemsPage.getWBSLevelNameDuplicateErrorsCountGearPanel()).toEqual(1);
   });
 
   it("Test04 - WBS level names should be case insensitive", async () => {
     await wbsItemsPage.editAWBSLevelNameTextInputFieldGearPanel(2, jsonWBSItemsData.expectedText.defaultWBSLevelNames[1].toLocaleUpperCase());
-    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRed(2)).toBe(true);
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRedGearPanel(2)).toBe(true);
   });
 
   it("Test05 - Verify the number of duplicate WBS level errors - Case 2", async () => {
-    expect(await wbsItemsPage.getWBSLevelNameDuplicateErrorsCount()).toEqual(2);
+    expect(await wbsItemsPage.getWBSLevelNameDuplicateErrorsCountGearPanel()).toEqual(2);
   });
 
   it("Test06 - User should be able to access the wbs name when there is an error in the WBS levels container", async () => {
@@ -70,7 +70,7 @@ describe("WBS GearPanel WBS level duplicate validations", () => {
   });
 
   it("Test07 - Previous valid entry should be retained on re-opening the settings panel after clicking away/tabbing out from the settings panel when there are error in the WBS level container", async () => {
-    await wbsItemsPage.clickExpandCollapseIcon(0);
+    await wbsItemsPage.clickWBSHierarchyExpandCollapseIcon(0);
     await wbsItemsPage.clickGearIcon();
     expect(await wbsItemsPage.getExistingWBSLevelNamesListInGearPanel()).toEqual(jsonWBSItemsData.expectedText.defaultWBSLevelNames);
   });

@@ -24,16 +24,16 @@ describe("WBS Hierarchy Confirm Delete modal validations", () => {
   });
 
   afterAll(async () => {
-    await wbsItemsPage.clickModalCancelButton();
+    await wbsItemsPage.clickWBSHierarchyDeleteConfModalCancelButton();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Verify the more menu content", async () => {
-    expect(await wbsItemsPage.getMoreMenuOptions(0)).toEqual(jsonWBSItemsData.moreMenu.delete);
+    expect(await wbsItemsPage.getWBSHierarchyMoreMenuOptions(0)).toEqual(jsonWBSItemsData.moreMenu.delete);
   });
 
   it("Test02 - Clicking the more-delete option should display the confirmation modal", async () => {
-    await wbsItemsPage.clickCLMoreDeleteOption(0);
+    await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(0);
     expect(await wbsItemsPage.isDeleteWBSHierarchyConfModalDisplayed()).toBe(true);
   });
 

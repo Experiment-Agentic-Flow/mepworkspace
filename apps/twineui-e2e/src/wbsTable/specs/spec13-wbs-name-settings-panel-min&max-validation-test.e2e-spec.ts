@@ -38,27 +38,27 @@ describe("Gear Panel WBS name min & max validations", () => {
   it("Test01 - Make sure that the WBS name field has no min length restrictions", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1), protractor.Key.TAB);
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomWhite()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomWhiteGearPanel()).toBe(true);
   });
 
   it("Test02 - WBS name field has to accept upto 35 characters", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
     browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(35));
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 
   it("Test03 - WBS name field must be no more than 35 characters long", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
     browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(40));
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRed()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRedGearPanel()).toBe(true);
   });
 
   it("Test04 - Verify the max length error string for WBS table name", async () => {
-    expect(await wbsItemsPage.getWBSNamelErrorStringGearPane()).toBe(jsonCommon.errorString.maxLength35char);
+    expect(await wbsItemsPage.getWBSNameErrorStringGearPanel()).toBe(jsonCommon.errorString.maxLength35char);
   });
 
   it("Test05 - On clearing the 36th character max length error message has to disappear in WBS name field", async () => {
     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 });

@@ -47,11 +47,11 @@ describe("Gear Panel WBS level name allowed characters validations", () => {
 
   it("Test02 - WBS level name text input field should accept alphanumeric characters", async () => {
     await wbsItemsPage.enterWBSLevelNameValueGearPanel(0, generateUniqueName(35, "alphanumeric"));
-    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlueGearPanel(0)).toBe(true);
   });
 
   it("Test03 - WBS level name field should accept all the special characters", async () => {
     await wbsItemsPage.enterWBSLevelNameValueGearPanel(0, jsonCommon.textInput.specialCharacters);
-    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlueGearPanel(0)).toBe(true);
   });
 });

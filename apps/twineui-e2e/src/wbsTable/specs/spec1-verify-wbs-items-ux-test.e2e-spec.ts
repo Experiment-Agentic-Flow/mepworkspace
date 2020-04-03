@@ -50,11 +50,11 @@ describe("Verify the UX of WBS Landing Page", () => {
   });
 
   it("Test06 - Verify the code column header text", async () => {
-    expect(await wbsItemsPage.getCodeColumnHeaderText()).toBe(jsonWBSItemsData.expectedText.codeColumnHeader);
+    expect(await wbsItemsPage.getWBSItemCodeColumnHeaderText()).toBe(jsonWBSItemsData.expectedText.codeColumnHeader);
   });
 
   it("Test07 - Verify the description column header text", async () => {
-    expect(await wbsItemsPage.getDescriptionColumnHeaderText()).toBe(jsonWBSItemsData.expectedText.descriptionColumnHeader);
+    expect(await wbsItemsPage.getWBSItemDescriptionColumnHeaderText()).toBe(jsonWBSItemsData.expectedText.descriptionColumnHeader);
   });
 
   it("Test08 - Ensure that the initial code field has the cursor focus", async () => {

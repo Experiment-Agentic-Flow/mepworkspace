@@ -29,12 +29,12 @@ describe("WBS expand collapse validations", () => {
   });
 
   it("Test01 - User should be able to collapse a parent by clicking on the expand/collapse icon", async () => {
-    await wbsItemsPage.clickExpandCollapseIcon(1);
+    await wbsItemsPage.clickWBSHierarchyExpandCollapseIcon(1);
     expect(await wbsItemsPage.isWBSItemRowExpanded(1)).toBe(false);
   }); 
 
   it("Test02 - User should be able to expand a parent by clicking on the expand/collapse icon", async () => {
-    await wbsItemsPage.clickExpandCollapseIcon(1);
+    await wbsItemsPage.clickWBSHierarchyExpandCollapseIcon(1);
     expect(await wbsItemsPage.isWBSItemRowExpanded(1)).toBe(true);
   }); 
 });

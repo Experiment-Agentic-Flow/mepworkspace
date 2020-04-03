@@ -39,7 +39,7 @@ describe("Blank code field validations", () => {
   });
 
   it("Test03 - Verify the required field error string displayed under the description field", async () => {
-    expect(await wbsItemsPage.getDescriptionErrorString()).toBe(jsonWBSItemsData.errorString.requiredField);
+    expect(await wbsItemsPage.getWBSItemDescriptionErrorString()).toBe(jsonWBSItemsData.errorString.requiredField);
   });
 
   it("Test04 - Add level 1 button should be in the disabled state when there is an error in either the WBS code or description field @smoke", async () => {
