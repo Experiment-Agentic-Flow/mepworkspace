@@ -22,6 +22,10 @@ export class CloseoutPage {
 
     static timeout = 5000;
     
+    async clickLaborTab(){
+        await this.laborTab.click();
+    }
+
     async clickRentalEquipmentTab(){
         await this.rentalEquipmentTab.click();
     }
