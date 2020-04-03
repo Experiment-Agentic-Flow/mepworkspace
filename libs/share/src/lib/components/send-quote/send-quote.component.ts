@@ -20,6 +20,8 @@ export class SendQuoteComponent implements OnInit {
   @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
   editingSubject: boolean = false;
+  isTranslationNeeded: boolean = true;
+  sender: {name: string, email: string};
 
   vendorList;
 
@@ -31,6 +33,7 @@ export class SendQuoteComponent implements OnInit {
 
   cancelSendQuote(){
     this.closeSendQuotePanel.emit("close");
+    this.isTranslationNeeded = true;
   }
 
   submitForm(form: NgForm){
@@ -43,6 +46,7 @@ export class SendQuoteComponent implements OnInit {
 
   sendQuote() {
     this.sendQuotePanel.emit(this.sendQuoteModel);
+    this.isTranslationNeeded = true;
   }
 
   addVendor() {
@@ -137,22 +141,40 @@ export class SendQuoteComponent implements OnInit {
   }
 
   translateTemplate() {
-    this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template', {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress});
+    if(this.isTranslationNeeded) {
+      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template', 
+        {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress});
+      this.sender = {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress};
+    }
   }
 
   nameChanged(event) {
-    this.translateTemplate();
+    this.isTranslationNeeded = false;
+    if(this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.name.toLocaleLowerCase())) {
+      this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.name, this.sendQuoteModel.fromName);
+    }
+    this.sender.name = this.sendQuoteModel.fromName;
   }
 
   emailChanged(event) {
-    this.translateTemplate();
+    this.isTranslationNeeded = false;
+    if(this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.email.toLocaleLowerCase())) {
+      this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.email, this.sendQuoteModel.fromAddress);
+    }
+    this.sender.email = this.sendQuoteModel.fromAddress;
+  }
+
+  // Helper function to work around JS not having a replace all function (yet)
+  replaceAll(sourceString, searchValue, replaceValue) {
+    let regExp = new RegExp(searchValue, "ig");
+    return sourceString.replace(regExp, replaceValue);
   }
 
   // Complex fix for weird textarea enter issue. Shift-enter works, but isn't a good option for our users.
   // Code below forcibly injects newline upon pressing enter. If you are able to resolve this, please feel free.
   textAreaKeyUp(event) {
     let keyEvent = event as KeyboardEvent;
-    if(keyEvent.keyCode == 13 && !keyEvent.shiftKey) {
+    if(keyEvent.key == "Enter" && !keyEvent.shiftKey) {
       let textArea = document.getElementById("send-quote-message") as HTMLInputElement;
 
       let newText = "\n";
