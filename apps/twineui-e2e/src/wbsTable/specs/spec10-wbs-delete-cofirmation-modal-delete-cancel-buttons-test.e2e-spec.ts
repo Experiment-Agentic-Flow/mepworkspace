@@ -14,14 +14,14 @@ const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("WBS Confirm Delete validations", () => {
+describe("WBS Hierarchy Confirm Delete validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
@@ -43,26 +43,26 @@ describe("WBS Confirm Delete validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Delete button on the Confirm Delete WBS should not be enabled upon typing something specialcharacters and characters other than 'delete'", async () => {
+  it("Test01 - Delete button on the Confirm Delete WBS should not be enabled upon typing something other than 'delete'", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters , generateUniqueName(2) );
-    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSModalEnabled()).toBe(false);
+    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSHierarchyModalEnabled()).toBe(false);
   });
 
   it("Test02 - Delete button on the Confirm Delete WBS should not be enabled upon entering a empty string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys("     ");
-    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSModalEnabled()).toBe(false);
+    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSHierarchyModalEnabled()).toBe(false);
   });
 
   it("Test03 - Delete button on the Confirm Delete WBS should only be enabled upon entering 'delete'", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     await browser.sleep(5000);
-    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSModalEnabled()).toBe(true);
+    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSHierarchyModalEnabled()).toBe(true);
   });
 
   it("Test04 - Type delete text input field should be case insensitive", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete.toString().toUpperCase());
     await browser.sleep(5000);
-    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSModalEnabled()).toBe(true);
+    expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSHierarchyModalEnabled()).toBe(true);
   });
 
   it("Test05 - Leading and trailing spaces should be trimmed from type delete text input field", async () => {

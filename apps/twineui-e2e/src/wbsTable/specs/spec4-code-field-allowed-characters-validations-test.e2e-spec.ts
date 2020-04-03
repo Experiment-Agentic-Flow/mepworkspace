@@ -15,7 +15,7 @@ const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Allowed characters check for description", () => {
+describe("Code field allowed characters check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -29,27 +29,23 @@ describe("Allowed characters check for description", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Leading and trailing spaces should be trimmed from the WBS description field", async () => {
+  it("Test01 - Leading and trailing spaces should be trimmed from the WBS code field", async () => {
     await browser.sleep(3000);
-    await wbsItemsPage.enterDescription(jsonCommon.textInput.leadingTrailingSpace);
+    await wbsItemsPage.enterCode(jsonCommon.textInput.leadingTrailingSpace);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    await browser.sleep(2000);
-    await wbsItemsPage.getDescription();
-    expect(await WBSGlobals.wbsDescription).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+    expect(await wbsItemsPage.getCode()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
-  // it("Test02 - WBS description field should accept alphanumeric characters", async () => {
-  //   await wbsItemsPage.clickDescription();
-  //   await wbsItemsPage.editDescription(generateUniqueName(5, "alpahanumeric") , 0);
-  //   await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB); 
-  //   expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(false);
-  // });
+  it("Test02 - WBS code field should accept alphanumeric characters", async () => {
+    await wbsItemsPage.clearCode(0);
+    await wbsItemsPage.enterCode(generateUniqueName(5, "alphanumeric"));
+    expect(await wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(true);
+  });
 
-  // it("Test03 - WBS description field should accept all the special characters", async () => {
-  //   await wbsItemsPage.clickDescription();
-  //   await wbsItemsPage.editDescription(jsonCommon.textInput.specialCharacters , 0);
-  //   await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-  //   expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(false);
-  // });
+  it("Test03 - WBS code field should accept all the special characters", async () => {
+    await wbsItemsPage.clearCode(0);
+    await wbsItemsPage.enterCode(jsonCommon.textInput.specialCharacters);
+    expect(await wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(true);
+  });
 
 });

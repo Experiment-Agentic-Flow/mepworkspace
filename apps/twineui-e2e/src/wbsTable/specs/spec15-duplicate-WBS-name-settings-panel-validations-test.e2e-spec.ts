@@ -21,19 +21,19 @@ const systemLevelTablePage = new SystemLevelTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
 describe("WBS GearPanel WBS name duplicate validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await systemLevelTablePage.getTheNameOfAnyExistingWBSTable();
     await createNewWBSUtil.createNewWBS(7);
     await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
     await wbsItemsPage.clickGearIcon();
-    await wbsItemsPage.cleargearPanelWBSName();
+    await wbsItemsPage.clearWBSNameGearPanel();
   });
 
   afterAll(async () => {
@@ -42,27 +42,32 @@ describe("WBS GearPanel WBS name duplicate validations", () => {
 
   it("Test01 - Make sure that the duplicate WBS name error message is not displayed until the user tabs out of the name field", async () => {
     browser.driver.switchTo().activeElement().sendKeys(SLTGlobals.existingWBSTableName);
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test02 - Duplicate check has to be made as soon as the user tabs out of the name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test03 - Verify the duplicate error string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getGearPanelWBSNameErrorString()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
+    expect(await wbsItemsPage.getWBSNamelErrorStringGearPane()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
   });
 
   it("Test04 - WBS name should be case insensitive", async () => {
-    await wbsItemsPage.editWBSName(SLTGlobals.existingWBSTableName.toLocaleUpperCase());
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+    await wbsItemsPage.editWBSNameGearPanel(SLTGlobals.existingWBSTableName.toLocaleUpperCase());
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test05 - Verify the duplicate error string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getGearPanelWBSNameErrorString()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
+    expect(await wbsItemsPage.getWBSNamelErrorStringGearPane()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
+  });
+
+  it("Test06 - Duplicate error message should disappear upon entering a valid name", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomWhite()).toBe(true);
   });
 
 });

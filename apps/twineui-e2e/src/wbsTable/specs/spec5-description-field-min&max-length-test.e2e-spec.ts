@@ -11,14 +11,14 @@ const createNewWBSUtil = new CreateNewWBSUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const wbsItemsPage = new WBSItemsPage();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Min & Max length validations for description", () => {
+describe("Description field min and max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
@@ -32,22 +32,21 @@ describe("Min & Max length validations for description", () => {
     await browser.sleep(3000);
     await wbsItemsPage.enterDescription(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(false);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(false);
   });
 
   it("Test02 - WBS description field has to accept upto 200 characters", async () => {
-    await wbsItemsPage.editDescription(generateUniqueName(200) , 0);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(false);
+    await wbsItemsPage.clearDescription(0);
+    await wbsItemsPage.enterDescription(generateUniqueName(200));
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(false);
   });
 
   it("Test03 - WBS description field must be no more than 200 characters long", async () => {
-    await wbsItemsPage.editDescription(generateUniqueName(201) , 0);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(true);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1));
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test04 - Verify the max length error string", async () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SHIFT, protractor.Key.TAB);
+  it("Test04 - Verify the max length error string displayed under the description field", async () => {
     expect(await wbsItemsPage.getDescriptionErrorString()).toBe(jsonCommon.errorString.maxLength200char);
   });
 
@@ -55,14 +54,9 @@ describe("Min & Max length validations for description", () => {
     expect(await wbsItemsPage.isAddLevelButtonEnabled()).toBe(false);
   });
 
-  it("Test06 - Keystroke should be stopped upon reaching the max length plus one", async () => {
-    expect(await wbsItemsPage.doesKeystrokeStopsOnReachingMaxLengthPlusOneNameForDescription()).toBe(true);
-  });
-
-  it("Test07 - On clearing the 201th character max length error message has to disappear", async () => {
-    await wbsItemsPage.clickDescription();
+  it("Test06 - On clearing the 201st character max length error message displayed under the description field has to disappear", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-    expect(wbsItemsPage.isBlueBorderBottomDisplayedForDescriptionField()).toBe(true);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(true);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
   });
 

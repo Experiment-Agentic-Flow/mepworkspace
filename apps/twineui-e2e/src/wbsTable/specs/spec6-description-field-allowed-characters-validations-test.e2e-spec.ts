@@ -12,14 +12,14 @@ const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const wbsItemsPage = new WBSItemsPage();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Allowed characters check for code", () => {
+describe("Allowed characters check for description", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
@@ -29,22 +29,24 @@ describe("Allowed characters check for code", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Leading and trailing spaces should be trimmed from the WBS code field", async () => {
+  it("Test01 - Leading and trailing spaces should be trimmed from the WBS description field", async () => {
     await browser.sleep(3000);
-    await wbsItemsPage.enterCode(jsonCommon.textInput.leadingTrailingSpace);
+    await wbsItemsPage.enterDescription(jsonCommon.textInput.leadingTrailingSpace);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    await wbsItemsPage.getCode();
-    expect(await WBSGlobals.wbsItemCode).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+    await browser.sleep(2000);
+    expect(await wbsItemsPage.getDescription()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
-  it("Test02 - WBS code field should accept alphanumeric characters", async () => {
-    await wbsItemsPage.editCode(generateUniqueName(5, "alphanumeric"), 0);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(false);
+  it("Test02 - WBS description field should accept alphanumeric characters", async () => {
+    await wbsItemsPage.clearDescription(0);
+    await wbsItemsPage.enterDescription(generateUniqueName(20, "alpahanumeric"));
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test03 - WBS code field should accept all the special characters", async () => {
-    await wbsItemsPage.editCode(jsonCommon.textInput.specialCharacters, 0);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(false);
+  it("Test03 - WBS description field should accept all the special characters", async () => {
+    await wbsItemsPage.clearDescription(0);
+    await wbsItemsPage.enterDescription(jsonCommon.textInput.specialCharacters);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(true);
   });
 
 });

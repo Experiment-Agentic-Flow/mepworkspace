@@ -21,12 +21,12 @@ const systemLevelTablePage = new SystemLevelTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
-describe("WBS GearPanel WBS level default names validations", () => {
+describe("WBS GearPanel WBS level min & max validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await systemLevelTablePage.getTheNameOfAnyExistingWBSTable();
@@ -39,23 +39,28 @@ describe("WBS GearPanel WBS level default names validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Each newly added WBS level name text input field should be pre-populated with a unique name by default", async () => {
-    expect(await wbsItemsPage.getExistingWBSLevelNamesListInGearPanel()).toEqual(jsonWBSItemsData.expectedText.defaultWBSLevelNames);
+  it("Test01 - Make sure that WBS level name text input field has no min length restrictions", async () => {
+    await browser.sleep(3000);
+    await wbsItemsPage.editAWBSLevelNameTextInputFieldGearPanel(0, generateUniqueName(1));
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(false);
   });
 
-  it("Test02 - WBS level name text input field should be user-editable", async () => {
-    await wbsItemsPage.editAWBSLevelNameTextInputField(0, jsonWBSItemsData.textInput.wbsLevelNewName);
-    expect(await wbsItemsPage.getWBSLevelNameValue(0)).toBe(jsonWBSItemsData.textInput.wbsLevelNewName);
+  it("Test02 - WBS level name text input field has to accept upto 35 characters", async () => {
+    await wbsItemsPage.enterWBSLevelNameValueGearPanel(0, generateUniqueName(35));
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
   });
 
-  it("Test03 -  Changes made to the existing level names should get reflected in the WBS Table", async () => {
-    await browser.sleep(1500);
-    expect(await wbsItemsPage.getWBSTableLevelNameValue(0)).toBe(jsonWBSItemsData.textInput.wbsLevelNewName);
+  it("Test03 - WBS level name text input field must be no more than 35 characters long", async () => {
+    await wbsItemsPage.enterWBSLevelNameValueGearPanel(0, generateUniqueName(200));
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(true);
   });
 
-  it("Test04 -  A WBS level name should get reverted back to its default value even if the user clears the existing name and tabs out of it", async () => {
-    await wbsItemsPage.clearWBSLevelNameTextInputField(0);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.getWBSLevelNameValue(0)).toBe(jsonWBSItemsData.expectedText.defaultWBSLevelNames[0]);
+  it("Test04 - Verify the max length error string for WBS level name field", async () => {
+    expect(await wbsItemsPage.getWBSLevelNameErrorString(0)).toBe(jsonCommon.errorString.maxLength35char);
+  });
+
+  it("Test05 - On clearing the 36th character max length error message has to disappear in the WBS level name field", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+    expect(wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
   });
 });

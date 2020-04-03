@@ -18,12 +18,12 @@ const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
-describe("WBS GearPanel WBS name validations", () => {
+describe("Gear panel WBS name validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
@@ -40,30 +40,30 @@ describe("WBS GearPanel WBS name validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Upon clearing the WBS code no error message should be displayed", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
-    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+  it("Test01 - Upon clearing the WBS name no error message should be displayed", async () => {
+    await wbsItemsPage.clearWBSNameGearPanel();
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
   }); 
 
   it("Test02 - Previous valid entry should be retained on re-opening the settings panel after clicking away/tabbing out from the settings panel when the WBS name field is empty", async () => {
-    expect (await wbsItemsPage.getGearPanelWBSName()).toBe(WBSGlobals.wbsName);
+    expect (await wbsItemsPage.getWBSNameGearPanel()).toBe(WBSGlobals.wbsName);
   }); 
 
-  it("Test03 - The user should not allow to tab out of the gear panel WBS field by leaving it blank", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isRedBorderBottomDisplayedForGearPanelWBSName()).toBe(true);
+  it("Test03 - The user should not allowed to tab out of the gear panel WBS field by leaving it blank", async () => {
+    await wbsItemsPage.clearWBSNameGearPanel();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRed()).toBe(true);
   }); 
 
-  it("Test04 - Verify the required field error string for gear panel WBS name field", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SHIFT, protractor.Key.TAB);
-    expect(await wbsItemsPage.getGearPanelWBSNameErrorString()).toBe(jsonCommon.errorString.requiredField);
+  it("Test04 - Verify the required field error string under the WBS name field in the gear panel", async () => {
+    await wbsItemsPage.clearWBSNameGearPanel();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    expect(await wbsItemsPage.getWBSNamelErrorStringGearPane()).toBe(jsonCommon.errorString.requiredField);
   });
 
   it("Test05 - The user should be allowed to access other components in the gear panel when there is an error in the WBS name field", async () => {
-    await wbsItemsPage.cleargearPanelWBSName();
+    await wbsItemsPage.clearWBSNameGearPanel();
     await wbsItemsPage.clickTableSharingToggle();
     expect(await wbsItemsPage.isWBSTableShared()).toBe(true);
   });

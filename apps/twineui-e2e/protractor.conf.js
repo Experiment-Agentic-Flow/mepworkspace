@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'twine@venkatesh.mxtest.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -197,27 +197,27 @@ exports.config = {
         // './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
         // './src/**/spec2-units-table-add-button-test.e2e-spec.ts',
 
-        './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
         './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
-        './src/**/specs/spec3-blank-code-field-test.e2e-spec.ts',
-        './src/**/specs/spec4-code-field-min&max-length-test.e2e-spec.ts',
-        './src/**/specs/spec5-code-field-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/spec6-blank-description-field-test.e2e-spec.ts',
-        './src/**/specs/spec7-description-field-min&max-length-test.e2e-spec.ts',
-        './src/**/specs/spec8-description-field-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/spec9-parent-level-duplicate-validations-test.e2e-spec.ts',
-        './src/**/spec10-child-level-duplicate-validations-test.e2e-spec.ts',
-        './src/**/spec11-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
-        './src/**/spec12-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
-        './src/**/spec13-wbs-expand-collapse-validaitons-test.e2e-spec.ts',
-        './src/**/spec14-blank-wbs-name-settings-panel-test.e2e-spec.ts',
-        './src/**/spec15-wbs-name-settings-panel-min&max-validation-test.e2e-spec.ts',
-        './src/**/spec16-wbs-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/spec17-duplicate-WBS-name-settings-panel-validations-test.e2e-spec.ts',
-        './src/**/spec18-settings-panel-default-wbs-level-names-validations-test.e2e-spec.ts',
-        './src/**/spec19-wbs-level-name-min&max-length-test.e2e-spec.ts',
-        './src/**/spec20-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/spec21-wbs-level-name-duplicate-check-test.e2e-spec.ts'
+        // './src/**/specs/spec3-blank-code-field-test.e2e-spec.ts',
+        // './src/**/specs/spec4-code-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-code-field-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec6-blank-description-field-test.e2e-spec.ts',
+        // './src/**/specs/spec7-description-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec8-description-field-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec9-parent-level-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/spec10-child-level-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/spec11-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
+        // './src/**/spec12-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/spec13-wbs-expand-collapse-validaitons-test.e2e-spec.ts',
+        // './src/**/spec14-blank-wbs-name-settings-panel-test.e2e-spec.ts',
+        // './src/**/spec15-wbs-name-settings-panel-min&max-validation-test.e2e-spec.ts',
+        // './src/**/spec16-wbs-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec17-duplicate-WBS-name-settings-panel-validations-test.e2e-spec.ts',
+        // './src/**/spec18-settings-panel-default-wbs-level-names-validations-test.e2e-spec.ts',
+        // './src/**/spec19-wbs-level-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec20-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec21-wbs-level-name-duplicate-check-test.e2e-spec.ts'
     ],
 
     suites: {
