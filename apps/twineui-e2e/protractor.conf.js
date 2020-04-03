@@ -15,7 +15,7 @@ exports.config = {
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        // baseUrl: 'https://staging.stimating.com/twine/'
+        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -28,7 +28,7 @@ exports.config = {
     ],
     framework: 'jasmine',
     specs: [
-        // './src/**/specs/spec1-wbs-creation-wizard-esc-button-test.e2e-spec.ts',
+        './src/**/specs/spec1-wbs-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
@@ -198,7 +198,7 @@ exports.config = {
         // './src/**/spec2-units-table-add-button-test.e2e-spec.ts',
 
         // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
-        './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
+        // './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-code-field-test.e2e-spec.ts',
         // './src/**/specs/spec4-code-field-min&max-length-test.e2e-spec.ts',
         // './src/**/specs/spec5-code-field-allowed-characters-validations-test.e2e-spec.ts',
@@ -239,7 +239,7 @@ exports.config = {
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
         browser.get("https://dev-twine.trimbleplatform.ninja/")
-        // browser.get("https://staging.stimating.com/twine/");
+        // browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,
