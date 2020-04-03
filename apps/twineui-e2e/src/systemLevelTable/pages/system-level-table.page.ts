@@ -51,6 +51,7 @@ export class SystemLevelTablePage {
   costTypeTable = element(by.id("table-name-cost"));
   bcrumb1 = element(by.id("bcrumb1"));
   onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
+  goButtonGainSite = element(by.className("apt-widget-icon-frame"));
 
   public async clickNewTableButton() {
     await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
