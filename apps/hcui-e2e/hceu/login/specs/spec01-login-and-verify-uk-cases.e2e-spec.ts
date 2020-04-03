@@ -12,6 +12,7 @@ import { searchData } from "../../../test-data/search-data/search-data";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
 import { CloseoutDirectLaborPage } from "../../../src/libs/closeout/pages/closeout-direct-labor.page";
+import { CloseoutIndirectLaborPage } from "../../../src/libs/closeout/pages/closeout-indirect-labor.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 
 describe('Verify UK Login Create Estimate,Systems, Search, Summary, Tender', () => {
@@ -25,6 +26,7 @@ describe('Verify UK Login Create Estimate,Systems, Search, Summary, Tender', () 
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutDirectLabourPage = new CloseoutDirectLaborPage();
+  const closeoutIndirectLabourPage = new CloseoutIndirectLaborPage();
   const groupingDropDownList = new GroupingDropDownList();
   
   beforeAll(async (done) => {
@@ -62,7 +64,7 @@ describe('Verify UK Login Create Estimate,Systems, Search, Summary, Tender', () 
     expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Item Type', 'Manufacturer', 'Vendor','Quote']);
   });
 
-  it('Test005 Ensure burden,fringe and total column not displayed in direct labour screen - Average Crew Rate', async () => {
+  it('Test005 Ensure burden,fringe and total columns are not displayed in direct labour screen - Average Crew Rate', async () => {
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickDirectLaborStartButton();
     expect(await closeoutDirectLabourPage.isBurdenColumnTitleDisplayed()).toBe(false);
@@ -73,7 +75,7 @@ describe('Verify UK Login Create Estimate,Systems, Search, Summary, Tender', () 
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(0);
   }); 
 
-  it('Test06 Ensure burden,fringe and total column not displayed in direct labour screen - Calculated Crew Rate', async () => {
+  it('Test06 Ensure burden,fringe and total columns are not displayed in direct labour screen - Calculated Crew Rate', async () => {
     await closeoutDirectLabourPage.clickRateTableDropdown();
     await closeoutDirectLabourPage.clickCalculatedCrewRateDropdown();
     expect(await closeoutDirectLabourPage.isBurdenColumnTitleDisplayed()).toBe(false);
@@ -82,6 +84,17 @@ describe('Verify UK Login Create Estimate,Systems, Search, Summary, Tender', () 
     expect(await closeoutDirectLabourPage.isBurdenColumnTextboxesDisplayed()).toBe(0);
     expect(await closeoutDirectLabourPage.isFringeColumnTextboxesDisplayed()).toBe(0);
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(0);
+  }); 
+
+  it('Test07 Ensure burden,fringe and hourly cost columns are not displayed in indirect labour screen', async () => {
+    await closeoutPage.clickLaborTab();
+    await closeoutPage.clickIndirectLaborStartButton();
+    expect(await closeoutIndirectLabourPage.isBurdenColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutIndirectLabourPage.isFringeColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutIndirectLabourPage.isHourlyCostColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutIndirectLabourPage.isBurdenColumnTextboxesDisplayed()).toBe(0);
+    expect(await closeoutIndirectLabourPage.isFringeColumnTextboxesDisplayed()).toBe(0);
+    expect(await closeoutIndirectLabourPage.isHourlyCostColumnTextboxesDisplayed()).toBe(0);
   }); 
 
   afterAll(async (done) => {
