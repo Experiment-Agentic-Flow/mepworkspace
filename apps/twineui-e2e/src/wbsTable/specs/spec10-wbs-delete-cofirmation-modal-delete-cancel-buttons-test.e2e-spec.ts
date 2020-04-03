@@ -29,14 +29,14 @@ describe("WBS Hierarchy Confirm Delete validations", () => {
   });
 
   beforeEach(async () => {
-    await wbsItemsPage.clickWBSMoreButton(0);
-    await wbsItemsPage.clickCLMoreDeleteOption(0);
+    await wbsItemsPage.clickWBSHierarchyMoreButton(0);
+    await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(0);
     await browser.sleep(3000);
   });
 
   afterEach(async () => {
     await browser.sleep(1000);
-    await wbsItemsPage.clickModalCancelButton();
+    await wbsItemsPage.clickWBSHierarchyDeleteConfModalCancelButton();
   })
 
   afterAll(async () => {
@@ -67,17 +67,17 @@ describe("WBS Hierarchy Confirm Delete validations", () => {
 
   it("Test05 - Leading and trailing spaces should be trimmed from type delete text input field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.deleteWithLeadingTrailingSpace, protractor.Key.TAB);
-    expect(wbsItemsPage.getTypeDeleteTextInputFieldValue()).toBe(jsonCommon.textInput.delete);
+    expect(wbsItemsPage.getWBSHierarchyDeleteConfModalTypeDeleteTextInputFieldValue()).toBe(jsonCommon.textInput.delete);
   });
 
   it("Test06 - Clicking the Delete button after typing 'delete' into the type delete text input field should delete the WBS", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-    await wbsItemsPage.clickModalDeleteButton();
+    await wbsItemsPage.clickWBSHierarchyDeleteConfModalDeleteButton();
     expect(await wbsItemsPage.retrieveCount()).toBe(3);
   });
 
   it("Test07 - Pressing the enter key after typing 'delete' into the type delete text input field should delete the WBS Table", async () => {
-    await wbsItemsPage.deleteWBSByPressingEnterKeyAfterTypingInDeleteText();
+    await wbsItemsPage.deleteWBSHierarchyByPressingEnterKeyAfterTypingInDeleteText();
     await browser.sleep(2000);
     expect(await wbsItemsPage.retrieveCount()).toBe(0);
   });

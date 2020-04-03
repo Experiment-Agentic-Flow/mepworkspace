@@ -31,21 +31,21 @@ describe("Allowed characters check for description", () => {
 
   it("Test01 - Leading and trailing spaces should be trimmed from the WBS description field", async () => {
     await browser.sleep(3000);
-    await wbsItemsPage.enterDescription(jsonCommon.textInput.leadingTrailingSpace);
+    await wbsItemsPage.enterWBSItemDescription(jsonCommon.textInput.leadingTrailingSpace);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await browser.sleep(2000);
-    expect(await wbsItemsPage.getDescription()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+    expect(await wbsItemsPage.getWBSItemDescription()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
   it("Test02 - WBS description field should accept alphanumeric characters", async () => {
-    await wbsItemsPage.clearDescription(0);
-    await wbsItemsPage.enterDescription(generateUniqueName(20, "alpahanumeric"));
+    await wbsItemsPage.clearWBSItemDescription(0);
+    await wbsItemsPage.enterWBSItemDescription(generateUniqueName(20, "alpahanumeric"));
     expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test03 - WBS description field should accept all the special characters", async () => {
-    await wbsItemsPage.clearDescription(0);
-    await wbsItemsPage.enterDescription(jsonCommon.textInput.specialCharacters);
+    await wbsItemsPage.clearWBSItemDescription(0);
+    await wbsItemsPage.enterWBSItemDescription(jsonCommon.textInput.specialCharacters);
     expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(true);
   });
 

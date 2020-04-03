@@ -44,13 +44,13 @@ describe("Gear Panel WBS name allowed characters check", () => {
   it("Test02 - WBS name field should accept alphanumeric characters", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
     browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(35, "alphanumeric"));
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 
   it("Test03 - WBS name field should accept all the special characters", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
     browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 
 });

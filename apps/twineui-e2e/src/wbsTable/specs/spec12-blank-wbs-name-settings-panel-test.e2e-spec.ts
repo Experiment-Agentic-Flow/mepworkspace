@@ -31,7 +31,7 @@ describe("Gear panel WBS name validations", () => {
   });
 
   beforeEach(async () => {
-    await wbsItemsPage.clickExpandCollapseIcon(0);
+    await wbsItemsPage.clickWBSHierarchyExpandCollapseIcon(0);
     await wbsItemsPage.clickGearIcon();
     await browser.sleep(1000);
   });
@@ -42,7 +42,7 @@ describe("Gear panel WBS name validations", () => {
 
   it("Test01 - Upon clearing the WBS name no error message should be displayed", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlueGearPanel()).toBe(true);
   }); 
 
   it("Test02 - Previous valid entry should be retained on re-opening the settings panel after clicking away/tabbing out from the settings panel when the WBS name field is empty", async () => {
@@ -52,14 +52,14 @@ describe("Gear panel WBS name validations", () => {
   it("Test03 - The user should not allowed to tab out of the gear panel WBS field by leaving it blank", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRed()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRedGearPanel()).toBe(true);
   }); 
 
   it("Test04 - Verify the required field error string under the WBS name field in the gear panel", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getWBSNamelErrorStringGearPane()).toBe(jsonCommon.errorString.requiredField);
+    expect(await wbsItemsPage.getWBSNameErrorStringGearPanel()).toBe(jsonCommon.errorString.requiredField);
   });
 
   it("Test05 - The user should be allowed to access other components in the gear panel when there is an error in the WBS name field", async () => {

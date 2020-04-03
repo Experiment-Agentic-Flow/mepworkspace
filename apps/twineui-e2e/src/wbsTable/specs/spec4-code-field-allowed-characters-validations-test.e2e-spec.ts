@@ -31,20 +31,20 @@ describe("Code field allowed characters check", () => {
 
   it("Test01 - Leading and trailing spaces should be trimmed from the WBS code field", async () => {
     await browser.sleep(3000);
-    await wbsItemsPage.enterCode(jsonCommon.textInput.leadingTrailingSpace);
+    await wbsItemsPage.enterWBSItemCode(jsonCommon.textInput.leadingTrailingSpace);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.getCode()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+    expect(await wbsItemsPage.getWBSItemCode()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
   it("Test02 - WBS code field should accept alphanumeric characters", async () => {
-    await wbsItemsPage.clearCode(0);
-    await wbsItemsPage.enterCode(generateUniqueName(5, "alphanumeric"));
+    await wbsItemsPage.clearWBSItemCode(0);
+    await wbsItemsPage.enterWBSItemCode(generateUniqueName(5, "alphanumeric"));
     expect(await wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test03 - WBS code field should accept all the special characters", async () => {
-    await wbsItemsPage.clearCode(0);
-    await wbsItemsPage.enterCode(jsonCommon.textInput.specialCharacters);
+    await wbsItemsPage.clearWBSItemCode(0);
+    await wbsItemsPage.enterWBSItemCode(jsonCommon.textInput.specialCharacters);
     expect(await wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(true);
   });
 

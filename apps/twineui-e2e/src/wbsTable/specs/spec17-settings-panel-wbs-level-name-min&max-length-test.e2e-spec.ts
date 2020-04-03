@@ -42,25 +42,25 @@ describe("WBS GearPanel WBS level min & max validations", () => {
   it("Test01 - Make sure that WBS level name text input field has no min length restrictions", async () => {
     await browser.sleep(3000);
     await wbsItemsPage.editAWBSLevelNameTextInputFieldGearPanel(0, generateUniqueName(1));
-    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(false);
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlueGearPanel(0)).toBe(false);
   });
 
   it("Test02 - WBS level name text input field has to accept upto 35 characters", async () => {
     await wbsItemsPage.enterWBSLevelNameValueGearPanel(0, generateUniqueName(35));
-    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlueGearPanel(0)).toBe(true);
   });
 
   it("Test03 - WBS level name text input field must be no more than 35 characters long", async () => {
     await wbsItemsPage.enterWBSLevelNameValueGearPanel(0, generateUniqueName(200));
-    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(true);
+    expect(await wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomRedGearPanel(0)).toBe(true);
   });
 
   it("Test04 - Verify the max length error string for WBS level name field", async () => {
-    expect(await wbsItemsPage.getWBSLevelNameErrorString(0)).toBe(jsonCommon.errorString.maxLength35char);
+    expect(await wbsItemsPage.getWBSLevelNameErrorStringGearPanel(0)).toBe(jsonCommon.errorString.maxLength35char);
   });
 
   it("Test05 - On clearing the 36th character max length error message has to disappear in the WBS level name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-    expect(wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
+    expect(wbsItemsPage.isWBSLevelNameTextInputFieldBorderBottomBlueGearPanel(0)).toBe(true);
   });
 });

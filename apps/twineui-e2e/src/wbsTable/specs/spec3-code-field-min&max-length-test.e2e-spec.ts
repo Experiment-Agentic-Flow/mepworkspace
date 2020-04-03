@@ -30,14 +30,14 @@ describe("Min & Max length validations for code", () => {
 
   it("Test01 - Make sure that WBS code field has no min length restrictions", async () => {
     await browser.sleep(3000);
-    await wbsItemsPage.enterCode(generateUniqueName(1));
+    await wbsItemsPage.enterWBSItemCode(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsItemsPage.IsCodeFieldBorderBottomRed()).toBe(false);
   });
 
   it("Test02 - WBS code field has to accept upto 30 characters", async () => {
-    await wbsItemsPage.clearCode(0);
-    await wbsItemsPage.enterCode(generateUniqueName(30));
+    await wbsItemsPage.clearWBSItemCode(0);
+    await wbsItemsPage.enterWBSItemCode(generateUniqueName(30));
     expect(await wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(false);
   });
 
@@ -47,7 +47,7 @@ describe("Min & Max length validations for code", () => {
   });
 
   it("Test04 - Verify the max length error string displayed under the code field", async () => {
-    expect(await wbsItemsPage.getCodeErrorString()).toBe(jsonCommon.errorString.maxLength30char);
+    expect(await wbsItemsPage.getWBSItemCodeErrorString()).toBe(jsonCommon.errorString.maxLength30char);
   });
 
   it("Test05 - Add level button should be in the disabled state when there is a max length error in the WBS code field", async () => {

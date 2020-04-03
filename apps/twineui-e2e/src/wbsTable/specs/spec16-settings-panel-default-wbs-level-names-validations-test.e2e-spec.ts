@@ -52,7 +52,7 @@ describe("WBS GearPanel WBS level default names validations", () => {
 
   it("Test03 -  Changes made to the level names in the settings panel should get reflected in the WBS Table", async () => {
     await browser.sleep(1500);
-    expect(await wbsItemsPage.getWBSTableLevelNameValue(0)).toBe(wbsLevelName);
+    expect(await wbsItemsPage.getWBSLevelNameValueFromWBSTable(0)).toBe(wbsLevelName);
   });
 
   it("Test04 -  A WBS level name should get reverted back to its default value even if the user clears the existing name and tabs out of it", async () => {

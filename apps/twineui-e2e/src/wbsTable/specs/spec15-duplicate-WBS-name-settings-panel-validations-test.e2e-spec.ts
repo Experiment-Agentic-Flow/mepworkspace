@@ -42,32 +42,32 @@ describe("WBS GearPanel WBS name duplicate validations", () => {
 
   it("Test01 - Make sure that the duplicate WBS name error message is not displayed until the user tabs out of the name field", async () => {
     browser.driver.switchTo().activeElement().sendKeys(SLTGlobals.existingWBSTableName);
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlue()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 
   it("Test02 - Duplicate check has to be made as soon as the user tabs out of the name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRed()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRedGearPanel()).toBe(true);
   });
 
   it("Test03 - Verify the duplicate error string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getWBSNamelErrorStringGearPane()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
+    expect(await wbsItemsPage.getWBSNameErrorStringGearPanel()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
   });
 
   it("Test04 - WBS name should be case insensitive", async () => {
     await wbsItemsPage.editWBSNameGearPanel(SLTGlobals.existingWBSTableName.toLocaleUpperCase());
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRed()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomRedGearPanel()).toBe(true);
   });
 
   it("Test05 - Verify the duplicate error string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getWBSNamelErrorStringGearPane()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
+    expect(await wbsItemsPage.getWBSNameErrorStringGearPanel()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
   });
 
   it("Test06 - Duplicate error message should disappear upon entering a valid name", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB);
-    expect(await wbsItemsPage.isWBSNameFieldBorderBottomWhite()).toBe(true);
+    expect(await wbsItemsPage.isWBSNameFieldBorderBottomWhiteGearPanel()).toBe(true);
   });
 
 });

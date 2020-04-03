@@ -30,14 +30,14 @@ describe("Description field min and max length validations", () => {
 
   it("Test01 - Make sure that WBS description field has no min length restrictions", async () => {
     await browser.sleep(3000);
-    await wbsItemsPage.enterDescription(generateUniqueName(1));
+    await wbsItemsPage.enterWBSItemDescription(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(false);
   });
 
   it("Test02 - WBS description field has to accept upto 200 characters", async () => {
-    await wbsItemsPage.clearDescription(0);
-    await wbsItemsPage.enterDescription(generateUniqueName(200));
+    await wbsItemsPage.clearWBSItemDescription(0);
+    await wbsItemsPage.enterWBSItemDescription(generateUniqueName(200));
     expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(false);
   });
 
@@ -47,7 +47,7 @@ describe("Description field min and max length validations", () => {
   });
 
   it("Test04 - Verify the max length error string displayed under the description field", async () => {
-    expect(await wbsItemsPage.getDescriptionErrorString()).toBe(jsonCommon.errorString.maxLength200char);
+    expect(await wbsItemsPage.getWBSItemDescriptionErrorString()).toBe(jsonCommon.errorString.maxLength200char);
   });
 
   it("Test05 - Add level button should be in the disabled state when there is a max length error in the WBS description field", async () => {
