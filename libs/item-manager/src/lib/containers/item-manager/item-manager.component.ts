@@ -230,7 +230,7 @@ export class ItemManagerComponent implements OnInit {
   upsert(itemType, name, isEdit: boolean = false) {
     let itemManagerObject = new ItemManagerObject();
     
-    itemManagerObject = { ...itemManagerObject, name: name }
+    itemManagerObject = { ...itemManagerObject, name: name.trim() }
 
     if(this.activeElement && isEdit) {
       itemManagerObject.id = this.activeElement;
