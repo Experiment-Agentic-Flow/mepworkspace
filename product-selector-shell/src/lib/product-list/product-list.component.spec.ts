@@ -387,12 +387,11 @@ describe('ProductListComponent', () => {
       [ProductListMocks.parsedProduct, true, true, false, 3, 1, 0, 0],
       [ProductListMocks.parsedProduct, true, true, true, 3, -1, 0, 0],
       [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
-      [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
       [ProductListMocks.parsedProduct, true, true, true, 4, 11, 1, 1],
       [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1],
       [ProductListMocks.parsedProduct, true, true, true, 4, 17, 1, 1]
     )
-    .it(
+    .fit(
       'preselect element in Edit mode',
       (
         editProduct: Product,
@@ -425,6 +424,14 @@ describe('ProductListComponent', () => {
         expect(
           (component as any).scrollToCorrectPosition
         ).toHaveBeenCalledTimes(callScroll);
+        if (callDispatch) {
+          const items = event.component.getDataSource().items();
+          const item = items[rowIndex];
+          let editProductIndex = event.component.getRowIndexByKey(rowIndex);
+          expect(
+            (component as any).dispatchSelectedElement
+          ).toHaveBeenCalledWith({ ...item, index: ++editProductIndex });
+        }
       }
     );
 

@@ -157,7 +157,7 @@ export class ProductListComponent implements OnInit {
     }
 
     // get edit element from data grid
-    const editProductIndex = event.component.getRowIndexByKey(
+    let editProductIndex = event.component.getRowIndexByKey(
       this.editProduct.id
     );
     const preselectedRow = event.component.getRowElement(editProductIndex);
@@ -180,7 +180,10 @@ export class ProductListComponent implements OnInit {
     this.validationLoadData.firstTimeEdit = false;
 
     // dispacth the selected element
-    this.dispatchSelectedElement(preselectRowData);
+    this.dispatchSelectedElement({
+      ...preselectRowData,
+      index: ++editProductIndex
+    });
 
     if (editProductIndex <= this.middleAditionalIndex) {
       return;
