@@ -8,7 +8,7 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/'
+  apiUrl: 'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/'
 };
 
 /*
