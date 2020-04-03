@@ -38,7 +38,7 @@ export class TicksheetPage {
   itemsDropDownOptions = this.itemSelectCell.element(by.tagName('ng-dropdown-panel')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1).all(by.css('div[class^="ng-option ng-option-child"]'));
   itemSelectInputBox = this.itemSelectCell.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
   addTakeoffRow = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class="row add-takeoff-row"]'));
-  sizeSelectCell = this.addTakeoffRow.all(by.css('dx-select-box[class^="grid-takeoff grid-takeoff-size"]')).last().element(by.css('input[class="dx-texteditor-input"]'));
+  sizeSelectCell = this.addTakeoffRow.all(by.css('[class^="grid-takeoff grid-takeoff-size"]')).last().element(by.tagName('input'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
   backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
@@ -59,8 +59,8 @@ export class TicksheetPage {
   itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
   itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDivNewTakeoff'));
 
-  sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
-  sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
+  sizeDropDownList = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ticksheetItemSelect grid-takeoff grid-takeoff-size"]'));
+  sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class="ng-option"]'));
 
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid =  browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
