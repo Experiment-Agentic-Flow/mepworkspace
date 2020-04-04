@@ -15,6 +15,7 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 
 const jsonWBSItemsData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
+const jsonWBSCreationData = require('../../wbsCreationWizard/testData/data.json');
 
 const wbsItemsPage = new WBSItemsPage();
 const systemLevelTablePage = new SystemLevelTablePage();
@@ -47,7 +48,7 @@ describe("WBS GearPanel WBS level duplicate validations", () => {
 
   it("Test02 - Verify the duplicate WBS level name error string displayed in the settings panel", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getWBSLevelNameErrorStringGearPanel(0)).toBe(jsonWBSItemsData.errorString.duplicateWBSLevel);
+    expect(await wbsItemsPage.getWBSLevelNameErrorStringGearPanel(0)).toBe(jsonWBSCreationData.errorString.duplicateWBSLevel);
   });
 
   it("Test03 - Verify the number of duplicate WBS level errors - Case 1", async () => {

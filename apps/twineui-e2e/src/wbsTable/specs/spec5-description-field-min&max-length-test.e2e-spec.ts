@@ -38,7 +38,7 @@ describe("Description field min and max length validations", () => {
   it("Test02 - WBS description field has to accept upto 200 characters", async () => {
     await wbsItemsPage.clearWBSItemDescription(0);
     await wbsItemsPage.enterWBSItemDescription(generateUniqueName(200));
-    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(false);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test03 - WBS description field must be no more than 200 characters long", async () => {
