@@ -33,7 +33,7 @@
     "whiteBorderBottom": "rgba(234, 234, 239, 1)",
     "greyBorderBottom": "rgb(157, 157, 166)"
   },
-  "borderBottomRgba": {
+  "borderBottomRgba": { 
     "blueBorderBottom": "rgba(0, 154, 217, 1)",
     "redBorderBottom": "rgba(231, 43, 45, 1)",
     "whiteBorderBottom": "rgba(255, 255, 255, 1)",

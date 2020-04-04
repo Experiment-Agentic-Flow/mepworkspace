@@ -326,7 +326,6 @@ export class WBSItemsPage {
 
   public async isWBSNameFieldBorderBottomWhiteGearPanel(): Promise<boolean> {
     let result = await this.gearPanelWBSNameBar.getCssValue("border-bottom-color");
-    await console.log("VAlue:"+ result);
 
     if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
       return true;

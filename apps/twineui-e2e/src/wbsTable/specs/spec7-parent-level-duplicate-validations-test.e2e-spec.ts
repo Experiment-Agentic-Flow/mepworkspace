@@ -74,7 +74,6 @@ describe("Duplicate code and description check 1", () => {
   });
 
   it("Test08 - Verify the duplicate description error string", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await wbsItemsPage.getWBSItemDescriptionErrorString()).toBe(jsonWBSItemsData.errorString.duplicateDescription);
   });
 

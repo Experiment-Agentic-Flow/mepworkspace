@@ -15,6 +15,7 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 
 const jsonWBSItemsData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
+const jsonWBSCreationData = require('../../wbsCreationWizard/testData/data.json');
 
 const wbsItemsPage = new WBSItemsPage();
 const systemLevelTablePage = new SystemLevelTablePage();
@@ -52,7 +53,7 @@ describe("WBS GearPanel WBS name duplicate validations", () => {
 
   it("Test03 - Verify the duplicate error string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getWBSNameErrorStringGearPanel()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
+    expect(await wbsItemsPage.getWBSNameErrorStringGearPanel()).toBe(jsonWBSCreationData.errorString.duplicateWBSName);
   });
 
   it("Test04 - WBS name should be case insensitive", async () => {
@@ -62,7 +63,7 @@ describe("WBS GearPanel WBS name duplicate validations", () => {
 
   it("Test05 - Verify the duplicate error string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsItemsPage.getWBSNameErrorStringGearPanel()).toBe(jsonWBSItemsData.errorString.duplicateWBSName);
+    expect(await wbsItemsPage.getWBSNameErrorStringGearPanel()).toBe(jsonWBSCreationData.errorString.duplicateWBSName);
   });
 
   it("Test06 - Duplicate error message should disappear upon entering a valid name", async () => {
