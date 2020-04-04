@@ -210,13 +210,6 @@ export class GridRowManagerService<T extends { id: string }> {
     return id;
   }
 
-  /**
-   * Export grid to Excel (excludes auto-inserted row).
-   */
-  exportToExcel() {
-    this.dataGrid.instance.exportToExcel(false);
-  }
-
   private onOptionChanged = (e) => {
     // Maintain "inserted" as the primary sort so that a newly added row always appear at the required position.
     if (e.fullName.indexOf('.sortOrder') > 1) {
