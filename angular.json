@@ -994,7 +994,18 @@
           "options": {
             "main": "libs/twine-libraries/src/test.ts",
             "tsConfig": "libs/twine-libraries/tsconfig.spec.json",
-            "karmaConfig": "libs/twine-libraries/karma.conf.js"
+            "karmaConfig": "libs/twine-libraries/karma.conf.js",
+            "codeCoverageExclude": [
+              "libs/twine-libraries/src/lib/common/ui-commands/**/*.ts",
+              "libs/twine-libraries/src/lib/common/errormessages/**/*.ts",
+              "libs/twine-libraries/src/lib/utils/common/**/*.ts",
+              "libs/twine-libraries/src/lib/common/reactive/**/*.ts",
+              "libs/twine-libraries/src/lib/common/ribbonbar/**/*.ts",
+              "libs/twine-libraries/src/lib/common/directives/on-keys/**/*.ts",
+              "libs/twine-libraries/src/lib/common/localization/**/*.ts",
+              "libs/twine-libraries/src/lib/common/autoComplete/**/*.ts",
+              "libs/twine-libraries/src/lib/common/directives/text-input/**/*.ts"
+            ]
           }
         },
         "lint": {
@@ -1579,31 +1590,31 @@
           "style": "scss"
         }
       },
-      "root": "apps/livecount-custom-elements",
-      "sourceRoot": "apps/livecount-custom-elements/src",
+      "root": "apps/livecountcustomelements",
+      "sourceRoot": "apps/livecountcustomelements/src",
       "prefix": "hcworkspace",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "outputPath": "dist/apps/livecount-custom-elements",
+            "outputPath": "dist/apps/livecountcustomelements",
             "deleteOutputPath": false,
             "index": "",
-            "main": "apps/livecount-custom-elements/src/main.ts",
-            "polyfills": "apps/livecount-custom-elements/src/polyfills.ts",
-            "tsConfig": "apps/livecount-custom-elements/tsconfig.app.json",
+            "main": "apps/livecountcustomelements/src/main.ts",
+            "polyfills": "apps/livecountcustomelements/src/polyfills.ts",
+            "tsConfig": "apps/livecountcustomelements/tsconfig.app.json",
             "aot": false,
-            "assets": ["apps/livecount-custom-elements/src/assets"],
-            "styles": ["apps/livecount-custom-elements/src/styles.scss"],
+            "assets": ["apps/livecountcustomelements/src/assets"],
+            "styles": ["apps/livecountcustomelements/src/styles.scss"],
             "scripts": ["canvaslib/mep.canvas.js"]
           },
           "configurations": {
             "dev": {
-              "outputPath": "dist/apps/livecount-custom-elements/prod",
+              "outputPath": "dist/apps/livecountcustomelements/prod",
               "fileReplacements": [
                 {
-                  "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
-                  "with": "apps/livecount-custom-elements/src/environments/environment.prod.ts"
+                  "replace": "apps/livecountcustomelements/src/environments/environment.ts",
+                  "with": "apps/livecountcustomelements/src/environments/environment.prod.ts"
                 }
               ],
               "optimization": true,
@@ -1629,11 +1640,11 @@
               ]
             },
             "stg": {
-              "outputPath": "dist/apps/livecount-custom-elements/prod",
+              "outputPath": "dist/apps/livecountcustomelements/prod",
               "fileReplacements": [
                 {
-                  "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
-                  "with": "apps/livecount-custom-elements/src/environments/environment.prod.ts"
+                  "replace": "apps/livecountcustomelements/src/environments/environment.ts",
+                  "with": "apps/livecountcustomelements/src/environments/environment.prod.ts"
                 }
               ],
               "optimization": true,
@@ -1659,11 +1670,11 @@
               ]
             },
             "production": {
-              "outputPath": "dist/apps/livecount-custom-elements/prod",
+              "outputPath": "dist/apps/livecountcustomelements/prod",
               "fileReplacements": [
                 {
-                  "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
-                  "with": "apps/livecount-custom-elements/src/environments/environment.prod.ts"
+                  "replace": "apps/livecountcustomelements/src/environments/environment.ts",
+                  "with": "apps/livecountcustomelements/src/environments/environment.prod.ts"
                 }
               ],
               "optimization": true,
@@ -1693,37 +1704,37 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "livecount-custom-elements:build"
+            "browserTarget": "livecountcustomelements:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "livecount-custom-elements:build:production"
+              "browserTarget": "livecountcustomelements:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "livecount-custom-elements:build"
+            "browserTarget": "livecountcustomelements:build"
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "apps/livecount-custom-elements/tsconfig.app.json",
-              "apps/livecount-custom-elements/tsconfig.spec.json"
+              "apps/livecountcustomelements/tsconfig.app.json",
+              "apps/livecountcustomelements/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!apps/livecount-custom-elements/**"]
+            "exclude": ["**/node_modules/**", "!apps/livecountcustomelements/**"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "apps/livecount-custom-elements/src/test.ts",
-            "tsConfig": "apps/livecount-custom-elements/tsconfig.spec.json",
-            "karmaConfig": "apps/livecount-custom-elements/karma.conf.js",
-            "polyfills": "apps/livecount-custom-elements/src/polyfills.ts",
+            "main": "apps/livecountcustomelements/src/test.ts",
+            "tsConfig": "apps/livecountcustomelements/tsconfig.spec.json",
+            "karmaConfig": "apps/livecountcustomelements/karma.conf.js",
+            "polyfills": "apps/livecountcustomelements/src/polyfills.ts",
             "styles": [],
             "scripts": [],
             "assets": []
