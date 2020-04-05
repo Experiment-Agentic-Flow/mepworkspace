@@ -22,7 +22,7 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-describe('WbsItemsRowComponent', () => {
+fdescribe('WbsItemsRowComponent', () => {
   let component: WbsItemRowComponent;
   let fixture: ComponentFixture<WbsItemRowComponent>;
   let wbsItems: WbsTypeDto;
@@ -35,16 +35,22 @@ describe('WbsItemsRowComponent', () => {
       get createdId$() {
         return of(undefined);
       },
-      get getUpdated$(){
+      get getUpdated$() {
         return of(undefined);
       },
-      deleteWbsItem: () => {},
-      clearCreatedWbsItem: () => {},
-      clearUpdatedWbsItem: () => {}
+      deleteWbsItem: () => { },
+      clearCreatedWbsItem: () => { },
+      clearUpdatedWbsItem: () => { },
+      createWbsItem: () => { },
+      editWbsItem: () => { }
     };
 
+    const wbsServiceStub = <any>{
+      delete: () => { }
+    }
+
     const libraryItemsFacadeStub: CostLibraryItemService = <any>{
-      checkWbsIsInUse() {}
+      checkWbsIsInUse() { }
     };
 
     TestBed.configureTestingModule({
@@ -66,10 +72,10 @@ describe('WbsItemsRowComponent', () => {
         WbsSettingsLevelComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        { provide: WbsService },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: SystemwbsesFacade },
         { provide: CostLibraryItemService, useFactory: () => libraryItemsFacadeStub },
         { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } }
@@ -85,13 +91,44 @@ describe('WbsItemsRowComponent', () => {
     fixture.detectChanges();
   });
 
-  xit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call ngOnInit', () => {
+    let wbsItemsFacade = TestBed.get(WbsItemsFacade);
+    let wbs = new WbsVM();
+    wbs.name = 'wbs1';
+    wbs.id = '01';
+    wbs.code = '001';
+
+    component.wbs = new EditingWbsRow();
+    component.wbs.wbs = new WbsVM();
+    component.wbs.nameLogic.setInitialValue('wbs1');
+    component.wbs.codeLogic.setInitialValue('001');
+    component.wbs.lastFocusElement = ({} as FocusEvent).relatedTarget as HTMLElement;
+    component.wbsRowItem.nativeElement = component.wbs.lastFocusElement;
+
+    spyOnProperty(wbsItemsFacade, 'getCreated$', 'get').and.returnValue(of(wbs));
+    let spy = spyOn(wbsItemsFacade, 'clearCreatedWbsItem');
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+
+    wbs.id = '01';
+    wbs.lastModified = new Date();
+    wbs.lastModifiedBy = 'user 1';
+
+    spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbs));
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  })
   it('should validate code key', () => {
     component.wbs.codeLogic.value = 'abcdefghijklmnopqrstuvwxyzabcde';
+    component.wbs.nameLogic.value = 'name';
+    component.wbs.nameLogic.errorCode = 'wbsItemDescriptionAlreadyExists'
     component.validateCodeKey();
+
+    component.wbs.nameLogic.errorCode = 'wbsItemDescriptionAlreadyExists';
     expect(component.wbs.codeLogic.errorCode).toBeTruthy();
     component.setErrorId();
   });
@@ -105,17 +142,17 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should validate onKeyUp Expand or collapse', () => {
-    component.onKeyupExpandOrCollapse(({ keycode: Key.Enter } as unknown) as KeyboardEvent);
+    component.onKeyupExpandOrCollapse({ keyCode: Key.Enter } as KeyboardEvent);
     component.onExpandOrCollapseClick();
     fixture.detectChanges();
 
-    component.onKeyupExpandOrCollapse(({ keycode: Key.Space } as unknown) as KeyboardEvent);
+    component.onKeyupExpandOrCollapse({ keyCode: Key.Space } as KeyboardEvent);
     component.onExpandOrCollapseClick();
     fixture.detectChanges();
   });
 
   it('should validate onKeyPress Wbs Control', () => {
-    component.onKeyPressWbsRowControl(new KeyboardEvent('Key.Space'));
+    component.onKeyPressWbsRowControl({ keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
 
     fixture.detectChanges();
   });
@@ -129,10 +166,30 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('on tab add child event', () => {
-    component.onTabAddChildLevel(({ keycode: Key.Space } as unknown) as KeyboardEvent);
+    component.onTabAddChildLevel({ keyCode: Key.Space } as KeyboardEvent);
     component.addChildLevels();
     expect(component.addChildLevels).toBeTruthy();
     fixture.detectChanges();
+
+    component.onTabAddChildLevel({ keyCode: Key.Enter } as KeyboardEvent);
+    component.addChildLevels();
+    expect(component.addChildLevels).toBeTruthy();
+    fixture.detectChanges();
+
+    component.wbs.wbs = new WbsVM();
+    component.wbs.wbs.id = '1';
+    component.wbs.levelNo = 0;
+    component.wbs.codeLogic.setInitialValue('001');
+    let wbs = new EditingWbsRow();
+    wbs.wbs = new WbsVM();
+    wbs.wbs.name = 'wbs1';
+    wbs.wbs.id = '01';
+    wbs.wbs.code = '001';
+    component.wbs.children.push(wbs);
+    component.allWbses = new Array<EditingWbsRow>();
+
+    component.wbsHierarchies = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
+
 
     component.onTabAddChildLevel(({ keycode: Key.Enter } as unknown) as KeyboardEvent);
     component.addChildLevels();
@@ -166,6 +223,10 @@ describe('WbsItemsRowComponent', () => {
 
     component.parentWbses = [component.wbs, wbs];
     component.wbs.codeLogic.validateBlur();
+
+    component.wbs.codeLogic.setInitialValue('11');
+    expect(component.wbs.codeLogic.validateBlur()).toBeTruthy();
+
   });
 
   it('should show delete confirmation model', () => {
@@ -187,6 +248,20 @@ describe('WbsItemsRowComponent', () => {
 
     component.moreClicked(MoreKeys.Delete);
     expect(component.wbsItemsDeleteConfirmModal.show).toHaveBeenCalled();
+
+    component.wbs = new EditingWbsRow();
+    component.wbs.nameLogic.setInitialValue('wbs1');
+    component.parentWbses = new Array();
+    component.parentWbses.push(component.wbs);
+    let wbs = new EditingWbsRow();
+    wbs.wbs = null;
+    //wbs.wbs.code='001';
+    component.parentWbses.push(wbs);
+    component.allWbses = component.parentWbses;
+
+    let spy = spyOn(component, 'deleteWbs');
+    component.moreClicked(MoreKeys.Delete);
+    expect(spy).toHaveBeenCalled();
   });
 
   it('check for duplication', () => {
@@ -227,4 +302,183 @@ describe('WbsItemsRowComponent', () => {
     fixture.detectChanges();
     component.wbsCantDeleteConfirmOk();
   });
+
+  it('Should save or update wbs', () => {
+    let wbs = new EditingWbsRow();
+    wbs.wbs = new WbsVM();
+    wbs.codeLogic.setInitialValue('111');
+    let wbsItemsFacade = TestBed.get(WbsItemsFacade);
+    let spy1 = spyOn(wbsItemsFacade, 'createWbsItem');
+
+    component.SaveOrUpdate(wbs);
+    expect(spy1).toHaveBeenCalled();
+
+    wbs.wbs.id = '5';
+    wbs.codeLogic.setInitialValue('100');
+    wbs.codeLogic.dirty = true;
+    wbs.nameLogic.setInitialValue('new name');
+    wbs.nameLogic.dirty = true;
+    let spy = spyOn(wbsItemsFacade, 'editWbsItem');
+
+    component.SaveOrUpdate(wbs);
+    expect(spy).toHaveBeenCalled();
+
+  })
+
+  it('should be able to get background color', () => {
+    expect(component.getBackgroundColor(1)).toMatch('E0E0E0');
+    expect(component.getBackgroundColor(2)).toMatch('E5E5E5');
+    expect(component.getBackgroundColor(3)).toMatch('E8E8E8');
+    expect(component.getBackgroundColor(4)).toMatch('F0F0F0');
+    expect(component.getBackgroundColor(5)).toMatch('F5F5F5');
+    expect(component.getBackgroundColor(6)).toMatch('F8F8F8');
+    expect(component.getBackgroundColor(7)).toMatch('FFFFFF');
+
+  })
+
+  it('Should focus out row', () => {
+    component.wbs = new EditingWbsRow();
+    component.wbs.isRowSelected = true;
+    component.wbs.nameLogic.setInitialValue('wbs1');
+    component.parentWbses = new Array();
+    component.parentWbses.push(component.wbs);
+    component.wbs.wbs = new WbsVM();
+    component.wbs.wbs.id = '1';
+    component.wbs.lastFocusElement = ({ relatedTarget: new EventTarget() } as FocusEvent).relatedTarget as HTMLElement;
+    component.wbsRowItem.nativeElement = component.wbs.lastFocusElement;
+
+    component.rowFocusOut({ relatedTarget: new EventTarget() } as FocusEvent);
+    fixture.detectChanges();
+
+    //component.wbs.
+  })
+
+  it('Should delete wbs', () => {
+    component.wbs = new EditingWbsRow();
+    component.wbs.nameLogic.setInitialValue('wbs1');
+    component.parentWbses = new Array();
+    component.parentWbses.push(component.wbs);
+    let wbs = new EditingWbsRow();
+    wbs.wbs = new WbsVM();
+    wbs.wbs.id = '001';
+    component.parentWbses.push(wbs);
+    component.allWbses = component.parentWbses;
+    component.wbs.wbs = wbs.wbs;
+
+    let spy=spyOn(component,'deleteWbsFromCollection');
+    component.deleteWbs();
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
+  })
+
+  it('should be able to get levels for deletion', () => {
+    let wbs = new EditingWbsRow();
+    wbs.wbs = new WbsVM();
+    wbs.wbs.name = 'wbs1';
+    wbs.wbs.id = '01';
+    wbs.wbs.code = '001';
+    let levels = new EditingWbsRow();
+    levels.children.push(wbs);
+    component.deleteLevels = [...levels.children];
+
+    component.getLevelsForDeletion(levels);
+    fixture.detectChanges();
+
+  })
+
+  it('should cancel the wbs items delete', () => {
+    component.wbs = new EditingWbsRow();
+    component.wbs.codeLogic.setInitialValue('avHADTRGRHTRGAMSBMCWUIDVYWEFJWVFYUFGWEFWEFH')
+    component.wbs.codeLogic.errorCode = 'fieldMustBeFewerChars';
+    let spy = spyOn(component.wbs, 'setFocusOnErrorElement');
+
+    component.wbsItemsDeleteConfirmCancel();
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
+  })
+
+  it('should confirm wbs item delete', () => {
+    component.wbs = new EditingWbsRow();
+    component.wbs.wbs = new WbsVM();
+    component.wbs.wbs.id = '1';
+    let wbsService = TestBed.get(WbsService);
+    spyOn(wbsService, 'delete').and.returnValue(of(true));
+    let spy = spyOn(component, 'deleteWbs');
+    component.wbsItemsDeleteConfirmOk();
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
+  })
+
+  it('should focus wbs Item', () => {
+    component.wbs = new EditingWbsRow();
+    component.wbs.codeLogic.setInitialValue('new');
+    component.wbs.nameLogic.setInitialValue('name');
+    component.wbsRowPageX = 1;
+    component.wbsRowPageY = 1;
+
+    component.wbsItemRowFocus({ currentTarget: new EventTarget } as FocusEvent, true);
+    fixture.detectChanges();
+
+    expect(component.wbsRowPageX).toBe(1);
+
+    component.wbs.codeLogic.setInitialValue('avHADTRGRHTRGAMSBMCWUIDVYWEFJWVFYUFGWEFWEFH')
+    component.wbs.codeLogic.errorCode = 'fieldMustBeFewerChars';
+    component.allWbses = new Array<EditingWbsRow>();
+    component.allWbses.push(component.wbs);
+    component.wbsItemRowFocus({ currentTarget: new EventTarget } as FocusEvent, true);
+    fixture.detectChanges();
+
+  })
+
+  it('on WbsRow MouseDown', () => {
+    component.onWbsRowMouseDown({ pageX: 1, pageY: 2 } as MouseEvent);
+    fixture.detectChanges();
+
+    expect(component.wbsRowPageX).toBe(1);
+    expect(component.wbsRowPageY).toBe(2);
+
+  })
+
+  it('On wbsHierarchy Name Click', () => {
+    component.wbsHierarchyNameClick({} as Event);
+    fixture.detectChanges();
+
+    expect(component.wbsHierarchyNameFocusByClick).toBeTruthy();
+  })
+
+  it('On wbsHierarchy Name Focus', () => {
+    component.wbs = new EditingWbsRow();
+    component.wbs.codeLogic.setInitialValue('new');
+    component.wbs.nameLogic.setInitialValue('name');
+    component.wbsHierarchyNameFocus({} as FocusEvent);
+  })
+
+  it('should check whether the children has error', () => {
+    let wbs = new EditingWbsRow();
+    wbs.wbs = new WbsVM();
+    wbs.wbs.name = 'wbs1';
+    wbs.wbs.id = '01';
+    wbs.wbs.code = '001';
+    let levels = new EditingWbsRow();
+    levels.children.push(wbs);
+    component.deleteLevels = [...levels.children];
+
+    expect(component.childrenHasError(levels)).toBeFalsy();
+  })
+
+  it('On wbs cant delete', () => {
+    component.wbs = new EditingWbsRow();
+    component.wbs.codeLogic.setInitialValue('avHADTRGRHTRGAMSBMCWUIDVYWEFJWVFYUFGWEFWEFH')
+    component.wbs.codeLogic.errorCode = 'fieldMustBeFewerChars';
+    let spy = spyOn(component.wbs, 'setFocusOnErrorElement');
+
+    component.wbsCantDeleteConfirmOk();
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
+
+  })
 });
