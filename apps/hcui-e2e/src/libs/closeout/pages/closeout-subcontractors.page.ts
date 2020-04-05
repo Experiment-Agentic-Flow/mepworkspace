@@ -12,7 +12,12 @@ export class CloseoutSubcontractorsPage {
   subTotal = browser.element(by.css('.subtotal-section'));
   totalCost = browser.element(by.css('.total-cost-subgroup'));
   projectTotal = browser.element.all(by.css('.total-value')).last();
-
+  taxTextBox = browser.element(by.id('tax'));
+  overheadTextBox = browser.element(by.id('overhead'));
+  markupTextBox = browser.element(by.id('markup'));
+  taxTitle = browser.element.all(by.css('.footer-percentage .overhead-label')).get(2);
+  overheadTitle = browser.element.all(by.css('.footer-percentage .overhead-label')).get(1);
+  markupTitle = browser.element.all(by.css('.footer-percentage .overhead-label')).get(0)
 
   async clickAddSubcontractorGroupButton() : Promise<void>{
     await this.addSubcontractorGroupButton.click();
@@ -43,6 +48,54 @@ export class CloseoutSubcontractorsPage {
 
   async getProjectTotal(): Promise<string> {
     return await this.projectTotal.getText();
+  }
+
+  async isTaxTitleDisplayed(): Promise<boolean> {
+    return this.taxTitle.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isOverheadTitleDisplayed(): Promise<boolean> {
+    return this.overheadTitle.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isMarkupTitleDisplayed(): Promise<boolean> {
+    return this.markupTitle.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isTaxTextboxDisplayed(): Promise<boolean> {
+    return this.taxTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isOverheadTextboxDisplayed(): Promise<boolean> {
+    return this.overheadTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isMarkupTextboxDisplayed(): Promise<boolean> {
+    return this.markupTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
   }
 
 }; 

@@ -29,6 +29,10 @@ export class CloseoutRentalEquipmentPage {
   rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
   deleteEquipmentImage = browser.element(by.id('deleteEquipmentImage'));
+  taxTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Tax"]'));
+  overheadTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Overhead"]'));
+  taxTextBoxes = browser.element.all(by.css('[data-test-field="tax"]'));
+  overheadTextBoxes = browser.element.all(by.css('[data-test-field="overhead"]'));
 
   getDeleteEquipmentImage(rowNumber: number): ElementFinder {
     return this.getRequiredRow(rowNumber).element(by.id('deleteEquipmentImage'));
@@ -154,4 +158,33 @@ export class CloseoutRentalEquipmentPage {
   async getOverheadsButtonText(): Promise<string> {
     return await this.overheadsButton.getText();
   }
+
+  async isTaxColumnTitleDisplayed(): Promise<boolean> {
+    return this.taxTitle.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isOverheadColumnTitleDisplayed(): Promise<boolean> {
+    return this.overheadTitle.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isTaxColumnTextboxesDisplayed(): Promise<number> {
+    return this.taxTextBoxes.count().then((cnt) => {
+        return cnt;
+    });
+  }
+
+  async isOverheadColumnTextboxesDisplayed(): Promise<number> {
+    return this.overheadTextBoxes.count().then((cnt) => {
+        return cnt;
+    });
+  }
+
 }; 

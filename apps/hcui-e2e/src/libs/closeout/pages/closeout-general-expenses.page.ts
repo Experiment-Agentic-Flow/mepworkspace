@@ -19,6 +19,10 @@ export class CloseoutGeneralExpensesPage {
   equipmentInitialCost = browser.element.all(by.css('.closeout-footer-value')).first();
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
   projectTotal = browser.element.all(by.css('.total-value')).last();
+  taxTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Tax"]'));
+  overheadTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Overhead"]'));
+  taxTextBoxes = browser.element.all(by.css('[data-test-field="tax"]'));
+  overheadTextBoxes = browser.element.all(by.css('[data-test-field="overhead"]'));
 
   async clickAddOverheadButton(): Promise<void> {
     await this.addOverheadButton.click();
@@ -74,6 +78,34 @@ export class CloseoutGeneralExpensesPage {
 
   async getEstimateTotalTitleText(): Promise<string> {
     return await this.estimateTotalTitle.getText();
+  }
+
+  async isTaxColumnTitleDisplayed(): Promise<boolean> {
+    return this.taxTitle.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isOverheadColumnTitleDisplayed(): Promise<boolean> {
+    return this.overheadTitle.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isTaxColumnTextboxesDisplayed(): Promise<number> {
+    return this.taxTextBoxes.count().then((cnt) => {
+        return cnt;
+    });
+  }
+
+  async isOverheadColumnTextboxesDisplayed(): Promise<number> {
+    return this.overheadTextBoxes.count().then((cnt) => {
+        return cnt;
+    });
   }
 
 }; 
