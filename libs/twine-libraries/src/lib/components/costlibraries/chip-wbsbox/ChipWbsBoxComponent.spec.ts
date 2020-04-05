@@ -21,11 +21,11 @@ import { TextInputErrorComponent } from '../../../common/textinput/TextInputErro
 import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
 import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
 import { By } from '@angular/platform-browser';
-import { ChangeDetectorRef, Input } from '@angular/core';
+import { ChangeDetectorRef, Input, ElementRef, QueryList } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-describe(ChipWbsBoxComponent.name, () => {
+fdescribe(ChipWbsBoxComponent.name, () => {
   let component: ChipWbsBoxComponent;
   let fixture: ComponentFixture<ChipWbsBoxComponent>;
 
@@ -59,6 +59,7 @@ describe(ChipWbsBoxComponent.name, () => {
 
   // TODO: Find out why sometimes it fails w/ null caller of getBoundingClientRect() elsewhere
   it('should create', () => {
+    component.isReadOnly=true;
     expect(component).toBeTruthy();
   });
 
@@ -86,7 +87,7 @@ describe(ChipWbsBoxComponent.name, () => {
     expect(component.textInput.hasError).toBeFalsy();
   });
 
-  xit('should not create with chip-wbs more than 30 char length', () => {
+  it('should not create with chip-wbs more than 30 char length', () => {
     const longText = '012345678901234567890123456789a';
 
     component.textInput.value = longText;
@@ -196,6 +197,11 @@ describe(ChipWbsBoxComponent.name, () => {
     component.setInputWidth();
     fixture.detectChanges();
 
+    let str={style:{width:'',minWidth:''},readOnly:false,offsetLeft:''};
+    component.inputElem=new ElementRef(str);
+    component.setInputWidth();
+    fixture.detectChanges();
+
     let obj1 = new ChipItem('1', 'east', component.config);
     component.items.push(obj1);
     component.setInputWidth();
@@ -266,6 +272,8 @@ describe(ChipWbsBoxComponent.name, () => {
 
   it('should remove chip item', () => {
     const spy = spyOn(component.onCostCenterRemove, 'emit');
+    component.items.push({ id: '1', text: 'West' } as ChipItem);
+    component.items.push({ id: '2', text: 'east' } as ChipItem);
     component.items.push({ id: '2', text: 'east' } as ChipItem);
     component.removeChip('2');
     component.items.push({ id: '2', text: 'east' } as ChipItem);
@@ -287,6 +295,9 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   it('should be focused on wbs-chip box', () => {
+    let str="new";
+    component.inputElem=new ElementRef(str);
+    component.chipComPonentChildrenList=new QueryList<ChipComponent>();
     component.onInputDivFocus();
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
@@ -314,13 +325,18 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   it('should remove duplicate error', () => {
+
+    component.textInput.errorCode = 'costCenterAlreadyExists';
+    let spy=spyOn(component.onErrorValidator,'emit');
+    component.checkClearDuplicateError();
+    expect(spy).toHaveBeenCalled();
+
     component.config = new InputChipConfig(false);
     let obj = new ChipItem('1', 'west', component.config);
     let obj1 = new ChipItem('2', 'east', component.config);
     component.items.push(obj);
     component.items.push(obj1);
 
-    const spy = spyOn(component.onErrorValidator, 'emit');
     const item = component.items.find(i => i.id === '2');
     component.textInput.value = 'west';
     item.text = component.textInput.value;
@@ -339,6 +355,14 @@ describe(ChipWbsBoxComponent.name, () => {
     component.disableEditWhileAdding(false);
     fixture.detectChanges();
     expect(component.textInput.hasValue).toBeTruthy();
+
+    component.disableEditWhileAdding(true);
+    fixture.detectChanges();
+
+    component.textInput.value = undefined;
+    component.disableEditWhileAdding(true);
+    fixture.detectChanges();
+    expect(component.textInput.hasValue).toBeFalsy();
   });
   it('should get next input control', () => {
     component.textInput.value = 'test';

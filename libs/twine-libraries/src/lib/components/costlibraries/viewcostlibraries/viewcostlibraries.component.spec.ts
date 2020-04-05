@@ -15,6 +15,7 @@ import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -74,6 +75,7 @@ describe(ViewCostLibrariesComponent.name, () => {
   describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
+      let costLibrary:CostLibraryDto[]=[];
       spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
@@ -84,6 +86,11 @@ describe(ViewCostLibrariesComponent.name, () => {
   });
 
   it('should display more menu items', () => {
+    component.getMoreItems(library);
+    fixture.detectChanges();
+    expect(component.moreMenuItems).toBeTruthy();
+
+    library.isOnline=true;
     component.getMoreItems(library);
     fixture.detectChanges();
     expect(component.moreMenuItems).toBeTruthy();
@@ -98,6 +105,11 @@ describe(ViewCostLibrariesComponent.name, () => {
 
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
     component.moreClicked('Enable Library Sharing', library);
+    fixture.detectChanges();
+    expect(editCostTypeSpy).toHaveBeenCalled();
+
+    library.isOnline = false;
+    component.moreClicked('Disable Library Sharing', library);
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
   });
@@ -115,10 +127,17 @@ describe(ViewCostLibrariesComponent.name, () => {
   });
 
   it('should delete cost library', () => {
+    component.costLibraryDeleteConfirmModal=new BsConfirmModalComponent();
     const spy = spyOn(component, 'showCostLibraryDeleteConfirmModal')
     component.showDeletePopup(library);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should delete cost library', () => {
+    component.costLibraryDeleteConfirmModal=new BsConfirmModalComponent();
+    component.showCostLibraryDeleteConfirmModal();
+    fixture.detectChanges();
   });
 
   it('on Tab by space key should navigate to respective Cost Library page', () => {

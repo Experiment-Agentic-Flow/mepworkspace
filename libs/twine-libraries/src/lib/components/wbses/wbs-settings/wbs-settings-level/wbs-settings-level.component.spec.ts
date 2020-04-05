@@ -22,6 +22,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
 import { TextInput1Component } from 'libs/twine-libraries/src/lib/common/reactive/TextInput1Component';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
 
 describe('WbsSettingsLevelComponent', () => {
   let component: WbsSettingsLevelComponent;
@@ -113,46 +114,71 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevel.nameLogic.validateBlur();
   });
 
-  xit('Should focus based on hierarchy level',()=>{
+  it('Should focus based on hierarchy level',()=>{
+    let hierarchyLevels = [];
     let hierarchyLevel = new HierarchyLevel();
     hierarchyLevel.id = '1';
-    hierarchyLevel.nameLogic.setInitialValue('');
-    const spy = spyOn(component.saveHierarchy, 'emit').and.callThrough();
-    let event= {} as FocusEvent;
-    component.hierarchyLevelFocusOut(event);
-    expect(spy).toHaveBeenCalled();
+    hierarchyLevel.nameLogic.setInitialValue('Level 1');
+    hierarchyLevels.push(hierarchyLevel);
 
     hierarchyLevel = new HierarchyLevel();
     hierarchyLevel.id = '2';
     hierarchyLevel.nameLogic.setInitialValue('Level 2');
-    hierarchyLevel.nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
-    component.hierarchyLevelFocusOut(event);
-    expect(spy).toHaveBeenCalled();
+    hierarchyLevels.push(hierarchyLevel);
 
     hierarchyLevel = new HierarchyLevel();
     hierarchyLevel.id = '3';
     hierarchyLevel.nameLogic.setInitialValue('Level 3');
+    hierarchyLevels.push(hierarchyLevel);
+
+    component.hierarchyLevels = hierarchyLevels;
+
+    component.hierarchyLevel = new HierarchyLevel();
+    component.hierarchyLevel.id = '1';
+    component.hierarchyLevel.nameLogic.setInitialValue('');
+    let event= null;
+    component.hierarchyLevelFocusOut(event);
+
+    const spy = spyOn(component.saveHierarchy, 'emit').and.callThrough();
+    event= {} as FocusEvent;
+    component.hierarchyLevelFocusOut(event);
+    expect(spy).toHaveBeenCalled();
+
+    component.hierarchyLevel = new HierarchyLevel();
+    component.hierarchyLevel.id = '2';
+    component.hierarchyLevel.nameLogic.setInitialValue('Level 2');
+    component.hierarchyLevelFocusOut(event);
+    expect(spy).toHaveBeenCalled();
+
+    component.hierarchyLevel = new HierarchyLevel();
+    component.hierarchyLevel.id = '3';
+    component.hierarchyLevel.nameLogic.setInitialValue('A large name for hierarchy level to test error');
+    component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
+    let object: ChangeDetectorRef;
+    component.textInput=new TextInputComponent(object);
+    let nativeElement="new";
+    component.textInput.input=new ElementRef(nativeElement);
     component.hierarchyLevelFocusOut(event);
     expect(spy).toHaveBeenCalled();
     
   });
 
-  xit('Should focus based on hierarchy level',()=>{
+  it('Should focus based on hierarchy level',()=>{
     
-    let hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '1';
-    hierarchyLevel.nameLogic.setInitialValue('');
+    component.hierarchyLevel = new HierarchyLevel();
+    component.hierarchyLevel.id = '1';
+    component.hierarchyLevel.nameLogic.setInitialValue('');
     expect(component.validateHierarchyLevelKey()).toBeTruthy();
 
-    hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '2';
-    hierarchyLevel.nameLogic.setInitialValue('A large name for hierarchy level to test error');
+    component.hierarchyLevel = new HierarchyLevel();
+    component.hierarchyLevel.id = '2';
+    component.hierarchyLevel.nameLogic.setInitialValue('A large name for hierarchy level to test error');
     expect(component.validateHierarchyLevelKey()).toBeFalsy();
-    expect(this.hierarchyLevel.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
+    expect(component.hierarchyLevel.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
 
-    hierarchyLevel = new HierarchyLevel();
-    hierarchyLevel.id = '3';
-    hierarchyLevel.nameLogic.setInitialValue('Level 3');
+    component.hierarchyLevel = new HierarchyLevel();
+    component.hierarchyLevel.id = '3';
+    component.hierarchyLevel.nameLogic.setInitialValue('Level 3');
     expect(component.validateHierarchyLevelKey()).toBeTruthy();
   });
 });

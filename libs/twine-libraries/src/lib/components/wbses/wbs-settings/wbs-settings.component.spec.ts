@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { WbsSettingsComponent, HierarchyLevel } from './wbs-settings.component';
+import { WbsSettingsComponent, HierarchyLevel, WbsSettingsVM } from './wbs-settings.component';
 import { TwineCommonModule } from '../../../common/twine-common.module';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +9,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import { SystemwbsesFacade, WbsItemsFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsItemsFacade, WbsItem } from '@hcworkspace/twine-persist';
 import { WbsComponent } from '../../../containers/wbs/wbs.component';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
@@ -21,6 +21,7 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
+import { wbsItemsFacadeStub } from '../../../containers/wbs/wbs.component.spec';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
@@ -37,10 +38,10 @@ describe('WbsSettingsComponent', () => {
       get updateError$() {
         return of([]);
       },
-      loadAllSystemWbses() {},
-      updateWbsType(id: string, patch: JsonPatch) {},
-      clearWbsTypeUpdateError() {},
-      clearUpdatedWbsType() {}
+      loadAllSystemWbses() { },
+      updateWbsType(id: string, patch: JsonPatch) { },
+      clearWbsTypeUpdateError() { },
+      clearUpdatedWbsType() { }
     };
 
     const costLibraryServiceStub = <any>{
@@ -57,8 +58,8 @@ describe('WbsSettingsComponent', () => {
         return of(undefined);
       },
 
-      loadAll() {},
-      clearUpdatedWbsItem() {}
+      loadAll() { },
+      clearUpdatedWbsItem() { }
     };
 
     TestBed.configureTestingModule({
@@ -86,12 +87,85 @@ describe('WbsSettingsComponent', () => {
     component.wbsType = new WbsTypeVM();
     component.wbsType.name = 'Test';
     component.wbsType.id = '1';
+
+    let wbsType = new WbsTypeVM();
+    wbsType.name = 'Test wbs';
+    wbsType.id = '2';
+    component.wbsHierarchies.push(wbsType);
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('Should test call on ngOnInit - getUpdated$', () => {
+    let wbsType = new WbsTypeVM();
+    wbsType.name = 'new';
+    wbsType.id = '1';
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsType));
+
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+
+    wbsType.id = '3';
+    component.ngOnInit();
+
+    wbsType.id = '2';
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('Should test call on ngOnInit - updateError$', () => {
+
+    let error: any = { 'status': 409 };
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    spyOnProperty(systemWbsesFacade, 'updateError$', 'get').and.returnValue(of(error));
+    // let wbsItemsFacade=TestBed.get(WbsItemsFacade);
+    const spy = spyOn(systemWbsesFacade, 'clearWbsTypeUpdateError');
+
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+
+  it('Should test call on ngOnInit- allSystemWbses$', () => {
+    let names = [];
+    for (let i = 0; i < 3; i++) {
+      names[i] = 'wbs' + i;
+    }
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    let spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names));
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+
+    let error = "true";
+    spy.and.returnValue(of(error));
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('Should call WBS Item Updated on ngOnInit- getUpdated', () => {
+
+    let wbsItem: WbsItem = { id: '1', 
+                            name: 'new',
+                            code: '001',
+                            libraryId: 'Library 1',    
+                            lastModified: new Date(), 
+                            parentWorkBreakDownId: '1', 
+                            quantity: '1', 
+                            lastModifiedBy: 'user1', 
+                            unit: 'meter', 
+                            workBreakDownTypeId: '1' 
+                          };
+    let wbsItemsFacade = TestBed.get(WbsItemsFacade);
+    spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbsItem));
+    let spy=spyOn(wbsItemsFacade,'clearUpdatedWbsItem');
+    
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  })
 
   it('must have required UI Items', () => {
     const helper = new TestHelper(fixture.debugElement);
@@ -110,6 +184,14 @@ describe('WbsSettingsComponent', () => {
     component.name.value = '';
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
+
+    component.name.value = 'new name';
+    component.validateNameBlur();
+    expect(component.name.errorCode).toBe('');
+
+    component.name.value = 'Largest name value to test Maximum length validation';
+    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
   });
 
   it('should not create Wbs with more than 35 char length', () => {
@@ -141,7 +223,7 @@ describe('WbsSettingsComponent', () => {
     component.wbsType.isOnline = false;
 
     const service = TestBed.get(CostLibraryService);
-    const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
+    let spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
     // spyOn(component.wbsTypeCantChangeOnlineModal,'show');
     // checkWbsTypeIsInUseAndOnline.and.returnValue(of(true));
 
@@ -149,6 +231,11 @@ describe('WbsSettingsComponent', () => {
     fixture.detectChanges();
     // expect(component.wbsTypeCantChangeOnlineModal.show).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
+
+    spy = spyOn(component, 'saveSettings');
+    component.toggleOnline(true);
+    expect(spy).toHaveBeenCalled();
+
   });
 
   it('should save settings', () => {
@@ -158,39 +245,62 @@ describe('WbsSettingsComponent', () => {
     level.nameLogic.setInitialValue('Level 1');
     level.nameLogic.dirty = true;
     component.levels = [level];
+
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    let spy = spyOn(systemWbsesFacade, 'updateWbsType');
     component.onSaveHierarchy();
-    component.saveSettings();
+    component.changeName();
+
+    component.name.errorCode = 'wbsAlreadyExists';
+    expect(spy).toHaveBeenCalled();
+
   });
 
-  it('Should Validate Name key',()=>{
-    component.name.value="Name";
+  it('Should Validate Name key', () => {
+    component.name.value = "Name";
     expect(component.validateNameKey()).toBeTruthy();
 
-    component.name.value="very Large value to test Name validation";
+    component.name.value = "very Large value to test Name validation";
     expect(component.validateNameKey()).toBeFalsy();
-  }) ; 
+  });
 
-  xit('Should toggle WBS Type online on Enter',()=>{
-    component.name.value="Name";
+  it('Should toggle WBS Type online on Enter', () => {
+    component.name.value = "Name";
     component.wbsType = new WbsTypeVM();
     component.wbsType.name = 'Test';
     component.wbsType.id = '1';
-    component.wbsType.isOnline=false;
-    let event={ keyCode: Key.Enter} as KeyboardEvent;
+    component.wbsType.isOnline = false;
+    let event = { keyCode: Key.Enter } as KeyboardEvent;
+    component.onKeyUpOnline(event);
+
+    event = { keyCode: Key.Up } as KeyboardEvent;
     component.onKeyUpOnline(event);
     //expect(component.saveSettings()).toHaveBeenCalled();
 
     component.wbsType = new WbsTypeVM();
     component.wbsType.name = 'Test';
     component.wbsType.id = '1';
-    component.wbsType.isOnline=true;
-    component.wbsTypeCantChangeOnlineModal=new BsSimpleModalComponent();
+    component.wbsType.isOnline = true;
+    component.wbsTypeCantChangeOnlineModal = new BsSimpleModalComponent();
     const service = TestBed.get(CostLibraryService);
     const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
 
+    event = { keyCode: Key.Enter } as KeyboardEvent;
     component.onKeyUpOnline(event);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
 
+  });
+
+  it('Should be able to set WBS Settings Data', () => {
+    let wbsSettingsVM: WbsSettingsVM = new WbsSettingsVM();
+    wbsSettingsVM.wbsTypeData = component.wbsType;
+    wbsSettingsVM.wbsHierarchies = component.wbsHierarchies;
+    wbsSettingsVM.lastModified = new Date();
+    wbsSettingsVM.lastModifiedBy = "User 1";
+    let spy = spyOn(component, 'validateNameBlur');
+
+    component.loadWbsSettingsData(wbsSettingsVM, true);
+    expect(spy).toBeTruthy();
   })
 });
