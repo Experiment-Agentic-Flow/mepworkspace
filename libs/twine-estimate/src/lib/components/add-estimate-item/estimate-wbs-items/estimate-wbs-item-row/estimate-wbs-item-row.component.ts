@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
-import { AddEstimateItem, EstimateWbsItem } from '../../add-estimate-item';
+import { AddEstimateWbsItem } from '../../../../models/estimate-model';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs-item-row',
@@ -9,13 +9,13 @@ import { AddEstimateItem, EstimateWbsItem } from '../../add-estimate-item';
 })
 export class EstimateWbsItemRowComponent implements OnInit {
 
-  wbs: EstimateWbsItem;
+  wbs: AddEstimateWbsItem;
   backgroundColor: string;
   hovered: boolean = false;
   focused: boolean = false;
 
   @Input() leafWbsHierarchyId: string;
-  @Input('wbs') set setWbs(value: EstimateWbsItem) {
+  @Input('wbs') set setWbs(value: AddEstimateWbsItem) {
     if (value != null) {
       this.wbs = value;
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
@@ -29,7 +29,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   rowClicked() {
     if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
-      AddEstimateItem.wbsItem.next(this.wbs);
+      AddEstimateWbsItem.wbsItem.next(this.wbs);
     }
   }
 
