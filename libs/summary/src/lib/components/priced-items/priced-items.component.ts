@@ -174,7 +174,7 @@ export class PricedItemsComponent implements OnDestroy {
           })
         }
       });
-      let vendorQuoteText = this.translocoService.translateObject('sendQuote.vendorQuote');
+      let vendorQuoteText = this.translocoService.translateObject('summary.sendQuote.vendorQuote');
       emptySendQuoteModel.subject = vendorQuoteText + " " + (this.vendorQuoteList.size + 1);
     });
 
