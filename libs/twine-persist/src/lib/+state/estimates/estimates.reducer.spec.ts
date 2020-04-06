@@ -1,6 +1,6 @@
-import { EstimatesLoaded, CreateEstimate, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError } from './estimates.actions';
+import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
-import { EstimateDto } from 'apps/twineui/src/app/dto/estimate';
+import { EstimateDto } from '../../models/dto/estimate';
 
 describe('Estimates Reducer', () => {
   let createEstimate = (
