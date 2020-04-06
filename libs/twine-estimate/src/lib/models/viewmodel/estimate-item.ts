@@ -1,6 +1,5 @@
-import { EstimateItemDto } from "../dto/estimate-item";
-
-//TODO: These are initial properties for Save Takeoff Item. We will add more field in this.
+import { EstimateItemDto } from "@hcworkspace/twine-persist";
+import { CostDto } from "apps/twineui/src/app/dto/cost";
 
 export class EstimateItemVM {
   groupId: string;
@@ -9,9 +8,9 @@ export class EstimateItemVM {
   clItemId: string
   clItemDescription: string;
   clItemUnit: string;
-  clItemLaborUnitCost: number;
-  clItemMaterialUnitCost: number;
   createdDate: Date;
+  costs: EstimateItemCostVM[];
+  workBreakdownIds: { [wbsTypeCode: string]: string }
 
   loadFromDto(dto: EstimateItemDto) {
     this.groupId = dto.groupId;
@@ -60,5 +59,13 @@ export class EstimateItemVM {
     })
   }
 
-  private readonly payloadDoesNotMatch: string[] = ["groupId", "groupOrder", "itemId", "payloadDoesNotMatch"];
+  private readonly payloadDoesNotMatch: string[] = ["groupId", "itemId", "payloadDoesNotMatch"];
+}
+export class EstimateItemCostVM extends CostDto {
+  constructor(init?: Partial<EstimateItemCostVM>) {
+    if (init) {
+      super();
+      Object.assign(this, init);
+    }
+  }
 }

@@ -23,8 +23,8 @@ export class SystemwbsesFacade {
 
   constructor(private store: Store<SystemwbsesPartialState>) {}
 
-  loadAllSystemWbses() {
-    this.store.dispatch(new LoadSystemwbses());
+  loadAllSystemWbses(type: string = 'parent') {
+    this.store.dispatch(new LoadSystemwbses(type));
   }
 
   createWbs(wbsType: WbsTypeDto[]) {
