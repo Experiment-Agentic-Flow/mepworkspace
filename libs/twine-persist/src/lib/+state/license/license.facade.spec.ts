@@ -19,7 +19,7 @@ import {
   initialStateLicense,
   licenseReducer,
 } from './license.reducer';
-import { RestLicenseService } from '@hcworkspace/teklalicense';
+import { TeklaLicenseService } from '@hcworkspace/teklalicense';
 // import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -37,8 +37,8 @@ describe('LicenseFacade', () => {
   let store: Store<TestSchema>;
   let createLicense;
 
-  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
-  mockRestLicenseService.getLicense.and.returnValue(of({}));
+  const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', ['getLicense']);
+  mockTeklaLicenseService.getLicense.and.returnValue(of({}));
 
   const mockRestEstimateService = jasmine.createSpyObj('RestEstimateService', ['getEstimates']);
   mockRestEstimateService.getEstimates.and.returnValue(of({}));
@@ -75,7 +75,7 @@ describe('LicenseFacade', () => {
         ],
         providers: [
           LicenseFacade,
-          { provide: RestLicenseService, useValue: mockRestLicenseService },
+          { provide: TeklaLicenseService, useValue: mockTeklaLicenseService },
           // { provide: RestEstimateService, useValue: mockRestEstimateService },
           { provide: LogsFacade, useFactory: () => logsFacade },
           { provide: MepFeatureService, useFactory: () => featureAPI },
@@ -94,7 +94,7 @@ describe('LicenseFacade', () => {
         ],
         providers: [
           LicenseFacade,
-          { provide: RestLicenseService, useValue: mockRestLicenseService },
+          { provide: TeklaLicenseService, useValue: mockTeklaLicenseService },
           // { provide: RestEstimateService, useValue: mockRestEstimateService },
         ]
       })
