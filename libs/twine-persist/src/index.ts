@@ -29,4 +29,10 @@ export * from './lib/config/models/TwinePersistConfig';
 export * from './lib/wbses/services/wbs.service';
 export * from './lib/+state/estimates/estimates.facade';
 export * from './lib/+state/estimate-items/estimate-items.facade';
+export * from './lib/+state/license/customer.facade';
+export * from './lib/+state/license/customer.reducer';
+export * from './lib/+state/license/customer.selectors';
+export * from './lib/+state/license/license.facade';
+export * from './lib/+state/license/license.reducer';
+export * from './lib/+state/license/license.selectors';
 
