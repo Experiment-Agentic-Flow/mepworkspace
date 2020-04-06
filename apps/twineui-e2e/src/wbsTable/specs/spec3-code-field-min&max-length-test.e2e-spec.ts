@@ -14,6 +14,7 @@ const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonWBSItemsData = require('../testData/data.json');
 
 describe("Min & Max length validations for code", () => {
 
@@ -28,42 +29,43 @@ describe("Min & Max length validations for code", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  // it("Test01 - Make sure that WBS code field has no min length restrictions", async () => {
-  //   await browser.sleep(3000);
-  //   await wbsItemsPage.enterWBSItemCode(generateUniqueName(1));
-  //   await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-  //   expect(await wbsItemsPage.IsCodeFieldBorderBottomRed()).toBe(false);
-  // });
-
-  it("Test02 - WBS code field has to accept upto 30 characters", async () => {
+  it("Test01 - WBS code field has to accept upto 30 characters", async () => {
     await wbsItemsPage.clearWBSItemCode(0);
     await browser.sleep(1000);
     await wbsItemsPage.enterWBSItemCode(generateUniqueName(30));
     await expect(await wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test03 - WBS code field must be no more than 30 characters long", async () => {
+  it("Test02 - WBS code field must be no more than 30 characters long", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1));
     expect(await wbsItemsPage.IsCodeFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test04 - Verify the max length error string displayed under the code field", async () => {
+  it("Test03 - Verify the max length error string displayed under the code field", async () => {
     expect(await wbsItemsPage.getWBSItemCodeErrorString()).toBe(jsonCommon.errorString.maxLength30char);
   });
 
-  it("Test05 - Add level button should be in the disabled state when there is a max length error in the WBS code field", async () => {
+  it("Test04 - Add level button should be in the disabled state when there is a max length error in the WBS code field", async () => {
     expect(await wbsItemsPage.isAddLevelButtonEnabled()).toBe(false);
   });
 
-  it("Test06 - On clearing the 31st character in the code field max length error message has to disappear", async () => {
+  it("Test05 - On clearing the 31st character in the code field max length error message has to disappear", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(wbsItemsPage.IsCodeFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test07 - Ensure that the add level button is enabled once the user rectifies the max length error", async () => {
+  it("Test06 - Ensure that the add level button is enabled once the user rectifies the max length error", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB , protractor.Key.TAB);
     await browser.sleep(6000);
     expect(await wbsItemsPage.isAddLevelButtonEnabled()).toBe(true);
+  });
+
+  it("Test07 - User should be allowed to access the more button even when there are error messages across the given WBS table", async () => {
+    await wbsItemsPage.clickAddLevel1Button();
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(41), protractor.Key.TAB);
+    await wbsItemsPage.clickWBSHierarchyMoreButton(1);
+    await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(1);
+    expect(await wbsItemsPage.retrieveCount()).toEqual(1);
   });
 
 });

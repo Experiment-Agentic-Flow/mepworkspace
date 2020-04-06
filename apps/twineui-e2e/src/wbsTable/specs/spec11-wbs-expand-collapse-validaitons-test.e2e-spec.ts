@@ -1,10 +1,12 @@
+import { browser, protractor } from "protractor";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { WBSItemsPage } from "../pages/wbs-items.page";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { browser } from "protractor";
 import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { async } from "q";
 
 const jsonWBSItemsData = require('../testData/data.json');
 
@@ -21,7 +23,7 @@ describe("WBS expand collapse validations", () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
-    await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
+    await wbsItemsPage.addMultipleChildrenUnderAParentLevel(2, 3);
   });
 
   afterAll(async () => {
@@ -36,5 +38,28 @@ describe("WBS expand collapse validations", () => {
   it("Test02 - User should be able to expand a parent by clicking on the expand/collapse icon", async () => {
     await wbsItemsPage.clickWBSHierarchyExpandCollapseIcon(1);
     expect(await wbsItemsPage.isWBSItemRowExpanded(1)).toBe(true);
-  }); 
+  });
+  
+  it("Test03 - Existing parent in the expanded state should get collapsed upon adding a new sibling of the same level", async () => {
+    await browser.sleep(20000);
+    await wbsItemsPage.clickAddLevel1Button();
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(30) , protractor.Key.TAB, protractor.Key.TAB);
+    expect(await wbsItemsPage.isWBSItemRowExpanded(1)).toBe(false);
+  });
+
+  it("Test04 - After adding a new sibling user should be able to expand any parent by clicking on the expand/collapse icon", async () => {
+    await wbsItemsPage.clickWBSHierarchyExpandCollapseIcon(1);
+    expect(await wbsItemsPage.isWBSItemRowExpanded(1)).toBe(true);
+  });
+
+  it("Test05 - Existing root node in the expanded state should get collapsed upon adding a new sibling of the same level", async () => {
+    await wbsItemsPage.clickLevelN(1);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(30) , protractor.Key.TAB, protractor.Key.TAB);
+    expect(await wbsItemsPage.isWBSItemRowExpanded(2)).toBe(false);
+  });
+
+  
+
+
+
 });

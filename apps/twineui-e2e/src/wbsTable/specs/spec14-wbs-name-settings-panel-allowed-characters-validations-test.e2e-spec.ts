@@ -37,19 +37,19 @@ describe("Gear Panel WBS name allowed characters check", () => {
   });
 
   it("Test01 - Leading and trailing spaces should be trimmed from the WBS name field", async () => {
-    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
     expect(await wbsItemsPage.getWBSNameGearPanel()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
   it("Test02 - WBS name field should accept alphanumeric characters", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
-    browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(35, "alphanumeric"));
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(35, "alphanumeric"));
     expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 
   it("Test03 - WBS name field should accept all the special characters", async () => {
     await wbsItemsPage.clearWBSNameGearPanel();
-    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
     expect(await wbsItemsPage.isWBSNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 
