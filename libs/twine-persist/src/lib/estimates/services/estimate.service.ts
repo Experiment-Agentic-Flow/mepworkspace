@@ -2,8 +2,8 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders  } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
-import { TwinePersistConfig } from '@hcworkspace/twine-persist';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
+import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
+import { EstimateDto, CreateEstimateDto } from '../../models/dto/estimate';
 
 @Injectable({
   providedIn: 'root'
