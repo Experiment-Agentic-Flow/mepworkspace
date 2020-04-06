@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { Store } from "@ngrx/store";
-import { tap, take } from "rxjs/operators";
+import { tap, take, throttleTime, debounceTime, delay } from "rxjs/operators";
 import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
 import { AuthState, SessionToken, McaaAuthDetails } from "@hcworkspace/data-models/estimate-models";
@@ -36,14 +36,14 @@ export class AuthFacade {
     this.store.dispatch(new GetSession());
   }
 
-    clearSession() {
-        this.store.dispatch(new ClearSession());
-    }
+  clearSession() {
+    this.store.dispatch(new ClearSession());
+  }
 
-    setToken(sessionToken: SessionToken) {
-        this.store.dispatch(new SetToken(sessionToken));
-    }
-    
+  setToken(sessionToken: SessionToken) {
+    this.store.dispatch(new SetToken(sessionToken));
+  }
+
   authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {
     this.store.select(authQuery.getMcaaAuthDetails).pipe(
       take(1),
