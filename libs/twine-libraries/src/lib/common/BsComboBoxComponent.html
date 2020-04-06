@@ -20,7 +20,7 @@
                         style="text-align: left; width: 100%; padding-left: 0"
                         [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
                         <span *ngIf="!selectedItem" class="placeholder-text">{{placeholder}}</span>
-                        <span *ngIf="selectedItem" class="selected-text" [title]="selectedItem.text"
+                        <span *ngIf="selectedItem" class="selected-text" [title]="selectedText"
                             [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}
                             <span *ngIf="childSelectedItem">({{childSelectedItem.text}})</span>
                         </span>

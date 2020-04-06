@@ -37,38 +37,42 @@
 
         <!-- Estimate grid -->
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
-        <wj-flex-grid #flex class="grid" [itemsSource]="data" [wjContextMenu]="ctxMenu"
-          (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="true" (draggedColumn)="draggedColumn($event)" (sortedColumn)="onSortedColumn($event)">
-          <wj-flex-grid-column *ngFor="let column of estimateColumns; let i = index;" [visible]="!column.hidden"
-            [isReadOnly]="column.readonly" [binding]="column?.binding" [maxLength]="column?.maxLength"
-            [header]="column.headerName" [allowSorting]="column.allowSorting" [allowDragging]="column.allowDragging"
-            [width]="((column.width > 0) ? (column.width + '*') : '*')" [maxWidth]="300"
-            [inputType]="column?.inputType">
+        <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
+          (initialized)="initializeGrid(flex)" [autoRowHeights]="true">
+          <wj-flex-grid-column *ngFor="let column of _viewState.estimateColumns; let i = index;"
+            [visible]="!column.hidden" [isReadOnly]="column.readonly" [binding]="column?.binding"
+            [maxLength]="column?.maxLength" [header]="column.headerName" [allowSorting]="column.allowSorting"
+            [allowDragging]="column.allowDragging" [width]="column.width" [maxWidth]="column.maxWidth" [inputType]="column?.inputType">
 
             <!-- Column headers -->
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
-              <div class="row align-items-center" [id]="'header' + column.binding"
-                (mouseenter)="onMouseEnterColumnHeader(column.binding)"
-                (mouseleave)="onMouseLeaveColumnHeader(column.binding)">
-                <div *ngIf="i>0 && estimateColumns[i-1]?.hidden"  [id]="column.binding + 'unhideleft'" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
-                  style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)" (mouseenter)="column.allowSorting=false">
+              <div class="row align-items-center" [id]="'header' + column.id"
+                (mouseenter)="onMouseEnterColumnHeader(column.id)"
+                (mouseleave)="onMouseLeaveColumnHeader(column.id)">
+                <div *ngIf="i>0 && _viewState.estimateColumns[i-1]?.hidden" [id]="column.id + 'unhideleft'"
+                  [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)"
+                  (mouseenter)="column.allowSorting=false">
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
-                <div [id]="'headerName' + column.binding"
+                <div [id]="'headerName' + column.id"
                   [ngClass]="['col', 'headerText', 'centerVertical', 'align-items-center']"
                   [ngStyle]="{'justify-content': column?.headerTextAlign, 'text-align': column?.headerTextAlign, 'padding-left': (column?.headerTextAlign === 'left' ? '7px' : '0px')}">
-                  {{ column?.headerName }}<span *ngIf="currentSort[column.binding]!=undefined" style="left:10px;"
-                    [ngClass]="'ticons ticons-'+ (currentSort[column.binding] == true ?'arrow_upward':'arrow_downward')"></span>
+                  {{ column?.headerName }}<span *ngIf="_viewState.currentSort[column.binding]!=undefined"
+                    style="left:10px;"
+                    [ngClass]="'ticons ticons-'+ (_viewState.currentSort[column.binding] == true ?'arrow_upward':'arrow_downward')"></span>
                 </div>
-                <div [id]="column.binding + 'menu'" *ngIf="i > 0" style="width: 26px; float: right" class="centerVertical" (click)="onMoreClicked($event);"
-                  (mouseenter)="column.allowSorting=false" (mouseleave)="onContextMenu(i)">
-                  <mat-icon *ngIf="isHovering(column.binding)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
+                <div [id]="column.id + 'menu'" *ngIf="i > 0" style="width: 26px; float: right"
+                  class="centerVertical" (click)="onMoreClicked($event);" (mouseenter)="column.allowSorting=false"
+                  (mouseleave)="onContextMenu(i)">
+                  <mat-icon *ngIf="isHovering(column.id)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
-                <div [id]="column.binding + 'unhideright'" *ngIf="i>0 && estimateColumns[i+1]?.hidden" (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
-                  style="background-color: #0085c7; width: 8px;  cursor: pointer;" (mouseenter)="column.allowSorting=false">
-                  <i class="ticons ticons-chevron_left"  style="color: white; font-size: 8px;"></i>
+                <div [id]="column.id + 'unhideright'" *ngIf="i>0 && _viewState.estimateColumns[i+1]?.hidden"
+                  (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  style="background-color: #0085c7; width: 8px;  cursor: pointer;"
+                  (mouseenter)="column.allowSorting=false">
+                  <i class="ticons ticons-chevron_left" style="color: white; font-size: 8px;"></i>
                 </div>
               </div>
             </ng-template>
@@ -78,7 +82,7 @@
               <div class="row" [id]="'cell' + column.binding">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
                   [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
-                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : item ? item[column?.binding] : '' }}
+                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : _viewState.valueBinder(item, column)}}
                 </div>
               </div>
             </ng-template>
@@ -129,9 +133,13 @@
     </div>-->
 
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
-      #estimateAddItemPopup>
+      [class]="['h-100', 'p-4']" #estimateAddItemPopup>
       <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
         (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')" #estimateAddItem></hcworkspace-add-estimate-item>
+    </hcworkspace-bs-component-modal>
+    <hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']" [style]="insertColumnModalStyle" #insertColumnModal>
+      <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
+      </hcworkspace-insert-column>
     </hcworkspace-bs-component-modal>
   </div>
 </div>
