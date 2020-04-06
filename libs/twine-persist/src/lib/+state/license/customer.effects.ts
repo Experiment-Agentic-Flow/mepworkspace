@@ -55,6 +55,19 @@ export class CustomerEffects {
     )
   );
 
+  @Effect()
+  customerSelected$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.CustomerSelected),
+    map((action: CustomerSelected) => action.payload),
+    switchMap(payload =>
+      this.teklaLicenseService.addCustomerClaim().pipe(
+        map(data => {
+          return new CustomerClaimAdded();
+        })
+      )
+    )
+  );
+
   // @Effect()
   // loadCompanySettings$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCompanySettings, {
   //   run: (action: LoadCompanySettings, state: CustomerState) => {

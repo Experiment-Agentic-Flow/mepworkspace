@@ -15,7 +15,6 @@ describe('TeklaLicenseGuard', () => {
     }
   }
 
-
   const customer : Customer = {
     accountId: '123',
     accountName: 'foo',

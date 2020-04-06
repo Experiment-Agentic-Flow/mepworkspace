@@ -57,6 +57,8 @@ import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
+import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
+import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -66,7 +68,8 @@ const env = browserWindow['__environment'] || {}
   declarations: [AppComponent, TwineLocComponent],
   providers: [
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService},
+    { provide: MepAuthApi, useExisting: MepAuthApiService },
+    { provide: TeklaLicenseApi, useExisting: TeklaLicenseApiService },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: TwineHttpInterceptService,
@@ -90,6 +93,7 @@ const env = browserWindow['__environment'] || {}
     LoggerModule.forRoot(loggerConfig),
     TwineLibrariesModule,
     TwineEstimateModule,
+    TeklalicenseModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
