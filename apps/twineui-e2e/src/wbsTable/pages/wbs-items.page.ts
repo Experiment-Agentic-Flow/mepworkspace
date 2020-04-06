@@ -74,7 +74,13 @@ export class WBSItemsPage {
   }
 
   public async isAddChildLevelButtonEnabled(indexNumber: number): Promise<boolean> {
-    return await this.addChildLevelButton.get(indexNumber).isEnabled();
+    const result = await this.addChildLevelButton.get(indexNumber).getAttribute('disabled');
+    if (result === "false") {
+      return true;
+    }
+    else {
+      return false;
+    }
   }
 
   public async isAddLevelButtonDisplayed(): Promise<boolean> {

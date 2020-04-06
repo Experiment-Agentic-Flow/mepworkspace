@@ -1,3 +1,4 @@
+import { browser, protractor } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { WBSItemsPage } from "../pages/wbs-items.page";
@@ -6,6 +7,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const jsonWBSItemsData = require('../testData/data.json');
 
@@ -71,6 +73,17 @@ describe("Verify the UX of WBS Landing Page", () => {
 
   it("Test11 - Expand/Collapse icon for the default level row should not be displayed until the user adds at least one child to it", async () => {
     expect(await wbsItemsPage.isExpandCollapseIconDisplayed(0)).toBe(false);
+  });
+
+  it("Test12 - Add level 2 button should be enabled only after defining either code or description field ", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(30) , protractor.Key.TAB, protractor.Key.TAB);
+    await browser.sleep(8000);
+    expect(await wbsItemsPage.isAddChildLevelButtonEnabled(0)).toBe(false);
+  });
+
+  it("Test13 - Expand/Collapse icon for a parent level has to be displayed only when it has at least one child under it ", async () => {
+    await wbsItemsPage.clickLevelN(0);
+    expect(await wbsItemsPage.isExpandCollapseIconDisplayed(0)).toBe(true);
   });
 
 });

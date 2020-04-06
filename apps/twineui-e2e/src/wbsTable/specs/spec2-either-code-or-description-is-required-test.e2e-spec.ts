@@ -29,7 +29,7 @@ describe("Blank code field validations", () => {
   });
 
   it("Test01 - The user should be allowed to tab out of the code field by leaving it blank", async () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsItemsPage.IsCodeFieldBorderBottomWhite()).toBe(true);
   });
 

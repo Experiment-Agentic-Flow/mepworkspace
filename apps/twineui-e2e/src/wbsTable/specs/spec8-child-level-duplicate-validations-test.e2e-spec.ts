@@ -81,4 +81,17 @@ describe("Duplicate code and description check 1", () => {
     expect(await wbsItemsPage.IsDescriptionFieldBorderBottomWhite()).toBe(true);
   });
 
+  it("Test10 - A subnode of the same level across different hierarchy sets can have duplicate code", async () => {
+    await wbsItemsPage.getItemCodeAndDescriptionOfAWBSItem(0);
+    await wbsItemsPage.clickLevelN(1);
+    await browser.driver.switchTo().activeElement().sendKeys(WBSGlobals.wbsItemCode, protractor.Key.TAB);
+    expect(await wbsItemsPage.IsCodeFieldBorderBottomRed()).toBe(false);
+  });
+
+  it("Test11 - A subnode of the same level across different hierarchy sets can have duplicate description", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(WBSGlobals.wbsDescription, protractor.Key.TAB);
+    await browser.sleep(4000);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(false);
+  });
+
 });
