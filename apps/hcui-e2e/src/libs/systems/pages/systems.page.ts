@@ -49,9 +49,12 @@ export class SystemsPage {
     itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]'));
     allItemListOptions = this.itemListDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
     selectSystemsText = browser.element(by.id('txtSystemPicklists'));
+    selectSystemDropDown = browser.element(by.id('systemSelect'));
+    systemDropdownPanel = browser.element(by.css('.ng-dropdown-panel-items'));
 
     getRequiredSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
     getRequiredSavedSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
+    getAllSystemsNameElements() { return browser.element.all(by.css('[role="option"]')) };
 
     async getResuireedSystemForScheduleItems(systemName: string): Promise<ElementFinder> {
         return await this.allSystemsToAssignScheduleItem.filter(async (systems)=>{
@@ -266,5 +269,21 @@ export class SystemsPage {
 
     async getSelectSystemsText():Promise<string>{
         return await this.selectSystemsText.getText();
+    }
+
+    async clickSelectSystemDropdown(): Promise<void> {
+        await this.selectSystemDropDown.click();
+        await browserWaitUntilVisibilityOf(this.systemDropdownPanel, 12000);
+    }
+
+    async getAllSystems(): Promise<string[]> {
+        const systems = [];
+        const allSystemNames = await this.getAllSystemsNameElements();
+        const noOfSystems = allSystemNames.length;
+        for (let systemNameIndexIndex = 0; systemNameIndexIndex < noOfSystems; systemNameIndexIndex++) {
+            const sysName = await this.getAllSystemsNameElements().get(systemNameIndexIndex).getText();
+            systems.push(sysName);
+        }
+        return systems;
     }
 }
