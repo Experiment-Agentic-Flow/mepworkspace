@@ -34,7 +34,7 @@ export const environment = {
   authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
   featureFlagURI : "https://services.trimbleplatform.com/featureflags",
 
-  productSKUs: [{ sku: "SUB-TRUEST-12M" }],
+  productSKUs: [{ sku: "TEKLA-TWINE-FULL" }],
   trialproductSKUs: [{ sku: "SOF-TRUEST-TRIAL" }],
 
   luckinsURI : "https://services.trimbleplatform.com/luckinsservice",

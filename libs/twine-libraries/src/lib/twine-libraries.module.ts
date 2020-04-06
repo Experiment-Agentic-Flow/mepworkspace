@@ -41,18 +41,19 @@ import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/u
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from './utils/modal-url-service';
+import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 
 export const librariesRoutes: Route[] = [
-  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard] },
-  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard] }
 ];
 
 @NgModule({
