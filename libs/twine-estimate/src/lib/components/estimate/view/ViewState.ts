@@ -1,16 +1,426 @@
 import { Injectable } from "@angular/core";
 import { FlexGridUpdatableWrapper } from "./FlexGridUpdatableWrapper";
+import { EstimateItemColumn, EstimateView, Views, EstimateItemColumnFooter, EstimateItemColumnFooterValue, EstimateItem, EstimateCostType, InsertEstimateItemColumn, EstimateWbsType, KnownCategory, EstimateWbsItem } from "../../../models/estimate-model";
+import { TwineContextMenu, ContextMenuCommand, EstimateItemsCommandNames } from "./TwineContextMenu";
+import { EstimateItemsExecuter } from "../services/EstimateItemsCommandExecuter";
+import * as wijmo from '@grapecity/wijmo';
+import { Subject } from "rxjs";
+import { withLatestFrom } from "rxjs/operators";
 
-// TODO: Happy copying from Old TWINE + UT
-// way to link a grid, viewInfo, and ViewTable
 @Injectable({ providedIn: "root" })
 export class ViewState {
-  static get updateStatusEntries() { return "ViewState.updateStatusEntries"; }
+  private _gridWrapper: FlexGridUpdatableWrapper;
 
-  private _grid: FlexGridUpdatableWrapper;
+  data: EstimateItem[] = [];
+  estimateColumns: EstimateItemColumn[] = [];
+  estimateviews: EstimateView[] = [
+    new EstimateView(Views.TakeOffView, 'Takeoff View'),
+    new EstimateView(Views.AllDetailsView, 'All Details View')
+  ];
+  selectedEstimateView: Views;
+  menu: TwineContextMenu;
+  commandExecuter: EstimateItemsExecuter;
+  menuItems: Array<ContextMenuCommand> = [];
+  currentSort: any = {};
+  columnsSourceChanged: Subject<Array<EstimateItemColumn>> = new Subject();
+  showInsertColumnModal = (): void => { };
+
+  private _costTypes: EstimateCostType[] = [];
+  get costTypes(): EstimateCostType[] {
+    return this._costTypes;
+  }
+  set costTypes(_costTypes: EstimateCostType[]) {
+    if (_costTypes && _costTypes.length > 0) {
+      this._costTypes = _costTypes;
+      this.generateCostTypeColumns();
+    }
+  }
+
+  private _wbsTypes: EstimateWbsType[] = [];
+  get wbsTypes(): EstimateWbsType[] {
+    return this._wbsTypes;
+  }
+  set wbsTypes(_wbsTypes: EstimateWbsType[]) {
+    if (_wbsTypes && _wbsTypes.length > 0) {
+      this._wbsTypes = _wbsTypes;
+      this.generateWbsTypeColumns();
+    }
+  }
+
+  private _wbsItems: EstimateWbsItem[] = [];
+  get wbsItems(): EstimateWbsItem[] {
+    return this._wbsItems
+  }
+  set wbsItems(_wbsItems: EstimateWbsItem[]) {
+    if (_wbsItems && _wbsItems.length > 0) {
+      this._wbsItems = _wbsItems;
+    }
+  }
+
+  insertColumns: InsertEstimateItemColumn[] = [...this.getEstimateColumns().map(column => new InsertEstimateItemColumn(column, true))];
+  private insertColumnIndex: number = -1;
+
 
   initialize(grid: FlexGridUpdatableWrapper) {
-    this._grid = grid;
-    //this.refreshGrid();
+    this._gridWrapper = grid;
+  }
+
+  refreshDetailsByView(selectedView: Views = Views.TakeOffView) {
+    let columns = [...this.getEstimateColumns()];
+    let data = [...this.data];
+
+    if (selectedView === Views.AllDetailsView) {
+      columns.forEach(column => column.allowSorting = !column.disableSorting);
+    }
+    else if (selectedView === Views.TakeOffView) {
+      data = data.sort((a, b) => new Date(a.createdDate as Date).getTime() - new Date(b.createdDate as Date).getTime());
+    }
+
+    this.currentSort = {};
+    this.data = data;
+    this.estimateColumns = columns;
+  }
+
+  addData(data: EstimateItem[]) {
+    if (this.data && this.data.length > 0) {
+      this.data = [...this.data, ...data];
+    } else {
+      this.data = [...data];
+    }
+  }
+
+  getEstimateColumns(): EstimateItemColumn[] {
+    let columns: EstimateItemColumn[] = [];
+
+    let column = new EstimateItemColumn();
+    column.binding = 'SerialNo';
+    column.headerName = '';
+    column.width = 50;
+    column.hovering = false;
+    column.allowDragging = false;
+    column.allowContextMenu = false;
+    column.disableSorting = true;
+    columns.push(column);
+    column.footer = new EstimateItemColumnFooter();
+
+    column = new EstimateItemColumn();
+    column.binding = 'itemDescription';
+    column.headerName = 'Item Description';
+    column.width = 300;
+    column.hovering = false;
+    column.headerTextAlign = 'left';
+    column.cellTextAlign = 'left';
+    column.readonly = false;
+    column.maxLength = 300;
+    column.inputType = "text";
+    columns.push(column);
+    column.footer = new EstimateItemColumnFooter('single');
+    column.footer.value = new EstimateItemColumnFooterValue('Totals', { 'font-size': '18px', 'line-height': '24px' });
+
+    column = new EstimateItemColumn();
+    column.binding = 'takeoffQuantity';
+    column.headerName = 'Takeoff Quantity';
+    column.width = 100;
+    column.readonly = false;
+    column.hovering = false;
+    column.inputType = "number";
+    columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Takeoff Quantity', new EstimateItemColumnFooterValue('0'));
+
+    column = new EstimateItemColumn();
+    column.binding = 'unit';
+    column.headerName = 'Unit';
+    column.width = 100;
+    column.hovering = false;
+    columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Unit', new EstimateItemColumnFooterValue('sqft'));
+
+    column = new EstimateItemColumn();
+    column.binding = 'laborHours';
+    column.headerName = 'Labor Hours';
+    column.cellTextAlign = 'right';
+    column.width = 200;
+    column.readonly = false;
+    column.inputType = "number";
+    column.hovering = false;
+    columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Labor Hours', new EstimateItemColumnFooterValue('0'));
+
+    column = new EstimateItemColumn();
+    column.binding = 'laborTotal';
+    column.headerName = 'Labor Total';
+    column.cellTextAlign = 'right';
+    column.width = 200;
+    column.hovering = false;
+    columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
+
+    column = new EstimateItemColumn();
+    column.binding = 'materialPrice';
+    column.headerName = 'Material Price';
+    column.cellTextAlign = 'right';
+    column.width = 200;
+    column.readonly = false;
+    column.inputType = "number";
+    column.hovering = false;
+    columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Material Price', new EstimateItemColumnFooterValue('0'));
+
+    column = new EstimateItemColumn();
+    column.binding = 'materialTotal';
+    column.headerName = 'Material Total';
+    column.cellTextAlign = 'right';
+    column.width = 200;
+    column.hovering = false;
+    columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
+
+    return columns;
+  }
+
+  sortColumn(colIndex: number, ascending = true) {
+    let collectionView = new wijmo.CollectionView(this.data);
+    let desc = new wijmo.SortDescription(this.estimateColumns[colIndex].binding, ascending);
+    collectionView.sortDescriptions.push(desc);
+    this._gridWrapper.grid.itemsSource = collectionView;
+    this.onSortedColumn({ col: colIndex });
+  }
+
+  onSortedColumn(event: any) {
+    let column = this._gridWrapper.grid.columns[event.col];
+    if (column.currentSort) {
+      this.currentSort = {};
+      this.currentSort[column.binding] = (column.currentSort !== '-');
+    }
+  }
+
+  hideColumn(colIndex: number) {
+    this.estimateColumns[colIndex].hidden = true;
+  }
+
+  removeColumn(colIndex: number) {
+    let column = this.estimateColumns[colIndex];
+    let insertColumn = this.insertColumns.find(ic => ic.id === column.id);
+
+    if (insertColumn) {
+      insertColumn.isAdded = false;
+    }
+
+    this.estimateColumns.removeAtIndex(colIndex);
+  }
+
+  draggedColumn(event: any) {
+    if (this._gridWrapper &&
+      this._gridWrapper.grid &&
+      this._gridWrapper.grid.columns &&
+      this._gridWrapper.grid.columns.length > 0) {
+      let estimateItemColumns: EstimateItemColumn[] = [];
+      this._gridWrapper.grid.columns.forEach(c => {
+        let column = this.estimateColumns.find(ec => ec.binding === c.binding);
+        if (column) {
+          estimateItemColumns.push(column);
+        }
+      })
+
+      this.estimateColumns = estimateItemColumns;
+    }
+  }
+
+  unhideColumn(colIndex: number, type: string = 'left') {
+    this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disableSorting && this.selectedEstimateView != Views.TakeOffView);
+
+    let newColIndex = (type === 'right' ? (colIndex + 1) : (colIndex - 1));
+    if (newColIndex >= 0 && newColIndex < this.estimateColumns.length) {
+      this.estimateColumns[newColIndex].hidden = false;
+    }
+  }
+
+  columnFilter(colIndex: number, item: ContextMenuCommand): boolean {
+    //TODO: In future we need unhide option in content menu we can uncomment this one.
+    // if (item.name === EstimateItemsCommandNames.UnhideColumnLeft || item.name === EstimateItemsCommandNames.UnhideColumnRight) {
+    //   let newColIndex: number
+
+    //   if (item.name === EstimateItemsCommandNames.UnhideColumnLeft) {
+    //     newColIndex = colIndex - 1;
+    //   }
+    //   else {
+    //     newColIndex = colIndex + 1;
+    //   }
+
+    //   return newColIndex >= 0 && newColIndex < this.estimateColumns.length && this.estimateColumns[newColIndex].hidden;
+    // }
+    // else 
+
+    if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
+      return (this.estimateColumns.filter(column => !column.hidden).length > 2);
+    }
+    else if (item.name === EstimateItemsCommandNames.InsertColumnLeft || item.name === EstimateItemsCommandNames.InsertColumnRight) {
+      return this.insertColumns.length > 0
+    }
+
+    return true;
+  }
+
+  valueBinder(item: EstimateItem, column: EstimateItemColumn): any {
+    let returnValue;
+    if (item) {
+      let binding: string[] = column.binding.split('.');
+
+      switch (binding[0]) {
+        case 'costType':
+          returnValue = this.costTypeValueBinder(item, column.bindingObject, binding[1]);
+          break;
+        case 'wbsType':
+          returnValue = this.wbsValueBinder(item, column.bindingObject, binding[1]);
+          break;
+        default:
+          returnValue = item[binding[0]];
+          break;
+      }
+    }
+
+    return returnValue || (column.inputType == 'number' ? 0 : '');
+  }
+
+
+  private costTypeValueBinder(item: EstimateItem, id: string, column: string): any {
+    if (item && (item.costs || []).length > 0 && (id || '').trim().length > 0) {
+      let costType = item.costs.find(ct => ct.costTypeId === id);
+
+      if (costType) {
+        return costType[column];
+      }
+    }
+
+    return undefined;
+  }
+
+  private wbsValueBinder(item: EstimateItem, wbsType: EstimateWbsType, column: string): any {
+    if (item.workBreakDownIds && wbsType && this.wbsItems.length > 0) {
+      let code = item[wbsType.code];
+      if (code == undefined) {
+        let wtHeader = this.wbsTypes.filter(wt => wt.rootWorkBreakDownTypeId === wbsType.rootWorkBreakDownTypeId).max(wt => wt.order);
+        if (wtHeader) {
+          code = wtHeader.code;
+        }
+      }
+
+      if (code) {
+        let wbsItem = this.wbsItems.find(w => w.id === item.workBreakDownIds[code]);
+        let result: string;
+        while (true) {
+          if (!wbsItem)
+            break;
+
+          if (wbsItem.workBreakDownTypeId === wbsType.id) {
+            result = wbsItem[column];
+            break;
+          }
+
+          if (!wbsItem.parentWorkBreakDownId)
+            break;
+
+          wbsItem = this.wbsItems.find(w => w.id === wbsItem.parentWorkBreakDownId);
+        }
+        return result;
+      }
+    }
+
+    return undefined;
+  }
+
+  private generateCostTypeColumns() {
+    if (this._costTypes && this._costTypes.length > 0) {
+      this._costTypes.forEach(ct => this.insertColumns.push(...this.getColumnFieldByCostCategory(ct)));
+    }
+  }
+
+  private generateWbsTypeColumns() {
+    if (this._wbsTypes && this._wbsTypes.length > 0) {
+      this._wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId != null).forEach(wt => this.insertColumns.push(this.getColumnByWbsType(wt)));
+    }
+  }
+
+  private getColumnByWbsType(wbsType: EstimateWbsType): InsertEstimateItemColumn {
+    let bindingPrefix: string = 'wbsType';
+    let category: string = KnownCategory.wbsType().title;
+    let icon: string = KnownCategory.wbsType().icon;
+
+    return new InsertEstimateItemColumn({ binding: `${bindingPrefix}.title`, bindingObject: wbsType, headerName: wbsType.name, cellTextAlign: 'left', category: category, icon: icon })
+  }
+
+  private getColumnFieldByCostCategory(costType: EstimateCostType): InsertEstimateItemColumn[] {
+    let columns: InsertEstimateItemColumn[] = [];
+    let bindingPrefix: string = 'costType';
+    let suffixCategory: string = 'Fields'
+    let bindingObject: any = costType.id;
+    let icon: string = `ticons ticons-${costType.costTypeTemplate.iconName}`;
+    let category: string = `${costType.name} ${suffixCategory}`
+
+    if (costType.costTypeTemplate) {
+      switch (costType.costTypeTemplate.id) {
+        case "1":
+          columns = [
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+          ]
+          break;
+        case "2":
+          columns = [
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+          ]
+          break;
+        case "3":
+          columns = [
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.quantityAdjustment`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameQuantityAdjustment}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+          ]
+          break;
+        case "4":
+          columns = [
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+          ]
+          break;
+        case "5":
+          columns = [
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+          ]
+          break;
+      }
+    }
+
+    return columns;
+  }
+
+  insertColumn(_colIndex: number, _type: string = 'left') {
+    if (this.showInsertColumnModal) {
+      let colIndex = _colIndex;
+
+      if (_type === 'right') {
+        colIndex = colIndex + 1;
+      }
+
+      this.insertColumnIndex = colIndex;
+      this.showInsertColumnModal();
+    }
+  }
+
+  onInsertColumn(...insertColumns: InsertEstimateItemColumn[]) {
+    if (this.insertColumnIndex > -1) {
+      if (this.insertColumnIndex < this.estimateColumns.length) {
+        this.estimateColumns.splice(this.insertColumnIndex, 0, ...insertColumns);
+      }
+      else {
+        this.estimateColumns = [...this.estimateColumns, ...insertColumns]
+      }
+    }
   }
 }
