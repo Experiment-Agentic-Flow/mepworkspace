@@ -6,7 +6,6 @@ import { MepCredentialService } from '../services/credential.service';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { ActivatedRoute } from '@angular/router';
-import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
@@ -16,8 +15,8 @@ describe('LoginComponent', () => {
     get token$() { return of('abc'); },
     setToken(token) { },
     authenticateMcaaToken(x, y) { },
-    get validAuthentication$() {return of(false);}
-
+    logout() { },
+    get validAuthentication$() { return of(false); }
   }
 
   const activatedRouteMock = <any>{
@@ -27,8 +26,6 @@ describe('LoginComponent', () => {
       }
     }
   }
-
-  const token: SessionToken = <any>{ 'accessToken': 'abc' };
 
   const cookieServiceMock = jasmine.createSpyObj('CookieService',
     [
@@ -54,15 +51,13 @@ describe('LoginComponent', () => {
         { provide: MepAuthApi, useFactory: () => authApiMock },
         { provide: MepCredentialService, useFactory: () => mockCredentialService },
         { provide: CookieService, useValue: cookieServiceMock },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: ActivatedRoute, useValue: activatedRouteMock }
       ]
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-
-
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

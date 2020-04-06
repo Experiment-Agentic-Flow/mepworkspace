@@ -24,4 +24,7 @@ export class MepAuthApiService extends MepAuthApi {
     this.authFacade.authenticateMcaaToken(mcaaAuthDetails, authenticationCheck);
   }
 
+  logout() {
+    this.authFacade.logout();
+  }
 }
