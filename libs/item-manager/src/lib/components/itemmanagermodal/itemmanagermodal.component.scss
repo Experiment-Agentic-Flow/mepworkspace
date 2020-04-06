@@ -54,6 +54,16 @@
   padding: 0;
 }
 
+button.btn.btn-primary.modalButton:disabled {
+  background-color: $col_blue_light;
+  opacity: 0.5;
+}
+
+#itemMgrInput {
+  border-bottom: 2px solid $col_blue_light;
+  padding-top: 2px;
+}
+
 ::ng-deep .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal {
   & .dx-overlay-content.dx-popup-normal.dx-resizable {
     width: auto !important;
