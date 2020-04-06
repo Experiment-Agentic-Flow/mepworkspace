@@ -1,5 +1,6 @@
 import { ItemManagerObject } from './../../models/item-manager.model';
-import { ItemManagerActionsUnion, saveFolderSuccess, loadFolderSuccess, editFolderSuccess } from './item-manager.actions';
+import { ItemManagerActionsUnion, saveFolderSuccess, loadFolderSuccess, editFolderSuccess, loadTakeoffLists } from './item-manager.actions';
+import { TakeoffList } from '../../models/takeoff-list.model';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -12,6 +13,7 @@ export interface ItemManagerState  //get response object
   isItemList: boolean;
   //partList: PartViewModel[];
   childFolders: ItemManagerObject[];
+  takeoffLists: TakeoffList[];
 }
 
 export interface ItemManagerPartialState {
@@ -25,7 +27,8 @@ export const initialState: ItemManagerState = {
   parentFolders: [], //need id, name
   isItemList: false,
   // partList: PartViewModel[];
-  childFolders:[]
+  childFolders:[],
+  takeoffLists: []
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
