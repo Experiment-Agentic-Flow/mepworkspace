@@ -46,6 +46,14 @@ export const editFolderError = createAction (
   (payload: any) => ({payload})
 )
 
+export const loadTakeoffLists = createAction (
+  '[ItemManager] Load Takeoff Lists'
+)
+export const loadTakeoffListsSuccess = createAction (
+  '[ItemManager] Load Takeoff Lists Success',
+  (payload: any) => ({payload})
+)
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -55,7 +63,9 @@ const allItemManagerActions = union({
   saveFolderError,
   editFolder,
   editFolderSuccess,
-  editFolderError
+  editFolderError,
+  loadTakeoffLists,
+  loadTakeoffListsSuccess
 })
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
