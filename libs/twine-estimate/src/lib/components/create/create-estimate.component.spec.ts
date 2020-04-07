@@ -3,24 +3,16 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, SuggestionSelection, UnitSearchType, UnitSearchProvider } from '@hcworkspace/twine-libraries';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 
-import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper"
-import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { CreateEstimateComponent } from './create-estimate.component';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { AuthFacade } from '@hcworkspace/persist';
-import { UnitSearchType, SuggestionSelection, UnitSearchProvider } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
-import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
-import { UnitsFacade } from '@hcworkspace/twine-persist';
-import { EstimateError } from 'libs/twine-persist/src/lib/+state/estimates/estimates.reducer';
+import { EstimateDto, EstimatesFacade, UnitsFacade, EstimateError, TwinePersistConfigService, CreateEstimateDto } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 
 //TODO: VJ Changed service calls to ngrx state management methodology.
@@ -70,8 +62,6 @@ describe('CreateEstimateComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: EstimateService, useFactory: () => estimateServiceStub },
-        { provide: UnitService, useFactory: () => unitServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         {
@@ -96,13 +86,7 @@ describe('CreateEstimateComponent', () => {
 
   it('should have required UI items', () => {
     expect(component.okDisabled).toBeFalsy();
-    // TODO: Mock translate?
-    //expect(component.name.value).toBe("Estimate 1");
     expect(component.unitLogic.value).toBe("sqft");
-
-    const helper = new TestHelper(fixture.debugElement);
-    // Must have these
-    helper.mustHaveIds(["wizard-title", 'estimate-name', 'project-size', 'units-comboButton', "okButton"]);
   });
 
   it('should parse project size properly', () => {
