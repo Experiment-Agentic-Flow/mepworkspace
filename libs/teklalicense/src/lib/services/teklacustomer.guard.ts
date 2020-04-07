@@ -10,18 +10,18 @@ import { TeklaLicenseApi } from './../publicapi/TeklaLicenseApi';
 })
 export class TeklaCustomerGuard implements CanActivate {
 
-  constructor(private appApi: TeklaLicenseApi, private router: Router) { }
+  constructor(private licenseApi: TeklaLicenseApi, private router: Router) { }
 
   waitforCustomersToLoad(): Observable<boolean> {
-    return this.appApi.loaded$.pipe(
+    return this.licenseApi.loaded$.pipe(
       filter(loaded => loaded),
       take(1)
     )
   }
 
   validateCustomer(): Observable<boolean> {
-    return this.appApi.customer$.pipe(
-      withLatestFrom(this.appApi.customerSelected$, this.appApi.selectedCustomer$, this.appApi.customerClaimAcquired$),
+    return this.licenseApi.customer$.pipe(
+      withLatestFrom(this.licenseApi.customerSelected$, this.licenseApi.selectedCustomer$, this.licenseApi.customerClaimAcquired$),
       watch("validate customer", 60),
       switchMap(([customer, selected, selectedCustomer, claimAcquired]) => {
         if (claimAcquired) {
@@ -29,11 +29,11 @@ export class TeklaCustomerGuard implements CanActivate {
         }
         if (selected) {
           // pre-existing condition
-          this.appApi.selectCurrentCustomer(selectedCustomer);
+          this.licenseApi.selectCurrentCustomer(selectedCustomer);
           return of(true)
         }
         if (customer && !selected) {
-          this.appApi.selectCustomer(customer);
+          this.licenseApi.selectCustomer(customer);
           return of(true)
         }
         else {
@@ -43,10 +43,7 @@ export class TeklaCustomerGuard implements CanActivate {
     )
   }
 
-  // used to direct the user to the customer component when multiple customers to choose from
   buildTree(url): Observable<UrlTree> {
-    // const url = 'customers';
-    // redirect to the customer component
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
   }
@@ -66,18 +63,18 @@ export class TeklaCustomerGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
 
-    return this.appApi.validAuthentication$.pipe(
+    return this.licenseApi.validAuthentication$.pipe(
       watch('customer guard - authentication check', 60),
       switchMap((valid) => {
         if (valid) {
-          return this.appApi.loaded$.pipe(
+          return this.licenseApi.loaded$.pipe(
             watch('customers loaded', 60),
             switchMap(loaded => {
               if (loaded) {
                 return this.isValid();
               }
               else {
-                this.appApi.loadAll();
+                this.licenseApi.loadAll();
                 return this.waitforCustomersToLoad().pipe(
                   switchMap(() => this.isValid())
                 )
@@ -90,7 +87,5 @@ export class TeklaCustomerGuard implements CanActivate {
         }
       })
     )
-
-
   }
 }

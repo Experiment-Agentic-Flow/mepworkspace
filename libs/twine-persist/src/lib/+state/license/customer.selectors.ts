@@ -33,36 +33,10 @@ const getSelectedCustomer = createSelector(
   }
 );
 
-const getCustomerCount = createSelector(
-  getCustomerState,
-  (state: CustomerState) => state.list.length
-);
-
-const getSingleCustomer = createSelector(
-  getCustomerState,
-  (state: CustomerState) => {
-    return state.list[0];
-  }
-);
-
 const customerSelected = createSelector(
   getCustomerState,
   (state: CustomerState) => {
     return state.selectedId != null ? true : false;
-  }
-);
-
-const selectedOrSingle = createSelector(
-  getCustomerState,
-  getLoaded,
-  getCustomerCount,
-  (state: CustomerState, isLoaded, customerCount) => {
-    if (isLoaded && (customerCount === 1 || state.selectedId ) ) {
-      return true;
-    }
-    else {
-      return false;
-    }
   }
 );
 
@@ -76,9 +50,6 @@ export const customerQuery = {
   getError,
   getAllCustomer,
   getSelectedCustomer,
-  getCustomerCount,
-  getSingleCustomer,
   customerSelected,
-  selectedOrSingle,
   getCustomer
 };

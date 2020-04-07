@@ -4,7 +4,6 @@ import { customerQuery } from './customer.selectors';
 import {
   LoadCustomer,
   CustomerSelected,
-  SaveCustomer,
   SelectCurrentCustomer,
   CustomerSelectedError
 } from './customer.actions';
@@ -17,20 +16,13 @@ export class CustomerFacade {
   loaded$ = this.store.select(customerQuery.getLoaded);
   allCustomer$ = this.store.select(customerQuery.getAllCustomer);
   selectedCustomer$ = this.store.select(customerQuery.getSelectedCustomer);
-  customerCount$ = this.store.select(customerQuery.getCustomerCount);
-  singleCustomer$ = this.store.select(customerQuery.getSingleCustomer);
   customerSelected$ = this.store.select(customerQuery.customerSelected);
-  selectedOrSingle$ = this.store.select(customerQuery.selectedOrSingle);
   customer$ = this.store.select(customerQuery.getCustomer);
 
   constructor(private store: Store<{ customer: CustomerState }>) { }
 
   loadAll() {
     this.store.dispatch(new LoadCustomer());
-  }
-
-  saveCustomer(customer: Customer, customerId: string) {
-    this.store.dispatch(new SaveCustomer(customer, customerId));
   }
 
   selectCustomer(customer: Customer) {

@@ -1,11 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-// import { Entitlement } from '../models/entitlement-model';
-// import { TeklaLicenseConfigService } from '../config/TeklaLicenseConfigService';
-// import { TeklaLicenseConfig } from '../config/TeklaLicenseConfig';
-// import { License } from './../models/license-model';
-// import { TrimbleLicense } from './../models/trimbleLicense-model';
 import { environment } from '../../../../../apps/twineui/src/environments/environment';
 import { Customer, License } from '@hcworkspace/teklalicense';
 
