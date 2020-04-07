@@ -4,6 +4,8 @@ import { SendQuoteComponent } from './send-quote.component';
 import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
 import { Directive, forwardRef, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -29,7 +31,10 @@ describe('SendQuoteComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ SendQuoteComponent, UniqueQuoteNameValidatorStubDirective ],
-      imports: [ FormsModule ]
+      imports: [ FormsModule, TranslocoModule, TranslocoLocaleModule.init() ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     })
     .compileComponents();
   }));
