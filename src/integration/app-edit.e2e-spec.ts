@@ -1,6 +1,6 @@
-// /*!
-//  * Copyright (c) Trimble Inc. All rights reserved
-//  */
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
 // import { browser, by } from 'protractor';
 // import { AppPage } from '../support/app.po';
