@@ -110,7 +110,7 @@ subject, enforcing unuiqueness w/directive-->
       Removing these for now as we only have Excel implemented -->
     </div>
 
-    <div class="message-holder" *transloco="let t; read: 'summary'">
+    <div class="message-holder">
       <div class="field-label">{{t('message')}}</div>
       <textarea id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent" 
         (keyup)="textAreaKeyUp($event)" maxlength="5000"></textarea>
