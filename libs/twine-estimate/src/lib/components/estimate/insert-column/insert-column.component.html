@@ -13,7 +13,7 @@
         </div>
       </div>
     </div>
-    <div class="row" style="height: calc(100% - 66px);">
+    <div class="row scroll-box" style="height: calc(100% - 66px);">
       <div class="col h-100 p-4" style="background-color: #EAEAEF;">
         <div class="card h-100">
           <div class="card-body p-4" style="overflow-y: auto;">
@@ -28,7 +28,7 @@
                       <div class="col-auto">
                         <i id="costcategory-icon" [ngClass]="category.icon" style="font-size: 24px; color: #595867"></i>
                       </div>
-                      <div class="col-auto pl-2 text-truncate" style="width: calc(100% - 24px); color: #363545;">
+                      <div class="col-auto pl-2 text-truncate" [title]="category?.category" style="width: calc(100% - 24px); color: #363545;">
                         {{ category?.category }}
                       </div>
                     </div>
@@ -48,11 +48,11 @@
                       <div class="row">
                         <div class="col-auto">
                           <custom-checkbox [id]="column?.id" [value]="column?.id"
-                            [checked]="column.isChecked" noFocus="true"
+                            [checked]="column.isChecked" noFocus="true" tabindex="0"
                             (onCheckbox)="column.isChecked = !column.isChecked">
                           </custom-checkbox>
                         </div>
-                        <div class="col text-truncate">
+                        <div class="col text-truncate" [title]="column?.headerName">
                           {{ column?.headerName }}
                         </div>
                       </div>
@@ -67,5 +67,5 @@
     </div>
   </div>
 </div>
-<i class="ticons ticons-cancel" tabindex="0" (click)="onClose()"
-  style="left: 95%;position:absolute;top: -11px;color: white;font-size: 24px; outline: none; cursor: pointer;"></i>
+<i class="ticons ticons-cancel" tabindex="0" (click)="onClose()" click-on-enter-or-space
+  style="left: 95%;position:absolute;top: -11px;color: white;font-size: 24px; cursor: pointer;"></i>

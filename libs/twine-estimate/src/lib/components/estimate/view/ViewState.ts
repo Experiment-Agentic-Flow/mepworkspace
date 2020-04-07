@@ -31,7 +31,7 @@ export class ViewState {
   }
   set costTypes(_costTypes: EstimateCostType[]) {
     if (_costTypes && _costTypes.length > 0) {
-      this._costTypes = _costTypes;
+      this._costTypes = _costTypes.filter(ct => !ct.isDeleted);
       this.generateCostTypeColumns();
     }
   }
@@ -140,7 +140,6 @@ export class ViewState {
     column.headerName = 'Labor Hours';
     column.cellTextAlign = 'right';
     column.width = 200;
-    column.readonly = false;
     column.inputType = "number";
     column.hovering = false;
     columns.push(column);
@@ -152,6 +151,7 @@ export class ViewState {
     column.cellTextAlign = 'right';
     column.width = 200;
     column.hovering = false;
+    column.inputType = "number";
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
 
@@ -160,7 +160,6 @@ export class ViewState {
     column.headerName = 'Material Price';
     column.cellTextAlign = 'right';
     column.width = 200;
-    column.readonly = false;
     column.inputType = "number";
     column.hovering = false;
     columns.push(column);
@@ -172,6 +171,7 @@ export class ViewState {
     column.cellTextAlign = 'right';
     column.width = 200;
     column.hovering = false;
+    column.inputType = "number";
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
 
@@ -252,10 +252,10 @@ export class ViewState {
     // else 
 
     if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
-      return (this.estimateColumns.filter(column => !column.hidden).length > 2);
+      return this.estimateColumns && (this.estimateColumns.filter(column => !column.hidden).length > 2);
     }
     else if (item.name === EstimateItemsCommandNames.InsertColumnLeft || item.name === EstimateItemsCommandNames.InsertColumnRight) {
-      return this.insertColumns.length > 0
+      return this.insertColumns && (this.insertColumns.filter(ic => !ic.isAdded).length > 0);
     }
 
     return true;
@@ -296,7 +296,7 @@ export class ViewState {
   }
 
   private wbsValueBinder(item: EstimateItem, wbsType: EstimateWbsType, column: string): any {
-    if (item.workBreakDownIds && wbsType && this.wbsItems.length > 0) {
+    if (item.workBreakDownIds && wbsType && this.wbsItems && this.wbsItems.length > 0) {
       let code = item[wbsType.code];
       if (code == undefined) {
         let wtHeader = this.wbsTypes.filter(wt => wt.rootWorkBreakDownTypeId === wbsType.rootWorkBreakDownTypeId).max(wt => wt.order);
@@ -414,7 +414,7 @@ export class ViewState {
   }
 
   onInsertColumn(...insertColumns: InsertEstimateItemColumn[]) {
-    if (this.insertColumnIndex > -1) {
+    if (this.insertColumnIndex > -1 && this.estimateColumns) {
       if (this.insertColumnIndex < this.estimateColumns.length) {
         this.estimateColumns.splice(this.insertColumnIndex, 0, ...insertColumns);
       }
