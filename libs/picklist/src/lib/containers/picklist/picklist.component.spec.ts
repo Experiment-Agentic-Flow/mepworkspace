@@ -7,7 +7,7 @@ import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcwor
 import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -18,7 +18,7 @@ class MeppicklistDoubleComponent {
   @Input() beforeSavingSystem;
   @Input() tenantPicklistsForEstimate;
   @Input() nextAvailableColor;
- 
+
 }
 
 @Component({ selector: 'mep-systemhostlist', template: '' })
@@ -31,7 +31,7 @@ class MepSystemHostListDoubleComponent {
 
 @Component({ selector: 'mep-assign-schedule', template: '' })
 class AssignScheduleDoubleComponent {
- 
+
 }
 
 @Directive({
@@ -74,18 +74,28 @@ describe('PicklistComponent', () => {
     { path: 'takeoff-link', component: FakeComponent }
   ];
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    setActiveLang() {},
+    config: {
+      availableLangs: ['en-US', 'en-GB', 'de-DE', 'de-CH'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    }
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule, 
-        TranslocoTestingModule, 
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule,
         RouterTestingModule.withRoutes(routes)
-      ],     
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ColorSelectorService, useValue: { } },
-        {   
-          provide: PicklistsFacade, 
+        {
+          provide: PicklistsFacade,
           useValue: {
             creating$: of(false),
             allPicklists$: of([]),
@@ -97,13 +107,14 @@ describe('PicklistComponent', () => {
             createSystem() {}
           }
         },
-        { 
-          provide: PicklistNavigationService, 
+        {
+          provide: PicklistNavigationService,
           useValue: {
             menuItems$: of([])
-          } 
+          }
         },
-        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
+        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ],
       declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent, AssignScheduleDoubleComponent],
     }).compileComponents();
@@ -232,7 +243,7 @@ describe('PicklistComponent', () => {
   describe('Add New System Button', ()=> {
     it('should be enabled when the component loads', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
-      
+
       // Act
       fixture.detectChanges();
 
@@ -259,7 +270,7 @@ describe('PicklistComponent', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       subject.addSystem();
       fixture.detectChanges();
 
@@ -290,7 +301,7 @@ describe('PicklistComponent', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       subject.onUpdating(true);
       fixture.detectChanges();
 
@@ -310,7 +321,7 @@ describe('PicklistComponent', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       subject.addSystem();
       fixture.detectChanges();
 
@@ -331,7 +342,7 @@ describe('PicklistComponent', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
-    
+
       // Act
       pickListFacade.allPicklists$.next([{}, {}]);
       pickListFacade.allPicklists$.next([{}]);
@@ -341,11 +352,16 @@ describe('PicklistComponent', () => {
       let addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeFalsy();
     });
-    
+
   });
 
   describe('Next Button', () => {
     it('should navigate to the location specifed by the navigation service for Takeoff menu item.', () => {
+      let lang = 'en-US';
+      const translocoService = TestBed.get(TranslocoService);
+      spyOn(translocoService, 'setActiveLang').and.returnValue(lang);
+      spyOn(translocoService, 'translate').and.returnValue("Takeoff");
+
       const navService: PicklistNavigationService = TestBed.get(PicklistNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Takeoff', link: '/takeoff-link' }]);
 
@@ -356,7 +372,7 @@ describe('PicklistComponent', () => {
 
       const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
       const stub = link.injector.get(RouterLinkDirectiveStub);
-      
+
       expect(stub.navigatedTo).toEqual(['/takeoff-link']);
     });
   });
@@ -365,7 +381,7 @@ describe('PicklistComponent', () => {
 
     it('should return a list of system colors already used ', () => {
       const component = TestBed.createComponent(PicklistComponent).componentInstance;
-  
+
       component.systemSetupViewModelsForEstimateCopy = <any>[
         {color: "red"},
         {color: "blue"},
@@ -373,30 +389,30 @@ describe('PicklistComponent', () => {
         {color: "black"},
         {color: "orange"},
       ];
-      
+
       expect(component.getUsedColors()).toEqual(<any>["red","blue","green","black","orange"]);
     });
-    
+
   });
 
   describe('getNextAvailableColor', () => {
 
     it('should call colorSelectorService.getNextAvailableColor and return the next available color ', () => {
       let colorSelectorService = TestBed.get(ColorSelectorService);
-      colorSelectorService.getNextAvailableColor = () => {        
+      colorSelectorService.getNextAvailableColor = () => {
           return 'indigo';
       }
-      
+
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
       const component = TestBed.createComponent(PicklistComponent).componentInstance;
-  
+
       component.systemSetupViewModelsForEstimateCopy = <any>[
         {color: "red"},
       ];
-      
+
       expect(component.getNextAvailableColor()).toEqual('indigo');
     });
-    
+
   });
 });
