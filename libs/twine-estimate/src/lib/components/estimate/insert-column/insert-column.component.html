@@ -1,0 +1,71 @@
+<div class="row h-100">
+  <div class="col h-100">
+    <div class="row" style="min-height: 56px; background-color: #363545; color: white; font-size: 18px;">
+      <div class="col p-4">
+        <div class="row align-items-center">
+          <div class="col text-truncate">
+            Select Fields to Insert
+          </div>
+          <div class="col-auto">
+            <primary-button text="Selected ({{selectedColumns?.length}})" [disabled]="selectedColumns?.length == 0"
+              [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onInsertColumn()"></primary-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row scroll-box" style="height: calc(100% - 66px);">
+      <div class="col h-100 p-4" style="background-color: #EAEAEF;">
+        <div class="card h-100">
+          <div class="card-body p-4" style="overflow-y: auto;">
+            <div class="row" *ngFor="let category of categories">
+              <div class="col">
+                <div class="row align-items-center" [ngClass]="{'category-focus': category?.focused}"
+                  style="min-height: 40px; font-size: 14px; cursor: pointer;">
+                  <div class="col-auto" tabindex="0" (focus)="category.focused = true"
+                    (click)="category.isExpanded = !category.isExpanded" (focusout)="category.focused = false;"
+                    click-on-enter-or-space style="width: calc(100% - 24px); outline: none;">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <i id="costcategory-icon" [ngClass]="category.icon" style="font-size: 24px; color: #595867"></i>
+                      </div>
+                      <div class="col-auto pl-2 text-truncate" [title]="category?.category" style="width: calc(100% - 24px); color: #363545;">
+                        {{ category?.category }}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-auto" tabindex="0" click-on-enter-or-space
+                    (click)="category.isExpanded = !category.isExpanded" (focus)="category.focused = true"
+                    (focusout)="category.focused = false;">
+                    <i id="expand-collapse-icon"
+                      [ngClass]="'ticons ticons-' + (category?.isExpanded ? 'chevron_down' : 'chevron_right')"
+                      style="font-size: 24px; color: #595867"></i>
+                  </div>
+                </div>
+                <ng-container *ngIf="category.isExpanded">
+                  <div class="row align-items-center" *ngFor="let column of insertColumns[category?.category]"
+                    style="min-height:  40px; font-size: 14px; cursor: pointer;">
+                    <div class="col text-truncate" style="margin-left: 15px; color: #363545">
+                      <div class="row">
+                        <div class="col-auto">
+                          <custom-checkbox [id]="column?.id" [value]="column?.id"
+                            [checked]="column.isChecked" noFocus="true" tabindex="0"
+                            (onCheckbox)="column.isChecked = !column.isChecked">
+                          </custom-checkbox>
+                        </div>
+                        <div class="col text-truncate" [title]="column?.headerName">
+                          {{ column?.headerName }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<i class="ticons ticons-cancel" tabindex="0" (click)="onClose()" click-on-enter-or-space
+  style="left: 95%;position:absolute;top: -11px;color: white;font-size: 24px; cursor: pointer;"></i>
