@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-import { browser, by, ElementArrayFinder, ExpectedConditions } from 'protractor';
-import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
-=======
 import { browser, by, protractor, ElementArrayFinder, ExpectedConditions } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
->>>>>>> b51787fe49345176096205ea4a26ca7655aa54e8
 import { EstimatesPage } from './estimates.page';
 
 export enum EstimateLaborUnits {
