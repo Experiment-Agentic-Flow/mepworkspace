@@ -12,7 +12,7 @@ export enum ItemLists {
     PVCSCH80SolventCement = 'PVC, SCH 80, Solvent Cement',
 };
 export class SystemsPage {
- 
+
     defaultUSSysyems = browser.element(by.css(".static-estimate-name"));
 
     addSystemButton = browser.element(by.id('btnAddSystem'));
@@ -20,17 +20,17 @@ export class SystemsPage {
     createNewSystemButton = browser.element(by.id("btnCreateNewSystem"));
     saveSystemButton = browser.element(by.id('btnSaveSystem'));
     cancelSystemButton = browser.element(by.id('btnCancelSystem'));
-       
+
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
 
     nextSystemsButton = browser.element(by.id('btnNextSystems'));
-        
+
     selectSystemInputBox = browser.element(by.id('systemSelect')).element(by.css('div[class="ng-select-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     addSystemLink = browser.element(by.cssContainingText('span.ng-tag-label', 'Add system'));
     addItemListButton = browser.element(by.id('btnAddMaterialNew'));
 
     removeThisSystemButton = browser.element(by.id('btnRemoveSystemTop'));
-    removeButtonOnRemoveSystemPopUpDialogue = browser.element(by.cssContainingText('span.dx-button-text','Remove'));
+    removeButtonOnRemoveSystemPopUpDialogue = browser.element(by.cssContainingText('span.dx-button-text', 'Remove'));
 
     addedSystemsList = browser.element(by.id('main-content')).element(by.tagName('mep-picklist')).element(by.tagName('mep-systemhostlist')).element(by.tagName('dx-list'));
     allAddedSystems = this.addedSystemsList.all(by.css('div[class^="dx-item dx-list-item"]'));
@@ -46,15 +46,15 @@ export class SystemsPage {
     newItemListBox = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit')).last();
     itemListDropDownBox = this.newItemListBox.element(by.id('materialSelector'));
     itemListDropDownBoxForCustomSystem = browser.element(by.id('materialSelector'));
-    itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]'));
-    allItemListOptions = this.itemListDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
+    itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')); g
     selectSystemsText = browser.element(by.id('txtSystemPicklists'));
 
+    getRequiredItemList(itemList: ItemLists): ElementFinder { return this.itemListDropDownList.element(by.id('' + itemList)) }
     getRequiredSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
     getRequiredSavedSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
 
     async getResuireedSystemForScheduleItems(systemName: string): Promise<ElementFinder> {
-        return await this.allSystemsToAssignScheduleItem.filter(async (systems)=>{
+        return await this.allSystemsToAssignScheduleItem.filter(async (systems) => {
             const system = await systems.getText();
             return system.includes(systemName);
         }).first();
@@ -69,7 +69,7 @@ export class SystemsPage {
         const scheduleItems: string[] = [];
 
         const allScheduleItemsAssignedToASystem = await this.getAllScheduleItemsAssignedToSystem(systemName);
-        for(let i=0; i<=allScheduleItemsAssignedToASystem.length-1; i++){
+        for (let i = 0; i <= allScheduleItemsAssignedToASystem.length - 1; i++) {
             const scheduleItemName = await allScheduleItemsAssignedToASystem[i].getText();
             scheduleItems.push(scheduleItemName);
         }
@@ -80,7 +80,7 @@ export class SystemsPage {
     async deleteScheduleList(scheduleNumber: number): Promise<void> {
         await this.allScheduleItemsAvailableForEdit.get(scheduleNumber).element(by.css('button[class="material-remove"]')).click();
     }
-    
+
     async getAllItemListsDescriptions(systemName: string): Promise<string[]> {
         const itemListsDescriptions = [];
 
@@ -99,11 +99,11 @@ export class SystemsPage {
 
     async clickSystemToAddScheduleItem(systemName: string, allItemsSelected: boolean = false): Promise<void> {
         const assignScheduleItemsPanePage = new AssignSchedulePanePage();
-        
+
         const requiredSystem = await this.getResuireedSystemForScheduleItems(systemName);
         await requiredSystem.element(by.tagName('mep-system-update')).element(by.css('div[class="drag-drop-accept"]')).element(by.css('div[class^="click-drag-area"]')).click();
 
-        if(allItemsSelected === true){
+        if (allItemsSelected === true) {
             await browserWaitUntilInvisibilityOf(assignScheduleItemsPanePage.assignSchedulePane, 120000);
         }
     }
@@ -113,7 +113,7 @@ export class SystemsPage {
     }
 
     async getRequiredItemListInEditMode(requiredItemList: ItemLists): Promise<string> {
-        return await this.allItemListsInSelectedSystem.filter(async (itemLists)=>{
+        return await this.allItemListsInSelectedSystem.filter(async (itemLists) => {
             const itemListDescription = await itemLists.element(by.id('materialSelector')).element(by.css('div[class^="dx-dropdowneditor-input-wrapper"]')).all(by.tagName('input')).last().getAttribute('value');
             return itemListDescription === requiredItemList;
         }).first();
@@ -129,27 +129,27 @@ export class SystemsPage {
 
     async clickRemoveSystemButton(): Promise<void> {
         await this.removeThisSystemButton.click();
-        await browserWaitUntilVisibilityOf(this.removeButtonOnRemoveSystemPopUpDialogue,12000)
+        await browserWaitUntilVisibilityOf(this.removeButtonOnRemoveSystemPopUpDialogue, 12000)
     }
 
-    async clickRemoveButtonOnRemoveSystemPopUpDialogue(systemName: string):Promise<void>{
+    async clickRemoveButtonOnRemoveSystemPopUpDialogue(systemName: string): Promise<void> {
         await this.removeButtonOnRemoveSystemPopUpDialogue.click();
         await browserWaitUntilInvisibilityOf(this.getRequiredSavedSystem(systemName), 120000);
     }
 
-    async isRemoveThisSystemButtonDisplayed():Promise<void>{
-        await this.removeThisSystemButton.isDisplayed().then(()=>{
+    async isRemoveThisSystemButtonDisplayed(): Promise<void> {
+        await this.removeThisSystemButton.isDisplayed().then(() => {
             return true;
-        },()=>{
+        }, () => {
             return false;
         })
     }
 
-    
+
     async isRemoveThisSystemButtonClickable(): Promise<boolean> {
-        return await this.removeThisSystemButton.isEnabled().then(()=>{
+        return await this.removeThisSystemButton.isEnabled().then(() => {
             return true;
-        },()=>{
+        }, () => {
             return false;
         })
     }
@@ -169,10 +169,8 @@ export class SystemsPage {
     }
 
     async selectItemList(itemList: ItemLists): Promise<void> {
-        await this.allItemListOptions.filter(async (itemListOption) => {
-            const itemListDescription = await itemListOption.getText();
-            return itemListDescription === itemList;
-        }).first().click();
+        await browser.actions().mouseMove(this.getRequiredItemList(itemList)).perform();
+        await this.getRequiredItemList(itemList).click();
     }
 
     async clickCreateNewSystemButton(): Promise<void> {
@@ -232,7 +230,7 @@ export class SystemsPage {
         })
     }
 
-  
+
     async isUSDefaultSystemsDisplayed(): Promise<boolean> {
         return await this.defaultUSSysyems.isDisplayed().then(() => {
             return true;
@@ -242,9 +240,9 @@ export class SystemsPage {
     }
 
     async isSystemSavedAndDisplayed(systemName: string): Promise<boolean> {
-        return await this.getRequiredSavedSystem(systemName).isDisplayed().then(()=>{
+        return await this.getRequiredSavedSystem(systemName).isDisplayed().then(() => {
             return true;
-        },()=>{
+        }, () => {
             return false;
         })
     }
@@ -264,7 +262,7 @@ export class SystemsPage {
         await browserWaitUntilElementIsClickable(this.createNewSystemButton, 12000);
     }
 
-    async getSelectSystemsText():Promise<string>{
+    async getSelectSystemsText(): Promise<string> {
         return await this.selectSystemsText.getText();
     }
 }

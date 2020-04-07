@@ -55,7 +55,7 @@ describe('Spec02 - Summary and physical drawings tests', () => {
   it('Test01 ensure that uploaded takeoff items are displayed under correct group on summary page - TestDrawing1 group', async () => {
     await pricedItemsPage.expandGroup('TestDrawing1');
     const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
-    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '','78.00 ', '225.00', '1.000', '225.00', '0.398', '17,550.00', '31.044'])
+    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '','78.00 ',  '237.50', '1.000','237.50','0.398', '18,525.00', '31.044'])
     await pricedItemsPage.collapseGroup('TestDrawing1');
   })
 
@@ -67,10 +67,10 @@ describe('Spec02 - Summary and physical drawings tests', () => {
   })
 
   it('Test03 ensure that uploaded takeoff items are displayed under correct group on summary page - No Drawing group', async () => {
-    await pricedItemsPage.expandGroup('No drawing');
+    await pricedItemsPage.expandGroup('No Drawing');
     const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
     expect(allColumnValues).toEqual(['Pipe', 'Type L Hard Copper Tube PE', '1-1/4', 'Cambridge-Lee','', '145.00 ', '9.14', '1.000', '9.14', '0.060', '1,325.30', '8.700'])
-    await pricedItemsPage.collapseGroup('No drawing');
+    await pricedItemsPage.collapseGroup('No Drawing');
   })
 
   it('Test04 ensure that uploaded takeoff items are displayed under correct group on summary page after drawing is renamed', async () => {
@@ -82,7 +82,7 @@ describe('Spec02 - Summary and physical drawings tests', () => {
     await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
     await pricedItemsPage.expandGroup('NewTestDrawing1');
     const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
-    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '','78.00 ', '225.00', '1.000', '225.00', '0.398', '17,550.00', '31.044'])
+    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '','78.00 ',  '237.50', '1.000','237.50','0.398', '18,525.00', '31.044'])
     await pricedItemsPage.collapseGroup('NewTestDrawing1');
   })
 })
