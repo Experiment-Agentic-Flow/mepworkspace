@@ -1,23 +1,19 @@
-import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from "@angular/core";
-import { BsComponentModalComponent } from "libs/twine-libraries/src/lib/common/modals/bs-component-modal.component";
+import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
-import { EstimateDto } from "apps/twineui/src/app/dto/estimate";
 import { ActivatedRoute, Params } from "@angular/router";
-import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade } from "@hcworkspace/twine-persist";
-import { TakeOffItem } from "../add-estimate-item/add-estimate-item";
+import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, EstimateDto, EstimateItemDto, SystemwbsesFacade, WbsItemsFacade } from "@hcworkspace/twine-persist";
 import { takeUntil } from "rxjs/operators";
 import { Subject } from "rxjs";
-import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
-import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
-import { EstimateItemVM } from "apps/twineui/src/app/viewModel/estimate-item";
-import { EstimateItemDto } from "apps/twineui/src/app/dto/estimate-item";
-import { FlexGrid, Row, CellEditEndingEventArgs } from "@grapecity/wijmo.grid";
+import { EstimateItemVM } from "../../models/viewmodel/estimate-item";
+import { FlexGrid, Row, CellEditEndingEventArgs, CellRangeEventArgs } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
-import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter";
 import { ViewState } from "./view/ViewState";
-import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo";
 import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
+import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
+import { EstimateItem, EstimateCostType, EstimateView, Views, AddEstimateTakeOffItem, EstimateWbsType, EstimateWbsItem } from "../../models/estimate-model";
+import { BsComponentModalComponent, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
+import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -27,32 +23,38 @@ import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 })
 export class EstimateComponent implements OnInit, OnDestroy {
   estimate: EstimateDto;
-  //_itemCount: number = 500;
-  data: EstimateItem[] = [];
   private unsubscribe = new Subject<void>();
-  costTypes: EstimateCostType[] = [];
-  estimateColumns: EstimateItemColumn[] = [];
   estimateviews: EstimateView[] = [
-    new EstimateView(Views.TakeOffView, 'Take Off View'),
+    new EstimateView(Views.TakeOffView, 'Takeoff View'),
     new EstimateView(Views.AllDetailsView, 'All Details View')
   ];
-  selctedEstimateView: Views;
+  selectedEstimateView: Views;
   takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
+  commandExecuter: EstimateItemsExecuter;
+  menuItems: Array<ContextMenuCommand> = [];
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
+  @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
+  @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
+  @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
+
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
     private costtypefacade: CosttypesFacade,
-    private _viewState: ViewState,
+    public _viewState: ViewState,
     private _commandRouter: CommandRouter,
     private _commandInfo: CommandInfo,
     private readonly estimatesFacade: EstimatesFacade,
-    private readonly estimateItemsFacade: EstimateItemsFacade) {
+    private readonly estimateItemsFacade: EstimateItemsFacade,
+    private readonly systemWbsFacade: SystemwbsesFacade,
+    private readonly wbsItemsFacade: WbsItemsFacade) {
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+    this.commandExecuter = new EstimateItemsExecuter(this._viewState);
+    this._viewState.showInsertColumnModal = this.showInsertColumnModal.bind(this);
   }
 
   ngOnInit() {
@@ -63,12 +65,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     this.estimateItemsFacade.selectedEstimateItems$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      this.data = [];
+      this._viewState.data = [];
       this.takeoffLoading = false;
       if (result) {
         this.takeoffItems = result.auditList;
         if (this.takeoffItems) {
-          this.data = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
+          this._viewState.data = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
         }
       }
     })
@@ -103,13 +105,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
       });
 
     this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
-      this.costTypes = allCostTypes.map(costType => EstimateCostType.fromDto(costType));
+      this._viewState.costTypes = allCostTypes.map(costType => EstimateCostType.fromDto(costType));
+    });
+
+    this.systemWbsFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystemWbses => {
+      this._viewState.wbsTypes = allSystemWbses.map(wt => new EstimateWbsType(wt));
+    });
+
+    this.wbsItemsFacade.allWbsItems$.pipe(takeUntil(this.unsubscribe)).subscribe(allWbsItems => {
+      this._viewState.wbsItems = allWbsItems.map(w => new EstimateWbsItem(w));
     });
 
     this.costtypefacade.loadAllCostTypes();
+    this.systemWbsFacade.loadAllSystemWbses('all');
+    this.wbsItemsFacade.loadAll();
     this.appconfigFacade.setNavMenuExpand(false);
-    this.estimateColumns = this.getEstimateColumns();
-    this.selctedEstimateView = Views.TakeOffView;
+    this.selectedEstimateView = Views.TakeOffView;
+    this._viewState.refreshDetailsByView();
   }
 
   ngOnDestroy() {
@@ -120,24 +132,32 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this._commandInfo.createEntries();
     this.menu.createItems();
+    this.menu.filter = this._viewState.columnFilter.bind(this._viewState);
+    if (this._commandRouter) {
+      this._commandRouter.addCommandExecuter(this.commandExecuter);
+    }
+    setTimeout(() => {
+      this.menuItems = this.getMenuItems();
+    }, 1);
   }
 
-  ///////////////////////////////// Context menu////////////////////////////////////////////
-  private menu: TwineContextMenu;
+  menu: TwineContextMenu;
 
-  get menuItems(): Array<ContextMenuCommand> {
+  getMenuItems(): Array<ContextMenuCommand> {
     return this.menu.items.filter(it => {
-      if(this.selctedEstimateView === 1){
-        return !(it.name==="SortColumnA-Z"   || it.name==="SortColumnZ-A")
+      if (this.selectedEstimateView === Views.TakeOffView) {
+        return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
       }
       return true;
     });
   }
 
-  comboChange(value){
-    this.selctedEstimateView = value;
-    this.estimateColumns.forEach(column => column.allowSorting = this.selctedEstimateView != Views.TakeOffView)
+  changeView(value) {
+    this.selectedEstimateView = value;
+    this._viewState.refreshDetailsByView(this.selectedEstimateView);
+    this.menuItems = this.getMenuItems();
   }
 
   menuInit(sender: Menu) {
@@ -145,26 +165,27 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   menuItemClicked(sender: Menu) {
-    console.log('menuItemClicked', sender.selectedItem.name);
     this.menu.itemClicked(sender);
   }
 
   onMouseEnterColumnHeader(fieldName: string) {
-    const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
-    col.hovering = true;
+    this._viewState.estimateColumns.forEach(column => {
+      column.hovering = (column.id === fieldName);
+    })
   }
 
   onMouseLeaveColumnHeader(fieldName: string) {
-    const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
+    const col = this._viewState.estimateColumns.mustFind(c => c.id === fieldName);
     col.hovering = false;
   }
 
   isHovering(fieldName: string): boolean {
-    const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
+    const col = this._viewState.estimateColumns.mustFind(c => c.id === fieldName);
     return col.hovering;
   }
 
   onMoreClicked(event: MouseEvent) {
+
     this.flexGrid.hostElement.dispatchEvent(
       new MouseEvent('contextmenu', {
         bubbles: true,
@@ -178,32 +199,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
     );
   }
 
-  private _gridWrapper: FlexGridUpdatableWrapper;
-
-  initialize(flexGrid: FlexGrid) {
-    this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
-
-    this._gridWrapper = new FlexGridUpdatableWrapper(
-      flexGrid
-      /*, this._selectionManager,
-      this._multiUserManager*/
-    );
-
-    this._viewState.initialize(this._gridWrapper);
-
-    this.menu.setupGrid(this._gridWrapper);
+  onContextMenu(index: number) {
+    this._viewState.estimateColumns[index].allowSorting = (!this._viewState.estimateColumns[index].disableSorting && this.selectedEstimateView != Views.TakeOffView);
   }
 
-  contextMenu(flexGrid: FlexGrid) {
-    this._gridWrapper = new FlexGridUpdatableWrapper(
-      flexGrid
-      /*, this._selectionManager,
-      this._multiUserManager*/
-    );
-
-    this._viewState.initialize(this._gridWrapper);
-    this.menu.setupGrid(this._gridWrapper);
-  }
+  _gridWrapper: FlexGridUpdatableWrapper;
 
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
@@ -213,44 +213,43 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
+  initializeGrid(flex: FlexGrid) {
+    this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
+
+    this._gridWrapper = new FlexGridUpdatableWrapper(flex);
+
+    this._viewState.initialize(this._gridWrapper);
+
+    this.menu.setupGrid(this._gridWrapper);
+
+    flex.cellEditEnded.addHandler((s: FlexGrid, e: CellEditEndingEventArgs) => {
+      let estimateItem = e.panel.grid.rows[e.row].dataItem as EstimateItem;
+      this.estimateItemsFacade.addEstimateItem(estimateItem.toTakeOffVM(this.estimate.id).toDto());
+    });
+
+    flex.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
+      this._viewState.draggedColumn(e);
+    })
+
+    flex.sortedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
+      this._viewState.onSortedColumn(e);
+    })
+  }
+
+  unhideColumn(colIndex: number, type: string = 'left') {
+    this._viewState.unhideColumn(colIndex, type);
+  }
+
   hideEstimateAddItemPopup(event: any, type: string) {
     if (type === 'ok') {
-      let items: TakeOffItem = event as TakeOffItem;
+      let items: AddEstimateTakeOffItem[] = event as AddEstimateTakeOffItem[];
 
-      if (items && items.TakeOffItems) {
-        let gridData = items.TakeOffItems.map(item => {
-          let estimateItem = new EstimateItem();
-          estimateItem.id = uuidv4();
-          estimateItem.CLItemId = item.id;
-          estimateItem.ItemDescription = item.description;
-          estimateItem.Unit = item.takeOffUnit;
-          estimateItem.TakeoffQuantity = 1;
-          //TODO(VJ): Below needs to be change. For initial push i am doing like this. Appropriate calculation needed.
-          //TODO(VJ): Need to consider CostCenter for calculation. Now i am summing up all costtype unitcost.
-          if (item.costs && this.costTypes && this.costTypes.length > 0) {
-            Object.keys(item.costs).forEach(cost => {
-              let costType = this.costTypes.find(ct => ct.id === item.costs[cost].costTypeId);
-              if (costType && costType.costTypeTemplate) {
-                switch (costType.costTypeTemplate.id) {
-                  case '1':
-                    estimateItem.LaborHours += item.costs[cost].unitCost;
-                    break;
-                  case '3':
-                    estimateItem.MaterialPrice += item.costs[cost].unitCost;
-                    break;
-                }
-              }
-            });
-          }
-
-          return estimateItem;
+      if (items && items.length > 0) {
+        let gridData = items.map(item => {
+          return item.toEstimateItem(this._viewState.costTypes);
         });
 
-        if (this.data && this.data.length > 0) {
-          this.data = [...this.data, ...gridData];
-        } else {
-          this.data = [...gridData];
-        }
+        this._viewState.addData(gridData);
 
         gridData.forEach(item => {
           this.estimateItemsFacade.addEstimateItem(item.toTakeOffVM(this.estimate.id).toDto());
@@ -265,233 +264,20 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  itemsSourceChangedHandler() {}
-
-  initializeGrid(flex: FlexGrid) {
-    this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
-
-    this._gridWrapper = new FlexGridUpdatableWrapper(
-      flex
-      /*, this._selectionManager,
-      this._multiUserManager*/
-    );
-
-    this._viewState.initialize(this._gridWrapper);
-
-    this.menu.setupGrid(this._gridWrapper);
-
-    flex.cellEditEnded.addHandler((s: FlexGrid, e: CellEditEndingEventArgs) => {
-      let estimateItem = e.panel.grid.rows[e.row].dataItem as EstimateItem;
-      this.estimateItemsFacade.addEstimateItem(estimateItem.toTakeOffVM(this.estimate.id).toDto());
-    });
+  showInsertColumnModal(){
+    this.insertColumn.init();
+    this.insertColumnModal.show();
   }
 
-  getEstimateColumns(): EstimateItemColumn[] {
-    let columns: EstimateItemColumn[] = [];
+  get insertColumnModalStyle():{[key: string]: string}{
+    let style = {'width': '374px', 'left': 'calc(50% - 187px)'};
 
-    let column = new EstimateItemColumn();
-    column.binding = 'SerialNo';
-    column.headerName = '';
-    column.width = 2;
-    column.readonly = true;
-    column.hovering = false;
-    columns.push(column);
-    column.footer = new EstimateItemColumnFooter();
+    // if(this.flexGrid && this.flexGrid.hostElement){
+    //   let element = this.flexGrid.hostElement;
+    //   style['height'] = Math.round(element.clientHeight) + 'px';
+    //   style['top'] = Math.round(element.getBoundingClientRect().top) + 'px';
+    // }
 
-    column = new EstimateItemColumn();
-    column.binding = 'ItemDescription';
-    // TODO: Localization
-    column.headerName = 'Item Description';
-    column.width = 18;
-    column.hovering = false;
-    column.headerTextAlign = 'left';
-    column.cellTextAlign = 'left';
-    column.readonly = false;
-    column.maxLength = 300;
-    column.inputType = "text";
-    columns.push(column);
-    column.footer = new EstimateItemColumnFooter('single');
-    column.footer.value = new EstimateItemColumnFooterValue('Totals', { 'font-size': '18px', 'line-height': '24px' });
-
-    column = new EstimateItemColumn();
-    column.binding = 'TakeoffQuantity';
-    column.headerName = 'Takeoff Quantity';
-    column.width = 10;
-    column.readonly = false;
-    column.hovering = false;
-    column.inputType = "number";
-    columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Takeoff Quantity', new EstimateItemColumnFooterValue('0'));
-
-    column = new EstimateItemColumn();
-    column.binding = 'Unit';
-    column.headerName = 'Unit';
-    column.width = 10;
-    column.readonly = true;
-    column.hovering = false;
-    columns.push(column);
-    // TODO: Use estimate's
-    column.footer = new EstimateItemColumnFooter('pair', 'Unit', new EstimateItemColumnFooterValue('sqft'));
-
-    column = new EstimateItemColumn();
-    column.binding = 'LaborHours';
-    column.headerName = 'Labor Hours';
-    column.cellTextAlign = 'right';
-    column.width = 15;
-    column.readonly = false;
-    column.inputType = "number";
-    column.hovering = false;
-    columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Labor Hours', new EstimateItemColumnFooterValue('0'));
-
-    column = new EstimateItemColumn();
-    column.binding = 'LaborTotal';
-    column.headerName = 'Labor Total';
-    column.cellTextAlign = 'right';
-    column.width = 15;
-    column.readonly = true;
-    column.hovering = false;
-    columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
-
-    column = new EstimateItemColumn();
-    column.binding = 'MaterialPrice';
-    column.headerName = 'Material Price';
-    column.cellTextAlign = 'right';
-    column.width = 15;
-    column.readonly = false;
-    column.inputType = "number";
-    column.hovering = false;
-    columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Material Price', new EstimateItemColumnFooterValue('0'));
-
-    column = new EstimateItemColumn();
-    column.binding = 'MaterialTotal';
-    column.headerName = 'Material Total';
-    column.cellTextAlign = 'right';
-    column.width = 15;
-    column.readonly = true;
-    column.hovering = false;
-    columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
-
-    return columns;
-  }
-}
-
-export class EstimateItem {
-  id: string;
-  CLItemId: string;
-  ItemDescription: string;
-  TakeoffQuantity: number = 0;
-  Unit: string;
-  LaborHours: number = 0;
-  get LaborTotal(): number {
-    return this.LaborHours * this.TakeoffQuantity;
-  }
-  MaterialPrice: number = 0;
-  get MaterialTotal(): number {
-    return this.MaterialPrice * this.TakeoffQuantity;
-  }
-
-  static fromTakeOffVM(vm: EstimateItemVM): EstimateItem {
-    let estimateItem = new EstimateItem();
-    estimateItem.id = vm.itemId;
-    estimateItem.CLItemId = vm.clItemId;
-    estimateItem.ItemDescription = vm.clItemDescription;
-    estimateItem.LaborHours = vm.clItemLaborUnitCost;
-    estimateItem.Unit = vm.clItemUnit;
-    estimateItem.MaterialPrice = vm.clItemMaterialUnitCost;
-    estimateItem.TakeoffQuantity = vm.itemTakeoffQuantity;
-    return estimateItem;
-  }
-
-  toTakeOffVM(estimateId: string): EstimateItemVM {
-    let vm = new EstimateItemVM();
-    vm.groupId = estimateId;
-    vm.itemId = this.id;
-    vm.clItemId = this.CLItemId;
-    vm.clItemDescription = this.ItemDescription;
-    vm.clItemLaborUnitCost = this.LaborHours;
-    vm.clItemUnit = this.Unit;
-    vm.clItemMaterialUnitCost = this.MaterialPrice;
-    vm.itemTakeoffQuantity = this.TakeoffQuantity;
-    return vm;
-  }
-
-  // static randomData(index: number = 1): EstimateItem {
-  //   let item = new EstimateItem();
-  //   item.ItemDescription = 'item ' + index;
-  //   item.TakeoffQuantity = Math.floor(Math.random() * 99) + 1;
-  //   item.Unit = 'sqft';
-  //   item.LaborHours = Math.floor(Math.random() * 49) + 1;
-  //   item.MaterialPrice = Math.floor(Math.random() * 9000) + 1000;
-  //   return item;
-  // }
-}
-
-export class EstimateCostType extends CostTypeDto {
-  static fromDto(costType: CostTypeDto) {
-    let estimateCostType = new EstimateCostType();
-    estimateCostType =
-    {
-      ...costType,
-      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-    }
-
-    return estimateCostType;
-  }
-
-  costTypeTemplate: CostTypeTemplate;
-}
-
-export class EstimateItemColumn {
-  headerName: string;
-  binding: string;
-  width: number;
-  headerTextAlign: string;
-  cellTextAlign: string;
-  readonly: boolean = true;
-  footer: EstimateItemColumnFooter;
-  hovering: boolean;
-  allowSorting: boolean = false;
-  maxLength: number;
-  inputType: string;
-
-  constructor() {
-    this.headerTextAlign = 'center';
-    this.cellTextAlign = 'center';
-  }
-}
-
-function uuidv4() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-    var r = (Math.random() * 16) | 0,
-      v = c == 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
-
-// TODO: Load/update and format values; may use estimate item or appropriate structure instead
-class EstimateItemColumnFooter {
-  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) {}
-}
-
-class EstimateItemColumnFooterValue {
-  constructor(public text: string, public style?: object) {}
-}
-
-enum Views {
-  TakeOffView = 1,
-  AllDetailsView = 2
-}
-
-class EstimateView {
-  viewName: string;
-  viewId: Views;
-
-  constructor(_viewId: Views, _viewName: string) {
-    this.viewId = _viewId;
-    this.viewName = _viewName;
+    return style;
   }
 }

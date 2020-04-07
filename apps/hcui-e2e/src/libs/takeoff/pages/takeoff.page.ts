@@ -80,6 +80,13 @@ export class TakeoffPage {
         await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
     }
 
+    async clickCloseoutLink(waitForLoad = true) {
+        await browser.actions().mouseMove(this.closeoutDropDownLink).perform();
+        await this.closeoutDropDownLink.click();
+
+        if (waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/closeout', 120000);
+    }
+
     async clickSystmesLink() {
         await this.systemsDropDownLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
@@ -93,6 +100,11 @@ export class TakeoffPage {
     async navigateToDrawingsPage(): Promise<void> {
         await this.clickMenuButton();
         await this.clickDrawingsLink();
+    }
+
+    async navigateToCloseoutPage(): Promise<void> {
+        await this.clickMenuButton();
+        await this.clickCloseoutLink();
     }
 
     async getTakeoffMaterial(): Promise<string> {

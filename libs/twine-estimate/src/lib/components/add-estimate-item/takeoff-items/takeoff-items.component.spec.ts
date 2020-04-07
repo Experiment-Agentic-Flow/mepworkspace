@@ -1,14 +1,12 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffItemsComponent } from './takeoff-items.component';
 import { Key } from '@grapecity/wijmo';
-import { EstimateTakeOffItem } from '../add-estimate-item';
+import { AddEstimateTakeOffItem } from '../../../models/estimate-model';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, TextInputLogic, TextInputComponent } from '@hcworkspace/twine-libraries';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StoreModule } from '@ngrx/store';
-import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
-import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 import { ChangeDetectorRef } from '@angular/core';
 
 describe('TakeoffItemsComponent', () => {
@@ -32,7 +30,7 @@ describe('TakeoffItemsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffItemsComponent);
     component = fixture.componentInstance;
-    component.item = new EstimateTakeOffItem();
+    component.item = new AddEstimateTakeOffItem();
     component.item.descriptionLogic = new TextInputLogic();
     fixture.detectChanges();
   });
@@ -45,13 +43,13 @@ describe('TakeoffItemsComponent', () => {
     let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupRemoveTakeoffItems(event, new EstimateTakeOffItem);
+    component.onKeyupRemoveTakeoffItems(event, new AddEstimateTakeOffItem);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
     event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupRemoveTakeoffItems(event, new EstimateTakeOffItem);
+    component.onKeyupRemoveTakeoffItems(event, new AddEstimateTakeOffItem);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
   });
@@ -60,7 +58,7 @@ describe('TakeoffItemsComponent', () => {
     let event = { keyCode: Key.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupRemoveTakeoffItems(event, new EstimateTakeOffItem);
+    component.onKeyupRemoveTakeoffItems(event, new AddEstimateTakeOffItem);
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
   });
@@ -71,13 +69,13 @@ describe('TakeoffItemsComponent', () => {
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.item.isRowSelected = false;
-    component.onKeyupDeleteTakeoffItems({keyCode: Key.Escape} as KeyboardEvent, new EstimateTakeOffItem);
+    component.onKeyupDeleteTakeoffItems({keyCode: Key.Escape} as KeyboardEvent, new AddEstimateTakeOffItem);
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
     fixture.detectChanges();
 
     component.item.isRowSelected = true;
-    component.onKeyupDeleteTakeoffItems(event, new EstimateTakeOffItem);
+    component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeOffItem);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
 
@@ -87,7 +85,7 @@ describe('TakeoffItemsComponent', () => {
     let event = { keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupDeleteTakeoffItems(event, new EstimateTakeOffItem);
+    component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeOffItem);
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
   });

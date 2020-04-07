@@ -5,10 +5,10 @@ import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debo
 import { Injectable } from '@angular/core';
 import { NewRowModel } from './new-row.model';
 import { NewRowConfig } from './new-row.config';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }> {
-
   private isAlive = true;
   private gridItems: T[] = [];
   private newRowModel: NewRowModel<T>;
@@ -23,6 +23,9 @@ export class GridRowManagerService<T extends { id: string }> {
   private dataSourceUpdate$ = new ReplaySubject(1);
   private lastKeyPress = '';
   private _dataGrid: DxDataGridComponent;
+  private addRowTrigger = '';
+  private cellEditDataField = '';
+  private originalCellValue = undefined;
 
   /**
    * Emits when a newly added row has passed validation.
@@ -41,7 +44,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   get dataGrid() { return this._dataGrid }
 
-  constructor() {
+  constructor(private aptrinsic: AptrinsicService) {
     this.rowAdded$ = this.addedRow.asObservable().pipe(
       takeWhile(() => this.isAlive),
       map((item) => _.cloneDeep(_.omit(item, 'inserted')))
@@ -54,11 +57,14 @@ export class GridRowManagerService<T extends { id: string }> {
       takeWhile(() => this.isAlive),
       map((item) => _.cloneDeep(item)),
     );
+
+    this.onEditingStart = this.onEditingStart.bind(this);
+    this.onRowUpdating = this.onRowUpdating.bind(this);
   }
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, data: T[] = null) {
     if (!dataGrid || !dataGrid.instance) {
-      throw ({ error: 'Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit'});
+      throw ({ error: 'Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit' });
     }
 
     this._dataGrid = dataGrid;
@@ -69,8 +75,11 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('rowUpdating', this.onRowUpdating);
     this.dataGrid.instance.on('rowRemoved', this.onRowRemoved);
     this.dataGrid.instance.on('keyDown', this.onKeyDown);
+    this.dataGrid.instance.on('cellClick', this.onCellClick);
+    this.dataGrid.instance.on('editingStart', this.onEditingStart);
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
+    this.dataGrid.customizeExportData = this.customizeExportData;
 
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
@@ -178,6 +187,11 @@ export class GridRowManagerService<T extends { id: string }> {
     this.gridItems.forEach(i => delete i['inserted']);
     const newRowData = this.newRowModel.initalizeNewRow(addInEditMode);
     this.gridItems.push(newRowData);
+
+    if (this.config.aptrinsicPrefix && this.addRowTrigger) {
+      this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + this.aptrinsic.GridSuffix_Added, { [this.aptrinsic.Trigger]: this.addRowTrigger });
+    }
+
     return newRowData.id;
   }
 
@@ -208,7 +222,6 @@ export class GridRowManagerService<T extends { id: string }> {
    * Using this event to keep track of which row is currently being edited if any.
    */
   private onRowPrepared = (e) => {
-
     if (e.isEditing) {
       this.editingRowIndex = e.rowIndex;
       this.editingRowId = e.data.id;
@@ -221,6 +234,20 @@ export class GridRowManagerService<T extends { id: string }> {
       this.editingRowId = null;
       if (this.newRowModel.key && e.data && e.data.id === this.newRowModel.key.id) {
         this.newRowEditing.next({ id: e.data.id, isEditing: false });
+      }
+    }
+  }
+
+  /**
+   * Prevent the auto inserted row being exported.
+   */
+  private customizeExportData = (columns, rows) => {
+    if (this.config.autoAddNewRow) {
+      if (this.config.newRowPosition === 'top') {
+        rows.shift();
+      }
+      else {
+        rows.pop();
       }
     }
   }
@@ -242,6 +269,12 @@ export class GridRowManagerService<T extends { id: string }> {
   * Note: This event will always fire for a new row that has been edited regardless of if "required" validations fail as we purposely bypass them.
   */
   private onRowUpdating = (e) => {
+    const newValue = this.cellEditDataField ? e.newData[this.cellEditDataField] : undefined;
+    if (newValue !== undefined && newValue !== this.originalCellValue) {
+      this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + this.cellEditDataField + ' ' + this.aptrinsic.GridSuffix_Changed,
+        { [this.aptrinsic.Trigger]: this.addRowTrigger });
+    }
+  
     // Don't save if this is a new row and all the required fields have not been filled.
     // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row. 
     // The model could be re-initalized (resulting in the valid flags being reset) at the same time this event fires and the save being lost.
@@ -276,8 +309,8 @@ export class GridRowManagerService<T extends { id: string }> {
       if (this.config.autoAddNewRow) this.addRow();
     }
     else {
-      const deleteIndex = this.gridItems.findIndex(x=> x.id === e.key.id);
-      if(deleteIndex !== -1) this.gridItems.splice(deleteIndex, 1);
+      const deleteIndex = this.gridItems.findIndex(x => x.id === e.key.id);
+      if (deleteIndex !== -1) this.gridItems.splice(deleteIndex, 1);
       this.deletedRow.next(e.key);
     }
   }
@@ -289,18 +322,38 @@ export class GridRowManagerService<T extends { id: string }> {
       this.newRowModel.reset();
       this.gridItems.pop()
     }
-     // Editing a new row using the tab key to move between cells will when valid, create another new row. 
-     // The below is to start edit of that subsequent new row when the user presses enter.
-     if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
+
+    // Editing a new row using the tab key to move between cells will when valid, create another new row. 
+    // The below is to start edit of that subsequent new row when the user presses enter.
+    if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
+      this.addRowTrigger = 'Enter';
+    }
+
+    // Editing a new row using the tab key to move between cells will when valid, create another new row. 
+    // The below is to start edit of that subsequent new row when the user presses enter.
+    if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
       const lastEditedIndex = this.editingRowIndex; // Grab the editing index as it stands, it would be -1 at the point of evaluation.
       setTimeout(() => { // Delay to allow cell edit to finish.
-        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex -1 : this.newRowModel.rowIndex + 1;
-        if(lastEditedIndex === adjacentRowIndex) {
+        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex - 1 : this.newRowModel.rowIndex + 1;
+        if (lastEditedIndex === adjacentRowIndex) {
           this.focusCell(this.newRowModel.rowIndex, 0);
-          setTimeout(()=>this.editCell(this.newRowModel.rowIndex, 0), 10); // Delay to allow focus to finish.
+          setTimeout(() => this.editCell(this.newRowModel.rowIndex, 0), 10); // Delay to allow focus to finish.
         }
       }, 200);
     }
+
+    if (e.event.key === 'Tab') {
+      this.addRowTrigger = 'Tab';
+    }
+  }
+
+  private onCellClick = (e) => {
+    this.addRowTrigger = 'Click';
+  }
+
+  private onEditingStart = (e) => {
+    this.cellEditDataField = e.column.dataField
+    this.originalCellValue = e.data[this.cellEditDataField];
   }
 
   private focusCell(rowIndex, visbleColumnIndex) {
@@ -404,6 +457,3 @@ export class GridRowManagerService<T extends { id: string }> {
       });
   }
 }
-
-
-

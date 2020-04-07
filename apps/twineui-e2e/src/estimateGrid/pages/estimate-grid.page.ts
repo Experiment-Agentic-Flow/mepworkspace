@@ -3,15 +3,39 @@ import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/ut
 import { async } from "q";
 import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { SortTableUtil } from "../../common/utils/sort-table-helper.util";
+import { SortTableGlobals } from "../../globals/sort-table-global";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
 const jsonCommon = require('../../common/testData/data.json');
+const sortTableUtil = new SortTableUtil();
 
 export class EstimateGridPage {
   static timeout = 30000;
 
   addItems = element(by.xpath("//span[contains(text(),'+ ADD ITEMS')]"));
+  availableViewsCombobox = element(by.id("allDetailsViewComboboxButton"));
+  availableViewsComboboxSel = element(by.id("allDetailsViewComboboxSel"));
+  availableViewsComboboxList = element(by.id("allDetailsViewComboboxList"));
+  availableViewsCount = element(by.id("available-views"));
+  systemViewsSection = element(by.id("views-dropdown-list"));
+  systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
+  itemDescriptionColHeader = element(by.id("headerItemDescription"));
+  itemDesSortIndicator = element(by.css("div[id='headerItemDescription'] span"))
+  takeoffQuantityColHeader = element(by.id("headerTakeoffQuantity"));
+  takeoffQuantitySortIndicator = element(by.css("div[id='headerTakeoffQuantity'] span"));
+  laborHoursColHeader = element(by.id("headerLaborHours"));
+  laborTotalColHeader = element(by.id("headerLaborTotal"));
+  materialPriceColHeader = element(by.id("headerMaterialPrice"));
+  materialTotalColHeader = element(by.id("headerMaterialTotal"));
+  contextMenu = element(by.id("_dropdown"));
+  contextMenuItems = element.all(by.css("div[id='_dropdown'] div"));
+  takeoffQuantityItem = element.all(by.id("cellTakeoffQuantity"));
+  laborHoursItem = element.all(by.id("cellLaborHours"));
+  materialPriceItem = element.all(by.id("cellMaterialPrice"));
+  materialTotalItem = element.all(by.id("cellMaterialTotal"));
+  laborTotalItem = element.all(by.id("cellLaborTotal"));
   addEstimateItemDialog = element(by.id("dialog-add-item-estimate-modal"));
   addEstimateItemDialogTitle = element(by.id("add-estimate-items-title"));
   addEstimateItemDialogCancelButton = element(by.id("estimate-add-item-cancel-buttonButton"));
@@ -44,11 +68,235 @@ export class EstimateGridPage {
   descriptionError = element.all(by.css("span[id*='Error']"));
   addButtonAddEstItemDialog = element(by.id("estimate-add-item-add-buttonButton"));
   itemDescriptionEstGrid = element.all(by.id("cellItemDescription"));
+  unitColHeader = element(by.id("headerUnit"));
+  unitCell = element.all(by.id("cellUnit"));
+  gridColumnHeaders = element.all(by.css("div[class='col headerText centerVertical align-items-center']"));
+  sortColumnAToZ = element(by.xpath("//div[contains(text(),'Sort Column A-Z')]"));
+  sortColumnZToA = element(by.xpath("//div[contains(text(),'Sort Column Z-A')]"));
+  verticalCue = element.all(by.css("div[class='col-auto h-100 align-items-center']"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
     await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
     await browser.sleep(5000);
+  };
+
+  public async getAvailableViewsComboboxSelectedValue(): Promise<string> {
+    return await this.availableViewsComboboxSel.getText();
+  };
+
+  public async clickAvailableViewsCombobox() {
+    await this.availableViewsCombobox.click();
+  };
+
+  public async isAvailableViewsDropdownListDisplayed(): Promise<boolean> {
+    return await this.availableViewsComboboxList.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getAvailableViewsCount(): Promise<number> {
+    const retrievedText = await this.availableViewsCount.getText();
+    const resultantText = await retrievedText.replace(/\n/g, " ");
+    const results = await resultantText.split(":");
+    return await Number.parseInt(results[1].trim());
+  };
+
+  public async getListOfSystemViewsOptions(): Promise<string[]> {
+    EstimateGridGlobals.availableSystemViews = [];
+    await this.systemViewsOptions.each(async (option) => {
+      const text = await option.getText();
+      await EstimateGridGlobals.availableSystemViews.push(text);
+    })
+    return EstimateGridGlobals.availableSystemViews;
+  };
+
+  public async selectAnyOfTheSystemViewsFromAvailableViewsComboboxList(indexNumber: number) {
+    await this.systemViewsOptions.get(indexNumber).click();
+  };
+
+  public async isSystemViewsSectionDisplayedOnTheAvailableViewsList(): Promise<boolean> {
+    return await this.systemViewsSection.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async clickItemDescriptionColumnHeader() {
+    await this.itemDescriptionColHeader.click();
+  };
+
+  public async clickTakeoffQuantityColumnHeader() {
+    await this.takeoffQuantityColHeader.click();
+  };
+
+  public async clickUnitColumnHeader() {
+    await this.unitColHeader.click();
+  };
+
+  public async clickLaborHoursColumnHeader() {
+    await this.laborHoursColHeader.click();
+  };
+
+  public async clickLaborTotalColumnHeader() {
+    await this.laborTotalColHeader.click();
+  };
+
+  public async clickMaterialPriceColumnHeader() {
+    await this.materialPriceColHeader.click();
+  };
+
+  public async clickMaterialTotalColumnHeader() {
+    await this.materialTotalColHeader.click();
+  };
+
+  public async rightClickOnItemDescriptionColumnHeader() {
+    await browser.actions().mouseMove(this.itemDescriptionColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async rightClickOnTakeoffQuantityColumnHeader() {
+    await browser.actions().mouseMove(this.takeoffQuantityColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async rightClickOnUnitColumnHeader() {
+    await browser.actions().mouseMove(this.unitColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async rightClickOnLaborHoursColumnHeader() {
+    await browser.actions().mouseMove(this.laborHoursColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async rightClickOnLaborTotalColumnHeader() {
+    await browser.actions().mouseMove(this.laborTotalColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async rightClickOnMaterialPriceColumnHeader() {
+    await browser.actions().mouseMove(this.materialPriceColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async rightClickOnMaterialTotalColumnHeader() {
+    await browser.actions().mouseMove(this.materialTotalColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async clickSortColumnAToZ() {
+    await this.sortColumnAToZ.click();
+  };
+
+  public async clickSortColumnZToA() {
+    await this.sortColumnZToA.click();
+  };
+
+  public async isContextMenuDisplayed(): Promise<boolean> {
+    return await this.contextMenu.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getContextMenuOptions(): Promise<string[]> {
+    const arr = await [];
+    await this.contextMenuItems.each(async (item) => {
+      const text = await item.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async getEstimateGridColumnHeaders(): Promise<string[]> {
+    const arr = await [];
+    await this.gridColumnHeaders.each(async (item) => {
+      const text = await item.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async clickContextMenuOption(indexNumber: number) {
+    await this.contextMenuItems.get(indexNumber).click();
+  };
+
+  public async isTakeOffQuantityColumnHeaderDisplayed(): Promise<boolean> {
+    return await this.takeoffQuantityColHeader.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isVerticalCueDisplayed(indexNumber:number): Promise<boolean> {
+    return await this.verticalCue.get(indexNumber).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async verifyTheBackgroundColourOfVerticalCue(indexNumber:number): Promise<boolean> {
+    await this.isVerticalCueDisplayed(indexNumber);
+
+    const result = await this.verticalCue.get(indexNumber).getAttribute("background-color");
+
+    if (result === jsonEstimateGridData.colorCodeRgb.verticalCue) {
+      return true;
+    }
+
+    else if (result === jsonEstimateGridData.colorCodeRgba.verticalCue) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async clickVerticalCueInTheColumnHeader(indexNumber:number) {
+    await this.verticalCue.get(indexNumber).click();
+  };
+
+  public async clickItemDescSortIndicator() {
+    await this.itemDesSortIndicator.click();
+  };
+
+  public async isAscendingSortIndicatorDisplayedNextToItemDescColHeader(): Promise<boolean> {
+    const result = await this.itemDesSortIndicator.getAttribute("class");
+
+    if (result === 'ticons ticons-arrow_upward') {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isDescendingSortIndicatorDisplayedNextToItemDescColHeader(): Promise<boolean> {
+    const result = await this.itemDesSortIndicator.getAttribute("class");
+
+    if (result === 'ticons ticons-arrow_downward') {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async pushAddedItemsToTheTakeoffOrderList(): Promise<string[]> {
+    for (let i = 0; i <= EstimateGridGlobals.listOfTakeoffItemDescription.length - 1; i++) {
+      await EstimateGridGlobals.listOfItemsInTheTakeoffOrder.push(EstimateGridGlobals.listOfTakeoffItemDescription[i]);
+    };
+    return await EstimateGridGlobals.listOfItemsInTheTakeoffOrder;
   };
 
   public async getSelectedCLNameAddEstItemDialog(): Promise<string> {
@@ -104,7 +352,7 @@ export class EstimateGridPage {
     } catch (error) {
 
     }
-    
+
   };
 
   public async getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane() {
@@ -138,8 +386,8 @@ export class EstimateGridPage {
   public async getCLDropdownListItemsAddEstItemDialog(): Promise<any> {
     const arr = await [];
     await this.clDropdownListItemsAddEstItemDialog.each(async (item) => {
-      const text = await item.getText();
-      await arr.push(text.toLocaleUpperCase());
+      const text = await item.getAttribute("title");
+      await arr.push(text);
     });
     return await arr;
   };
@@ -206,7 +454,7 @@ export class EstimateGridPage {
 
   public async multiSelectNonContiguousCLItemsFromTheMiddlePane(fromIndex: number, toIndex: number, incrementByValue: number = 2) {
     if (EstimateGridGlobals.clItemRowCountMiddlePane > 2) {
-      for(let i = fromIndex; i <= toIndex; i += incrementByValue) {
+      for (let i = fromIndex; i <= toIndex; i += incrementByValue) {
         await this.ctrlClickACLItemFromTheMiddlePane(i);
       }
     }
@@ -259,8 +507,8 @@ export class EstimateGridPage {
 
   public async upArrowSelection(key) {
     await this.getClItemsCountFromTheMiddlePane();
-    await this.clickACLItemFromTheMiddlePane(EstimateGridGlobals.clItemRowCountMiddlePane-1);
-    for(let i = EstimateGridGlobals.clItemRowCountMiddlePane-1; i >= 0; i--) {
+    await this.clickACLItemFromTheMiddlePane(EstimateGridGlobals.clItemRowCountMiddlePane - 1);
+    for (let i = EstimateGridGlobals.clItemRowCountMiddlePane - 1; i >= 0; i--) {
       await this.clItemRowMiddlePane.get(i).sendKeys(protractor.Key.chord(key, protractor.Key.ARROW_UP))
     }
   };
@@ -489,7 +737,7 @@ export class EstimateGridPage {
   public async clickAddButtonAddEstimateItemDialog() {
     await this.addButtonAddEstItemDialog.click();
   };
-  
+
   public async getItemDescriptionFromTakeoffPane(indexNumber: number): Promise<string> {
     return EstimateGridGlobals.takeoffItemdescription = await this.takeoffItemDescription.get(indexNumber).getText();
   };
@@ -506,7 +754,131 @@ export class EstimateGridPage {
       const text = await item.getText();
       await EstimateGridGlobals.listOfItemDescriptionEstGrid.push(text)
     });
-    return EstimateGridGlobals.listOfItemDescriptionEstGrid;
+    return await EstimateGridGlobals.listOfItemDescriptionEstGrid;
   };
-  
+
+  public async addSampleCostLibraryItemsToEstimateGrid(indexNumber: number) {
+    await this.clickAddItemsButton();
+    await this.clickExpandCollapseIconWBSPane(indexNumber);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
+    await this.getClItemsCountFromTheMiddlePane();
+    await this.shiftClickACLItemFromTheMiddlePane(EstimateGridGlobals.clItemRowCountMiddlePane - 1);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await this.getListOfTakeOffItemDescriptions();
+    await this.clickAddButtonAddEstimateItemDialog();
+  };
+
+  public async doubleClickOnAItemDescriptionEstGrid(indexNumber: number) {
+    await browser.actions().doubleClick(this.itemDescriptionEstGrid.get(indexNumber)).perform();
+  };
+
+  public async doubleClickOnAtakeoffQuantityCell(indexNumber: number) {
+    await browser.actions().doubleClick(this.takeoffQuantityItem.get(indexNumber)).perform();
+  };
+
+  public async doubleClickOnMaterialPriceOfEstItem(indexNumber: number) {
+    await browser.actions().doubleClick(this.materialPriceItem.get(indexNumber)).perform();
+  };
+
+  public async clickItemDescriptionCell(indexNumber: number) {
+    await this.itemDescriptionEstGrid.get(indexNumber).click();
+  };
+
+  public async clicklaborHoursCell(indexNumber: number) {
+    await this.laborHoursItem.get(indexNumber).click();
+  };
+
+  public async clickMaterialPriceCell(indexNumber: number) {
+    await this.materialPriceItem.get(indexNumber).click();
+  };
+
+  public async getAnItemDescriptionOfAnEstItem(indexNumber: number): Promise<string> {
+    return await this.itemDescriptionEstGrid.get(indexNumber).getText();
+  };
+
+  public async getTakeoffQuantityValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.takeoffQuantityItem.get(indexNumber).getText();
+    EstimateGridGlobals.takeoffQuantityItemValue = await Number.parseInt(text);
+    return await EstimateGridGlobals.takeoffQuantityItemValue;
+  };
+
+  public async getLaborHoursValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.laborHoursItem.get(indexNumber).getText();
+    EstimateGridGlobals.laborHoursItemValue = await Number.parseInt(text);
+    return await EstimateGridGlobals.laborHoursItemValue;
+  };
+
+  public async getLaborTotalValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.laborTotalItem.get(indexNumber).getText();
+    EstimateGridGlobals.laborTotalItemValue = await Number.parseInt(text);
+    return await EstimateGridGlobals.laborTotalItemValue;
+  };
+
+  public async getMaterialTotalValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.materialTotalItem.get(indexNumber).getText();
+    EstimateGridGlobals.materialTotalItemValue = await Number.parseFloat(text);
+    return await EstimateGridGlobals.materialTotalItemValue;
+  };
+
+  public async getMaterialPriceValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.materialPriceItem.get(indexNumber).getText();
+    EstimateGridGlobals.materialPriceItemValue = await Number.parseFloat(text);
+    return await EstimateGridGlobals.materialPriceItemValue;
+  };
+
+  public async editTakeoffQuantityByDoubleClickingOnIt(indexNumber: number, newQuantity: number) {
+    await this.getLaborHoursValueOfAnEstItem(indexNumber);
+    await this.getMaterialPriceValueOfAnEstItem(indexNumber);
+    await this.doubleClickOnAtakeoffQuantityCell(indexNumber);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, newQuantity, protractor.Key.TAB);
+    await this.getLaborTotalValueOfAnEstItem(indexNumber);
+    await this.getMaterialTotalValueOfAnEstItem(indexNumber);
+  };
+
+  public async editLaborHoursOfAnEstimateItemByClickingOnIt(indexNumber: number, laborHours: number) {
+    await this.getTakeoffQuantityValueOfAnEstItem(indexNumber);
+    await this.clicklaborHoursCell(indexNumber);
+    await browser.driver.switchTo().activeElement().sendKeys(laborHours, protractor.Key.ENTER);
+    await this.getLaborTotalValueOfAnEstItem(indexNumber);
+  };
+
+  public async iskeystrokeStopsUponReaching300CharactersInItemDescriptionCell(indexNumber: number): Promise<boolean> {
+    const text = await this.itemDescriptionEstGrid.get(indexNumber).getText();
+    if (text.length === 300) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async sortTheEstimateGridBasedOnItemDescription(sortOrder?: string) {
+    await sortTableUtil.sortTheTable(this.itemDescriptionEstGrid, sortOrder);
+  };
+
+  public async sortTheEstimateGridBasedOnTakeoffQuantity(sortOrder?: string) {
+    return await sortTableUtil.sortTheTable(this.takeoffQuantityItem, sortOrder);
+  };
+
+  public async sortTheEstimateGridBasedOnUnit(sortOrder?: string) {
+    return await sortTableUtil.sortTheTable(this.unitCell, sortOrder);
+  };
+
+  public async sortTheEstimateGridBasedOnLaborHours(sortOrder?: string) {
+    return await sortTableUtil.sortTheTable(this.laborHoursItem, sortOrder);
+  };
+
+  public async sortTheEstimateGridBasedOnLaborTotal(sortOrder?: string) {
+    return await sortTableUtil.sortTheTable(this.laborTotalItem, sortOrder);
+  };
+
+  public async sortTheEstimateGridBasedOnMaterialPrice(sortOrder?: string) {
+    return await sortTableUtil.sortTheTable(this.materialPriceItem, sortOrder);
+  };
+
+  public async sortTheEstimateGridBasedOnMaterialTotal(sortOrder?: string) {
+    return await sortTableUtil.sortTheTable(this.materialTotalItem, sortOrder);
+  };
+
 };

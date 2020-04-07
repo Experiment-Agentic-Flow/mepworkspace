@@ -1,7 +1,7 @@
 import { GainsightConfig } from "@hcworkspace/gainsight";
 
-export const gainsightConfig : GainsightConfig = {
-  CL_ChangeDirectLaborType:  "Closeout - Change Direct Labor Type",
+export const gainsightConfig: GainsightConfig = {
+  CL_ChangeDirectLaborType: "Closeout - Change Direct Labor Type",
   NewType: "NewType",
   WasOldFilledIn: "Was Old Filled In",
   IsNewFilledIn: "Is New Filled In",
@@ -9,7 +9,7 @@ export const gainsightConfig : GainsightConfig = {
   CL_ChangeTax: "Closeout - Change Tax",
   CL_ChangeOverhead: "Closeout - Change Overhead",
   CL_ChangeMarkup: "Closeout - Change Markup",
-  CL_ChangeAdjustment:"Closeout - Change Adjustment", 
+  CL_ChangeAdjustment: "Closeout - Change Adjustment",
 
   Activity: "Activity",
   Level: "Level",
@@ -23,5 +23,14 @@ export const gainsightConfig : GainsightConfig = {
 
   CL_ChangeCalcLaborName: "Closeout - Change Calculated Labor Name",
   RowNum: "Row #",
-  NewName: "New Name"
+  NewName: "New Name",
+
+  // Grid row service variables
+  GridSuffix_Added: 'Added',
+  GridSuffix_Changed: 'Changed',
+  Trigger: 'Trigger',
+
+  SI_MoveScheduleItems: "Schedule List Assign To System",
+  Action: "Action",
+  ListNum: "# Lists"
 }

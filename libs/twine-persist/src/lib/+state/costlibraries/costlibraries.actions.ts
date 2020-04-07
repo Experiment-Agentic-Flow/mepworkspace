@@ -24,9 +24,7 @@ export enum CostLibrariesActionTypes {
   CostLibraryUpdated = '[CostLibraries] CostLibrary Updated',
   CostLibraryUpdateError = '[CostLibraries] CostLibrary Update Error',
 
-  LoadCostLibrariesWithCostCenters = '[Costlibraries] Load Costlibraries With Cost Centers',
-  CostLibrariesLoadedWithCostCenters = '[Costlibraries] Costlibraries With Cost Centers Loaded',
-  CostLibrariesLoadErrorWithCostCenters = '[Costlibraries] Costlibraries With Cost Centers Load Error',
+  LoadCostLibrariesWithCostCenters = '[Costlibraries] Load Costlibraries With Cost Centers'
 }
 
 export class LoadCostLibraries implements Action {
@@ -106,15 +104,6 @@ export class LoadCostLibrariesWithCostCenters implements Action {
   readonly type = CostLibrariesActionTypes.LoadCostLibrariesWithCostCenters;
 }
 
-export class CostLibrariesLoadErrorWithCostCenters implements Action {
-  readonly type = CostLibrariesActionTypes.CostLibrariesLoadErrorWithCostCenters;
-  constructor(public payload: any) {}
-}
-
-export class CostLibrariesLoadedWithCostCenters implements Action {
-  readonly type = CostLibrariesActionTypes.CostLibrariesLoadedWithCostCenters;
-  constructor(public payload: CostLibrary[]) {}
-}
 export type CostLibrariesAction =
   | LoadCostLibraries
   | CostLibrariesLoaded
@@ -133,9 +122,7 @@ export type CostLibrariesAction =
   | UpdateCostLibrary
   | CostLibraryUpdated
   | CostLibraryUpdateError
-  | LoadCostLibrariesWithCostCenters
-  | CostLibrariesLoadedWithCostCenters
-  | CostLibrariesLoadErrorWithCostCenters;
+  | LoadCostLibrariesWithCostCenters;
 
 export const fromCostlibrariesActions = {
   LoadCostLibraries,
@@ -144,7 +131,5 @@ export const fromCostlibrariesActions = {
   CreateCostLibrary,
   CostLibraryCreateError,
   CostLibraryCreated,
-  LoadCostLibrariesWithCostCenters,
-  CostLibrariesLoadedWithCostCenters,
-  CostLibrariesLoadErrorWithCostCenters
+  LoadCostLibrariesWithCostCenters
 };

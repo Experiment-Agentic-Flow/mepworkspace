@@ -2,23 +2,16 @@ import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 
-import { EstimateDto } from "apps/twineui/src/app/dto/estimate";
-import { BsConfirmModalComponent, ConfirmModalData } from 'libs/twine-libraries/src/lib/common/modals/bs-confirm-modal.component';
-import { DropdownItem } from 'libs/twine-libraries/src/lib/common/BaseDropdown';
-import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
-import { SnackbarService } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarService';
-import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
 import { TranslocoService } from '@ngneat/transloco';
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry';
-import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { BsConfirmModalComponent, DropdownItem, nameof, SnackbarService, DateTimeFormats, SnackbarEntryActionType, MoreKeys, SnackbarEntryMessageType, ConfirmModalData } from '@hcworkspace/twine-libraries';
+import { EstimateDto, EstimatesFacade } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-estimates',
   templateUrl: './estimates.component.html',
-  styleUrls: ['./estimates.component.css', '../../../../../twine-libraries/src/lib/common/modals/bs-modal.css']
+  styleUrls: ['./estimates.component.css']
 })
 export class EstimatesComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
@@ -122,7 +115,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     return 'ticons-' + (this.sortAscending ? 'arrow_upward' : 'arrow_downward');
   }
 
-  private sortByColumn() {
+  sortByColumn() {
     let estimates = []
     switch (this.sortColumn) {
       case nameof<EstimateDto>('name'):
@@ -245,7 +238,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.confirmModal.show();
   }
 
-  private removeEstimate() {
+  removeEstimate() {
     const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
     this.estimatesFacade.deleteEstimate(estimate.id);
   }
@@ -257,7 +250,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   private confirmWhat: ModalOps;
-  private idRemoving: string;
+  idRemoving: string;
 }
 
 enum ModalOps {

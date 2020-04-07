@@ -92,7 +92,12 @@ export enum COMMAND {
   calibrateScaleMode = 'calibrateScaleMode',
   setCalibrateKnownLength = 'setCalibrateKnownLength',
   cleanupCalibration = 'cleanupCalibration',
-  updateRun = 'updateRun'
+  updateRun = 'updateRun',
+  /**
+   * Command to export svg markup of all annotations on canvas.
+   * @fires CANVAS_CALLBACK.svgExported
+   */
+  svgExport = 'svgExport',
 }
 
 export enum KEY_BINDING_ACTION {
@@ -133,7 +138,9 @@ export enum CANVAS_CALLBACK {
   unloadAnnotationsCallback = 'unloadAnnotationsCallback',
   annotationsLoadedCallback = 'annotationsLoadedCallback',
   drawingLoadedCallback = 'drawingLoadedCallback',
-  getCurrentRunCallBack = 'getCurrentRunCallBack'
+  getCurrentRunCallBack = 'getCurrentRunCallBack',
+  /** Expected data: {svg: string} */
+  svgExportedCallback = 'svgExportedCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {

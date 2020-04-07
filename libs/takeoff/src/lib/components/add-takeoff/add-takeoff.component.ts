@@ -125,6 +125,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.flatId = newObject.flatId;
     this.newTakeoff.itemId = newObject.itemId;
     this.newTakeoff.sizeId = newObject.sizeId;
+    this.newTakeoff.catalog = newObject.catalog;
 
     if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
       this.openSystem = false;
@@ -139,25 +140,13 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
       }
       //this.addNewTakeoffItemSelect.focus();
     } else if (this.newTakeoff.itemId && !this.newTakeoff.sizeId) {
-      if (this.sizesSelectBoxNewTakeoff) {
         setTimeout(
           (() => {
-            if (this.sizesSelectBoxNewTakeoff) {
-              this.sizesSelectBoxNewTakeoff.instance.focus();
-              this.sizesSelectBoxNewTakeoff.instance.open();
-            }
+            this.sizesSelectBoxNgNewTakeoff.open();
           }).bind(this),
           250
         );
-      }
-      if (this.sizesSelectBoxNgNewTakeoff) {
-        setTimeout(
-          (() => {
-            this.sizesSelectBoxNgNewTakeoff.focus();
-          }).bind(this),
-          250
-        );
-      }
+      //}
     } else if (this.newTakeoff.itemId && this.newTakeoff.sizeId && this.newTakeoff.quantity === 0 && this.newRun.secondaryPayload.quantity ===0) {
       if (this.tbNewTakeoffQuantity) {
         setTimeout(
@@ -261,9 +250,13 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   addNewTakeoffSizeChanged(event) {
-    if (event) {
+    if (event && event.value) {
       this.onAddNewTakeoffSizeChanged.emit(event);
     }
+    else {
+      this.onAddNewTakeoffSizeChanged.emit({value: event}); // ng-select emits only the change value
+    }
+    this.tbNewTakeoffQuantity.instance.focus();
   }
 
   addNewTakeoffQuantityChanged(event) {

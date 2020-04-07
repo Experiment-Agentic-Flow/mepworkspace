@@ -17,12 +17,13 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
 import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
-import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
+// import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { InsertColumnComponent } from './components/estimate/insert-column/insert-column.component';
 
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard] },
@@ -51,7 +52,8 @@ export const estimatingRoutes: Route[] = [
     EstimateWbsItemContainerComponent,
     EstimateClItemRowComponent,
     TakeoffItemsComponent,
-    SpreadsheetComponent
+    InsertColumnComponent
+    // SpreadsheetComponent
   ]
 })
 export class TwineEstimateModule {

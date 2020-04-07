@@ -18,7 +18,6 @@ import {
   EstimateDeleted,
   EstimateCreateError,
   EstimateDeleteError,
-  EstimateSelected,
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
@@ -31,6 +30,11 @@ import {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
+  LoadUniqueLuckinsTakeoffItems,
+  UniqueLuckinsTakeoffItemsLoaded,
+  ApiErrorEstimates,
+  AddNewLuckinsTakeoffItem,
+  NewLuckinsTakeoffItemAdded,
   TransferWonEstimate,
   ReloadEstimate,
   EstimateTransferError
@@ -189,6 +193,22 @@ export class EstimatesEffects {
   });
 
   @Effect()
+  getUniqueLuckinsTakeoffItems$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadUniqueLuckinsTakeoffItems, {
+    run: (action: LoadUniqueLuckinsTakeoffItems) => {
+      return this.restestimateService.getUniqueTakeoffForUkEstimate(action.estimateId).pipe(
+        map(data => {
+          return new UniqueLuckinsTakeoffItemsLoaded(data);
+        })
+      );
+    },
+    onError: (action: LoadUniqueLuckinsTakeoffItems, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'Load Takeoff List');
+      return new ApiErrorEstimates(error);
+    }
+  });
+
+  @Effect()
   transferWonEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.TransferWonEstimate, {
     run: (action: TransferWonEstimate, state: any) => {
       return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
@@ -208,6 +228,16 @@ export class EstimatesEffects {
     onError: (action: TransferWonEstimate, error: any) => {
       console.error('Error', error);
       return new EstimateTransferError(error, action.estimateId);
+    }
+  });
+
+  @Effect()
+  addNewTakeoffItem$ = this.dataPersistence.fetch(EstimatesActionTypes.AddNewLuckinsTakeoffItem, {
+    run: (action: AddNewLuckinsTakeoffItem, state: any) => {
+      const isExistingItem = state.estimates.uniqueLuckinsTakeoffItems.some(x => x.fittingEntryId === action.takeoffItem.fittingEntryId);
+      if(!isExistingItem) {
+        return new NewLuckinsTakeoffItemAdded(action.takeoffItem);
+      }
     }
   });
 
