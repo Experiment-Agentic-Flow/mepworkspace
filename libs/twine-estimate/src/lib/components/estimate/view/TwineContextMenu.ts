@@ -160,7 +160,7 @@ export class TwineContextMenu {
             }
 
 
-            if (this.menu.collectionView.items.length === 0) {
+            if (!this.menu.collectionView.items || this.menu.collectionView.items.length === 0) {
                 this.menu.hide();
             }
         });
