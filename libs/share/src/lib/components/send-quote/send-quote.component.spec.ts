@@ -132,7 +132,7 @@ describe('SendQuoteComponent', () => {
     expect(component.isTranslationNeeded).toBe(false);
   });
 
-  it('nameChanged should set sender.name to a new value', () => {
+  it('nameChanged should set sender.name to a new value if fromName is truthy', () => {
     component.sender = {name: "test", email: null};
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromName = "name";
@@ -140,12 +140,28 @@ describe('SendQuoteComponent', () => {
     expect(component.sender.name).toBe("name");
   });
 
-  it('nameChanged should update htmlContent if it contains sender name', () => {
+  it('nameChanged should not set sender.name to a new value if fromName is non-truthy', () => {
+    component.sender = {name: "test", email: null};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromName = null;
+    component.nameChanged(null);
+    expect(component.sender.name).toBe("test");
+  });
+
+  it('nameChanged should update htmlContent if it contains sender name and fromName is truthy', () => {
     component.sender = {name: "lorem", email: null};
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromName = "name";
     component.nameChanged(null);
     expect(component.sendQuoteModel.htmlContent).toBe("name ipsum");
+  });
+
+  it('nameChanged should not update htmlContent if it contains sender name and fromName is non-truthy', () => {
+    component.sender = {name: "lorem", email: null};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromName = null;
+    component.nameChanged(null);
+    expect(component.sendQuoteModel.htmlContent).toBe("lorem ipsum");
   });
 
   it('emailChanged should set isTranslationNeeded to false', () => {
@@ -155,7 +171,7 @@ describe('SendQuoteComponent', () => {
     expect(component.isTranslationNeeded).toBe(false);
   });
 
-  it('emailChanged should set sender.email to a new value', () => {
+  it('emailChanged should set sender.email to a new value if fromAddress is truthy', () => {
     component.sender = {name: null, email: "test"};
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromAddress = "email";
@@ -163,12 +179,28 @@ describe('SendQuoteComponent', () => {
     expect(component.sender.email).toBe("email");
   });
 
-  it('emailChanged should update htmlContent if it contains sender email', () => {
+  it('emailChanged should not set sender.email to a new value if fromAddress is non-truthy', () => {
+    component.sender = {name: null, email: "test"};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromAddress = null;
+    component.emailChanged(null);
+    expect(component.sender.email).toBe("test");
+  });
+
+  it('emailChanged should update htmlContent if it contains sender email and fromAddress is truthy', () => {
     component.sender = {name: null, email: "lorem"};
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromAddress = "email";
     component.emailChanged(null);
     expect(component.sendQuoteModel.htmlContent).toBe("email ipsum");
+  });
+
+  it('emailChanged should not update htmlContent if it contains sender email and fromAddress is non-truthy', () => {
+    component.sender = {name: null, email: "lorem"};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromAddress = null;
+    component.emailChanged(null);
+    expect(component.sendQuoteModel.htmlContent).toBe("lorem ipsum");
   });
 
   it('translateTemplate should set sender properties if isTranslationNeeded is true', () => {

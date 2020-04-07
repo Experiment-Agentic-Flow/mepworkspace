@@ -150,6 +150,9 @@ export class SendQuoteComponent implements OnInit {
 
   nameChanged(event) {
     this.isTranslationNeeded = false;
+    if(!this.sendQuoteModel.fromName) {
+      return;
+    }
     if(this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.name.toLocaleLowerCase())) {
       this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.name, this.sendQuoteModel.fromName);
     }
@@ -158,6 +161,9 @@ export class SendQuoteComponent implements OnInit {
 
   emailChanged(event) {
     this.isTranslationNeeded = false;
+    if(!this.sendQuoteModel.fromAddress) {
+      return;
+    }
     if(this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.email.toLocaleLowerCase())) {
       this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.email, this.sendQuoteModel.fromAddress);
     }
