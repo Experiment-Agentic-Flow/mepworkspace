@@ -1,5 +1,6 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { EstimateDto } from 'apps/twineui/src/app/dto/estimate';
+import { EstimateDto } from '../../models/dto/estimate';
+import { EstimateError } from '../../models/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -20,16 +21,6 @@ export interface EstimatesState {
   error?: EstimateError; // last none error (if any)
   deletedEstimateId?: string;
   createdEstimateId?: string;
-}
-
-export class EstimateError {
-  type: string;
-  message: string;
-
-  constructor(_type: string, _message: string) {
-    this.message = _message;
-    this.type = _type;
-  }
 }
 
 export interface EstimatesPartialState {

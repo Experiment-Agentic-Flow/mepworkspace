@@ -47,11 +47,12 @@ export const environment = {
   ],
 
   luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
-  trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
+  trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja",
   ipServiceURI: "https://api.ipify.org?format=json",
   ampURI: "https://ecom-stg.trimblepaas.com/account",
   useTakeoffV2: true,
   companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
   contractManagementAppURI: "https://test.mep-jasper.com",
-  contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api'
+  contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+  itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder"
 };
