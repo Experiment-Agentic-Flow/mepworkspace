@@ -54,8 +54,8 @@ export class BsComboBoxComponent extends BaseDropdown {
     return this.child_Selected;
   }
 
-  get selectedText(){
-    let selected= this._selectedItem.text+ (this.child_Selected!=undefined?' ('+this.child_Selected.text+')':'');
+  get selectedText() {
+    let selected = this._selectedItem.text + (this.child_Selected ? ' (' + this.child_Selected.text + ')' : '');
     return selected;
   }
   @Input() set selectedItem(value: any) {
