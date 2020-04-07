@@ -10,13 +10,13 @@ import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { AppRoutingModule } from './app-routing.module';
-import { PersistModule, initialStateLicense, licenseReducer } from '@hcworkspace/persist';
+import { PersistModule } from '@hcworkspace/persist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { TwinePersistModule } from '@hcworkspace/twine-persist';
+import { TwinePersistModule, initialStateLicense, licenseReducer, initialStateCust, customerReducer, LicenseEffects, CustomerEffects } from '@hcworkspace/twine-persist';
 import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
 import { TwineEstimateModule } from '@hcworkspace/twine-estimate';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
@@ -99,6 +99,9 @@ const env = browserWindow['__environment'] || {}
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
+    EffectsModule.forFeature([LicenseEffects]),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+    EffectsModule.forFeature([CustomerEffects]),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
