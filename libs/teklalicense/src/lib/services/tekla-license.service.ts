@@ -21,7 +21,7 @@ export class TeklaLicenseService {
   }
 
   getCustomers(): Observable<Customer[]> {
-    return this.httpClient.get<Customer[]>(environment.licenseURI + '/customer/activations/' + this.productSku);
+    return this.httpClient.get<Customer[]>(environment.licenseURI + '/tekla/license/customerprofile');
   }
 
   addCustomerClaim(): Observable<any> {
@@ -29,6 +29,6 @@ export class TeklaLicenseService {
   }
 
   validateLicense(): Observable<any> {
-    return this.httpClient.get<any>(environment.licenseURI + '/license/validate').pipe();
+    return this.httpClient.get<any>(environment.licenseURI + '/tekla/license/activations');
   }
 }

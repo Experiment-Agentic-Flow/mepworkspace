@@ -41,7 +41,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
   return (state: State<AppState>, action: any) => {
     const keys = //[];
-    ['auth', 'libraries', 'license'];
+    ['auth', 'libraries', 'license', 'customer'];
     // ['auth', 'estimates', 'drawings', 'takeoff', 'customer', 'license'];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
