@@ -1,3 +1,4 @@
+import {TakeoffList} from '../../models/takeoff-list.model';
 import { ItemManagerState, initialState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject } from '../../models/item-manager.model';
@@ -7,8 +8,8 @@ describe('Item Manager Reducer', () => {
 
   beforeEach(() => {
   testFolder = {
-      id: 'abc123', 
-      name: 'name', 
+      id: 'abc123',
+      name: 'name',
       parentId: null,
       sortOrder: 1,
       isItemList: false,
@@ -72,7 +73,34 @@ describe('Item Manager Reducer', () => {
       });
     });
 
-    describe('Unknown Action', () => {    
+    describe ('Takeoff Lists', () =>{
+      it('should load Takeoff lists', () => {
+        let mockTakeoffLists: TakeoffList[] = [
+          {
+            id: '1001',
+            name: 'List1'
+          },
+          {
+            id: '1002',
+            name: 'List2'
+          },
+          {
+            id: '1003',
+            name: 'List3'
+          }
+        ];
+        let initialState: ItemManagerState = <any> {
+              takeoffLists: []
+          };
+
+          const initialAction = ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffLists);
+          const newState = itemManagerReducer(initialState, initialAction);
+
+          expect(newState.takeoffLists.length).toBe(mockTakeoffLists.length);
+      })
+    });
+
+    describe('Unknown Action', () => {
       it('should return the initial state', () => {
         const initialState: ItemManagerState = <any>{};
         const action = {} as any;

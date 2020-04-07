@@ -24,7 +24,7 @@ describe('ItemManagerFacade', () => {
       parentFolders: null,
       isItemList: false,
       parentId: null
-    }
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -47,7 +47,7 @@ describe('ItemManagerFacade', () => {
     it('should dispatch an action to save a folder', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
-      subject.saveFolder(mockFolder)
+      subject.saveFolder(mockFolder);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.saveFolder(mockFolder));
     });
   });
@@ -56,9 +56,18 @@ describe('ItemManagerFacade', () => {
     it('should dispatch an action to edit a folder', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
-      subject.editFolder(mockFolder)
+      subject.editFolder(mockFolder);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editFolder(mockFolder));
     });
+  });
+
+  describe('loadTakeoffLists', () => {
+    it('should dispatch an action to get takeoff lists', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.loadTakeoffLists();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadTakeoffLists);
+    })
   });
 
 });
