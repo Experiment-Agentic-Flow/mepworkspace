@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
-import { EstimateTakeOffItem } from '../add-estimate-item';
-import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+import { AddEstimateTakeOffItem } from '../../../models/estimate-model';
+import { TextInputComponent } from '@hcworkspace/twine-libraries';
 
 export const TakeOffItemsComponentConsts = {
   maxLengths: {
@@ -23,9 +23,9 @@ export class TakeoffItemsComponent implements OnInit {
     this.item.divElement = value;
   }
 
-  @Input() item: EstimateTakeOffItem;
+  @Input() item: AddEstimateTakeOffItem;
   @Input() index: number;
-  @Output() takeOffItemRemoveEvent = new EventEmitter<EstimateTakeOffItem>();
+  @Output() takeOffItemRemoveEvent = new EventEmitter<AddEstimateTakeOffItem>();
 
   focused = false;
   consts = TakeOffItemsComponentConsts;
@@ -36,11 +36,11 @@ export class TakeoffItemsComponent implements OnInit {
     this.item.descriptionLogic.validateKey = () => this.validateItemKey();
   }
 
-  removeTakeOffItem(item: EstimateTakeOffItem) {
+  removeTakeOffItem(item: AddEstimateTakeOffItem) {
     this.takeOffItemRemoveEvent.emit(item);
   }
 
-  onKeyupRemoveTakeoffItems(event: KeyboardEvent, item: EstimateTakeOffItem) {
+  onKeyupRemoveTakeoffItems(event: KeyboardEvent, item: AddEstimateTakeOffItem) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.removeTakeOffItem(item);
       event.preventDefault();
@@ -48,7 +48,7 @@ export class TakeoffItemsComponent implements OnInit {
     }
   }
 
-  onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: EstimateTakeOffItem) {
+  onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: AddEstimateTakeOffItem) {
     if (event.keyCode === Key.Delete) {
       if (!this.item.descriptionLogic.focused) {
         this.removeTakeOffItem(item);

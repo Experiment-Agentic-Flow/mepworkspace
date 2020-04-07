@@ -20,7 +20,7 @@
   </div>
 
   <div [hidden]="!showNewTakeoffForm">
-    <div class="container">
+    <div class="container add-takeoff-container">
       <div class="row add-takeoff-header">
         <div class="add-takeoff-section grid-takeoff grid-takeoff-picklist">{{ t('grid.picklist') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-item">{{ t('grid.itemDescription') }}</div>
@@ -109,31 +109,35 @@
           </ng-select>
         </div>
         <div class="grid-takeoff grid-takeoff-size nopad">
-          <div [hidden]="newTakeoff.customItem">
-            <dx-select-box
-              #sizesSelectBoxNewTakeoff
-              class="grid-takeoff grid-takeoff-size"
-              [dataSource]="sizes"
-              [disabled]="!newTakeoff.itemId"
-              [value]="newRun?.secondaryPayload?.sizeId"
-              [searchEnabled]="true"
-              (onValueChanged)="addNewTakeoffSizeChanged($event)"
-            >
-            </dx-select-box>
-          </div>
-          <div [hidden]="!newTakeoff.customItem" style="width: 120px">
+          <div *ngIf="!(newTakeoff.catalog == 'Custom')">
             <ng-select
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
-              ngDefaultControl
-              [disabled]="!newTakeoff.itemId"
               #sizesSelectBoxNgNewTakeoff
+              ngDefaultControl
               [items]="sizes"
               [addTag]="false"
               addTagText="t('createNewSize')"
-              appendTo="dx-data-grid"
+              appendTo=".add-takeoff-container"
               [(ngModel)]="newTakeoff.sizeId"
               (change)="addNewTakeoffSizeChanged($event)"
               (keydown.enter)="createNewSize()"
+              [clearable]="false"
+            >
+            </ng-select>
+          </div>
+          <div *ngIf="(newTakeoff.catalog == 'Custom')" style="width: 120px">
+            <ng-select
+              class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
+              #sizesSelectBoxNgNewTakeoff
+              ngDefaultControl
+              [items]="sizes"
+              [addTag]="false"
+              addTagText="t('createNewSize')"
+              appendTo=".add-takeoff-container"
+              [(ngModel)]="newTakeoff.sizeId"
+              (change)="addNewTakeoffSizeChanged($event)"
+              (keydown.enter)="createNewSize()"
+              [clearable]="false"
             >
               <ng-template ng-footer-tmp let-search="searchTerm">
                 <div class="ng-tag-label" id="createNewSizeDiv" (click)="createNewSize()">

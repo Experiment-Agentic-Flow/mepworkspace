@@ -104,7 +104,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
     private readonly maxScrollHeight = 5;
     private scrollHeight = this.maxScrollHeight;
     private topIndex = -1;
-    protected keyIndex = -1;
+    public keyIndex = -1;
     private keyItem = "";
 
     rowBgColor(item: TItem) {

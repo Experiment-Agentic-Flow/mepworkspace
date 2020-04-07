@@ -441,7 +441,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     moreClicked(key: string) {
         if (key == MoreKeys.Duplicate) {
             // Don't disable menu since duplicate is similar to add and not destructive
-            this.itemDuplicated.emit({ itemRow: this.itemRow, item: this.item });
+            if (this.itemRow && !this.itemRow.hasErrors) {
+                this.itemDuplicated.emit({ itemRow: this.itemRow, item: this.item });
+            }
         } else if (key == MoreKeys.Delete) {
             this.item.pendingDelete = true;
             this.menuItems[0].disabled = this.menuItems[1].disabled = true;

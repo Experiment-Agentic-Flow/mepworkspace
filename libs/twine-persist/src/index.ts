@@ -29,4 +29,9 @@ export * from './lib/config/models/TwinePersistConfig';
 export * from './lib/wbses/services/wbs.service';
 export * from './lib/+state/estimates/estimates.facade';
 export * from './lib/+state/estimate-items/estimate-items.facade';
+export * from './lib/models/dto/estimate-item';
+export * from './lib/models/dto/estimate';
+export * from './lib/models/model';
+export * from './lib/costlibraries/services/costlibrary.service';
+export * from './lib/config/services/twine-persist-config.service';
 
