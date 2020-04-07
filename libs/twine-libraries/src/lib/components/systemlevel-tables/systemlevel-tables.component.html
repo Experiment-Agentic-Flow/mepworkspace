@@ -29,8 +29,8 @@
   </div>
 
   <div>
-    <div #scroll class="scroll-box" tabindex="-1">
-      <div class="align-items-center" *ngFor="let x of libraryTypes">
+    <div #scroll class="scroll-box" tabindex="-1" style="height: 400px;">
+      <div class="align-items-center" *ngFor="let x of libraryTypes" style="color: black">
         <div class="row d-flex align-items-center ml-0 mr-0 system-table-type-row" [id]="'name + x.type'"
           (click)="status(x, expandCollapseIcon)" (keyup)="onKeyUpStatus($event, x, expandCollapseIcon)"
           (keypress)="onKeyPress($event)">

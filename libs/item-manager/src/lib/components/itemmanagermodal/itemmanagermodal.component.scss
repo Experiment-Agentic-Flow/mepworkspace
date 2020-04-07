@@ -2,8 +2,6 @@
 @import '../../../../../../trimbleStyles/colors.scss';
 @import '../../../../../../trimbleStyles/inputs.scss';
 
-// target modal-dialog to set width and preserve horizontal centering
-// this custom class is set via 'windowClass' open modal option, becomes parent of modal-dialog
 .modalContainer .modal-dialog {
   max-width: 392px;
   & .modal-content {
@@ -12,7 +10,7 @@
 }
 
 #modalContainer {
-  padding: 24px;
+  width: 346px;
 }
 
 .modalLabel {
@@ -59,23 +57,12 @@ button.btn.btn-primary.modalButton:disabled {
   opacity: 0.5;
 }
 
-#itemMgrInput {
-  border-bottom: 2px solid $col_blue_light;
-  padding-top: 2px;
-}
-
-::ng-deep .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal {
-  & .dx-overlay-content.dx-popup-normal.dx-resizable {
-    width: auto !important;
-    height: auto !important;
-    padding: 0px;
-    margin: 0px;
-
-    & .dx-popup-content {
-      width: auto !important;
-      height: auto !important;
-      padding: 0px;
-      margin: 0px;
-    }
+// Not using :host here because it will "box" the style into this child modal component
+::ng-deep .itemManagerDxPopup .dx-popup-normal {
+  padding: 0;
+  & .dx-popup-content {
+    padding: 24px;
+    // Want 48px total padding for top + bottom and parent dx-popup-normal gets 192px height but this dx-popup-content gets 142px height
+    height: 144px !important;
   }
 }

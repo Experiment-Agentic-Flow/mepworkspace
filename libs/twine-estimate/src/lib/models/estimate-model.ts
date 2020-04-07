@@ -187,7 +187,7 @@ export class EstimateItem {
   workBreakDownIds: { [wbsTypeCode: string]: string };
   costs: EstimateItemCost[];
   get laborHours(): number {
-    return this.unitCostByCostCategory('1');
+    return this.unitCostByCostCategory('1') || 0;
   }
 
   get laborTotal(): number {
@@ -195,7 +195,7 @@ export class EstimateItem {
   }
 
   get materialPrice(): number {
-    return this.unitCostByCostCategory('3');
+    return this.unitCostByCostCategory('3') || 0;
   }
 
   get materialTotal(): number {

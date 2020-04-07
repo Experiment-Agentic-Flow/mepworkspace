@@ -66,7 +66,7 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   validateItemKey(): boolean {
-    if (this.item.descriptionLogic.value.length > this.consts.maxLengths.description) {
+    if (this.item.descriptionLogic.value && this.item.descriptionLogic.value.length > this.consts.maxLengths.description) {
       this.item.descriptionLogic.errorCode = 'fieldMustBeFewerChars';
       this.item.descriptionLogic.errorArgs = { maxLength: this.consts.maxLengths.description };
       return false;
