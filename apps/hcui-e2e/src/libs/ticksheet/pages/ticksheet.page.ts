@@ -60,7 +60,7 @@ export class TicksheetPage {
   itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDivNewTakeoff'));
 
   sizeDropDownList = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ticksheetItemSelect grid-takeoff grid-takeoff-size"]'));
-  sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class="ng-option"]'));
+  sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="ng-option"]'));
 
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid =  browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
