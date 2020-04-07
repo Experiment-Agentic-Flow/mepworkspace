@@ -17,47 +17,54 @@ export const loadFolderError = createAction(
 );
 
 export const saveFolder = createAction (
-  '[ItemManager] Save Folder',
+  '[ItemManager] Folder Save',
   (payload: ItemManagerObject) => ({payload})
-)
+);
 
 export const saveFolderSuccess = createAction (
   '[ItemManager] Folder Save Success',
   (payload: ItemManagerObject) => ({payload})
-)
+);
 
 export const saveFolderError = createAction (
   '[ItemManager] Folder Save Error',
   (payload: any) => ({payload})
-)
+);
 
 export const editFolder = createAction (
   '[ItemManager] Edit Folder',
   (payload: ItemManagerObject) => ({payload})
-)
+);
 
 export const editFolderSuccess = createAction (
   '[ItemManager] Folder Edit Success',
   (payload: ItemManagerObject) => ({payload})
-)
+);
 
 export const editFolderError = createAction (
   '[ItemManager] Folder Edit Error',
   (payload: any) => ({payload})
-)
+);
+
 
 export const loadTakeoffLists = createAction (
   '[ItemManager] Load Takeoff Lists'
-)
+);
+
 export const loadTakeoffListsSuccess = createAction (
   '[ItemManager] Load Takeoff Lists Success',
   (payload: any) => ({payload})
-)
+);
+
+export const loadTakeoffListsFailed = createAction(
+    '[Item Manager] Load TakeoffLists Failed',
+    (payload: any) => ({payload})
+);
 
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
-  loadFolderError,  
+  loadFolderError,
   saveFolder,
   saveFolderSuccess,
   saveFolderError,
@@ -65,7 +72,8 @@ const allItemManagerActions = union({
   editFolderSuccess,
   editFolderError,
   loadTakeoffLists,
-  loadTakeoffListsSuccess
-})
+  loadTakeoffListsSuccess,
+  loadTakeoffListsFailed
+});
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

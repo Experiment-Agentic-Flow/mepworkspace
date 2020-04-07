@@ -1,5 +1,12 @@
 import { ItemManagerObject } from './../../models/item-manager.model';
-import { ItemManagerActionsUnion, saveFolderSuccess, loadFolderSuccess, editFolderSuccess, loadTakeoffLists } from './item-manager.actions';
+import {
+    ItemManagerActionsUnion,
+    saveFolderSuccess,
+    loadFolderSuccess,
+    editFolderSuccess,
+    loadTakeoffLists,
+    loadTakeoffListsSuccess, loadTakeoffListsFailed
+} from './item-manager.actions';
 import { TakeoffList } from '../../models/takeoff-list.model';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
@@ -57,6 +64,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         childFolders: [...state.childFolders.filter(f => f.id !== action.payload.id), action.payload]
+      };
+      break;
+    }
+
+    case loadTakeoffListsSuccess.type: {
+      state = {
+          ...state,
+          takeoffLists: [...action.payload]
       };
       break;
     }

@@ -7,10 +7,11 @@ import { ItemManagerObject } from '../../models/item-manager.model';
 
 @Injectable()
 export class ItemManagerFacade {
- 
+
   childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
+  takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -26,4 +27,7 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.editFolder(editFolder));
   }
 
+  loadTakeoffLists() {
+   this.store.dispatch(ItemManagerActions.loadTakeoffLists);
+  }
 }
