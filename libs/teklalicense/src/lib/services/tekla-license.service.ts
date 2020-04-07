@@ -9,11 +9,9 @@ import { Customer, License } from '@hcworkspace/teklalicense';
 })
 export class TeklaLicenseService {
   public productSku: string;
-  public twineSku: string;
 
   constructor(private httpClient: HttpClient) {
     this.productSku = environment.productSKUs[0].sku;
-    this.twineSku = environment.twineSKU;
   }
 
   getCustomers(): Observable<Customer> {
@@ -25,6 +23,6 @@ export class TeklaLicenseService {
   }
 
   activateLicense(): Observable<License> {
-    return this.httpClient.get<License>(environment.licenseURI + '/tekla/license/activations?sku=' + this.twineSku);
+    return this.httpClient.get<License>(environment.licenseURI + '/tekla/license/activations?sku=' + this.productSku);
   }
 }
