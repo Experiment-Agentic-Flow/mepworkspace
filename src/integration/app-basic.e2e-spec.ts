@@ -15,7 +15,7 @@ describe('Element Selector Basic', async () => {
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
   const dxStateFocused = 'dx-state-focused';
-  const sleepTime = 1000;
+  const sleepTime = 500;
   const dataPlaceholder = 'data-dx_placeholder';
   const browserWaitHelper = new BrowserWaitHelper();
 
