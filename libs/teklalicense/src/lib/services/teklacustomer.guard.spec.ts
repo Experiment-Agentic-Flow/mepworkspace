@@ -6,7 +6,7 @@ import { Observable, of } from 'rxjs';
 import { TeklaLicenseApi } from './../publicapi/teklaLicenseApi';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 
-// TODO: fix
+// TODO: fix - customer model change
 xdescribe('TeklaCustomerGuard', () => {
 
   let gguard: TeklaCustomerGuard;

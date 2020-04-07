@@ -1,7 +1,6 @@
 import { Injectable } from "@angular/core";
 import { Observable } from 'rxjs';
-import { TeklaLicenseApi } from "@hcworkspace/teklalicense";
-import { Customer} from '@hcworkspace/data-models/estimate-models';
+import { TeklaLicenseApi, Customer } from "@hcworkspace/teklalicense";
 import { LicenseFacade, CustomerFacade } from "@hcworkspace/twine-persist";
 import { AuthFacade } from "@hcworkspace/persist";
 

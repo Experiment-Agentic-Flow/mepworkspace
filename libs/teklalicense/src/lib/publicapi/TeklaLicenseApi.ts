@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Customer } from '@hcworkspace/data-models/estimate-models';
+import { Customer } from '@hcworkspace/teklalicense';
 
 export abstract class  TeklaLicenseApi {
   abstract allCustomer$: Observable<Customer[]>;

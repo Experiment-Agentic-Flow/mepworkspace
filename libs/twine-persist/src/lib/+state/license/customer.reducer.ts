@@ -1,15 +1,13 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
-import { CustomerState, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { AuthActionsUnion, AuthActionTypes } from '@hcworkspace/persist';
+import { CustomerState } from '@hcworkspace/teklalicense';
 
 export const initialStateCust: CustomerState = {
   list: [],
   loaded: false,
   deletedUserIndex: -1,
   selectedId: null,
-  customer: null,
-  companySettings: <CompanySettings> { region: null },
-  isCompanySettingsPending: false
+  customer: null
 };
 
 export function customerReducer(
@@ -18,13 +16,10 @@ export function customerReducer(
 ): CustomerState {
   switch (action.type) {
     case CustomerActionTypes.CustomerLoaded: {
-      let customerList = action.payload;
-      if (!customerList) {
-        customerList = [];
-      }
+      let customer = action.payload;
       state = {
         ...state,
-        list: customerList,
+        customer: customer,
         loaded: true
       };
       break;
@@ -37,17 +32,11 @@ export function customerReducer(
     }
 
     case CustomerActionTypes.CustomerSelected: {
-      let settings = state.companySettings;
-      if(action.payload.accountId !== state.selectedId){
-        //reset companySettings only when customer is changed
-        settings = <CompanySettings> { region: null };
-      }
       state = {
         ...state,
-       loaded: true,
-       selectedId: action.payload.accountId,
-       customer: action.payload,
-       companySettings: settings
+        loaded: true,
+        selectedId: action.payload.Profile_id,
+        customer: action.payload
       };
       break;
     }
@@ -60,27 +49,9 @@ export function customerReducer(
       break;
     }
 
-    case CustomerActionTypes.CompanySettingsLoaded: {
-      state = {
-        ...state,
-        companySettings: action.payload,
-        isCompanySettingsPending: false
-      };
-      break;
-    }
-
-    case CustomerActionTypes.LoadCompanySettings: {
-      state = {
-        ...state,
-        isCompanySettingsPending: true
-      };
-      break;
-    }
-
     case CustomerActionTypes.CustomerLoadError: {
       state = {
         ...state,
-        isCompanySettingsPending: false
       };
       break;
     }

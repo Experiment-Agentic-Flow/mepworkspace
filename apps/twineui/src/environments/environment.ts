@@ -37,6 +37,7 @@ export const environment = {
 
   productSKUs: [{ sku: "TEKLA-TWINE-FULL" }],
   trialproductSKUs: [{ sku: "SOF-TRUEST-TRIAL" }],
+  twineSKU: "Twine",
 
   authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",
   featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",

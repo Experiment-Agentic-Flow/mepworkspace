@@ -11,18 +11,12 @@ import {
   CustomerActionTypes,
   CustomerSelected,
   SelectCurrentCustomer,
-  CompanySettingsLoaded,
-  LoadCompanySettings,
-  AddCompanySettings,
-  BuildCompanySettings,
-  CompanySettingsLoadedSuccess
 } from './customer.actions';
-import { TeklaLicenseService } from '@hcworkspace/teklalicense';
+import { TeklaLicenseService, CustomerState } from '@hcworkspace/teklalicense';
 import { CustomerClaimAdded } from './license.actions';
 import { Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { throwError, Observable } from 'rxjs';
-import { CustomerState, CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class CustomerEffects {
@@ -142,5 +136,5 @@ export class CustomerEffects {
     private teklaLicenseService: TeklaLicenseService,
     private logsFacade: LogsFacade,
     private router: Router
-  ) {}
+  ) { }
 }
