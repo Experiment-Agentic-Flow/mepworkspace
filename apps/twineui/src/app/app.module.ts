@@ -10,7 +10,7 @@ import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { AppRoutingModule } from './app-routing.module';
-import { PersistModule } from '@hcworkspace/persist';
+import { PersistModule, initialStateLicense, licenseReducer } from '@hcworkspace/persist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { persistConfig } from './module-configs/persistConfig';
@@ -56,6 +56,7 @@ import { environment } from '../environments/environment'
 import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -93,6 +94,7 @@ const env = browserWindow['__environment'] || {}
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
+    StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
@@ -106,7 +108,8 @@ const env = browserWindow['__environment'] || {}
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,
-    WjInputModule
+    WjInputModule,
+    GainsightModule.forRoot({} as GainsightConfig)
   ],
   bootstrap: [AppComponent]
 })

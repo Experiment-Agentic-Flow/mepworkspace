@@ -26,12 +26,12 @@ describe("Cost type dropdown validations", () => {
     await systemLevelTablePage.collapseCostTypes();
   });
 
-  it("Test01 - Pressing the tab key from cost category name should shift the tab focus to cost type dropdown", async () => {
+  it("Test01 - Pressing the tab key from the cost category name field should shift the tab focus to cost type dropdown", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costTypeTablePage.isNewlyAddedCostTypeFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - Ensure that cost type list is displayed on clicking the cost type dropdown", async () => {
+  it("Test02 - Ensure that cost type list is displayed upon clicking on the cost type dropdown", async () => {
     await costTypeTablePage.clickNewlyAddedRowCostTypeDropDown();
     expect(await costTypeTablePage.isNewlyAddedCostTypeDropdownListDisplayed()).toBe(true);
   });
@@ -40,16 +40,16 @@ describe("Cost type dropdown validations", () => {
     expect(await costTypeTablePage.getCostTypeListItems()).toEqual(jsonCostTypeTableData.expectedText.costTypeListItems);
   });
 
-  it("Test04 - User should be able to select a cost type", async () => {
+  it("Test04 - User should be able to select a cost type upon clicking", async () => {
     await costTypeTablePage.selectDesiredCostType(jsonCostTypeTableData.expectedText.costTypeListItems[1], 1);
     expect(await costTypeTablePage.getCostTypeValue(1)).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
   });
 
-  it("Test05 - Ensure snackbar is displayed after selecting the cost type from the cost type dropdown", async () => {
+  it("Test05 - Ensure that snackbar is displayed after selecting the cost type from the cost type dropdown", async () => {
     expect(await costTypeTablePage.isSnackbarDisplayed()).toBe(true);
   });
 
-  it("Test06 - After defining the cost type field respective cost type icon should be displayed", async () => {
+  it("Test06 - After defining the cost type field respective cost type Icon should get displayed in the line item", async () => {
     expect(await costTypeTablePage.getCostTypeIcon()).toBe(jsonCostTypeTableData.expectedText.equipmentAttributeText);
   });
 

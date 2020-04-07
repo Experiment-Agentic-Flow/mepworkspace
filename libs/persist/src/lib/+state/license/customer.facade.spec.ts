@@ -29,7 +29,7 @@ describe('CustomerFacade', () => {
     accountName: 'foo',
     expiration: null,
     licenseState: 123,
-    sku: 'sku',
+    sku: 'SUB-TRIMMET-BR-12M',
     uuid: 'uuid'
   };
 
@@ -269,6 +269,25 @@ describe('CustomerFacade', () => {
 
       expect(emits[0]).not.toBeNull();
       expect(emits[0]).toEqual(settings.region);
+    });
+
+    it('sku$ should return the sku provided by selector from store', () => {
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === customerQuery.getSku) {
+          return of(customer.sku);
+        }
+        return EMPTY;
+      });
+
+      facade = new CustomerFacade(store);
+
+      const emits = [];
+      facade.sku$.subscribe(sku => {
+        emits.push(sku);
+      });
+
+      expect(emits[0]).not.toBeNull();
+      expect(emits[0]).toEqual(customer.sku);
     });
   });
 });

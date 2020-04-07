@@ -1,3 +1,5 @@
+@import '../../../../../../trimbleStyles/colors.scss';
+
 :host ::ng-deep #ticksheetGridView .dx-datagrid-header-panel {
   height: 50px !important;
 }
@@ -75,7 +77,7 @@
 }
 
 .ostTicksheet .grid-scroll-helper.show-delete-button {
-  height: calc(100% - 66px);
+  height: calc(100% - 70px);
 }
 
 .row.align-items-start.instructions-shown .ostTicksheet .grid-scroll-helper {
@@ -246,7 +248,9 @@
 .takeoff-button-ost {
   padding: 0px;
   border-bottom: 1px solid #D0D0D7;
-  box-shadow: 2px 4px 4px rgba(27, 26, 38, 0.2);
+  position: relative;
+  z-index: 1;
+  box-shadow: 2px 4px 4px 0 rgba(157, 157, 166, 0.3);
 }
 
 .ostTicksheet #btnAddItem,
@@ -260,6 +264,7 @@
 
 .takeoff-ticksheet {
   height: 100%;
+  position: relative;
 }
 
 .hide-data-grid {
@@ -269,6 +274,20 @@
 
 :host ::ng-deep .hide-scroll-helper .dx-gridbase-container > .dx-datagrid-rowsview.dx-empty {
   height: 1px;
+}
+
+:host ::ng-deep .ostTicksheet #ticksheetGridView tr .ng-select-container {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+:host ::ng-deep .takeoff-ticksheet ng-dropdown-panel {
+  font-size: 12px;
+}
+
+:host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid .td.editable-cell label {
+  cursor: pointer;
 }
 
 // non-hover styles to show/hide the delete/save icon
@@ -307,6 +326,10 @@ label.quantity-label {
   cursor: pointer;
 }
 
+:host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid tbody tr.dx-row:not(.dx-edit-row):hover td {
+  background-color: $col_yellow_pale_2;
+}
+
 :host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid tbody tr.dx-row.dx-data-row:first-of-type {
   border-top: none;
 }
@@ -314,91 +337,6 @@ label.quantity-label {
 :host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid .dx-datagrid-headers {
   border-top: none;
 }
-
-:host ::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-delete-cell {
-
-}
-
-// hover styles to show/hide the delete/save icon
-// ::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-delete-cell,
-// ::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-save-cell {
-//   width:78px;
-
-//   & label {
-//     padding-right: 4px;
-//   }
-
-//   & .delete-row-button{
-//     float:right;
-//     display: block;
-//     background-color: #F5E9EA;
-//     border-radius: 0 4px 4px 0;
-//     border: 1px solid #E2E2E7;
-//   }
-// }
-
-// // Force show save button while row is selected (not just hovered)
-// // ::ng-deep #ticksheetGridView tr td.dx-focused~td[aria-colindex='4'] .quantity-save-cell .delete-row-button,
-// // ::ng-deep #ticksheetGridView tr td.dx-focused .quantity-save-cell .delete-row-button,
-// ::ng-deep #ticksheetGridView tr.dx-edit-row:not(.dx-row-inserted) td[aria-colindex='4'] .quantity-save-cell .delete-row-button{
-//   float:right;
-//   display: block;
-//   background-color: #F5E9EA;
-//   border-radius: 0 4px 4px 0;
-//   border: 1px solid #E2E2E7;
-// }
-
-
-// ::ng-deep #ticksheetGridView tr.dx-row-inserted td[aria-colindex='4'] .quantity-save-cell {
-//   width: 50px;
-//   background-color: transparent;
-
-//   & .delete-row-button{
-//     display: none;
-//   }
-// }
-
-// ::ng-deep div.noOstTicksheet #ticksheetGridView tr.dx-row-inserted td[aria-colindex='4'] .quantity-save-cell {
-//   width: 100%;
-//   background-color: transparent;
-// }
-
-// // Base styles for the delete/save button
-// .delete-row-button{
-//   height: 40px;
-//   width:34px;
-//   box-shadow: 2px 1px 3px 1px rgba(174,174,182,0.7);
-//   border-right-width: 0px;
-//   border-top-width: 0px;
-//   border-bottom-width:0px;
-//   & button {
-//     height: 36px;
-//     width: 32px;
-//     display:block;
-//   }
-// }
-
-// .quantity-delete-cell,
-// .quantity-save-cell {
-//   //position: relative;
-//   border-radius: 0 4px 4px 0;
-//   overflow: visible;
-//   text-align: right;
-//   padding-right:3px;
-//   background-color: transparent;
-// }
-
-// .quantity-save-cell .btn {
-//   font-size: 12px;
-// }
-
-// .quantity-save-cell .input-group {
-//   width: 100px;
-// }
-
-// .quantity-save-cell{
-//   display:flex;
-// }
 
 :host ::ng-deep .quantity-save-cell dx-text-box{
   padding: 0px;

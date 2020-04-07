@@ -1,7 +1,8 @@
 <div *transloco="let tl; read: 'wbs.itemRowHeader'" id="wbs-row"
   [ngStyle]="{ 'backgroundColor': (wbs?.isRowSelected ? 'white' : backgroundColor) }"
-  class="wbs-row row align-items-center pl-2 pr-2" tabindex="-1" (focus)="wbsItemRowFocus($event, true)"
-  (focusout)='rowFocusOut($event)' (mousedown)="onWbsRowMouseDown($event)" #wbsRowItem>
+  class="wbs-row row align-items-center pl-2 pr-2" [attr.tabindex]="!isDisabled ? -1 : null"
+  (focus)="wbsItemRowFocus($event, true)" (focusout)='rowFocusOut($event)' (mousedown)="onWbsRowMouseDown($event)"
+  #wbsRowItem>
   <div class="col-auto" style="width: calc(100% - 127px);">
     <div class="row align-items-center">
       <div class="col-2 pt-1">
@@ -15,7 +16,8 @@
                 (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)"
                 (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)"
                 [tabindex]="!isDisabled ? 0 : -1">
-                <i  id="wbs-expand-collapse-icon" [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"></i>
+                <i id="wbs-expand-collapse-icon"
+                  [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"></i>
               </div>
               <ng-template #noExpandIcon>
                 <div style="width: 32px;" id="ExpandCollapseIcon"></div>
@@ -74,11 +76,11 @@
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
     <div id="add-level-button" class="row align-items-center" style="flex-wrap: nowrap;"
       [ngClass]="((showSettingsPanel  || wbs?.isNewParentWbs || wbs?.wbsHasError || isDisabled) ? 'disableAddLevel':'enableAddLevel')"
-      *ngIf="wbs?.levelNo < wbsHierarchies?.length" (keyup)="onTabAddChildLevel($event)"
+      *ngIf="wbs?.levelNo < wbsHierarchies?.length" (keyup)="onTabAddChildLevel($event)" [attr.disabled]="(showSettingsPanel  || wbs?.isNewParentWbs || wbs?.wbsHasError || isDisabled)"
       (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)" (click)="addChildLevels()"
       [tabindex]="((showSettingsPanel || wbs?.wbsHasError || isDisabled) ? '-1' : '0')" id="wbs-child-level-add">
       <div class="col-auto" style="padding-top:6px;">
-        <i  id="wbs-level-button-icon" class="ticons ticons-add_circle"></i>
+        <i id="wbs-level-button-icon" class="ticons ticons-add_circle"></i>
       </div>
       <div id="wbs-level-button" class="col-auto pl-2">
         <span style="color: #176aaf;"> {{tl('level')}}

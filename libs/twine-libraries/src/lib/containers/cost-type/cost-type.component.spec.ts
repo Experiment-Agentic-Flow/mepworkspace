@@ -8,7 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CosttypesFacade, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -17,10 +17,12 @@ import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import {
   EditingCostTypeRow
 } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
+import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarEntry } from '../../common/snackbar/SnackbarEntry';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { ChangeDetectorRef } from '@angular/core';
 
 describe('CostTypeTableComponent', () => {
   let component: CostTypeTableComponent;
@@ -29,119 +31,13 @@ describe('CostTypeTableComponent', () => {
   let allCostTypes: EditingCostTypeRow[] = [];
   let allCostTypeDtos: CostTypeDto[] = [];
 
-  //All CostType
-  let costType = new CostTypeDto();
-  (costType.id = '1'),
-    (costType.code = ''),
-    (costType.name = 'Labor'),
-    (costType.order = 1),
-    (costType.iconName = 'user'),
-    (costType.lastModified = undefined),
-    (costType.quantityAdjustmentMethod = 1),
-    (costType.costAdjustmentMethod = 1),
-    (costType.conversionFlags = 0),
-    (costType.displayNameCode = 'Crew'),
-    (costType.displayNameConversion = 'Productivity'),
-    (costType.displayNameConversionAdjusted = 'Productivity - Adjusted'),
-    (costType.displayNameQuantity = 'Hours'),
-    (costType.displayNameQuantityAdjustment = 'Factor'),
-    (costType.displayNameQuantityAdjustmentMethod = ''),
-    (costType.displayNameQuantityAdjusted = 'Hours - Adjusted'),
-    (costType.displayNameUnit = 'Productivity Unit'),
-    (costType.displayNameRate = 'Rate'),
-    (costType.displayNameCostAdjustment = 'Adjustment'),
-    (costType.displayNameCostAdjustmentMethod = ''),
-    (costType.displayNameRateAdjusted = 'Rate - Adjusted'),
-    (costType.displayNameUnitCost = 'Unit Cost'),
-    (costType.displayNameUnitCostAdjusted = 'Unit Cost - Adjusted'),
-    (costType.displayNameTotal = 'Total'),
-    (costType.displayNameTotalAdjusted = 'Total - Adjusted'),
-    (costType.displayNameGrossUnitCost = 'Gross Unit Cost'),
-    (costType.displayNameGrossTotal = 'Gross Total'),
-    allCostTypeDtos.push(costType);
-
-  costType = new CostTypeDto();
-  (costType.id = '2'),
-    (costType.code = ''),
-    (costType.name = 'Equipment'),
-    (costType.order = 2),
-    (costType.iconName = 'equipment_cost'),
-    (costType.lastModified = undefined),
-    (costType.quantityAdjustmentMethod = 1),
-    (costType.costAdjustmentMethod = 1),
-    (costType.conversionFlags = 0),
-    (costType.displayNameCode = 'Fleet'),
-    (costType.displayNameConversion = 'Productivity'),
-    (costType.displayNameConversionAdjusted = 'Productivity - Adjusted'),
-    (costType.displayNameQuantity = 'Hours'),
-    (costType.displayNameQuantityAdjustment = 'Factor'),
-    (costType.displayNameQuantityAdjustmentMethod = ''),
-    (costType.displayNameQuantityAdjusted = 'Hours - Adjusted'),
-    (costType.displayNameUnit = 'Productivity Unit'),
-    (costType.displayNameRate = 'Rate'),
-    (costType.displayNameCostAdjustment = 'Adjustment'),
-    (costType.displayNameCostAdjustmentMethod = ''),
-    (costType.displayNameRateAdjusted = 'Rate - Adjusted'),
-    (costType.displayNameUnitCost = 'Unit Cost'),
-    (costType.displayNameUnitCostAdjusted = 'Unit Cost - Adjusted'),
-    (costType.displayNameTotal = 'Total'),
-    (costType.displayNameTotalAdjusted = 'Total - Adjusted'),
-    (costType.displayNameGrossUnitCost = 'Gross Unit Cost'),
-    (costType.displayNameGrossTotal = 'Gross Total'),
-    allCostTypeDtos.push(costType);
-
-  costType = new CostTypeDto();
-  (costType.id = '3'),
-    (costType.code = ''),
-    (costType.name = 'Material'),
-    (costType.order = 1),
-    (costType.iconName = 'material_cost'),
-    (costType.lastModified = undefined),
-    (costType.quantityAdjustmentMethod = 1),
-    (costType.costAdjustmentMethod = 1),
-    (costType.conversionFlags = 1 | 2),
-    (costType.displayNameCode = 'Price Link'),
-    (costType.displayNameConversion = 'Conversion'),
-    (costType.displayNameConversionAdjusted = 'Conversion - Adjusted'),
-    (costType.displayNameQuantity = 'Quantity'),
-    (costType.displayNameQuantityAdjustment = 'Waste'),
-    (costType.displayNameQuantityAdjustmentMethod = ''),
-    (costType.displayNameQuantityAdjusted = 'Quantity - Adjusted'),
-    (costType.displayNameUnit = 'Unit'),
-    (costType.displayNameRate = 'Price'),
-    (costType.displayNameCostAdjustment = 'Adjustment'),
-    (costType.displayNameCostAdjustmentMethod = ''),
-    (costType.displayNameRateAdjusted = 'Price - Adjusted'),
-    (costType.displayNameUnitCost = 'Unit Cost'),
-    (costType.displayNameUnitCostAdjusted = 'Unit Cost - Adjusted'),
-    (costType.displayNameTotal = 'Total'),
-    (costType.displayNameTotalAdjusted = 'Total - Adjusted'),
-    (costType.displayNameGrossUnitCost = 'Gross Unit Cost'),
-    (costType.displayNameGrossTotal = 'Gross Total'),
-    allCostTypeDtos.push(costType);
-
-  allCostTypes = allCostTypeDtos.map(costTypeDto => {
-    let costTypeVM = new CostTypeVM();
-    costTypeVM.isDeleted = false;
-    costTypeVM.loadFromDto(costTypeDto);
-    return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
-  });
-
-  let newCostType = new EditingCostTypeRow();
-  newCostType.costType = new CostTypeVM();
-  newCostType.costType.id = '3';
-  newCostType.costType.name = 'Material';
-  newCostType.isCreateSave = false;
-  newCostType.pendingRestore = false;
-  allCostTypes.push(newCostType);
-
   beforeEach(async(() => {
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
         return of([]);
       },
       get loaded$() {
-        return of([]);
+        return of(true);
       },
       get restoredCostType$() {
         return of(undefined);
@@ -158,20 +54,20 @@ describe('CostTypeTableComponent', () => {
       get createdId$() {
         return of(undefined);
       },
-      loadAllCostTypes() {},
-      clearDeletedCostType() {},
-      clearRestoredCostType() {},
-      clearCostType() {},
-      deleteCostType: () => {},
-      duplicateCostType: () => {},
-      restoreCostType: () => {},
-      clearDuplicatedCostType: () => {},
-      clearCreatedCostType: () => {}
+      loadAllCostTypes: () => { },
+      clearDeletedCostType: () => { },
+      clearRestoredCostType: () => { },
+      clearCostType: () => { },
+      deleteCostType: () => { },
+      duplicateCostType: () => { },
+      restoreCostType: () => { },
+      clearDuplicatedCostType: () => { },
+      clearCreatedCostType: () => { }
     };
 
     const snackBarServiceStub = <any>{
-      show() {},
-      clearEntry() {}
+      show() { },
+      clearEntry() { }
     };
 
     TestBed.configureTestingModule({
@@ -187,12 +83,11 @@ describe('CostTypeTableComponent', () => {
         StoreModule.forRoot({})
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
         { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
-        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        { provide: CosttypesettingsFacade }
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub }
       ]
     }).compileComponents();
   }));
@@ -299,12 +194,20 @@ describe('CostTypeTableComponent', () => {
       return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
     });
 
+    allCostTypes[0].nameInput = new TextInputComponent({ detectChanges: () => { } } as ChangeDetectorRef);
+    allCostTypes[0].nameInput.input = {
+      nativeElement: {
+        focus: () => { }
+      }
+    }
+
     let newCostType = new EditingCostTypeRow();
     newCostType.costType = new CostTypeVM();
-    newCostType.costType.id = '3';
+    newCostType.costType.id = null;
     newCostType.costType.name = 'Material';
     newCostType.isCreateSave = false;
     newCostType.pendingRestore = false;
+    newCostType.nameLogic.value = 'Material';
     allCostTypes.push(newCostType);
 
     fixture.detectChanges();
@@ -356,7 +259,9 @@ describe('CostTypeTableComponent', () => {
 
   it('add new cost type row while clicking add button', () => {
     component.addCostType();
-    expect(component.hasCostTypeError).toBeTruthy();
+    expect(component.hasCostTypeError).toBe(true);
+    // for else part
+    component.addCostType();
   });
 
   it('onNewRowDelete', () => {
@@ -376,5 +281,130 @@ describe('CostTypeTableComponent', () => {
     expect(component.allCostTypes[0].costType).toBeDefined();
     component.setUpCostTypes([allCostTypeDtos[1]]);
     expect(component.allCostTypes.length).toBe(1);
+  });
+
+  it('snack bar with undo', () => {
+    let snackbarService = TestBed.get(SnackbarService);
+    snackbarService.entry = new SnackbarEntry('costType', SnackbarEntryMessageType.Success, 'message', SnackbarEntryActionType.Undo, null, null);
+    expect(component.snackBarIsOpen).toBeTruthy();
+  });
+
+  it('should push data if allCostTypes is null', () => {
+    component.allCostTypes = [];
+    component.setUpCostTypes(allCostTypeDtos);
+    expect(allCostTypes.length).toBeGreaterThan(0);
+  });
+
+  it('editing cost type and apply changes', () => {
+    let newCostType = new EditingCostTypeRow();
+    newCostType.costType = new CostTypeVM();
+    newCostType.costType.id = null;
+    newCostType.costType.name = 'Material';
+    newCostType.isCreateSave = false;
+    newCostType.pendingRestore = false;
+    allCostTypes.push(newCostType);
+    component.allCostTypes = allCostTypes;
+    component.setUpCostTypes(allCostTypeDtos);
+    expect(newCostType.isCreateSave).toBe(false);
+  });
+
+  it('should check ngOnInit calls - restoreCostType', () => {
+    component.allCostTypes = allCostTypes;
+    component.allCostTypes[0].pendingRestore = true;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    let restoredCostType = spyOnProperty(costTypesFacade, 'restoredCostType$', 'get');
+    restoredCostType.and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.and.returnValue(of(allCostTypeDtos));
+    component.ngOnInit();
+    expect(component.allCostTypes[0].pendingRestore).toBeFalsy();
+  });
+
+  it('should check ngOnInit calls - createdId$', () => {
+    component.allCostTypes = allCostTypes;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'createdId$', 'get').and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.and.returnValue(of(allCostTypeDtos));
+    component.ngOnInit();
+    expect(component.showSnackbar).toBeTruthy();
+  });
+
+  it('should check ngOnInit calls - duplicatedCostTypeId$', () => {
+    component.allCostTypes = allCostTypes;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.and.returnValue(of(allCostTypeDtos));
+    component.ngOnInit();
+    expect(component.duplicatedCostTypeId).toBe('1');
+  });
+
+  it('should check ngOnInit calls - deletedCostType$', () => {
+    component.allCostTypes = allCostTypes;
+    component.allCostTypes[0].pendingDelete = true;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    let deletedCostType = spyOnProperty(costTypesFacade, 'deletedCostType$', 'get');
+    deletedCostType.and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypeService.and.returnValue(of(allCostTypeDtos));
+    component.ngOnInit();
+    expect(component.allCostTypes[0].pendingDelete).toBeFalsy();
+  });
+
+  it('else part - should check ngOnInit calls - createdId$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'createdId$', 'get').and.returnValue(of('1'));
+    component.ngOnInit();
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
+  it('else part - should check ngOnInit calls - duplicatedCostTypeId$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    component.ngOnInit();
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
+  it('else part - should check ngOnInit calls - deletedCostType$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'deletedCostType$', 'get').and.returnValue(of('1'));
+    component.ngOnInit();
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
+  it('else part - should check ngOnInit calls - restoredCostType$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'restoredCostType$', 'get').and.returnValue(of('1'));
+    component.ngOnInit();
+    expect(component.allCostTypes.length).toBe(0);
+  });
+
+  it('else part - should check ngOnInit calls - loaded$', () => {
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'loaded$', 'get').and.returnValue(of(false));
+    component.ngOnInit();
+    expect(component.costTypesLoaded).toBe(true);
+  });
+
+  it('should restore cost type row if cost type is undefined', () => {
+    const costTypeFacade = TestBed.get(CosttypesFacade);
+    const spy = spyOn(costTypeFacade, 'restoreCostType');
+    component.onUndoDelete(undefined);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should check nameInput ngOnInit calls - duplicatedCostTypeId$', () => {
+    component.allCostTypes = allCostTypes;
+    let costTypesFacade = TestBed.get(CosttypesFacade);
+    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
+    allCostTypes[0].nameInput = new TextInputComponent({ detectChanges: () => { } } as ChangeDetectorRef);
+    allCostTypes[0].nameInput.input = {
+      nativeElement: {}
+    }
+    allCostTypeService.and.returnValue(of(allCostTypes));
+    component.ngOnInit();
+    expect(component.duplicatedCostTypeId).toBe('1');
   });
 });

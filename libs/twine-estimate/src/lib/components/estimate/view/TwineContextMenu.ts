@@ -1,32 +1,19 @@
-﻿import { format } from "@grapecity/wijmo"
-import { Menu } from "@grapecity/wijmo.input"
-import { CellType, HitTestInfo } from "@grapecity/wijmo.grid"
-import { UiCommand } from "libs/twine-libraries/src/lib/common/ui-commands/UiCommand"
-//import { SpreadsheetCommandNames } from "../services/SpreadsheetCommandExecuter"
-import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
-import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
+﻿import { format } from "@grapecity/wijmo";
+import { Menu } from "@grapecity/wijmo.input";
+import { CellType, HitTestInfo } from "@grapecity/wijmo.grid";
 import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
+import { Key } from '@grapecity/wijmo';
+import { UiCommand, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
 
-export class SpreadsheetCommandNames  {
-    static get HideColumn(): string { return "HideColumn"; }
-    // static get UnhideColumnLeft(): string { return "UnhideColumnLeft"; }
-    // static get UnhideColumnRight(): string { return "UnhideColumnRight"; }
-    // static get UnhideSelectedColumns(): string { return "UnhideSelectedColumns"; }
-    static get RemoveColumn(): string { return "RemoveColumn"; }
-    // static get SetFrozenColumn(): string { return "SetFrozenColumn"; }
-    static get InsertColumnRight(): string { return "InsertColumnRight"; }
-    static get InsertColumnLeft(): string { return "InsertColumnLeft"; }
-    static get DeleteRow(): string { return "DeleteRow"; }
-    static get SortColumnAscending(): string { return "SortColumnA-Z"; }
-    static get SortColumnDecending(): string { return "SortColumnZ-A"; }
-    // static get IncrementCell(): string { return "IncrementCell"; }
-    // static get DecrementCell(): string { return "DecrementCell"; }
-    // static get CutSelection(): string { return "CutSelection"; }
-    // static get CopySelection(): string { return "CopySelection"; }
-    // static get PasteSelection(): string { return "PasteSelection"; }
-    // static get AddNewItem(): string { return "AddNewItem"; }
-    // static get RefreshGrid(): string { return "RefreshGrid"; }
-    // static get ShowTakeoffCalculator(): string { return "ShowTakeoffCalculator"; }
+export class EstimateItemsCommandNames {
+    static get InsertColumnLeft(): string { return "estimateItems.InsertColumnLeft"; }
+    static get InsertColumnRight(): string { return "estimateItems.InsertColumnRight"; }
+    static get HideColumn(): string { return "estimateItems.HideColumn"; }
+    static get RemoveColumn(): string { return "estimateItems.RemoveColumn"; }
+    static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
+    static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
+    // static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft";}
+    // static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight";}
 }
 
 export class ContextMenuCommand extends UiCommand {
@@ -95,10 +82,12 @@ export interface ITwineNomenItem {
 }
 
 export class TwineContextMenu {
-    private menuItems: Array<ContextMenuCommand>;
+    menuItems: Array<ContextMenuCommand>;
     private hittest: HitTestInfo;
     private menu: Menu;
     public gridWrapper: FlexGridUpdatableWrapper;
+    
+    filter: (colIndex: number, commandName: any) => boolean;
 
     constructor(
         private _commandRouter: CommandRouter,
@@ -111,7 +100,7 @@ export class TwineContextMenu {
 
     createItems() {
 
-       this.getColumnMenuCommands().forEach(name => {
+        this.getColumnMenuCommands().forEach(name => {
             let label = this._commandInfo.getMenuLabel(name);
 
             this.menuItems.push(new ContextMenuCommand(name, label, this._commandRouter, CellType.ColumnHeader));
@@ -132,13 +121,25 @@ export class TwineContextMenu {
 
     initialize(sender: Menu) {
         this.menu = sender;
+        this.menu.addEventListener(this.menu.listBox.hostElement, "keydown", (e: KeyboardEvent) => {
+            if(e.keyCode === Key.Space){
+                this.itemClicked(this.menu);
+                this.menu.hide();
+            }
+        })
     }
-        
+
     setupGrid(gridWrapper: FlexGridUpdatableWrapper) {
         this.gridWrapper = gridWrapper;
-        
+
         gridWrapper.grid.hostElement.addEventListener("contextmenu", (e: MouseEvent) => {
             this.hittest = gridWrapper.grid.hitTest(e); // Store it for later use
+
+            if (this.hittest.col === 0) {
+                this.menu.hide();
+                return;
+            }
+
             if (this.hittest.cellType & CellType.Cell) {
                 console.log(format('contextmenu: Cell {row}, {col}, Type={cellType}', this.hittest));
             }
@@ -154,29 +155,34 @@ export class TwineContextMenu {
             this.menuItems.forEach(i => i.hitTested(this.hittest));
 
             // apply a filter to show/hide items depending on the cell type
-            this.menu.collectionView.filter = (item: ContextMenuCommand) => item.visible;
+            this.menu.collectionView.filter = (item: ContextMenuCommand) => {
+                return item.visible && (this.filter == undefined || this.filter(this.hittest.col, item));
+            }
+
+
+            if (!this.menu.collectionView.items || this.menu.collectionView.items.length === 0) {
+                this.menu.hide();
+            }
         });
     }
 
     itemClicked(sender: Menu) {
         let command = sender.selectedItem as ContextMenuCommand;
-        if (command){
+        if (command) {
             command.execute();
         }
     }
 
     getColumnMenuCommands() {
         const menuCommands: Array<string> = [
-            SpreadsheetCommandNames.InsertColumnRight,
-            SpreadsheetCommandNames.InsertColumnLeft,
-            SpreadsheetCommandNames.HideColumn,
-            SpreadsheetCommandNames.SortColumnAscending,
-            SpreadsheetCommandNames.SortColumnDecending,
-            // SpreadsheetCommandNames.UnhideColumnRight,
-            // SpreadsheetCommandNames.UnhideColumnLeft,
-            // SpreadsheetCommandNames.UnhideSelectedColumns,
-            SpreadsheetCommandNames.RemoveColumn,
-            // SpreadsheetCommandNames.SetFrozenColumn
+            EstimateItemsCommandNames.InsertColumnLeft,
+            EstimateItemsCommandNames.InsertColumnRight,
+            EstimateItemsCommandNames.HideColumn,
+            EstimateItemsCommandNames.RemoveColumn,
+            // EstimateItemsCommandNames.UnhideColumnLeft,
+            // EstimateItemsCommandNames.UnhideColumnRight,
+            EstimateItemsCommandNames.SortColumnAZ,
+            EstimateItemsCommandNames.SortColumnZA
         ];
 
         return menuCommands;
@@ -184,7 +190,7 @@ export class TwineContextMenu {
 
     getRowMenuCommands() {
         const menuCommands: Array<string> = [
-            SpreadsheetCommandNames.DeleteRow
+            //SpreadsheetCommandNames.DeleteRow
         ];
 
         return menuCommands;

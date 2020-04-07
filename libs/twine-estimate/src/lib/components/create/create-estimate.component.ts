@@ -1,12 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeUntil } from "rxjs/operators";
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
 import { TranslocoService } from '@ngneat/transloco';
 import { TextInputLogic, TextInputValidator } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { UnitSearchProvider, SuggestionSelection } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
 import { AuthFacade } from '@hcworkspace/persist';
-import { UnitsFacade } from '@hcworkspace/twine-persist';
+import { UnitsFacade, EstimateDto, CreateEstimateDto } from '@hcworkspace/twine-persist';
 import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
 import { Subject } from 'rxjs';
 
@@ -49,8 +48,8 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     authFacade.userName$.subscribe(data => this.userName = data);
   }
 
-  private untitled: string;
-  private estimates: EstimateDto[] = [];
+  untitled: string;
+  estimates: EstimateDto[] = [];
   private userName: string;
 
   ngOnInit() {

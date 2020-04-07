@@ -20,7 +20,7 @@
             </bs-combo-box>
           </div>
           <div class="col-auto dropdown">
-            <bs-combo-box *ngIf="wbsTypes?.length > 0 else noWbs" [id]="'addEstimateItemWbsHierarchies'"
+            <bs-combo-box *ngIf="wbsTypes?.length > 0; else noWbs" [id]="'addEstimateItemWbsHierarchies'"
               [inheritBackground]="true" [itemsSource]="wbsTypes" [selectedValue]="selectedWbsTypeId"
               (onItem)="estimateWbsChanged($event)" height="24px" width="100%" menuWidth="auto" menuHeight="auto"
               fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" itemFontSize="12px"
@@ -37,7 +37,7 @@
         </div>
         <!-- CL & WBS Column -->
         <div class="row" [style.height]="'calc(100% - 60px)'">
-          <div class="col-6 h-100 wbs-item-row" (click)="clearSelection()">
+          <div class="col-6 h-100 scroll-box" (click)="clearSelection()">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
               <hcworkspace-estimate-wbs-item-container *ngIf="wbses?.length > 0; else noWbses" [wbses]="wbses"
                 [leafWbsHierarchyId]="leafWbsHierarchyId">
@@ -60,30 +60,32 @@
             </ng-template>
           </div>
           <div class="col-6 h-100 pl-3">
-            <div *ngIf="selectedCostLibraryItems?.length > 0" id="estimate-cl-item-card"
-              class="card h-100 mw-100 rounded-0 card-border wbs-item-row">
+            <div *ngIf="selectedCostLibraryItems?.length > 0; else noSelectedCostLibraryItems" id="estimate-cl-item-card"
+              class="card h-100 mw-100 rounded-0 card-border scroll-box">
               <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems; let i = index;"
                 (dblclick)="addItemToTakeOffOnDoubleClick(item)" (click)="onRowSelection(item,$event)" draggable="true"
                 [isSelected]="selectedIndexes.indexOf(item)!=-1" (dragstart)="onDrag($event,item)" [item]="item"
                 (keydown)="onKeyupSelectedItems($event, item, i)" (keypress)="onKeypressPreventDefault($event)">
               </hcworkspace-estimate-cl-item-row>
             </div>
-            <div *ngIf="selectedCostLibraryItems?.length <= 0" id="no-cl-items-selected" class="card h-100 mw-100">
-              <div class="row h-100" style="margin: 75px; align-items: center;">
-                <div class="col-auto" id="no-items-selected-icon">
-                  <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
-                    inline="true"></mat-icon>
-                </div>
-                <div id="no-items-selected-text" class="col m-2">
-                  <div class="row">
-                    <div class="nocl-item-text" style="font-size: 20px">{{tl('noItemsSelected')}}</div>
+            <ng-template #noSelectedCostLibraryItems>
+              <div id="no-cl-items-selected" class="card h-100 mw-100">
+                <div class="row h-100" style="margin: 75px; align-items: center;">
+                  <div class="col-auto" id="no-items-selected-icon">
+                    <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
+                      inline="true"></mat-icon>
                   </div>
-                  <div class="row">
-                    <div class="nocl-item-text" style="font-size: 14px">{{tl('itemsSelectGuide')}}</div>
+                  <div id="no-items-selected-text" class="col m-2">
+                    <div class="row">
+                      <div class="nocl-item-text" style="font-size: 20px">{{tl('noItemsSelected')}}</div>
+                    </div>
+                    <div class="row">
+                      <div class="nocl-item-text" style="font-size: 14px">{{tl('itemsSelectGuide')}}</div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </ng-template>
           </div>
         </div>
       </div>

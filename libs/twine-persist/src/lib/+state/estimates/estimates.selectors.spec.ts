@@ -1,7 +1,114 @@
-//TODO: VJ Modified lots of methods. Need to write test cases
-import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
+import { EstimateDto } from '../../models/dto/estimate';
+import { EstimateError } from '../../models/model';
 
 describe('Estimates Selectors', () => {
- 
+
+  let storeState;
+
+  let createEstimate = (
+    id: string,
+    name: string = '',
+    estimatorName: string = '',
+    createdDate: Date = undefined,
+    modifiedDate: Date = undefined,
+    customPayload: string = '',
+    isDeleted: boolean = true
+  ): EstimateDto => ({
+    id,
+    name: name || `name-${id}`,
+    estimatorName,
+    createdDate,
+    modifiedDate,
+    customPayload,
+    isDeleted
+  });
+
+  beforeEach(() => {
+    storeState = {
+      estimates: {
+        list: [createEstimate('1'), createEstimate('2')],
+        error: new EstimateError('add', 'error'),
+        loaded: true,
+        selectedEstimate: undefined,
+        createdEstimateId: undefined,
+        deletedEstimateId: undefined
+      }
+    };
+  });
+
+  it('getAllEstimate() should return the list of Units', () => {
+    let results = estimatesQuery.getAllEstimates(storeState);
+
+    expect(results.length).toBe(2);
+
+    storeState = {
+      estimates: {
+        ...storeState.estimates,
+        loaded: false
+      }
+    }
+    results = estimatesQuery.getAllEstimates(storeState);
+
+    expect(results.length).toBe(0);
+  });
+
+  it("getLoaded() should return the current 'loaded' status", () => {
+    const result = estimatesQuery.getLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getError() should return the current 'error' storeState", () => {
+    let result = estimatesQuery.getError(storeState);
+
+    expect(result.type).toBe('add');
+    expect(result.message).toBe('error');
+  });
+
+  it("getCreatedEstimateId() should return the current 'error' storeState", () => {
+    let result = estimatesQuery.getCreatedEstimateId(storeState);
+    expect(result).toBeUndefined();
+
+    storeState ={
+      estimates:{
+        ...storeState.estimates,
+        createdEstimateId: '1'
+      }
+    }
+
+    result = estimatesQuery.getCreatedEstimateId(storeState);
+    expect(result).toBe('1');
+  });
+
+  it("getSelectedEstimate() should return the current 'error' storeState", () => {
+    let estimate = createEstimate('1');
+    let result = estimatesQuery.getSelectedEstimate(storeState);
+    expect(result).toBeUndefined();
+
+    storeState ={
+      estimates:{
+        ...storeState.estimates,
+        selectedEstimate: estimate
+      }
+    }
+
+    result = estimatesQuery.getSelectedEstimate(storeState);
+    expect(result).toBe(estimate);
+  });
+
+  it("getDeletedEstimateId() should return the current 'error' storeState", () => {
+    let result = estimatesQuery.getDeletedEstimateId(storeState);
+    expect(result).toBeUndefined();
+
+    storeState ={
+      estimates:{
+        ...storeState.estimates,
+        deletedEstimateId: '1'
+      }
+    }
+
+    result = estimatesQuery.getDeletedEstimateId(storeState);
+    expect(result).toBe('1');
+  });
 });

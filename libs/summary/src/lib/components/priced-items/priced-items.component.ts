@@ -1,5 +1,5 @@
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
-import { Component, ViewChild, OnDestroy, Output, EventEmitter } from "@angular/core";
+import { Component, ViewChild, OnDestroy } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
@@ -51,7 +51,8 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   attachments: [],
   id: null,
   estimateId: null,//this is the loosely defined value that end user can provided
-  dueDate: null //estimate due date
+  dueDate: null, //estimate due date
+  //attachedFiles: []
 };
 
 @Component({
@@ -103,7 +104,6 @@ export class PricedItemsComponent implements OnDestroy {
   takeoffSummaryModel: TakeoffSummaryModel;
   selectedPricedItems = new Array<PricedItem>();
 
-
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
@@ -147,10 +147,10 @@ export class PricedItemsComponent implements OnDestroy {
 
     this.pickedGroups$.pipe(takeWhile(() => this.alive)).subscribe(columns => {
       if (!this.dataGrid || !this.dataGrid.instance) { return; }
-      if(columns[0] === "sendQuoteModelSubject"){
-        this.applyMissingQuoteRequestFilter(); 
+      if (columns[0] === "sendQuoteModelSubject") {
+        this.applyMissingQuoteRequestFilter();
       }
-      else { 
+      else {
         this.clearFilter();//remove the suppress of non quote request records
       }
       this.dataGrid.instance.clearGrouping();
@@ -200,7 +200,7 @@ export class PricedItemsComponent implements OnDestroy {
         }
       });
 
-     this.spySelectedPricedItems();
+    this.spySelectedPricedItems();
   }
 
   ngOnInit() {
@@ -219,11 +219,12 @@ export class PricedItemsComponent implements OnDestroy {
         //price update routine for UK side
         this.checkForLuckinsPriceUpdate();
         this.saveSummaryOnLuckinsPriceUpdateSuccess();
+
+        this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'material');
       } else {
         this.countryCode = "en-US";
       }
     });
-
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
@@ -289,7 +290,6 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onContentReady(e) {
-
     for (const groupInfo of Object.values(this.groupRowState)) {
       if (groupInfo.isExpanded) {
         e.component.expandRow(groupInfo.key)
@@ -326,12 +326,12 @@ export class PricedItemsComponent implements OnDestroy {
               e.row.data.items.forEach(el => {
                 rowKeysSetVendor.push(el.id);
               });
-              }
-              else if (e.row.data.collapsedItems) { //means vendor change happened when grid rows were collapsed
-                e.row.data.collapsedItems.forEach(el => {
-                  rowKeysSetVendor.push(el.id);
-                });
-              }
+            }
+            else if (e.row.data.collapsedItems) { //means vendor change happened when grid rows were collapsed
+              e.row.data.collapsedItems.forEach(el => {
+                rowKeysSetVendor.push(el.id);
+              });
+            }
             this.summaryFacade.updatePricedItemVendor(rowKeysSetVendor, args.value);
             this.summaryFacade.saveSummary();
           }.bind(this)
@@ -360,7 +360,6 @@ export class PricedItemsComponent implements OnDestroy {
     return formatNumber(parseFloat(e.value), this.countryCode, '1.3-3');
   }
 
-
   isManuallyChanged(cell) {
     if (cell.column.allowEditing) {
       return cell.data[cell.column.dataField + 'ManuallyChanged'];
@@ -376,8 +375,8 @@ export class PricedItemsComponent implements OnDestroy {
     const res = cell.column.dataField === 'price' && cell.data.isPriceChanged
       //in case price was changed and if there is a UK license, return isLuckinsPriceUpdateSuccess$ else return (status === PriceUpdateStatus.Success)
       ? (this.isUKLicense ? this.stateService.isLuckinsPriceUpdateSuccess$
-          : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status === PriceUpdateStatus.Success))
-        )
+        : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status === PriceUpdateStatus.Success))
+      )
       //the price was not changed so return false
       : of(false);
 
@@ -385,7 +384,6 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onOptionChanged(e) {
-
     // Clear group state on both ungroup all and ungroup of a specific column as it will be re-built.
     if (e.fullName.indexOf(".groupIndex") > 1 && (!e.value && e.previousValue === 0 || e.value === -1)) {
       this.groupRowState = {};
@@ -393,7 +391,6 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   isGroupSelected(e) {
-
     const groupInfo = this.groupRowState[e.key.toString()];
 
     if (!groupInfo) return;
@@ -413,7 +410,6 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   toggleGroupRowSelection(isChecked, e) {
-
     const groupInfo = this.groupRowState[e.key.toString()];
 
     if (!groupInfo || isChecked === undefined) return;
@@ -422,7 +418,6 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onRowPrepared(e) {
-
     if (e.rowType !== "group") return;
 
     const groupRowKey = e.key.toString();
@@ -461,18 +456,22 @@ export class PricedItemsComponent implements OnDestroy {
     if (options.gridCell.rowType === 'data') {
       switch (options.gridCell.column.dataField) {
         case 'discountMultiplier':
-          if (options.gridCell.data.price === 0) { options.value = undefined; };
+          if (options.gridCell.data.price === 0) {
+            options.value = undefined;
+          };
           options.numberFormat = '0.000';
           break;
+
         case 'laborHours':
         case 'totalLabor':
-          options.numberFormat = '0.000'
+          options.numberFormat = '#,##0.000'
           break;
+
         case 'quantity':
         case 'price':
         case 'netPrice':
         case 'totalPrice':
-          options.numberFormat = '0.00'
+          options.numberFormat = '#,##0.00'
           break;
       }
     }
@@ -503,13 +502,13 @@ export class PricedItemsComponent implements OnDestroy {
 
   applyMissingQuoteRequestFilter() {
     this.currentFilter = [
-      ['!', ['sendQuoteModelSubject', '=', null]] 
+      ['!', ['sendQuoteModelSubject', '=', null]]
     ];
     this.dataGrid.instance.filter(this.currentFilter);
   }
 
   applyPricingUpdate() {
-    if(this.isUKLicense){
+    if (this.isUKLicense) {
       this.stateService.applyPriceUpdateForLuckinsItems();
     } else {
       this.summaryFacade.applyPricingUpdate();
@@ -543,7 +542,6 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
-
     const dataItems = groupRowData.items || groupRowData.collapsedItems;
 
     for (let i = 0; i < dataItems.length; i++) {
@@ -561,13 +559,10 @@ export class PricedItemsComponent implements OnDestroy {
   };
 
   sortPricedItemsByItemType = (item1: ItemTypeOrder, item2: ItemTypeOrder) => {
-
     return this.itemTypeOrderService.compareItemTypes(item1, item2);
-
   }
 
   sortForItemTypeGrouping = (options) => {
-
     if (options.name === "itemTypeSummary") {
       switch (options.summaryProcess) {
         case "start":
@@ -649,7 +644,7 @@ export class PricedItemsComponent implements OnDestroy {
     if (this.gridStateKey$) { this.gridStateKey$.complete(); }
     this.alive = false;
 
-    if(this.isUKLicense) {
+    if (this.isUKLicense) {
       this.stateService.luckinsCancelCheckForPriceUpdate();
     }
   }

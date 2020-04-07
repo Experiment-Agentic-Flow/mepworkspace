@@ -33,7 +33,7 @@ describe("Plus spinner control validations", () => {
     expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomRed()).toBe(true);
   });
 
-  it("Test03 - Verify the max supported levels reached error string", async () => {
+  it("Test03 - Verify the max supported levels reached error string when the user tries to hit ENTER on the plus spinner beyound the max level", async () => {
     expect(await wbsCreationPage.getWBSHierarchyLevelsSpinnerControlErrorString()).toBe(jsonWBSCreationData.errorString.maxSupportedLevels);
   });
 

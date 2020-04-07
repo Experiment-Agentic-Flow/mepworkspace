@@ -4,6 +4,8 @@ import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait
 import { CLCardsGlobals } from "../../globals/cost-library-cards-global";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
+import { async } from "q";
+import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const itemsPage = new ItemsPage();
@@ -258,7 +260,7 @@ export class CostLibraryCardsPage {
       await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.offline);
     }
 
-    await browser.sleep(2000);
+    await browser.sleep(5000);
   };
 
   public async deleteACostLibrary(indexNumber: number) {
@@ -285,10 +287,17 @@ export class CostLibraryCardsPage {
   public async getListOfOnlineLibraries(): Promise<string[]> {
     await this.onlineCostLibraries.each(async (onlineLibrary) => {
       await onlineLibrary.getText().then(async (text) => {
-        await CLCardsGlobals.onlineLibraries.push(text.toLocaleUpperCase());
+        await CLCardsGlobals.onlineLibraries.push(text);
       });
     });
     await CLCardsGlobals.onlineLibraries.sort();
+    if (CLCreationGlobals.costCenterTextInputBar !== undefined) {
+      for (let i = 0; i <= CLCardsGlobals.onlineLibraries.length; i++) {
+        if (CLCardsGlobals.onlineLibraries[i] === CLCreationGlobals.costLibraryName) {
+          await CLCardsGlobals.onlineLibraries.splice(i + 1, 0, CLCreationGlobals.costCenterTextInputBar);
+        }
+      }
+    }
     return await CLCardsGlobals.onlineLibraries;
-  }
+  };
 }

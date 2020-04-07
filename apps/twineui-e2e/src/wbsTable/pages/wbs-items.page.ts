@@ -1,7 +1,13 @@
-import { element, by, browser } from "protractor";
+import { element, by, browser, protractor, promise } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { MyGlobals } from "apps/twineui-e2e/globals";
+import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
+
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonWBSItemsData = require('../testData/data.json');
 
 export class WBSItemsPage {
   static timeout = 30000;
@@ -9,54 +15,70 @@ export class WBSItemsPage {
   breadcrumb = element(by.id("bcrumb0"));
   bcrumbWBSTableName = element(by.id("bcrumb1"));
   gearIcon = element(by.id("wbs-settingsButton"));
-  settingsPanel = element(by.id("panel"));
-  statusText = element(by.id("online-text"));
-  tableSharingToggle = element(by.className("toggleOnlineSwitch"));
-  addLevelButton = element(by.id("add-level"));
-  addLevelButtonText = element(by.css("button[id='wbs-level-addButton'] span:nth-child(2)"));
-  addChildLevelButton = element(by.id("wbs-child-level-add"));
+  gearPanel = element(by.css("div[class='side-panel-show']"));
+  gearPanelWBSNameInput = element(by.id("name"));
+  gearPanelWBSNameBar = element(by.id("nameBar"));
+  wbsLevelNameTextInput = element.all(by.css("input[id*='wbsType']"));
+  wbsLevelInputBar = element.all(by.css("div[id*='wbsType']"));
+  addLevel1Btn = element(by.id("wbs-level-addButton"));
+  addLevel1ButtonText = element(by.css("button[id='wbs-level-addButton'] span:nth-child(2)"));
   levelsApplied = element(by.className("hierarchy-levels-label"));
   codeColumnHeader = element(by.id("code"));
   descriptionColumnHeader = element(by.id("description"));
+  levelNames = element.all(by.className("col-auto wbs-text-medium text-truncate"));
+  codeField = element.all(by.css("div[class='col-4 pl-2 text-left'][id='wbs-code']"));
+  codeTextInputbar = element(by.css("div[id='wbs-code'] text-input div[id*='Bar']"));
+  codeTextInput = element(by.css("div[id='wbs-code'] text-input div input"));
+  descriptionField = element.all(by.css("div[class='col-6 pl-2 text-left'][id='wbs-description']"));
+  descriptionTextInputbar = element(by.css("div[id='wbs-description'] text-input div[id*='Bar']"));
+  descriptionTextInput = element(by.css("div[id='wbs-description'] text-input div input"));
+  addChildLevelButton = element.all(by.id("wbs-child-level-add"));
+  addChildLevelButtonText = element.all(by.css("div[id='wbs-child-level-add'] div:nth-child(2) span"));
   levelRows = element.all(by.className("wbs-row row align-items-center pl-2 pr-2"));
-  codeField = element(by.id("wbs-codeBar"));
-  codeInput = element(by.id("wbs-code"));
-  codeError = element(by.id("wbs-codeError"));
-  descField = element(by.id("wbs-descBar"));
-  descError = element(by.id("wbs-descError"));
-  expandCollapseIcon = element.all(by.id("ExpandCollapseIcon"));
-  addChildLevelbutton = element.all(by.id("wbs-child-level-add"));
+  expandCollapseIcon = element.all(by.id("wbs-expand-collapse-icon"));
+  fontIconChevron = element.all(by.id("wbs-expand-collapse"));
+  codeDescriptionError = element(by.className("speech-bubble speech-bubble-overlay"));
+  levelError = element.all(by.className("speech-bubble speech-bubble-overlay"));
+  wbsLevelNameInfoIcon = element.all(by.css("div[id*='wbsType'] div i"));
+  gearPanelWBSNameError = element(by.className("bubble-error"));
+  moreButton = element.all(by.id("Wbs-more-menuButton"));
+  moreMenu = element.all(by.id("Wbs-more-menuList"));
+  moreMenuItems = element.all(by.id("bsdropdown-noroute-item-Delete"));
+  modal = element.all(by.id("dialog-wbsItemsDeleteConfirmModal2c60b2e4-7401-4ab0-9255-8ffc962b72fb"));
+  confirmDeleteModalHeader = element.all(by.css("div[id*='title-wbsItemsDeleteConfirmModal']"));
+  confirmDeleteModalDescription = element.all(by.css("[id*='paragraphs-wbsItemsDeleteConfirmModal'] div"));
+  typedeleteLabel = element.all(by.css("div[id*=label-wbsItemsDeleteConfirmModal"));
+  deleteTextInputBar = element.all(by.css("div[id*='name-text-wbsItemsDeleteConfirmModal']"));
+  deleteTextInputField = element(by.css("div[id*='logic-wbsItemsDeleteConfirmModal']"));
+  cancelButton = element.all(by.css("[id*='cancel-wbsItemsDeleteConfirmModal']"));
+  deleteButton = element.all(by.css("[id*='ok-wbsItemsDeleteConfirmModal']"));
+  statusText = element(by.id("online-text"));
+  tableSharingToggle = element(by.className("custom-control custom-switch align-self-end"));
+  snackBar = element(by.id("snackbar"));
+  snackBarText = element(by.id("snackbar-text"));
 
   public async getBreadcrumbText(): Promise<string> {
     return await this.breadcrumb.getText();
   };
 
   public async isGearIconDisplayed(): Promise<boolean> {
-    return await this.gearIcon.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+    return await this.gearIcon.isDisplayed();
   };
 
-  public async isAddLevelButtonDisabled(): Promise<boolean> {
-    return await this.addLevelButton.isEnabled().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+  public async isGearPanelDisplayed(): Promise<boolean> {
+    return await this.gearPanel.isDisplayed();
+  };
+
+  public async isAddLevelButtonEnabled(): Promise<boolean> {
+    return await this.addLevel1Btn.isEnabled();
   }
 
-  public async isAddChildLevelButtonDisabled(): Promise<boolean> {
-    return await this.addChildLevelButton.isEnabled().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+  public async isAddChildLevelButtonEnabled(indexNumber: number): Promise<boolean> {
+    return await this.addChildLevelButton.get(indexNumber).isEnabled();
   }
 
   public async isAddLevelButtonDisplayed(): Promise<boolean> {
-    return await this.addLevelButton.isDisplayed().then(() => {
+    return await this.addLevel1Btn.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -64,14 +86,14 @@ export class WBSItemsPage {
   };
 
   public async getAddLevelButtonText(): Promise<string> {
-    return await this.addLevelButtonText.getText();
+    return await this.addLevel1ButtonText.getText();
   };
 
-  public async getCodeColumnHeaderText(): Promise<string> {
+  public async getWBSItemCodeColumnHeaderText(): Promise<string> {
     return await this.codeColumnHeader.getText();
   };
 
-  public async getDescriptionColumnHeaderText(): Promise<string> {
+  public async getWBSItemDescriptionColumnHeaderText(): Promise<string> {
     return await this.descriptionColumnHeader.getText();
   };
 
@@ -79,12 +101,12 @@ export class WBSItemsPage {
     return await this.levelRows.get(rowIndex).getCssValue("background-color");
   };
 
-  public async getDescriptionErrorString(): Promise<string> {
-    return await this.descError.getText();
+  public async getWBSItemDescriptionErrorString(): Promise<string> {
+    return await this.codeDescriptionError.getText();
   };
 
-  public async getCodeErrorString(): Promise<string> {
-    return await this.codeError.getText();
+  public async getWBSItemCodeErrorString(): Promise<string> {
+    return await this.codeDescriptionError.getText();
   };
 
   public async getWBSTableNameFromTheBreadcrumb(): Promise<string> {
@@ -106,8 +128,9 @@ export class WBSItemsPage {
     });
   }
 
-  public async isBlueBorderBottomDisplayedForCodeField(): Promise<boolean> {
-    let result = await this.codeField.getCssValue("border-bottom-color");
+
+  public async IsCodeFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.codeTextInputbar.getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
       return true;
@@ -119,11 +142,27 @@ export class WBSItemsPage {
 
     else {
       return false;
-    }
+    };
   };
 
-  public async isRedBorderBottomDisplayedForDescriptionField(): Promise<boolean> {
-    let result = await this.descField.getCssValue("border-bottom-color");
+  public async IsDescriptionFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.descriptionTextInputbar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async IsDescriptionFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.descriptionTextInputbar.getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
@@ -138,8 +177,24 @@ export class WBSItemsPage {
     }
   };
 
-  public async isRedBorderBottomDisplayedForCodeField(): Promise<boolean> {
-    let result = await this.codeField.getCssValue("border-bottom-color");
+  public async IsDescriptionFieldBorderBottomWhite(): Promise<boolean> {
+    let result = await this.descriptionTextInputbar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async IsCodeFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.codeTextInputbar.getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
@@ -154,26 +209,170 @@ export class WBSItemsPage {
     }
   };
 
-  public async enterCode(code: string) {
-    await this.codeInput.sendKeys(code);
+  public async IsCodeFieldBorderBottomWhite(): Promise<boolean> {
+    let result = await this.codeTextInputbar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
   };
 
-  public async editCode(newCode: string) {
-    await this.codeInput.clear();
-    await this.codeInput.sendKeys(newCode);
+  public async clearWBSItemCode(index: number) {
+    await browser.sleep(1000);
+    const result = await this.snackBar.isDisplayed();
+    if (result === true) {
+      await browser.sleep(5000);
+    }
+    await this.codeField.get(index).click();
+    await this.getWBSItemCode();
+    for (let i = WBSGlobals.wbsItemCode.length; i > 0; i--) {
+      await this.codeTextInput.sendKeys(protractor.Key.BACK_SPACE);
+      await this.codeTextInput.sendKeys(protractor.Key.DELETE);
+    };
   };
 
-  public async getCode(): Promise<string> {
-    return await this.codeInput.getAttribute('title');
+  public async enterWBSItemCode(code: string = generateUniqueName(4)) {
+    await this.codeTextInput.sendKeys(code);
+    await this.getWBSItemCode();
   };
 
-  public async getCodeLength(): Promise<number> {
-    let result = await this.getCode();
-    return await result.length;
+  public async editWBSItemCode(newCode: string, index: number) {
+    await this.clearWBSItemCode(index);
+    await this.enterWBSItemCode(newCode);
+    await this.getWBSItemCode();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+  };
+
+  public async getWBSItemCode(): Promise<string> {
+    return WBSGlobals.wbsItemCode = await this.codeTextInput.getAttribute('title');
+  };
+
+
+  public async getWBSItemCodeLength(): Promise<number> {
+    let result = await this.getWBSItemCode();
+    return await result.toString().length;
+  };
+
+  public async clearWBSItemDescription(index: number) {
+    await browser.sleep(1000);
+    let result = await this.snackBar.isDisplayed();
+    if (result === true) {
+      await browser.sleep(5000);
+    }
+    await this.descriptionField.get(index).click();
+    await this.getWBSItemDescription();
+    for (let i = WBSGlobals.wbsDescription.length; i > 0; i--) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    };
+  };
+
+  public async enterWBSItemDescription(Description: string) {
+    await this.descriptionTextInput.sendKeys(Description);
+    await this.getWBSItemDescription();
+  };
+
+  public async editWBSItemDescription(newDescription: string, index: number) {
+    await this.clearWBSItemDescription(index);
+    await this.enterWBSItemDescription(newDescription);
+    await this.getWBSItemDescription();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+  };
+
+  public async getWBSItemDescription(): Promise<string> {
+    return WBSGlobals.wbsDescription = await this.descriptionTextInput.getAttribute('title');
+  };
+
+  public async getWBSItemDescriptionLength(): Promise<number> {
+    let result = await this.getWBSItemDescription();
+    return await result.toString().length;
   };
 
   public async clickGearIcon() {
     await this.gearIcon.click();
+  };
+
+  public async clearWBSNameGearPanel() {
+    await this.gearPanelWBSNameInput.click();
+    for (let i = 36; i > 0; i--) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    };
+  };
+
+  public async isWBSNameFieldBorderBottomBlueGearPanel(): Promise<boolean> {
+    let result = await this.gearPanelWBSNameBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isWBSNameFieldBorderBottomWhiteGearPanel(): Promise<boolean> {
+    let result = await this.gearPanelWBSNameBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom1) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isWBSNameFieldBorderBottomRedGearPanel(): Promise<boolean> {
+    let result = await this.gearPanelWBSNameBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async getWBSNameErrorStringGearPanel(): Promise<string> {
+    return await this.levelError.get(0).getText();
+  };
+
+  public async getWBSNameGearPanel(): Promise<string> {
+    return await this.gearPanelWBSNameInput.getAttribute("title");
+  };
+
+  public async enterNewWBSNameGearPanel(newName: string = generateUniqueName(4)) {
+    await this.clearWBSNameGearPanel();
+    await browser.driver.switchTo().activeElement().sendKeys(newName);
+  };
+
+  public async editWBSNameGearPanel(newName: string = generateUniqueName(4)) {
+    await this.enterNewWBSNameGearPanel(newName);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await this.getWBSNameGearPanel();
   };
 
   public async isWBSTableShared(): Promise<boolean> {
@@ -197,6 +396,229 @@ export class WBSItemsPage {
   public async clickTableSharingToggle() {
     await this.tableSharingToggle.click();
     await browser.sleep(2000);
+  };
+
+  public async clickWBSItemCode(indexNumber: number) {
+    await this.codeField.get(indexNumber).click();
+  };
+
+  public async getItemCodeAndDescriptionOfAWBSItem(indexNumber: number) {
+    await this.clickWBSItemCode(indexNumber);
+    await this.getWBSItemCode();
+    await this.getWBSItemDescription();
+  };
+
+  public async addMultipleChildrenUnderAParentLevel(setsToBeDefined: number, noOfLevelsToBeAddedUnderEachParent: number, code: string = generateUniqueName(4), description: string = generateUniqueName(4)) {
+    await this.enterWBSItemCode(generateUniqueName(4));
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+    await this.getWBSItemCode();
+    await this.getWBSItemDescription();
+    await browser.sleep(3000);
+    for (let i = 0; i < setsToBeDefined; i++) {
+      for (let j = 0; j < noOfLevelsToBeAddedUnderEachParent - 1; j++) {
+        this.addChildLevelButton.get(i + j).click();
+        await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+        await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.newWBS);
+        await browser.sleep(3000);
+        
+      }
+      if (i < setsToBeDefined - 1) {
+        this.addLevel1Btn.click();
+        await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+        await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.newWBS);
+        await browser.sleep(3000);
+      }
+    };
+  };
+
+  public async clickAddLevel1Button() {
+    await this.addLevel1Btn.click();
+  };
+
+  public async clickLevelN(indexNumber: number) {
+    await this.addChildLevelButton.get(indexNumber).click();
+  }
+
+  public async clickWBSHierarchyMoreButton(indexNumber: number) {
+    await this.moreButton.get(indexNumber).click();
+  };
+
+  public async clickWBSHierarchyMoreDeleteOption(indexNumber: number) {
+    await this.moreMenuItems.get(indexNumber).click();
+  };
+
+  public async getWBSHierarchyMoreMenuOptions(indexNumber: number): Promise<string> {
+    await this.clickWBSHierarchyMoreButton(indexNumber);
+    return await this.moreMenuItems.get(indexNumber).getText();
+  };
+
+  public async isDeleteWBSHierarchyConfModalDisplayed(): Promise<boolean> {
+    return await this.modal.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getConfirmDeleteWBSHierarchyModalTitle(): Promise<string> {
+    return await this.confirmDeleteModalHeader.get(0).getText();
+  };
+
+  public async getConfirmDeleteWBSHierarchyDialogDescription(): Promise<string> {
+    return await this.confirmDeleteModalDescription.get(0).getText();
+  };
+
+  public async getTypeDeleteTextInputLabel(): Promise<string> {
+    return await this.typedeleteLabel.get(0).getText();
+  };
+
+  public async isTypeDeleteTextInputBorderBottomBlue(): Promise<boolean> {
+    let result = await this.deleteTextInputBar.get(0).getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isDeleteButtonOnTheConfirmDeleteWBSHierarchyModalEnabled(): Promise<boolean> {
+    return await this.deleteButton.get(0).isEnabled();
+  };
+
+  public async clickWBSHierarchyDeleteConfModalCancelButton() {
+
+    try {
+
+      let result = await this.cancelButton.get(0).isDisplayed();
+
+      if (result === true) {
+        await this.cancelButton.get(0).click();
+      }
+
+    } catch (error) {
+
+    }
+  };
+
+  public async clickWBSHierarchyExpandCollapseIcon(indexNumber: number) {
+    await this.fontIconChevron.get(indexNumber).click();
+  };
+
+  public async isWBSItemRowExpanded(indexNumber): Promise<boolean> {
+    const result = await this.expandCollapseIcon.get(indexNumber).getAttribute("class");
+
+    if (result === "ticons ticons-chevron_down") {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  }
+
+  public async clickWBSHierarchyDeleteConfModalDeleteButton() {
+    await this.deleteButton.get(0).click();
+    await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.delete);
+    await browser.sleep(7000);
+  };
+
+  public async deleteWBSHierarchyByPressingEnterKeyAfterTypingInDeleteText() {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.delete);
+    await browser.sleep(5000);
+  };
+
+  public async getWBSHierarchyDeleteConfModalTypeDeleteTextInputFieldValue(): Promise<string> {
+    return await this.deleteTextInputField.get(0).getAttribute("title");
+  };
+
+  public async retrieveCount(): Promise<number> {
+    return await this.levelRows.count();
+  }
+
+  public async getExistingWBSLevelNamesListInGearPanel(): Promise<any> {
+    WBSGlobals.wbsLevelNames = await new Array();
+    await this.wbsLevelNameTextInput.each(async (wbsLevelName) => {
+      await wbsLevelName.getAttribute('title').then(async (wbsLevelName) => {
+        await WBSGlobals.wbsLevelNames.push(wbsLevelName);
+      });
+    });
+    return await WBSGlobals.wbsLevelNames;
+  };
+
+  public async clearWBSLevelNameTextInputFieldGearPanel(indexNumber: number) {
+    await this.wbsLevelNameTextInput.get(indexNumber).click();
+
+    for (let i = 36; i > 0; i--) {
+      await this.wbsLevelNameTextInput.get(indexNumber).sendKeys(protractor.Key.BACK_SPACE);
+      await this.wbsLevelNameTextInput.get(indexNumber).sendKeys(protractor.Key.DELETE);
+    }
+  };
+
+  public async enterWBSLevelNameValueGearPanel(indexNumber: number, value: string) {
+    await this.clearWBSLevelNameTextInputFieldGearPanel(indexNumber);
+    await browser.driver.switchTo().activeElement().sendKeys(value);
+  };
+
+  public async editAWBSLevelNameTextInputFieldGearPanel(indexNumber: number, value: string) {
+    await this.enterWBSLevelNameValueGearPanel(indexNumber, value);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+  };
+
+  public async getWBSLevelNameGearPanel(indexNumber: number): Promise<string> {
+    return await this.wbsLevelNameTextInput.get(indexNumber).getAttribute("title");
+  };
+
+  public async getWBSLevelNameValueFromWBSTable(indexNumber: number): Promise<string> {
+    return await this.levelNames.get(indexNumber).getAttribute("title");
+  };
+
+  public async isWBSLevelNameTextInputFieldBorderBottomBlueGearPanel(indexNumber: number): Promise<boolean> {
+    let result = await this.wbsLevelInputBar.get(indexNumber).getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isWBSLevelNameTextInputFieldBorderBottomRedGearPanel(indexNumber: number): Promise<boolean> {
+    let result = await this.wbsLevelInputBar.get(indexNumber).getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async getWBSLevelNameErrorStringGearPanel(indexNumber: number): Promise<string> {
+    return await this.levelError.get(indexNumber).getText();
+  };
+
+  public async getWBSLevelNameDuplicateErrorsCountGearPanel(): Promise<number> {
+    return await this.wbsLevelNameInfoIcon.count();
   };
 
 };
