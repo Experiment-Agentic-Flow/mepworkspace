@@ -17,9 +17,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
   imports: [
     CommonModule,
     RouterModule,
+    TranslocoModule,
     DxButtonModule,
     DxPopupModule,
-    TranslocoModule,
     TranslocoLocaleModule.init(),
     FormsModule],
   exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, NavigationSidebarComponent],
