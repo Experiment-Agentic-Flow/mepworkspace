@@ -11,25 +11,13 @@ import { TeklaLicenseApi } from '../publicapi/TeklaLicenseApi';
 
 export class TeklaLicenseGuard implements CanActivate {
 
-  // rename appApi as licenseApi
-  constructor(private appApi: TeklaLicenseApi, private router: Router) {
+  constructor(private licenseApi: TeklaLicenseApi, private router: Router) {
   }
 
   waitForSession(): Observable<boolean> {
-    return this.appApi.sessionAcquired$.pipe(
+    return this.licenseApi.sessionAcquired$.pipe(
       watch('licensed session', 60),
       filter(acq => acq)
-    )
-  }
-
-  waitForCheckout(): Observable<boolean> {
-    return this.appApi.licenseCheckedOut$.pipe(
-      watch('wait for license checkout', 60),
-      filter(checkedOut => checkedOut),
-      switchMap(() => {
-        this.appApi.getSession();
-        return this.waitForSession();
-      })
     )
   }
 
@@ -39,15 +27,14 @@ export class TeklaLicenseGuard implements CanActivate {
     return of(tree);
   }
 
-
   waitForValidation(): Observable<boolean | UrlTree> {
-    return this.appApi.validationComplete$.pipe(
+    return this.licenseApi.validationComplete$.pipe(
       filter(complete => complete),
-      withLatestFrom(this.appApi.licenseValid$, this.appApi.customer$, this.appApi.sessionAcquired$),
+      withLatestFrom(this.licenseApi.licenseValid$, this.licenseApi.sessionAcquired$),
       watch('license validation', 60),
-      switchMap(([complete, valid, customer, sessionAcq]) => {
+      switchMap(([complete, valid, sessionAcq]) => {
         if (valid && !sessionAcq) {
-          this.appApi.getSession();
+          this.licenseApi.getSession();
           return this.waitForSession();
         }
         else if (valid && sessionAcq) {
@@ -60,25 +47,23 @@ export class TeklaLicenseGuard implements CanActivate {
     )
   }
 
-
   // wait for license activation
   waitForCustomerClaim(): Observable<boolean | UrlTree> {
-    return this.appApi.customerClaimAcquired$.pipe(
+    return this.licenseApi.customerClaimAcquired$.pipe(
       watch('wait for customer claim', 60),
       filter(acquired => acquired),
-      withLatestFrom(this.appApi.licenseLoaded$, this.appApi.customer$, this.appApi.licenseValid$),
-      switchMap(([acquired, loaded, customer, valid]) => {
+      withLatestFrom(this.licenseApi.licenseLoaded$, this.licenseApi.licenseValid$),
+      switchMap(([acquired, loaded, valid]) => {
         if (valid) {
           return this.waitForValidation();
         }
         if (acquired || loaded) {
           // rename validate as activation
-          this.appApi.validate();
+          this.licenseApi.validate();
           return this.waitForValidation();
         }
         else {
-          // this.appApi.checkout(customer.sku);
-          return this.waitForCheckout();
+          return of(false);
         }
       })
     )
@@ -87,5 +72,4 @@ export class TeklaLicenseGuard implements CanActivate {
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
     return this.waitForCustomerClaim();
   }
-
 }

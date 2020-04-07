@@ -5,7 +5,6 @@ import { CommonModule } from '@angular/common';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { LicenseErrorsComponent } from './license-errors/license-errors.component';
 
-
 @NgModule({
   declarations: [LicenseErrorsComponent],
   imports: [CommonModule, EstimateModelsModule

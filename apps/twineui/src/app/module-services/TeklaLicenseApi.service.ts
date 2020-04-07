@@ -7,74 +7,52 @@ import { AuthFacade } from "@hcworkspace/persist";
 @Injectable({ providedIn: 'root' })
 export class TeklaLicenseApiService extends TeklaLicenseApi {
 
-allCustomer$: Observable<Customer[]>;
-selectedCustomer$: Observable<Customer>;
-customerCount$: Observable<number>;
-loaded$: Observable<boolean>;
-validAuthentication$: Observable<boolean>;
-customer$:  Observable<Customer>;
-customerSelected$: Observable<boolean>;
-//featureFlagsAcquired$: Observable<boolean>;
-sessionAcquired$: Observable<boolean>;
-licenseCheckedOut$: Observable<boolean>;
-validationComplete$: Observable<boolean>;
-customerClaimAcquired$: Observable<boolean>;
-licenseValid$: Observable<boolean>;
-trialExpired$: Observable<boolean>;
-licenseLoaded$: Observable<boolean>;
+  selectedCustomer$: Observable<Customer>;
+  loaded$: Observable<boolean>;
+  validAuthentication$: Observable<boolean>;
+  customer$: Observable<Customer>;
+  customerSelected$: Observable<boolean>;
+  sessionAcquired$: Observable<boolean>;
+  validationComplete$: Observable<boolean>;
+  customerClaimAcquired$: Observable<boolean>;
+  licenseValid$: Observable<boolean>;
+  licenseLoaded$: Observable<boolean>;
+
   constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
     super();
-    this.allCustomer$ = customerFacade.allCustomer$;
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
-    this.customerCount$ = customerFacade.customerCount$;
     this.loaded$ = customerFacade.loaded$;
     this.validAuthentication$ = authFacade.validAuthentication$;
     this.customer$ = customerFacade.customer$;
     this.customerSelected$ = customerFacade.customerSelected$;
-    //this.featureFlagsAcquired$ = licenseFacade.featureFlagsAcquired$;
     this.sessionAcquired$ = authFacade.sessionAcquired$;
-    this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
-    this.validationComplete$= licenseFacade.validationComplete$;
+    this.validationComplete$ = licenseFacade.validationComplete$;
     this.licenseValid$ = licenseFacade.licenseValid$
     this.customerClaimAcquired$ = licenseFacade.customerClaimAcquired$;
-    this.trialExpired$ = licenseFacade.trialExpired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
-
   }
 
-  selectCustomer(customer: Customer){
+  selectCustomer(customer: Customer) {
     this.customerFacade.selectCustomer(customer)
   }
 
-  selectCurrentCustomer(customer: Customer){
+  selectCurrentCustomer(customer: Customer) {
     this.customerFacade.selectCurrentCustomer(customer);
   }
 
-  requestTrial(){
-    this.licenseFacade.requestTrial();
-  }
-
-  loadAll(){
+  loadAll() {
     this.customerFacade.loadAll();
   }
 
-  // fetchFeatureFlags(){
-  //   this.licenseFacade.fetchFeatureFlags();
-  // }
-
-  getSession(){
+  getSession() {
     this.authFacade.getSession();
   }
 
-  validate(){
+  validate() {
     this.licenseFacade.validate();
   }
 
-  checkout(customerSku: string){
-    this.licenseFacade.checkout(customerSku);
-  }
-
-  clearSession(){
+  clearSession() {
     this.authFacade.clearSession();
   }
 }

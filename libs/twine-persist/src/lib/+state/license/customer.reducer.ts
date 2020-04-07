@@ -35,16 +35,8 @@ export function customerReducer(
       state = {
         ...state,
         loaded: true,
-        selectedId: action.payload.Profile_id,
+        selectedId: action.payload.person_id,
         customer: action.payload
-      };
-      break;
-    }
-
-    case CustomerActionTypes.RemoveCustomerClaim: {
-      state = {
-        ...state,
-        loaded: false,
       };
       break;
     }
@@ -60,9 +52,6 @@ export function customerReducer(
       state = initialStateCust;
       break;
     }
-
-
-
   }
   return state;
 }
