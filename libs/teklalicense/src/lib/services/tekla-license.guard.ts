@@ -11,6 +11,7 @@ import { TeklaLicenseApi } from '../publicapi/TeklaLicenseApi';
 
 export class TeklaLicenseGuard implements CanActivate {
 
+  // rename appApi as licenseApi
   constructor(private appApi: TeklaLicenseApi, private router: Router) {
   }
 
@@ -60,6 +61,7 @@ export class TeklaLicenseGuard implements CanActivate {
   }
 
 
+  // wait for license activation
   waitForCustomerClaim(): Observable<boolean | UrlTree> {
     return this.appApi.customerClaimAcquired$.pipe(
       watch('wait for customer claim', 60),
@@ -69,12 +71,13 @@ export class TeklaLicenseGuard implements CanActivate {
         if (valid) {
           return this.waitForValidation();
         }
-        if (loaded) {
+        if (acquired || loaded) {
+          // rename validate as activation
           this.appApi.validate();
           return this.waitForValidation();
         }
         else {
-          this.appApi.checkout(customer.sku);
+          // this.appApi.checkout(customer.sku);
           return this.waitForCheckout();
         }
       })

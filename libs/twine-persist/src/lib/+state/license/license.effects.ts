@@ -71,19 +71,14 @@ export class LicenseEffects {
     map((action: ValidateLicense) => action),
     switchMap((action) => {
       return this.teklalicenseService.validateLicense().pipe(
-      map(result => {
-        if (result.name === "ValidationError") {
-          return new ValidationError();
-        }
-        else {
+        map(result => {
           return new LicenseValid();
-        }
-      }),
-      catchError(() => {
-        return of(new LicenseLoadError(''))
-      })
-    )
-  })
+        }),
+        catchError(() => {
+          return of(new LicenseLoadError(''))
+        })
+      )
+    })
   );
 
   // @Effect()

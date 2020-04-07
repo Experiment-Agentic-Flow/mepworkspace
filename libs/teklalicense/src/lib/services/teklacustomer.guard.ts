@@ -10,20 +10,20 @@ import { TeklaLicenseApi } from './../publicapi/TeklaLicenseApi';
 })
 export class TeklaCustomerGuard implements CanActivate {
 
-  constructor(private appApi: TeklaLicenseApi, private router: Router ) {  }
+  constructor(private appApi: TeklaLicenseApi, private router: Router) { }
 
-  waitforCustomersToLoad() : Observable<boolean> {
+  waitforCustomersToLoad(): Observable<boolean> {
     return this.appApi.loaded$.pipe(
       filter(loaded => loaded),
       take(1)
     )
   }
 
-  validateCustomer() : Observable< boolean> {
+  validateCustomer(): Observable<boolean> {
     return this.appApi.customer$.pipe(
       withLatestFrom(this.appApi.customerSelected$, this.appApi.selectedCustomer$, this.appApi.customerClaimAcquired$),
       watch("validate customer", 60),
-      switchMap( ([customer, selected, selectedCustomer, claimAcquired] )=> {
+      switchMap(([customer, selected, selectedCustomer, claimAcquired]) => {
         if (claimAcquired) {
           return of(true)
         }
@@ -37,21 +37,21 @@ export class TeklaCustomerGuard implements CanActivate {
           return of(true)
         }
         else {
-          return of (false)
+          return of(false)
         }
       })
     )
   }
 
   // used to direct the user to the customer component when multiple customers to choose from
-  buildTree(url) : Observable<UrlTree> {
-   // const url = 'customers';
+  buildTree(url): Observable<UrlTree> {
+    // const url = 'customers';
     // redirect to the customer component
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
   }
 
-  isValid() : Observable< boolean | UrlTree> {
+  isValid(): Observable<boolean | UrlTree> {
     return this.validateCustomer().pipe(
       switchMap(valid => {
         if (valid) {
@@ -68,18 +68,18 @@ export class TeklaCustomerGuard implements CanActivate {
 
     return this.appApi.validAuthentication$.pipe(
       watch('customer guard - authentication check', 60),
-      switchMap( (valid) => {
+      switchMap((valid) => {
         if (valid) {
           return this.appApi.loaded$.pipe(
             watch('customers loaded', 60),
             switchMap(loaded => {
-              if (loaded ) {
+              if (loaded) {
                 return this.isValid();
               }
               else {
                 this.appApi.loadAll();
                 return this.waitforCustomersToLoad().pipe(
-                  switchMap( () => this.isValid() )
+                  switchMap(() => this.isValid())
                 )
               }
             })

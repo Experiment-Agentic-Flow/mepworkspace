@@ -44,8 +44,8 @@ export function licenseReducer(
     case LicenseActionTypes.LicenseSelected: {
       state = {
         ...state,
-       loaded: true,
-       selectedId: action.licenseId
+        loaded: true,
+        selectedId: action.licenseId
       };
       break;
     }
