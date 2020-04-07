@@ -3,7 +3,7 @@ import { Customer } from '@hcworkspace/teklalicense';
 
 export abstract class  TeklaLicenseApi {
   abstract selectedCustomer$: Observable<Customer>;
-  abstract loaded$: Observable<boolean>;
+  abstract customerLoaded$: Observable<boolean>;
   abstract licenseLoaded$: Observable<boolean>;
   abstract validAuthentication$: Observable<boolean>;
   abstract customer$:  Observable<Customer>;
@@ -14,8 +14,8 @@ export abstract class  TeklaLicenseApi {
   abstract customerClaimAcquired$: Observable<boolean>;
   abstract selectCustomer(customer: Customer);
   abstract selectCurrentCustomer(customer: Customer);
-  abstract loadAll();
+  abstract customerLoadAll();
   abstract getSession();
-  abstract validate();
+  abstract licenseActivation();
   abstract clearSession();
 }

@@ -7,7 +7,6 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 import { LicenseEffects } from './license.effects';
-import { LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TeklaLicenseService } from '@hcworkspace/teklalicense';

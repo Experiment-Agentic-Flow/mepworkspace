@@ -5,8 +5,6 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { TeklaLicenseConfig } from '../config/TeklaLicenseConfig';
-import { HttpClient } from '@angular/common/http';
-
 
 describe('TeklaLicenseService', () => {
 
