@@ -11,8 +11,8 @@ export interface LicenseState {
   loaded: boolean; // has the License list been loaded
   error?: any; // last none error (if any)
   customerClaimAcquired: boolean;
-  licenseValid: boolean;
-  validationComplete: boolean;
+  licenseActive: boolean;
+  activationComplete: boolean;
   flagsLoaded: boolean;
   featureData: FeatureToggleData;
 }
@@ -20,8 +20,8 @@ export interface LicenseState {
 export const initialStateLicense: LicenseState = {
   loaded: false,
   customerClaimAcquired: false,
-  licenseValid: false,
-  validationComplete: false,
+  licenseActive: false,
+  activationComplete: false,
   flagsLoaded: false,
   featureData: null
 };
@@ -39,29 +39,29 @@ export function licenseReducer(
       break;
     }
 
-    case LicenseActionTypes.ValidateLicense: {
+    case LicenseActionTypes.ActivateLicense: {
       state = {
         ...state,
-        validationComplete: false,
-        licenseValid: false
+        activationComplete: false,
+        licenseActive: false
       };
       break;
     }
 
-    case LicenseActionTypes.LicenseValid: {
+    case LicenseActionTypes.LicenseActive: {
       state = {
         ...state,
-        validationComplete: true,
-        licenseValid: true
+        activationComplete: true,
+        licenseActive: true
       };
       break;
     }
 
-    case LicenseActionTypes.ValidationError: {
+    case LicenseActionTypes.ActivationError: {
       state = {
         ...state,
-        validationComplete: true,
-        licenseValid: false
+        activationComplete: true,
+        licenseActive: false
       };
       break;
     }

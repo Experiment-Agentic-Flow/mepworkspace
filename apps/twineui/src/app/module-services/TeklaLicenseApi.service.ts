@@ -8,7 +8,7 @@ import { AuthFacade } from "@hcworkspace/persist";
 export class TeklaLicenseApiService extends TeklaLicenseApi {
 
   selectedCustomer$: Observable<Customer>;
-  loaded$: Observable<boolean>;
+  customerLoaded$: Observable<boolean>;
   validAuthentication$: Observable<boolean>;
   customer$: Observable<Customer>;
   customerSelected$: Observable<boolean>;
@@ -21,13 +21,13 @@ export class TeklaLicenseApiService extends TeklaLicenseApi {
   constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
     super();
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
-    this.loaded$ = customerFacade.loaded$;
+    this.customerLoaded$ = customerFacade.loaded$;
     this.validAuthentication$ = authFacade.validAuthentication$;
     this.customer$ = customerFacade.customer$;
     this.customerSelected$ = customerFacade.customerSelected$;
     this.sessionAcquired$ = authFacade.sessionAcquired$;
-    this.validationComplete$ = licenseFacade.validationComplete$;
-    this.licenseValid$ = licenseFacade.licenseValid$
+    this.validationComplete$ = licenseFacade.activationComplete$;
+    this.licenseValid$ = licenseFacade.licenseActive$
     this.customerClaimAcquired$ = licenseFacade.customerClaimAcquired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
   }
@@ -40,7 +40,7 @@ export class TeklaLicenseApiService extends TeklaLicenseApi {
     this.customerFacade.selectCurrentCustomer(customer);
   }
 
-  loadAll() {
+  customerLoadAll() {
     this.customerFacade.loadAll();
   }
 
@@ -48,8 +48,8 @@ export class TeklaLicenseApiService extends TeklaLicenseApi {
     this.authFacade.getSession();
   }
 
-  validate() {
-    this.licenseFacade.validate();
+  licenseActivation() {
+    this.licenseFacade.activate();
   }
 
   clearSession() {

@@ -144,34 +144,11 @@ xdescribe('TeklaCustomerGuard', () => {
 
   it('should cover more code', async () => {
 
-    spyOnProperty(appApi, 'customerCount$').and.callFake(() => {
-      return cold('a', { a: 1 })
-    });
-
     spyOnProperty(appApi, 'selectedCustomer$').and.callFake(() => {
       return cold('a', { a: null })
-    });
-
-    spyOnProperty(appApi, 'allCustomer$').and.callFake(() => {
-      return cold('a', { a: [customer] })
     });
 
     const res = await gguard.validateCustomer();
     expect(res).toBeTruthy();
   });
-
-  it('should load customers', async () => {
-    spyOn(appApi, 'loadAll');
-
-    spyOnProperty(appApi, 'loaded$').and.callFake(() => {
-      return of(false)
-    });
-    const res = await gguard.canActivate();
-
-    // expect(customerFacade.loadAll).toHaveBeenCalled();
-
-  })
-
-
-
 });

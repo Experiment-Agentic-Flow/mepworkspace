@@ -24,14 +24,14 @@ const customerClaimAcquired = createSelector(
   (state: LicenseState) => state.customerClaimAcquired
 );
 
-const licenseValid = createSelector(
+const licenseActive = createSelector(
   getLicenseState,
-  (state: LicenseState) => state.licenseValid
+  (state: LicenseState) => state.licenseActive
 );
 
-const validationComplete = createSelector(
+const activationComplete = createSelector(
   getLicenseState,
-  (state: LicenseState) => state.validationComplete
+  (state: LicenseState) => state.activationComplete
 );
 
 const featureFlagsAcquired = createSelector(
@@ -52,8 +52,8 @@ export const licenseQuery = {
   getError,
   license,
   customerClaimAcquired,
-  licenseValid,
-  validationComplete,
+  licenseActive,
+  activationComplete,
   featureFlagsAcquired,
   featureFlagData
 };

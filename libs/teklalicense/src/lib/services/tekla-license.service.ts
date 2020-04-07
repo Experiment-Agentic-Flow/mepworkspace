@@ -24,7 +24,7 @@ export class TeklaLicenseService {
     return this.httpClient.post<any>(environment.licenseURI + '/tekla/license/addclaim?sku=' + this.productSku, null);
   }
 
-  validateLicense(): Observable<License> {
+  activateLicense(): Observable<License> {
     return this.httpClient.get<License>(environment.licenseURI + '/tekla/license/activations?sku=' + this.twineSku);
   }
 }

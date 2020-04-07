@@ -75,17 +75,6 @@ xdescribe('TeklaLicenseGuard', () => {
     expect(gguard.waitForSession()).toBeObservable(expected$);
   } );
 
-  it('should wait for checkout', async() => {
-    const testFacade = TestBed.get(TeklaLicenseApi);
-
-    spyOnProperty(testFacade, 'licenseCheckedOut$').and.returnValue( hot('k', {e: false, k: true}) );
-    spyOn(testFacade, 'getSession').and.callFake( () => {});
-
-    const expected$ = hot('d', { d: true });
-    spyOn(gguard, 'waitForSession').and.returnValue( expected$)
-    expect(gguard.waitForCheckout()).toBeObservable(expected$);
-  });
-
   it('should build a tree', async () => {
     const tree = await readFirst( gguard.buildTree());
     expect(tree).toBeTruthy();
@@ -102,7 +91,7 @@ xdescribe('TeklaLicenseGuard', () => {
     spyOn(gguard, 'waitForSession').and.returnValue( hot('dd', { d: true } ))
 
     const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForValidation()).toBeObservable(expected$);
+    expect(gguard.waitForActivation()).toBeObservable(expected$);
   });
 
   it('should wait for customer claim', async() => {
@@ -114,10 +103,10 @@ xdescribe('TeklaLicenseGuard', () => {
     spyOnProperty(testFacadeCustomer, 'customer$').and.returnValue( hot('mm', {m: customer})  );
     spyOnProperty(testFacadeLicense, 'licenseValid$').and.returnValue( hot('pp', {p: true}));
     spyOn(testFacadeLicense, 'validate').and.callFake( () => {})
-    spyOn(gguard, 'waitForValidation').and.returnValue( hot('dd', { d: true }) );
+    spyOn(gguard, 'waitForActivation').and.returnValue( hot('dd', { d: true }) );
 
     const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForCustomerClaim()).toBeObservable(expected$);
+    expect(gguard.waitForLicenseActivation()).toBeObservable(expected$);
   });
 
   it('should wait for customer claim and check out a license', async() => {
@@ -128,10 +117,9 @@ xdescribe('TeklaLicenseGuard', () => {
     spyOnProperty(testFacade, 'customer$').and.returnValue( hot('mm', {m: customer})  );
     spyOnProperty(testFacade, 'licenseValid$').and.returnValue( hot('pp', {p: false}));
     spyOn(testFacade, 'checkout').and.callFake( (a) => {})
-    spyOn(gguard, 'waitForCheckout').and.returnValue( hot('dd', { d: true }) );
 
     const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForCustomerClaim()).toBeObservable(expected$);
+    expect(gguard.waitForLicenseActivation()).toBeObservable(expected$);
   });
 
 
@@ -140,7 +128,7 @@ xdescribe('TeklaLicenseGuard', () => {
     spyOn(testFacade, 'clearSession').and.callFake( () => {});
 
     const expected$ = hot('d', { d: true });
-    spyOn(gguard, 'waitForCustomerClaim').and.returnValue(expected$);
+    spyOn(gguard, 'waitForLicenseActivation').and.returnValue(expected$);
 
     expect(gguard.canActivate() ).toBeObservable(expected$);
   })

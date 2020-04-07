@@ -27,11 +27,11 @@ export class TeklaLicenseGuard implements CanActivate {
     return of(tree);
   }
 
-  waitForValidation(): Observable<boolean | UrlTree> {
+  waitForActivation(): Observable<boolean | UrlTree> {
     return this.licenseApi.validationComplete$.pipe(
       filter(complete => complete),
       withLatestFrom(this.licenseApi.licenseValid$, this.licenseApi.sessionAcquired$),
-      watch('license validation', 60),
+      watch('license activation', 60),
       switchMap(([complete, valid, sessionAcq]) => {
         if (valid && !sessionAcq) {
           this.licenseApi.getSession();
@@ -47,20 +47,18 @@ export class TeklaLicenseGuard implements CanActivate {
     )
   }
 
-  // wait for license activation
-  waitForCustomerClaim(): Observable<boolean | UrlTree> {
+  waitForLicenseActivation(): Observable<boolean | UrlTree> {
     return this.licenseApi.customerClaimAcquired$.pipe(
-      watch('wait for customer claim', 60),
+      watch('wait for license activation', 60),
       filter(acquired => acquired),
       withLatestFrom(this.licenseApi.licenseLoaded$, this.licenseApi.licenseValid$),
       switchMap(([acquired, loaded, valid]) => {
         if (valid) {
-          return this.waitForValidation();
+          return this.waitForActivation();
         }
         if (acquired || loaded) {
-          // rename validate as activation
-          this.licenseApi.validate();
-          return this.waitForValidation();
+          this.licenseApi.licenseActivation();
+          return this.waitForActivation();
         }
         else {
           return of(false);
@@ -70,6 +68,6 @@ export class TeklaLicenseGuard implements CanActivate {
   }
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    return this.waitForCustomerClaim();
+    return this.waitForLicenseActivation();
   }
 }

@@ -5,9 +5,9 @@ import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 export enum LicenseActionTypes {
   LicenseLoadError = '[License] License Load Error',
   CustomerClaimAdded = "[License] CustomerClaimAdded",
-  ValidateLicense = "[License] ValidateLicense",
-  ValidationError = "[License] ValidationError",
-  LicenseValid = "[License] LicenseValid",
+  ActivateLicense = "[License] ActivateLicense",
+  ActivationError = "[License] ActivationError",
+  LicenseActive = "[License] LicenseActive",
   RequestFeatureFlags = "[License] RequestFeatureFlags",
   FeatureFlagSuccess = "[License] FeatureFlagSuccess",
   FeatureFlagError = "[License] FeatureFlagError"
@@ -22,16 +22,16 @@ export class CustomerClaimAdded implements Action {
   readonly type = LicenseActionTypes.CustomerClaimAdded;
 }
 
-export class ValidateLicense implements Action {
-  readonly type = LicenseActionTypes.ValidateLicense;
+export class ActivateLicense implements Action {
+  readonly type = LicenseActionTypes.ActivateLicense;
 }
 
-export class ValidationError implements Action {
-  readonly type = LicenseActionTypes.ValidationError;
+export class ActivationError implements Action {
+  readonly type = LicenseActionTypes.ActivationError;
 }
 
-export class LicenseValid implements Action {
-  readonly type = LicenseActionTypes.LicenseValid;
+export class LicenseActive implements Action {
+  readonly type = LicenseActionTypes.LicenseActive;
 }
 
 export class RequestFeatureFlags implements Action {
@@ -47,12 +47,12 @@ export class FeatureFlagError implements Action {
 }
 
 export type LicenseAction = LicenseLoadError | CustomerClaimAdded
-  | ValidateLicense | ValidationError | LicenseValid | RequestFeatureFlags | FeatureFlagSuccess | FeatureFlagError
+  | ActivateLicense | ActivationError | LicenseActive | RequestFeatureFlags | FeatureFlagSuccess | FeatureFlagError
 
 export const fromLicenseActions = {
   LicenseLoadError,
   CustomerClaimAdded,
-  ValidateLicense,
-  ValidationError,
-  LicenseValid,
+  ActivateLicense,
+  ActivationError,
+  LicenseActive
 };

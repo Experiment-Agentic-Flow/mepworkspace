@@ -13,7 +13,7 @@ export class TeklaCustomerGuard implements CanActivate {
   constructor(private licenseApi: TeklaLicenseApi, private router: Router) { }
 
   waitforCustomersToLoad(): Observable<boolean> {
-    return this.licenseApi.loaded$.pipe(
+    return this.licenseApi.customerLoaded$.pipe(
       filter(loaded => loaded),
       take(1)
     )
@@ -67,14 +67,14 @@ export class TeklaCustomerGuard implements CanActivate {
       watch('customer guard - authentication check', 60),
       switchMap((valid) => {
         if (valid) {
-          return this.licenseApi.loaded$.pipe(
+          return this.licenseApi.customerLoaded$.pipe(
             watch('customers loaded', 60),
             switchMap(loaded => {
               if (loaded) {
                 return this.isValid();
               }
               else {
-                this.licenseApi.loadAll();
+                this.licenseApi.customerLoadAll();
                 return this.waitforCustomersToLoad().pipe(
                   switchMap(() => this.isValid())
                 )
