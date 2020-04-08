@@ -9,9 +9,7 @@ describe('LicenseErrorsComponent', () => {
 
   beforeEach(async(() => {
 
-
     const appApi: TeklaLicenseApi = <any> {
-      requestTrial() {}
     }
 
     TestBed.configureTestingModule({
