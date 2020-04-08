@@ -1,3 +1,4 @@
+import {ActiveArea} from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
 import { Component, OnInit, ViewChild } from '@angular/core';
@@ -24,7 +25,7 @@ export class ItemManagerComponent implements OnInit {
   currentFolderId: string;
   hasNewElement: boolean; // controls auto-scrolling when new element is present
   modalParameters: any;
-  
+
   childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -35,9 +36,15 @@ export class ItemManagerComponent implements OnInit {
   navData = [
     {
       path: "/itemmanager",
-      name: "Item Library"
+      name: "Item Library",
+      area: ActiveArea.ItemLibrary
+    },
+    {
+      path: "/itemmanager",
+      name: "Takeoff Lists",
+      area: ActiveArea.TakeoffLists
     }
-  ]
+  ];
 
   breadcrumbArray = [];
 
@@ -58,7 +65,7 @@ export class ItemManagerComponent implements OnInit {
         this.populateBreadcrumbs(ItemManagerObject);
       });
 
-    this.route.paramMap.subscribe(pMap => { 
+    this.route.paramMap.subscribe(pMap => {
       this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
       this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
 
@@ -72,7 +79,7 @@ export class ItemManagerComponent implements OnInit {
         this.itemManagerFacade.loadFolder("");
       }
     })
-    
+
     window.addEventListener("click", this.handleWindowClick)
   }
 
@@ -104,7 +111,7 @@ export class ItemManagerComponent implements OnInit {
     }
 
     // Look for a newly created item and set it to active
-    let tmpFolder = this.childFolders.find( folder =>  { 
+    let tmpFolder = this.childFolders.find( folder =>  {
       let tmpIdentifier = folder.name + folder.sortOrder;
       return tmpIdentifier == this.createdItemIdentifier;
     });
@@ -146,7 +153,7 @@ export class ItemManagerComponent implements OnInit {
       return;
     }
 
-    if (isClick) { 
+    if (isClick) {
       // Activated by directly clicking the folder or item list
       if(this.activeElement === id) {
         if(this.getActiveElementType() === "folder") {
@@ -161,9 +168,9 @@ export class ItemManagerComponent implements OnInit {
         }
       }
 
-      this.activeElementUpdated = true; 
+      this.activeElementUpdated = true;
     }
-    else { 
+    else {
       // Auto-activated after newly created folder or item list
       this.createdItemIdentifier = "";
     }
@@ -173,7 +180,7 @@ export class ItemManagerComponent implements OnInit {
   resetActiveElement(force: boolean = false) {
     if(this.isWindowClick) {
       this.isWindowClick = false;
-    }    
+    }
     if(force || !this.activeElementUpdated && !this.isBenignClick) {
       this.activeElement = undefined;
     }
@@ -184,14 +191,14 @@ export class ItemManagerComponent implements OnInit {
   getActiveElementName() {
     if(!this.activeElement)
       return null;
-    
+
     return (this.childFolders || []).filter(item => item.id === this.activeElement)[0].name;
   }
 
   getActiveElementSortOrder() {
     if(!this.activeElement)
       return null;
-    
+
     return (this.childFolders || []).filter(item => item.id === this.activeElement)[0].sortOrder;
   }
 
@@ -218,7 +225,7 @@ export class ItemManagerComponent implements OnInit {
   deleteButtonClick() {
     this.isBenignClick = true;
   }
-  
+
   newFolderButtonClick() {
     this.createNewElement("folder");
   }
@@ -226,10 +233,10 @@ export class ItemManagerComponent implements OnInit {
   newItemListButtonClick() {
     this.createNewElement("itemList");
   }
-  
+
   upsert(itemType, name, isEdit: boolean = false) {
     let itemManagerObject = new ItemManagerObject();
-    
+
     itemManagerObject = { ...itemManagerObject, name: name }
 
     if(this.activeElement && isEdit) {
@@ -268,7 +275,7 @@ export class ItemManagerComponent implements OnInit {
     if(!input) {
       return false;
     }
-    return input.trim().length > 0;      
+    return input.trim().length > 0;
   }
 
   modalCallback(data) {
@@ -356,5 +363,9 @@ export class ItemManagerComponent implements OnInit {
     else
       return;
 
+  }
+
+  setSelectedNavSideBarItem($event) {
+    this.itemManagerFacade.setSelectedArea($event);
   }
 }

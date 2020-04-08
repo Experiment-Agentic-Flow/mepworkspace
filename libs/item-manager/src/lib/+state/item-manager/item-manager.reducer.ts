@@ -1,13 +1,13 @@
-import { ItemManagerObject } from './../../models/item-manager.model';
+import {ActiveArea} from '../../models/active-area';
+import {TakeoffList} from '../../models/takeoff-list.model';
+import {ItemManagerObject} from './../../models/item-manager.model';
 import {
-    ItemManagerActionsUnion,
-    saveFolderSuccess,
-    loadFolderSuccess,
-    editFolderSuccess,
-    loadTakeoffLists,
-    loadTakeoffListsSuccess, loadTakeoffListsFailed
+  editFolderSuccess,
+  ItemManagerActionsUnion,
+  loadFolderSuccess,
+  loadTakeoffListsSuccess,
+  saveFolderSuccess, setActiveArea, setSelectedItem
 } from './item-manager.actions';
-import { TakeoffList } from '../../models/takeoff-list.model';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -21,6 +21,8 @@ export interface ItemManagerState  //get response object
   //partList: PartViewModel[];
   childFolders: ItemManagerObject[];
   takeoffLists: TakeoffList[];
+  activeArea: ActiveArea;
+  selectedId: string;
 }
 
 export interface ItemManagerPartialState {
@@ -35,7 +37,9 @@ export const initialState: ItemManagerState = {
   isItemList: false,
   // partList: PartViewModel[];
   childFolders:[],
-  takeoffLists: []
+  takeoffLists: [],
+  activeArea: null,
+  selectedId: ''
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -72,6 +76,22 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
           ...state,
           takeoffLists: [...action.payload]
+      };
+      break;
+    }
+
+    case setActiveArea.type: {
+      state = {
+        ...state,
+        activeArea: action.payload
+      };
+      break;
+    }
+
+    case setSelectedItem.type: {
+      state = {
+        ...state,
+        selectedId: action.payload
       };
       break;
     }
