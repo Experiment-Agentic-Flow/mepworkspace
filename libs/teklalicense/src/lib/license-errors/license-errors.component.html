@@ -1,7 +1,7 @@
 <div *ngIf="!(customerClaimAcquired$ | async)" style="padding:15px">
-  This customer is not acquired!
+  Customer Claim is not acquired!
 </div>
 
-<div *ngIf="!(licenseValid$ | async)" style="padding:15px">
-  This license is not valid!
+<div *ngIf="!(licenseActive$ | async)" style="padding:15px">
+  License is not active!
 </div>

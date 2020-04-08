@@ -13,9 +13,9 @@ export class TeklaLicenseApiService extends TeklaLicenseApi {
   customer$: Observable<Customer>;
   customerSelected$: Observable<boolean>;
   sessionAcquired$: Observable<boolean>;
-  validationComplete$: Observable<boolean>;
+  activationComplete$: Observable<boolean>;
   customerClaimAcquired$: Observable<boolean>;
-  licenseValid$: Observable<boolean>;
+  licenseActive$: Observable<boolean>;
   licenseLoaded$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
@@ -26,8 +26,8 @@ export class TeklaLicenseApiService extends TeklaLicenseApi {
     this.customer$ = customerFacade.customer$;
     this.customerSelected$ = customerFacade.customerSelected$;
     this.sessionAcquired$ = authFacade.sessionAcquired$;
-    this.validationComplete$ = licenseFacade.activationComplete$;
-    this.licenseValid$ = licenseFacade.licenseActive$
+    this.activationComplete$ = licenseFacade.activationComplete$;
+    this.licenseActive$ = licenseFacade.licenseActive$
     this.customerClaimAcquired$ = licenseFacade.customerClaimAcquired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
   }
