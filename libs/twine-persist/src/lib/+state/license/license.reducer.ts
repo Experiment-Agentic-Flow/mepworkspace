@@ -1,6 +1,4 @@
-import { License } from '@hcworkspace/teklalicense';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { AuthActionsUnion, AuthActionTypes } from '@hcworkspace/persist';
 
 
@@ -13,8 +11,6 @@ export interface LicenseState {
   customerClaimAcquired: boolean;
   licenseActive: boolean;
   activationComplete: boolean;
-  flagsLoaded: boolean;
-  featureData: FeatureToggleData;
 }
 
 export const initialStateLicense: LicenseState = {
@@ -22,8 +18,6 @@ export const initialStateLicense: LicenseState = {
   customerClaimAcquired: false,
   licenseActive: false,
   activationComplete: false,
-  flagsLoaded: false,
-  featureData: null
 };
 
 export function licenseReducer(
@@ -68,23 +62,6 @@ export function licenseReducer(
 
     case AuthActionTypes.SetToken: {
       state = initialStateLicense;
-      break;
-    }
-
-    case LicenseActionTypes.FeatureFlagSuccess: {
-      let identical = false;
-
-      if (state.featureData) {
-        identical = JSON.stringify(state.featureData) === JSON.stringify(action.payload);
-      }
-
-      if (!identical) {
-        state = {
-          ...state,
-          flagsLoaded: true,
-          featureData: action.payload
-        }
-      }
       break;
     }
   }

@@ -2,9 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { ActivateLicense, FeatureFlagSuccess } from './license.actions';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { ActivateLicense } from './license.actions';
 
 @Injectable({
   providedIn: 'root'
@@ -16,21 +14,8 @@ export class LicenseFacade {
   customerClaimAcquired$ = this.store.select(licenseQuery.customerClaimAcquired);
   licenseActive$ = this.store.select(licenseQuery.licenseActive);
   activationComplete$ = this.store.select(licenseQuery.activationComplete);
-  featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
-  featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
 
-  constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
-
-    mepFeatureService.mepFeatureFlags$.pipe().subscribe(data => {
-      if (data) {
-        const featureData: FeatureToggleData = initialFeatureData;
-        data.forEach(function (item) {
-          featureData[item] = true;
-        });
-        this.store.dispatch(new FeatureFlagSuccess(featureData));
-      }
-    })
-  }
+  constructor(private store: Store<{ license: LicenseState }>) {  }
 
   activate() {
     this.store.dispatch(new ActivateLicense());
