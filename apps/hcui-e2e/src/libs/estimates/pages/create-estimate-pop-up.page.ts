@@ -23,9 +23,7 @@ export class CreateEstimatePopUpPage {
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
     createEstimateForm = browser.element(by.id('formEstimate'));
     selectedLaborUnit = this.createEstimateForm.element(by.css('div[class^="dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor-button-visible"]')).element(by.css('input[name="laborUnits"]'));
-    imperialUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).first();
     metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
-    mcaaLaborUnit = browser.element(by.id(''));
     laborUnitsComboBox = browser.element(by.css("div[class^='dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor']"));
     cancelEstimateButton = browser.element(by.id('btnCancelNewEstimate'));
     cancelDuplicateEstimateButton = browser.element(by.css('[ng-reflect-text="Cancel"]'));
@@ -87,10 +85,6 @@ export class CreateEstimatePopUpPage {
     async hasPageLoaded() {
         await browserWaitUntilVisibilityOf(this.estimateNameInput, 5000);
         await browser.sleep(100);
-    }
-
-    async selectImperialUnit(): Promise<void> {
-        await this.imperialUnitRadioButton.click();
     }
 
     async selectMetricUnit(): Promise<void> {
