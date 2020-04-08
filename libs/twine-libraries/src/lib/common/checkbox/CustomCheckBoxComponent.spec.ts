@@ -48,7 +48,7 @@ describe(CustomCheckBoxComponent.name, () => {
         expect(style.backgroundColor).toBe('rgb(255, 255, 255)', "Default color not match");
     });
 
-    it("should work in checked state", () => {
+    xit("should work in checked state", () => {
         comp.checked = true;
         fixture.detectChanges();
 

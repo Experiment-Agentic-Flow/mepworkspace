@@ -41,26 +41,14 @@ describe('SelectedItemDataSourceComponent', () => {
     expect(component).toBeDefined();
   });
 
-  // it('should create1', () => {
-  //   const spy = spyOnProperty(component, 'selectedItem').and.returnValue('item');
-  //   expect(component.selectedItem).toBe('item');
-  //   expect(spy).toHaveBeenCalled();
+  it('should create1', () => {
+    //component._selectedItem
+    component.selectedItem;
+  });
 
-  //   // component.selectedItem();
-  //   // fixture.detectChanges();
-  //   // expect(component.selectedItem).toBe('item');
-  //   // expect(spy).toHaveBeenCalled();
-  // });
+  // xit('should select', () => {
+  //   component.items = ['item1','item2','item3'];
+  //   component.select((component.items[0]) => true);
 
-  // it('should create2', () => {
-
-  //   const items: Array<string>  = ['hasdg','asdasd','dasd','dasdasd'];
-
-  //   const spy = spyOnProperty(component, 'items').and.returnValue([items]);
-  //   component.select()
-  //   expect(component.selectedItem).toBe('hasdg');
-  //   expect(spy).toHaveBeenCalled();
-
-    
   // });
 });

@@ -224,6 +224,28 @@ describe(FilterComboBoxComponent.name, () => {
     expect(event.stopPropagation).toHaveBeenCalled();
     });
 
+    // it("should check on combo changed", () => {
+    //   let selected = {id: '1' , name: 'filter'};
+    //   component.onComboChanged(selected);
+    //   fixture.detectChanges();
+  
+
+    // });
+
+    it('should check click1', () => { 
+      let spy = spyOn(component.clearFilter , 'emit'); 
+      component.cancelFilter(); 
+      fixture.detectChanges(); 
+      expect(spy).toHaveBeenCalledWith(component.filterSource.displayName); 
+    }); 
+
+    it('should check click2', () => { 
+      component.setClearAndFocus(); 
+      fixture.detectChanges(); 
+      expect(component.clearSearch).toBeTruthy(); 
+    }); 
+
+
    
 
     // Auto test will cover user interaction
