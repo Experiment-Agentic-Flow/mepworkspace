@@ -45,6 +45,7 @@ export class ItemRow {
     private _showTheseCostCenters: CostCenter[] = [];
     private _showTheseWbsTypes: WbsType[] = [];
     public errorIds: string[] = []; // when a control goes into an error state (e.g. the field is too long) then we add the id of the of the control here
+    public get hasErrors(): boolean { return this.errorIds && this.errorIds.length > 0; }
     public collections: ItemRowCollections;
     //public isExpanded: boolean;  // not stored here anymore, you have to get this info from the component somehow.  We have good reasons for this!
     public isSelected = false;

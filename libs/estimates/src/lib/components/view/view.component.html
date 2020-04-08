@@ -58,7 +58,7 @@
   </div>
 </div>
 
-<dx-popup *ngIf="isPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'fit-content'" [showTitle]="true" title="{{'estimates.createEstimate' | transloco}}" [dragEnabled]="false"
+<dx-popup *ngIf="isPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'auto'" [showTitle]="true" title="{{'estimates.createEstimate' | transloco}}" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [visible]="isCreateEstimatePopupVisible$ | async" id="popupCreateEstimate" [showCloseButton]="false">
   <div id="createEstimateContent" *dxTemplate="let data of 'content'">
     <dx-scroll-view [useNative]='false'>
@@ -67,7 +67,7 @@
   </div>
 </dx-popup>
 
-<dx-popup *ngIf="isPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'fit-content'" [showTitle]="true" title="{{'estimates.editEstimate' | transloco}}" [dragEnabled]="false"
+<dx-popup *ngIf="isPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'auto'" [showTitle]="true" title="{{'estimates.editEstimate' | transloco}}" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [visible]="isEditEstimatePopupVisible$ | async" id="popupEditEstimate" [showCloseButton]="false">
   <div id="editEstimateContent" *dxTemplate="let data of 'content'">
     <dx-scroll-view [useNative]='false'>
@@ -76,7 +76,7 @@
   </div>
 </dx-popup>
 
-<dx-popup *ngIf="isPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'fit-content'" [showTitle]="true" title="{{ 'estimates.duplicateEstimate' | transloco }}" [dragEnabled]="false"
+<dx-popup *ngIf="isPopupCreated" (onHidden)="onHidden()" [width]="400" [height]="'auto'" [showTitle]="true" title="{{ 'estimates.duplicateEstimate' | transloco }}" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [visible]="isDuplicateEstimatePopupVisible$ | async" id="popupDuplicateEstimate" [showCloseButton]="false">
   <div id="dupeEstimateContent" *dxTemplate="let data of 'content'">
     <dx-scroll-view [useNative]='false'>

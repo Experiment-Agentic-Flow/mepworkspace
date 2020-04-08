@@ -41,18 +41,19 @@ import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/u
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from './utils/modal-url-service';
+import { TwineFeatureGuard } from '../../../../apps/twineui/src/app/services/twine-feature.guard';
 
 export const librariesRoutes: Route[] = [
-  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard] },
-  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }
 ];
 
 @NgModule({

@@ -7,7 +7,6 @@
 
       <mep-price-update-information-box class="info-item" (updatePricesClicked)="applyPricingUpdate()">
       </mep-price-update-information-box>
-
     </div>
 
     <div class="grid-container" *transloco="let t; read:'summary.grid'">
@@ -39,7 +38,6 @@
           [autoExpandAll]="(pickedGroups$ | async)[0] === 'sendQuoteModelSubject'"> </dxo-grouping>
 
         <dxo-summary [calculateCustomSummary]="sortForItemTypeGrouping">
-
           <dxi-group-item column="totalPrice" summaryType="sum" [customizeText]="formatPriceSummaryTotal"
             displayFormat="{0}" [showInGroupFooter]="false" [alignByColumn]="true">
           </dxi-group-item>
@@ -51,13 +49,14 @@
           <dxi-group-item column="vendor" summaryType="custom" displayFormat="" [showInGroupFooter]="false"
             [alignByColumn]="true">
           </dxi-group-item>
-
         </dxo-summary>
 
         <dxi-sort-by-group-summary-info summaryItem="itemTypeSummary" sortOrder="asc" groupColumn="itemType">
         </dxi-sort-by-group-summary-info>
 
         <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+
+        <dxo-export [enabled]="true" [customizeExcelCell]="customizeExcelCell"></dxo-export>
 
         <dxi-column type="selection" [allowReordering]="false" [allowResizing]="false" [width]="40"></dxi-column>
 
@@ -173,8 +172,8 @@
         </dxi-column>
 
         <!-- <dxi-column dataField="Id" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-      groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
-    </dxi-column> -->
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
+        </dxi-column> -->
 
         <dxi-column dataField="vendorQuotes" [visible]="false">
           <!-- <dxo-lookup
@@ -226,9 +225,9 @@
           <div
             *ngIf="cell.data['isMultipleVendorQuote'] && getGroupedColumns(cell.component).indexOf('sendQuoteModelSubject') > -1"
             class="multiquote-tooltip">
-            Multiple Quotes
+            {{ts('sendQuote.multipleQuotes')}}
             <div class="multiquote-tooltip-popup">
-              <strong>This item appears in multiple quotes:</strong>
+              <strong> {{ts('sendQuote.appearsInMultiQuotes') + ":"}}</strong>
               <div *ngFor="let quotedin of cell.data['vendorQuotes']" class="multiquote-popup-list">
                 &nbsp;&nbsp;{{quotedin.subject}}
               </div>
@@ -272,7 +271,7 @@
             [value]="isGroupSelected(cell) | async" (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
           </dx-check-box>
           &nbsp;
-          {{cell.text.length > 0 ? cell.text : "No vendor"}}
+          {{cell.text.length > 0 ? cell.text : ts('sendQuote.noVendor')}}
         </div>
 
         <div *dxTemplate="let cell of 'sendQuoteGroupedHeaderCell'"
@@ -281,7 +280,7 @@
             [value]="isGroupSelected(cell) | async" (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
           </dx-check-box>
           &nbsp;
-          {{ cell.text.length > 0 ? cell.text :"No quote request"}}
+          {{ cell.text.length > 0 ? cell.text : ts('sendQuote.noQuoteRequest')}}
         </div>
 
         <div *dxTemplate="let data of 'groupPicker'">
@@ -289,21 +288,20 @@
             [availableColumns]="groupPickerOptions">
           </mep-grouping>
         </div>
-
       </dx-data-grid>
     </div>
 
     <div class="footer" *transloco="let t; read:'summary.footer'">
       <button id="priced-items-grid-export-button" type="button" (click)="exportToExcel()"
         class="t-button outlined --small">
-        {{ (selectedPricedItems$ | async)?.length > 0 ? "Download Selected Items" : "Download BOM" }}
+        {{ (selectedPricedItems$ | async)?.length > 0 ? t('downloadSelectedItems') : t('downloadBom') }}
       </button>
 
       <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center" [selectedPricedItemsList]="selectedPricedItems"></mep-apply-discount>
 
       <button id="send-quote-button" class="t-button --small specialty-color" (click)="showSendGroupPanel()"
         *ngIf="(selectedPricedItems$ | async)?.length > 0">
-        Send for quote
+        {{ts('sendQuote.sendForQuote')}}
       </button>
 
       <div class="pricing-button">
