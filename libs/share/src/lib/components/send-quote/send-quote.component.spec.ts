@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
-import { Directive, forwardRef, Input } from '@angular/core';
+import { Directive, forwardRef, Input, ElementRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
@@ -315,12 +315,13 @@ describe('SendQuoteComponent', () => {
 
   it('sendEditSubject should NOT change editingSubject to false if it is empty', () => {
     component.editingSubject = true;
-    const fb2 = new FormBuilder();
-    const formGroup2 = fb2.group({
-      'send-quote-title': {
-        valid: false
-      }
-    });
+
+    let titleDiv = document.createElement("div");
+    let inputElement = document.createElement("input");
+    titleDiv.appendChild(inputElement);
+    let titleRef = new ElementRef(titleDiv);
+
+    component.titleEdit = titleRef;
 
     component.submitQuoteForm.form.controls['send-quote-title'].setErrors({'required': true});
 
