@@ -1,16 +1,11 @@
 import { Action } from '@ngrx/store';
-import { License } from '@hcworkspace/teklalicense';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 export enum LicenseActionTypes {
   LicenseLoadError = '[License] License Load Error',
   CustomerClaimAdded = "[License] CustomerClaimAdded",
   ActivateLicense = "[License] ActivateLicense",
   ActivationError = "[License] ActivationError",
-  LicenseActive = "[License] LicenseActive",
-  RequestFeatureFlags = "[License] RequestFeatureFlags",
-  FeatureFlagSuccess = "[License] FeatureFlagSuccess",
-  FeatureFlagError = "[License] FeatureFlagError"
+  LicenseActive = "[License] LicenseActive"
 }
 
 export class LicenseLoadError implements Action {
@@ -34,20 +29,7 @@ export class LicenseActive implements Action {
   readonly type = LicenseActionTypes.LicenseActive;
 }
 
-export class RequestFeatureFlags implements Action {
-  readonly type = LicenseActionTypes.RequestFeatureFlags;
-}
-
-export class FeatureFlagSuccess implements Action {
-  readonly type = LicenseActionTypes.FeatureFlagSuccess;
-  constructor(public payload: FeatureToggleData) { }
-}
-export class FeatureFlagError implements Action {
-  readonly type = LicenseActionTypes.FeatureFlagError;
-}
-
-export type LicenseAction = LicenseLoadError | CustomerClaimAdded
-  | ActivateLicense | ActivationError | LicenseActive | RequestFeatureFlags | FeatureFlagSuccess | FeatureFlagError
+export type LicenseAction = LicenseLoadError | CustomerClaimAdded | ActivateLicense | ActivationError | LicenseActive
 
 export const fromLicenseActions = {
   LicenseLoadError,
