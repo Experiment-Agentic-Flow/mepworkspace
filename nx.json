@@ -130,6 +130,9 @@
     },
     "livecountcustomelements": {
       "tags": ["custom-elements"]
+    },
+    "teklalicense": {
+      "tags": []
     }
   }
 }
