@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
+import {ActiveArea} from '../../models/active-area';
 import { ItemManagerFacade } from './item-manager.facade';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as ItemManagerActions from './item-manager.actions';
@@ -23,8 +24,9 @@ describe('ItemManagerFacade', () => {
       partList: [],
       parentFolders: null,
       isItemList: false,
-      parentId: null
-    }
+      parentId: null,
+      takeoffLists: null
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -47,7 +49,7 @@ describe('ItemManagerFacade', () => {
     it('should dispatch an action to save a folder', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
-      subject.saveFolder(mockFolder)
+      subject.saveFolder(mockFolder);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.saveFolder(mockFolder));
     });
   });
@@ -56,9 +58,37 @@ describe('ItemManagerFacade', () => {
     it('should dispatch an action to edit a folder', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
-      subject.editFolder(mockFolder)
+      subject.editFolder(mockFolder);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editFolder(mockFolder));
     });
   });
 
+  describe('loadTakeoffLists', () => {
+    it('should dispatch an action to get takeoff lists', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.loadTakeoffLists();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadTakeoffLists);
+    })
+  });
+
+  fdescribe('Selected Area', () => {
+    it('should dispatch an action to set selected area', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const mockSelectedArea = ActiveArea.ItemLibrary;
+      subject.setSelectedArea(mockSelectedArea);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setActiveArea);
+    });
+  });
+
+  fdescribe('Selected Item', () => {
+    it('should dispatch an action to set selected item', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const mockSelectedId = '10001';
+      subject.setSelectedItem(mockSelectedId);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setSelectedItem);
+    });
+  });
 });

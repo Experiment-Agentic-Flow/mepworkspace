@@ -22,4 +22,8 @@ export class ItemManagerService {
     return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, editFolder);
   }
 
+  loadTakeoffLists(): Observable<ItemManagerObject> {
+    const url = `${this.config.itemManagerURI}/takeofflists`;
+    return this.httpClient.get<ItemManagerObject>(url);
+  }
 }
