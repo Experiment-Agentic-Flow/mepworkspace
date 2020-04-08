@@ -8,6 +8,7 @@ import { TwineCommonModule } from '../../common/twine-common.module';
 import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { MockMatIconComponent } from '../../../test/TestHelper';
 import { Store, StoreModule } from '@ngrx/store';
+import { Router } from '@angular/router';
 
 import { TestHelper } from '../../../test/TestHelper';
 import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
@@ -62,7 +63,7 @@ describe(CostLibrariesComponent.name, () => {
     fixture.detectChanges();
   });
 
-  xit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -76,4 +77,22 @@ describe(CostLibrariesComponent.name, () => {
     // TODO: Expectation
     // expect(elementBsDropdown.textContent).toContain(component.getElementText('libraries.costLibraries.addButton'));
   });
+
+  it('should do action on buttonClick',() => {
+    let buttonclick = `/libraries/costs/create`;
+    fixture.detectChanges();
+    const router = TestBed.get(Router)
+    const spy=spyOn(router , 'navigate');
+    component.btnClick();
+    expect(spy).toHaveBeenCalledWith([buttonclick]);
+  })
+
+  it('should do action on newCostLibraryFromScratch',() => {
+    let buttonclick = `/libraries/costs/create`;
+    fixture.detectChanges();
+    const router = TestBed.get(Router)
+    const spy=spyOn(router , 'navigate');
+    component.newCostLibraryFromScratch();
+    expect(spy).toHaveBeenCalledWith([buttonclick]);
+  })
 });
