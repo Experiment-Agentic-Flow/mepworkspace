@@ -88,6 +88,9 @@ export class ProductListComponent implements OnInit {
     this.setShowLoadingScreen();
   }
 
+  /**
+   * Sets edit product
+   */
   setEditProduct() {
     this.productsStore
       .pipe(select(fromPSState.getEditProduct))
@@ -98,6 +101,9 @@ export class ProductListComponent implements OnInit {
       });
   }
 
+  /**
+   * Sets manufacturers list
+   */
   setManufacturersList() {
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
@@ -109,6 +115,9 @@ export class ProductListComponent implements OnInit {
       });
   }
 
+  /**
+   * Sets show loading screen
+   */
   setShowLoadingScreen() {
     this.filtersStore
       .pipe(select(fromPSState.getProductListLoadingScreen))
@@ -134,7 +143,7 @@ export class ProductListComponent implements OnInit {
 
     let selectedItem = this.selectedRowItem ? event.data : null;
 
-    if (selectedItem) {
+    if (selectedItem && event && event.component) {
       let editProductIndex = event.component.getRowIndexByKey(selectedItem.id);
       selectedItem = { ...selectedItem, index: ++editProductIndex };
     }
@@ -253,7 +262,6 @@ export class ProductListComponent implements OnInit {
           this.validationLoadData,
           this.getParsedProducts,
           this.middleAditionalIndex,
-          this.indexCounter,
           true
         );
         if (this.dataGrid && this.dataGrid.instance) {
@@ -277,7 +285,6 @@ export class ProductListComponent implements OnInit {
     validationLoadData: any,
     getParsedProducts: any,
     midlleIndex: number,
-    selectedItemIndex: number,
     resetPage = false,
     store = this.productsStore
   ) {
