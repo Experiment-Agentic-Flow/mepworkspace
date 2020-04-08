@@ -223,31 +223,39 @@ describe('Element Selector Basic', async () => {
   //   );
   // });
 
-  // // FILTERS
-  // it('Should check if the fitting is changed', async () => {
-  //   const fittingsFilter = page.getFittingsFilter();
-  //   await browserWaitHelper.verifyElementPresence(fittingsFilter);
-  //   await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
+  // FILTERS
+  it('Should check if the fitting is changed', async () => {
+    const fittingsFilter = page.getFittingsFilter();
+    await browserWaitHelper.verifyElementPresence(fittingsFilter);
+    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
-  //   await fittingsFilter.click();
-  //   await browser.driver.sleep(sleepTime);
+    await fittingsFilter.click();
+    await browser.driver.sleep(sleepTime);
 
-  //   const previousSelectedElement = await page
-  //     .getFittingsFilter()
-  //     .getAttribute(valueAttribute);
+    const previousSelectedElement = await page
+      .getFittingsFilter()
+      .element(
+        by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')
+      )
+      .element(by.tagName('input'))
+      .getAttribute('value');
 
-  //   const selectSecondItem = page.getItem(1);
-  //   await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
+    const selectSecondItem = page.getItem(1);
+    await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
 
-  //   await selectSecondItem.click();
-  //   await browser.driver.sleep(sleepTime);
+    await selectSecondItem.click();
+    await browser.driver.sleep(sleepTime);
 
-  //   const currentSelectedElement = await page
-  //     .getFittingsFilter()
-  //     .getAttribute(valueAttribute);
+    const currentSelectedElement = await page
+      .getFittingsFilter()
+      .element(
+        by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')
+      )
+      .element(by.tagName('input'))
+      .getAttribute('value');
 
-  //   expect(currentSelectedElement).not.toEqual(previousSelectedElement);
-  // });
+    expect(currentSelectedElement).not.toEqual(previousSelectedElement);
+  });
 
   // TOOLTIP
   it('Should check if the tooltip is visible on hover', async () => {
@@ -261,98 +269,98 @@ describe('Element Selector Basic', async () => {
     await browserWaitHelper.verifyElementVisibility(tooltipVisibility);
   });
 
-  // LOADING SCREEN
-  // ToDo: loading screen isn't tested correct
-  it('Should check if the loading screen appears on the tree view and SP', async () => {
-    const fittingsFilter = page.getFittingsFilter();
-    await browserWaitHelper.verifyElementPresence(fittingsFilter);
-    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
+  // // LOADING SCREEN
+  // // ToDo: loading screen isn't tested correct
+  // it('Should check if the loading screen appears on the tree view and SP', async () => {
+  //   const fittingsFilter = page.getFittingsFilter();
+  //   await browserWaitHelper.verifyElementPresence(fittingsFilter);
+  //   await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
-    await fittingsFilter.click();
-    await browser.driver.sleep(sleepTime);
+  //   await fittingsFilter.click();
+  //   await browser.driver.sleep(sleepTime);
 
-    const selectFourthItem = page.getItem(3);
-    await browserWaitHelper.waitForElementToBeClickable(selectFourthItem);
+  //   const selectFourthItem = page.getItem(3);
+  //   await browserWaitHelper.waitForElementToBeClickable(selectFourthItem);
 
-    await selectFourthItem.click();
-    await browser.driver.sleep(sleepTime);
-    //   expect(
-    //   await browser.isElementPresent( page.getLoadingScreenOnTreeView())
-    // ).toBe(true);
-    // const getLoadingScreenOnTreeView = page.getLoadingScreenOnTreeView();
-    // await browserWaitHelper.verifyElementPresence(getLoadingScreenOnTreeView, 'Loading screen on tree view is not present');
+  //   await selectFourthItem.click();
+  //   await browser.driver.sleep(sleepTime);
+  //   //   expect(
+  //   //   await browser.isElementPresent( page.getLoadingScreenOnTreeView())
+  //   // ).toBe(true);
+  //   // const getLoadingScreenOnTreeView = page.getLoadingScreenOnTreeView();
+  //   // await browserWaitHelper.verifyElementPresence(getLoadingScreenOnTreeView, 'Loading screen on tree view is not present');
 
-    // await browser.refresh();
-    // await browser.driver.sleep(sleepTime);
+  //   // await browser.refresh();
+  //   // await browser.driver.sleep(sleepTime);
 
-    // await page.selectFirstItemOfEveryPickbox();
-    // await browser.driver.sleep(sleepTime);
+  //   // await page.selectFirstItemOfEveryPickbox();
+  //   // await browser.driver.sleep(sleepTime);
 
-    // const loadingScreenOnSelectableProperties = page.getLoadingScreenOnSelectableProperties();
-    // await browserWaitHelper.verifyElementPresence(loadingScreenOnSelectableProperties, "Loading screen on selectable properties is not present");
-    // await browser.driver.sleep(sleepTime);
-  });
-
-  // it('Correct translates', async () => {
-  //   const disciplineLabel = page.getDisciplineLabel();
-  //   await browserWaitHelper.verifyElementTextPresence(
-  //     disciplineLabel,
-  //     'Discipline'
-  //   );
-
-  //   const fittingsLabel = page.getFittingsLabel();
-  //   await browserWaitHelper.verifyElementTextPresence(
-  //     fittingsLabel,
-  //     'Fittings'
-  //   );
-
-  //   const productlineLabel = page.getProductLineLabel();
-  //   await browserWaitHelper.verifyElementTextPresence(
-  //     productlineLabel,
-  //     'Product line'
-  //   );
-
-  //   const typeLabel = page.getTypeLabel();
-  //   await browserWaitHelper.verifyElementTextPresence(typeLabel, 'Type');
-
-  //   const incomingLabel = page.getIncomingLabel();
-  //   await browserWaitHelper.verifyElementTextPresence(
-  //     incomingLabel,
-  //     'Incoming Ø'
-  //   );
-
-  //   const outgoingLabel = page.getOutgoingLabel();
-  //   await browserWaitHelper.verifyElementTextPresence(
-  //     outgoingLabel,
-  //     'Outgoing Ø'
-  //   );
-
-  //   const placeholderList = page.getPlaceholders();
-  //   for (let i = 0; i < (await placeholderList.count()); i++) {
-  //     expect(
-  //       await placeholderList.get(i).getAttribute(dataPlaceholder)
-  //     ).toEqual('Search/select');
-  //   }
-
-  //   const emptyMessages = page.getEmptyMessages();
-  //   for (let i = 0; i < (await emptyMessages.count()); i++) {
-  //     const emptyMessage = emptyMessages.get(i);
-  //     await browserWaitHelper.verifyElementTextPresence(
-  //       emptyMessage,
-  //       'No product line selected'
-  //     );
-  //   }
-
-  //   const okButtonAriaLabelAttribute = page.getOkButton();
-  //   await browserWaitHelper.verifyElementTextPresence(
-  //     okButtonAriaLabelAttribute,
-  //     'Place'
-  //   );
-
-  //   const cancelButtonAriaLabelAttribute = page.getCancelButton();
-  //   await browserWaitHelper.verifyElementTextPresence(
-  //     cancelButtonAriaLabelAttribute,
-  //     'Cancel'
-  //   );
+  //   // const loadingScreenOnSelectableProperties = page.getLoadingScreenOnSelectableProperties();
+  //   // await browserWaitHelper.verifyElementPresence(loadingScreenOnSelectableProperties, "Loading screen on selectable properties is not present");
+  //   // await browser.driver.sleep(sleepTime);
   // });
+
+  it('Correct translates', async () => {
+    const disciplineLabel = page.getDisciplineLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      disciplineLabel,
+      'Discipline'
+    );
+
+    const fittingsLabel = page.getFittingsLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      fittingsLabel,
+      'Fittings'
+    );
+
+    const productlineLabel = page.getProductLineLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      productlineLabel,
+      'Product line'
+    );
+
+    const typeLabel = page.getTypeLabel();
+    await browserWaitHelper.verifyElementTextPresence(typeLabel, 'Type');
+
+    const incomingLabel = page.getIncomingLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      incomingLabel,
+      'Incoming Ø'
+    );
+
+    const outgoingLabel = page.getOutgoingLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      outgoingLabel,
+      'Outgoing Ø'
+    );
+
+    const placeholderList = page.getPlaceholders();
+    for (let i = 0; i < (await placeholderList.count()); i++) {
+      expect(
+        await placeholderList.get(i).getAttribute(dataPlaceholder)
+      ).toEqual('Search/select');
+    }
+
+    const emptyMessages = page.getEmptyMessages();
+    for (let i = 0; i < (await emptyMessages.count()); i++) {
+      const emptyMessage = emptyMessages.get(i);
+      await browserWaitHelper.verifyElementTextPresence(
+        emptyMessage,
+        'No product line selected'
+      );
+    }
+
+    const okButtonAriaLabelAttribute = page.getOkButton();
+    await browserWaitHelper.verifyElementTextPresence(
+      okButtonAriaLabelAttribute,
+      'Place'
+    );
+
+    const cancelButtonAriaLabelAttribute = page.getCancelButton();
+    await browserWaitHelper.verifyElementTextPresence(
+      cancelButtonAriaLabelAttribute,
+      'Cancel'
+    );
+  });
 });
