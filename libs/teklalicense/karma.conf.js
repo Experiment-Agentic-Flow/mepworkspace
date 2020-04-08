@@ -9,14 +9,17 @@ module.exports = function (config) {
   config.set({
     ...baseConfig,
     coverageIstanbulReporter: {
-      dir: join(__dirname, '../coverage/teklalicense'),
-      reports: ['html', 'lcovonly', 'text-summary'],
-      fixWebpackSourcePaths: true
-    },
-    thresholds: {
-      emitWarning: false,
-      global: {
-        branches: 68,
+      ...baseConfig.coverageIstanbulReporter,
+      dir: join(__dirname, '../../coverage/libs/teklalicense'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          // TODO: will change it later
+          statements: 80,
+          branches: 60,
+          functions: 80,
+          lines: 80,
+        }
       }
     }
   });

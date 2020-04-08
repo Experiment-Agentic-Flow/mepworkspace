@@ -13,10 +13,10 @@ describe('TeklaLicenseService', () => {
       return '';
     },
     get productSKUs() {
-      return [{ sku: 'SUB-TRUEST-12M', product: 'TRUEST' }, { sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET' }];
+      return [{ sku: 'Twine', product: 'Twine' }, { sku: 'Twine', product: 'Twine' }];
     },
     get trialproductSKUs() {
-      return [{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST' }, { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' }];
+      return [{ sku: 'Twine', product: 'Twine' }, { sku: 'Twine', product: 'Twine' }];
     }
   };
 

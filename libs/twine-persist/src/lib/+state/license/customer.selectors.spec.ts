@@ -1,91 +1,67 @@
-// import { UKSettings} from '@hcworkspace/data-models/estimate-models';
-// import { customerQuery } from './customer.selectors';
-// import { Customer } from '@hcworkspace/teklalicense';
+import { UKSettings} from '@hcworkspace/data-models/estimate-models';
+import { customerQuery } from './customer.selectors';
+import { Customer } from '@hcworkspace/teklalicense';
 
-// TODO: fix - customer model data
-// describe('Customer Selectors', () => {
-//   const ERROR_MSG = 'No Error Available';
-//   const getCustomerId = it => it['accountId'];
+describe('Customer Selectors', () => {
+  const ERROR_MSG = 'No Error Available';
+  const getCustomerId = it => it['accountId'];
 
-//   let storeState;
-//   let storeStateNotLoaded;
+  let storeState;
 
-//   beforeEach(() => {
+  beforeEach(() => {
 
-//     const createCustomer = (accountId: string, accountName = ''): Customer => ({
-//       accountId,
-//       accountName: accountName || `name-${accountId}`,
-//       expiration: '',
-//       licenseState: 1,
-//       sku: 'SUB-TRUEST-12M',
-//       uuid: ''
-//     });
+    const createCustomer = (): Customer => ({
+      profile_id: '11',
+      person_id: '12',
+      organization_id: '123',
+      organization_name: 'test',
+      profile_status: 'CanUseTeklaServices',
+      profile_trimbleId: '123-ab4234-21'
+    });
 
 
-//     storeState = {
-//       customer: {
-//         list: [
-//           createCustomer('123', 'foo'),
-//           createCustomer('456', 'bar'),
-//           createCustomer('879', 'foobar')
-//         ],
-//         selectedId: '456',
-//         error: ERROR_MSG,
-//         loaded: true,
-//         companySettings: {
-//           region: 'UK',
-//           tenant: '123',
-//           regionSettings: <UKSettings>{
-//             luckinsIdentifier: "1222312313",
-//             contractManagementEnabled: true
-//           }
-//         },
-//         isCompanySettingsPending: false
-//       }
-//     };
+    storeState = {
+      customer: {
+        list: createCustomer(),
+        selectedId: '456',
+        error: ERROR_MSG,
+        loaded: true,
+        companySettings: {
+          region: 'UK',
+          tenant: '123',
+          regionSettings: <UKSettings>{
+            luckinsIdentifier: "1222312313",
+            contractManagementEnabled: true
+          }
+        },
+        isCompanySettingsPending: false
+      }
+    };
+  });
 
-//     storeStateNotLoaded = {
-//       customer: {
-//         list: [
-//           createCustomer('123', 'foo'),
-//           createCustomer('456', 'bar'),
-//           createCustomer('879', 'foobar')
-//         ],
-//         selectedId: false,
-//         error: ERROR_MSG,
-//         loaded: false,
-//         companySettings: null,
-//         isCompanySettingsPending: false
-//       }
-//     };
-//   });
+  describe('Customer Selectors', () => {
+    it('getAllCustomer() should return the list of Customer', () => {
+      const results = customerQuery.getAllCustomer(storeState);
 
-//   describe('Customer Selectors', () => {
-//     it('getAllCustomer() should return the list of Customer', () => {
-//       const results = customerQuery.getAllCustomer(storeState);
-//       const selId = getCustomerId(results[1]);
+      expect(results).toBeDefined();
+    });
 
-//       expect(results.length).toBe(3);
-//       expect(selId).toBe('456');
-//     });
+    // it('getSelectedCustomer() should return the selected Entity', () => {
+    //   const result = customerQuery.getSelectedCustomer(storeState);
 
-//     it('getSelectedCustomer() should return the selected Entity', () => {
-//       const result = customerQuery.getSelectedCustomer(storeState);
-//       const selId = getCustomerId(result);
+    //   expect(result).toBeDefined();
+    // });
 
-//       expect(selId).toBe('456');
-//     });
+    it("getLoaded() should return the current 'loaded' status", () => {
+      const result = customerQuery.getLoaded(storeState);
 
-//     it("getLoaded() should return the current 'loaded' status", () => {
-//       const result = customerQuery.getLoaded(storeState);
+      expect(result).toBe(true);
+    });
 
-//       expect(result).toBe(true);
-//     });
+    it("getError() should return the current 'error' storeState", () => {
+      const result = customerQuery.getError(storeState);
 
-//     it("getError() should return the current 'error' storeState", () => {
-//       const result = customerQuery.getError(storeState);
-
-//       expect(result).toBe(ERROR_MSG);
-//     });
-//   });
-// });
+      expect(result).toBe(ERROR_MSG);
+    });
+  });
+});

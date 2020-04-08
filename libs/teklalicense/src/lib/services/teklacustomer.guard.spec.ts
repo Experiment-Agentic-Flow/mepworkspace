@@ -1,15 +1,13 @@
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { TeklaCustomerGuard } from './teklacustomer.guard';
 import { Router, UrlTree } from '@angular/router';
 import { readFirst, cold, hot } from '@nrwl/nx/testing';
 import { Observable, of } from 'rxjs';
-import { TeklaLicenseApi } from './../publicapi/teklaLicenseApi';
-import { Customer } from '@hcworkspace/data-models/estimate-models';
+import { TeklaLicenseApi, Customer } from '@hcworkspace/teklalicense';
 
-// TODO: fix - customer model change
-xdescribe('TeklaCustomerGuard', () => {
-
+describe('TeklaCustomerGuard', () => {
   let gguard: TeklaCustomerGuard;
+
   class RouterStub {
     parseUrl(url: string): Observable<UrlTree> {
       return of(new UrlTree());
@@ -17,20 +15,20 @@ xdescribe('TeklaCustomerGuard', () => {
   }
 
   const customer: Customer = {
-    accountId: '123',
-    accountName: 'foo',
-    expiration: null,
-    licenseState: 123,
-    sku: 'sku',
-    uuid: 'uuid'
+    profile_id: '11',
+    person_id: '12',
+    organization_id: '123',
+    organization_name: 'test',
+    profile_status: 'CanUseTeklaServices',
+    profile_trimbleId: '123-ab4234-21'
   };
 
   const appApi: TeklaLicenseApi = <any>{
     get validAuthentication$() { return of(null); },
-    loadAll() { },
+    customerLoadAll() { },
     selectCustomer(id: string) { },
     selectCurrentCustomer(customer: Customer) { },
-    get loaded$() { return; },
+    get customerLoaded$() { return; },
     get customerCount$() { return; },
     get selectedCustomer$() { return; },
     get allCustomer$() { return; },
@@ -60,7 +58,7 @@ xdescribe('TeklaCustomerGuard', () => {
 
   it('should build return true when loaded', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
-    spyOnProperty(testFacade, 'loaded$').and.returnValue(hot('-ek', { e: false, k: true }));
+    spyOnProperty(testFacade, 'customerLoaded$').and.returnValue(hot('-ek', { e: false, k: true }));
     const expected$ = hot('--(d|))', { d: true });
 
     expect(gguard.waitforCustomersToLoad()).toBeObservable(expected$);
@@ -68,9 +66,7 @@ xdescribe('TeklaCustomerGuard', () => {
 
   it('should validate customer', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
-    spyOnProperty(testFacade, 'customerCount$').and.returnValue(hot('ee', { e: 1 }));
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: customer }));
-    spyOnProperty(testFacade, 'allCustomer$').and.returnValue(hot('pp', { p: [customer] }));
     spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: true }));
     spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', { k: customer }));
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: true }));
@@ -83,13 +79,10 @@ xdescribe('TeklaCustomerGuard', () => {
 
   it('should detect invalid customer', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
-    spyOnProperty(testFacade, 'customerCount$').and.returnValue(cold('ee', { e: 4 }));
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: null }));
-    spyOnProperty(testFacade, 'allCustomer$').and.returnValue(cold('-pp', { p: [customer, customer] }));
     spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: false }));
     spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(cold('kk', { k: null }));
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: false }));
-
 
     const expected$ = cold('-d', { d: false });
     expect(gguard.validateCustomer()).toBeObservable(expected$);
@@ -97,9 +90,7 @@ xdescribe('TeklaCustomerGuard', () => {
 
   it('should validate not selected', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
-    spyOnProperty(testFacade, 'customerCount$').and.returnValue(hot('ee', { e: 1 }));
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: customer }));
-    spyOnProperty(testFacade, 'allCustomer$').and.returnValue(hot('pp', { p: [customer] }));
     spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: false }));
     spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', { k: customer }));
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: false }));
@@ -111,9 +102,7 @@ xdescribe('TeklaCustomerGuard', () => {
 
   it('should validate on one customer', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
-    spyOnProperty(testFacade, 'customerCount$').and.returnValue(hot('ee', { e: 1 }));
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: null }));
-    spyOnProperty(testFacade, 'allCustomer$').and.returnValue(hot('pp', { p: [customer] }));
     spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: false }));
     spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', { k: customer }));
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: true }));
@@ -127,7 +116,7 @@ xdescribe('TeklaCustomerGuard', () => {
   it('canActivate should call wait for claim', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
     spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(hot('b', { b: true }));
-    spyOnProperty(testFacade, 'loaded$').and.returnValue(hot('k', { k: true }));
+    spyOnProperty(testFacade, 'customerLoaded$').and.returnValue(hot('k', { k: true }));
     spyOn(gguard, 'isValid').and.returnValue(hot('c', { c: true }));
 
     const expected$ = hot('d', { d: true });
@@ -140,15 +129,5 @@ xdescribe('TeklaCustomerGuard', () => {
     const expected$ = hot('-d)', { d: true });
     expect(gguard.isValid()).toBeObservable(expected$);
 
-  });
-
-  it('should cover more code', async () => {
-
-    spyOnProperty(appApi, 'selectedCustomer$').and.callFake(() => {
-      return cold('a', { a: null })
-    });
-
-    const res = await gguard.validateCustomer();
-    expect(res).toBeTruthy();
   });
 });

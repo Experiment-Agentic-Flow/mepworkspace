@@ -1,49 +1,39 @@
-// import {
-//   CustomerLoaded,
-//   CompanySettingsLoaded,
-//   LoadCompanySettings,
-//   CustomerLoadError,
-//   CustomerSelected
-// } from './customer.actions';
-// import { initialStateCust, customerReducer } from './customer.reducer';
-// import { CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
-// import { Customer, CustomerState } from '@hcworkspace/teklalicense';
+import { CustomerLoaded } from './customer.actions';
+import { initialStateCust, customerReducer } from './customer.reducer';
+import { Customer, CustomerState } from '@hcworkspace/teklalicense';
 
-// // TODO: fix - Customer model data
-// describe('Customer Reducer', () => {
-//   const getCustomerId = it => it['accountId'];
-//   let createCustomer;
+describe('Customer Reducer', () => {
+  const getCustomerId = it => it['accountId'];
+  let createCustomer;
 
-//   beforeEach(() => {
-//     createCustomer = (accountId: string, accountName = ''): Customer => ({
-//       accountId,
-//       accountName: accountName || `name-${accountId}`,
-//       expiration: '',
-//       licenseState: 1,
-//       sku: '',
-//       uuid: ''
-//     });
-//   });
+  beforeEach(() => {
+    createCustomer = (): Customer => ({
+      profile_id: '11',
+      person_id: '12',
+      organization_id: '123',
+      organization_name: 'test',
+      profile_status: 'CanUseTeklaServices',
+      profile_trimbleId: '123-ab4234-21'
+    });
+  });
 
-//   describe('valid Customer actions ', () => {
-//     it('should return set the list of known Customer', () => {
-//       const customers = [createCustomer('123', 'Company A'), createCustomer('xyz', 'Company B')];
-//       const action = new CustomerLoaded(customers);
-//       const result: CustomerState = customerReducer(initialStateCust, action);
-//       const selId: string = getCustomerId(result.list[1]);
+  describe('valid Customer actions ', () => {
+    it('should return set the list of known Customer', () => {
+      const customers = createCustomer('123', 'Company A');
+      const action = new CustomerLoaded(customers);
+      const result: CustomerState = customerReducer(initialStateCust, action);
 
-//       expect(result.loaded).toBe(true);
-//       expect(result.list.length).toBe(2);
-//       expect(selId).toBe('xyz');
-//     });
-//   });
+      expect(result.loaded).toBe(true);
+      expect(result.list).toBeDefined();
+    });
+  });
 
-//   describe('unknown action', () => {
-//     it('should return the initial state', () => {
-//       const action = {} as any;
-//       const result = customerReducer(initialStateCust, action);
+  describe('unknown action', () => {
+    it('should return the initial state', () => {
+      const action = {} as any;
+      const result = customerReducer(initialStateCust, action);
 
-//       expect(result).toBe(initialStateCust);
-//     });
-//   });
-// });
+      expect(result).toBe(initialStateCust);
+    });
+  });
+});
