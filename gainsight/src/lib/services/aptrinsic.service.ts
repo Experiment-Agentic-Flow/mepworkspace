@@ -11,7 +11,7 @@ export class AptrinsicService {
   public static readonly tagChangeFitting = 'Filters - Change Fitting';
   public static readonly tagNewFitting = 'New Fitting Selected';
 
-  public static readonly tagPlaceButtonName = 'Place';
+  public static readonly tagPlaceButtonName = 'place';
   public static readonly tagEditButtonName = 'Edit';
   public static readonly tagPlaceButton = 'Place used';
   public static readonly tagEditButton = 'Edit used';
@@ -28,6 +28,9 @@ export class AptrinsicService {
   public static readonly tagError = 'error';
   public static readonly tagWarning = 'warning';
   public static readonly tagError404 = '404';
+  public static readonly tagScrollBarUsed = 'Scroll bar used';
+  public static readonly tagPageNumber = 'Page No.';
+  public static readonly tagSelectedElementIndex = 'Selected item index';
 
   readonly aptrinsic = 'aptrinsic';
 

@@ -23,6 +23,7 @@ import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
   styleUrls: ['./product-list.component.scss']
 })
 export class ProductListComponent implements OnInit {
+  public static readonly pageSize = 11;
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
@@ -32,7 +33,7 @@ export class ProductListComponent implements OnInit {
   readonly availableElementsDisplayedNumber = 7;
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
-
+  indexCounter = 1;
   customStore: CustomStore;
   isPumpSelector = false;
   selectedRowItem: any;
@@ -87,6 +88,9 @@ export class ProductListComponent implements OnInit {
     this.setShowLoadingScreen();
   }
 
+  /**
+   * Sets edit product
+   */
   setEditProduct() {
     this.productsStore
       .pipe(select(fromPSState.getEditProduct))
@@ -97,6 +101,9 @@ export class ProductListComponent implements OnInit {
       });
   }
 
+  /**
+   * Sets manufacturers list
+   */
   setManufacturersList() {
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
@@ -108,6 +115,9 @@ export class ProductListComponent implements OnInit {
       });
   }
 
+  /**
+   * Sets show loading screen
+   */
   setShowLoadingScreen() {
     this.filtersStore
       .pipe(select(fromPSState.getProductListLoadingScreen))
@@ -130,7 +140,14 @@ export class ProductListComponent implements OnInit {
       this.selectedRowItem = event.rowElement;
       this.selectedRowItem.classList.add(util.selectedItemCss);
     }
-    const selectedItem = this.selectedRowItem ? event.data : null;
+
+    let selectedItem = this.selectedRowItem ? event.data : null;
+
+    if (selectedItem && event && event.component) {
+      let editProductIndex = event.component.getRowIndexByKey(selectedItem.id);
+      selectedItem = { ...selectedItem, index: ++editProductIndex };
+    }
+
     this.dispatchSelectedElement(selectedItem);
   }
 
@@ -149,7 +166,7 @@ export class ProductListComponent implements OnInit {
     }
 
     // get edit element from data grid
-    const editProductIndex = event.component.getRowIndexByKey(
+    let editProductIndex = event.component.getRowIndexByKey(
       this.editProduct.id
     );
     const preselectedRow = event.component.getRowElement(editProductIndex);
@@ -172,7 +189,10 @@ export class ProductListComponent implements OnInit {
     this.validationLoadData.firstTimeEdit = false;
 
     // dispacth the selected element
-    this.dispatchSelectedElement(preselectRowData);
+    this.dispatchSelectedElement({
+      ...preselectRowData,
+      index: ++editProductIndex
+    });
 
     if (editProductIndex <= this.middleAditionalIndex) {
       return;
@@ -294,6 +314,7 @@ export class ProductListComponent implements OnInit {
                 }
               );
             }
+
             entities = entities.concat(result.entitiesResulted);
             validationLoadData.isNextPage = !!result.isNextPage;
 
