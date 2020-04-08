@@ -1,5 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { NavigationElement } from '../../models/navigation-list.model';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-navigation-sidebar',
@@ -8,7 +9,8 @@ import { NavigationElement } from '../../models/navigation-list.model';
 })
 export class NavigationSidebarComponent implements OnInit {
 
-  @Input() navData: NavigationElement[];
+  @Input() navData$: Observable<NavigationElement[]>;
+
 
   constructor() { }
 
