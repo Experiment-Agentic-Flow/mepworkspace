@@ -1,3 +1,4 @@
+import {ActiveArea} from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
 import { Component, OnInit, ViewChild } from '@angular/core';
@@ -82,7 +83,7 @@ export class ItemManagerComponent implements OnInit {
   deleteButtonClick() {
     this.isBenignClick = true;
   }
-  
+
   newFolderButtonClick() {
     
   }

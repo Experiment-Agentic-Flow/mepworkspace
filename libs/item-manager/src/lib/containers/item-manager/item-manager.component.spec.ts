@@ -412,7 +412,8 @@ describe('ItemManagerComponent', () => {
           isItemList: false,
           partList: [],
           parentFolders: [],
-          childFolders: []
+          childFolders: [],
+          takeoffLists:[]
         },
         {
           id: 'notActiveId',
@@ -422,9 +423,10 @@ describe('ItemManagerComponent', () => {
           isItemList: false,
           partList: [],
           parentFolders: [],
-          childFolders: []
+          childFolders: [],
+          takeoffLists: []
         }
-      ]
+      ];
 
       component.upsert("folder", "newFolderName", true);
 

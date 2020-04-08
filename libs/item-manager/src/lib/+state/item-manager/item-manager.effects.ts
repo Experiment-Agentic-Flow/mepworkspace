@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 
 @Injectable()
 export class ItemManagerEffects {
-  constructor(private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>, private dataPersistence: DataPersistence<ItemManagerPartialState>, 
+  constructor(private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>, private dataPersistence: DataPersistence<ItemManagerPartialState>,
     private translocoService: TranslocoService, private itemManagerService: ItemManagerService) {}
 
   loadFolder$ = createEffect(() => this.actions$.pipe(
@@ -29,7 +29,7 @@ export class ItemManagerEffects {
       )
     })
   ))
-  
+
   saveFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.saveFolder.type),
     concatMap( action => {
@@ -61,6 +61,22 @@ export class ItemManagerEffects {
         })
       );
     })
-  ))
+  ));
+
+  loadTakeoffLists$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadTakeoffLists.type),
+    concatMap(action => {
+      return  this.itemManagerService.loadTakeoffLists().pipe(
+        map(takeoffLists => {
+          return ItemManagerActions.loadTakeoffListsSuccess(takeoffLists);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.loadTakeoffListsFailed(this.translocoService.translateObject('itemManager.loadTakeoffListsError'))
+          );
+        })
+      );
+    })
+  ));
 
 }

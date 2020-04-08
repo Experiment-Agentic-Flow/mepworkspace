@@ -1,4 +1,5 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { ActiveArea } from '../../../../../item-manager/src/lib/models/active-area';
 import { NavigationElement } from '../../models/navigation-list.model';
 import { Observable } from 'rxjs';
 
@@ -17,4 +18,7 @@ export class NavigationSidebarComponent implements OnInit {
   ngOnInit() {
   }
 
+  selectActiveArea(selectedArea: ActiveArea) {
+    this.itemSelected.emit(selectedArea);
+  }
 }
