@@ -28,24 +28,13 @@
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar [navData]="navData"></mep-navigation-sidebar>
+      <mep-navigation-sidebar [navData$]="navDataItems$"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
-      <itemmanager-content-pane *ngIf="folderIdFromRoute != null" [folders]="folders" [itemLists]="itemLists" 
-        (onClickElement)="setActiveElement($event)" [activeElement]="activeElement" 
-        (setHasNewElement)="setHasNewElement($event)" [hasNewElement]="hasNewElement">
-      </itemmanager-content-pane>
-      <mep-item-list *ngIf="folderIdFromRoute == null"></mep-item-list>
+      <router-outlet></router-outlet>
     </div>
   </div>
 
-  <dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="true" class="itemManagerDxPopup" [showCloseButton]="true"
-  [visible]="modalParameters" (onHidden)="onModalHidden($event)">
-
-  <div *dxTemplate="let data of 'content'">
-    <mep-itemmanagermodal [data]="modalParameters"></mep-itemmanagermodal>
-  </div>
-</dx-popup>
+ 
   
 </div>

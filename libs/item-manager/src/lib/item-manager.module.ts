@@ -17,6 +17,8 @@ import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
+import { ItemLibraryComponent } from './containers/item-library/item-library.component';
+import { ItemManagerRoutingModule } from './item-manager-routing.module';
 
 @NgModule({
   imports: [
@@ -28,10 +30,11 @@ import { ItemManagerModalComponent } from './components/itemmanagermodal/itemman
     DxPopupModule,
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
-    FormsModule
+    FormsModule,
+    ItemManagerRoutingModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent]
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent, ItemLibraryComponent]
 })
 export class ItemManagerModule {
 

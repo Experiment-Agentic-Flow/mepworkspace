@@ -26,6 +26,7 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { ItemManagerGuard } from 'libs/item-manager/src/lib/services/item-manager.guard';
 import { ItemManagerComponent } from 'libs/item-manager/src/lib/containers/item-manager/item-manager.component';
+import { itemManagerRoutes } from 'libs/item-manager/src/lib/item-manager-routing.module';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -74,20 +75,9 @@ const appRoutes: Routes = [
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
     { 
-        path: 'itemmanager', // This path is so we can have an empty itemmanager path and use the same path (directly below)
-        redirectTo: 'itemmanager/',
-        pathMatch: 'full'
-    },
-    {   
-        path: 'itemmanager/:folderId', 
-        component: ItemManagerComponent,
-        canActivate: [MepFeatureGuard, ItemManagerGuard] 
-    },
-    {   
-        path: 'itemmanager/lists/:listId', 
-        component: ItemManagerComponent,
-        canActivate: [MepFeatureGuard, ItemManagerGuard]
-    },
+        path: 'itemmanager', 
+        children: [...itemManagerRoutes]
+    },   
     {
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],

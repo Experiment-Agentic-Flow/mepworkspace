@@ -1,15 +1,9 @@
 <div class="navigation-sidebar">
   <ul class="nav-list">
-    <li class="nav-link" *ngFor="let link of navData">
-      <!-- <span>
-        {{ t('itemLibrary') }}
-      </span> -->
-      <a href="{{link.path}}">{{link.name}}</a>
+    <li class="nav-link" *ngFor="let link of navData$ | async">
+      <a routerLink="/{{link.path}}" routerLinkActive="active"  id={{link.name}}>
+        {{link.name}}
+      </a>
     </li>
-    <!-- <li class="nav-link">
-      <span>
-        {{sidebar.assemblyLibrary}}
-      </span>
-    </li> -->
   </ul>
 </div>

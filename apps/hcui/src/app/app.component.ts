@@ -132,7 +132,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onCurrentRouteChanged(route) {
     this.isMenuHidden = this.hideMenu(route);
-    this.itemManager = route.startsWith('/itemmanager');
+    this.itemManager = route.startsWith('/itemmanager')  || route.startsWith('/takeofflists');
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
   }
