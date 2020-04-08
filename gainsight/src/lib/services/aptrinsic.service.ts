@@ -22,6 +22,12 @@ export class AptrinsicService {
   public static readonly tagDiameter2 = 'Diameter 2';
   public static readonly tagManufacturer = 'Manufacturer';
   public static readonly tagId = 'Product Id';
+  public static readonly tagErrorEvent = 'Error handling';
+  public static readonly tagType = 'Type';
+  public static readonly tagInfo = 'Information';
+  public static readonly tagError = 'error';
+  public static readonly tagWarning = 'warning';
+  public static readonly tagError404 = '404';
 
   readonly aptrinsic = 'aptrinsic';
 
