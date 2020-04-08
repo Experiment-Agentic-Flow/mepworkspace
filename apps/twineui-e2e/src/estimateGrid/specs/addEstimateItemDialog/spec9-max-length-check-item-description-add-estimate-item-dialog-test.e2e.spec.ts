@@ -37,7 +37,7 @@ describe("Max length check takeoff item description", () => {
   });
 
   it("Test01 - Description field has to accept upto 300 characters", async () => {
-    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0, generateUniqueName(300));
+    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0, generateUniqueName(300)); 
     expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 

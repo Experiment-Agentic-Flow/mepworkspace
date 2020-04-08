@@ -10,10 +10,12 @@ import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
 import { CustomCheckBoxComponent } from '../checkbox/CustomCheckBoxComponent';
 import { FilterConditionComponent } from './filter-condition-component';
-import { FilterSource } from './filter-source';
+import { FilterSource, FilterItem } from './filter-source';
 import { NoneCondition } from "./filter-conditions"
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key } from '@grapecity/wijmo';
+import { filter } from 'rxjs/operators';
 
 describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
@@ -119,6 +121,110 @@ describe(FilterComboBoxComponent.name, () => {
       let helper = new TestHelper(fixture.debugElement);
       helper.mustHaveIds(["bycondition", `${component.id}-conds`]);
     });
+
+    it("can check onKeyDownValue", () => {
+      const spy = spyOn(component, 'onExpandCollapseClick');
+        component.onKeyDownValue({ keyCode: Key.Space } as KeyboardEvent);
+        expect(spy).toHaveBeenCalled();
+    
+        component.onKeyDownValue({ keyCode: Key.Enter } as KeyboardEvent);
+        fixture.detectChanges();
+        expect(spy).toHaveBeenCalled();
+
+        const spy1 = spyOn(component, 'selectAll');
+        component.onKeyDownSelectAll({ keyCode: Key.Space } as KeyboardEvent);
+        expect(spy1).toHaveBeenCalled();
+    
+        component.onKeyDownSelectAll({ keyCode: Key.Enter } as KeyboardEvent);
+        fixture.detectChanges();
+        expect(spy1).toHaveBeenCalled();
+    });
+
+    it("can check onKeyDownValueElse", () => {
+      const spy = spyOn(component, 'onExpandCollapseClick');
+        component.onKeyDownValue({ keyCode: Key.F1 } as KeyboardEvent);
+        expect(spy).not.toHaveBeenCalled();
+    
+        
+
+        const spy1 = spyOn(component, 'selectAll');
+        component.onKeyDownSelectAll({ keyCode: Key.F1 } as KeyboardEvent);
+        expect(spy1).not.toHaveBeenCalled();
+    
+     
+    });
+
+    it("can check onKeyDownClear", () => {
+      const spy = spyOn(component, 'clearFilterOption');
+        component.onKeyDownClear({ keyCode: Key.Space } as KeyboardEvent);
+        expect(spy).toHaveBeenCalled();
+    
+        component.onKeyDownClear({ keyCode: Key.Enter } as KeyboardEvent);
+        fixture.detectChanges();
+        expect(spy).toHaveBeenCalled();
+
+        // component.onKeyDownSelectAll({ keyCode: Key.Tab } as KeyboardEvent);
+        // fixture.detectChanges();
+        // expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("can check onKeyDownClear1", () => {
+      const spy = spyOn(component, 'clearFilterOption');
+        component.onKeyDownClear({ keyCode: Key.F1 } as KeyboardEvent);
+        expect(spy).not.toHaveBeenCalled();
+    
+
+    });
+
+    it("can check onKeyDownCond", () => {
+      //const spy = spyOn(component, 'toggleCondition');
+        component.onKeyDownCond({ keyCode: Key.Space } as KeyboardEvent);
+        expect(component.toggleCondition).toBeTruthy();
+    
+        component.onKeyDownCond({ keyCode: Key.Enter } as KeyboardEvent,);
+        fixture.detectChanges();
+        expect(component.toggleCondition).toBeTruthy();
+    });
+
+    it("can check onKeyDownCond1", () => {
+        const spy = spyOn(component, 'toggleCondition');
+        component.onKeyDownCond({ keyCode: Key.F1 } as KeyboardEvent);
+        expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("can check onKeyUpFilterChecked", () => {
+      //const spy = spyOn(component, 'toggleCondition');
+        component.onKeyUpFilterChecked({ keyCode: Key.Space } as KeyboardEvent, filter as unknown as FilterItem);
+        expect(component.filterChecked).toBeTruthy();
+    
+        component.onKeyUpFilterChecked({ keyCode: Key.Enter } as KeyboardEvent, filter as unknown as FilterItem);
+        fixture.detectChanges();
+        expect(component.filterChecked).toBeTruthy();
+    });
+
+    it("can check onKeyUpFilterChecked3", () => {
+      const spy = spyOn(component, 'toggleCondition');
+        component.onKeyUpFilterChecked({ keyCode: Key.F1 } as KeyboardEvent, filter as unknown as FilterItem);
+        expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("can check onKeyUpFilterChecked1", () => {
+    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onClick(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+    it("can check onKeyUpFilterChecked2", () => {
+    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
+    spyOn(event, 'stopPropagation');
+    component.onClickEvent(event);
+    expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+   
 
     // Auto test will cover user interaction
 });

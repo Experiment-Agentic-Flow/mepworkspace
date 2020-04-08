@@ -42,7 +42,7 @@ describe("Newly created Estimate Validations", () => {
 
   it("Test02 - Verify the more menu content of an estimate", async () => {
     expect(await estimateLandingPage.getMoreMenuOptions(0)).toEqual(jsonEstimatesLandingPageData.moreMenu.delete);
-  });
+  }); 
 
   it("Test03 - Clicking on an estimate should take the user to respective estimate grid", async () => {
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
