@@ -1,3 +1,4 @@
+import {ActiveArea} from '../../models/active-area';
 import {TakeoffList} from '../../models/takeoff-list.model';
 import { ItemManagerState, initialState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
@@ -15,7 +16,8 @@ describe('Item Manager Reducer', () => {
       isItemList: false,
       partList: [],
       parentFolders: [],
-      childFolders: []
+      childFolders: [],
+      takeoffLists:[]
     };
   });
 
@@ -31,7 +33,7 @@ describe('Item Manager Reducer', () => {
         const initialState : ItemManagerState = <any>{
           id: folderId,
           childFolders: [testFolder, testFolder2]
-        }
+        };
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
         expect(newState.childFolders.length).toBe(2);
         expect(newState.childFolders).toEqual([testFolder, testFolder2]);
@@ -98,6 +100,32 @@ describe('Item Manager Reducer', () => {
 
           expect(newState.takeoffLists.length).toBe(mockTakeoffLists.length);
       })
+    });
+
+    describe('Set Selected Area', () => {
+      it('should set the active area into store', () => {
+        const selectedArea = ActiveArea.TakeoffLists;
+        const initialState : ItemManagerState = <any>{
+          activeArea : null
+        };
+
+        const action = ItemManagerActions.setActiveArea(selectedArea);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.activeArea).toBe(selectedArea);
+      });
+    });
+
+    describe('Set Selected Item', () => {
+      it('should set the selected item into store', () => {
+        const selectedId: string = '10001';
+        const initialState : ItemManagerState = <any>{
+          selectedId: ''
+        };
+
+        const action = ItemManagerActions.setSelectedItem(selectedId);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.selectedId).toBe(selectedId);
+      });
     });
 
     describe('Unknown Action', () => {

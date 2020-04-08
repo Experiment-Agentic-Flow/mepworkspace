@@ -4,7 +4,7 @@
       <!-- <span>
         {{ t('itemLibrary') }}
       </span> -->
-      <a href="{{link.path}}">{{link.name}}</a>
+      <a href="{{link.path}}" (click)="selectActiveArea(link.area)">{{link.name}}</a>
     </li>
     <!-- <li class="nav-link">
       <span>

@@ -1,3 +1,4 @@
+import {ActiveArea} from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 
@@ -61,6 +62,16 @@ export const loadTakeoffListsFailed = createAction(
     (payload: any) => ({payload})
 );
 
+export const setActiveArea = createAction(
+    '[Item Manager] Set Active Area',
+    (payload: any) => ({payload})
+);
+
+export const setSelectedItem = createAction(
+    '[Item Manager] Set Selected Item',
+    (payload: any) => ({payload})
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -73,7 +84,9 @@ const allItemManagerActions = union({
   editFolderError,
   loadTakeoffLists,
   loadTakeoffListsSuccess,
-  loadTakeoffListsFailed
+  loadTakeoffListsFailed,
+  setActiveArea,
+  setSelectedItem
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
