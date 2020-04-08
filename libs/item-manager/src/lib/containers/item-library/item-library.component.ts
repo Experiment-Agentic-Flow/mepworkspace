@@ -29,7 +29,8 @@ export class ItemLibraryComponent implements OnInit {
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  idFromRoute: string = null;
+  folderIdFromRoute: string = null;
+  listIdFromRoute: string = null;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -50,11 +51,15 @@ export class ItemLibraryComponent implements OnInit {
     console.log(this.route.snapshot)
 
     this.route.paramMap.subscribe(pMap => { 
-      this.idFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
-     
-      if(this.idFromRoute != null && this.idFromRoute != "") {
-        this.itemManagerFacade.loadFolder(this.idFromRoute);
-      }     
+      this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
+      this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
+
+      if(this.folderIdFromRoute != null && this.folderIdFromRoute != "") {
+        this.itemManagerFacade.loadFolder(this.folderIdFromRoute);
+      }
+      else if(this.listIdFromRoute != null && this.listIdFromRoute != "") {
+        this.itemManagerFacade.loadFolder(this.listIdFromRoute);
+      }
       else {
         this.itemManagerFacade.loadFolder("");
       }

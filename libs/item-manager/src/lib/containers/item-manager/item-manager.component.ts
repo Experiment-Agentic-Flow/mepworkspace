@@ -30,8 +30,7 @@ export class ItemManagerComponent implements OnInit {
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  folderIdFromRoute: string = null;
-  listIdFromRoute: string = null;
+  showList = false;
   breadcrumbArray = [];
   navDataItems$: Observable<{ name: string, path: string}[]>;
 
@@ -51,15 +50,18 @@ export class ItemManagerComponent implements OnInit {
   }
 
   ngOnInit() {
-    
+    this.itemManagerFacade.currentFolderInfo$
+    .pipe(takeWhile(() => this.alive))
+    .subscribe(ItemManagerObject => {
+      this.populateBreadcrumbs(ItemManagerObject);
+    });
+
+    this.route.paramMap.subscribe(pMap => { 
+      const listId = pMap.get('listId'); 
+      this.showList = listId !== null && listId.length > 0; 
+    })
+
   }
-
-  ngOnDestroy() {
-   
-  }
-
-  
-
  
   populateBreadcrumbs(ItemManagerObject: ItemManagerObject) {
     let crumbs = [];
@@ -72,14 +74,6 @@ export class ItemManagerComponent implements OnInit {
 
       this.breadcrumbArray = crumbs;
   }
-
-
-
- 
-
- 
-
-  
 
   editButtonClick() {
     
