@@ -8,6 +8,7 @@ import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondar
 import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
 import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
+import { browser } from 'protractor';
 
 describe('Verify Adding Custom Item to Takeoff', () => {
   const estimateName = generateUniqueName('Custom Item e2e');
