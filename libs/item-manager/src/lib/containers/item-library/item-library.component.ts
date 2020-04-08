@@ -48,8 +48,6 @@ export class ItemLibraryComponent implements OnInit {
         this.populateChildFolders(ItemManagerObject);
     });
 
-    console.log(this.route.snapshot)
-
     this.route.paramMap.subscribe(pMap => { 
       this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
       this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
