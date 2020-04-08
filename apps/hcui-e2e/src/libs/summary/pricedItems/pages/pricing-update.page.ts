@@ -1,5 +1,4 @@
-import { browser, by, promise, WebElement } from 'protractor';
-import { PricedItemsPage, PricedItemsGridColumns } from './priced-items.page';
+import { browser, by } from 'protractor';
 
 export class PricingUpdatePage {
     pricingUpdateInfoBox = browser.element(by.css('[data-test="price-update-information"]'));
