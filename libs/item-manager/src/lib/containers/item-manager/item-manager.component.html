@@ -40,10 +40,10 @@
   </div>
 
   <dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="true" id="ItemManagerModal" [showCloseButton]="true"
+  [closeOnOutsideClick]="true" class="itemManagerDxPopup" [showCloseButton]="true"
   [visible]="modalParameters" (onHidden)="onModalHidden($event)">
 
-  <div class="breakdown-popup-content" *dxTemplate="let data of 'content'">
+  <div *dxTemplate="let data of 'content'">
     <mep-itemmanagermodal [data]="modalParameters"></mep-itemmanagermodal>
   </div>
 </dx-popup>
