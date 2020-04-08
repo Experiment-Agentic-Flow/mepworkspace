@@ -63,4 +63,20 @@ export class ItemManagerEffects {
     })
   ))
 
+  loadTakeoffLists$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadTakeoffLists.type),
+    concatMap(action => {
+      return  this.itemManagerService.loadTakeoffLists().pipe(
+        map(takeoffLists => {
+          return ItemManagerActions.loadTakeoffListsSuccess(takeoffLists);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.loadTakeoffListsFailed(this.translocoService.translateObject('itemManager.loadTakeoffListsError'))
+          );
+        })
+      );
+    })
+  ))
+
 }
