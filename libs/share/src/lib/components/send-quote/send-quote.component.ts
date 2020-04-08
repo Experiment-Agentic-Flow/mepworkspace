@@ -27,6 +27,8 @@ export class SendQuoteComponent implements OnInit {
   attachedFiles: File[] = []; // Separate array of the raw (pre-base64 conversion) "File" types so we can keep track of their size
   totalFileSizeMB;
 
+  maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
+
 
   constructor() { }
   constructor(private translocoService: TranslocoService) { }
@@ -41,7 +43,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   submitForm(form: NgForm){
-    if(form.valid && this.totalFileSizeMB < 25 && this.allFilesUnderLimit()){
+    if(form.valid && this.totalFileSizeMB < 25 && this.allFilesUnderLimit() && this.attachedFiles.length <= this.maxNumAttachments){
       this.sendQuote();
       return true;
     }

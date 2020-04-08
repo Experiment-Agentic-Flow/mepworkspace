@@ -136,8 +136,8 @@ subject, enforcing unuiqueness w/directive-->
         {{t('totalFilesTooLarge', { totalFileSizeMB: totalFileSizeMB.toFixed(2)}) }}
         <!-- Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB.toFixed(2)}}MB -->
       </div>
-      <div class="t-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB <= 25 && sendQuoteModel.attachments.length > 50">
-        {{t('tooManyAttachments')}}
+      <div class="t-input-error-message" *ngIf="allFilesUnderLimit() && totalFileSizeMB <= 25 && sendQuoteModel.attachments.length > maxNumAttachments">
+        {{t('tooManyAttachments', { maximum: maxNumAttachments })}}
       </div>
     </div>
 
