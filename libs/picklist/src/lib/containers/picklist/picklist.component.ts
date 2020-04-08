@@ -8,7 +8,6 @@ import { PicklistNavigationService } from '../../application-services/picklist-n
 import { Router } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-picklist',
@@ -29,10 +28,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
   selectedScheduleItems: PickListSetupViewModel[];
 
   constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService,
-    private scheduleItemsFacade: ScheduleItemsFacade, private translocoService: TranslocoService) {
+    private scheduleItemsFacade: ScheduleItemsFacade) {
 
     this.nextLocation$ = navService.menuItems$.pipe(
-      map(items => items.filter(i => i.text === this.translocoService.translate('menu.takeoff')).map(i => i.link))
+      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
     );
 
     const hasFinishedDeleting$ = this.picklistFacade.allPicklists$.pipe(
