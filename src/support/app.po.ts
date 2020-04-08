@@ -78,6 +78,16 @@ export class AppPage {
     return element.all(by.className('dx-dropdowneditor-icon'));
   }
 
+  async getSelectedFittingValue(): Promise<string> {
+    return this.getFittingsFilter()
+      .element(
+        by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')
+      )
+      .all(by.tagName('input'))
+      .first()
+      .getAttribute('value');
+  }
+
   getDropDown() {
     return element
       .all(

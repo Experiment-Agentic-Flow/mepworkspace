@@ -11,10 +11,10 @@ describe('Element Selector Basic', async () => {
   let index = 0;
   const localhost = 'http://localhost:4200/';
   const valueAttribute = 'ng-reflect-value';
-  const disabledAttribute = 'ng-reflect-disabled';
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
   const dxStateFocused = 'dx-state-focused';
+  const dxStateDisabled = 'dx-state-disabled';
   const sleepTime = 1500; // before 500
   const dataPlaceholder = 'data-dx_placeholder';
   const browserWaitHelper = new BrowserWaitHelper();
@@ -163,65 +163,69 @@ describe('Element Selector Basic', async () => {
     ).toContain(selectedTreeItem);
   });
 
-  // it('Should check if the value selected appears in the text box', async () => {
-  //   const selectSecondManufacturer = page.getManufacturer(1);
-  //   await browserWaitHelper.waitForElementToBeClickable(
-  //     selectSecondManufacturer
-  //   );
+  it('Should check if the value selected appears in the text box', async () => {
+    const selectSecondManufacturer = page.getManufacturer(1);
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectSecondManufacturer
+    );
 
-  //   await selectSecondManufacturer.click();
-  //   await browser.driver.sleep(sleepTime);
+    await selectSecondManufacturer.click();
+    await browser.driver.sleep(sleepTime);
 
-  //   const selectThirdManufacturer = page.getManufacturer(2);
-  //   await browserWaitHelper.waitForElementToBeClickable(
-  //     selectThirdManufacturer
-  //   );
+    const selectThirdManufacturer = page.getManufacturer(2);
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectThirdManufacturer
+    );
 
-  //   await selectThirdManufacturer.click();
-  //   await browser.driver.sleep(sleepTime);
+    await selectThirdManufacturer.click();
+    await browser.driver.sleep(sleepTime);
 
-  //   const selectionText = await page
-  //     .getTreeViewItem()
-  //     .get(2)
-  //     .getText();
+    const selectionText = await page
+      .getTreeViewItem()
+      .get(2)
+      .getText();
 
-  //   // console.log(await page.getSearchBox().first());
+    // console.log(await page.getSearchBox().first());
 
-  //   // expect(
-  //   //   await page
-  //   //     .getSearchBox()
-  //   //     .first()
-  //   //     .getText()
-  //   //   // .element(by.className('dx-texteditor-input'))
-  //   //   // .getText()
-  //   // ).toEqual(selectionText);
+    // expect(
+    //   await page
+    //     .getSearchBox()
+    //     .first()
+    //     .getText()
+    //   // .element(by.className('dx-texteditor-input'))
+    //   // .getText()
+    // ).toEqual(selectionText);
 
-  //   expect(
-  //     await page
-  //       .getSearchBox()
-  //       .first()
-  //       .getAttribute(valueAttribute)
-  //   ).toEqual(selectionText);
-  // });
+    expect(
+      await page
+        .getSearchBox()
+        .first()
+        .getAttribute(valueAttribute)
+    ).toEqual(selectionText);
+  });
 
-  // // OK CANCEL BUTTONS
-  // it('Should check if the button Place is disabled on start and Cancel is enabled', async () => {
-  //   expect(await page.getOkButton().getAttribute(disabledAttribute)).toBe(
-  //     'true'
-  //   );
-  //   expect(await page.getCancelButton().getAttribute(disabledAttribute)).toBe(
-  //     'false'
-  //   );
-  // });
+  // OK CANCEL BUTTONS
+  it('Should check if the button Place is disabled on start and Cancel is enabled', async () => {
+    const okButtonClasses = await page
+      .getOkButton()
+      .getAttribute(classAttribute);
+    const cancelButtonClasses = await page
+      .getCancelButton()
+      .getAttribute(classAttribute);
 
-  // it('Should check if place button is not disabled after selection', async () => {
-  //   await page.selectFirstItemOfEveryPickbox();
-  //   await browser.driver.sleep(sleepTime);
+    expect(okButtonClasses).toContain(dxStateDisabled);
+    expect(cancelButtonClasses).not.toContain(dxStateDisabled);
+  });
 
-  //   expect(await page.getOkButton().getAttribute(disabledAttribute)).toBe(
-  //     'false'
-  //   );
-  // });
+  it('Should check if place button is enabled after selection', async () => {
+    await page.selectFirstItemOfEveryPickbox();
+    await browser.driver.sleep(sleepTime);
+
+    const okButtonClasses = await page
+      .getOkButton()
+      .getAttribute(classAttribute);
+    expect(okButtonClasses).not.toContain(dxStateDisabled);
+  });
 
   // FILTERS
   it('Should check if the fitting is changed', async () => {
@@ -232,13 +236,7 @@ describe('Element Selector Basic', async () => {
     await fittingsFilter.click();
     await browser.driver.sleep(sleepTime);
 
-    const previousSelectedElement = await page
-      .getFittingsFilter()
-      .element(
-        by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')
-      )
-      .element(by.tagName('input'))
-      .getAttribute('value');
+    const previousSelectedElement = await page.getSelectedFittingValue();
 
     const selectSecondItem = page.getItem(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
@@ -246,13 +244,7 @@ describe('Element Selector Basic', async () => {
     await selectSecondItem.click();
     await browser.driver.sleep(sleepTime);
 
-    const currentSelectedElement = await page
-      .getFittingsFilter()
-      .element(
-        by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')
-      )
-      .element(by.tagName('input'))
-      .getAttribute('value');
+    const currentSelectedElement = await page.getSelectedFittingValue();
 
     expect(currentSelectedElement).not.toEqual(previousSelectedElement);
   });
