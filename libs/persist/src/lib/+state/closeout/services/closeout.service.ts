@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
-  FinalPricingPayloadModel, BreakdownPayloadModel, PersistConfig } from '@hcworkspace/data-models/estimate-models';
+  FinalPricingPayloadModel, BreakdownPayloadModel, PersistConfig, FinalPricingAdjustmentRequest, FinalPricingAdjustmentResponse } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({
@@ -74,7 +74,20 @@ export class CloseoutService {
     saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {
       return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', finalPricingPayloadModel);
     }
-    
+
+    adjustRentalEquipment(payload: FinalPricingPayloadModel) : Observable<FinalPricingAdjustmentResponse> {
+      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/rentalequipment', payload);
+    }
+
+    adjustGeneralExpense(payload: FinalPricingPayloadModel) : Observable<FinalPricingAdjustmentResponse> {
+      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/generalexpense', payload);
+    }
+
+    adjustSubContractor(payload: FinalPricingPayloadModel ) : Observable<FinalPricingAdjustmentResponse> {
+      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/subcontractor', payload);
+    }
+  
+      
   //END FINALPRICING
 
   //BEGIN BREAKDOWN
