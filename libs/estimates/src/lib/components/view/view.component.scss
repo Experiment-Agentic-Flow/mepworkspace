@@ -279,6 +279,7 @@ i.clickable {
     padding-right: 0px !important;
     display: inline;
   }
+
   .statusdropdown {
     cursor: pointer;
     display: inline;
@@ -293,6 +294,21 @@ i.clickable {
     .statusbutton {
       padding-left: 3px;
     }
+  }
+
+  .dropdown-menu.show {
+    width: 145px;
+    height: 142px;
+    padding: unset;
+    margin: unset;
+    border-radius: unset;
+  }
+
+  .dropdown-item {
+    width: 143px;
+    height: 30px;
+    padding: 5.03px 29.1px 5.97px 8px;
+    margin-top: 4px;
   }
 }
 
