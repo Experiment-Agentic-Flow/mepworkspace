@@ -353,6 +353,8 @@ describe('SendQuoteComponent', () => {
       value: {}
     };
 
+    component.totalFileSizeMB = 0;
+
     let result = component.submitForm(testForm);
     expect(result).toBeTruthy();
   }); 
