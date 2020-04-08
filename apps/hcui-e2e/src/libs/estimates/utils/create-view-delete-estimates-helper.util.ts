@@ -124,3 +124,11 @@ export async function deleteEstimate(...estimateNames) {
 
     await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
+
+export async function saveEditedEstimate(estimateName: string) {
+    const createEstimatePage = new CreateEstimatePopUpPage();
+    await createEstimatePage.enterEstimateName(estimateName);
+    await createEstimatePage.enterEstimateId(estimateName);
+    await createEstimatePage.saveEstimateAfterEdit(estimateName);
+    await browserWaitUntilInvisibilityOf(createEstimatePage.createEstimatePopup, 120000);
+}
