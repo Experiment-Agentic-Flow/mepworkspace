@@ -29,14 +29,14 @@
 </div>
 
 <dx-popup
-[width]="400" 
-[height]="'fit-content'" 
-[showTitle]="true" 
-title="{{'estimates.createEstimate' | transloco}}" 
+[width]="400"
+[height]="'auto'"
+[showTitle]="true"
+title="{{'estimates.createEstimate' | transloco}}"
 [dragEnabled]="false"
-[closeOnOutsideClick]="false" 
-[visible]="isEstimatePopupVisible$ | async" 
-id="popupCreateEstimate" 
+[closeOnOutsideClick]="false"
+[visible]="isEstimatePopupVisible$ | async"
+id="popupCreateEstimate"
 [showCloseButton]="false">
 
   <div id="createEstimateContent" *dxTemplate="let data of 'content'">

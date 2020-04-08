@@ -14,8 +14,8 @@ exports.config = {
         username: '',
         password: '',
         // baseUrl:  'http://localhost:4200/'
-        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
+        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -182,8 +182,6 @@ exports.config = {
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
-        // './src/**/specs/grid/spec8-hide-unhide-est-grid-column-test.e2e-spec.ts',
-        // './src/**/specs/grid/spec9-remove-est-grid-column-test.e2e-spec.ts'
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
@@ -224,6 +222,26 @@ exports.config = {
         './src/**/spec26-units-table-delete-unit-when-there-is-field-data-error-test.e2e-spec.ts',
         './src/**/spec27-units-table-undo-delete-test.e2e-spec.ts',
         './src/**/spec28-units-table-expand-collapse-unit-row-test.e2e-spec.ts'
+
+        // './src/**/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        // './src/**/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
+        // './src/**/spec3-code-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec4-code-field-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec5-description-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec6-description-field-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec7-parent-level-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/spec8-child-level-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/spec9-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
+        // './src/**/spec10-wbs-delete-cofirmation-modal-delete-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/spec11-wbs-expand-collapse-validaitons-test.e2e-spec.ts',
+        // './src/**/spec12-blank-wbs-name-settings-panel-test.e2e-spec.ts',
+        // './src/**/spec13-wbs-name-settings-panel-min&max-validation-test.e2e-spec.ts',
+        // './src/**/spec14-wbs-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec15-duplicate-WBS-name-settings-panel-validations-test.e2e-spec.ts',
+        // './src/**/spec16-settings-panel-default-wbs-level-names-validations-test.e2e-spec.ts',
+        // './src/**/spec17-settings-panel-wbs-level-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec18-settings-panel-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec19-settings-panel-wbs-level-name-duplicate-check-test.e2e-spec.ts',
     ],
 
     suites: {
@@ -244,8 +262,8 @@ exports.config = {
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
-        // browser.get("https://dev-twine.trimbleplatform.ninja/")
-        browser.get("https://stg-twine.trimbleplatform.ninja/");
+        browser.get("https://dev-twine.trimbleplatform.ninja/")
+        // browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,

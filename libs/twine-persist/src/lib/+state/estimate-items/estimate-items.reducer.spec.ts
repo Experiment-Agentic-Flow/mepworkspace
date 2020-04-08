@@ -1,6 +1,6 @@
 import { estimateItemsReducer, initialEstimateItemsState, EstimateItemsState } from "./estimate-items.reducer";
-import { EstimateItemDto } from "apps/twineui/src/app/dto/estimate-item";
 import { EstimateItemsSelected, SelectEstimateItemsError, EstimateItemAdded, AddEstimateItemError, ClearEstimateItemsState } from "./estimate-items.actions";
+import { EstimateItemDto } from "../../models/dto/estimate-item";
 
 describe('EstimateItems Reducer', () => {
   let createEstimateItem = (

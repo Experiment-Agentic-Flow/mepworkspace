@@ -82,6 +82,7 @@ class NgSelectTestDoubleComponent {
   @Input() addTag;
   @Input() searchFn;
   @Input() placeholder;
+  @Input() clearable;
 }
 class TickSheetStub {
   getMockItems() {

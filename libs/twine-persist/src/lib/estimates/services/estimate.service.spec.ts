@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientModule, HttpHeaders } from "@angular/common/http"
 
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
-import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateService } from './estimate.service';
-import { EstimateDto } from 'apps/twineui/src/app/dto/estimate';
+import { EstimateDto } from '../../models/dto/estimate';
 
 const config: TwinePersistConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
@@ -28,11 +28,6 @@ describe(EstimateService.name, () => {
     isDeleted
   });
 
-  let headers = new HttpHeaders({
-    'Content-Type': 'application/json',
-    'Accept-Language': 'en-US',
-    'X-Application': 'TWINE'
-  });
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule, HttpClientTestingModule],
     providers: [{ provide: TwinePersistConfigService, useFactory: () => config }]

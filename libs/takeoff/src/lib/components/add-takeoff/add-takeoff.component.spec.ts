@@ -16,6 +16,7 @@ class NgSelectTestDoubleComponent {
   @Input() addTag;
   @Input() searchFn;
   @Input() placeholder;
+  @Input() clearable;
 }
 
 const mockSystems: FlatSystemsView[] = [
@@ -105,6 +106,9 @@ describe('AddTakeoffComponent', () => {
 
     it('should emit a size changed event if addNewTakeoffSizeChanged is executed', ()=>{
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.tbNewTakeoffQuantity = { instance: {
+        focus() {} // Mock this out so we can "call focus"
+      }}
       const spySizeChanged = spyOn(subject.onAddNewTakeoffSizeChanged, 'emit');
       subject.ngOnInit();
 
