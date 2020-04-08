@@ -9,7 +9,6 @@
   "labor": "Labor",
   "start": "Start",
   "continue": "Continue",
-  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -62,7 +61,8 @@
     "noTransferButton": "Don't transfer",
     "transferButton": "Transfer",
     "contractManagementTransfer": "Contract Management transfer",
-    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
+    "statusLabel": "Status"
   },
   "menu": {
     "drawings": "Drawings",

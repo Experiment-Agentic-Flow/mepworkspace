@@ -1,15 +1,15 @@
-import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
-import { takeWhile, take } from 'rxjs/operators';
-import { Estimate, EstimateViewModel, DuplicateEstimateViewModel, estimateStatus } from '@hcworkspace/data-models/estimate-models';
+import { takeWhile, take, withLatestFrom, map } from 'rxjs/operators';
+import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -19,7 +19,6 @@ import { StateService } from '../../application-services/state.service';
 })
 export class ViewComponent implements OnInit, OnDestroy {
 
-  @Input() allEstimatesCopy: Estimate[];
   searchTerm = '';
   estimatesFilter: { name: string };
   isCreateEstimatePopupVisible$: Observable<boolean>;
@@ -56,6 +55,12 @@ export class ViewComponent implements OnInit, OnDestroy {
   isPopupTransferVisible = false;
   wonStatus: estimateStatus = 'Won';
 
+  allEstimatesCards: EstimateCard[];
+  allEstimatesCopy: Estimate[];
+
+  private showBusySpinner: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showBusySpinner$ = this.showBusySpinner.asObservable();
+
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
     private translocoService: TranslocoService, private stateService: StateService) {
     this.translationEstimates = translocoService.translateObject('estimates');
@@ -67,11 +72,30 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.user = this.route.snapshot.data['user'];
+
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
     this.logsFacade.saveLog('Estimates Loaded', 'success');
     this.isPopupCreated = false;
 
     this.stateService.isUkLicense$.pipe(take(1)).subscribe(result => (this.isUKLicense = result));
+
+    this.estimatesFacade.allEstimates$
+    .pipe(
+      takeWhile(() => this.alive),
+      withLatestFrom(this.estimatesFacade.loaded$)
+    )
+    .subscribe(([allEstimates, loaded]) => {
+      if (loaded) {
+        const updatedEstimateCardList = [...allEstimates];
+        updatedEstimateCardList.sort((a, b) => {
+          return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
+        });
+        this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateCardList);
+        this.allEstimatesCopy = [...allEstimates];
+
+        this.showBusySpinner.next(false);
+      }
+    });
   }
 
   selectEstimate(id: string) {
@@ -87,7 +111,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.isPopupCreated = true;
   }
 
-  deleteEstimate(estimate: Estimate) {
+  deleteEstimate(estimate: EstimateCard) {
     const result = custom({
       title: this.translationEstimates.deleteEstimate,
       message:  this.translationEstimates.warningDelete + '<strong>' + estimate.name + '</strong>?' + this.translationEstimates.cannotBeUndone,
@@ -113,8 +137,9 @@ export class ViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  editEstimate(estimate: Estimate) {
-    this.editedEstimateId = estimate.id;
+  editEstimate(id: string) {
+    this.editedEstimateId = id;
+    const estimate = this.allEstimatesCopy.find(item => item.id === id);
     this.estimateViewModel = { ...estimate };
     this.estimatesFacade.setEstimateEditPopupVisibleStatus(true);
     this.isEditEstimatePopupVisible$ = this.estimatesFacade.estimateEditPopupVisibleStatus$;
@@ -135,8 +160,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);
   }
 
-  copyEstimate(estimate) {
-    this.dupEstimateViewModel = new DuplicateEstimateViewModel(estimate.id);
+  copyEstimate(id: string) {
+    this.dupEstimateViewModel = new DuplicateEstimateViewModel(id);
     this.dupEstimateViewModel.scheduleItemsFlagSet = this.scheduledItemsFlag;
 
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(true);
@@ -167,29 +192,41 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.isPopupCreated = false;
   }
 
-  onStatusChanged(event, estimate: Estimate) {
-    this.estimateViewModel = estimate;
+  getCurrentStatus(id: string): Observable<string> {
+    return this.estimatesFacade.currentStatus$.pipe(
+      take(1),
+      map(getStatus => {
+        const status = getStatus(id);
+        return this.statusList.find(item => item.statusKey === status).localisedStatus;
+      })
+    );
+  }
 
+  onStatusChanged(statusKey, estimateId: string) {
+    this.editedEstimateId = estimateId;
+    const estimate = this.allEstimatesCopy.find(item => item.id === estimateId);
     //if status is Won and is UK license, show transfer popup
-    if (event.item.statusKey === this.wonStatus && this.isUKLicense) {
+    if (statusKey === this.wonStatus && this.isUKLicense) {
       this.isPopupTransferVisible = true;
     }
 
     //if status is different from the current one and transfer popup is not visible, edit estimate
-    if (estimate.status !== event.item.statusKey && this.isPopupTransferVisible === false) {
-      this.estimateViewModel.status = event.item.statusKey;
-      this.estimatesFacade.editEstimate(this.estimateViewModel);
+    if (estimate.status !== statusKey && this.isPopupTransferVisible === false) {
+      estimate.status = statusKey;
+      this.estimatesFacade.editEstimate(estimate);
     }
   }
 
   transferWonEstimate() {
     this.isPopupTransferVisible = false;
-    this.estimatesFacade.transferWonEstimate(this.estimateViewModel.id);
+    this.showBusySpinner.next(true);
+    this.estimatesFacade.transferWonEstimate(this.editedEstimateId);
   }
 
   setPreviousStatus() {
     this.isPopupTransferVisible = false;
-    this.estimatesFacade.reloadEstimate(this.estimateViewModel);
+    const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
+    this.estimatesFacade.reloadEstimate(estimate);
   }
 
   //called when the dx-popup is shown
@@ -197,6 +234,10 @@ export class ViewComponent implements OnInit, OnDestroy {
     //set padding to 0 for content element - this is a devextreme property
     const contentElement = e.component.content();
     contentElement.style.padding = '0px';
+  }
+
+  openStatusDropDown(estimate: EstimateCard) {
+    estimate.isCardClicked = true;
   }
 
   ngOnDestroy() {
