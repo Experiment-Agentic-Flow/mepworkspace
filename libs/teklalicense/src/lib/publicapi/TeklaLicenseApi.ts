@@ -9,8 +9,8 @@ export abstract class  TeklaLicenseApi {
   abstract customer$:  Observable<Customer>;
   abstract customerSelected$: Observable<boolean>;
   abstract sessionAcquired$: Observable<boolean>;
-  abstract validationComplete$: Observable<boolean>;
-  abstract licenseValid$: Observable<boolean>;
+  abstract activationComplete$: Observable<boolean>;
+  abstract licenseActive$: Observable<boolean>;
   abstract customerClaimAcquired$: Observable<boolean>;
   abstract selectCustomer(customer: Customer);
   abstract selectCurrentCustomer(customer: Customer);
