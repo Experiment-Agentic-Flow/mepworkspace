@@ -9,7 +9,7 @@ import { browser } from "protractor";
 import { navigateToTicksheetPage, navigateToSystemsPage } from "../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 
-describe('spec01- Remove system Tests', () => {
+describe('spec03- Remove system Tests', () => {
   const estimateName = generateUniqueName('RemoveNewSystemTests');
   const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
