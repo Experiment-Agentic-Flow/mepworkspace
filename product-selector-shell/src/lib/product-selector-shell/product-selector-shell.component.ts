@@ -16,6 +16,7 @@ import {
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { Product } from '@contentselectorworkspacenew/ps/util';
+import { ProductListComponent } from '../product-list/product-list.component';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -81,12 +82,14 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   primaryButtonClick() {
     this.aptrinsicService.aptrinsicTrack(
-      this.primaryButtonTextName === AptrinsicService.tagPlaceButtonName
+      this.primaryButtonTextName.toLowerCase() ===
+        AptrinsicService.tagPlaceButtonName
         ? AptrinsicService.tagPlaceButton
         : AptrinsicService.tagEditButton,
       {}
     );
     this.sendSelectedItemInfo();
+    this.sendSelectedIndexInfo();
   }
 
   /**
@@ -94,14 +97,16 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   secondaryButtonClick() {
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagCancelButton, {});
-    this.sendSelectedItemInfo();
+    if (this.enablePrimaryButton) {
+      this.sendSelectedItemInfo();
+      this.sendSelectedIndexInfo();
+    }
   }
 
+  /**
+   * Send data to gainsight regarding the selected item proprties
+   */
   private sendSelectedItemInfo() {
-    if (!this.selectedItem) {
-      return;
-    }
-
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagSelectedItem, {
       [AptrinsicService.tagCategory]: this.selectedItem.category,
       [AptrinsicService.tagDiameter1]: this.selectedItem.diameter1,
@@ -126,6 +131,21 @@ export class ProductSelectorShellComponent implements OnInit {
     });
   }
 
+  /**
+   * Send data to gainsight regarding the selected item index in page, and the page number
+   */
+  private sendSelectedIndexInfo() {
+    const itemIndex = (this.selectedItem as any).index;
+    let pageNumber = Math.trunc(itemIndex / ProductListComponent.pageSize);
+    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagScrollBarUsed, {
+      [AptrinsicService.tagPageNumber]: pageNumber++, // Cannot increment in initialization because you cannot increment a function
+      [AptrinsicService.tagSelectedElementIndex]: itemIndex
+    });
+  }
+
+  /**
+   * Sets selected item
+   */
   private setSelectedItem() {
     this.productStore
       .pipe(select(fromPSState.getSelectedProduct))

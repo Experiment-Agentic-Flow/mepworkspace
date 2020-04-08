@@ -11,6 +11,7 @@ import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
+import * as fromPSShellAction from './../+state/ps-shell.actions';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -118,8 +119,8 @@ describe('ProductListComponent', () => {
     .cases(['pump', true], ['valve', false])
     .it('ngOnInit method', (category: string, isPump: boolean) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue(category);
-      spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
-      spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
+      spyOn(component as any, 'setManufacturersList');
+      spyOn(component as any, 'setShowLoadingScreen');
 
       component.ngOnInit();
       expect(component.isPumpSelector).toBe(isPump);
@@ -250,7 +251,6 @@ describe('ProductListComponent', () => {
         false,
         1
       ],
-      [undefined, ProductListMocks.parsedProduct, true, 1],
       [
         { entitiesResulted: [], isNextPage: false },
         ProductListMocks.parsedProduct,
@@ -265,11 +265,20 @@ describe('ProductListComponent', () => {
         ProductListMocks.parsedProduct,
         true,
         1
+      ],
+      [
+        {
+          entitiesResulted: [ProductListMocks.componentResults],
+          isNextPage: false
+        },
+        ProductListMocks.parsedProduct,
+        false,
+        1
       ]
     )
     .it(
       'setCustomStore',
-      (
+      async (
         parsedProducts,
         editProduct: Product,
         firstTimeEdit: boolean,
@@ -281,6 +290,7 @@ describe('ProductListComponent', () => {
         spyOn(component as any, 'getParsedProducts').and.returnValue(
           parsedProducts
         );
+        spyOn((component as any).productsStore, 'dispatch');
         (component as any).setCustomStore(
           dataService,
           ['VALVE'],
@@ -290,11 +300,19 @@ describe('ProductListComponent', () => {
           [{ productLineList: [] }],
           editProduct,
           validationLoadData,
-          (component as any).getParsedProducts
+          (component as any).getParsedProducts,
+          1
         );
-        component.customStore.load();
+
+        const result = await component.customStore.load();
+
         expect((component as any).getParsedProducts).toHaveBeenCalledTimes(
           callsGetParsedProducts
+        );
+        expect((component as any).productsStore.dispatch).toHaveBeenCalledWith(
+          fromPSShellAction.loadProductsSuccess({
+            lastLoadedProducts: result
+          })
         );
       }
     );
@@ -315,19 +333,28 @@ describe('ProductListComponent', () => {
 
   it('selectItem when rowElement not equal with selectedRowItem', () => {
     const list = document.getElementById('gridContainer').classList;
+    const id = 'testId';
 
     component.selectedRowItem = { classList: list };
     list.add('dx-row');
     const event = {
-      rowElement: { classList: list }
+      rowElement: { classList: list },
+      component: { getRowIndexByKey: parameter => 1 },
+      data: { id }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+    spyOn(event.component, 'getRowIndexByKey').and.callThrough();
+    spyOn(component as any, 'dispatchSelectedElement');
+    spyOn(component.selectedRowItem.classList, 'remove');
+    spyOn(component.selectedRowItem.classList, 'add');
 
     component.selectItem(event);
 
-    expect((component as any).productsStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(event.component.getRowIndexByKey).toHaveBeenCalledWith(id);
+    expect((component as any).dispatchSelectedElement).toHaveBeenCalledTimes(1);
+    expect((component as any).dispatchSelectedElement).toHaveBeenCalledWith({
+      ...event.data,
+      index: 2
+    });
     expect(component.selectedRowItem.classList.remove).toHaveBeenCalledTimes(1);
     expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
   });
@@ -340,7 +367,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch');
 
     component.selectItem(event);
 
@@ -356,7 +383,6 @@ describe('ProductListComponent', () => {
       [ProductListMocks.parsedProduct, true, false, true, 3, 1, 0, 0],
       [ProductListMocks.parsedProduct, true, true, false, 3, 1, 0, 0],
       [ProductListMocks.parsedProduct, true, true, true, 3, -1, 0, 0],
-      [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
       [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
       [ProductListMocks.parsedProduct, true, true, true, 4, 11, 1, 1],
       [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1],
@@ -395,6 +421,14 @@ describe('ProductListComponent', () => {
         expect(
           (component as any).scrollToCorrectPosition
         ).toHaveBeenCalledTimes(callScroll);
+        if (callDispatch) {
+          const items = event.component.getDataSource().items();
+          const item = items[rowIndex];
+          let editProductIndex = event.component.getRowIndexByKey(rowIndex);
+          expect(
+            (component as any).dispatchSelectedElement
+          ).toHaveBeenCalledWith({ ...item, index: ++editProductIndex });
+        }
       }
     );
 
