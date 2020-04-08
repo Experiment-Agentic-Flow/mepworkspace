@@ -83,7 +83,9 @@ export class SendQuoteComponent implements OnInit {
   }
 
   selectVendorQuoteTitleInput() {
-    this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+    if(this.titleEdit) {
+      this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+    }
   }
 
   // Custom "trackBy" function as *ngFor was having weird issues without this
