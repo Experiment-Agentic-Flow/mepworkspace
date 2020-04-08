@@ -46,7 +46,7 @@
                   <a class="status-value" role="button" id="statusDropDownButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" (click)="openStatusDropDown(estimate)">
                     {{ getCurrentStatus(estimate.id) | async }} <i class="fas fa-caret-down statusbutton"></i></a>
                   <div *ngIf="estimate.isCardClicked" class="dropdown-menu" aria-labelledby="statusDropDownButton" role="listbox">
-                      <a *ngFor="let status of statusList" class="dropdown-item clickable" role="option" (click)="onStatusChanged(status.statusKey, estimate.id)">
+                      <a *ngFor="let status of statusList" class="dropdown-item" role="option" (click)="onStatusChanged(status.statusKey, estimate.id)">
                         {{ status.localisedStatus }}</a>
                   </div>
                 </div>
