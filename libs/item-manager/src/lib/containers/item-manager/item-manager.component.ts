@@ -45,7 +45,8 @@ export class ItemManagerComponent implements OnInit {
     this.navDataItems$ = of([
       {
         path: "/itemmanager",
-        name: this.translocoService.translate('sidebar.itemLibrary')
+        name: this.translocoService.translate('sidebar.itemLibrary'),
+        area: ActiveArea.ItemLibrary
       }
     ])
   }
