@@ -11,6 +11,7 @@ import { Observable } from 'rxjs';
 export class NavigationSidebarComponent implements OnInit {
 
   @Input() navData$: Observable<NavigationElement[]>;
+  @Output() itemSelected = new EventEmitter<ActiveArea>();
 
 
   constructor() { }
