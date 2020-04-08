@@ -87,3 +87,13 @@ export class DuplicateEstimateViewModel {
     this.laborColumn = true;
   }
 };
+
+export class EstimateCard {
+  id: string;
+  name: string;
+  createdDate: Date;
+  firstDrawingThumbUri?: string;
+  firstDrawingRotation?: number;
+  status: estimateStatus;
+  isCardClicked: boolean;
+}

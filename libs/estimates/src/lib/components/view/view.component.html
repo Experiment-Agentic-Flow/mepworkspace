@@ -11,10 +11,11 @@
   </div>
 
   <div class="row">
-    <div class="col-3" *ngFor="let estimate of allEstimatesCopy | contains: estimatesFilter">
+    <div class="col-3" *ngFor="let estimate of allEstimatesCards | contains: estimatesFilter">
       <div  *ngIf="editedEstimateId === estimate.id && (estimateLaborChangeSaving$ | async) === true" [mepBusy]="(estimateLaborChangeSaving$ | async)" mepBusySize="large" mepBusyPosition="centre"></div>
       <div  *ngIf="editedEstimateId === estimate.id && (isDuplicateEstimateSpinnerVisible$ | async) === true" [mepBusy]="(isDuplicateEstimateSpinnerVisible$ | async)" mepBusySize="large" mepBusyPosition="centre"></div>
-      <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name" >
+      <div  *ngIf="editedEstimateId === estimate.id && (showBusySpinner$ | async) === true" [mepBusy]="(showBusySpinner$ | async)" mepBusySize="large" mepBusyPosition="centre"></div>
+      <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name">
         <div class="imageScaleContainer" [ngClass]="{ 'rotated-image' : (estimate.firstDrawingRotation && estimate.firstDrawingRotation % 180 != 0 ) }">
           <div>
             <img [ngStyle]="{ 'transform': 'rotate(' + estimate.firstDrawingRotation + 'deg)' }" (click)="selectEstimate(estimate.id)" class="clickable" [src]="estimate.firstDrawingThumbUri || 'assets/images/jobImage.png'">
@@ -22,43 +23,33 @@
         </div>
 
         <div class="card-body p-0" id="estimate-card">
-          <div class="estimate-item-footer">
+          <div class="estimate-item-footer" *transloco="let t; read:'estimates'">
               <div class="name-row">
                 <div class="estimate-name flex-fill" data-test="estimate-name">{{estimate.name}}</div>
                 <div class="dropdown">
                   <i class="fas fa-fw fa-ellipsis-v clickable" data-test="estimate-menu" role="button" id="dropdownMenuLink"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" (click)="openStatusDropDown(estimate)"></i>
 
-                  <div class="dropdown-menu" aria-labelledby="dropdownMenuLink" *transloco="let t; read:'estimates'">
-                    <a id="copyEstimateKebabMenu" class="dropdown-item clickable" (click)="copyEstimate(estimate)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i>
+                  <div *ngIf="estimate.isCardClicked" class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                    <a id="copyEstimateKebabMenu" class="dropdown-item clickable" (click)="copyEstimate(estimate.id)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i>
                       {{ t('duplicate') }}</a>
                     <a id="deleteEstimateKebabMenu" class="dropdown-item clickable" (click)="deleteEstimate(estimate)" data-test="estimate-delete"><i
                         class="fas fa-fw ticons ticons-solid_trash default-height"></i> {{ t('delete') }}</a>
-                    <a id="editEstimateKebabMenu" class="dropdown-item clickable" (click)="editEstimate(estimate)" data-test="estimate-edit"><i class="fa fa-fw fa-pencil-alt"></i>
+                    <a id="editEstimateKebabMenu" class="dropdown-item clickable" (click)="editEstimate(estimate.id)" data-test="estimate-edit"><i class="fa fa-fw fa-pencil-alt"></i>
                       {{ t('edit') }}</a>
                   </div>
                 </div>
               </div>
               <div id="edit-status">
-                <div class="dx-field-label status-label">{{ 'statusLabel' | transloco }}:</div>
-                <dx-drop-down-button
-                  #statusDropDown
-                  [items]="statusList"
-                  keyExpr="statusKey"
-                  displayExpr="localisedStatus"
-                  (onSelectionChanged)="onStatusChanged($event, estimate)"
-                  [splitButton]="true"
-                  [useSelectMode]="true"
-                  itemTemplate="statusTemplate"
-                  [selectedItemKey]="(estimatesFacade.currentStatus$ | async) (estimate.id)"
-                  [disabled]="(estimatesFacade.currentStatus$ | async) (estimate.id) === 'Won' && isUKLicense ? true : false"
-                >
-                  <div *dxTemplate="let data of 'statusTemplate'" class="custom-status-dropdown">
-                    <div class="custom-status">
-                      {{ data.localisedStatus }}
-                    </div>
+                <div class="status-label">{{ t('statusLabel') }}:</div>
+                <div class="statusdropdown">
+                  <a class="status-value" role="button" id="statusDropDownButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" (click)="openStatusDropDown(estimate)">
+                    {{ getCurrentStatus(estimate.id) | async }} <i class="fas fa-caret-down statusbutton"></i></a>
+                  <div *ngIf="estimate.isCardClicked" class="dropdown-menu" aria-labelledby="statusDropDownButton" role="listbox">
+                      <a *ngFor="let status of statusList" class="dropdown-item clickable" role="option" (click)="onStatusChanged(status.statusKey, estimate.id)">
+                        {{ status.localisedStatus }}</a>
                   </div>
-                </dx-drop-down-button>
+                </div>
               </div>
           </div>
         </div>

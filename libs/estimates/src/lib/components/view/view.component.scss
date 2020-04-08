@@ -276,41 +276,26 @@ i.clickable {
     font-size: 12px;
     color: $font-color;
     font-family: $font-family;
-    width: auto !important;
     padding-right: 0px !important;
+    display: inline;
   }
-  .dx-button-normal {
-    background-color: transparent !important;
-    border-color: transparent !important;
-  }
-  .dx-widget {
-    margin-top: -1px;
-  }
-  .dx-button-text {
-    color: $font-color;
-    font-weight: bold;
-  }
-  .dx-dropdownbutton-action:not(.dx-buttongroup-last-item).dx-button .dx-button-content {
-    padding-left: 1px;
-    padding-top: 9px;
-  }
-  .dx-button-has-icon .dx-icon {
-    font-size: 21px;
-  }
-  .dx-button-has-icon .dx-button-content {
-    padding-top: 12px !important;
-    margin-left: -20px;
+  .statusdropdown {
+    cursor: pointer;
+    display: inline;
+    .status-value {
+      font-size: 12px;
+      color: $font-color;
+      font-weight: bold;
+      font-family: $font-family;
+      padding-right: 0px !important;
+      padding-left: 1px !important;
+    }
+    .statusbutton {
+      padding-left: 3px;
+    }
   }
 }
-.custom-status-dropdown {
-  width: 143px;
-  .custom-status {
-    height: 14px;
-    color: #0b0a12;
-    font-family: $font-family;
-    font-size: 14px;
-  }
-}
+
 
 .title-popup {
   color: $font-color;
