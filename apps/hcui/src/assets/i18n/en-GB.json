@@ -126,7 +126,9 @@
       "itemSelected": "item(s) selected",
       "deselectAll": "deselect all",
       "applyDiscount": "Apply discount multiplier to",
-      "item": "item(s)"
+      "item": "item(s)",
+      "downloadSelectedItems": "Download Selected Items",
+      "downloadBom": "Download BOM"
     },
     "priceUpdate": {
       "pricingUpdate": "Pricing Update",
@@ -135,6 +137,35 @@
       "updateAvailable": "Update Available:",
       "upToDate": "Prices are up to date.",
       "updateFailed": "Pricing update has failed."
+    },
+    "sendQuote": {
+      "quoteNameRequired": "Quote name is required",
+      "quoteNameExists": "There is already a quote with that name",
+      "estimatorName": "Estimator Name",
+      "estimatorNameRequired": "Estimator name is required",
+      "estimatorEmail": "Estimator Email",
+      "estimatorEmailRequired": "Estimator email is required",
+      "estimatorEmailInvalid": "Estimator email must be a valid email address",
+      "vendor": "Vendor",
+      "company": "Company",
+      "email": "Email",
+      "send": "Send",
+      "item": "item",
+      "items": "items",
+      "message": "Message",
+      "cancel": "Cancel",
+      "sendQuote": "Send Quote",      
+      "vendorCompanyRequired": "Vendor company is required",
+      "vendorEmailRequired": "Vendor email is required",
+      "vendorEmailInvalid": "Vendor email must be a valid email address",
+      "addAnotherVendor": "Add another vendor",
+      "selectedForQuote": "selected for quote",
+      "vendorQuote": "Vendor Quote",
+      "multipleQuotes": "Multiple Quotes",
+      "appearsInMultiQuotes": "This item appears in multiple quotes",
+      "noVendor": "No vendor",
+      "noQuoteRequest": "No quote request",
+      "sendForQuote": "Send for quote"
     }
   },
   "drawings": {
