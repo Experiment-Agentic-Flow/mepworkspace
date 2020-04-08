@@ -5,8 +5,9 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 export class SecondaryNavigationPage {
     truestLogo = browser.element(by.id("logo"));
     estimateLink = browser.element(by.id('btnBackEstimates'));
-    drawingsLink = browser.element(by.css('[data-test="drawings-link"]'));
-    systemsLink = browser.element(by.css('[data-test="systems-link"]'));
+    drawingsLink = browser.element(by.id('Drawings'));
+    systemsLink = browser.element(by.id('Systems'));
+    scheduleItemsLink = browser.element(by.id('Schedule Items'));
     takeoffLink = browser.element(by.css('[data-test="takeoff-link"]'));
     summaryLink = browser.element(by.css('[data-test="summary-link"]'));
     closeoutLink = browser.element(by.css('[data-test="closeout-link"]'));
@@ -40,28 +41,33 @@ export class SecondaryNavigationPage {
         await browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/', 120000);
     }
 
-    async clickSummaryLink() {
+    async clickSummaryLink(): Promise<void>  {
         await this.summaryLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
     }
 
-    async clickEstimateLink(estimateName: string) {
+    async clickEstimateLink(estimateName: string): Promise<void>  {
         const estimatesPage = new EstimatesPage();
         await this.estimateLink.click();
         await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
     }
 
-    async clickDrawingsLink() {
+    async clickDrawingsLink(): Promise<void>  {
         await this.drawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 120000);
     }
 
-    async clickSystemsLink() {
+    async clickScheduleItemsLink(): Promise<void> {
+        await this.scheduleItemsLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems', 120000);
+    }
+
+    async clickSystemsLink(): Promise<void>  {
         await this.systemsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/systems', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/systems', 120000);
     }
 
-    async clickTakeoffLink() {
+    async clickTakeoffLink(): Promise<void>  {
         await this.takeoffLink.click();
 
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
@@ -69,7 +75,7 @@ export class SecondaryNavigationPage {
         await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 120000);
     }
 
-    async clickCloseoutLink() {
+    async clickCloseoutLink(): Promise<void>  {
         await this.closeoutLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/closeout', 120000);
     }

@@ -27,11 +27,11 @@ export async function createNewEstimates(estimateNames: string[], laborUnit: Est
 export async function createNewEstimate(estimateName: string, laborUnit: EstimateLaborUnits, measurmentUnit: EstimateMeasurementUnits) {
     const estimatesPage = new EstimatesPage();
 
-    const currentUrl = await browser.getCurrentUrl();
+    //const currentUrl = await browser.getCurrentUrl();
 
-    if(currentUrl !== browser.baseUrl+'/estimates'){
+    //if(currentUrl !== browser.baseUrl+'/estimates'){
         await navigateToEstimatesPage();
-    }
+    //}
 
     await estimatesPage.createEstimateButton.isDisplayed().then(() => {
         return estimatesPage.clickCreateEstimateButton();
