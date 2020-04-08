@@ -43,7 +43,7 @@ export class DrawingsPage {
 
     async clickContinueWithoutDrawingLink(): Promise<void> {
         await this.continueWithoutDrawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/systems', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems', 120000);
     }
 
     async hasPageLoaded() {
