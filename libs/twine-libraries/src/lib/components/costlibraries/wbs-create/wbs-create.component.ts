@@ -130,9 +130,10 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
         if (parentWbsType != null) {
           let delay = 0;
+          this.systemWbsesFacade.clearSelectedWbsTypes();
           if (this.isAutoGenerateName(parentWbsType.name)) delay = 10000;
 
-          setTimeout(() => this.router.navigate([`/libraries/wbs/${parentWbsType.id}`]), delay);
+          setTimeout(() => this.router.navigate([`/libraries/wbs/${parentWbsType.rootWorkBreakDownTypeId}`]), delay);
         }
       }
     });
