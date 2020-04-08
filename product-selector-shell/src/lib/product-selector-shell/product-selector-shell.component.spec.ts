@@ -218,15 +218,16 @@ describe('ProductSelectorShellComponent', () => {
 
   using
     .cases(
-      [null, undefined, 0],
-      [undefined, undefined, 0],
-      ['error', undefined, 0],
-      [{ errorMessage: 'error' }, undefined, 0],
+      [null, undefined, 0, 0],
+      [undefined, undefined, 0, 0],
+      ['error', undefined, 0, 0],
+      [{ errorMessage: 'error' }, undefined, 0, 0],
       [
         new HttpErrorResponse({ error: 'unauthorized', status: 401 }),
         JSON.stringify(
           new HttpErrorResponse({ error: 'unauthorized', status: 401 })
         ),
+        1,
         1
       ],
       [
@@ -234,13 +235,24 @@ describe('ProductSelectorShellComponent', () => {
         JSON.stringify(
           new HttpErrorResponse({ error: 'forbidden', status: 403 })
         ),
+        1,
         1
       ],
-      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0]
+      [
+        new HttpErrorResponse({ error: 'not found', status: 404 }),
+        undefined,
+        0,
+        1
+      ]
     )
     .it(
       'setError',
-      (mockedError, expectedCurrentError, setErrorCodeCalledTimes) => {
+      (
+        mockedError,
+        expectedCurrentError,
+        setErrorCodeCalledTimes,
+        sendErrorInfoCalledTimes
+      ) => {
         store.setState({
           ...mockedState,
           Error: { error: mockedError, warning: undefined }
@@ -251,12 +263,10 @@ describe('ProductSelectorShellComponent', () => {
             return param;
           }
         };
-        spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
-          () => {}
-        );
-        spyOn((component as any).handlerService, 'handleError').and.callFake(
-          () => {}
-        );
+        spyOn(window[component.boundObjectName], 'setErrorCode');
+        spyOn((component as any).handlerService, 'handleError');
+        spyOn(component as any, 'sendErrorHandlingInfo');
+
         (component as any).currentError = undefined;
 
         (component as any).setError();
@@ -268,6 +278,9 @@ describe('ProductSelectorShellComponent', () => {
         expect(
           (component as any).handlerService.handleError
         ).toHaveBeenCalledTimes(1);
+        expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(
+          sendErrorInfoCalledTimes
+        );
       }
     );
 
@@ -280,12 +293,16 @@ describe('ProductSelectorShellComponent', () => {
       });
 
       spyOn((component as any).handlerService, 'toggleWarning');
+      spyOn(component as any, 'sendErrorHandlingInfo');
 
       (component as any).setError();
 
       expect(
         (component as any).handlerService.toggleWarning
       ).toHaveBeenCalledTimes(toggleWarningCalledTimes);
+      expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(
+        toggleWarningCalledTimes
+      );
     });
 
   using
@@ -383,4 +400,23 @@ describe('ProductSelectorShellComponent', () => {
 
     expect((component as any).selectedItem).toEqual(testProduct);
   });
+
+  using
+    .cases(
+      ['401', AptrinsicService.tagError],
+      ['404', AptrinsicService.tagWarning],
+      ['nameWarning', AptrinsicService.tagWarning]
+    )
+    .it('sendErrorHandlingInfo', (info, type) => {
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+
+      (component as any).sendErrorHandlingInfo(info, type);
+
+      expect(
+        (component as any).aptrinsicService.aptrinsicTrack
+      ).toHaveBeenCalledWith(AptrinsicService.tagErrorEvent, {
+        [AptrinsicService.tagType]: type,
+        [AptrinsicService.tagInfo]: info
+      });
+    });
 });

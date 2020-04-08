@@ -111,6 +111,21 @@ export class ProductSelectorShellComponent implements OnInit {
     });
   }
 
+  /**
+   * Sends error handling info
+   * @param info - information about error/warning
+   * @param type - error or warning
+   */
+  private sendErrorHandlingInfo(info: string, type: string) {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagErrorEvent, {
+      [AptrinsicService.tagType]:
+        info === AptrinsicService.tagError404
+          ? AptrinsicService.tagWarning
+          : type,
+      [AptrinsicService.tagInfo]: info
+    });
+  }
+
   private setSelectedItem() {
     this.productStore
       .pipe(select(fromPSState.getSelectedProduct))
@@ -145,6 +160,13 @@ export class ProductSelectorShellComponent implements OnInit {
       if (!error || !error.status) {
         return;
       }
+
+      // We should trigger error even if the error status is unauthorized or forbidden
+      this.sendErrorHandlingInfo(
+        error.status.toString(),
+        AptrinsicService.tagError
+      );
+
       if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
         return;
       }
@@ -162,6 +184,7 @@ export class ProductSelectorShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);
+        this.sendErrorHandlingInfo(warning.name, AptrinsicService.tagWarning);
       }
     });
   }
