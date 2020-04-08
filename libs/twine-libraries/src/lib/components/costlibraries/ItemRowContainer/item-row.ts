@@ -170,6 +170,7 @@ export class ItemRow {
         
         if (costs) {
             Object.keys(costs).forEach(key => {
+                console.log("createGrandCostItem", key)
                 const unitCost = costs[key].unitCost;
                 if (unitCost)
                     gci.unitCost += unitCost;

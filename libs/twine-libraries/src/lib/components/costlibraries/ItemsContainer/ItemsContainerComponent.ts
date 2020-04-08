@@ -511,26 +511,27 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
             });
     }
 
-    public costCenterRenamed(costCenter: CostCenter, oldName: string) {
+    public costCenterRenamed(newName: string, oldName: string) {
         this.itemRows.forEach(itemRow => {
-            this.costCenterRenameInItem(itemRow, costCenter, oldName);
+            this.costCenterRenameInItem(itemRow, newName, oldName);
         });
     }
 
     // this really should be somewhere else, but for now this will do
-    public costCenterRenameInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
-        const newName = costCenter.name;
+    public costCenterRenameInItem(itemRow: ItemRow, newName: string, oldName: string) {
+        console.log("b4", itemRow.item.costs)
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
-        const patch = new JsonPatch();
-
+        
         // figure out which cost types are in use for this item
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
+            console.log("costCenterRenameInItem", key, costItem)
             if (!costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
 
+        /*const patch = new JsonPatch();
         // create patches for each rename - dictionary keys are not renamable, so
         // we create a new entry using the old one and delete the old one
         costTypesInUse.forEach(costType => {
@@ -546,26 +547,29 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
                 //TODO test this
                 patch.move(costPathNew, costPathOld);
             }
-        });
+        });*/
 
         // send all the updates in one go.  The service should return success when it has saved everything successfully
-        this.itemService.update(item.id, patch).subscribe(nullReturned => {
-            costTypesInUse.forEach(costType => {
-                const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
-                const costKeyNew = FieldUtils.composeCostKey(costType, newName);
+        /*this.itemService.update(item.id, patch).subscribe(
+            nullReturned => {*/
+                costTypesInUse.forEach(costType => {
+                    const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+                    const costKeyNew = FieldUtils.composeCostKey(costType, newName);
 
-                // move the data in the viewmodels
-                itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
-                delete (itemRow.item.costs[costKeyOld]);
-            });
+                    // move the data in the viewmodels
+                    console.log(costKeyOld, costKeyNew, itemRow.item.costs[costKeyOld])
+                    itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+                    delete (itemRow.item.costs[costKeyOld]);
+                });
+                console.log("itemRow.item.costs", itemRow.item.costs)
 
-            itemRow.loadItemRowCostItems();
-            itemRow.loadItemRowGrandCostItems();
-        },
+                itemRow.loadItemRowCostItems();
+                itemRow.loadItemRowGrandCostItems();
+            /*},
             error => {
                 // TODO: show error state
                 console.log("error updating cost " + error);
-            });
+            });*/
     }
 
     public costCenterDeleted(name: string) {
