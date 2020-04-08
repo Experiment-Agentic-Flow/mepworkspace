@@ -13,6 +13,7 @@ import { GroupingDropDownList } from "../../../summary/pricedItems/pages/groupin
 import { PricedItemsGridColumns, PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
+import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec02 - Summary and physical drawings tests', () => {
   const estimateName = generateUniqueName('SummaryAndPhysicalDrawingTests');
@@ -22,22 +23,21 @@ describe('Spec02 - Summary and physical drawings tests', () => {
   const estimatesPage = new EstimatesPage();
   const pricedItemsPage = new PricedItemsPage();
   const groupingDropDownList = new GroupingDropDownList();
+  const estimateSetupPage = new EstimateSetupPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
-    await drawingsPage.clickContinueWithoutDrawingLink();
+    await estimateSetupPage.clickSystemsLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1', 'TestDrawing2');
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('No drawing');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
-    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('TestDrawing1');
     await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Supply)', 'VIC 10 90 Elbow', '3/4', 78);
-    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('TestDrawing2');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);   
@@ -55,7 +55,7 @@ describe('Spec02 - Summary and physical drawings tests', () => {
   it('Test01 ensure that uploaded takeoff items are displayed under correct group on summary page - TestDrawing1 group', async () => {
     await pricedItemsPage.expandGroup('TestDrawing1');
     const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
-    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '','78.00 ', '225.00', '1.000', '225.00', '0.398', '17,550.00', '31.044'])
+    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '','78.00 ',  '237.50', '1.000','237.50','0.398', '18,525.00', '31.044'])
     await pricedItemsPage.collapseGroup('TestDrawing1');
   })
 
@@ -67,10 +67,10 @@ describe('Spec02 - Summary and physical drawings tests', () => {
   })
 
   it('Test03 ensure that uploaded takeoff items are displayed under correct group on summary page - No Drawing group', async () => {
-    await pricedItemsPage.expandGroup('No drawing');
+    await pricedItemsPage.expandGroup('No Drawing');
     const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
     expect(allColumnValues).toEqual(['Pipe', 'Type L Hard Copper Tube PE', '1-1/4', 'Cambridge-Lee','', '145.00 ', '9.14', '1.000', '9.14', '0.060', '1,325.30', '8.700'])
-    await pricedItemsPage.collapseGroup('No drawing');
+    await pricedItemsPage.collapseGroup('No Drawing');
   })
 
   it('Test04 ensure that uploaded takeoff items are displayed under correct group on summary page after drawing is renamed', async () => {
@@ -82,7 +82,7 @@ describe('Spec02 - Summary and physical drawings tests', () => {
     await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
     await pricedItemsPage.expandGroup('NewTestDrawing1');
     const allColumnValues = await pricedItemsPage.getAllCellValuesForRow(0);
-    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '','78.00 ', '225.00', '1.000', '225.00', '0.398', '17,550.00', '31.044'])
+    expect(allColumnValues).toEqual(['Elbow', 'VIC 10 90 Elbow', '3/4', 'Victaulic', '','78.00 ',  '237.50', '1.000','237.50','0.398', '18,525.00', '31.044'])
     await pricedItemsPage.collapseGroup('NewTestDrawing1');
   })
 })
