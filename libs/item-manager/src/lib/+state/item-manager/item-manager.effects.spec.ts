@@ -27,8 +27,9 @@ describe('Item Manager Effects', () => {
       partList: [],
       parentFolders: null,
       isItemList: false,
-      parentId: null
-    }
+      parentId: null,
+      takeoffLists: []
+    };
 
     const initialState = {
       id: null,
@@ -137,6 +138,21 @@ it('should make an API request to edit a folder', () => {
     // Assert
     expect(service.editFolder).toHaveBeenCalledWith(jasmine.objectContaining({isItemList: true}));
     expect(result).toEqual(ItemManagerActions.editFolderSuccess(mockItemList));
+  });
+
+  fit('should make an API request to load a takeoffList', () => {
+    let mockLoadedTakeoffList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockLoadedTakeoffList));
+
+    // Act
+    actions$.next(ItemManagerActions.loadTakeoffLists());
+    let result;
+    subject.loadTakeoffLists$.subscribe(action => result = action);
+
+    // Assert
+    expect(service.loadTakeoffLists).toHaveBeenCalledWith(jasmine.objectContaining({isItemList: true}));
+    expect(result).toEqual(ItemManagerActions.loadFolderSuccess(mockLoadedTakeoffList));
   });
 
 });
