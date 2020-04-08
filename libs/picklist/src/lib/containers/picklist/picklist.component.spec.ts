@@ -74,16 +74,6 @@ describe('PicklistComponent', () => {
     { path: 'takeoff-link', component: FakeComponent }
   ];
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    setActiveLang() {},
-    config: {
-      availableLangs: ['en-US', 'en-GB', 'de-DE', 'de-CH'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false
-    }
-  };
-
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -113,8 +103,7 @@ describe('PicklistComponent', () => {
             menuItems$: of([])
           }
         },
-        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
       ],
       declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent, AssignScheduleDoubleComponent],
     }).compileComponents();
@@ -356,14 +345,9 @@ describe('PicklistComponent', () => {
   });
 
   describe('Next Button', () => {
-    it('should navigate to the location specifed by the navigation service for Takeoff menu item.', () => {
-      let lang = 'en-US';
-      const translocoService = TestBed.get(TranslocoService);
-      spyOn(translocoService, 'setActiveLang').and.returnValue(lang);
-      spyOn(translocoService, 'translate').and.returnValue("Takeoff");
-
+    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', () => {
       const navService: PicklistNavigationService = TestBed.get(PicklistNavigationService);
-      navService.menuItems$ = of([<any>{ text: 'Takeoff', link: '/takeoff-link' }]);
+      navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
 
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
@@ -373,7 +357,22 @@ describe('PicklistComponent', () => {
       const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
       const stub = link.injector.get(RouterLinkDirectiveStub);
 
-      expect(stub.navigatedTo).toEqual(['/takeoff-link']);
+      expect(stub.navigatedTo).toEqual(['/takeoff']);
+    });
+
+    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', () => {
+      const navService: PicklistNavigationService = TestBed.get(PicklistNavigationService);
+      navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      fixture.detectChanges();
+
+      clickButton(fixture, '#btnBeginTakeoff');
+
+      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
+      const stub = link.injector.get(RouterLinkDirectiveStub);
+
+      expect(stub.navigatedTo).toEqual(['/ticksheet']);
     });
   });
 
