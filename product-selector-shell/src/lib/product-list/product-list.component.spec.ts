@@ -119,8 +119,8 @@ describe('ProductListComponent', () => {
     .cases(['pump', true], ['valve', false])
     .it('ngOnInit method', (category: string, isPump: boolean) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue(category);
-      spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
-      spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
+      spyOn(component as any, 'setManufacturersList');
+      spyOn(component as any, 'setShowLoadingScreen');
 
       component.ngOnInit();
       expect(component.isPumpSelector).toBe(isPump);
@@ -290,9 +290,7 @@ describe('ProductListComponent', () => {
         spyOn(component as any, 'getParsedProducts').and.returnValue(
           parsedProducts
         );
-        spyOn((component as any).productsStore, 'dispatch').and.callFake(
-          () => {}
-        );
+        spyOn((component as any).productsStore, 'dispatch');
         (component as any).setCustomStore(
           dataService,
           ['VALVE'],
@@ -303,7 +301,6 @@ describe('ProductListComponent', () => {
           editProduct,
           validationLoadData,
           (component as any).getParsedProducts,
-          1,
           1
         );
 
@@ -346,9 +343,9 @@ describe('ProductListComponent', () => {
       data: { id }
     };
     spyOn(event.component, 'getRowIndexByKey').and.callThrough();
-    spyOn(component as any, 'dispatchSelectedElement').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+    spyOn(component as any, 'dispatchSelectedElement');
+    spyOn(component.selectedRowItem.classList, 'remove');
+    spyOn(component.selectedRowItem.classList, 'add');
 
     component.selectItem(event);
 
@@ -370,7 +367,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch');
 
     component.selectItem(event);
 
@@ -391,7 +388,7 @@ describe('ProductListComponent', () => {
       [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1],
       [ProductListMocks.parsedProduct, true, true, true, 4, 17, 1, 1]
     )
-    .fit(
+    .it(
       'preselect element in Edit mode',
       (
         editProduct: Product,
