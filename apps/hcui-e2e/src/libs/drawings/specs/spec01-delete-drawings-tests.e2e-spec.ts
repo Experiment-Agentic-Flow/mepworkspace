@@ -56,7 +56,7 @@ describe('Spec01 - Delete drawing tests', () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
         await navigateToDrawingsPage();
-        await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 120000);
+        await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsLink, 120000);
         
         expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
         expect(await drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
