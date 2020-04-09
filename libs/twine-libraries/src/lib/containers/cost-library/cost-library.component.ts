@@ -499,6 +499,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.name = dto.name;
     this.itemsContainerComponent.costCenterRenamed(vm, oldName);
     this.getLastModified();
+    this.chipPanelService.chipRenamed.emit({ panelId: "panelCostCenters", dataId: dto.id, newName: dto.name });
   }
 
   validateCostCenterInputKey() {
