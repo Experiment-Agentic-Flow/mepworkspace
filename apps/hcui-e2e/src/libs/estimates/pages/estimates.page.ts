@@ -1,21 +1,16 @@
 import { browser, by, protractor, ElementFinder, ExpectedConditions } from 'protractor';
 import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
-import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
-import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
-import { ProjectMembersComponent } from 'apps/oldtwine/src/app/estimating/ProjectMembersComponent';
 
 export class EstimatesPage {
     static pageUrl = browser.baseUrl + '/estimates';
 
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
     createEstimateButton = browser.element(by.id('estimate-create-button'));
-    estimateFilterBox = browser.element(by.id('estimate-filter-box'));
-    estimateFilterInput = this.estimateFilterBox.element(by.className('dx-texteditor-input'));
-    dropDownMenuLink = browser.element(by.id('dropdownMenuLink'));
-    dropDownMenuPopup = browser.element(by.css('[aria-labelledby="dropdownMenuLink"]'));
-    deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
+    private estimateFilterBox = browser.element(by.id('estimate-filter-box'));
+    private estimateFilterInput = this.estimateFilterBox.element(by.className('dx-texteditor-input'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
     selectedEstimateName = browser.element(by.id('estimate-name-header')).element(by.css('[data-test="selected-estimate-name"]'));
@@ -41,18 +36,18 @@ export class EstimatesPage {
     getEstimateStatusLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[aria-label="spindown"]')) }
     getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.dx-button-text')).getText() }
 
-    async navigate(): Promise<void> {
-        await browser.get(EstimatesPage.pageUrl);
-        await this.hasPageLoaded();
-    }
-
-    async hasPageLoaded() {
+    private async hasPageLoaded() {
         const ec = browser.ExpectedConditions;
         await browser.wait(ec.or(
             ec.visibilityOf(this.createYourFirstEstimateButton),
             ec.visibilityOf(this.createEstimateButton)
         ), 20000)
     }
+
+    async navigate(): Promise<void> {
+        await browser.get(EstimatesPage.pageUrl);
+        await this.hasPageLoaded();
+    }    
 
     async isSelectedEstimateNameDisplayed(): Promise<boolean> {
         return this.selectedEstimateName.isDisplayed().then(() => {
@@ -121,6 +116,14 @@ export class EstimatesPage {
         return await this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src');
     }
 
+    private async isEstimateCardDisplayed(estimateCard: ElementFinder): Promise<boolean> {
+        return await estimateCard.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        });
+    }
+
     async getDisplayedEstimateNames(): Promise<string[]> {
         const displayedEstimatesNames = [];
         const estimateNames = await this.getAllEstimateNameElements().getText();
@@ -132,14 +135,6 @@ export class EstimatesPage {
             }
         }
         return displayedEstimatesNames;
-    }
-
-    async isEstimateCardDisplayed(estimateCard: ElementFinder): Promise<boolean> {
-        return await estimateCard.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false;
-        });
     }
 
     async getDisplayedEstimateCount(): Promise<number> {

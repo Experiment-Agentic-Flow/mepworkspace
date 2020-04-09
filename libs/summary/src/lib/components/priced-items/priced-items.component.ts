@@ -19,6 +19,7 @@ import SelectBox from "devextreme/ui/select_box";
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
 
 interface GroupRowInfo {
   key: string[],
@@ -125,7 +126,8 @@ export class PricedItemsComponent implements OnDestroy {
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
-    private itemTypeOrderService: PricedItemsOrderService) {
+    private itemTypeOrderService: PricedItemsOrderService,
+    private translocoService: TranslocoService) {
 
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
@@ -172,7 +174,8 @@ export class PricedItemsComponent implements OnDestroy {
           })
         }
       });
-      emptySendQuoteModel.subject = "Vendor Quote " + (this.vendorQuoteList.size + 1);
+      let vendorQuoteText = this.translocoService.translateObject('summary.sendQuote.vendorQuote');
+      emptySendQuoteModel.subject = vendorQuoteText + " " + (this.vendorQuoteList.size + 1);
     });
 
     this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
