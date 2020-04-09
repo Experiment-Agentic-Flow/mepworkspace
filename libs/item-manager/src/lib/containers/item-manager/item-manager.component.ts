@@ -35,6 +35,7 @@ export class ItemManagerComponent implements OnInit {
   showList = false;
   breadcrumbArray = [];
   navDataItems$: Observable<{ name: string, path: string}[]>;
+  activeArea: ActiveArea;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -64,25 +65,16 @@ export class ItemManagerComponent implements OnInit {
       this.populateBreadcrumbs(ItemManagerObject);
     });
 
-    this.route.paramMap.subscribe(pMap => { 
-      this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
-      this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
-
-      if(this.folderIdFromRoute != null && this.folderIdFromRoute != "") {
-        this.itemManagerFacade.loadFolder(this.folderIdFromRoute);
-      }
-      else if(this.listIdFromRoute != null && this.listIdFromRoute != "") {
-        this.itemManagerFacade.loadFolder(this.listIdFromRoute);
-      }
-      else {
-        this.itemManagerFacade.loadFolder("");
-      }
-    })
-
     this.itemManagerFacade.selectedItem$.pipe(
       takeWhile(() => this.alive))
       .subscribe((selectedItem) => {
         this.activeElement = selectedItem;
+    });
+
+    this.itemManagerFacade.activeArea$.pipe(
+      takeWhile(() => this.alive))
+      .subscribe((activeArea) => {
+        this.showList = activeArea === ActiveArea.ItemLists;
     });
 
   }

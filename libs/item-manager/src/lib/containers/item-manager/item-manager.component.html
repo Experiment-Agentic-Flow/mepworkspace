@@ -2,7 +2,7 @@
 
   <div class="item-manager-action-bar">
 
-    <div class="dropdown" id="itemMgrAddNewDropDown"  *ngIf="folderIdFromRoute != null">
+    <div class="dropdown" id="itemMgrAddNewDropDown"  *ngIf="!showList">
       <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
         {{ t('addNew') }}
       </button>

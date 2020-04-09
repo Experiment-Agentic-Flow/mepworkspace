@@ -6,6 +6,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
+import { ActiveArea } from '../../models/active-area';
 
 @Component({
   selector: 'hcworkspace-item-library',
@@ -64,6 +65,11 @@ export class ItemLibraryComponent implements OnInit {
     })
     
     window.addEventListener("click", this.handleWindowClick)
+  }
+
+
+  ngAfterViewInit(): void {
+    this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLibrary);
   }
 
   ngOnDestroy() {

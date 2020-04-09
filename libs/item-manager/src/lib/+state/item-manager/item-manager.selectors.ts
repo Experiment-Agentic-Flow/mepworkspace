@@ -14,6 +14,11 @@ const getSelectedItem = createSelector(
   (state: ItemManagerState) => state.id
 );
 
+const getActiveArea = createSelector(
+  getItemManagerState,
+  (state: ItemManagerState) => state.activeArea
+);
+
 const getParentFolders = createSelector(
   getItemManagerState,
   (state: ItemManagerState) => state.parentFolders
@@ -38,5 +43,6 @@ export const itemManagerQuery = {
   getParentFolders,
   getCurrentFolderInfo,
   getTakeoffLists,
-  getSelectedItem
+  getSelectedItem,
+  getActiveArea
 };
