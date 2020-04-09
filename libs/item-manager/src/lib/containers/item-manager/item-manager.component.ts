@@ -1,13 +1,14 @@
 import {ActiveArea} from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Observable } from 'rxjs';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
   selector: 'mep-item-manager',
@@ -15,9 +16,7 @@ import { of, Observable } from 'rxjs';
   styleUrls: ['./item-manager.component.scss']
 })
 export class ItemManagerComponent implements OnInit {
-
-  
-
+  @Output() editClicked: EventEmitter<any> = new EventEmitter();
   alive = true;
   activeElement: string;
   activeElementUpdated: boolean;
@@ -36,6 +35,7 @@ export class ItemManagerComponent implements OnInit {
   breadcrumbArray = [];
   navDataItems$: Observable<{ name: string, path: string}[]>;
   activeArea: ActiveArea;
+  activeComponent: ItemManagerChildComponent;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -64,13 +64,7 @@ export class ItemManagerComponent implements OnInit {
     .subscribe(ItemManagerObject => {
       this.populateBreadcrumbs(ItemManagerObject);
     });
-
-    this.itemManagerFacade.selectedItem$.pipe(
-      takeWhile(() => this.alive))
-      .subscribe((selectedItem) => {
-        this.activeElement = selectedItem;
-    });
-
+   
     this.itemManagerFacade.activeArea$.pipe(
       takeWhile(() => this.alive))
       .subscribe((activeArea) => {
@@ -79,6 +73,13 @@ export class ItemManagerComponent implements OnInit {
 
   }
 
+
+  onActivate(componentReference) { 
+    this.activeComponent = componentReference;
+    componentReference.itemSelected.subscribe((selectedItem) => {
+        this.activeElement = selectedItem;
+   });
+ }
   ngOnDestroy() {
     this.alive = false;
   }
@@ -96,7 +97,7 @@ export class ItemManagerComponent implements OnInit {
   }
 
   editButtonClick() {
-    
+    this.activeComponent.editItem();
   }
 
   deleteButtonClick() {
@@ -104,11 +105,11 @@ export class ItemManagerComponent implements OnInit {
   }
 
   newFolderButtonClick() {
-    
+    this.activeComponent.addItem("folder");
   }
 
   newItemListButtonClick() {
-    
+    this.activeComponent.addItem("itemList");
   }
   
   setSelectedNavSideBarItem($event) {

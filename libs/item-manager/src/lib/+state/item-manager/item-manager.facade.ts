@@ -36,9 +36,6 @@ export class ItemManagerFacade {
 
   setSelectedArea(area: ActiveArea) {
     this.store.dispatch(ItemManagerActions.setActiveArea(area));
-  }
+  } 
 
-  setSelectedItem(itemId: string) {
-    this.store.dispatch(ItemManagerActions.setSelectedItem(itemId));
-  }
 }
