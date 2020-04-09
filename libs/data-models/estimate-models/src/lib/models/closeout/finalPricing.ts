@@ -75,7 +75,7 @@ export interface FinalPricingPayloadModel
     export interface FinalPricingAdjustmentResponse
     {
         adjustment: number;
-        subtotal; number;
+        subtotal: number;
         total: number;
         projectTotal: number;
     }
