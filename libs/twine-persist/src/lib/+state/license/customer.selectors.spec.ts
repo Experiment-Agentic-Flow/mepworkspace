@@ -1,15 +1,11 @@
-import { UKSettings} from '@hcworkspace/data-models/estimate-models';
 import { customerQuery } from './customer.selectors';
 import { Customer } from '@hcworkspace/teklalicense';
 
 describe('Customer Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getCustomerId = it => it['accountId'];
-
   let storeState;
 
   beforeEach(() => {
-
     const createCustomer = (): Customer => ({
       profile_id: '11',
       person_id: '12',
@@ -19,38 +15,22 @@ describe('Customer Selectors', () => {
       profile_trimbleId: '123-ab4234-21'
     });
 
-
     storeState = {
       customer: {
-        list: createCustomer(),
-        selectedId: '456',
+        customer: createCustomer(),
+        customerId: '456',
         error: ERROR_MSG,
-        loaded: true,
-        companySettings: {
-          region: 'UK',
-          tenant: '123',
-          regionSettings: <UKSettings>{
-            luckinsIdentifier: "1222312313",
-            contractManagementEnabled: true
-          }
-        },
-        isCompanySettingsPending: false
+        loaded: true
       }
     };
   });
 
   describe('Customer Selectors', () => {
-    it('getAllCustomer() should return the list of Customer', () => {
-      const results = customerQuery.getAllCustomer(storeState);
+    it('getCustomer() should return the Customer', () => {
+      const result = customerQuery.getCustomer(storeState);
 
-      expect(results).toBeDefined();
+      expect(result).toBeDefined();
     });
-
-    // it('getSelectedCustomer() should return the selected Entity', () => {
-    //   const result = customerQuery.getSelectedCustomer(storeState);
-
-    //   expect(result).toBeDefined();
-    // });
 
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = customerQuery.getLoaded(storeState);

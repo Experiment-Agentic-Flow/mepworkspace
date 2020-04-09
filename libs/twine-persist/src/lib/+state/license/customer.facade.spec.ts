@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
-import { of, EMPTY } from 'rxjs';
+import { of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -9,13 +9,11 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { CustomerLoaded, CustomerSelected } from './customer.actions';
+import { CustomerLoaded, AddCustomerClaim } from './customer.actions';
 import { initialStateCust, customerReducer } from './customer.reducer';
 import { TeklaLicenseService, CustomerState, Customer } from '@hcworkspace/teklalicense';
-import { customerQuery } from './customer.selectors';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
-import { CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
 
 interface TestSchema {
   customer: CustomerState;
@@ -31,26 +29,17 @@ describe('CustomerFacade', () => {
     profile_trimbleId: '123-ab4234-21'
   };
 
-  const settings: CompanySettings = {
-    region: 'US',
-    tenant: 'accountID',
-    regionSettings: <UKSettings>{
-      luckinsIdentifier: "1234",
-      contractManagementEnabled: true
-    }
-  };
-
   let facade: CustomerFacade;
   let store: Store<TestSchema>;
   let createCustomer;
 
-  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', [
-    'addUser',
-    'saveCustomer',
-    'getCustomers'
+  const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', [
+    'getCustomers',
+    'addCustomerClaim',
+    'activateLicense'
   ]);
-  mockRestLicenseService.saveCustomer.and.returnValue(of(new CustomerSelected(customer)));
-  mockRestLicenseService.getCustomers.and.returnValue(of([customer]));
+  mockTeklaLicenseService.addCustomerClaim.and.returnValue(of(new AddCustomerClaim(customer)));
+  mockTeklaLicenseService.getCustomers.and.returnValue(of(customer));
 
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any { }
@@ -61,7 +50,7 @@ describe('CustomerFacade', () => {
   };
 
   beforeEach(() => {
-    createCustomer = (accountId: string, accountName = ''): Customer => ({
+    createCustomer = (): Customer => ({
       profile_id: '11',
       person_id: '12',
       organization_id: '123',
@@ -80,7 +69,7 @@ describe('CustomerFacade', () => {
         ],
         providers: [
           CustomerFacade,
-          { provide: TeklaLicenseService, useValue: mockRestLicenseService },
+          { provide: TeklaLicenseService, useValue: mockTeklaLicenseService },
           { provide: LogsFacade, useFactory: () => logsFacadeStub },
           { provide: Router, useFactory: () => router }
         ]
@@ -100,19 +89,14 @@ describe('CustomerFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty list with loaded == true', async done => {
+    it('loadAll() should return empty object with loaded == true', async done => {
       try {
-        let list = await readFirst(facade.allCustomer$);
         let isLoaded = await readFirst(facade.loaded$);
-
         expect(isLoaded).toBe(false);
 
         facade.loadAll();
 
-        list = await readFirst(facade.allCustomer$);
         isLoaded = await readFirst(facade.loaded$);
-
-        expect(list).toBeDefined();
         expect(isLoaded).toBe(true);
 
         done();
@@ -122,23 +106,32 @@ describe('CustomerFacade', () => {
     });
 
     /**
-     * Use `CustomerLoaded` to manually submit list for state management
+     * Use `CustomerLoaded` to manually submit obj for state management
      */
-    it('allCustomer$ should return the loaded list; and loaded flag == true', async done => {
+    it('allCustomer$ should return the loaded obj; and loaded flag == true', async done => {
       try {
-        let list = await readFirst(facade.allCustomer$);
         let isLoaded = await readFirst(facade.loaded$);
-
         expect(isLoaded).toBe(false);
 
         store.dispatch(new CustomerLoaded(createCustomer('AAA')));
 
-        list = await readFirst(facade.allCustomer$);
         isLoaded = await readFirst(facade.loaded$);
-
-        expect(list).toBeDefined();
         expect(isLoaded).toBe(true);
 
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('addCustomerClaim() should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        const customer = createCustomer('AAA');
+        facade.addCustomerClaim(customer);
+        expect(dispatchSpy).toHaveBeenCalledWith(new AddCustomerClaim(customer));
         done();
       } catch (err) {
         done.fail(err);

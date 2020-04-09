@@ -19,21 +19,16 @@ export class TeklaCustomerGuard implements CanActivate {
     )
   }
 
-  validateCustomer(): Observable<boolean> {
+  acquireCustomerClaim(): Observable<boolean> {
     return this.licenseApi.customer$.pipe(
-      withLatestFrom(this.licenseApi.customerSelected$, this.licenseApi.selectedCustomer$, this.licenseApi.customerClaimAcquired$),
-      watch("validate customer", 60),
-      switchMap(([customer, selected, selectedCustomer, claimAcquired]) => {
+      withLatestFrom(this.licenseApi.customerClaimAcquired$),
+      watch("acquire customer claim", 60),
+      switchMap(([customer, claimAcquired]) => {
         if (claimAcquired) {
           return of(true)
         }
-        if (selected) {
-          // pre-existing condition
-          this.licenseApi.selectCurrentCustomer(selectedCustomer);
-          return of(true)
-        }
-        if (customer && !selected) {
-          this.licenseApi.selectCustomer(customer);
+        if (customer) {
+          this.licenseApi.addCustomerClaim(customer);
           return of(true)
         }
         else {
@@ -48,11 +43,11 @@ export class TeklaCustomerGuard implements CanActivate {
     return of(tree);
   }
 
-  isValid(): Observable<boolean | UrlTree> {
-    return this.validateCustomer().pipe(
-      switchMap(valid => {
-        if (valid) {
-          return of(valid);
+  isAcquire(): Observable<boolean | UrlTree> {
+    return this.acquireCustomerClaim().pipe(
+      switchMap(acquire => {
+        if (acquire) {
+          return of(acquire);
         }
         else {
           return this.buildTree('error');
@@ -71,12 +66,12 @@ export class TeklaCustomerGuard implements CanActivate {
             watch('customers loaded', 60),
             switchMap(loaded => {
               if (loaded) {
-                return this.isValid();
+                return this.isAcquire();
               }
               else {
                 this.licenseApi.customerLoadAll();
                 return this.waitforCustomersToLoad().pipe(
-                  switchMap(() => this.isValid())
+                  switchMap(() => this.isAcquire())
                 )
               }
             })

@@ -13,33 +13,6 @@ const getError = createSelector(
   (state: CustomerState) => state.error
 );
 
-const getAllCustomer = createSelector(
-  getCustomerState,
-  getLoaded,
-  (state: CustomerState, isLoaded) => {
-    return isLoaded ? state.list : [];
-  }
-);
-const getSelectedId = createSelector(
-  getCustomerState,
-  (state: CustomerState) => state.selectedId
-);
-const getSelectedCustomer = createSelector(
-  getAllCustomer,
-  getSelectedId,
-  (customer, id) => {
-    const result = customer.find(it => it['accountId'] === id);
-    return result ? Object.assign({}, result) : undefined;
-  }
-);
-
-const customerSelected = createSelector(
-  getCustomerState,
-  (state: CustomerState) => {
-    return state.selectedId != null ? true : false;
-  }
-);
-
 const getCustomer = createSelector(
   getCustomerState,
   (state: CustomerState) => state.customer
@@ -48,8 +21,5 @@ const getCustomer = createSelector(
 export const customerQuery = {
   getLoaded,
   getError,
-  getAllCustomer,
-  getSelectedCustomer,
-  customerSelected,
   getCustomer
 };

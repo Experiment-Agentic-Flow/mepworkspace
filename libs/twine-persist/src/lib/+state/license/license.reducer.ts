@@ -1,7 +1,6 @@
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionsUnion, AuthActionTypes } from '@hcworkspace/persist';
 
-
 export const LICENSE_FEATURE_KEY = 'license';
 
 export interface LicenseState {
@@ -42,7 +41,7 @@ export function licenseReducer(
       break;
     }
 
-    case LicenseActionTypes.LicenseActive: {
+    case LicenseActionTypes.LicenseActivated: {
       state = {
         ...state,
         activationComplete: true,
@@ -51,7 +50,7 @@ export function licenseReducer(
       break;
     }
 
-    case LicenseActionTypes.ActivationError: {
+    case LicenseActionTypes.ActivateLicenseError: {
       state = {
         ...state,
         activationComplete: true,

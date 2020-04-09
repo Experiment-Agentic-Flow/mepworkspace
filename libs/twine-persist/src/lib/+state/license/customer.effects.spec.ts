@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, Observable, throwError } from 'rxjs';
+import { of, Observable } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -7,16 +7,18 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 import { CustomerEffects } from './customer.effects';
 import {
   LoadCustomer,
   CustomerLoaded,
-  CustomerSelected
+  AddCustomerClaim,
+  CustomerLoadError
 } from './customer.actions';
 import { TeklaLicenseService, Customer } from '@hcworkspace/teklalicense';
 import { Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
+import { CustomerClaimAdded } from './license.actions';
 
 describe('CustomerEffects', () => {
   const customer: Customer = {
@@ -30,20 +32,20 @@ describe('CustomerEffects', () => {
 
   let actions$: Observable<any>;
   let subject: CustomerEffects;
-  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', [
-    'addUser',
-    'saveCustomer',
-    'getCustomers'
+  const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', [
+    'getCustomers',
+    'addCustomerClaim',
+    'activateLicense'
   ]);
-  mockRestLicenseService.saveCustomer.and.returnValue(of(new CustomerSelected(customer)));
-  mockRestLicenseService.getCustomers.and.returnValue(of([customer]));
+  mockTeklaLicenseService.addCustomerClaim.and.returnValue(of(new AddCustomerClaim(customer)));
+  mockTeklaLicenseService.getCustomers.and.returnValue(of(customer));
 
   const logsFacadeStub: LogsFacade = <any>{
-    saveLog(): any {}
+    saveLog(): any { }
   };
 
   const router: Router = <any>{
-    navigate() {}
+    navigate() { }
   };
 
   beforeEach(() => {
@@ -52,7 +54,7 @@ describe('CustomerEffects', () => {
       providers: [
         CustomerEffects,
         DataPersistence,
-        { provide: TeklaLicenseService, useValue: mockRestLicenseService },
+        { provide: TeklaLicenseService, useValue: mockTeklaLicenseService },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$)
@@ -62,11 +64,17 @@ describe('CustomerEffects', () => {
     subject = TestBed.get(CustomerEffects);
   });
 
-  // TODO: fix this
-  xdescribe('loadCustomer$', () => {
+  describe('loadCustomer$', () => {
     it('should work', () => {
       actions$ = hot('-a-|', { a: new LoadCustomer() });
       expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoaded(customer) }));
+    });
+  });
+
+  describe('addCustomerClaim$', () => {
+    it('should emit actions for TeklaLicenseService add claim', () => {
+      actions$ = hot('-a', { a: new AddCustomerClaim(<any>{ customer: { organization_name: 'Twine test' } }) });
+      expect(subject.addCustomerClaim$).toBeObservable(hot('-a', { a: new CustomerClaimAdded() }));
     });
   });
 });

@@ -1,16 +1,10 @@
 import { Action } from '@ngrx/store';
 
 export enum LicenseActionTypes {
-  LicenseLoadError = '[License] License Load Error',
-  CustomerClaimAdded = "[License] CustomerClaimAdded",
-  ActivateLicense = "[License] ActivateLicense",
-  ActivationError = "[License] ActivationError",
-  LicenseActive = "[License] LicenseActive"
-}
-
-export class LicenseLoadError implements Action {
-  readonly type = LicenseActionTypes.LicenseLoadError;
-  constructor(public payload: any) { }
+  CustomerClaimAdded = "[License] Customer Claim Added",
+  ActivateLicense = "[License] Activate License",
+  LicenseActivated = "[License] License Activated",
+  ActivateLicenseError = '[License] Activate License Error'
 }
 
 export class CustomerClaimAdded implements Action {
@@ -21,20 +15,20 @@ export class ActivateLicense implements Action {
   readonly type = LicenseActionTypes.ActivateLicense;
 }
 
-export class ActivationError implements Action {
-  readonly type = LicenseActionTypes.ActivationError;
+export class LicenseActivated implements Action {
+  readonly type = LicenseActionTypes.LicenseActivated;
 }
 
-export class LicenseActive implements Action {
-  readonly type = LicenseActionTypes.LicenseActive;
+export class ActivateLicenseError implements Action {
+  readonly type = LicenseActionTypes.ActivateLicenseError;
+  constructor(public payload: any) { }
 }
 
-export type LicenseAction = LicenseLoadError | CustomerClaimAdded | ActivateLicense | ActivationError | LicenseActive
+export type LicenseAction = CustomerClaimAdded | ActivateLicense | LicenseActivated | ActivateLicenseError
 
 export const fromLicenseActions = {
-  LicenseLoadError,
   CustomerClaimAdded,
   ActivateLicense,
-  ActivationError,
-  LicenseActive
+  LicenseActivated,
+  ActivateLicenseError
 };

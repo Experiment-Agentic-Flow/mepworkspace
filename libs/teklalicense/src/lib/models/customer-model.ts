@@ -10,8 +10,8 @@ export interface Customer {
 export interface CustomerState {
   customer: Customer;
   list: Customer[]; // list of Customer
-  selectedId?: string; // which Customer record has been selected
-  loaded: boolean; // has the Customer list been loaded
+  customerId?: string;
+  loaded: boolean; // has the Customer been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
 }
