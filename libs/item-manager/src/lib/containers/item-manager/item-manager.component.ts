@@ -49,11 +49,6 @@ export class ItemManagerComponent implements OnInit {
         path: "/itemmanager",
         name: this.translocoService.translate('sidebar.itemLibrary'),
         area: ActiveArea.ItemLibrary
-      },
-      {
-        path: "/itemmanager/takeofflist",
-        name: "takoff lists",
-        area: ActiveArea.ItemLibrary
       }
     ])
   }
