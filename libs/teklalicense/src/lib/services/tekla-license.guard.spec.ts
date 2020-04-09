@@ -24,13 +24,11 @@ describe('TeklaLicenseGuard', () => {
   };
 
   const appApi: TeklaLicenseApi = <any>{
-    loadAll() { },
-    selectCustomer(id: string) { },
+    customerLoadAll() { },
     get customerLoaded$() { return; },
-    get selectedCustomer$() { return; },
     get customer$() { return; },
-    get validationComplete$() { return; },
-    get licenseValid$() { return; },
+    get activationComplete$() { return; },
+    get licenseActive$() { return; },
     get customerClaimAcquired$() { return; },
     get licenseLoaded$() { return; },
     getSession() { },
@@ -68,11 +66,11 @@ describe('TeklaLicenseGuard', () => {
     expect(tree).toBeTruthy();
   });
 
-  it('should wait for validation', async () => {
+  it('should wait for activation', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
 
-    spyOnProperty(testFacade, 'validationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
-    spyOnProperty(testFacade, 'licenseValid$').and.returnValue(hot('kk', { e: false, k: true }));
+    spyOnProperty(testFacade, 'activationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
+    spyOnProperty(testFacade, 'licenseActive$').and.returnValue(hot('kk', { e: false, k: true }));
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('kk', { e: null, k: customer }));
     spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('kk', { k: false }));
     spyOn(testFacade, 'getSession').and.callFake(() => { });
@@ -82,11 +80,11 @@ describe('TeklaLicenseGuard', () => {
     expect(gguard.waitForActivation()).toBeObservable(expected$);
   });
 
-  it('should allow to get session if license is invalid', async () => {
+  it('should allow to get session if license is not active', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
 
-    spyOnProperty(testFacade, 'validationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
-    spyOnProperty(testFacade, 'licenseValid$').and.returnValue(hot('kk', { e: false, k: true }));
+    spyOnProperty(testFacade, 'activationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
+    spyOnProperty(testFacade, 'licenseActive$').and.returnValue(hot('kk', { e: false, k: true }));
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('kk', { e: null, k: customer }));
     spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('kk', { k: true }));
     spyOn(testFacade, 'getSession').and.callFake(() => { });
@@ -103,7 +101,7 @@ describe('TeklaLicenseGuard', () => {
     spyOnProperty(testFacadeLicense, 'customerClaimAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
     spyOnProperty(testFacadeLicense, 'licenseLoaded$').and.returnValue(hot('pp', { p: true }));
     spyOnProperty(testFacadeCustomer, 'customer$').and.returnValue(hot('mm', { m: customer }));
-    spyOnProperty(testFacadeLicense, 'licenseValid$').and.returnValue(hot('pp', { p: true }));
+    spyOnProperty(testFacadeLicense, 'licenseActive$').and.returnValue(hot('pp', { p: true }));
     spyOn(gguard, 'waitForActivation').and.returnValue(hot('dd', { d: true }));
 
     const expected$ = hot('-d', { d: true });

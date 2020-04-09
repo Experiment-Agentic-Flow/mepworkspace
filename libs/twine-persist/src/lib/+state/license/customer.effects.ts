@@ -8,8 +8,7 @@ import {
   CustomerLoaded,
   CustomerLoadError,
   CustomerActionTypes,
-  CustomerSelected,
-  SelectCurrentCustomer,
+  AddCustomerClaim
 } from './customer.actions';
 import { TeklaLicenseService, CustomerState } from '@hcworkspace/teklalicense';
 import { CustomerClaimAdded } from './license.actions';
@@ -33,22 +32,9 @@ export class CustomerEffects {
   });
 
   @Effect()
-  customerClaim$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.SelectCurrentCustomer),
-    map((action: SelectCurrentCustomer) => action.payload),
-    switchMap(payload =>
-      this.teklaLicenseService.addCustomerClaim().pipe(
-        map(data => {
-          return new CustomerClaimAdded();
-        })
-      )
-    )
-  );
-
-  @Effect()
-  customerSelected$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.CustomerSelected),
-    map((action: CustomerSelected) => action.payload),
+  addCustomerClaim$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.AddCustomerClaim),
+    map((action: AddCustomerClaim) => action.payload),
     switchMap(payload =>
       this.teklaLicenseService.addCustomerClaim().pipe(
         map(data => {

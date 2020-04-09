@@ -16,7 +16,7 @@ module.exports = function (config) {
         global: {
           // TODO: will change it later
           statements: 80,
-          branches: 60,
+          branches: 50,
           functions: 80,
           lines: 80,
         }

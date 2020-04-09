@@ -7,11 +7,9 @@ import { AuthFacade } from "@hcworkspace/persist";
 @Injectable({ providedIn: 'root' })
 export class TeklaLicenseApiService extends TeklaLicenseApi {
 
-  selectedCustomer$: Observable<Customer>;
   customerLoaded$: Observable<boolean>;
   validAuthentication$: Observable<boolean>;
   customer$: Observable<Customer>;
-  customerSelected$: Observable<boolean>;
   sessionAcquired$: Observable<boolean>;
   activationComplete$: Observable<boolean>;
   customerClaimAcquired$: Observable<boolean>;
@@ -19,12 +17,10 @@ export class TeklaLicenseApiService extends TeklaLicenseApi {
   licenseLoaded$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
-    super();
-    this.selectedCustomer$ = customerFacade.selectedCustomer$;
+  super();
     this.customerLoaded$ = customerFacade.loaded$;
     this.validAuthentication$ = authFacade.validAuthentication$;
     this.customer$ = customerFacade.customer$;
-    this.customerSelected$ = customerFacade.customerSelected$;
     this.sessionAcquired$ = authFacade.sessionAcquired$;
     this.activationComplete$ = licenseFacade.activationComplete$;
     this.licenseActive$ = licenseFacade.licenseActive$
@@ -32,12 +28,8 @@ export class TeklaLicenseApiService extends TeklaLicenseApi {
     this.licenseLoaded$ = licenseFacade.loaded$;
   }
 
-  selectCustomer(customer: Customer) {
-    this.customerFacade.selectCustomer(customer)
-  }
-
-  selectCurrentCustomer(customer: Customer) {
-    this.customerFacade.selectCurrentCustomer(customer);
+  addCustomerClaim(customer: Customer) {
+    this.customerFacade.addCustomerClaim(customer)
   }
 
   customerLoadAll() {

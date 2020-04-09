@@ -6,7 +6,7 @@ export const initialStateCust: CustomerState = {
   list: [],
   loaded: false,
   deletedUserIndex: -1,
-  selectedId: null,
+  customerId: null,
   customer: null
 };
 
@@ -24,18 +24,12 @@ export function customerReducer(
       };
       break;
     }
-    case CustomerActionTypes.SelectCurrentCustomer: {
-      state = {
-        ...state,
-      };
-      break;
-    }
 
-    case CustomerActionTypes.CustomerSelected: {
+    case CustomerActionTypes.AddCustomerClaim: {
       state = {
         ...state,
         loaded: true,
-        selectedId: action.payload.person_id,
+        customerId: action.payload.person_id,
         customer: action.payload
       };
       break;

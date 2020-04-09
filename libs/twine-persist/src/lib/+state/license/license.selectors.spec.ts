@@ -1,86 +1,50 @@
-// import { License } from '@hcworkspace/teklalicense';
-// import { licenseQuery } from './license.selectors';
-// import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { licenseQuery } from './license.selectors';
 
-// // TODO: fix License data
-// describe('License Selectors', () => {
-//   const ERROR_MSG = 'No Error Available';
-//   const getLicenseId = it => it['licenseId'];
+describe('License Selectors', () => {
+  const ERROR_MSG = 'No Error Available';
+  let storeState;
 
-//   let storeState;
+  beforeEach(() => {
+    storeState = {
+      license: {
+        loaded: true,
+        customerClaimAcquired: true,
+        licenseActive: true,
+        activationComplete: true,
+        error: ERROR_MSG
+      }
+    };
+  });
 
-//   beforeEach(() => {
-//     const createLicense = (id: string, uid: string, email: string, cid: string, sku: string): License => ({
-//       licenseId: id,
-//       userId: uid,
-//       email: email,
-//       customerId: cid,
-//       sku: sku
-//     });
+  describe('License Selectors', () => {
+    it('license() should return the License', () => {
+      const result = licenseQuery.license(storeState);
 
-//     storeState = {
-//       license: {
-//         single: createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku'),
-//         selectedId: 'PRODUCT-AAA',
-//         error: ERROR_MSG,
-//         loaded: true,
-//         flagsLoaded: false,
-//         featureFlags: undefined
-//       }
-//     };
-//   });
+      expect(result).toBe(true);
+    });
 
-//   describe('License Selectors', () => {
-//     it('getAllLicense() should return the list of License', () => {
-//       const results = licenseQuery.getAllLicense(storeState);
-//       const selId = getLicenseId(results);
+    it('customerClaimAcquired() should return the customer claim status', () => {
+      const result = licenseQuery.customerClaimAcquired(storeState);
 
-//       expect(results).toBeDefined();
-//       expect(selId).toBe('PRODUCT-AAA');
-//     });
+      expect(result).toBe(true);
+    });
 
-//     it('getSelectedLicense() should return the selected Entity', () => {
-//       const result = licenseQuery.getSelectedLicense(storeState);
-//       const selId = getLicenseId(result);
+    it("getLoaded() should return the current 'loaded' status", () => {
+      const result = licenseQuery.getLoaded(storeState);
 
-//       expect(selId).toBe('PRODUCT-AAA');
-//     });
+      expect(result).toBe(true);
+    });
 
-//     it("getLoaded() should return the current 'loaded' status", () => {
-//       const result = licenseQuery.getLoaded(storeState);
+    it("licenseActive() should return the license active status", () => {
+      const result = licenseQuery.licenseActive(storeState);
 
-//       expect(result).toBe(true);
-//     });
+      expect(result).toBe(true);
+    });
 
-//     it("getError() should return the current 'error' storeState", () => {
-//       const result = licenseQuery.getError(storeState);
+    it("getError() should return the current 'error' storeState", () => {
+      const result = licenseQuery.getError(storeState);
 
-//       expect(result).toBe(ERROR_MSG);
-//     });
-
-//     it('featureFlagData should return the TruEst_MCAA_Labor feature flag for the current user if it has been acquired', () => {
-//       const features = new FeatureToggleData();
-//       features.TruEst_MCAA_Labor = true;
-//       storeState.license.flagsLoaded = true;
-//       storeState.license.featureData = features;
-//       const result = licenseQuery.featureFlagData(storeState);
-//       expect(result.TruEst_MCAA_Labor).toBe(true);
-//     });
-
-//     it('featureFlagData should return the TruEst_Schedule_Items feature flag for the current user if it has been acquired', () => {
-//       const features = new FeatureToggleData();
-//       features.TruEst_Schedule_Items = true;
-//       storeState.license.flagsLoaded = true;
-//       storeState.license.featureData = features;
-//       const result = licenseQuery.featureFlagData(storeState);
-//       expect(result.TruEst_Schedule_Items).toBe(true);
-//     });
-
-//     it('featureFlagData should return false for all feature flags if they have not yet been acquired', () => {
-//       const features = new FeatureToggleData();
-//       storeState.license.flagsLoaded = false;
-//       const result = licenseQuery.featureFlagData(storeState);
-//       expect(result).toEqual(initialFeatureData);
-//     });
-//   });
-// });
+      expect(result).toBe(ERROR_MSG);
+    });
+  });
+});

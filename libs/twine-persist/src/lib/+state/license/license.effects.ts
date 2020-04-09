@@ -3,10 +3,10 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { LicenseState } from './license.reducer';
 import {
-  LicenseLoadError,
+  ActivateLicenseError,
   LicenseActionTypes,
   ActivateLicense,
-  LicenseActive
+  LicenseActivated
 } from './license.actions';
 import { map, switchMap, catchError, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -22,10 +22,10 @@ export class LicenseEffects {
     switchMap((action) => {
       return this.teklalicenseService.activateLicense().pipe(
         map(result => {
-          return new LicenseActive();
+          return new LicenseActivated();
         }),
         catchError(() => {
-          return of(new LicenseLoadError(''))
+          return of(new ActivateLicenseError(''))
         })
       )
     })

@@ -5,37 +5,21 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot } from '@nrwl/nx/testing';
 import { LicenseEffects } from './license.effects';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TeklaLicenseService } from '@hcworkspace/teklalicense';
-import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { LicenseFacade } from './license.facade';
+import { hot } from '@nrwl/nx/testing';
+import { ActivateLicense, LicenseActivated } from './license.actions';
 
-const loggerConfig: LoggerConfig = <any>{};
-
-let logsFacade: LogsFacade = <any>{
-  saveLog() { }
-};
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
   let effects: LicenseEffects;
 
   beforeEach(() => {
-    const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', ['getLicense']);
-    mockTeklaLicenseService.getLicense.and.returnValue(of({ licenseId: '', userId: '', email: '', customerId: '', sku: '' }));
-
-    const mockRestFeatureService = jasmine.createSpyObj('RestFeatureService', ['requestFeatureFlags']);
-    mockRestFeatureService.requestFeatureFlags.and.returnValue(of({
-      priceSummary: true,
-      indirectLabor: true,
-      breakdownFactor: true,
-      truEst_UKLicense: true,
-      truEst_MCAA_Labor: true,
-      truEst_Schedule_Items: true
-    }));
+    const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', ['activateLicense']);
+    mockTeklaLicenseService.activateLicense.and.returnValue(of({ id: '', organizationId: '', email: '', uuid: '', productSku: '' }));
 
     TestBed.configureTestingModule({
       imports: [
@@ -47,11 +31,8 @@ describe('LicenseEffects', () => {
       providers: [
         LicenseEffects,
         DataPersistence,
-        { provide: LoggerConfig, useFactory: () => loggerConfig },
-        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: TeklaLicenseService, useValue: mockTeklaLicenseService },
-        { provide: MepFeatureService, useValue: mockRestFeatureService },
         { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) },
         provideMockActions(() => actions)
       ]
@@ -60,12 +41,12 @@ describe('LicenseEffects', () => {
     effects = TestBed.get(LicenseEffects);
   });
 
-  // describe('loadLicense$', () => {
-  //   it('should work', () => {
-  //     actions = hot('-a-|', { a: new LoadSingleLicense("custId", "sku") });
-  //     expect(effects.loadLicense$).toBeObservable(
-  //       hot('-a-|', { a: new LicenseSingleLoaded({ licenseId: '', userId: '', email: '', customerId: '', sku: '' }) })
-  //     );
-  //   });
-  // });
+  describe('validateLicense$', () => {
+    it('should work', () => {
+      actions = hot('-a-|', { a: new ActivateLicense() });
+      expect(effects.validateLicense$).toBeObservable(
+        hot('-a-|', { a: new LicenseActivated() })
+      );
+    });
+  });
 });

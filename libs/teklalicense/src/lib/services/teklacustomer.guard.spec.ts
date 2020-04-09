@@ -26,13 +26,12 @@ describe('TeklaCustomerGuard', () => {
   const appApi: TeklaLicenseApi = <any>{
     get validAuthentication$() { return of(null); },
     customerLoadAll() { },
-    selectCustomer(id: string) { },
-    selectCurrentCustomer(customer: Customer) { },
+    addCustomerClaim(customer: Customer) { },
     get customerLoaded$() { return; },
     get customerCount$() { return; },
     get selectedCustomer$() { return; },
     get allCustomer$() { return; },
-    get customerSelected$() { return; },
+    get licenseLoaded$() { return; },
     get customer$() { return; },
     get customerClaimAcquired$() { return; }
   }
@@ -64,70 +63,47 @@ describe('TeklaCustomerGuard', () => {
     expect(gguard.waitforCustomersToLoad()).toBeObservable(expected$);
   });
 
-  it('should validate customer', async () => {
+  it('should acquire customer', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: customer }));
-    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: true }));
-    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', { k: customer }));
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: true }));
 
-    spyOn(testFacade, 'selectCurrentCustomer').and.callFake(a => { });
-
     const expected$ = hot('-d', { d: true });
-    expect(gguard.validateCustomer()).toBeObservable(expected$);
+    expect(gguard.acquireCustomerClaim()).toBeObservable(expected$);
   });
 
-  it('should detect invalid customer', async () => {
+  it('should detect not acquire customer', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: null }));
-    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: false }));
-    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(cold('kk', { k: null }));
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: false }));
 
     const expected$ = cold('-d', { d: false });
-    expect(gguard.validateCustomer()).toBeObservable(expected$);
-  });
-
-  it('should validate not selected', async () => {
-    const testFacade = TestBed.get(TeklaLicenseApi);
-    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: customer }));
-    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: false }));
-    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', { k: customer }));
-    spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: false }));
-
-    spyOn(testFacade, 'selectCustomer').and.callFake(a => { });
-    const expected$ = hot('-d', { d: true });
-    expect(gguard.validateCustomer()).toBeObservable(expected$);
+    expect(gguard.acquireCustomerClaim()).toBeObservable(expected$);
   });
 
   it('should validate on one customer', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
     spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: null }));
-    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: false }));
-    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', { k: customer }));
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: true }));
 
-    spyOn(testFacade, 'selectCustomer').and.callFake(a => { });
-
     const expected$ = hot('-d', { d: true });
-    expect(gguard.validateCustomer()).toBeObservable(expected$);
+    expect(gguard.acquireCustomerClaim()).toBeObservable(expected$);
   });
 
   it('canActivate should call wait for claim', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
     spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(hot('b', { b: true }));
     spyOnProperty(testFacade, 'customerLoaded$').and.returnValue(hot('k', { k: true }));
-    spyOn(gguard, 'isValid').and.returnValue(hot('c', { c: true }));
+    spyOn(gguard, 'isAcquire').and.returnValue(hot('c', { c: true }));
 
     const expected$ = hot('d', { d: true });
     expect(gguard.canActivate()).toBeObservable(expected$);
   });
 
-  it('is valid', async () => {
-    spyOn(gguard, 'validateCustomer').and.returnValue(hot('-x', { x: true }));
+  it('is acquire', async () => {
+    spyOn(gguard, 'acquireCustomerClaim').and.returnValue(hot('-x', { x: true }));
 
     const expected$ = hot('-d)', { d: true });
-    expect(gguard.isValid()).toBeObservable(expected$);
-
+    expect(gguard.isAcquire()).toBeObservable(expected$);
   });
 });
