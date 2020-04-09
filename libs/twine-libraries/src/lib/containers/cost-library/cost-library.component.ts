@@ -123,6 +123,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.itemsContainerComponent.libraryLoaded(instance.library);
           this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
           instance.setBreadcrumbs(instance.library.name);
+          console.log("lib loaded", instance.library.items)
         })
     });
   }
@@ -496,8 +497,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   onCostCenterRenamed(dto: CostCenterDto) {
     const vm = this.library.costCenters.mustFind(cc => cc.id == dto.id);
     console.log(`onCostCenterRenamed: old=${vm.name}, new=${dto.name}`)
-    this.itemsContainerComponent.costCenterRenamed(dto.name, vm.name);
+    const oldName = vm.name;
     vm.name = dto.name;
+    this.itemsContainerComponent.costCenterRenamed(vm, oldName);
     this.getLastModified();
   }
 
