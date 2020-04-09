@@ -12,17 +12,17 @@ import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-r
 import { ItemFormCostRowComponent } from "../item-form-cost-row/item-form-cost-row.component"
 import { ItemFormGrandRowComponent } from "../item-form-grand-row/item-form-grand-row.component"
 import { WbsRowComponent } from "../wbs-row/wbs-row"
-import { Component } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
 import { CostCenterVM as CostCenter, CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsTypeVM as WbsType, WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
-import { compose } from "@ngrx/store";
 import { of } from "rxjs";
 import { CostCenterService } from "libs/twine-persist/src/lib/costcenters/services/costcenter.service";
-
+import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
+import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
+import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
@@ -365,35 +365,70 @@ describe(ItemsContainerComponent.name, () => {
     expect(comp.currentCostCentersSelected.length).toBe(1);
   });
 
-  it('on Renaming Cost Center', () => {
-    let costCenter: CostCenter = new CostCenter();
-    costCenter.id = "2";
-    costCenter.name = "CostCenter2";
-    costCenter.libraryId = "Lib1";
-    costCenter.order = 2;
+  function createWbsItems(len: number): WbsType[] {
+    const wbsTypes: WbsType[] = [];
+    for (let i = 1; i < len; i++) {
+      let wbs= new WbsType();
+      wbs.id = '' + i;
+      wbs.name = "wbsType" + 'i';
+      wbs.parentId = "P" + "i";
+      wbs.order = i;
+      wbsTypes.push(wbs);
+    };
+    return wbsTypes;
+  }
 
-    let item: Item = new Item();
-    item.id = '1';
-    item.code = "001";
-    item.libraryId = "L1";
-
+  function createJobCost(len: number): WbsItem[] {
     const jobCostCategoryWbsItems = new Array<WbsItem>();
-    for (let i = 1; i < 4; i++) {
+    for (let i = 1; i < len; i++) {
       let wbs = new WbsItem();
       wbs.id = '' + i;
       wbs.code = "001";
       wbs.libraryId = "L" + "i";
       jobCostCategoryWbsItems.push(wbs);
     }
+    return jobCostCategoryWbsItems;
+  }
 
-    comp.itemRows = new Array<ItemRow>();
-    for (let i = 1; i < 4; i++) {
-      let itemr=new ItemRow(item,null,jobCostCategoryWbsItems);
-      comp.itemRows.push(itemr);
-    }
-    let oldName = "CostCenter";
-    comp.costCenterRenamed(costCenter, oldName);
-    /////
+  it('on Renaming Cost Center', () => {
+    let centers: CostCenter[] = [new CostCenterVM(), new CostCenterVM()];
+
+    centers[0].id = '1';
+    centers[0].name = "East";
+    centers[1].id = '2';
+    centers[1].name = "West";
+
+    const ct = new CostType();
+    ct.code = "Labor";
+
+    let item: Item = new Item();
+    item.id = '1';
+    item.code = "001";
+    item.costs = {};
+
+    let c1 = new CostVM();
+    c1.costType = ct;
+    c1.costCenter = centers[0];
+    let c2 = new CostVM();
+    c2.costType = ct;
+    c2.costCenter = centers[1];
+
+    item.costs[FieldUtils.composeCostKey(ct, centers[0])] = c1;
+    item.costs[FieldUtils.composeCostKey(ct, centers[1])] = c2;
+
+    const wbsTypes = createWbsItems(4);
+    const jobCostCategoryWbsItems = createJobCost(4);
+
+    let itemRow = new ItemRow(item, {wbsTypes,costCenters: centers,"systemCostTypes":[],"formulas":[],"units":[]}, jobCostCategoryWbsItems);
+
+    const oldName = centers[0].name;
+    centers[0].name = "South";
+    comp.costCenterRenameInItem(itemRow, centers[0], oldName);
+
+    fixture.detectChanges();
+    const keys = Object.keys(itemRow.item.costs);
+    const key = keys.firstOrDefault(k => k == FieldUtils.composeCostKey(ct, centers[0]));
+    expect(key).toBeDefined();
   });
 
   it('On Deleting Cost Center', () => {
@@ -408,29 +443,14 @@ describe(ItemsContainerComponent.name, () => {
       cc.order = i;
       costCenters.push(cc);
     };
-    const wbsTypes: WbsType[] = [];
-    for (let i = 1; i < 4; i++) {
-      let wbs= new WbsType();
-      wbs.id = '' + i;
-      wbs.name = "wbsType" + 'i';
-      wbs.parentId = "P" + "i";
-      wbs.order = i;
-      wbsTypes.push(wbs);
-    };
-
+    
     let item: Item = new Item();
     item.id = '1';
     item.code = "001";
     item.libraryId = "L1";
 
-    const jobCostCategoryWbsItems = new Array<WbsItem>();
-    for (let i = 1; i < 4; i++) {
-      let wbs = new WbsItem();
-      wbs.id = '' + i;
-      wbs.code = "001";
-      wbs.libraryId = "L" + "i";
-      jobCostCategoryWbsItems.push(wbs);
-    }
+    const wbsTypes = createWbsItems(4);
+    const jobCostCategoryWbsItems = createJobCost(4);
 
     let collection={wbsTypes,costCenters,"systemCostTypes":[],"formulas":[],"units":[]};
     comp.itemRows = new Array();
