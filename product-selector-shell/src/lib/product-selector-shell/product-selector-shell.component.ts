@@ -123,10 +123,7 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   private sendErrorHandlingInfo(info: string, type: string) {
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagErrorEvent, {
-      [AptrinsicService.tagType]:
-        info === AptrinsicService.tagError404
-          ? AptrinsicService.tagWarning
-          : type,
+      [AptrinsicService.tagType]: type,
       [AptrinsicService.tagInfo]: info
     });
   }
@@ -182,10 +179,12 @@ export class ProductSelectorShellComponent implements OnInit {
       }
 
       // We should trigger error even if the error status is unauthorized or forbidden
-      this.sendErrorHandlingInfo(
-        error.status.toString(),
-        AptrinsicService.tagError
-      );
+      const errorStatus: string = error.status.toString();
+      const type: string =
+        errorStatus === AptrinsicService.tagError404
+          ? AptrinsicService.tagWarning
+          : AptrinsicService.tagError;
+      this.sendErrorHandlingInfo(errorStatus, type);
 
       if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
         return;
@@ -194,9 +193,7 @@ export class ProductSelectorShellComponent implements OnInit {
       this.currentError = JSON.stringify(error);
       const boundObjectSetErrorMethod = 'setErrorCode';
       if (window[this.boundObjectName]) {
-        window[this.boundObjectName][boundObjectSetErrorMethod](
-          error.status.toString()
-        );
+        window[this.boundObjectName][boundObjectSetErrorMethod](errorStatus);
       }
     });
 
