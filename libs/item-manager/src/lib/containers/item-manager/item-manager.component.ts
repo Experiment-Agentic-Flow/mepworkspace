@@ -75,6 +75,7 @@ export class ItemManagerComponent implements OnInit {
 
 
   onActivate(componentReference) { 
+    //get a reference to the component instatiated in the router outlet
     this.activeComponent = componentReference;
     componentReference.itemSelected.subscribe((selectedItem) => {
         this.activeElement = selectedItem;
