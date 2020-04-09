@@ -15,7 +15,12 @@ export class DrawingsPage {
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
     clearSearchBoxIcon = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
-    selectSystemsButton = browser.element(by.id('select-systems-button'));
+    //selectSystemsButton = browser.element(by.id('select-systems-button'));  This refers to Next:Systems button
+    selectDrawingsLink = browser.element(by.id('Drawings'));
+    selectScheduledItemsLink = browser.element(by.id('Schedule Items'));
+    selectSystemsLink = browser.element(by.id('Systems'));
+    nextScheduleItemsButton = browser.element(by.id('select-systems-button'));  // This id does not seem to be relevant in naming, need to ask developer to get this rectified ASAP
+    nextSystemsButton = browser.element(by.id('btnNextSystems'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text', 'Browse files'));
     allDrawingRows = this.drawingList.element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-container"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]')).all(by.css('div[class="dx-item dx-list-item"]'));
@@ -219,7 +224,7 @@ export class DrawingsPage {
 
     async clickSelectSystemButton(): Promise<void> {
         const systemsPage = new SystemsPage();
-        await this.selectSystemsButton.click();
+        await this.selectSystemsLink.click();
         await browserWaitUntilElementIsClickable(systemsPage.addSystemButton, 120000);
     }
 

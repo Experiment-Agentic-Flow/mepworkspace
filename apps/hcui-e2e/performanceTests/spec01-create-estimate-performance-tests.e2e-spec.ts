@@ -33,7 +33,7 @@ describe('Spec01 - Create estimate performance test', () => {
       const startTimeInMillSeconds = await performanceMetricsUtil.getTimeHelper();
 
       await createNewEstimate(generateUniqueName('CreateEstimatePerformanceTest'), EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-      await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 12000);
+      await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsLink, 12000);
 
       const endTimeInMillSeconds = await performanceMetricsUtil.getTimeHelper();
 
