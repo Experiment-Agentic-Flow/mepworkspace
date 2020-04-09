@@ -159,6 +159,8 @@ export class ItemLibraryComponent implements OnInit {
     }
     this.activeElementUpdated = false;
     this.isBenignClick = false;
+
+    this.itemManagerFacade.setSelectedItem(this.activeElement);
   }
 
   getActiveElementName() {
