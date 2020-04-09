@@ -117,10 +117,4 @@ export class ItemManagerComponent implements OnInit {
     this.itemManagerFacade.setSelectedArea($event);
   }
 
- 
-
- 
-
-  
-  
 }
