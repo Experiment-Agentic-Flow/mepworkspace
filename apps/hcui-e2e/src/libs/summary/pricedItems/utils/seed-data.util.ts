@@ -7,7 +7,6 @@ import { deleteLocalStorageGridUserStateKey } from './local-storage-helper.util'
 import { EstimatesPage } from '../../../estimates/pages/estimates.page';
 import { setDrawingScale } from '../../../takeoff/utils/set-drawing-scale-helper.util';
 import { navigateToSystemsPage, navigateToTakeoffPage } from '../../../common/utils/navigation-helper.util';
-import { addSystems } from '../../../systems/utils/add-system-helper.util';
 import { getAuthInfo } from './user.service';
 import { Guid } from "guid-typescript";
 
@@ -15,7 +14,6 @@ export class SeedDataUtils {
   private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
   private convertUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert';
   private documentUrl = 'https://dev-services.trimbleplatform.ninja/drawings/document';
-  private takeoffUrl = 'https://dev-services.trimbleplatform.ninja/takeoffs/takeoff';
   private takeoffUrlV2 = 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/takeoff';
   private drawingsUrl = 'https://dev-services.trimbleplatform.ninja/drawings/drawing/list';
   private queryConvertJobUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert/query';
@@ -25,22 +23,12 @@ export class SeedDataUtils {
 
   private httpService = new HttpService();
 
-  async setAuthorisationHeaders() {
+  async setAuthorisationHeaders(): Promise<void> {
     const authInfo = await getAuthInfo();
     this.httpService.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;
   }
 
-  async seedData(estimateName: string, estimateId: string, drawingName: string, data: Takeoff[]) {
-    const estimateDrawingIds: string[] = [];
-    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
-    const estimate = await this.createEstimate(estimateName, estimateId);
-    estimateDrawingIds.push(estimate.id);
-    const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 2);
-    estimateDrawingIds.push(uploadedDrawingId);
-    return estimateDrawingIds;
-  }
-
-  async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]): Promise<{ estimateId: string, drawingIds: string[] }> {
+  private async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]): Promise<{ estimateId: string, drawingIds: string[] }> {
     const estimateDrawingIds: string[] = [];
 
     const estimate = await this.createEstimate(estimateName, estimateId);
@@ -54,23 +42,7 @@ export class SeedDataUtils {
     return { estimateId: estimate.estimateid, drawingIds: estimateDrawingIds };
   }
 
-  async seedDataForEstimate(estimate: Estimate, estimateName: string, drawingNames: string[], systemNames: string[], data: Takeoff[]) {
-    const estimatesPage = new EstimatesPage();
-
-    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingNames[0]));
-    const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingNames[0], absolutePathToDrawing, 1);
-
-    await browser.refresh();
-    await browser.executeScript(deleteLocalStorageGridUserStateKey);
-    await estimatesPage.clickOnEstimate(estimateName);
-    await setDrawingScale(drawingNames);
-    await navigateToSystemsPage();
-    await addSystems(systemNames);
-
-    await this.uploadTakeoff(estimate.id, uploadedDrawingId, drawingNames[0], data);
-  }
-
-  async drawingUpload(estimateId, drawingName, absolutePathToDrawing, retryCount = 0) {
+  private async drawingUpload(estimateId, drawingName, absolutePathToDrawing, retryCount = 0) {
     try {
       const upload = await this.uploadDrawing(absolutePathToDrawing)
       await this.associateDrawingWithEstimate(upload.convertId, estimateId);
@@ -89,9 +61,9 @@ export class SeedDataUtils {
     }
   }
 
-  createEstimate(name: string, estimateId: string): Promise<Estimate> {
+  async createEstimate(name: string, estimateId: string): Promise<Estimate> {
     console.log(`Creating estimate ${name}/${estimateId}...`);
-    return this.httpService.post(
+    return await this.httpService.post(
       this.estimatesUrl,
       {
         dueDate: '2019-05-01T09:54:00.000Z',
@@ -104,7 +76,7 @@ export class SeedDataUtils {
       });
   }
 
-  async waitForConvert(convertId: string): Promise<void> {
+  private async waitForConvert(convertId: string): Promise<void> {
     console.log(`Wait for conversion...`);
     let r;
     do {
@@ -113,27 +85,27 @@ export class SeedDataUtils {
     } while (!r.completed)
   }
 
-  uploadDrawing(file: string): Promise<{ convertId: string }> {
+  private async uploadDrawing(file: string): Promise<{ convertId: string }> {
     console.log(`Uploading drawing ${file}...`);
-    return this.httpService.putFile(this.convertUrl, file);
+    return await this.httpService.putFile(this.convertUrl, file);
   }
 
-  startConversion(convertId: string, filename: string, userId: string): Promise<{ convertId: string }> {
+  private startConversion(convertId: string, filename: string, userId: string): Promise<{ convertId: string }> {
     console.log(`Starting conversion...`);
     return this.httpService.post(this.convertUrl, { convertId, fileName: filename, userId });
   }
 
-  associateDrawingWithEstimate(documentId: string, estimateId: string) {
+  private associateDrawingWithEstimate(documentId: string, estimateId: string) {
     console.log(`Associating drawing(${documentId}) with estimate(${estimateId})...`);
     return this.httpService.put(this.documentUrl, { documentId, estimateId, scaleId: 'Not Set' });
   }
 
-  getDrawings(estimateId: string) {
+  async getDrawings(estimateId: string) {
     console.log(`Getting drawings...`);
-    return this.httpService.get<{ id: string, originalFileName: string }[]>(`${this.drawingsUrl}/${estimateId}`);
+    return await this.httpService.get<{ id: string, originalFileName: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
-  async uploadTakeoff(estimateId: string, drawingId: string, drawingName: string, takeoffItems: Takeoff[]) {
+  private async uploadTakeoff(estimateId: string, drawingId: string, drawingName: string, takeoffItems: Takeoff[]) {
     for (let i = 0; i < takeoffItems.length; i++) {
       takeoffItems[i].estimateId = estimateId;
       takeoffItems[i].drawingId = drawingId;
@@ -145,43 +117,6 @@ export class SeedDataUtils {
         groupId: drawingId,
         itemId: takeoffItems[i].id,
         auditType: 'composite',
-        primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(takeoffItems[i])
-      });
-    }
-  }
-
-  async deleteTakeoffItem(dataIndex: number, data: Takeoff[]) {
-    console.log(`Deleteing the takeoff item...`);
-    await this.httpService.delete(`${this.takeoffUrl}/${data[dataIndex].drawingId}/${data[dataIndex].takeoffId}`);
-  }
-
-  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, takeoffItems: Takeoff[]) {
-    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
-
-    const drawings = await this.getDrawings(estimate.id);
-    const drawingId = drawings[0].id;
-
-    for (let i = 0; i < takeoffItems.length; i++) {
-      takeoffItems[i].estimateId = estimate.estimateid;
-      takeoffItems[i].drawingName = drawingName;
-      await this.httpService.put(this.takeoffUrl, {
-        auditType: 'composite',
-        groupId: drawingId,
-        primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(takeoffItems[i])
-      });
-    }
-  }
-
-  async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, takeoffItems: Takeoff[]) {
-    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
-
-    for (let i = 0; i < takeoffItems.length; i++) {
-      takeoffItems[i].estimateId = estimate.estimateid;
-      await this.httpService.put(this.takeoffUrl, {
-        auditType: 'composite',
-        groupId: estimate.id,
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(takeoffItems[i])
       });

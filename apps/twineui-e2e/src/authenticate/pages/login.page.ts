@@ -1,9 +1,11 @@
 import { by, element, browser } from 'protractor';
 import { browserWaitUntilVisibilityOf } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 import { CostLibraryCardsPage } from '../../costLibraryCards/pages/cost-library-cards.page';
+import { SystemLevelTablePage } from '../../systemLevelTable/pages/system-level-table.page';
 
 const params = browser.params;
 const costLibraryCardsPage = new CostLibraryCardsPage();
+const systemLevelTablePage = new SystemLevelTablePage(); 
 
 export class LogInPage {
 
@@ -26,6 +28,10 @@ export class LogInPage {
   public async clickSignInButton(): Promise<void> {
     await this.signInButton.click();
     await browserWaitUntilVisibilityOf(costLibraryCardsPage.costLibraryCardNames.first(), LogInPage.timeout);
+    
+    if (params.baseUrl === 'https://stg-twine.trimbleplatform.ninja/') {
+      await browserWaitUntilVisibilityOf(systemLevelTablePage.goButtonGainSite, LogInPage.timeout);
+    };
   };
 
   public async logIn(): Promise<void> {

@@ -1,11 +1,9 @@
-﻿import { format } from "@grapecity/wijmo"
-import { Menu } from "@grapecity/wijmo.input"
-import { CellType, HitTestInfo } from "@grapecity/wijmo.grid"
-import { UiCommand } from "libs/twine-libraries/src/lib/common/ui-commands/UiCommand"
-import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
-import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
+﻿import { format } from "@grapecity/wijmo";
+import { Menu } from "@grapecity/wijmo.input";
+import { CellType, HitTestInfo } from "@grapecity/wijmo.grid";
 import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
-import { Key } from '@grapecity/wijmo'
+import { Key } from '@grapecity/wijmo';
+import { UiCommand, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
 
 export class EstimateItemsCommandNames {
     static get InsertColumnLeft(): string { return "estimateItems.InsertColumnLeft"; }
@@ -88,6 +86,8 @@ export class TwineContextMenu {
     private hittest: HitTestInfo;
     private menu: Menu;
     public gridWrapper: FlexGridUpdatableWrapper;
+    
+    filter: (colIndex: number, commandName: any) => boolean;
 
     constructor(
         private _commandRouter: CommandRouter,
@@ -156,11 +156,11 @@ export class TwineContextMenu {
 
             // apply a filter to show/hide items depending on the cell type
             this.menu.collectionView.filter = (item: ContextMenuCommand) => {
-                return item.visible && (this._commandRouter.filter == undefined || this._commandRouter.filter(this.hittest.col, item));
+                return item.visible && (this.filter == undefined || this.filter(this.hittest.col, item));
             }
 
 
-            if (this.menu.collectionView.items.length === 0) {
+            if (!this.menu.collectionView.items || this.menu.collectionView.items.length === 0) {
                 this.menu.hide();
             }
         });
