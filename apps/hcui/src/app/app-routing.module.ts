@@ -24,9 +24,8 @@ import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-se
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
-import { ItemManagerGuard } from 'libs/item-manager/src/lib/services/item-manager.guard';
-import { ItemManagerComponent } from 'libs/item-manager/src/lib/containers/item-manager/item-manager.component';
-import { itemManagerRoutes } from 'libs/item-manager/src/lib/item-manager-routing.module';
+import { itemManagerRoutes, ItemManagerComponent, ItemManagerGuard } from '@hcworkspace/item-manager';
+
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
