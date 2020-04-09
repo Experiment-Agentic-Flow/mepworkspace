@@ -294,6 +294,7 @@ export class CostLibrarySettingsComponent {
 
     private onRemoveCostCenter(center: CostCenterVM) {
         if (this.centerName.hasError) {
+            // Don't popup if rename has error
             return;
         }
 
