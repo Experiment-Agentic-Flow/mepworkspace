@@ -52,6 +52,11 @@
   padding: 0;
 }
 
+button.btn.btn-primary.modalButton:disabled {
+  background-color: $col_blue_light;
+  opacity: 0.5;
+}
+
 // Not using :host here because it will "box" the style into this child modal component
 ::ng-deep .itemManagerDxPopup .dx-popup-normal {
   padding: 0;
