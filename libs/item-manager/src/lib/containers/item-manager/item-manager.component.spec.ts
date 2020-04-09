@@ -82,7 +82,8 @@ describe('ItemManagerComponent', () => {
           name: "Mock Root",
           isItemList: false
         }
-      ]
+      ],
+      takeoffLists: []
     };
 
     const modalService = {};
