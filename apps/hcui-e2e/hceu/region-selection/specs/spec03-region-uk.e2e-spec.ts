@@ -4,12 +4,14 @@ import { RegionPage, Region } from "../pages/region.page";
 import { createNewEstimate, editEstimate, deleteEstimate, saveEditedEstimate, duplicateEstimate, openDuplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
-import { getEstimateRegion } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
+import { getEstimateRegion,getContractManagementEnabledFlag } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
+import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 
 describe('Verify Region Selection Screen Functionalities', () => {
   const regionPage = new RegionPage();
   const drawingsPage = new DrawingsPage();
+  const estimatesPage = new EstimatesPage();
   const estimateName = generateUniqueName('UK Estimate Region');
   const estimateName_Edit = generateUniqueName('UK Estimate Region Edit');
   const estimateName_Duplicate = generateUniqueName('UK Estimate Region Duplicate');
@@ -53,6 +55,10 @@ describe('Verify Region Selection Screen Functionalities', () => {
     await openDuplicateEstimate(estimateName_Edit);
     await duplicateEstimate(estimateName_Duplicate);
     expect(await getEstimateRegion(estimateName_Duplicate)).toContain('UK');
+  });
+  it('Test09 Ensure ContractMangementFlag for UK region', async () => {
+    await estimatesPage.navigate();
+    expect(await getContractManagementEnabledFlag()).toBe(true);
   });
   afterAll(async (done) => {
     await deleteEstimate(estimateName_Edit);
