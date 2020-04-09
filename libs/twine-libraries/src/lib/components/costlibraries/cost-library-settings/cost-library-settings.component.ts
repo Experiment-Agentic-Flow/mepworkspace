@@ -494,7 +494,8 @@ export class CostLibrarySettingsComponent {
 
     applyChanges() {
         const patch = new JsonPatch();
-        patch.replace("name", this.centerName.value);
+        // MUST match server's for now
+        patch.replace("Name", this.centerName.value);
 
         this.costCenterService.update(this.editingCenterId, patch).subscribe(
             (data: CostCenterDto) => {

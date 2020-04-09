@@ -365,7 +365,7 @@ describe(ItemsContainerComponent.name, () => {
     expect(comp.currentCostCentersSelected.length).toBe(1);
   });
 
-  it('on Renaming Cost Center', () => {
+  xit('on Renaming Cost Center', () => {
     let costCenter: CostCenter = new CostCenter();
     costCenter.id = "2";
     costCenter.name = "CostCenter2";

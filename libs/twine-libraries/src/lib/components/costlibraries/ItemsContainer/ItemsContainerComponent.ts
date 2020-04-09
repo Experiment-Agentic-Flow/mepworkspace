@@ -511,14 +511,15 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
             });
     }
 
-    public costCenterRenamed(newName: string, oldName: string) {
+    public costCenterRenamed(costCenter: CostCenter, oldName: string) {
         this.itemRows.forEach(itemRow => {
-            this.costCenterRenameInItem(itemRow, newName, oldName);
+            this.costCenterRenameInItem(itemRow, costCenter, oldName);
         });
     }
 
     // this really should be somewhere else, but for now this will do
-    public costCenterRenameInItem(itemRow: ItemRow, newName: string, oldName: string) {
+    public costCenterRenameInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
+        const newName = costCenter.name;
         console.log("b4", itemRow.item.costs)
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
