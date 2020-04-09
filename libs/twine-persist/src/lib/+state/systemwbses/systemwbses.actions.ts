@@ -28,6 +28,7 @@ export enum SystemwbsesActionTypes {
 
 export class LoadSystemwbses implements Action {
   readonly type = SystemwbsesActionTypes.LoadSystemwbses;
+  constructor(public payload: string = 'parent') {}
 }
 
 export class SystemwbsesLoadError implements Action {

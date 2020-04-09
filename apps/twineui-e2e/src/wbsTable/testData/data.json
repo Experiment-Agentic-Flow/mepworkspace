@@ -3,14 +3,34 @@
     "breadcrumbText": "WORK BREAKDOWN STRUCTURES",
     "addLevelButtonText": "ADD LEVEL 1",
     "codeColumnHeader": "Code",
-    "descriptionColumnHeader": "Description"
-  },
-
-  "colourCode": {
-    "levelRowEditStatus": "rgba(255, 255, 255, 1)"
+    "descriptionColumnHeader": "Description",
+    "defaultWBSLevelNames": [ 
+      "Level 1",
+      "Level 2",
+      "Level 3",
+      "Level 4",
+      "Level 5",
+      "Level 6",
+      "Level 7" ]
   },
 
   "errorString": {
-    "requiredField": "Either code or description is required"
+    "requiredField": "Either code or description is required",
+    "duplicateDescription": "Duplicate descriptions not permitted"
+  },
+
+  "moreMenu": {
+    "delete": "Delete"
+  },
+
+  "snackbarText": {
+    "add": "WBS Item successfully added",
+    "delete": "WBS Items successfully deleted."
+  },
+
+  "confirmDeleteWBS": {
+    "title": "Confirm Delete WBS Hierarchy",
+    "description": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+    "typeDeleteLabel": "Type \"delete\" to confirm"
   }
 }

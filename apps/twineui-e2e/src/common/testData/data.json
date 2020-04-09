@@ -18,13 +18,15 @@
     "maxLength30char": "This field must be no more than 30 characters long",
     "maxLength35char": "This field must be no more than 35 characters long",
     "maxLength100char": "This field must be no more than 100 characters long",
+    "maxLength200char": "This field must be no more than 200 characters long",
     "maxLength256char": "This field must be no more than 256 characters long",
     "minLength3Char": "This field must be at least 3 characters long",
     "maxLength300char": "This field must be no more than 300 characters long",
     "maxLength15char": "This field must be no more than 15 characters long",
     "numericInputField": "This field must be a number",
     "noMatchesFound": "No matches found",
-    "requiredField": "This field is required"
+    "requiredField": "This field is required",
+    "duplicateCode": "Duplicate codes not permitted"
   },
   "borderBottomRgb": {
     "blueBorderBottom": "rgb(0, 154, 217)",
@@ -32,10 +34,11 @@
     "whiteBorderBottom": "rgba(234, 234, 239, 1)",
     "greyBorderBottom": "rgb(157, 157, 166)"
   },
-  "borderBottomRgba": {
+  "borderBottomRgba": { 
     "blueBorderBottom": "rgba(0, 154, 217, 1)",
     "redBorderBottom": "rgba(231, 43, 45, 1)",
     "whiteBorderBottom": "rgba(255, 255, 255, 1)",
+    "whiteBorderBottom1": "rgba(54, 53, 69, 1)",
     "greyBorderBottom": "rgba(157, 157, 166, 1)"
   },
   "expectedText": {

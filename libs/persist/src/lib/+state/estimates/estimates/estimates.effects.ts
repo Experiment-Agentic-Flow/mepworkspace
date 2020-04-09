@@ -208,6 +208,7 @@ export class EstimatesEffects {
     }
   });
 
+  @Effect()
   transferWonEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.TransferWonEstimate, {
     run: (action: TransferWonEstimate, state: any) => {
       return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
@@ -240,6 +241,7 @@ export class EstimatesEffects {
     }
   });
 
+  @Effect()
   errorOnTransferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateTransferError, {
     run: (action: EstimateTransferError, state: any) => {
       const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);

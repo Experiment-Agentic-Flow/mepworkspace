@@ -3,7 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, SnackbarEntryActionType } from '@hcworkspace/twine-libraries';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
@@ -13,15 +13,11 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper";
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { EstimatesComponent } from './estimates.component';
-import { EstimateDto } from "apps/twineui/src/app/dto/estimate";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
-import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
+import { EstimateDto, EstimatesFacade, EstimateError } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
-import { EstimateError } from 'libs/twine-persist/src/lib/+state/estimates/estimates.reducer';
-import { SnackbarEntryActionType } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry';
 
-//TODO: VJ changed service calls to ngrx state management methodology need time to pass unit test
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;

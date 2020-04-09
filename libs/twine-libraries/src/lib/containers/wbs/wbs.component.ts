@@ -7,6 +7,7 @@ import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -29,32 +30,43 @@ export class WbsComponent implements OnInit, OnDestroy {
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
   @ViewChild('wbsSettingsPanel', { static: false }) wbsSettingsPanel: WbsSettingsComponent;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService, private readonly _snackbarService: SnackbarService) {}
+  constructor(private systemWbsesFacade: SystemwbsesFacade,
+    private translation: TranslocoService,
+    private readonly _snackbarService: SnackbarService,
+    private route: ActivatedRoute) { }
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
 
+    this.route.params.pipe(takeUntil(this.unsubscribe)).subscribe(params => {
+      let wbsId = params['wbsId'];
+
+      if (wbsId) {
+        this.systemWbsesFacade.selectWbsTypes(wbsId);
+      }
+    })
+
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
-      if (selectedWbsTypes && selectedWbsTypes.length>0) {
+      if (selectedWbsTypes && selectedWbsTypes.length > 0) {
         this.wbsLoaded = true;
         this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
         this.wbsTypeData = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == null);
         this.setBreadcrumbs(this.wbsTypeData.name);
 
-          const wbses: WbsEntities = [];
-          this.wbsHierarchies
-            .filter(t => t.wbses != null && t.wbses.length > 0)
-            .forEach(t => {
-              wbses.push(...t.wbses);
-            });
+        const wbses: WbsEntities = [];
+        this.wbsHierarchies
+          .filter(t => t.wbses != null && t.wbses.length > 0)
+          .forEach(t => {
+            wbses.push(...t.wbses);
+          });
 
-          this.wbses = this.formWbses(wbses);
+        this.wbses = this.formWbses(wbses);
 
-          if (this.wbses.length === 0) {
-            this.addLevel();
-          }
+        if (this.wbses.length === 0) {
+          this.addLevel();
         }
-      });
+      }
+    });
 
     this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updatedWbsType => {
       if (this.wbsTypeData && updatedWbsType) {
@@ -130,16 +142,16 @@ export class WbsComponent implements OnInit, OnDestroy {
 
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId == null)
-      .sort((a, b) => { 
+      .sort((a, b) => {
         if (a.code > b.code)
           return 1;
         else if (a.code < b.code)
-          return -1 
+          return -1
         else if (a.name > b.name)
           return 1;
         else if (a.name < b.name)
           return -1;
-        
+
         return 0;
       })
       .forEach(wbs => {
@@ -161,16 +173,16 @@ export class WbsComponent implements OnInit, OnDestroy {
   formWbes(wbses: WbsEntities, parentWbs: EditingWbsRow) {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
-      .sort((a, b) => { 
+      .sort((a, b) => {
         if (a.code > b.code)
           return 1;
         else if (a.code < b.code)
-          return -1 
+          return -1
         else if (a.name > b.name)
           return 1;
         else if (a.name < b.name)
           return -1;
-        
+
         return 0;
       })
       .forEach(wbs => {
