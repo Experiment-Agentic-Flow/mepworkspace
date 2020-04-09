@@ -1,0 +1,53 @@
+.list-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.list-item {
+  display: flex;
+  flex: 0 0 18%;
+  margin: 0px 16px 16px 0px;
+  height: 64px;
+  border: 1px solid lightgray;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 14px;
+  line-height: 19px;
+  align-items: center;
+
+  .item-icon {
+    flex: 0 0 18%;
+    font-size: 24px;
+    text-align: center;
+  }
+  
+  .item-text {
+    flex: 1;
+  }
+}
+
+@media screen and (max-width: 1500px) {
+  .list-item {
+    flex: 0 0 23%;
+  }
+}
+@media screen and (max-width: 1200px) {
+  .list-item {
+    flex: 0 0 31%;
+  }
+}
+@media screen and (max-width: 900px) {
+  .list-item {
+    flex: 0 0 47%;
+  }
+}
+@media screen and (max-width: 800px) {
+  .list-item {
+    flex: 0 0 98%;
+  }
+}

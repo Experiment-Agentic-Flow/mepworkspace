@@ -17,6 +17,8 @@ import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
+import { TakeoffListsContentComponent } from './components/takeoff-lists/takeoff-lists/takeoff-lists.component';
+import { TakeoffContentComponent } from './components/takeoff-lists/takeoff-lists-content/takeoff-lists-content.component';
 
 @NgModule({
   imports: [
@@ -31,7 +33,7 @@ import { ItemManagerModalComponent } from './components/itemmanagermodal/itemman
     FormsModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent]
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent, TakeoffListsContentComponent, TakeoffContentComponent]
 })
 export class ItemManagerModule {
 

@@ -68,7 +68,7 @@ describe('ItemManagerFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
       subject.loadTakeoffLists();
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadTakeoffLists);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadTakeoffLists());
     })
   });
 

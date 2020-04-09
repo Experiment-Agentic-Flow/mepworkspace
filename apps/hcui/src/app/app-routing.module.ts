@@ -26,6 +26,7 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { ItemManagerGuard } from 'libs/item-manager/src/lib/services/item-manager.guard';
 import { ItemManagerComponent } from 'libs/item-manager/src/lib/containers/item-manager/item-manager.component';
+import { TakeoffContentComponent } from 'libs/item-manager/src/lib/components/takeoff-lists/takeoff-lists-content/takeoff-lists-content.component';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -77,6 +78,10 @@ const appRoutes: Routes = [
         path: 'itemmanager', // This path is so we can have an empty itemmanager path and use the same path (directly below)
         redirectTo: 'itemmanager/',
         pathMatch: 'full'
+    },
+    { 
+        path: 'itemmanager/takeofflists', // This path is so we can have an empty itemmanager path and use the same path (directly below)
+        component: TakeoffContentComponent,
     },
     {   
         path: 'itemmanager/:folderId', 
