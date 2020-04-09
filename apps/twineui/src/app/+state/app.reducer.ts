@@ -1,8 +1,7 @@
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from "@ngrx/store";
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from "ngrx-store-localstorage";
-import { AuthActionTypes } from "@hcworkspace/persist";
-import { AppBusy, AppAction, AppActionTypes } from "./app.actions";
+import { AppAction, AppActionTypes } from "./app.actions";
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
@@ -18,8 +17,8 @@ export const reducers: ActionReducerMap<AppState> = {
 };
 
 export function busyReducer(state: boolean = false, action: AppAction): boolean {
-  switch(action.type) {
-    case(AppActionTypes.Busy):
+  switch (action.type) {
+    case (AppActionTypes.Busy):
       return action.isBusy;
   }
   return state;
@@ -32,11 +31,17 @@ export function busyReducer(state: boolean = false, action: AppAction): boolean 
 // https://github.com/btroncone/ngrx-store-localstorage
 // usage npm install ngrx-store-localstorage --save
 const STORAGE = '@ngrx/store/storage';
+const CLEAR_TOKEN = 'Clear Token';
 
 export class Storage implements Action {
   readonly type = STORAGE;
-  constructor(readonly payload: string) {}
+  constructor(readonly payload: string) { }
 }
+
+export class ClearToken implements Action {
+  readonly type = CLEAR_TOKEN;
+}
+
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
 
   return (state: State<AppState>, action: any) => {
@@ -59,7 +64,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
 export function clearState(reducer) {
   return function (state, action) {
-    if (action.type === AuthActionTypes.CLEAR_TOKEN) {
+    if (action.type === CLEAR_TOKEN) {
       state = undefined;
     }
     return reducer(state, action);

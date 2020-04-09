@@ -40,7 +40,7 @@ describe('AddEstimateItemComponent', () => {
         return of(undefined);
       },
       get getSelectedWbsTypes$() {
-        return of(undefined);
+        return of([]);
       },
       clearSelectedWbsTypes() { },
       clearDeletedWbsType() { },

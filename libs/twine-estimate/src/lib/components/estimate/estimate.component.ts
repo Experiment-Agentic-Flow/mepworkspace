@@ -52,6 +52,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly estimateItemsFacade: EstimateItemsFacade,
     private readonly systemWbsFacade: SystemwbsesFacade,
     private readonly wbsItemsFacade: WbsItemsFacade) {
+    this._viewState.init();
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.commandExecuter = new EstimateItemsExecuter(this._viewState);
     this._viewState.showInsertColumnModal = this.showInsertColumnModal.bind(this);
@@ -65,12 +66,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     this.estimateItemsFacade.selectedEstimateItems$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      this._viewState.data = [];
+      this._viewState.estimates = [];
       this.takeoffLoading = false;
       if (result) {
         this.takeoffItems = result.auditList;
         if (this.takeoffItems) {
-          this._viewState.data = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
+          this._viewState.estimates = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
         }
       }
     })
@@ -129,6 +130,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.unsubscribe.complete();
     this.estimatesFacade.clearEstimatesState();
     this.estimateItemsFacade.clearEstimateItemsState();
+    this.costtypefacade.clearCostType();
+    this.systemWbsFacade.clearSelectedWbsTypes();
   }
 
   ngAfterViewInit(): void {
@@ -170,17 +173,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   onMouseEnterColumnHeader(fieldName: string) {
     this._viewState.estimateColumns.forEach(column => {
-      column.hovering = (column.id === fieldName);
+      column.hovering = (column.binding === fieldName);
     })
   }
 
   onMouseLeaveColumnHeader(fieldName: string) {
-    const col = this._viewState.estimateColumns.mustFind(c => c.id === fieldName);
+    const col = this._viewState.estimateColumns.mustFind(c => c.binding === fieldName);
     col.hovering = false;
   }
 
   isHovering(fieldName: string): boolean {
-    const col = this._viewState.estimateColumns.mustFind(c => c.id === fieldName);
+    const col = this._viewState.estimateColumns.mustFind(c => c.binding === fieldName);
     return col.hovering;
   }
 
@@ -228,7 +231,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     flex.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-      this._viewState.draggedColumn(e);
+      this._viewState.draggedColumn();
     })
 
     flex.sortedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
