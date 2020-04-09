@@ -59,7 +59,7 @@ export enum CloseoutActionTypes {
   LaborStartedError = "[Closeout] LaborStartedError",
   RentalEquipmentUpdated = "[Closeout] RentalEquipmentUpdated",
   GeneralExpenseUpdated = "[Closeout] GeneralExpenseUpdated",
-  SubContractorUpdated = "SubContrctorUpdated"
+  SubContractorUpdated = "[Closeout] SubContrctorUpdated"
 }
 
 

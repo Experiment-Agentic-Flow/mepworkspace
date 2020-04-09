@@ -1,6 +1,6 @@
 
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
@@ -11,6 +11,9 @@ import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, C
   providedIn: 'root'
 })
 export class CloseoutService {
+
+
+
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
 
   //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
@@ -76,15 +79,18 @@ export class CloseoutService {
     }
 
     adjustRentalEquipment(payload: FinalPricingPayloadModel) : Observable<FinalPricingAdjustmentResponse> {
-      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/rentalequipment', payload);
+      const headers = new HttpHeaders().set("skipLicense", "");
+      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/rentalequipment', payload, { headers });
     }
 
     adjustGeneralExpense(payload: FinalPricingPayloadModel) : Observable<FinalPricingAdjustmentResponse> {
-      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/generalexpense', payload);
+      const headers = new HttpHeaders().set("skipLicense", "");
+      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/generalexpense', payload, { headers });
     }
 
     adjustSubContractor(payload: FinalPricingPayloadModel ) : Observable<FinalPricingAdjustmentResponse> {
-      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/subcontractor', payload);
+      const headers = new HttpHeaders().set("skipLicense", "");
+      return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/subcontractor', payload, { headers });
     }
   
       
