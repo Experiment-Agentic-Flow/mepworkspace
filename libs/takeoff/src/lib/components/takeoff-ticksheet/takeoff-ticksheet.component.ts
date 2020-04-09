@@ -1105,7 +1105,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       switchMap(result => {
           if(this.isUKLicense && result.catalog === Catalog.Luckins) {
             return this.isExistingTakeoff(result.fittingEntryId).pipe(
-              takeWhile(() => this.alive),
+              take(1),
               map(isExisting => ({ result, isExisting })));
           } else {
             this.picklistFacade.selectItemSize(sizeId, rowIndex);
@@ -1125,7 +1125,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   getPriceAndLaborForUkItem(id: string) {
     this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
-      takeWhile(() => this.alive)).subscribe(takeoff => {
+      take(1)).subscribe(takeoff => {
         if(!(takeoff === null)) {
           const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
           if(!(usedTakeoff === null)) {
@@ -1290,6 +1290,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         options.sizeId = this.autoAssignedSize;
         if(!this.isUKLicense) {
           this.picklistFacade.selectItemSize(this.autoAssignedSize, 0);
+        } else {
+          // wihtout this, sometimes, the item is not added in takeoff for UK
+          this.loadPriceBasedOnSize(this.autoAssignedSize, 0);
         }
       }
 
