@@ -27,6 +27,9 @@ export interface CloseoutState {
   subLoaded: boolean;
   finalPricingLoaded: boolean;
   breakdownLoaded: boolean;
+  rentalEquipmentAdjusted: boolean;
+  generalExpenseAdjusted: boolean;
+  subcontractorAdjusted: boolean;
   error?: any; // last error (if any)
 }
 
@@ -57,7 +60,10 @@ export const initialCloseoutState: CloseoutState = {
   generalExpenseLoaded: false,
   subLoaded: false,
   finalPricingLoaded: false,
-  breakdownLoaded: false
+  breakdownLoaded: false,
+  rentalEquipmentAdjusted: false,
+  generalExpenseAdjusted: false,
+  subcontractorAdjusted: false
 };
 
 export class PricedItemCopy {
@@ -254,6 +260,75 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+
+    case CloseoutActionTypes.UpdateRentalEquipmentPricingModel: {
+      state = {
+        ...state,
+        rentalEquipmentAdjusted: false
+      }
+      break;
+    }
+
+    case CloseoutActionTypes.RentalEquipmentUpdated: {
+
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal
+      }
+      state.finalPricing.rentalEquipmentPricing = {
+        ...state.finalPricing.rentalEquipmentPricing,
+        adjustment: action.payload.adjustment,
+        subtotal: action.payload.subtotal,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        rentalEquipmentAdjusted: true
+      }
+      break;
+    }
+
+    case CloseoutActionTypes.GeneralExpenseUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal
+      }
+
+      state.finalPricing.generalExpensePricing = {
+        ...state.finalPricing.generalExpensePricing,
+        adjustment: action.payload.adjustment,
+        subtotal: action.payload.subtotal,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        generalExpenseAdjusted: true
+      }
+
+      break;
+    }
+
+    case CloseoutActionTypes.SubContractorUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal
+      }
+
+      state.finalPricing.subContractorsPricing = {
+        ...state.finalPricing.subContractorsPricing,
+        adjustment: action.payload.adjustment,
+        subtotal: action.payload.subtotal,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        subcontractorAdjusted: true
+      }
+
+      break;
+    }
+
+
     case CloseoutActionTypes.FinalPricingLoadError: {
       state = {
         ...state,
@@ -302,3 +377,6 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
   }
   return state;
 }
+
+
+
