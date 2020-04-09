@@ -31,7 +31,7 @@
       <mep-navigation-sidebar [navData$]="navDataItems$"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
-      <router-outlet></router-outlet>
+      <router-outlet (activate)="onActivate($event)"></router-outlet>
     </div>
   </div>
 

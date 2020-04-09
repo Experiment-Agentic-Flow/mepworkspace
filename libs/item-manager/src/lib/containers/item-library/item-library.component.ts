@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
 import { ItemManagerObject } from '../../models/item-manager.model';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
@@ -7,14 +7,17 @@ import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ActiveArea } from '../../models/active-area';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
   selector: 'hcworkspace-item-library',
   templateUrl: './item-library.component.html',
   styleUrls: ['./item-library.component.scss']
 })
-export class ItemLibraryComponent implements OnInit {
+export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   @ViewChild("ItemManagerModal", {static: false}) modal: DxPopupComponent;
+
+  @Output() itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
   activeElement: string;
@@ -127,7 +130,7 @@ export class ItemLibraryComponent implements OnInit {
     if((this.childFolders || [])
       .filter(item => item.id === id).length === 0) {
       this.activeElement = undefined;
-      this.itemManagerFacade.setSelectedItem(this.activeElement);
+      this.itemSelected.emit(this.activeElement);
       return;
     }
 
@@ -153,7 +156,7 @@ export class ItemLibraryComponent implements OnInit {
       this.createdItemIdentifier = "";
     }
     this.activeElement = id;
-    this.itemManagerFacade.setSelectedItem(this.activeElement);
+    this.itemSelected.emit(this.activeElement);
   }
 
   resetActiveElement(force: boolean = false) {
@@ -166,7 +169,7 @@ export class ItemLibraryComponent implements OnInit {
     this.activeElementUpdated = false;
     this.isBenignClick = false;
 
-    this.itemManagerFacade.setSelectedItem(this.activeElement);
+    this.itemSelected.emit(this.activeElement);
   }
 
   getActiveElementName() {
@@ -199,20 +202,17 @@ export class ItemLibraryComponent implements OnInit {
     this.modalParameters.input = null;
   }
 
-  editButtonClick() {
-    this.updateElement(this.getActiveElementType());
-  }
 
   deleteButtonClick() {
     this.isBenignClick = true;
   }
   
   newFolderButtonClick() {
-    this.createNewElement("folder");
+    this.addItem("folder");
   }
 
   newItemListButtonClick() {
-    this.createNewElement("itemList");
+    this.addItem("itemList");
   }
   
   upsert(itemType, name, isEdit: boolean = false) {
@@ -268,13 +268,13 @@ export class ItemLibraryComponent implements OnInit {
     this.modal.instance.hide();
   }
 
-  createNewElement(elementType) {
+  addItem(itemType) {
     this.modalParameters = null;
     this.isBenignClick = true;
-    if(elementType === "folder") {
+    if(itemType === "folder") {
       this.modalParameters = {
         action: "create",
-        type: elementType,
+        type: itemType,
         title: this.translocoService.translate("itemManager.addFolder"),
         label: this.translocoService.translate("itemManager.folderName"),
         placeholder: this.translocoService.translate("itemManager.folderName"),
@@ -287,10 +287,10 @@ export class ItemLibraryComponent implements OnInit {
       };
 
     }
-    else if(elementType === "itemList") {
+    else if(itemType === "itemList") {
       this.modalParameters = {
         action: "create",
-        type: elementType,
+        type: itemType,
         title: this.translocoService.translate("itemManager.addItemList"),
         label: this.translocoService.translate("itemManager.itemListName"),
         placeholder: this.translocoService.translate("itemManager.itemListName"),
@@ -306,14 +306,15 @@ export class ItemLibraryComponent implements OnInit {
       return;
   }
 
-  updateElement(elementType) {
+  editItem() {
+    const itemType = this.getActiveElementType()
     this.modalParameters = null;
     this.isBenignClick = true;
     let elementName = this.getActiveElementName();
-    if(elementType === "folder") {
+    if(itemType === "folder") {
       this.modalParameters = {
         action: "edit",
-        type: elementType,
+        type: itemType,
         title: this.translocoService.translate("itemManager.editFolderName"),
         label: this.translocoService.translate("itemManager.folderName"),
         input: elementName,
@@ -326,10 +327,10 @@ export class ItemLibraryComponent implements OnInit {
       };
 
     }
-    else if(elementType === "itemList") {
+    else if(itemType === "itemList") {
       this.modalParameters = {
         action: "edit",
-        type: elementType,
+        type: itemType,
         title: this.translocoService.translate("itemManager.editItemListName"),
         label: this.translocoService.translate("itemManager.itemListName"),
         input: elementName,
