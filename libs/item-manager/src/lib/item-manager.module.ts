@@ -18,7 +18,6 @@ import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
-import { ItemManagerRoutingModule } from './item-manager-routing.module';
 import { RouterModule, Routes } from '@angular/router';
 
 export const itemManagerRoutes: Routes = [
