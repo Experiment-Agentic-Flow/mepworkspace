@@ -40,7 +40,7 @@ export class ItemManagerComponent implements OnInit {
       area: ActiveArea.ItemLibrary
     },
     {
-      path: "/itemmanager",
+      path: "/itemmanager/takeofflists",
       name: "Takeoff Lists",
       area: ActiveArea.TakeoffLists
     }

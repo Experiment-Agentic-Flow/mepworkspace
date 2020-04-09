@@ -29,7 +29,7 @@ export class ItemManagerFacade {
   }
 
   loadTakeoffLists() {
-   this.store.dispatch(ItemManagerActions.loadTakeoffLists);
+   this.store.dispatch(ItemManagerActions.loadTakeoffLists());
   }
 
   setSelectedArea(area: ActiveArea) {
