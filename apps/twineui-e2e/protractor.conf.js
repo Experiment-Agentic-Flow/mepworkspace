@@ -242,6 +242,7 @@ exports.config = {
         // './src/**/spec17-settings-panel-wbs-level-name-min&max-length-test.e2e-spec.ts',
         // './src/**/spec18-settings-panel-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/spec19-settings-panel-wbs-level-name-duplicate-check-test.e2e-spec.ts',
+        './src/**/spec20-wbs-sort-test.e2e-spec.ts'
     ],
 
     suites: {
@@ -251,7 +252,7 @@ exports.config = {
     },
 
     jasmineNodeOpts: {
-        defaultTimeoutInterval: 230000
+        defaultTimeoutInterval: 2300000
     },
     onPrepare: () => {
         require('ts-node').register({
