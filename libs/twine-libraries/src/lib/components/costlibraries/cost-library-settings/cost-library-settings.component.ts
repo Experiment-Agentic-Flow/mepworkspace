@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
+import { HttpErrorResponse } from "@angular/common/http";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
@@ -67,7 +68,7 @@ export class CostLibrarySettingsComponent {
         this.name.validatorBlur = () => this.validateNameBlur();
 
         this.centerName.validatorKey = () => this.validateCenterNameKey(this.centerName);
-        this.centerName.validatorBlur = () => this.validateCenterRenameBlur(this.centerName);
+        this.centerName.validatorBlur = () => this.validateCenterRenameBlur();
     }
 
     public myTl(key: string): string {
@@ -455,16 +456,16 @@ export class CostLibrarySettingsComponent {
     editingCenterId: string;
     readonly centerName = new TextInputLogic();
 
-    validateCenterRenameBlur(logic: any): boolean {
-        if (!logic.hasValue) {
-            logic.errorCode = 'fieldIsRequired';
+    validateCenterRenameBlur(): boolean {
+        if (!this.centerName.hasValue) {
+            this.centerName.errorCode = 'fieldIsRequired';
             return false;
         }
 
-        logic.value = logic.value.trim();
-        const ln = logic.value.toLowerCase();
+        this.centerName.value = this.centerName.value.trim();
+        const ln = this.centerName.value.toLowerCase();
         if (this.library.costCenters.any(p => p.id != this.editingCenterId && p.name.toLowerCase() === ln)) {
-            logic.errorCode = 'costCenterAlreadyExists';
+            this.centerName.errorCode = 'costCenterAlreadyExists';
             return false;
         }
 
@@ -501,7 +502,14 @@ export class CostLibrarySettingsComponent {
                 this.costCenterRenamed.emit(data);
                 this.editingCenterId = undefined;
             },
-            error => console.log("Error updating cost center name", error));
+            (error: HttpErrorResponse) => {
+                if (error.status == 409) {
+                    this.centerName.errorCode = 'costCenterAlreadyExists';
+                } else {
+                    console.log("Error updating cost center name", error);
+                }
+            }
+        );
     }
 }
 
