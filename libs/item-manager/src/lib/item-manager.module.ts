@@ -37,11 +37,6 @@ export const itemManagerRoutes: Routes = [
         component: ItemListComponent       
       },
       {
-        path: 'takeofflists',
-        pathMatch: 'full',
-        component: ItemListComponent       
-      },
-      {
         path: '',
         component: ItemLibraryComponent,   
         data: { itemSelected: 'false' }    
