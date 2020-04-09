@@ -520,14 +520,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     // this really should be somewhere else, but for now this will do
     public costCenterRenameInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
         const newName = costCenter.name;
-        console.log("b4", itemRow.item.costs)
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
         
         // figure out which cost types are in use for this item
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
-            console.log("costCenterRenameInItem", key, costItem)
             if (!costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
@@ -558,11 +556,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
                     const costKeyNew = FieldUtils.composeCostKey(costType, newName);
 
                     // move the data in the viewmodels
-                    console.log(costKeyOld, costKeyNew, itemRow.item.costs[costKeyOld])
                     itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
                     delete (itemRow.item.costs[costKeyOld]);
                 });
-                console.log("itemRow.item.costs", itemRow.item.costs)
 
                 itemRow.loadItemRowCostItems();
                 itemRow.loadItemRowGrandCostItems();
