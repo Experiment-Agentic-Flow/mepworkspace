@@ -62,6 +62,7 @@ describe('EstimateComponent', () => {
         return of([]);
       },
       loadAllCostTypes() { },
+      clearCostType() {}
     };
 
     const systemWbsesFacadeStub = <any>{
@@ -78,7 +79,6 @@ describe('EstimateComponent', () => {
         return of(undefined);
       },
       clearSelectedWbsTypes() { },
-      clearDeletedWbsType() { },
       loadAllSystemWbses() { },
       selectWbsTypes() { },
       deleteWbsType() { },

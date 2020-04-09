@@ -4,7 +4,10 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { MyGlobals } from "apps/twineui-e2e/globals";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
+import { WBSService } from "../util/wbs-service-helper.util";
+import { async, noConflict } from "q";
 
+const wbsService = new WBSService();
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonWBSItemsData = require('../testData/data.json');
@@ -56,6 +59,8 @@ export class WBSItemsPage {
   tableSharingToggle = element(by.className("custom-control custom-switch align-self-end"));
   snackBar = element(by.id("snackbar"));
   snackBarText = element(by.id("snackbar-text"));
+  wbsCode = element(by.id("wbs-code"));
+  wbsDescription = element(by.css(""))
 
   public async getBreadcrumbText(): Promise<string> {
     return await this.breadcrumb.getText();
@@ -426,7 +431,7 @@ export class WBSItemsPage {
         await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
         await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.newWBS);
         await browser.sleep(3000);
-        
+
       }
       if (i < setsToBeDefined - 1) {
         this.addLevel1Btn.click();
@@ -435,6 +440,154 @@ export class WBSItemsPage {
         await browser.sleep(3000);
       }
     };
+  };
+
+  public async addMultipleChildrenUnderEachParentLevel(setsToBeDefined: number, noOfHierarchyLevels: number, noOfChildsToBeAddedUnderAParent: number) {
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+    await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.newWBS);
+    await browser.sleep(3000);
+
+    for (let i = 0; i < setsToBeDefined; i++) {
+
+      for (let j = 0; j < noOfHierarchyLevels - 1; j++) {
+
+        for (let k = 0; k < noOfChildsToBeAddedUnderAParent; k++) {
+
+          await this.addChildLevelButton.get(i + j).click();
+
+          if (k === 2) {
+            await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4, "numeric"), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+          }
+
+          else if (k > 2) {
+            await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+          }
+
+          else {
+            await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+          }
+
+          await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.newWBS);
+          await browser.sleep(4000);
+        }
+      }
+
+      if (i < setsToBeDefined - 1) {
+
+        await this.addLevel1Btn.click();
+
+        if (i === 1) {
+          await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4, "numeric"), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+        }
+
+        else if (i > 1) {
+          await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+        }
+
+        else {
+          await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB, generateUniqueName(4), protractor.Key.TAB);
+        }
+
+        await waitForTextToBePresentInElement(this.snackBarText, jsonWBSItemsData.snackbarText.newWBS);
+        await browser.sleep(3000);
+      }
+    };
+  };
+
+  public async getChildWorkBreakDownsUnderAParent(wbsHeaderName: string, parentWBSTypeIndex: number, parentWorkBreakdownIndex: number): Promise<string[]> {
+    await wbsService.getWBSHierarchy(wbsHeaderName);
+
+    const parentWorkBreakDownId: string = await WBSGlobals.wbsTypesHierarchy[parentWBSTypeIndex].wbses[parentWorkBreakdownIndex].id;
+    const arr1 = await [];
+    const arr2 = await [];
+
+    for (let i = 0; i < WBSGlobals.wbsTypesHierarchy[parentWBSTypeIndex + 1].wbses.length; i++) {
+      if (WBSGlobals.wbsTypesHierarchy[parentWBSTypeIndex + 1].wbses[i].parentWorkBreakDownId === parentWorkBreakDownId) {
+        await arr1.push(WBSGlobals.wbsTypesHierarchy[parentWBSTypeIndex + 1].wbses[i].code);
+        await arr2.push(WBSGlobals.wbsTypesHierarchy[parentWBSTypeIndex + 1].wbses[i].name);
+      }
+    };
+
+    for (let i = 0; i < arr1.length; i++) {
+      await WBSGlobals.childWorkBreakdowns.push([arr1[i], arr2[i]]);
+    };
+    return await WBSGlobals.childWorkBreakdowns;
+  };
+
+  public async getParentWorkBreakDownsUnderAWBSHeader(wbsHeaderName: string, parentWBSTypeIndex: number): Promise<string[]> {
+    await wbsService.getWBSHierarchy(wbsHeaderName);
+
+    const arr1 = await [];
+    const arr2 = await [];
+
+    for (let i = 0; i < WBSGlobals.wbsTypesHierarchy[parentWBSTypeIndex].wbses.length; i++) {
+      await arr1.push(WBSGlobals.wbsTypesHierarchy[parentWBSTypeIndex].wbses[i].code);
+      await arr2.push(WBSGlobals.wbsTypesHierarchy[parentWBSTypeIndex].wbses[i].name);
+    };
+    for (let i = 0; i < arr1.length; i++) {
+      await WBSGlobals.parentWorkBreakdowns.push([arr1[i], arr2[i]]);
+    };
+    return await WBSGlobals.parentWorkBreakdowns;
+  };
+
+  public async sortWBS(workBreakdownsList: string[]): Promise<string[]> {
+    const arr = await workBreakdownsList.slice(0);
+    WBSGlobals.sortedWorkBreakdownsList = await arr.sort(function (a: any, b: any) {
+      if (a[0] < b[0]) return -1;
+      if (a[0] > b[0]) return 1;
+      if (a[1] > b[1]) return 1;
+      if (a[1] < b[1]) return -1;
+      return 0;
+    });
+    return await WBSGlobals.sortedWorkBreakdownsList;
+  };
+
+  public async getParentWorkBreakdownsFromTheUI(): Promise<string[]> {
+    const arr1 = await [];
+    const arr2 = await [];
+
+    await this.codeField.each(async (code) => {
+      const text = await code.getText();
+      await arr1.push(text);
+    });
+
+    await this.descriptionField.each(async (desc) => {
+      const text = await desc.getText();
+      await arr2.push(text);
+    });
+
+    for (let i = 0; i < arr1.length; i++) {
+      await WBSGlobals.parentWorkBreakdownsFromTheUI.push([arr1[i], arr2[i]]);
+    };
+    return await WBSGlobals.parentWorkBreakdownsFromTheUI;
+
+  };
+
+  public async getChildrenWorkBreakdownsUnderAParentFromTheUI(noOfChildsUnderAParent: number): Promise<string[]> {
+    let index: number;
+
+    for (let i = 0; i < WBSGlobals.parentWorkBreakdownsFromTheUI.length; i++) {
+      if (WBSGlobals.parentWorkBreakdownsFromTheUI[i].toString() === WBSGlobals.parentWorkBreakdowns[0].toString()) {
+        index = await i;
+      };
+    };
+
+    await this.clickWBSHierarchyExpandCollapseIcon(index);
+
+    const arr1 = await [];
+    const arr2 = await [];
+
+    for (let i = index + 1; i < index + (noOfChildsUnderAParent + 1); i++) {
+      const text1 = await this.codeField.get(i).getText();
+      const text2 = await this.descriptionField.get(i).getText();
+      await arr1.push(text1);
+      await arr2.push(text2);
+    };
+
+    for (let i = 0; i < arr1.length; i++) {
+      await WBSGlobals.childrenWorkBreakdownsFromTheUI.push([arr1[i], arr2[i]]);
+    };
+    return await WBSGlobals.childrenWorkBreakdownsFromTheUI;
   };
 
   public async clickAddLevel1Button() {

@@ -14,7 +14,7 @@ import { TwineFeatureGuard } from './services/twine-feature.guard';
 const appRoutes: Routes = [
 
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: '', children: [...librariesRoutes] , canActivate: [TwineFeatureGuard]},
+  { path: '', children: [...librariesRoutes], canActivate: [TwineFeatureGuard] },
   { path: 'login', component: LoginComponent },
   { path: 'login/:code', component: LoginComponent },
   { path: 'libraries', children: [...librariesRoutes] },
