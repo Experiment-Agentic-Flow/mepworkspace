@@ -265,10 +265,6 @@ export class EstimateItemColumn {
       Object.assign(this, init);
     }
   }
-
-  get id() {
-    return ((this.binding || "") + (this.bindingObject ? (this.bindingObject.id || '') : '')).trim();
-  }
 }
 
 export class InsertEstimateItemColumn extends EstimateItemColumn {

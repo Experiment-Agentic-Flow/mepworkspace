@@ -63,9 +63,14 @@ export class InsertColumnComponent implements OnInit {
   }
 
   get selectedColumns(): InsertEstimateItemColumn[] {
-    if (this._viewState && this._viewState.insertColumns && this._viewState.insertColumns.length > 0) {
-      let columns = this._viewState.insertColumns;
-      return columns.filter(column => column.isChecked);
+    if (this.insertColumns && Object.keys(this.insertColumns).length > 0) {
+      let columns = [];
+
+      Object.keys(this.insertColumns).forEach(key => {
+        columns.push(...this.insertColumns[key].filter(column => column.isChecked));
+      });
+      
+      return columns;
     }
     return [];
   }
