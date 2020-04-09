@@ -19,7 +19,40 @@ import { FormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { ItemManagerRoutingModule } from './item-manager-routing.module';
+import { RouterModule, Routes } from '@angular/router';
 
+export const itemManagerRoutes: Routes = [
+  {
+    path: '',
+    data: {itemManagerRoutEnabled: true},
+    component: ItemManagerComponent,
+    children: [
+      {
+        path: ':folderId',
+        pathMatch: 'full',
+        component: ItemLibraryComponent       
+      },
+      {
+        path: 'lists/:listId',
+        pathMatch: 'full',
+        component: ItemListComponent       
+      },
+      {
+        path: 'takeofflists',
+        pathMatch: 'full',
+        component: ItemListComponent       
+      },
+      {
+        path: '',
+        component: ItemLibraryComponent,   
+        data: { itemSelected: 'false' }    
+        
+      },
+      
+      
+    ]
+  }
+];
 @NgModule({
   imports: [
     CommonModule,
@@ -31,8 +64,8 @@ import { ItemManagerRoutingModule } from './item-manager-routing.module';
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
     FormsModule,
-    ItemManagerRoutingModule
-  ],
+    RouterModule
+    ],
   providers: [ItemManagerFacade, ItemManagerService],
   declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent, ItemLibraryComponent]
 })
