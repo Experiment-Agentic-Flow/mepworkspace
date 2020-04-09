@@ -121,6 +121,7 @@ export class ItemLibraryComponent implements OnInit {
     if((this.childFolders || [])
       .filter(item => item.id === id).length === 0) {
       this.activeElement = undefined;
+      this.itemManagerFacade.setSelectedItem(this.activeElement);
       return;
     }
 
@@ -146,6 +147,7 @@ export class ItemLibraryComponent implements OnInit {
       this.createdItemIdentifier = "";
     }
     this.activeElement = id;
+    this.itemManagerFacade.setSelectedItem(this.activeElement);
   }
 
   resetActiveElement(force: boolean = false) {

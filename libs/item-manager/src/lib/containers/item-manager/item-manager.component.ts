@@ -25,7 +25,8 @@ export class ItemManagerComponent implements OnInit {
   isWindowClick: boolean; // track clicks that should trigger deactivate items, folders, modals, etc
   currentFolderId: string;
   hasNewElement: boolean; // controls auto-scrolling when new element is present
-    
+  folderIdFromRoute: string = null;
+  listIdFromRoute: string = null;
   childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -59,10 +60,30 @@ export class ItemManagerComponent implements OnInit {
     });
 
     this.route.paramMap.subscribe(pMap => { 
-      const listId = pMap.get('listId'); 
-      this.showList = listId !== null && listId.length > 0; 
+      this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
+      this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
+
+      if(this.folderIdFromRoute != null && this.folderIdFromRoute != "") {
+        this.itemManagerFacade.loadFolder(this.folderIdFromRoute);
+      }
+      else if(this.listIdFromRoute != null && this.listIdFromRoute != "") {
+        this.itemManagerFacade.loadFolder(this.listIdFromRoute);
+      }
+      else {
+        this.itemManagerFacade.loadFolder("");
+      }
     })
 
+    this.itemManagerFacade.selectedItem$.pipe(
+      takeWhile(() => this.alive))
+      .subscribe((selectedItem) => {
+        this.activeElement = selectedItem;
+    });
+
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
  
   populateBreadcrumbs(ItemManagerObject: ItemManagerObject) {
@@ -93,7 +114,9 @@ export class ItemManagerComponent implements OnInit {
     
   }
   
-  
+  setSelectedNavSideBarItem($event) {
+    this.itemManagerFacade.setSelectedArea($event);
+  }
 
  
 
