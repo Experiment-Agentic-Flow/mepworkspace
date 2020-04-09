@@ -23,6 +23,7 @@ import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.mode
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -36,7 +37,7 @@ export const wbsItemsFacadeStub = <any>{
   clearUpdatedWbsItem() { }
 };
 
-describe('WbsComponent', () => {
+fdescribe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
   let allWbses: any[] = new Array<WbsEntities>();
@@ -408,5 +409,124 @@ describe('WbsComponent', () => {
     selectedWbsTypes.and.returnValue(of(wbs));
     component.ngOnInit();
     expect(component.wbsTypeData.id).not.toBe(wbs.id);
+  });
+
+  fit('should sort the wbs items', () => {
+    console.log("hello");
+    let all: WbsEntity[] = [];
+    let wbs: WbsEntity;
+
+    component.wbsHierarchies =
+    [{ id: '1', parentWorkBreakDownTypeId: null, name: 'Account Codes', lastModified: new Date(), lastModifiedBy: 'user 1' } as WbsTypeEntity,
+     { id: '2', parentWorkBreakDownTypeId: '1', name: 'Account Codes', lastModified: new Date(), lastModifiedBy: 'user 1' } as WbsTypeEntity];
+
+    wbs = {
+      id: '1', 
+      libraryId: '1', 
+      code: "0102", 
+      name: "Test1", 
+      quantity: '', 
+      unit: '', 
+      parentWorkBreakDownId: null, 
+      workBreakDownTypeId: '2', 
+      lastModified: new Date(), 
+      lastModifiedBy: 'me', 
+      createdBy: 'me', 
+      created: new Date()
+    } as WbsEntity;
+    all.push(wbs);
+
+    wbs = {
+      id: '2', 
+      libraryId: '1', 
+      code: "0101", 
+      name: "Test2", 
+      quantity: '', 
+      unit: '', 
+      parentWorkBreakDownId: null, 
+      workBreakDownTypeId: '2', 
+      lastModified: new Date(), 
+      lastModifiedBy: 'me', 
+      createdBy: 'me', 
+      created: new Date()
+    } as WbsEntity;
+    all.push(wbs);
+
+    wbs = {
+      id: '3', 
+      libraryId: '1', 
+      code: "010A", 
+      name: "Test3", 
+      quantity: '', 
+      unit: '', 
+      parentWorkBreakDownId: null, 
+      workBreakDownTypeId: '2', 
+      lastModified: new Date(), 
+      lastModifiedBy: 'me', 
+      createdBy: 'me', 
+      created: new Date()
+    } as WbsEntity;
+    all.push(wbs);
+
+    wbs = {
+      id: '4', 
+      libraryId: '1', 
+      code: "0103", 
+      name: "Test4", 
+      quantity: '', 
+      unit: '', 
+      parentWorkBreakDownId: null, 
+      workBreakDownTypeId: '2', 
+      lastModified: new Date(), 
+      lastModifiedBy: 'me', 
+      createdBy: 'me', 
+      created: new Date()
+    } as WbsEntity;
+    all.push(wbs);
+
+    wbs = {
+      id: '5', 
+      libraryId: '1', 
+      code: "", 
+      name: "Test6", 
+      quantity: '', 
+      unit: '', 
+      parentWorkBreakDownId: null, 
+      workBreakDownTypeId: '2', 
+      lastModified: new Date(), 
+      lastModifiedBy: 'me', 
+      createdBy: 'me', 
+      created: new Date()
+    } as WbsEntity;
+    all.push(wbs);
+
+    wbs = {
+      id: '6', 
+      libraryId: '1', 
+      code: "", 
+      name: "Test5", 
+      quantity: '', 
+      unit: '', 
+      parentWorkBreakDownId: null, 
+      workBreakDownTypeId: '2', 
+      lastModified: new Date(), 
+      lastModifiedBy: 'me', 
+      createdBy: 'me', 
+      created: new Date()
+    } as WbsEntity;
+    all.push(wbs);
+
+    //We are testing if this function sorts correctly.
+    //This function is called from ngOnInit.
+    component.wbses = component.formWbses(all);
+
+    //sorting by code then name, this is the order we should get:
+    //component.wbses.forEach(w => console.log(w.code + " " + w.name));
+    expect(component.wbses[0].wbs.id).toBe("6");
+    expect(component.wbses[1].wbs.id).toBe("5");
+    expect(component.wbses[2].wbs.id).toBe("2");
+    expect(component.wbses[3].wbs.id).toBe("1");
+    expect(component.wbses[4].wbs.id).toBe("4");
+    expect(component.wbses[5].wbs.id).toBe("3");
   });
 });
