@@ -31,6 +31,18 @@ export class CloseoutFinalPricingPage {
   totalLabourHoursTitle = browser.element.all(by.css('.footer-totals .total-title')).first();
   estimateTotalTitle = browser.element.all(by.css('.footer-totals .total-title')).last();
 
+  materialTaxTextBox = browser.element.all(by.id('tax')).get(0);
+  materialOverheadTextBox = browser.element.all(by.id('overhead')).get(0);
+  materialMarkupTextBox = browser.element.all(by.id('markup')).get(0);
+
+  laborTaxTextBox = browser.element.all(by.id('tax')).get(1);
+  laborOverheadTextBox = browser.element.all(by.id('overhead')).get(1);
+  laborMarkupTextBox = browser.element.all(by.id('markup')).get(1);
+
+  rentalEquipmentAdjustmentsTextBox = browser.element.all(by.id('adjustment')).get(0);
+  generalExpensesAdjustmentsTextBox = browser.element.all(by.id('adjustment')).get(1);
+  subcontractorsAdjustmentsTextBox = browser.element.all(by.id('adjustment')).get(2);
+
   async getMaterialSubTotal(): Promise<string> {
     return await this.materialSubTotal.getText();
   }
@@ -117,6 +129,78 @@ export class CloseoutFinalPricingPage {
 
   async getEstimateTotalTitleText(): Promise<string> {
     return await this.estimateTotalTitle.getText();
+  }
+
+  async isMaterialTaxTextboxDisplayed(): Promise<boolean> {
+    return this.materialTaxTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isMaterialOverheadTextboxDisplayed(): Promise<boolean> {
+    return this.materialOverheadTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isMaterialMarkupTextboxDisplayed(): Promise<boolean> {
+    return this.materialMarkupTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isLaborTaxTextboxDisplayed(): Promise<boolean> {
+    return this.laborTaxTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isLaborOverheadTextboxDisplayed(): Promise<boolean> {
+    return this.laborOverheadTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isLaborMarkupTextboxDisplayed(): Promise<boolean> {
+    return this.laborMarkupTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isRentalEquipmentsAdjustmentsTextboxDisplayed(): Promise<boolean> {
+    return this.rentalEquipmentAdjustmentsTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isGeneralExpensesAdjustmentsTextboxDisplayed(): Promise<boolean> {
+    return this.rentalEquipmentAdjustmentsTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isSubcontractorsAdjustmentsTextboxDisplayed(): Promise<boolean> {
+    return this.rentalEquipmentAdjustmentsTextBox.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
   }
 
 }; 
