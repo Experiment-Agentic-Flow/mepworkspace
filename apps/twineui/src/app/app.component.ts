@@ -27,6 +27,7 @@ export class AppComponent implements OnInit {
   featureMenuItems: any[] = [];
   showBusy$: Observable<boolean>;
   featureFlagData$ = this.featureFacade.featureFlagData$;
+  featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
 
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];

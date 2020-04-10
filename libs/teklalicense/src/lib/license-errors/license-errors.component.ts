@@ -7,8 +7,7 @@ import { TeklaLicenseApi } from './../publicapi/TeklaLicenseApi';
   styleUrls: ['./license-errors.component.scss']
 })
 export class LicenseErrorsComponent implements OnInit {
-  customerClaimAcquired$ = this.appApi.customerClaimAcquired$;
-  licenseActive$ = this.appApi.licenseActive$;
+  getCustomerError$ = this.appApi.customerError$;
   constructor(private appApi : TeklaLicenseApi) { }
   ngOnInit() {
   }

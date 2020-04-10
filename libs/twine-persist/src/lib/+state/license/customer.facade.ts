@@ -13,6 +13,7 @@ import { Customer, CustomerState } from '@hcworkspace/teklalicense'
 export class CustomerFacade {
   loaded$ = this.store.select(customerQuery.getLoaded);
   customer$ = this.store.select(customerQuery.getCustomer);
+  error$ = this.store.select(customerQuery.getError);
 
   constructor(private store: Store<{ customer: CustomerState }>) { }
 

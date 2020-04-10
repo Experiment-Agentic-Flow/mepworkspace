@@ -1,7 +1,3 @@
-<div *ngIf="!(customerClaimAcquired$ | async)" style="padding:15px">
-  Customer Claim is not acquired!
-</div>
-
-<div *ngIf="!(licenseActive$ | async)" style="padding:15px">
-  License is not active!
+<div *ngIf="(getCustomerError$ | async)" style="padding:15px">
+  Access Denied to access Twine application!
 </div>

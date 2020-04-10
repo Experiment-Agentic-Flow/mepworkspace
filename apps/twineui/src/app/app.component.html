@@ -5,7 +5,7 @@
     <div id="header" class="row" *ngIf="!isModal">
       <div class="col">
         <!-- <twine-header></twine-header> -->
-        <div class="hamburger float-left" (click)="clickMenuExpandCollapse()"
+        <div *ngIf="(featureFlagAcquired$ | async)" class="hamburger float-left" (click)="clickMenuExpandCollapse()"
           [title]="(isMenuExpanded ? tl('collapseNav') : tl('expandNav'))"
           tabindex="0" (keyup)="onKeyExpandCollapse($event)">
           <i class="ticons ticons-menu"></i>
@@ -56,7 +56,7 @@
       </div>
     </div>
     <div class="row flex-grow-1 flex-nowrap overflow-hidden">
-      <div id="menu" class="col-auto disableSelection" *ngIf="!isModal" style="background-color: #363545" [style.width]="menuWidth">
+      <div id="menu" class="col-auto disableSelection" *ngIf="!isModal && (featureFlagAcquired$ | async)" style="background-color: #363545" [style.width]="menuWidth">
         <div *ngIf="isMenuExpanded"><img src="../assets/images/default-company.png"/></div>
         <!-- <nav-menu></nav-menu> -->
         <feature-toggle-provider [features]="featureFlagData$ | async">
