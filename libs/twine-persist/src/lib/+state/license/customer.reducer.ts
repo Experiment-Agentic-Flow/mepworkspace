@@ -38,6 +38,7 @@ export function customerReducer(
     case CustomerActionTypes.CustomerLoadError: {
       state = {
         ...state,
+        error: true,
       };
       break;
     }
