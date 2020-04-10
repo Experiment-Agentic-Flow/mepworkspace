@@ -1599,7 +1599,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search TruEst's item database");
   });
 
-  it('should call takeoffFacade.updateRun on addNewTakeoffItemChanged when is UK license and catalog is "Custom"', () => {
+  it('should call takeoffFacade.updateRun on addNewTakeoffItemChanged with specified options', () => {
     const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
 
     const picklistsFacade = TestBed.get(PicklistsFacade);
