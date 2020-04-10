@@ -1598,4 +1598,36 @@ describe('TakeoffTicksheetComponent', () => {
 
     expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search TruEst's item database");
   });
+
+  it('should call takeoffFacade.updateRun on addNewTakeoffItemChanged when is UK license and catalog is "Custom"', () => {
+    const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    picklistsFacade.autoAssignedSize$ = of('29mm');
+
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(true);
+
+    subject.ngOnInit();
+
+    const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun');
+
+    const event = { fittingEntryId: '123', type:'123', name: '', catalog: Catalog.Custom };
+    const options: AuditTrailRecord = {
+     catalog: null,
+     type: '123',
+     fittingEntryId: '123',
+     quantity: 0,
+     customItem: true,
+     materialName: null,
+     itemType: null,
+     manufacturerName: null,
+     sizeId: '29mm',
+     itemId: '123'
+    };
+
+    subject.addNewTakeoffItemChanged(event);
+
+    expect(spyUpdateRun).toHaveBeenCalledWith(options, null, true);
+  });
 });
