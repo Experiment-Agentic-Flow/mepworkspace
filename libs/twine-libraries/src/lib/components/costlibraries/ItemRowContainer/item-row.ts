@@ -234,6 +234,7 @@ export class ItemRow {
             }
         });
 
+        // Hm, CostCenterVM doesn't set order in most cases, and may make renamed CC out of order
         // we want to sort the costItems by costCenter order (if there are costCenters) then costType order
         // we are not assuming that the order fields are filled in, someday we can be sure they will be
         this._costItems.sort((ci1, ci2) => {
