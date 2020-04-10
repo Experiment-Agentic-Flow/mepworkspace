@@ -23,7 +23,6 @@ import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.mode
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -37,7 +36,7 @@ export const wbsItemsFacadeStub = <any>{
   clearUpdatedWbsItem() { }
 };
 
-fdescribe('WbsComponent', () => {
+describe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
   let allWbses: any[] = new Array<WbsEntities>();
@@ -411,7 +410,7 @@ fdescribe('WbsComponent', () => {
     expect(component.wbsTypeData.id).not.toBe(wbs.id);
   });
 
-  fit('should sort the wbs items', () => {
+  it('should sort the wbs items', () => {
     console.log("hello");
     let all: WbsEntity[] = [];
     let wbs: WbsEntity;
