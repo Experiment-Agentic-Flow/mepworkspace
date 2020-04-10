@@ -1163,7 +1163,6 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call fetchPriceForLuckinsItems on addNewTakeoffItemChanged when is UK license', () => {
-    debugger;
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '1235', catalog: Catalog.Luckins });

@@ -1288,11 +1288,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       if (this.autoAssignedSize !== 'sizeNotFound') {
         options.sizeId = this.autoAssignedSize;
-        if(!this.isUKLicense) {
-          this.picklistFacade.selectItemSize(this.autoAssignedSize, 0);
-        } else {
-          // wihtout this, sometimes, the item is not added in takeoff for UK
+        if(this.isUKLicense) {
+          // fetch price also for Luckins item when a drawing list is used
           this.loadPriceBasedOnSize(this.autoAssignedSize, 0);
+        } else{
+          this.picklistFacade.selectItemSize(this.autoAssignedSize, 0);
         }
       }
 
