@@ -86,12 +86,21 @@ export class ViewComponent implements OnInit, OnDestroy {
     )
     .subscribe(([allEstimates, loaded]) => {
       if (loaded) {
+
+        //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
         const updatedEstimateCardList = [...allEstimates];
         updatedEstimateCardList.sort((a, b) => {
           return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
         });
         this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateCardList);
-        this.allEstimatesCopy = [...allEstimates];
+
+        this.allEstimatesCards.forEach(item => {
+          if (item.status === this.wonStatus && this.isUKLicense) {
+            item.isEstimateTransferred = true;
+          }
+        });
+
+        this.allEstimatesCopy = allEstimates;
 
         this.showBusySpinner.next(false);
       }
@@ -213,20 +222,21 @@ export class ViewComponent implements OnInit, OnDestroy {
     //if status is different from the current one and transfer popup is not visible, edit estimate
     if (estimate.status !== statusKey && this.isPopupTransferVisible === false) {
       estimate.status = statusKey;
-      this.estimatesFacade.editEstimate(estimate);
+      this.estimatesFacade.editEstimateStatus(estimate);
     }
   }
 
   transferWonEstimate() {
     this.isPopupTransferVisible = false;
     this.showBusySpinner.next(true);
-    this.estimatesFacade.transferWonEstimate(this.editedEstimateId);
+    const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
+    const previousStatus = estimate.status;
+    estimate.status = this.wonStatus;
+    this.estimatesFacade.transferWonEstimate(estimate, previousStatus);
   }
 
   setPreviousStatus() {
     this.isPopupTransferVisible = false;
-    const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
-    this.estimatesFacade.reloadEstimate(estimate);
   }
 
   //called when the dx-popup is shown
