@@ -192,7 +192,7 @@ $font-family: 'Open Sans';
     font-weight: 600;
     font-size: 16px;
     color: $font-color;
-    padding: 16px 16px 8px 16px;
+    padding: 16px;
 }
 
 .clickable {
@@ -281,17 +281,21 @@ i.clickable {
   }
 
   .statusdropdown {
-    cursor: pointer;
     display: inline;
+    font-size: 12px;
+    color: $font-color;
+    font-weight: bold;
+    font-family: $font-family;
     .status-value {
-      font-size: 12px;
-      color: $font-color;
-      font-weight: bold;
-      font-family: $font-family;
+      cursor: pointer;
       padding-right: 0px !important;
       padding-left: 1px !important;
     }
+    .status-value-transferred{
+      padding-left: 1px;
+    }
     .statusbutton {
+      cursor: pointer;
       padding-left: 3px;
     }
   }
