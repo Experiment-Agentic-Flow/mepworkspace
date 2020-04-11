@@ -175,7 +175,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           data => {
             ccDto.id = data.id;
             let ccVM = CostCenterVM.fromDto(ccDto);
-            this.library.costCenters.push(ccVM);
+            this.library.addCostCenter(ccVM);
             // Tell CC panel
             this.chipPanelService.chipAdded.emit({ panelId: "panelCostCenters", vm: ccVM });
             // and items
@@ -434,7 +434,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // public for testing
   costCenterAdded(dto: CostCenterDto) {
     let vm = CostCenterVM.fromDto(dto);
-    this.library.costCenters.push(vm);
+    this.library.addCostCenter(vm);
     // Required for update
     this._chipCostCenters = undefined;
 
@@ -467,7 +467,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.library.costCenters.length > 1) {
       this.costCenterService.delete(id).subscribe(
         () => {
-          this.library.costCenters.remove(cc);
+          this.library.removeCostCenter(cc);
           // Don't update here; subtle bug happened: Last chip "a" is displayed instead of "b" when re-enabling pricing
           //this._chipCostCenters = undefined;
           this.itemsContainerComponent.costCenterDeleted(cc.name);
@@ -481,7 +481,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Deleting the last CC will convert items' cost entries to default, AND disable pricing
       this.costCenterService.delete(id).subscribe(
         () => {
-          this.library.costCenters.remove(cc);
+          this.library.removeCostCenter(cc);
           // But update here
           this._chipCostCenters = undefined;
           this.chipPanelService.chipRemoved.emit({ panelId: "panelCostCenters", dataId: cc.id });
