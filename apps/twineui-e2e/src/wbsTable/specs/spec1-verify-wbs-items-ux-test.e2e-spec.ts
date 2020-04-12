@@ -24,7 +24,7 @@ describe("Verify the UX of WBS Landing Page", () => {
     const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewWBSUtil.createNewWBS(7);
+    await createNewWBSUtil.createNewWBS(2);
   });
 
   afterAll(async () => {
@@ -85,5 +85,16 @@ describe("Verify the UX of WBS Landing Page", () => {
     await wbsItemsPage.clickLevelN(0);
     expect(await wbsItemsPage.isExpandCollapseIconDisplayed(0)).toBe(true);
   });
+
+  it("Test14 - Each node should have an option to add a child under it except the leaf node", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(30) , protractor.Key.TAB, protractor.Key.TAB);
+    await browser.sleep(8000);
+    expect(await wbsItemsPage.isAddChildLevelButtonDisplayed(1)).toBe(false);
+  });
+
+  it("Test15 - Leaf node should not have expand/collapse icon ", async () => {
+    expect(await wbsItemsPage.isExpandCollapseIconDisplayed(1)).toBe(false);
+  });
+
 
 });

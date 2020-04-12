@@ -34,7 +34,7 @@ export class CreateNewLibraryUtil {
   public async createNewLibraryWithACostCenterAndWBS() {
     await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.enterCostLibraryname();
-    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    await costLibraryCreationPage.selectDeselectDesiredWBSChip(WBSGlobals.wbsName);
     await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
     await costLibraryCreationPage.addNewCC();
     await costLibraryCreationPage.clickCostLibraryCreateButton();

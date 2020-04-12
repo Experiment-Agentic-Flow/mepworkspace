@@ -27,7 +27,8 @@ describe("Gear Panel WBS name allowed characters check", () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
-    await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
+    // await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
+    await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(1, 3, 1);
     await wbsItemsPage.clickGearIcon();
     await wbsItemsPage.clearWBSNameGearPanel();
   });
