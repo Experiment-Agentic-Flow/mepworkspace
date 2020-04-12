@@ -10,7 +10,7 @@ import { Key } from '@grapecity/wijmo';
 import { UnitDeleted } from "libs/twine-persist/src/lib/+state/units/units.actions";
 import { ComboHelper } from "./BaseComboComponent";
 
-fdescribe(ComboBoxComponent.name, () => {
+describe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;
   let fixture: ComponentFixture<ComboBoxComponent>;
 
@@ -169,17 +169,6 @@ fdescribe(ComboBoxComponent.name, () => {
     component.keyIndex = 2;
     component.topIndex = 1;
     component.scrollHeight = 1;
-    component.onItemKeyDown(event);
-    expect(component.source).toBeDefined()
-  });
-
-  xit('should work with onItemKeyDown using Up key', () => {
-    component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
-    component.keyIndex = 1;
-    component.topIndex = 3;
-    component.divComboItems = document.getElementById("navigation");
-    component.divComboItems.getElementsByTagName("DIV")[component.keyIndex] as HTMLElement;
-    let event = { keyCode: Key.Up, preventDefault: () => { } } as KeyboardEvent;
     component.onItemKeyDown(event);
     expect(component.source).toBeDefined()
   });
