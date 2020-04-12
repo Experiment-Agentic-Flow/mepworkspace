@@ -74,6 +74,18 @@ export class ChipPanelComponent {
                 }
             }
         );
+
+        this.panelService.chipRenamed.subscribe(
+            (data: {panelId: string, dataId: string, newName: string}) => {
+                if (data.panelId === this.id) {
+                    const itemId = `${this.id}-${data.dataId}`;
+                    const item = this.items.firstOrDefault(i => i.id === itemId);
+                    if (item) {
+                        item.text = data.newName;
+                    }
+                }
+            }
+        );
     }
 
     // TODO:  I think this would be better if it was handled as components.
