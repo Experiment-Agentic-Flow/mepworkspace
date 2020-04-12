@@ -37,7 +37,7 @@ export class WBSCreationPage {
   };
 
   public async clickCreateButton() {
-    await this.createButton.click();
+    await browser.actions().mouseMove(this.createButton).click().perform();
     await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSCreationPage.timeout);
   };
 

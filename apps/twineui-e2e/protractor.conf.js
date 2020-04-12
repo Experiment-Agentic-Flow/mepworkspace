@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'twine@poovin.mxtest.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -160,20 +160,23 @@ exports.config = {
         // './src/**/specs/spec14-item-undo-validations-test.e2e-spec.ts',
         // './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
 
-        // './src/**/specs/addEstimateItemDialog/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec2-cl-and-wbs-dropdown-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec5-cl-items-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec6-cl-items-non-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec7-edit-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec8-blank-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec9-max-length-check-item-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec10-description-allowed-characters-check-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec11-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec12-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec13-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec14-add-button-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec2-cl-and-wbs-selection-and-its-impact-in-the-left-pane-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec3-cl-dropdown-deleted-cost-center-and-cl-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec4-wbs-dropdown-deleted-wbs-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec5-blank-left-pane-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec6-select-minor-from-left-pane-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec7-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec8-cl-items-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec9-cl-items-non-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec10-edit-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec11-blank-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec12-max-length-check-item-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec13-description-allowed-characters-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec14-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec15-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec16-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/addEstimateItemDialog/spec17-add-button-add-estimate-item-dialog-test.e2e-spec.ts',
 
         // './src/**/specs/grid/spec1-available-views-dropdown-test.e2e-spec.ts',
         // './src/**/specs/grid/spec2-different-views-and-its-impact-on-the-estimate-grid-test.e2e-spec.ts',
@@ -242,7 +245,7 @@ exports.config = {
         // './src/**/spec17-settings-panel-wbs-level-name-min&max-length-test.e2e-spec.ts',
         // './src/**/spec18-settings-panel-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/spec19-settings-panel-wbs-level-name-duplicate-check-test.e2e-spec.ts',
-        './src/**/spec20-wbs-sort-test.e2e-spec.ts'
+        // './src/**/spec20-wbs-sort-test.e2e-spec.ts'
     ],
 
     suites: {
