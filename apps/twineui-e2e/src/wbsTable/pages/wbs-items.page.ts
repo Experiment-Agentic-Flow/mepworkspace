@@ -61,6 +61,12 @@ export class WBSItemsPage {
   snackBarText = element(by.id("snackbar-text"));
   wbsCode = element(by.id("wbs-code"));
   wbsDescription = element(by.css(""))
+  canNotDeleteModal = element.all(by.css("div[class='modal-content flex-column'][id*='dialog-wbsItemsCantDeleteModal']"));
+  cantDeleteWBSModalTitle = element.all(by.css("div[class='modal-title flex-column'][id*='title-wbsItemsCantDeleteModal']"));
+  cantDeleteWBSModalDescription = element.all(by.css("div[class='flex-column modal-line'][id*='paragraphs-wbsItemsCantDeleteModal'] div"));
+  cantDeleteWBSModalOkButton = element.all(by.css("div[class='modal-footer flex-row d-flex align-self-end'][id*='buttons-wbsItemsCantDeleteModal']"));
+  // wbsCantDeleteModalTitle = element.all(by.css("id*['title-wbsItemsCantDeleteModal']"));
+
 
   public async getBreadcrumbText(): Promise<string> {
     return await this.breadcrumb.getText();
@@ -86,6 +92,14 @@ export class WBSItemsPage {
     else {
       return false;
     }
+  }
+
+  public async isAddChildLevelButtonDisplayed(indexNumber: number): Promise<boolean> {
+    return await this.addChildLevelButton.get(indexNumber).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   }
 
   public async isAddLevelButtonDisplayed(): Promise<boolean> {
@@ -604,6 +618,7 @@ export class WBSItemsPage {
 
   public async clickWBSHierarchyMoreDeleteOption(indexNumber: number) {
     await this.moreMenuItems.get(indexNumber).click();
+    await browser.sleep(1000);
   };
 
   public async getWBSHierarchyMoreMenuOptions(indexNumber: number): Promise<string> {
@@ -778,6 +793,42 @@ export class WBSItemsPage {
 
   public async getWBSLevelNameDuplicateErrorsCountGearPanel(): Promise<number> {
     return await this.wbsLevelNameInfoIcon.count();
+  };
+
+  public async getCantDeleteWBSModalTitle(): Promise<string> {
+    await browser.sleep(1000);
+    return await this.cantDeleteWBSModalTitle.first().getText();
+  };
+
+  public async getCantDeleteWBSModalDescription(): Promise<string> {
+    return await this.cantDeleteWBSModalDescription.get(0).getText();
+  };
+
+  public async isCanNotDeleteWBSHierarchyModalDisplayed(): Promise<boolean> {
+    return await this.canNotDeleteModal.get(0).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isOkButtonOnTheCantDeleteWBSHierarchyModalEnabled(): Promise<boolean> {
+    return await this.cantDeleteWBSModalOkButton.get(0).isEnabled();
+  };
+
+  public async clickOkButtonOnTheCantDeleteWBSHierarchyModal() {
+    try {
+
+      let result = await this.cantDeleteWBSModalOkButton.get(0).isDisplayed();
+
+      if (result === true) {
+        await this.cantDeleteWBSModalOkButton.get(0).click();
+      }
+
+    } catch (error) {
+
+    }
+
   };
 
 };

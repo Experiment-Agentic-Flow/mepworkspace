@@ -25,7 +25,8 @@ describe("WBS Hierarchy Confirm Delete validations", () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
-    await wbsItemsPage.addMultipleChildrenUnderAParentLevel(2, 3);
+    // await wbsItemsPage.addMultipleChildrenUnderAParentLevel(2, 3);
+    await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(2, 3, 1);
   });
 
   beforeEach(async () => {

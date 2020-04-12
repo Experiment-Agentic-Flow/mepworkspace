@@ -225,7 +225,7 @@ exports.config = {
 
         // './src/**/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
         // './src/**/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
-        './src/**/spec3-code-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec3-code-field-min&max-length-test.e2e-spec.ts',
         // './src/**/spec4-code-field-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/spec5-description-field-min&max-length-test.e2e-spec.ts',
         // './src/**/spec6-description-field-allowed-characters-validations-test.e2e-spec.ts',
@@ -242,7 +242,10 @@ exports.config = {
         // './src/**/spec17-settings-panel-wbs-level-name-min&max-length-test.e2e-spec.ts',
         // './src/**/spec18-settings-panel-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/spec19-settings-panel-wbs-level-name-duplicate-check-test.e2e-spec.ts',
-        './src/**/spec20-wbs-sort-test.e2e-spec.ts'
+        // './src/**/spec20-wbs-sort-test.e2e-spec.ts',
+        // './src/**/spec21-wbs-cannot-delete-modal-test.e2e-spec.ts',
+        // './src/**/spec22-wbs-delete-functionality-associated-with-cl-validations-scenario1-test.e2e-spec.ts',
+        './src/**/spec23-wbs-delete-functionality-associated-with-cl-validations-scenario2-test.e2e-spec.ts'
     ],
 
     suites: {
