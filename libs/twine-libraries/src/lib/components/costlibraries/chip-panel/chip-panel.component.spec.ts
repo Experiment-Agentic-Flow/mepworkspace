@@ -8,11 +8,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { RouterTestingModule } from "@angular/router/testing"
 // import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
-import { SecondaryButtonComponent } from "../../../common/buttons/SecondaryButtonComponent"
 import { TwineCommonModule } from "../../../common/twine-common.module"
-import { EventEmitter, Component, SimpleChange } from "@angular/core"
-import { CdkDragDrop } from "@angular/cdk/drag-drop"
-import { ChipPanelService } from "./chip-panel-service"
+import { EventEmitter, SimpleChange } from "@angular/core"
 
 describe(ChipPanelComponent.name,
   () => {
@@ -35,7 +32,6 @@ describe(ChipPanelComponent.name,
           TranslocoLocaleModule.init(),],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-          // ,{  provid: ChipPanelService, useFactory: () => panelServiceStub }
         ]
       });
     }));
@@ -119,7 +115,7 @@ describe(ChipPanelComponent.name,
 
     it('should select chip item', () => {
       component.id = '3'
-      let selections = [{ name: 'west', id: '2' }, { name: 'east', id: '1' }, { name: 'north', id: '3' }];
+      let selections = [{ name: 'east', id: '1' }, { name: 'north', id: '3' }];
       component.config = new InputChipConfig(false);
       component.items = [{ id: '1', text: 'east', config: component.config, isSelected: false } as ChipItem];
       component.config = new InputChipConfig(false);
@@ -145,27 +141,6 @@ describe(ChipPanelComponent.name,
       expect(component.items.length).toBe(3);
     });
 
-    xit('ngOnChanges', () => {
-      debugger;
-      component.config = new InputChipConfig(false);
-      let item = new ChipItem('2', 'east', component.config);
-      const available = [];
-      let obj = new ChipItem('1', 'west', component.config);
-      obj.isSelected = true;
-      available.push(obj);
-      let obj1 = new ChipItem('2', 'east', component.config);
-      available.push(obj1);
-      component.items = available;
-      // component.ngOnChanges({ items: <any>{ currentValue: available[0], previousValue: undefined } });
-      // component.ngOnChanges({ items: <any>{ currentValue: item } });
-
-      component.ngOnChanges({
-        itemsSource: new SimpleChange("1", item, true)
-        // itemColumnInfos : new SimpleChange(undefined, itemColumnInfos, true),
-        // systemCostTypes : new SimpleChange(undefined, systemCostTypes, true),
-      });
-    });
-
     it('chipClicked', () => {
       component.config = new InputChipConfig(false);
       let obj = new ChipItem('1', 'west', component.config);
@@ -182,20 +157,36 @@ describe(ChipPanelComponent.name,
       expect(component.items[1].isSelected).toBeTruthy();
     })
 
-    it('ngOnCHnages', () => {
+    it('ngOnChanges', () => {
       component.config = new InputChipConfig(false);
-      let item = {id:'1', name: 'east'}
-      component.items = [{ id: '1', text: 'east', config: component.config } as ChipItem, { id: '2', text: 'west', config: component.config } as ChipItem];
-
-      // simulate angular reporting changes to inputs
+      let item = [{id:'1', name: 'east', text: 'east'}, {id:'5', name: 'test', text: 'test'}]
+      component.items = [{ id: '1', text: 'east', config: component.config, isSelected: true, leftIcon: 'icon' } as ChipItem, { id: '2', text: 'west', config: component.config } as ChipItem, { id: '3', text: 'west', config: component.config, isSelected: true } as ChipItem];
+      fixture.detectChanges();
       component.ngOnChanges(
         {
-        items: new SimpleChange('1', 'north' , true),
-        // costItem: new SimpleChange(undefined, costItem, true)
-      }
-      );
-
+        itemsSource: new SimpleChange(null, item, false),
+      });
+      expect(component.items.length).toBe(2);
+      let selectedItems = component.items.filter(i=> i.isSelected)
+      component.ngOnChanges(
+        {
+        itemsSource: new SimpleChange([], item, false),
+      });
+      expect(selectedItems[0].id).toEqual(component.items[0].id);
+      expect(selectedItems.length).toBe(2);
+      component.ngOnChanges(
+        {
+        itemsSource: new SimpleChange(item, item, false),
+      });
+      expect(component.items.length).toBe(2);
+      component.ngOnChanges(
+        {
+        itemsSource: new SimpleChange(undefined, undefined, false),
+      });
+      expect(component.items.length).toBe(2);
     })
+
+
     //         it("should have required UI items",
     //             () => {
     //                 expect(comp.config.isReadOnly).toBeTruthy();
