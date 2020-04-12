@@ -16,10 +16,7 @@ describe("Add button - Add Estimate Dialog", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-    await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.clickAddItemsButton();
+    await estimateGridPage.createNewEstimateAndClickAddItemsButton();
     await estimateGridPage.clickExpandCollapseIconWBSPane(0);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
   });
