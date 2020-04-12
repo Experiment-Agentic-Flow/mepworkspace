@@ -18,25 +18,27 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
     @Input() disabled: boolean;
     @Input() fontSize: "14px";
 
+    /** ******************Commented unused codes ****************** */
+    /** 
     // TODO: title for long value like location, but be careful for those like no architects
     private _title = "";
-    @Input() set title(value: string) { this._title = value; }
+   /**  @Input() set title(value: string) { this._title = value; }
     get title() { return this._title; }
 
     // TItem stuffs
     // Derived classes override these; itemsSource follows Wijmo's convention
     protected get itemsSource(): Array<TItem> { return []; }
-    protected itemToString(item: TItem) { return ""; }
+    protected itemToString(item: TItem) { return ""; } */
 
     // For dropdown
-    visible = false;
+    visible = false;  
 
     ngAfterContentChecked() {
         
         // For those hidden beneath a tab
-        if (this.divBar && this.divDropDown.offsetTop === 0)
-            this.positionDropDown();
-    }
+        // if (this.divBar && this.divDropDown.offsetTop === 0)
+        //     this.positionDropDown();
+    } 
 
     
 
@@ -44,7 +46,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
     // It solves a tricky problem: Clicking a suggestion resulted from typing doesn't select the suggestion.
     // When a user types, the input has focus, and clicking a suggestion div looses input's focus, hence it fires focusout event.
     // Receiving this event cleared suggestions, and hence removing the suggestion before clicking it. This flag indicates clearing should be skipped.
-    protected hoverRow = "";
+  /**  protected hoverRow = "";
 
     // Mouse hovers dropdown rows
     onRowEnter(item: TItem) {
@@ -79,7 +81,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
         this.divDropDown.style.width = this.divBar.offsetWidth + "px";
         // TODO: Pop above input in future
         this.divDropDown.style.top = (this.divBar.offsetTop + this.divBar.offsetHeight) + "px";
-    }
+    }  */
 
     /*@HostListener("document:click", ["$event"])
     private onDocClick(event: MouseEvent) {
@@ -107,7 +109,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
     public keyIndex = -1;
     private keyItem = "";
 
-    rowBgColor(item: TItem) {
+   /** rowBgColor(item: TItem) {
         const str = this.itemToString(item);
         if (this.keyItem === str)
             return "#e9e9e7";
@@ -156,7 +158,7 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
                 ComboHelper.scrollIfNeeded(target, this.divDropDown);
             }
         }
-    }
+    }  */
 }
 
 export class ComboHelper {
