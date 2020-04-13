@@ -11,6 +11,7 @@ export class UserConfig {
   private static category = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static protractorTrimbleId = UserConfig.stringEmpty;
+  private static protractorAccessToken = UserConfig.stringEmpty;
   private static accessToken = UserConfig.stringEmpty;
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
@@ -62,6 +63,7 @@ export class UserConfig {
   private static getParametersFromURL(params: URL): void {
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
+    const e2eAccessToken = 'e2eaccesstoken';
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
@@ -73,6 +75,10 @@ export class UserConfig {
       : undefined;
     this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
       ? params.searchParams.get(e2eTrimbleId)
+      : undefined;
+
+    this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
+      ? params.searchParams.get(e2eAccessToken)
       : undefined;
   }
 
@@ -108,10 +114,13 @@ export class UserConfig {
    * Initialize parameters with the default values
    */
   private static initializeParameters() {
-    this.accessToken = undefined;
+    // this.accessToken = undefined;
     this.resultBoundObjectName = undefined;
     this.editTrimbleId = this.protractorTrimbleId
       ? this.protractorTrimbleId
+      : undefined;
+    this.accessToken = this.protractorAccessToken
+      ? this.protractorAccessToken
       : undefined;
   }
 }
