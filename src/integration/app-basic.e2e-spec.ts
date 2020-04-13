@@ -15,7 +15,7 @@ describe('Element Selector Basic', async () => {
   const selectedTreeItem = 'selected-tree-item';
   const dxStateFocused = 'dx-state-focused';
   const dxStateDisabled = 'dx-state-disabled';
-  const sleepTime = 1500; // before 500
+  const sleepTime = 500;
   const dataPlaceholder = 'data-dx_placeholder';
   const browserWaitHelper = new BrowserWaitHelper();
 
@@ -29,11 +29,11 @@ describe('Element Selector Basic', async () => {
   });
 
   // GENERAL
-  it('Page is running', () => {
+  it('Test if page is running', () => {
     expect(browser.baseUrl).toEqual(localhost);
   });
 
-  it('Should check if the components are on page', async () => {
+  it('Test if the components are on page', async () => {
     const numberOfSelectableProperties = await page
       .getSelectableProperties()
       .count();
@@ -56,7 +56,7 @@ describe('Element Selector Basic', async () => {
     await browserWaitHelper.verifyElementPresence(okCancelButtons);
   });
 
-  it('Should check the order of the TAB elements', async () => {
+  it('Test if the TAB elements order is correct', async () => {
     await page.selectFirstItemOfEveryPickbox();
     await browser.driver.sleep(sleepTime);
 
@@ -138,7 +138,7 @@ describe('Element Selector Basic', async () => {
   });
 
   // TREE VIEW
-  it('Should select an item when you have a perfect match', async () => {
+  it('Test if selects an item when you have a perfect match', async () => {
     const selectGenericProductLine = page.getGenericProductLine();
     await browserWaitHelper.waitForElementToBeClickable(
       selectGenericProductLine
@@ -163,7 +163,7 @@ describe('Element Selector Basic', async () => {
     ).toContain(selectedTreeItem);
   });
 
-  it('Should check if the value selected appears in the text box', async () => {
+  it('Test if the value selected appears in the text box', async () => {
     const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(
       selectSecondManufacturer
@@ -205,7 +205,7 @@ describe('Element Selector Basic', async () => {
   });
 
   // OK CANCEL BUTTONS
-  it('Should check if the button Place is disabled on start and Cancel is enabled', async () => {
+  it('Test if the button Place is disabled on start and Cancel is enabled', async () => {
     const okButtonClasses = await page
       .getOkButton()
       .getAttribute(classAttribute);
@@ -217,7 +217,7 @@ describe('Element Selector Basic', async () => {
     expect(cancelButtonClasses).not.toContain(dxStateDisabled);
   });
 
-  it('Should check if place button is enabled after selection', async () => {
+  it('Test if place button is enabled after selection', async () => {
     await page.selectFirstItemOfEveryPickbox();
     await browser.driver.sleep(sleepTime);
 
@@ -228,7 +228,7 @@ describe('Element Selector Basic', async () => {
   });
 
   // FILTERS
-  it('Should check if the fitting is changed', async () => {
+  it('Test if the fitting is changed', async () => {
     const fittingsFilter = page.getFittingsFilter();
     await browserWaitHelper.verifyElementPresence(fittingsFilter);
     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
@@ -250,7 +250,7 @@ describe('Element Selector Basic', async () => {
   });
 
   // TOOLTIP
-  it('Should check if the tooltip is visible on hover', async () => {
+  it('Test if the tooltip is visible on hover', async () => {
     await browser
       .actions()
       .mouseMove(page.getDiameterSign().first())
@@ -263,7 +263,7 @@ describe('Element Selector Basic', async () => {
 
   // // LOADING SCREEN
   // // ToDo: loading screen isn't tested correct
-  // it('Should check if the loading screen appears on the tree view and SP', async () => {
+  // it('Test if the loading screen appears on the tree view and SP', async () => {
   //   const fittingsFilter = page.getFittingsFilter();
   //   await browserWaitHelper.verifyElementPresence(fittingsFilter);
   //   await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
@@ -293,7 +293,7 @@ describe('Element Selector Basic', async () => {
   //   // await browser.driver.sleep(sleepTime);
   // });
 
-  it('Correct translates', async () => {
+  it('Test if correct translates', async () => {
     const disciplineLabel = page.getDisciplineLabel();
     await browserWaitHelper.verifyElementTextPresence(
       disciplineLabel,
