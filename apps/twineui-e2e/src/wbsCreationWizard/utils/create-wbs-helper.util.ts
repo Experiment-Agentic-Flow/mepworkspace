@@ -2,16 +2,12 @@ import { WBSCreationPage } from "../pages/wbs-creation.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { NavigateToSLTFromWBSUtil } from "../../wbsTable/util/navigation-helper.util";
 import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { ItemsPage } from "../../itemsPage/pages/items-page.page";
-import { browser } from "protractor";
+import { WBSGlobals } from "../../globals/wbs-global";
 
 const wbsCreationPage = new WBSCreationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 const navigateToSLTFromWBSUtil = new NavigateToSLTFromWBSUtil();
 const wbsItemsPage = new WBSItemsPage();
-const createNewLibraryUtil = new CreateNewLibraryUtil();
-const itemsPage = new ItemsPage();
 
 export class CreateNewWBSUtil {
 
@@ -23,7 +19,7 @@ export class CreateNewWBSUtil {
     await wbsCreationPage.clickCreateButton();
   };
 
-  public async createNewWBSAndEnableTableSharing(levelsToBeApplied: number): Promise<void> {
+  public async createNewWBSAndEnableTableSharing(levelsToBeApplied: number, setsToBeDefined: number = 0, noOfChildsToBeAddedUnderAParent: number = 0): Promise<void> {
 
     await systemLevelTablePage.wbsTableNames.count().then(async (wbsTablesCount) => {
       if (wbsTablesCount <= 2) {
@@ -33,6 +29,7 @@ export class CreateNewWBSUtil {
           await wbsCreationPage.editWBSName();
           await wbsCreationPage.editWBSHierarchyLevels(levelsToBeApplied);
           await wbsCreationPage.clickCreateButton();
+          await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(setsToBeDefined, levelsToBeApplied, noOfChildsToBeAddedUnderAParent);
           await navigateToSLTFromWBSUtil.clickBreadcrumb();
           await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
         };
