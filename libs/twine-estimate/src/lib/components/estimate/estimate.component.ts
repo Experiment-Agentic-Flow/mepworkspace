@@ -283,4 +283,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     return style;
   }
+
+  private static maxBlankRows: number = 100;
 }
