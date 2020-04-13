@@ -152,46 +152,46 @@ describe('Element Selector Advanced', async () => {
     );
   });
 
-  //   // ALERTS
-  //   it('Test that display noData warning with correct icon', async () => {
-  //     const fittingsFilter = page.getFittingsFilter();
-  //     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
+  // ALERTS
+  it('Test that display noData warning with correct icon', async () => {
+    const fittingsFilter = page.getFittingsFilter();
+    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
-  //     await fittingsFilter.click();
-  //     await browser.driver.sleep(defaultTime);
+    await fittingsFilter.click();
+    await browser.driver.sleep(defaultTime);
 
-  //     const selectSecondItem = page.getItem(1);
-  //     await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
+    const selectSecondItem = page.getItem(1);
+    await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
 
-  //     await selectSecondItem.click();
-  //     await browser.driver.sleep(defaultTime);
+    await selectSecondItem.click();
+    await browser.driver.sleep(defaultTime);
 
-  //     const selectFirstManufacturer = page.getManufacturer(0);
-  //     await browserWaitHelper.waitForElementToBeClickable(
-  //       selectFirstManufacturer
-  //     );
+    const selectFirstManufacturer = page.getManufacturer(0);
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectFirstManufacturer
+    );
 
-  //     await selectFirstManufacturer.click();
-  //     await browser.driver.sleep(defaultTime);
+    await selectFirstManufacturer.click();
+    await browser.driver.sleep(defaultTime);
 
-  //     const selectThirdManufacturer = page.getManufacturer(2);
-  //     await browserWaitHelper.waitForElementToBeClickable(
-  //       selectThirdManufacturer
-  //     );
+    const selectThirdManufacturer = page.getManufacturer(2);
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectThirdManufacturer
+    );
 
-  //     await selectThirdManufacturer.click();
-  //     await browser.driver.sleep(defaultTime);
+    await selectThirdManufacturer.click();
+    await browser.driver.sleep(defaultTime);
 
-  //     const alert = page.getAllert();
-  //     await browserWaitHelper.verifyElementPresence(alert);
+    const alert = page.getAllert();
+    await browserWaitHelper.verifyElementPresence(alert);
 
-  //     expect(
-  //       await element
-  //         .all(by.tagName('i'))
-  //         .get(0)
-  //         .getAttribute(classAttribute)
-  //     ).toContain('fa-exclamation-triangle');
-  //   });
+    expect(
+      await element
+        .all(by.tagName('i'))
+        .get(0)
+        .getAttribute(classAttribute)
+    ).toContain('fa-exclamation-triangle');
+  });
 
   it('Test error messages', async () => {
     const fittingsFilter = page.getFittingsFilter();
@@ -469,22 +469,22 @@ describe('Element Selector Advanced', async () => {
     ).not.toContain(redMarginDropdown);
   });
 
-  //   // LISTS
-  //   it('Test that the user cannot write in a disabled search from the lists', async () => {
-  //     const numberOfSearchBox = (await page.getSearchSelectBox().count()) - 1;
+  // LISTS
+  it('Test that the user cannot write in a disabled search from the lists', async () => {
+    const numberOfSearchBox = (await page.getSearchSelectBox().count()) - 1;
 
-  //     for (index = 0; index < numberOfSearchBox; index++) {
-  //       expect(
-  //         await page.getSearchSelectBoxByID(index).getAttribute(classAttribute)
-  //       ).toContain(stateDisabled);
+    for (index = 0; index < numberOfSearchBox; index++) {
+      expect(
+        await page.getSearchSelectBoxByID(index).getAttribute(classAttribute)
+      ).toContain(stateDisabled);
 
-  //       expect(await page.getSearchSelectBoxByID(index).isEnabled()).toBe(true);
+      expect(await page.getSearchSelectBoxByID(index).isEnabled()).toBe(true);
 
-  //       expect(
-  //         await page.getSearchSelectBoxByID(index).getAttribute(reflectFocusState)
-  //       ).toMatch('false');
-  //     }
-  //   });
+      expect(
+        await page.getSearchSelectBoxByID(index).getAttribute(reflectFocusState)
+      ).toMatch('false');
+    }
+  });
 
   it('Test that deselecting a soft selected value shouldn’t make the text value white', async () => {
     await page.softSelectionFlow(dxListItem, 0);
@@ -550,24 +550,24 @@ describe('Element Selector Advanced', async () => {
     ).not.toContain(stateFocused);
   });
 
-  //   it('Test in case of soft-selection the hover should be on the available item at its text value shoud be black ', async () => {
-  //     await page.softSelectionFlow(dxListItem, 0);
-  //     await browser.driver.sleep(defaultTime);
+  it('Test in case of soft-selection the hover should be on the available item at its text value shoud be black ', async () => {
+    await page.softSelectionFlow(dxListItem, 0);
+    await browser.driver.sleep(defaultTime);
 
-  //     await page.sendKeyEvent(protractor.Key.TAB);
-  //     await browser.driver.sleep(defaultTime);
+    await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(defaultTime);
 
-  //     await page.sendKeyEvent(protractor.Key.TAB);
-  //     await browser.driver.sleep(defaultTime);
+    await page.sendKeyEvent(protractor.Key.TAB);
+    await browser.driver.sleep(defaultTime);
 
-  //     expect(
-  //       await page
-  //         .getSelectablePropertiesById(2)
-  //         .all(by.className(dxListItem))
-  //         .first()
-  //         .getCssValue(color)
-  //     ).toBe('rgba(255, 255, 255, 1)');
-  //   });
+    expect(
+      await page
+        .getSelectablePropertiesById(2)
+        .all(by.className(dxListItem))
+        .first()
+        .getCssValue(color)
+    ).toBe('rgba(255, 255, 255, 1)');
+  });
 
   it('Test if softselection is working good', async () => {
     await page.softSelectionFlow(dxListItem, 1);
@@ -939,10 +939,10 @@ describe('Element Selector Advanced', async () => {
   //     expect(numberOfProductLine).toBe(2);
   //   });
 
-  //   it('There is no child available until the tree is not expand', async () => {
-  //     // can not be tested with EC because the element should not be present
-  //     expect(await element(by.className(treeviewLeaf)).isPresent()).toBe(false);
-  //   });
+  it('There is no child available until the tree is not expand', async () => {
+    // can not be tested with EC because the element should not be present
+    expect(await element(by.className(treeviewLeaf)).isPresent()).toBe(false);
+  });
 
   it('Test if when a node from manufacturer tree is selected there are leaves', async () => {
     const selectFirstManufacturer = page.getManufacturer(0);
