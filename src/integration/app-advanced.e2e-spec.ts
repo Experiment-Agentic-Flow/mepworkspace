@@ -64,51 +64,51 @@ describe('Element Selector Advanced', async () => {
     );
   });
 
-  //   it('Test if Place button is enabled when one item is soft-selected and the others are selected', async () => {
-  //     const selectFirstManufatcurer = page.getManufacturer(0);
-  //     await browserWaitHelper.waitForElementToBeClickable(
-  //       selectFirstManufatcurer
-  //     );
+  it('Test if Place button is enabled when one item is soft-selected and the others are selected', async () => {
+    const selectFirstManufatcurer = page.getManufacturer(0);
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectFirstManufatcurer
+    );
 
-  //     await selectFirstManufatcurer.click();
-  //     await browser.driver.sleep(defaultTime);
+    await selectFirstManufatcurer.click();
+    await browser.driver.sleep(defaultTime);
 
-  //     const selectSecondManufacturer = page.getManufacturer(1);
-  //     await browserWaitHelper.waitForElementToBeClickable(
-  //       selectSecondManufacturer
-  //     );
+    const selectSecondManufacturer = page.getManufacturer(1);
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectSecondManufacturer
+    );
 
-  //     await selectSecondManufacturer.click();
-  //     await browser.driver.sleep(defaultTime);
+    await selectSecondManufacturer.click();
+    await browser.driver.sleep(defaultTime);
 
-  //     const itemFromFirstPropertiesTableList = page.getItemFromPropertiesTableList(
-  //       dxListItem,
-  //       0,
-  //       0
-  //     );
-  //     await browserWaitHelper.waitForElementToBeClickable(
-  //       itemFromFirstPropertiesTableList
-  //     );
+    const itemFromFirstPropertiesTableList = page.getItemFromPropertiesTableList(
+      dxListItem,
+      0,
+      0
+    );
+    await browserWaitHelper.waitForElementToBeClickable(
+      itemFromFirstPropertiesTableList
+    );
 
-  //     await itemFromFirstPropertiesTableList.click();
-  //     await browser.driver.sleep(defaultTime);
+    await itemFromFirstPropertiesTableList.click();
+    await browser.driver.sleep(defaultTime);
 
-  //     const itemFromSecondPropertiesTableList = page.getItemFromPropertiesTableList(
-  //       dxListItem,
-  //       1,
-  //       0
-  //     );
-  //     await browserWaitHelper.waitForElementToBeClickable(
-  //       itemFromSecondPropertiesTableList
-  //     );
+    const itemFromSecondPropertiesTableList = page.getItemFromPropertiesTableList(
+      dxListItem,
+      1,
+      0
+    );
+    await browserWaitHelper.waitForElementToBeClickable(
+      itemFromSecondPropertiesTableList
+    );
 
-  //     await itemFromSecondPropertiesTableList.click();
-  //     await browser.driver.sleep(defaultTime);
+    await itemFromSecondPropertiesTableList.click();
+    await browser.driver.sleep(defaultTime);
 
-  //     expect(await page.getOkButton().getAttribute(disabledAttribute)).toBe(
-  //       'false'
-  //     );
-  //   });
+    expect(await page.getOkButton().getAttribute(disabledAttribute)).toBe(
+      'false'
+    );
+  });
 
   it('Test if tab working from place buttons', async () => {
     const numberOfSelectableProperties = await page
