@@ -487,7 +487,7 @@ export class CostLibrarySettingsComponent {
             }
         }, 250);
     }
-    
+
     onEditorFocusOut() {
         if (!this.centerName.hasError && !this.centerName.hasChanges) {
             this.editingCenterId = undefined;

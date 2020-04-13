@@ -4,9 +4,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { TestHelper } from "../../../test/TestHelper";
 import { Key } from '@grapecity/wijmo';
-import { Router } from '@angular/router';
 import { ChipLiteDeleteComponent } from './chip-lite-delete.component';
 
 describe('ChipLiteDeleteComponent', () => {
