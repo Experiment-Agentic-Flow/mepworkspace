@@ -174,8 +174,13 @@ export class SendQuoteComponent implements OnInit {
 
   // Helper function to work around JS not having a replace all function (yet)
   replaceAll(sourceString, searchValue, replaceValue) {
-    let regExp = new RegExp(searchValue, "ig");
+    let regExp = new RegExp(this.escapeRegExp(searchValue), "ig");
     return sourceString.replace(regExp, replaceValue);
+  }
+
+  // Fixes replacing strings which contain RegEx-sensitive characters, as per https://stackoverflow.com/a/6969486/12881456
+  escapeRegExp(string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
   }
 
   // Complex fix for weird textarea enter issue. Shift-enter works, but isn't a good option for our users.
