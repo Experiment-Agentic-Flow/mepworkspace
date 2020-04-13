@@ -5,6 +5,7 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { protractor } from "protractor/built/ptor";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { waitForExpectedConditionsUsingAndOperator, waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
+import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
 
 const wbsItemsPage = new WBSItemsPage();
 
@@ -37,6 +38,7 @@ export class WBSCreationPage {
   };
 
   public async clickCreateButton() {
+    await pageScrollBottom();
     await browser.actions().mouseMove(this.createButton).click().perform();
     await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSCreationPage.timeout);
   };

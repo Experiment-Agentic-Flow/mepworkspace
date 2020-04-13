@@ -11,7 +11,7 @@ const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 
-describe("Contiguous selection of CL items from the middle pane", () => {
+describe("Non contiguous selection of CL items from the middle pane", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();

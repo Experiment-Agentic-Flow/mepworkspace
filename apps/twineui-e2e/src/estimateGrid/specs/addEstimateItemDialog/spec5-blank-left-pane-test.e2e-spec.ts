@@ -26,16 +26,18 @@ const removeCostCenterOrWBS = new RemoveCostCenterOrWBS();
 const navigateToCLUtil = new NavigateToCLUtil();
 const itemsPage = new ItemsPage();
 
-describe("Deleted cost center and its impact in the CL dropdown", () => {
+describe("Blank left pane validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewWBSUtil.createNewWBSAndEnableTableSharing(2, 2, 1);
+    await createNewWBSUtil.createNewWBSAndEnableTableSharing(3, 0, 0);
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
     await costLibraryCardsPage.getListOfOnlineLibraries();
-    await removeCostCenterOrWBS.removeCCOrWBSFromTheSettingsPanelOfANewlyCreatedCL(WBSGlobals.wbsName);
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await itemsPage.addItem(0);
+    await itemsPage.clickBreadCrumb();
     await estimateGridPage.createNewEstimateAndClickAddItemsButton();
   });
 
@@ -44,9 +46,17 @@ describe("Deleted cost center and its impact in the CL dropdown", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - WBS dropdown list should not contain WBS removed from the settings panel of a Cost Library", async () => {
+  it("Test01 - Left pane should be blank if the user selects a WBS Type header which has got no work breakdowns defined under it", async () => {
     await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costCenterTextInputBar);
-    expect(await estimateGridPage.isNoWBSAvailableForTheSelectedCLDisplayed()).toBe(true);
+    expect(await estimateGridPage.isLeftPaneBlank()).toBe(true);
+  });
+
+  it("Test02 - Even though when there are no work breakdowns defined under a WBS type header it should be listed as on option in the WBS dropdown list for the user to select", async () => {
+    expect(await estimateGridPage.getSelectedWBSNameAddEstItemDialog()).toBe(WBSGlobals.wbsName);
+  });
+
+  it("Test03 - If the selected CL has items under it then those items should be populated in the middle pane even when the left pane is blank", async () => {
+    expect(await estimateGridPage.getACLItemRowCodeDescFromMiddlePane(0)).toBe(ItemsPageGlobals.itemCode);
   });
 
 });
