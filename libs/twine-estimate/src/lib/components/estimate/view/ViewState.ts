@@ -9,6 +9,7 @@ import { Subject } from "rxjs";
 export class ViewState {
   private _gridWrapper: FlexGridUpdatableWrapper;
 
+  static maxBlankRows: number = 100;
   data: any[] = [];
   estimateColumns: EstimateItemColumn[] = [];
   estimateviews: EstimateView[] = [];
@@ -131,13 +132,39 @@ export class ViewState {
   }
 
   addData(estimates: EstimateItem[]) {
-    this._estimates.push(...estimates);
-    if (this.data && this.data.length > 0) {
-      this.data = [...this.data, ...estimates.map(estimate => this.setUpGridRow(estimate))];
+    let tempItems: EstimateItem[] = [];
+    let tempData: any[] = [];
+
+    // Backup real ones
+    this._estimates.forEach(ei => {
+      if (ei.id !== '') {
+        tempItems.push(ei);
+      }
+    });
+    this.data.forEach(obj => {
+      if (obj['id'] !== '') {
+        tempData.push(obj);
+      }
+    });
+
+    // Add new ones (real or blank)
+    tempItems.push(...estimates);
+    tempData = [...tempData, ...estimates.map(estimate => this.setUpGridRow(estimate))];
+
+    // Pad blanks if needed
+    let diff = ViewState.maxBlankRows - tempItems.length;
+    if (diff > 0) {
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        ei.id = '';
+        tempItems.push(ei);
+        tempData.push(this.setUpGridRow(ei))
+      }
     }
-    else {
-      this.data = [...estimates.map(estimate => this.setUpGridRow(estimate))];
-    }
+
+    // Assign back
+    this._estimates = tempItems;
+    this.data = [...tempData];
   }
 
   getEstimateColumns(): EstimateItemColumn[] {
