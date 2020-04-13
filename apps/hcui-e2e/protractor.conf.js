@@ -25,7 +25,14 @@ exports.config = {
     MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
     Systems: './src/**/systems/specs/*.e2e-spec.ts',
-    Closeout: './src/**/closeout/specs/*.e2e-spec.ts'
+    Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
+    UKLogin : './hceu/login/specs/spec*.e2e-spec.ts',
+    CurrencyLocalisation : './hceu/estimate-currency/specs/spec*.e2e-spec.ts',
+    StringLocalisation : './hceu/string-localisation/specs/spec*.e2e-spec.ts',
+    EstimateId : './hceu/estimate-id/specs/estimate-id.e2e-spec.ts',
+    EstimateStatus : './hceu/estimate-status/specs/estimate-status.e2e-spec.ts',
+    Summary : './hceu/summary/specs/spec*.e2e-spec.ts',
+    Search:'./hceu/search/specs/*.e2e-spec.ts'
   },
 
   capabilities: {

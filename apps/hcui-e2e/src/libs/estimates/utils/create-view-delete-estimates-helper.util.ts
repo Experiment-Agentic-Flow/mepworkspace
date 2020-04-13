@@ -6,7 +6,7 @@ import { navigateToEstimatesPage } from '../../common/utils/navigation-helper.ut
 
 export async function clickCreateEstimateOrCreateFirstEstimateButton() {
     const estimatesPage = new EstimatesPage();
-
+    await navigateToEstimatesPage();
     await estimatesPage.createEstimateButton.isDisplayed().then(() => {
         return estimatesPage.clickCreateEstimateButton();
     }, () => {
