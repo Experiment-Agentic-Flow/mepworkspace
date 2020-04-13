@@ -21,7 +21,6 @@ describe("Edit text field in the estimate grid", async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.addSampleCostLibraryItemsToEstimateGrid(1);
   });
 

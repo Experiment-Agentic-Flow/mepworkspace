@@ -493,6 +493,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCostCenterRenamed(dto: CostCenterDto) {
+    const vm = this.library.costCenters.mustFind(cc => cc.id == dto.id);
+    const oldName = vm.name;
+    vm.name = dto.name;
+    this.itemsContainerComponent.costCenterRenamed(vm, oldName);
+    this.getLastModified();
+    this.chipPanelService.chipRenamed.emit({ panelId: "panelCostCenters", dataId: dto.id, newName: dto.name });
+  }
+
   validateCostCenterInputKey() {
     if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
       this.costCenterInput.errorCode = 'chipNameMaxLength';

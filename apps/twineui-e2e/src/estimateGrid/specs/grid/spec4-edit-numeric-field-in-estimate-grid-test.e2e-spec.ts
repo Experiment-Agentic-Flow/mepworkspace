@@ -30,7 +30,6 @@ describe("Edit Numeric cell in the estimate grid", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.addSampleCostLibraryItemsToEstimateGrid(1);
   });
 

@@ -37,15 +37,12 @@ describe('ChipLiteDeleteComponent', () => {
     component.onKeyUp({ keyCode: Key.Enter } as KeyboardEvent,); 
     fixture.detectChanges(); 
     expect(spy).toHaveBeenCalled(); 
-}); 
+  }); 
 
-it("can check onTabKeyEscape2", () => { 
-  const spy = spyOn(component.delete, 'emit'); 
-  component.onKeyUp({ keyCode: Key.F1 } as KeyboardEvent,); 
-  fixture.detectChanges(); 
-  expect(spy).not.toHaveBeenCalled(); 
-}); 
-
-
-  
+  it("can check onTabKeyEscape2", () => { 
+    const spy = spyOn(component.delete, 'emit'); 
+    component.onKeyUp({ keyCode: Key.F1 } as KeyboardEvent,); 
+    fixture.detectChanges(); 
+    expect(spy).not.toHaveBeenCalled(); 
+  });
 });
