@@ -73,7 +73,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         if (this.takeoffItems) {
           this._viewState.estimates = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
           // If less
-          this.addBlankRows();
+          this._viewState.addBlankRows(this.takeoffItems.length);
         }
       }
     })
@@ -220,6 +220,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   itemsSourceChangedHandler() { 
     if (this.flexGrid) {
+      console.log("itemsSourceChangedHandler", this.flexGrid.rows.length)
       this.flexGrid.rows.forEach(row => {
         const ei = row.dataItem as EstimateItem;
         if (ei.id === "") {
@@ -295,19 +296,5 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // }
 
     return style;
-  }
-
-  addBlankRows() {
-    const diff = ViewState.maxBlankRows - this.takeoffItems.length;
-    if (diff > 0) {
-      const blanks: EstimateItem[] = [];
-      for (let i = 0; i < diff; i++) {
-        const ei = new EstimateItem();
-        // Blanks have empty id
-        ei.id = '';
-        blanks.push(ei);
-      }
-      this._viewState.addData(blanks);
-    }
   }
 }
