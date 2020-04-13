@@ -9,7 +9,6 @@ import { Subject } from "rxjs";
 export class ViewState {
   private _gridWrapper: FlexGridUpdatableWrapper;
 
-  static maxBlankRows: number = 100;
   data: any[] = [];
   estimateColumns: EstimateItemColumn[] = [];
   estimateviews: EstimateView[] = [];
@@ -502,6 +501,23 @@ export class ViewState {
         this.estimateColumns = [...this.estimateColumns, ...insertColumns]
       }
       this.setUpGridData();
+    }
+  }
+
+  // Blank rows
+  static maxBlankRows: number = 100;
+
+  addBlankRows(numItems: number) {
+    const diff = ViewState.maxBlankRows - numItems;
+    if (diff > 0) {
+      const blanks: EstimateItem[] = [];
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        // Blanks have empty id
+        ei.id = '';
+        blanks.push(ei);
+      }
+      this.addData(blanks);
     }
   }
 }
