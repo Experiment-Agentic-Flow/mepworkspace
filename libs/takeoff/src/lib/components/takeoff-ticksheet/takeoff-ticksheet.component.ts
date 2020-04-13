@@ -1269,7 +1269,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       options.type = event.type;
       options.fittingEntryId = options.itemId = event.fittingEntryId;
       options.quantity = 0;
-      if (event.Catalog === Catalog.Custom) {
+      if (event.catalog === Catalog.Custom) {
         options.customItem = true;
       } else {
         options.customItem = false;
