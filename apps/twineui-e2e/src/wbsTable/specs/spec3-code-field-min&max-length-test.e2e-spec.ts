@@ -63,7 +63,6 @@ describe("Min & Max length validations for code", () => {
   it("Test07 - User should be allowed to access the more button even when there are error messages across the given WBS table", async () => {
     await wbsItemsPage.clickAddLevel1Button();
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(41), protractor.Key.TAB);
-    await wbsItemsPage.clickWBSHierarchyMoreButton(1);
     await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(1);
     expect(await wbsItemsPage.retrieveCount()).toEqual(1);
   });

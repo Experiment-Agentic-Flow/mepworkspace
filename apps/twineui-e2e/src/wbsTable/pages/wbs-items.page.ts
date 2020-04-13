@@ -618,8 +618,13 @@ export class WBSItemsPage {
   };
 
   public async clickWBSHierarchyMoreDeleteOption(indexNumber: number) {
+    const result = await this.moreMenu.get(indexNumber).isDisplayed();
+    await console.log(result);
+    if (result === false) {
+      await this.clickWBSHierarchyMoreButton(indexNumber);
+    }
     await this.moreMenuItems.get(indexNumber).click();
-    await browser.sleep(1000);
+    await browser.sleep(2000);
   };
 
   public async getWBSHierarchyMoreMenuOptions(indexNumber: number): Promise<string> {
@@ -805,16 +810,12 @@ export class WBSItemsPage {
     return await this.cantDeleteWBSModalDescription.get(0).getText();
   };
 
-  public async isCanNotDeleteWBSHierarchyModalDisplayed(): Promise<boolean> {
+  public async isCannotDeleteWBSHierarchyModalDisplayed(): Promise<boolean> {
     return await this.canNotDeleteModal.get(0).isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     });
-  };
-
-  public async isOkButtonOnTheCantDeleteWBSHierarchyModalEnabled(): Promise<boolean> {
-    return await this.cantDeleteWBSModalOkButton.get(0).isEnabled();
   };
 
   public async clickOkButtonOnTheCantDeleteWBSHierarchyModal() {

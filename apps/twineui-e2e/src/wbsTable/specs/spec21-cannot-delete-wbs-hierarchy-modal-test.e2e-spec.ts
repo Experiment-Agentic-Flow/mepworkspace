@@ -7,6 +7,9 @@ import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-
 import { DeleteAllUserDefinedWBSesUtil } from "../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
+import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper.util";
+import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 
 
 const jsonWBSItemsData = require('../testData/data.json');
@@ -17,16 +20,26 @@ const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
+const createNewLibraryUtil = new CreateNewLibraryUtil();
+const navigateToCLUtil = new NavigateToCLUtil();
+const itemsPage = new ItemsPage();
 
 
-describe("WBS Hierarchy Can not Delete modal validations", () => {
+describe("Cannot delete WBS hierarchy modal validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewWBSUtil.createNewWBSAndCLAndassignWBSToAnItem();
+    await createNewWBSUtil.createNewWBSAndEnableTableSharing(3, 2, 1);
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing(WBSGlobals.wbsName);
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await itemsPage.addItem(0);
+    await itemsPage.associateOrDissociateACLItemToAWBS(0, 1);
+    await itemsPage.clickBreadCrumb();
     await systemLevelTablePage.expandWBS();
+    await systemLevelTablePage.clickAWBSTable(WBSGlobals.wbsName);
+    await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(0);
   });
 
   afterAll(async () => {
@@ -34,24 +47,12 @@ describe("WBS Hierarchy Can not Delete modal validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Clicking the more-delete option should display the Cant Delete Modal", async () => {
-    await systemLevelTablePage.clickAWBSTable(WBSGlobals.wbsName);
-    await wbsItemsPage.clickWBSHierarchyMoreButton(0);
-    await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(0);
-    await browser.sleep(1000);
-    expect(await wbsItemsPage.isCanNotDeleteWBSHierarchyModalDisplayed()).toBe(true);
-  });
-
-  it("Test02 - Verify the title of Cant Delete WBS Hierarchy dialog box", async () => {
+  it("Test01 - Verify the title of Cannot Delete WBS Hierarchy Modal", async () => {
     expect(await wbsItemsPage.getCantDeleteWBSModalTitle()).toBe(jsonWBSItemsData.cantDeleteWBS.title);
   });
 
-  it("Test03 - Verify the description of Confirm Delete WBS Hierarchy dialog box", async () => {
+  it("Test02 - Verify the description of Cannot Delete WBS Hierarchy Modal", async () => {
     expect(await wbsItemsPage.getCantDeleteWBSModalDescription()).toBe(jsonWBSItemsData.cantDeleteWBS.description);
-  });
-
-  it("Test04 - Ok button on the Cant delete WBS dialog box should be in the enable state", async () => {
-    expect(await wbsItemsPage.isOkButtonOnTheCantDeleteWBSHierarchyModalEnabled()).toBe(true);
   });
 
 });

@@ -52,6 +52,7 @@ export class ItemsPage {
   costTypeTab = element(by.css("div[class='tab-headers'] [id*='-tab1']"));
   costFieldPlaceholder = element.all(by.css("div[class='nocost-text']")).get(0);
   wbsCombobox = element.all(by.className("wbs-cell"));
+  wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
   wbsDropdownListItem = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
   
 
@@ -61,7 +62,7 @@ export class ItemsPage {
 
   public async clickBreadCrumb() {
     await this.breadcrumb.click();
-    await browser.sleep(3500);
+    await browser.sleep(2000);
   };
 
   public async clickCLNameBreadCrumb() {
@@ -653,34 +654,17 @@ export class ItemsPage {
     }).click();
   };
 
-  // public async clickWbsTab(indexNumber: number): Promise<any> {
-  //   await this.wbsTab.get(indexNumber).click();
-  // };
-
-  public async clickWBSsItemBox(indexNumber: number) {
+  public async clickWBSDropdown(indexNumber: number) {
     await this.wbsCombobox.get(indexNumber).click();
   };
 
-  public async assignWBSsToAnItem(indexNumber: number): Promise<any> {
-    await browser.sleep(2000);
+  public async associateOrDissociateACLItemToAWBS(dropdownIndex: number, listItemIndex: number): Promise<any> {
     await this.clickWbsTab();
-    await this.clickWBSsItemBox(0);
-    await browser.sleep(2000);
-    await browser.actions().mouseMove(this.wbsCombobox.get(indexNumber)).perform();
-    await this.wbsDropdownListItem.get(indexNumber).click();
+    await browserWaitUntilVisibilityOf(this.wbsCombobox.get(dropdownIndex), ItemsPage.timeout);
+    await this.clickWBSDropdown(dropdownIndex);
+    await browserWaitUntilVisibilityOf(this.wbsDropdownList.get(dropdownIndex), ItemsPage.timeout);
+    await this.wbsDropdownListItem.get(listItemIndex).click();
     await browser.sleep(2000);
   };
-
-  public async unassignWBSsToAnItem(indexNumber: number): Promise<any> {
-    await browser.sleep(2000);
-    await this.clickExpandCollapseIcon(indexNumber);
-    await this.clickWbsTab();
-    await this.clickWBSsItemBox(indexNumber);
-    await browser.sleep(2000);
-    await browser.actions().mouseMove(this.wbsCombobox.get(indexNumber)).perform();
-    await this.wbsDropdownListItem.get(indexNumber).click();
-    await browser.sleep(2000);
-  };
-
 
 }

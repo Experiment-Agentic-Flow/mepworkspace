@@ -9,11 +9,11 @@ import { WBSGlobals } from "../../globals/wbs-global";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper.util";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
-import { RemoveCostCenterOrWBS } from "../../itemsPage/utils/remove-cost-center-wbs-chip-from-settings-panel-of-a-library-helper.util";
-import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
+import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { AsyncResource } from "async_hooks";
+import { async } from "q";
 
 const jsonCommon = require('../../common/testData/data.json');
-const removeCostCenterOrWBS = new RemoveCostCenterOrWBS();
 
 const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
@@ -21,51 +21,48 @@ const createNewWBSUtil = new CreateNewWBSUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
-const costLibraryCardsPage = new CostLibraryCardsPage();
+const navigateToCLUtil = new NavigateToCLUtil();
+const itemsPage = new ItemsPage();
+const createNewLibraryUtil = new CreateNewLibraryUtil();
 
 
-describe("WBS Hierarchy associated with CL Delete validation 2", () => {
+describe("Cannot delete WBS hierarchy", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
+    await createNewWBSUtil.createNewWBSAndEnableTableSharing(3, 2, 1);
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing(WBSGlobals.wbsName);
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await itemsPage.addItem(0);
+    await itemsPage.associateOrDissociateACLItemToAWBS(0, 1);
   });
 
   beforeEach(async () => {
-    await createNewWBSUtil.createNewWBSAndCLAndassignWBSToAnItem();
+    await itemsPage.clickBreadCrumb();
+    await systemLevelTablePage.expandWBS();
+    await systemLevelTablePage.clickAWBSTable(WBSGlobals.wbsName);
+    await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(0);
   });
 
-  afterEach(async ()=> {
+  afterEach(async () => {
+    await wbsItemsPage.clickOkButtonOnTheCantDeleteWBSHierarchyModal();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
-  });
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await itemsPage.clickExpandCollapseIcon(0);
+    await itemsPage.associateOrDissociateACLItemToAWBS(0, 0);
+  })
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  // it("Test01 - Removing wbs from cl settings panel can able to delete", async () => {
-  //   await removeCostCenterOrWBS.removeCCOrWBSFromTheSettingsPanelOfANewlyCreatedCL(WBSGlobals.wbsName);
-  //   await systemLevelTablePage.expandWBS();
-  //   await systemLevelTablePage.clickAWBSTable(WBSGlobals.wbsName);
-  //   await wbsItemsPage.clickWBSHierarchyMoreButton(0);
-  //   await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(0);
-  //   await browser.sleep(1000);
-  //   await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-  //   await wbsItemsPage.clickWBSHierarchyDeleteConfModalDeleteButton();
-  //   expect(await wbsItemsPage.retrieveCount()).toBe(1);
-  // });
+  it("Test01 - The user should not be allowed to delete a WBS hierarchy level which is currently being referenced by a Cost library item", async () => {
+    expect(await wbsItemsPage.isCannotDeleteWBSHierarchyModalDisplayed()).toBe(true);
+  });
 
-  it("Test02 - User can able to delete wbs's by deleting the associated CL", async () => {
-    await costLibraryCardsPage.clickCLMoreButton(0);
-    await costLibraryCardsPage.clickCLMoreDeleteOption(0);
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-    await costLibraryCardsPage.clickCLDeleteConfModalDeleteButton();
-    await systemLevelTablePage.expandWBS();
-    await systemLevelTablePage.clickAWBSTable(WBSGlobals.wbsName);
-    await wbsItemsPage.clickWBSHierarchyMoreButton(0);
-    await wbsItemsPage.clickWBSHierarchyMoreDeleteOption(0);
-    await browser.sleep(1000);
+  it("Test02 - Unassociated WBS's can able to delete", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     await wbsItemsPage.clickWBSHierarchyDeleteConfModalDeleteButton();
     expect(await wbsItemsPage.retrieveCount()).toBe(1);
