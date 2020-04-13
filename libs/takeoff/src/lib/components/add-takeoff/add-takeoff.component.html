@@ -180,7 +180,7 @@
             [disabled]="busy"
             (click)="($event.stopPropagation); endNewTakeoff($event)"
           >
-            {{ t('endTakeoff') }} {{busy}}
+            {{ t('endTakeoff') }}
           </button>
           <button
             class="btn btn-warning btn-that-floats"
@@ -189,7 +189,7 @@
             [disabled]="busy"
             (click)="($event.stopPropagation); cancelNewTakeoff()"
           >
-            {{ t('cancelTakeoff') }} {{busy}}
+            {{ t('cancelTakeoff') }}
           </button>
         </div>
       </div>
