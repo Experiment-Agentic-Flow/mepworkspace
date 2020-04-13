@@ -277,7 +277,7 @@ export class InsertEstimateItemColumn extends EstimateItemColumn {
 
   isAdded: boolean = false;
   isChecked: boolean = false;
-  category: string = KnownCategory.visibleColumns().title;
+  category: string = '';
   icon: string = KnownCategory.visibleColumns().icon;
 }
 
