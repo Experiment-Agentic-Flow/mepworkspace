@@ -77,7 +77,7 @@ export class EstimateGridPage {
   takeoffItemDescriptionBar = element.all(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
   descriptionError = element.all(by.css("span[id*='Error']"));
   addButtonAddEstItemDialog = element(by.id("estimate-add-item-add-buttonButton"));
-  itemDescriptionEstGrid = element.all(by.id("cellItemDescription"));
+  itemDescriptionEstGrid = element.all(by.id("cellitemDescription"));
   unitColHeader = element(by.id("headerUnit"));
   unitCell = element.all(by.id("cellUnit"));
   gridColumnHeaders = element.all(by.css("div[class='col headerText centerVertical align-items-center']"));

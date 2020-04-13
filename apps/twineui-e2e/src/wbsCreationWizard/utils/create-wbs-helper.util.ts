@@ -19,7 +19,7 @@ export class CreateNewWBSUtil {
     await wbsCreationPage.clickCreateButton();
   };
 
-  public async createNewWBSAndEnableTableSharing(levelsToBeApplied: number, setsToBeDefined: number = 3, noOfChildsToBeAddedUnderAParent: number = 1): Promise<void> {
+  public async createNewWBSAndEnableTableSharing(levelsToBeApplied: number, setsToBeDefined: number = 0, noOfChildsToBeAddedUnderAParent: number = 0): Promise<void> {
 
     await systemLevelTablePage.wbsTableNames.count().then(async (wbsTablesCount) => {
       if (wbsTablesCount <= 2) {
