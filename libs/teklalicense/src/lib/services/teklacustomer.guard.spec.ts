@@ -94,7 +94,7 @@ describe('TeklaCustomerGuard', () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
     spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(hot('b', { b: true }));
     spyOnProperty(testFacade, 'customerLoaded$').and.returnValue(hot('k', { k: true }));
-    spyOn(gguard, 'isAcquire').and.returnValue(hot('c', { c: true }));
+    spyOn(gguard, 'isCustomerValid').and.returnValue(hot('c', { c: true }));
 
     const expected$ = hot('d', { d: true });
     expect(gguard.canActivate()).toBeObservable(expected$);
