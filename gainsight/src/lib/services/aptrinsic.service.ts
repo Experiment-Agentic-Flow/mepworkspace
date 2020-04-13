@@ -8,6 +8,9 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class AptrinsicService {
+  public static readonly tagChangeFitting = 'Filters - Change Fitting';
+  public static readonly tagNewFitting = 'New Fitting Selected';
+
   public static readonly selectGenericManufacturer = 'Generic item selected';
   public static readonly selectManufacturer = 'Manufacturer selected';
   public static readonly newManufacturer = 'New Manufacturer Selected';
@@ -20,23 +23,19 @@ export class AptrinsicService {
   public static readonly placeButton = 'Place used';
   public static readonly editButton = 'Edit used';
   public static readonly cancelButton = 'Cancel used';
-
-  ChangeFitting: string;
-  NewFitting: string;
-  OldFitting: string;
-
-  readonly tagChangeFitting = 'Filters - Change Fitting';
-  readonly tagNewFitting = 'New Fitting Selected';
+  public static readonly tagErrorEvent = 'Error handling';
+  public static readonly tagType = 'Type';
+  public static readonly tagInfo = 'Information';
+  public static readonly tagError = 'error';
+  public static readonly tagWarning = 'warning';
+  public static readonly tagError404 = '404';
 
   readonly aptrinsic = 'aptrinsic';
 
   /**
    * Creates an instance of aptrinsic service.
    */
-  constructor() {
-    this.ChangeFitting = this.tagChangeFitting;
-    this.NewFitting = this.tagNewFitting;
-  }
+  constructor() {}
 
   /**
    * Aptrinsics track
