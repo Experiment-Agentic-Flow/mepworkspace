@@ -31,7 +31,6 @@ describe("Gear Panel WBS level name allowed characters validations", () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await systemLevelTablePage.getTheNameOfAnyExistingWBSTable();
     await createNewWBSUtil.createNewWBS(7);
-    // await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
     await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(1, 3, 1);
     await wbsItemsPage.clickGearIcon();
   });
