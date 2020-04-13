@@ -81,7 +81,7 @@
       </div>
       <!-- general.css controls overflow -->
       <!-- Snackbar requires relative position -->
-      <div id="content" class="col overflow-hidden">
+      <div *ngIf="!isSignOut" id="content" class="col overflow-hidden">
         <!-- <banner></banner> -->
         <router-outlet></router-outlet>
         <snackbar></snackbar>
@@ -91,4 +91,4 @@
 </div>
 <!-- TODO: app-loc when needed -->
 <twine-loc></twine-loc>
-<hcworkspace-spinner [loading]="!(featureFlagAcquired$ | async)"></hcworkspace-spinner>
+<hcworkspace-spinner [loading]="!isSignOut && (!(customerLoaded$ | async) || !(customerError$ | async))&& !(authSessionAcquired$ | async)"></hcworkspace-spinner>

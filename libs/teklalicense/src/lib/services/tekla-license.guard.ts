@@ -51,12 +51,12 @@ export class TeklaLicenseGuard implements CanActivate {
     return this.licenseApi.customerClaimAcquired$.pipe(
       watch('wait for license activation', 60),
       filter(acquired => acquired),
-      withLatestFrom(this.licenseApi.licenseLoaded$, this.licenseApi.licenseActive$),
-      switchMap(([acquired, loaded, active]) => {
+      withLatestFrom(this.licenseApi.licenseActive$),
+      switchMap(([acquired, active]) => {
         if (active) {
           return this.waitForActivation();
         }
-        if (acquired || loaded) {
+        if (acquired) {
           this.licenseApi.licenseActivation();
           return this.waitForActivation();
         }

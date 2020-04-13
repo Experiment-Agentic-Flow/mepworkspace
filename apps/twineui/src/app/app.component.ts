@@ -8,7 +8,7 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade } from '@hcworkspace/twine-persist';
+import { TwinePersistConfig, AppconfigFacade, CustomerFacade } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
@@ -28,6 +28,10 @@ export class AppComponent implements OnInit {
   showBusy$: Observable<boolean>;
   featureFlagData$ = this.featureFacade.featureFlagData$;
   featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
+  authSessionAcquired$ = this.authFacade.sessionAcquired$;
+  customerLoaded$ = this.customerFacade.loaded$;
+  customerError$ = this.customerFacade.error$;
+  isSignOut = false;
 
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
@@ -60,7 +64,8 @@ export class AppComponent implements OnInit {
     @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private appConfigFacade: AppconfigFacade
+    private appConfigFacade: AppconfigFacade,
+    private customerFacade: CustomerFacade
   ) {
 
     this.router.events
@@ -229,6 +234,7 @@ export class AppComponent implements OnInit {
   signOut() {
     localStorage.clear();
     this.store.dispatch(new ClearToken());
+    this.isSignOut = true;
     this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
   }
 
