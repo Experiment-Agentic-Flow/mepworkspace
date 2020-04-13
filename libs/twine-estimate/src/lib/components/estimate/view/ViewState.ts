@@ -91,7 +91,7 @@ export class ViewState {
     let data = [...this.data];
 
     if (selectedView === Views.AllDetailsView) {
-      columns.forEach(column => column.allowSorting = !column.disableSorting);
+      columns.forEach(column => column.allowSorting = !column.disabledColumn);
     }
     else if (selectedView === Views.TakeOffView) {
       data = data.sort((a, b) => new Date(a.createdDate as Date).getTime() - new Date(b.createdDate as Date).getTime());
@@ -148,7 +148,7 @@ export class ViewState {
     column.hovering = false;
     column.allowDragging = false;
     column.allowContextMenu = false;
-    column.disableSorting = true;
+    column.disabledColumn = true;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter();
 
@@ -276,7 +276,7 @@ export class ViewState {
   }
 
   unhideColumn(colIndex: number, type: string = 'left') {
-    this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disableSorting && this.selectedEstimateView != Views.TakeOffView);
+    this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
 
     let newColIndex = (type === 'right' ? (colIndex + 1) : (colIndex - 1));
     if (newColIndex >= 0 && newColIndex < this.estimateColumns.length) {
@@ -303,9 +303,10 @@ export class ViewState {
     if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
       return this.estimateColumns && (this.estimateColumns.filter(column => !column.hidden).length > 2);
     }
-    else if (item.name === EstimateItemsCommandNames.InsertColumnLeft || item.name === EstimateItemsCommandNames.InsertColumnRight) {
-      return this.insertColumns && (this.insertColumns.filter(ic => !ic.isAdded).length > 0);
-    }
+    // TODO: dont remove the code. will need in future. 
+    // else if (item.name === EstimateItemsCommandNames.InsertColumnLeft || item.name === EstimateItemsCommandNames.InsertColumnRight) {
+    //   return this.insertColumns && (this.insertColumns.filter(ic => !ic.isAdded).length > 0);
+    // }
 
     return true;
   }
@@ -464,7 +465,7 @@ export class ViewState {
 
   onInsertColumn(...insertColumns: InsertEstimateItemColumn[]) {
     if (this.insertColumnIndex > -1 && this.estimateColumns) {
-      insertColumns.forEach(column => { column.disableSorting = false; column.allowSorting = (this.selectedEstimateView != Views.TakeOffView) });
+      insertColumns.forEach(column => { column.disabledColumn = false; column.allowSorting = (this.selectedEstimateView != Views.TakeOffView) });
       if (this.insertColumnIndex < this.estimateColumns.length) {
         this.estimateColumns.splice(this.insertColumnIndex, 0, ...insertColumns);
       }

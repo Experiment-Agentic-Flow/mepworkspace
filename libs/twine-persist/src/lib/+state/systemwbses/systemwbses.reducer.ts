@@ -40,7 +40,7 @@ export interface WbsEntity {
   workBreakDownTypeId: string;
   lastModified: Date;
   lastModifiedBy: string;
-  cretaedBy: string;
+  createdBy: string;
   created: Date;
 }
 
