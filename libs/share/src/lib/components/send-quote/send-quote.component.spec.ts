@@ -243,6 +243,14 @@ describe('SendQuoteComponent', () => {
     expect(result.split("split").length).toBe(3);
   });
 
+  it('replaceAll should replace all instances of a search string with regex operators', () => {
+    let source = "The! quick+ brown#/@\ ?*fox [jumped ]over, the! \tlazy \r\ndog";
+    let search = "the!"
+    let replace = "split";
+    let result = component.replaceAll(source, search, replace);
+    expect(result.split("split").length).toBe(3);
+  });
+
   it('textAreaKeyUp should focus the textArea on enter press', () => {
     let keyEvent = new KeyboardEvent("keyup", {key: "Enter"});
     let textArea = document.createElement('textarea');
