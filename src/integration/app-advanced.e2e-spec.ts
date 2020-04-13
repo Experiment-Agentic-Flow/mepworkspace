@@ -47,7 +47,7 @@ describe('Element Selector Advanced', async () => {
   });
 
   // BUTTONS
-  it(' Test if tab working from cancel buttons', async () => {
+  it('Test if tab working from cancel buttons', async () => {
     const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(
       selectFirstManufacturer
@@ -153,7 +153,7 @@ describe('Element Selector Advanced', async () => {
   });
 
   //   // ALERTS
-  //   it('Display noData warning with correct icon', async () => {
+  //   it('Test that display noData warning with correct icon', async () => {
   //     const fittingsFilter = page.getFittingsFilter();
   //     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
@@ -193,7 +193,7 @@ describe('Element Selector Advanced', async () => {
   //     ).toContain('fa-exclamation-triangle');
   //   });
 
-  it('Check error messages', async () => {
+  it('Test error messages', async () => {
     const fittingsFilter = page.getFittingsFilter();
     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
@@ -486,7 +486,7 @@ describe('Element Selector Advanced', async () => {
   //     }
   //   });
 
-  it('Deselecting a soft selected value shouldn’t make the text value white', async () => {
+  it('Test that deselecting a soft selected value shouldn’t make the text value white', async () => {
     await page.softSelectionFlow(dxListItem, 0);
     await browser.driver.sleep(defaultTime);
 
@@ -518,7 +518,7 @@ describe('Element Selector Advanced', async () => {
     ).not.toBe('rgba(0,0,0,1)');
   });
 
-  it('Deselecting a value should lose focus from the item', async () => {
+  it('Test that deselecting a value should lose focus from the item', async () => {
     await page.softSelectionFlow(dxListItem, 0);
     await browser.driver.sleep(defaultTime);
 
@@ -550,7 +550,7 @@ describe('Element Selector Advanced', async () => {
     ).not.toContain(stateFocused);
   });
 
-  //   it('In case of soft-selection the hover should be on the available item at its text value shoud be black ', async () => {
+  //   it('Test in case of soft-selection the hover should be on the available item at its text value shoud be black ', async () => {
   //     await page.softSelectionFlow(dxListItem, 0);
   //     await browser.driver.sleep(defaultTime);
 
@@ -924,13 +924,13 @@ describe('Element Selector Advanced', async () => {
   });
 
   // TREEVIEW
-  it('No border-red should exists on tree-view when opening the app', async () => {
+  it('Test that no border-red should exists on tree-view when opening the app', async () => {
     expect(await page.getTreeView().getAttribute(classAttribute)).not.toContain(
       borderRedClass
     );
   });
 
-  //   it('Check if when opening the app there are two manufacturer displayed', async () => {
+  //   it('Test if when opening the app there are two manufacturer displayed', async () => {
   //     const numberOfProductLine = await element(
   //       by.className(treeviewNodeContainer)
   //     )
@@ -944,7 +944,7 @@ describe('Element Selector Advanced', async () => {
   //     expect(await element(by.className(treeviewLeaf)).isPresent()).toBe(false);
   //   });
 
-  it('Check if when a node from manufacturer tree is selected there are leaves', async () => {
+  it('Test if when a node from manufacturer tree is selected there are leaves', async () => {
     const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(
       selectFirstManufacturer
@@ -959,7 +959,7 @@ describe('Element Selector Advanced', async () => {
     await browserWaitHelper.verifyElementPresence(treeViewLeafPresence);
   });
 
-  // it('Check if filtering is working properly on tree', async () => {
+  // it('Test if filtering is working properly on tree', async () => {
   //   await page.getFittingsFilter().click();
   //   await browser.driver.sleep(defaultTime);
 
@@ -983,7 +983,7 @@ describe('Element Selector Advanced', async () => {
   //   expect(numberOfProductLine).toBe(1);
   // });
 
-  //   it('Check if there is a single possible match after search and press enter the available item will be selected', async () => {
+  //   it('Test if there is a single possible match after search and press enter the available item will be selected', async () => {
   //     const fittingsFilter = page.getFittingsFilter();
   //     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
@@ -1016,7 +1016,7 @@ describe('Element Selector Advanced', async () => {
   //     ).toContain(selectedTreeItem);
   //   });
 
-  it('Check if the searched element has no matches a red border to appear', async () => {
+  it('Test if the searched element has no matches a red border to appear', async () => {
     const fittingsFilter = page.getFittingsFilter();
     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
@@ -1046,7 +1046,7 @@ describe('Element Selector Advanced', async () => {
     ).toContain(borderRedClass);
   });
 
-  it('check if we selected an item from tree it has blue-mid background color', async () => {
+  it('Test if we selected an item from tree it has blue-mid background color', async () => {
     const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(
       selectFirstManufacturer
@@ -1071,7 +1071,7 @@ describe('Element Selector Advanced', async () => {
     ).toContain(selectedTreeItem);
   });
 
-  it('Check if we select something and the we press clear button the selection will be reset', async () => {
+  it('Test if we select something and the we press clear button the selection will be reset', async () => {
     // ????
     const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(
@@ -1111,7 +1111,7 @@ describe('Element Selector Advanced', async () => {
     ).not.toContain(selectedTreeItem);
   });
 
-  it('Check if selected item has a font weight bold', async () => {
+  it('Test if selected item has a font weight bold', async () => {
     const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(
       selectFirstManufacturer
