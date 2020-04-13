@@ -195,7 +195,6 @@ export class SystemLevelTablePage {
       return wbsTableName === wbsName;
     }).click();
     await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSItemsPage.timeout);
-    await browser.sleep(1000);
   }; 
 
   public async clickUnitsTable() {
