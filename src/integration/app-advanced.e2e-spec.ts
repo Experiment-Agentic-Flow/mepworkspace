@@ -35,9 +35,13 @@ describe('Element Selector Advanced', async () => {
   const dxListSelect = 'dx-list-select';
   const dxTexteditorInput = 'dx-texteditor-input';
   const browserWaitHelper = new BrowserWaitHelper();
+  const request = require('superagent');
 
   beforeAll(async () => {
     page = new AppPage();
+    request.post(
+      'https://identity.trimble.com/token?grant_type=password&username=test_oh@test.test&password=Trimble2018!&scope=openid'
+    );
   });
 
   beforeEach(async () => {
