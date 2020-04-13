@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
+import { HttpErrorResponse } from "@angular/common/http";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
@@ -8,6 +9,7 @@ import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { Key } from '@grapecity/wijmo';
@@ -34,6 +36,7 @@ export class CostLibrarySettingsComponent {
     @Input() library: LibraryDataVM;
     @Output() libraryUpdated = new EventEmitter<{ library: LibraryDataDto, fieldName: string, extra?: any }>();
     @Output() costCenterRemoved = new EventEmitter<string>();
+    @Output() costCenterRenamed = new EventEmitter<CostCenterDto>();
     @Output() wbsTypeRemoved = new EventEmitter<string>();
     @Output() modalChanged = new EventEmitter<boolean>();
 
@@ -59,10 +62,13 @@ export class CostLibrarySettingsComponent {
         return this.name.hasValue ? this.name.value : '';
     }
 
-    constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService,
+    constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService, private costCenterService: CostCenterService,
         private translation: TranslocoService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
+
+        this.centerName.validatorKey = () => this.validateCenterNameKey(this.centerName);
+        this.centerName.validatorBlur = () => this.validateCenterRenameBlur();
     }
 
     public myTl(key: string): string {
@@ -287,6 +293,11 @@ export class CostLibrarySettingsComponent {
     private centerToRemove: CostCenterVM;
 
     private onRemoveCostCenter(center: CostCenterVM) {
+        if (this.centerName.hasError) {
+            // Don't popup if rename has error
+            return;
+        }
+
         this.sendModalChanged(true);
         this.centerToRemove = center;
         if (this.library.costCenters.length >= 2) {
@@ -431,10 +442,75 @@ export class CostLibrarySettingsComponent {
         this.sendModalChanged(false);
     }
 
-    onPanelClose() {
+    onSidePanelClose() {
         if (this.name.hasError) {
             this.name.revertToOriginal();
         }
+        if (this.centerName.hasError) {
+            this.centerName.revertToOriginal();
+        }
+        this.editingCenterId = undefined;
+    }
+
+    // Rename cost center
+    maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
+    editingCenterId: string;
+    readonly centerName = new TextInputLogic();
+
+    validateCenterRenameBlur(): boolean {
+        if (!this.centerName.hasValue) {
+            this.centerName.errorCode = 'fieldIsRequired';
+            return false;
+        }
+
+        this.centerName.value = this.centerName.value.trim();
+        const ln = this.centerName.value.toLowerCase();
+        if (this.library.costCenters.any(p => p.id != this.editingCenterId && p.name.toLowerCase() === ln)) {
+            this.centerName.errorCode = 'costCenterAlreadyExists';
+            return false;
+        }
+
+        return true;
+    }
+
+    onDoubleClick(center: CostCenterVM) {
+        if (this.centerName.hasError) {
+            return;
+        }
+
+        this.editingCenterId = center.id;
+        this.centerName.setInitialValue(center.name);
+        setTimeout(() => {
+            const elem = document.getElementById("center-editor");
+            if (elem) {
+                elem.focus();
+            }
+        }, 250);
+    }
+    
+    onEditorFocusOut() {
+        if (!this.centerName.hasError && !this.centerName.hasChanges) {
+            this.editingCenterId = undefined;
+        }
+    }
+
+    applyChanges() {
+        const patch = new JsonPatch();
+        patch.replace("name", this.centerName.value);
+
+        this.costCenterService.update(this.editingCenterId, patch).subscribe(
+            (data: CostCenterDto) => {
+                this.costCenterRenamed.emit(data);
+                this.editingCenterId = undefined;
+            },
+            (error: HttpErrorResponse) => {
+                if (error.status == 409) {
+                    this.centerName.errorCode = 'costCenterAlreadyExists';
+                } else {
+                    console.log("Error updating cost center name", error);
+                }
+            }
+        );
     }
 }
 
