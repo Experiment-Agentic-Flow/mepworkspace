@@ -72,18 +72,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.takeoffItems = result.auditList;
         if (this.takeoffItems) {
           this._viewState.estimates = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
-          // Add blank rows if less
-          const diff = ViewState.maxBlankRows - this.takeoffItems.length;
-          if (diff > 0) {
-            const blanks: EstimateItem[] = [];
-            for (let i = 0; i < diff; i++) {
-              const ei = new EstimateItem();
-              // Blanks have empty id
-              ei.id = '';
-              blanks.push(ei);
-            }
-            this._viewState.addData(blanks);
-          }
+          // If less
+          this.addBlankRows();
         }
       }
     })
@@ -305,5 +295,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // }
 
     return style;
+  }
+
+  addBlankRows() {
+    const diff = ViewState.maxBlankRows - this.takeoffItems.length;
+    if (diff > 0) {
+      const blanks: EstimateItem[] = [];
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        // Blanks have empty id
+        ei.id = '';
+        blanks.push(ei);
+      }
+      this._viewState.addData(blanks);
+    }
   }
 }
