@@ -12,17 +12,14 @@ const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 
-const jsonCommon = require('../../common/testData/data.json');
-const jsonEstimateGridData = require('../testData/data.json');
+const jsonCommon = require('../../../common/testData/data.json');
+const jsonEstimateGridData = require('../../testData/data.json');
 
 describe("Add Estimate Item dialog persistance check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-    await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.clickAddItemsButton();
+    await estimateGridPage.createNewEstimateAndClickAddItemsButton();
     await estimateGridPage.clickExpandCollapseIconWBSPane(4);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
     await estimateGridPage.getSelectedMinorCodeFromLeftPane();
