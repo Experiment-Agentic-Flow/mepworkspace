@@ -203,7 +203,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onContextMenu(index: number) {
-    this._viewState.estimateColumns[index].allowSorting = (!this._viewState.estimateColumns[index].disableSorting && this.selectedEstimateView != Views.TakeOffView);
+    this._viewState.estimateColumns[index].allowSorting = (!this._viewState.estimateColumns[index].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
   }
 
   _gridWrapper: FlexGridUpdatableWrapper;
