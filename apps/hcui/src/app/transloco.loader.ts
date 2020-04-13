@@ -18,8 +18,14 @@ export class HttpLoader implements TranslocoLoader {
 
 export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: HttpLoader };
 
-const browserLang = getBrowserCultureLang() === 'de' ? 'de-DE' : getBrowserCultureLang();
-const availableLangs = ['en-US', 'en-GB', 'de-DE', 'de-CH'];
+let browserLang = getBrowserCultureLang();
+
+//use 'de.json' file for both German and Swiss German
+if (browserLang === 'de-CH' || browserLang === 'de-DE') {
+  browserLang = 'de';
+}
+
+const availableLangs = ['en-US', 'en-GB', 'de'];
 
 export const defaultsTranslocoConfig = {
   availableLangs: availableLangs,
@@ -32,4 +38,3 @@ export const defaultsTranslocoConfig = {
   prodMode: environment.production,
   scopeStrategy: 'shared'
 };
-
