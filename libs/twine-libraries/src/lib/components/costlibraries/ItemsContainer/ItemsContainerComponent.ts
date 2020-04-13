@@ -514,6 +514,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     public costCenterRenamed(costCenter: CostCenter, oldName: string) {
         this.itemRows.forEach(itemRow => {
             this.costCenterRenameInItem(itemRow, costCenter, oldName);
+            this.updateCostCenterForCostGrandRows(itemRow, costCenter, true);
         });
     }
 
@@ -621,14 +622,27 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
         this.itemRows.forEach(itemRow => {
             this.costCenterSwitchInItem(itemRow, costCenter, oldName);
-            Object.keys(itemRow.item.costs).forEach(key => {
-                itemRow.costItemUpdatedSubject.next({ item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId });
-            });
+            this.updateCostCenterForCostGrandRows(itemRow, costCenter, false);
+        });
+    }
 
-            itemRow.grandCostItems.forEach(gci => {
+    private updateCostCenterForCostGrandRows(itemRow: ItemRow, costCenter: CostCenterVM, rename: boolean) {
+        Object.keys(itemRow.item.costs).forEach(key => {
+            if (!rename) {
+                itemRow.costItemUpdatedSubject.next({ item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId });
+            } else {
+                let tokens = FieldUtils.splitCostKey(key);
+                if (tokens.length > 1 && tokens[1] === costCenter.name) {
+                    itemRow.costItemUpdatedSubject.next({ item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId });
+                }
+            }
+        });
+
+        itemRow.grandCostItems.forEach(gci => {
+            if (!rename || (rename && gci.costCenter.id == costCenter.id)) {
                 gci.costCenter = costCenter;
                 itemRow.grandCostItemUpdatedSubject.next({ item: gci, fieldName: Item.KeyCostCenterId });
-            });
+            }
         });
     }
 
