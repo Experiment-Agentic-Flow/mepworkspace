@@ -124,6 +124,8 @@ export class ViewState {
     }
 
     result['createdDate'] = estimate.createdDate;
+    // id is required to tell blank rows from real ones
+    result['id'] = estimate.id;
 
     return result;
   }
