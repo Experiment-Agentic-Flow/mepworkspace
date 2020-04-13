@@ -72,6 +72,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.takeoffItems = result.auditList;
         if (this.takeoffItems) {
           this._viewState.estimates = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
+          // Add blank rows if less
+          const diff = EstimateComponent.maxBlankRows - this.takeoffItems.length;
+          if (diff > 0) {
+            const blanks: EstimateItem[] = [];
+            for (let i = 0; i < diff; i++) {
+              const ei = new EstimateItem();
+              // Blanks have empty id
+              ei.id = "";
+              blanks.push(ei);
+            }
+            this._viewState.addData(blanks);
+          }
         }
       }
     })
@@ -213,6 +225,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
       //Dont remove commented below. Need for future use.
       this.estimateAddItem.initialize();
       this.estimateAddItemPopup.show();
+    }
+  }
+
+  itemsSourceChangedHandler() { 
+    if (this.flexGrid) {
+      this.flexGrid.rows.forEach(row => {
+        const ei = row.dataItem as EstimateItem;
+        if (ei.id === "") {
+          row.isReadOnly = true;
+        }
+      });
     }
   }
 
