@@ -220,7 +220,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   itemsSourceChangedHandler() { 
     if (this.flexGrid) {
-      console.log("itemsSourceChangedHandler", this.flexGrid.rows.length)
       this.flexGrid.rows.forEach(row => {
         const ei = row.dataItem as EstimateItem;
         if (ei.id === "") {
