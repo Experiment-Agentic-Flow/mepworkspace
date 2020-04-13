@@ -62,7 +62,7 @@
                     style="left:10px;"
                     [ngClass]="'ticons ticons-'+ (_viewState.currentSort[column.binding] == true ?'arrow_upward':'arrow_downward')"></span>
                 </div>
-                <div [id]="column.binding + 'menu'" *ngIf="i > 0" style="width: 26px; float: right"
+                <div [id]="column.binding + 'menu'" *ngIf="!column?.disabledColumn" style="width: 26px; float: right"
                   class="centerVertical" (click)="onMoreClicked($event);" (mouseenter)="column.allowSorting=false"
                   (mouseleave)="onContextMenu(i)">
                   <mat-icon *ngIf="isHovering(column.binding)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
