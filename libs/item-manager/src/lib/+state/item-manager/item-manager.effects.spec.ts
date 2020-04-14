@@ -140,19 +140,33 @@ it('should make an API request to edit a folder', () => {
     expect(result).toEqual(ItemManagerActions.editFolderSuccess(mockItemList));
   });
 
-  fit('should make an API request to load a takeoffList', () => {
-    let mockLoadedTakeoffList = Object.assign({}, mockFolder);
+  it('should make an API request to load a takeoffList', () => {
+    let mockTakeoffList = Object.assign({}, mockFolder);
     const service: ItemManagerService = TestBed.get(ItemManagerService);
-    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockLoadedTakeoffList));
-
+    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
+  
     // Act
     actions$.next(ItemManagerActions.loadTakeoffLists());
     let result;
     subject.loadTakeoffLists$.subscribe(action => result = action);
+  
+    // Assert
+    expect(service.loadTakeoffLists).toHaveBeenCalled();
+    expect(result).toEqual(ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffList));
+  });
+
+  it('should make an API request and fail to load a takeoffList', () => {
+    let mockTakeoffList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
+
+    // Act
+    actions$.next(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
+    let result;
+    subject.loadTakeoffLists$.subscribe(action => result = action);
 
     // Assert
-    expect(service.loadTakeoffLists).toHaveBeenCalledWith(jasmine.objectContaining({isItemList: true}));
-    expect(result).toEqual(ItemManagerActions.loadFolderSuccess(mockLoadedTakeoffList));
+    expect(result).toBeFalsy(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));  
   });
 
 });
