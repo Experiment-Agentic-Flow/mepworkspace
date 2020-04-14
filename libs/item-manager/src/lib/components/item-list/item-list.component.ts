@@ -9,16 +9,12 @@ import { ActiveArea } from '../../models/active-area';
 })
 export class ItemListComponent implements OnInit, AfterViewInit {
 
-  constructor( private itemManagerFacade: ItemManagerFacade) {
-   
-   }
+  constructor(private itemManagerFacade: ItemManagerFacade) { }
+
   ngAfterViewInit(): void {
     this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLists);
   }
 
   ngOnInit() {
-   
   }
-
-
 }

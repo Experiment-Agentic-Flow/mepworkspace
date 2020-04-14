@@ -73,10 +73,15 @@ const appRoutes: Routes = [
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-    { 
-        path: 'itemmanager', 
+    {
+        path: 'itemmanager',
         children: [...itemManagerRoutes]
-    },   
+    },
+    {
+        path: 'takeofflists',
+        redirectTo: 'itemmanager/takeofflists',
+        pathMatch: 'full'
+    },
     {
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],

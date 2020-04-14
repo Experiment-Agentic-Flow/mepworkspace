@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
 import { ItemManagerObject } from '../../models/item-manager.model';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
@@ -15,7 +15,7 @@ import { ItemManagerChildComponent } from '../../models/item-manager-child-compo
   styleUrls: ['./item-library.component.scss']
 })
 export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
-  @ViewChild("ItemManagerModal", {static: false}) modal: DxPopupComponent;
+  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
 
@@ -27,7 +27,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   currentFolderId: string;
   hasNewElement: boolean; // controls auto-scrolling when new element is present
   modalParameters: any;
-  
+
   childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -41,7 +41,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     private translocoService: TranslocoService,
     private router: Router,
     private route: ActivatedRoute) {
-      this.hasNewElement = false;
+    this.hasNewElement = false;
   }
 
   ngOnInit() {
@@ -50,23 +50,23 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
       .subscribe(ItemManagerObject => {
         this.currentFolderId = ItemManagerObject.id;
         this.populateChildFolders(ItemManagerObject);
-    });
+      });
 
-    this.route.paramMap.subscribe(pMap => { 
+    this.route.paramMap.subscribe(pMap => {
       this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
       this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
 
-      if(this.folderIdFromRoute != null && this.folderIdFromRoute != "") {
+      if (this.folderIdFromRoute != null && this.folderIdFromRoute != "") {
         this.itemManagerFacade.loadFolder(this.folderIdFromRoute);
       }
-      else if(this.listIdFromRoute != null && this.listIdFromRoute != "") {
+      else if (this.listIdFromRoute != null && this.listIdFromRoute != "") {
         this.itemManagerFacade.loadFolder(this.listIdFromRoute);
       }
       else {
         this.itemManagerFacade.loadFolder("");
       }
     })
-    
+
     window.addEventListener("click", this.handleWindowClick)
   }
 
@@ -81,7 +81,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   }
 
   handleWindowClick = (event) => {
-    if(!this.modal.visible) {
+    if (!this.modal.visible) {
       this.isWindowClick = true;
       this.resetActiveElement();
     }
@@ -103,12 +103,12 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     }
 
     // Look for a newly created item and set it to active
-    let tmpFolder = this.childFolders.find( folder =>  { 
+    let tmpFolder = this.childFolders.find(folder => {
       let tmpIdentifier = folder.name + folder.sortOrder;
       return tmpIdentifier == this.createdItemIdentifier;
     });
 
-    if ( tmpFolder && tmpFolder.id ) {
+    if (tmpFolder && tmpFolder.id) {
       this.setHasNewElement(true);
       this.setActiveElement(tmpFolder.id, false);
     }
@@ -127,31 +127,31 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     }
 
     // Checks if this id exists in folders or itemLists
-    if((this.childFolders || [])
+    if ((this.childFolders || [])
       .filter(item => item.id === id).length === 0) {
       this.activeElement = undefined;
       this.itemSelected.emit(this.activeElement);
       return;
     }
 
-    if (isClick) { 
+    if (isClick) {
       // Activated by directly clicking the folder or item list
-      if(this.activeElement === id) {
-        if(this.getActiveElementType() === "folder") {
+      if (this.activeElement === id) {
+        if (this.getActiveElementType() === "folder") {
           this.resetActiveElement(true);
           this.router.navigate(['/itemmanager/', id]);
           return;
         }
-        if(this.getActiveElementType() === "itemList") {
+        if (this.getActiveElementType() === "itemList") {
           this.resetActiveElement(true);
           this.router.navigate(['/itemmanager/lists', id]);
           return;
         }
       }
 
-      this.activeElementUpdated = true; 
+      this.activeElementUpdated = true;
     }
-    else { 
+    else {
       // Auto-activated after newly created folder or item list
       this.createdItemIdentifier = "";
     }
@@ -160,10 +160,10 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   }
 
   resetActiveElement(force: boolean = false) {
-    if(this.isWindowClick) {
+    if (this.isWindowClick) {
       this.isWindowClick = false;
-    }    
-    if(force || !this.activeElementUpdated && !this.isBenignClick) {
+    }
+    if (force || !this.activeElementUpdated && !this.isBenignClick) {
       this.activeElement = undefined;
     }
     this.activeElementUpdated = false;
@@ -173,26 +173,26 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   }
 
   getActiveElementName() {
-    if(!this.activeElement)
+    if (!this.activeElement)
       return null;
-    
+
     return (this.childFolders || []).filter(item => item.id === this.activeElement)[0].name;
   }
 
   getActiveElementSortOrder() {
-    if(!this.activeElement)
+    if (!this.activeElement)
       return null;
-    
+
     return (this.childFolders || []).filter(item => item.id === this.activeElement)[0].sortOrder;
   }
 
   getActiveElementType() {
-    if(!this.activeElement)
+    if (!this.activeElement)
       return null;
 
-    if(this.folders.filter(item => item.id === this.activeElement).length !== 0)
+    if (this.folders.filter(item => item.id === this.activeElement).length !== 0)
       return "folder";
-    else if(this.itemLists.filter(item => item.id === this.activeElement).length !== 0)
+    else if (this.itemLists.filter(item => item.id === this.activeElement).length !== 0)
       return "itemList";
     else
       return null;
@@ -206,7 +206,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   deleteButtonClick() {
     this.isBenignClick = true;
   }
-  
+
   newFolderButtonClick() {
     this.addItem("folder");
   }
@@ -214,26 +214,26 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   newItemListButtonClick() {
     this.addItem("itemList");
   }
-  
+
   upsert(itemType, name, isEdit: boolean = false) {
     let itemManagerObject = new ItemManagerObject();
-    
+
     itemManagerObject = { ...itemManagerObject, name: name.trim() }
 
-    if(this.activeElement && isEdit) {
+    if (this.activeElement && isEdit) {
       itemManagerObject.id = this.activeElement;
       this.editedItemIdentifier = itemManagerObject.id;
     }
 
     itemManagerObject.isItemList = itemType === 'itemList';
 
-    if(!itemManagerObject.id) {
+    if (!itemManagerObject.id) {
       itemManagerObject.sortOrder = 1;
 
-      if(itemManagerObject.isItemList && this.itemLists) {
+      if (itemManagerObject.isItemList && this.itemLists) {
         itemManagerObject.sortOrder = this.itemLists.length + 1;
       }
-      else if(!itemManagerObject.isItemList && this.folders) {
+      else if (!itemManagerObject.isItemList && this.folders) {
         itemManagerObject.sortOrder = this.folders.length + 1;
       }
     }
@@ -243,7 +243,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
 
     itemManagerObject.parentId = this.currentFolderId;
 
-    if(isEdit) {
+    if (isEdit) {
       this.itemManagerFacade.editFolder(itemManagerObject);
     }
     else {
@@ -253,10 +253,10 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   }
 
   submitButtonIsEnabled(input: string) {
-    if(!input) {
+    if (!input) {
       return false;
     }
-    return input.trim().length > 0;      
+    return input.trim().length > 0;
   }
 
   modalCallback(data) {
@@ -271,7 +271,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   addItem(itemType) {
     this.modalParameters = null;
     this.isBenignClick = true;
-    if(itemType === "folder") {
+    if (itemType === "folder") {
       this.modalParameters = {
         action: "create",
         type: itemType,
@@ -287,7 +287,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
       };
 
     }
-    else if(itemType === "itemList") {
+    else if (itemType === "itemList") {
       this.modalParameters = {
         action: "create",
         type: itemType,
@@ -311,7 +311,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     this.modalParameters = null;
     this.isBenignClick = true;
     let elementName = this.getActiveElementName();
-    if(itemType === "folder") {
+    if (itemType === "folder") {
       this.modalParameters = {
         action: "edit",
         type: itemType,
@@ -327,7 +327,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
       };
 
     }
-    else if(itemType === "itemList") {
+    else if (itemType === "itemList") {
       this.modalParameters = {
         action: "edit",
         type: itemType,
