@@ -6,23 +6,19 @@ import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
-import { SystemwbsesFacade, WbsItemsFacade, WbsEntities, WbsEntity, WbsTypeEntity } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsItemsFacade, WbsEntities, WbsEntity, WbsTypeEntity, JsonPatch, TwinePersistConfigService, CostLibraryService } from '@hcworkspace/twine-persist';
 import { WbsComponent } from './wbs.component';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { WbsItemsContainerComponent } from '../../components/wbses/wbs-items-container/wbs-items-container.component';
-import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
-import { WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
-import { WbsSettingsLevelComponent } from '../../components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwineCommonModule, TextInputComponent, SidePanelComponent } from '@hcworkspace/twine-libraries';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { EditingWbsRow } from '../../models/wbs-model';
+import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-settings-level/wbs-settings-level.component';
+import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
+import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
+import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {

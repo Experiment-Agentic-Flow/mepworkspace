@@ -17,3 +17,8 @@ export * from './lib/common/ui-commands/UiCommand';
 export * from './lib/common/ui-commands/services/CommandExecuter';
 export * from './lib/common/ui-commands/services/CommandInfo';
 export * from './lib/common/ui-commands/services/CommandRouter';
+export * from './lib/common/modals/bs-base-modal';
+export * from './lib/common/PlusMinusTextInputComponent';
+export * from './lib/common/modals/bs-simple-modal.component';
+export * from './lib/utils/modal-url-service';
+export * from './lib/common/side-panel/side-panel.component';

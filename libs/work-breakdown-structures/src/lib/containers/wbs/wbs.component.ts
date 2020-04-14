@@ -1,13 +1,13 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twine-persist';
-import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsSettingsVM, WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
+import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
+import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { ActivatedRoute } from '@angular/router';
+import { EditingWbsRow, WbsSettingsVM } from '../../models/wbs-model';
+import { SidePanelComponent, SnackbarService } from '@hcworkspace/twine-libraries';
+import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
 
 @Component({
   selector: 'hcworkspace-wbs',
