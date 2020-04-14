@@ -24,7 +24,7 @@ import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-se
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
-import { itemManagerRoutes, ItemManagerComponent, ItemManagerGuard } from '@hcworkspace/item-manager';
+import { itemManagerRoutes, ItemManagerGuard, TakeoffListManagementGuard } from '@hcworkspace/item-manager';
 
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
@@ -75,12 +75,14 @@ const appRoutes: Routes = [
     { path: 'estimates', children: [...estimatesRoutes] },
     {
         path: 'itemmanager',
-        children: [...itemManagerRoutes]
+        children: [...itemManagerRoutes],
+        canActivate: [ItemManagerGuard]
     },
     {
         path: 'takeofflists',
         redirectTo: 'itemmanager/takeofflists',
-        pathMatch: 'full'
+        pathMatch: 'full',
+        canActivate: [TakeoffListManagementGuard]
     },
     {
         path: 'estimate-setup',
