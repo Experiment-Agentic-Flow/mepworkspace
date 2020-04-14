@@ -463,11 +463,13 @@ export class CostLibrarySettingsComponent {
             return false;
         }
 
-        this.centerName.value = this.centerName.value.trim();
-        const ln = this.centerName.value.toLowerCase();
-        if (this.library.costCenters.any(p => p.id != this.editingCenterId && p.name.toLowerCase() === ln)) {
-            this.centerName.errorCode = 'costCenterAlreadyExists';
-            return false;
+        if (this.centerName.hasChanges) {
+            this.centerName.value = this.centerName.value.trim();
+            const ln = this.centerName.value.toLowerCase();
+            if (this.library.costCenters.any(p => p.id != this.editingCenterId && p.name.toLowerCase() === ln)) {
+                this.centerName.errorCode = 'costCenterAlreadyExists';
+                return false;
+            }
         }
 
         return true;
@@ -488,13 +490,21 @@ export class CostLibrarySettingsComponent {
         }, 250);
     }
 
-    onEditorFocusOut() {
+    onEditorFocusOut(event: FocusEvent) {
         if (!this.centerName.hasError && !this.centerName.hasChanges) {
             this.editingCenterId = undefined;
+            if (event) {
+                // Prevent side panel from receiving the event and closing it
+                event.stopPropagation();
+            }
         }
     }
 
     applyChanges() {
+        if (this.centerName.hasError || !this.centerName.hasChanges) {
+            return;
+        }
+        
         const patch = new JsonPatch();
         patch.replace("name", this.centerName.value);
 
