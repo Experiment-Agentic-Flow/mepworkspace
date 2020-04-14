@@ -19,7 +19,6 @@ describe("Available views dropdown validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
   });
 
   afterAll(async () => {

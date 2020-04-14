@@ -404,7 +404,7 @@ export class UnitRowContainerComponent implements OnInit {
               unit.aliases.split(',').indexOf(alias) > -1
           )
         ) {
-          this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
+          this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyDefinedInAnotherAlias';
           return;
         }
       });

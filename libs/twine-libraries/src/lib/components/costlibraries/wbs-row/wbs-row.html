@@ -71,7 +71,7 @@
                     </div>
                     <ul *ngIf="droplists && droplists[i]" [id]="'droplist' + wbs?.wbsType?.id" class="wbs-droplist-container" [style.bottom]="dropUpOrDown('wbs' + wbs?.wbsType?.id)">
                         <li *ngFor="let codeandname of droplists[i]; let isx = index" 
-                            [id]="'droplist' + wbs?.wbsType?.id + '_' + isx" 
+                            [id]="'droplistitem' + wbs?.wbsType?.id + '_' + isx" 
                             [style.background-color]="droplistselectedindex == isx ? '#E2E2E7' : ''" 
                             class="wbs-droplist-item" 
                             (mousedown)="selectWbs(wbs?.wbsType?.id, codeandname)">{{codeandname}}</li>

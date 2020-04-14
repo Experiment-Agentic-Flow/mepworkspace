@@ -118,5 +118,56 @@ describe(CostLibrarySettingsComponent.name, () => {
     component.simpleModal=new BsSimpleModalComponent();
     component.onKeyUpPricing(event);
     expect(component.simpleModal.show).toBeTruthy();
-  })
+  });
+
+  it("can rename cost center", () => {
+    const helper = new TestHelper(fixture.debugElement);
+    // Default
+    expect(component.editingCenterId).toBeUndefined();
+
+    // Add lib and centers
+    component.library = new LibraryDataVM();
+    component.library.id = "1";
+    component.library.costCenters = new Array<CostCenterVM>();
+
+    let cc = new CostCenterVM();
+    cc.id = '1';
+    cc.name = "East";
+    cc.libraryId = component.library.id;
+    cc.order = 1;
+    component.library.costCenters.push(cc);
+
+    cc = new CostCenterVM();
+    cc.id = '2';
+    cc.name = "West";
+    cc.libraryId = component.library.id;
+    cc.order = 2;
+    component.library.costCenters.push(cc);
+
+    fixture.detectChanges();
+
+    // Has chips and no editor
+    helper.mustHaveIds(["1-costCenter", "2-costCenter"]);
+    helper.cantHaveIds(["center-editor"]);
+
+    // Double click 1st center
+    component.onDoubleClick(component.library.costCenters[0]);
+    expect(component.editingCenterId).toBe(component.library.costCenters[0].id);
+    expect(component.centerName.value).toBe(component.library.costCenters[0].name);
+
+    // Can't rename west
+    component.centerName.value = "west";
+    component.validateCenterRenameBlur();
+    expect(component.centerName.errorCode).toBe("costCenterAlreadyExists");
+
+    // Can rename north
+    component.centerName.value = "north";
+    component.validateCenterRenameBlur();
+    expect(component.centerName.hasError).toBeFalsy();
+
+    // Focus it out
+    component.centerName.value = "East";
+    component.onEditorFocusOut();
+    expect(component.editingCenterId).toBeUndefined();
+  });
 });
