@@ -253,7 +253,7 @@ export class EstimateItemColumn {
   hovering: boolean;
   allowContextMenu: boolean = true;
   allowSorting: boolean = false;
-  disableSorting: boolean = false;
+  disabledColumn: boolean = false;
   maxLength: number;
   inputType: string = 'text';
   hidden: boolean = false;

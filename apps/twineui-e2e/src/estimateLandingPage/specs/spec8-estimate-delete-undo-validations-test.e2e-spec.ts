@@ -21,6 +21,7 @@ describe("Estimate Confirm Delete modal Button validations", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
+    await leftNavigationPage.selectEstimatesFromLeftNav();
     await estimateLandingPage.clickEstimateMoreButton(0);
     await estimateLandingPage.clickEstimateMoreDeleteOption(0);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);

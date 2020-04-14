@@ -18,4 +18,5 @@ export class EstimateGridGlobals {
   static materialPriceItemValue: number;
   static materialTotalItemValue: number;
   static takeoffQuantityItemValue: number;
+  static parentWorkBreakdownsCodeAndDesLeftPane = [];
 }
