@@ -2,6 +2,7 @@ import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '
 import { InsertEstimateItemColumn, InsertColumnCategory, KnownCategory } from '../../../models/estimate-model';
 import { ViewState } from '../view/ViewState';
 import * as $ from "jquery";
+import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode } from '../field-list/field-list.model';
 
 @Component({
   selector: 'hcworkspace-insert-column',
@@ -10,110 +11,63 @@ import * as $ from "jquery";
 })
 export class InsertColumnComponent implements OnInit {
 
-  constructor(private _viewState: ViewState) {
+  constructor(public _viewState: ViewState) {
 
   }
   @ViewChild('insertColumnContainer', { static: false }) insertColumnContainer: ElementRef;
   insertColumns: { [key: string]: InsertEstimateItemColumn[] } = {};
+  allcolumns: InsertEstimateItemColumn[] = [];
+  nonCategoryColumns: InsertEstimateItemColumn[] = [];
   categories: InsertColumnCategory[] = [];
   @Output() close = new EventEmitter();
+  fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;
+  fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
+  selectedIds: string[];
 
   ngOnInit() {
   }
 
   init() {
-    this.formCategories(this._viewState.insertColumns);
-  }
-
-  private formCategories(columns: InsertEstimateItemColumn[]) {
-    this.insertColumns = {};
-    columns.forEach(column => {
-      column.isChecked = false;
-      if (!column.disabledColumn && column.category !== KnownCategory.visibleColumns().title) {
-        this.insertColumns[column.category] = this.insertColumns[column.category] || [];
-        this.insertColumns[column.category].push(column);
-      }
-    })
-
-    let knownCategoryTitles: string[] = [KnownCategory.visibleColumns().title, KnownCategory.wbsType().title];
-    let knownCategories: InsertColumnCategory[] = []
-    this.categories = [];
-
-    Object.keys(this.insertColumns).forEach(key => {
-      let index = knownCategoryTitles.indexOf(key);
-      let category = new InsertColumnCategory(key, this.insertColumns[key][0].icon);
-      if (index > -1) {
-        knownCategories.splice(index, 0, category);
-      }
-      else {
-        this.categories.push(category);
-      }
-    })
-
-    this.categories.splice(0, 0, ...knownCategories);
+    this.allcolumns = [...this._viewState.insertColumns];
   }
 
   onInsertColumn() {
-    this.selectedColumns.forEach(column => { column.isAdded = true; });
-    this._viewState.onInsertColumn(...this.selectedColumns);
-    this.onClose();
+    let selectedColumns = this._viewState.insertColumns.filter(column => this.selectedIds.indexOf(column.binding) > -1);
+
+    if (selectedColumns && selectedColumns.length > 0) {
+      selectedColumns.forEach(column => { column.isAdded = true; });
+      this._viewState.onInsertColumn(...selectedColumns);
+      this.onClose();
+    }
   }
 
   onClose() {
     this.close.emit();
   }
 
-  get selectedColumns(): InsertEstimateItemColumn[] {
-    if (this.insertColumns && Object.keys(this.insertColumns).length > 0) {
-      let columns = [];
+  onSelectedFieldIds(selectedIds: string[]) {
+    this.selectedIds = selectedIds || [];
 
-      Object.keys(this.insertColumns).forEach(key => {
-        columns.push(...this.insertColumns[key].filter(column => column.isChecked));
-      });
-
-      return columns;
+    if (this.fieldSelectionMode == FieldInfoSelectionMode.Single) {
+      this.onInsertColumn();
     }
-    return [];
   }
 
-  onColumnCategoryKeyDown(event: KeyboardEvent, type: string, item?: InsertColumnCategory) {
-    event.stopPropagation();
-    event.preventDefault();
+  getFieldInfo(columns: InsertEstimateItemColumn[]): FieldInfo[] {
+    let fields = []
 
-    if (type === 'category') {
-      //keyCode and which are deprecated. we should try to use key and code properties.
-      if (event.key == 'ArrowLeft') {
-        item.isExpanded = false;
-        return;
-      }
-      else if (event.key == 'ArrowRight') {
-        item.isExpanded = true;
-        return;
-      }
+    if (columns && columns.length > 0) {
+      fields = columns.filter(column => !column.disabledColumn).map(column => {
+        let field = new FieldInfo();
+        field.key = column.binding;
+        field.displayName = column.headerName;
+        field.isChecked = field.isDisabled = column.isAdded;
+        field.headerIcon = column.icon;
+        field.headerName = column.category;
+        return field;
+      })
     }
 
-    let element = event.target as HTMLElement;
-    let elements = $(this.insertColumnContainer.nativeElement).find('.category-focus');
-
-    if (element && elements && elements.length > 0) {
-      let index = elements.index(element);
-
-      if (event.key == 'ArrowUp') {
-        index--;
-        if (index < 0) {
-          index = elements.length - 1;
-        }
-
-        $(elements[index]).focus();
-      }
-      else if (event.key == 'ArrowDown') {
-        index++;
-        if (index >= elements.length) {
-          index = 0;
-        }
-
-        $(elements[index]).focus();
-      }
-    }
+    return fields
   }
 }
