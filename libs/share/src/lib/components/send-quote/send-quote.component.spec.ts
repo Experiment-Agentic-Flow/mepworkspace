@@ -429,4 +429,79 @@ describe('SendQuoteComponent', () => {
     component.deleteAttachment(0);
     expect(component.sendQuoteModel.attachments[0]).toEqual({fileName: "mockFile3", fileData: "TestStringData" });
   });
+
+  it('checkFileSizeLimit should return value called', () => {
+    var testFile = new File([], 'test.txt');
+    spyOn(component, 'convertToMB').and.callThrough();
+
+    var toTest = component.checkFileSizeLimit(testFile);
+
+    expect(toTest).toEqual(0);
+  });
+
+  it('convertToMB should convert a number representing bytes to MB ((bytes/1024)/1024)', () => {
+    var oneMB = 1 * 1024 * 1024;
+    var testOneMB = component.convertToMB(oneMB);
+    expect(testOneMB).toEqual(1);
+
+    var testTwo = 42.4242 * 1024 * 1024;
+    var testTwoVal = component.convertToMB(testTwo);
+    expect(testTwoVal).toEqual(42.4242);
+
+    var testThree = .002 * 1024 * 1024;
+    var testThreeVal = component.convertToMB(testThree);
+    expect(testThreeVal).toEqual(.002);
+
+    var testFour = 234.567 * 1024 * 1024;
+    var testFourVal = component.convertToMB(testFour);
+    expect(testFourVal).toEqual(234.567);
+  });
+
+  it('updateTotalFileSize should add up size of all attached files and call convertToMB with that number, update totalFileSizeMB', () => {
+    var testFile1 = new File([], 'test1.txt');
+    Object.defineProperty(testFile1, 'size', {value: .42 * 1024 * 1024, writable: false}); // Manually set size to .42 MB ('read only' property) so we can know what to expect
+
+    var testFile2 = new File([], 'test2.txt');
+    Object.defineProperty(testFile2, 'size', {value: 2 * 1024 * 1024, writable: false}); // Manually set size to 2 MB so we can know what to expect
+
+    component.attachedFiles = [];
+    component.attachedFiles.push(testFile1);
+    component.attachedFiles.push(testFile2);
+
+
+    spyOn(component, 'convertToMB').and.callThrough();
+    var testVal = component.updateTotalFileSize();
+
+    expect(component.convertToMB).toHaveBeenCalledWith(2.42 * 1024 * 1024);
+    expect(testVal).toEqual(2.42 * 1024 * 1024);
+    expect(component.totalFileSizeMB).toEqual(2.42);
+  });
+
+  it('allFilesUnderLimit should return true if all files are under 10MB in size, false otherwise', () => {
+    // Empty test case 
+    component.attachedFiles = [];
+    expect(component.allFilesUnderLimit()).toBeTruthy();
+
+    // Size < 10MB, should still be true
+    var testFile1 = new File([], 'test1.txt');
+    Object.defineProperty(testFile1, 'size', {value: 9.99 * 1024 * 1024, writable: false}); // Manually set size to 9.99 ('read only' property) so we can know what to expect
+    component.attachedFiles.push(testFile1);
+    expect(component.allFilesUnderLimit()).toBeTruthy();
+
+    // Size == 10MB, should still be true
+    var testFile2 = new File([], 'test2.txt');
+    Object.defineProperty(testFile2, 'size', {value: 10 * 1024 * 1024, writable: false}); // Manually set size to 10.01 ('read only' property) so we can know what to expect
+    component.attachedFiles.push(testFile2);
+    expect(component.allFilesUnderLimit()).toBeTruthy();
+
+    // Size > 10MB, should be false
+    var testFile3 = new File([], 'test3.txt');
+    Object.defineProperty(testFile3, 'size', {value: 10.01 * 1024 * 1024, writable: false}); // Manually set size to 10.01 ('read only' property) so we can know what to expect
+    component.attachedFiles.push(testFile3);
+    expect(component.allFilesUnderLimit()).toBeFalsy();
+
+    // Empty test case reset
+    component.attachedFiles = [];
+    expect(component.allFilesUnderLimit()).toBeTruthy();
+  });
 });

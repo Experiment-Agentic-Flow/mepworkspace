@@ -121,7 +121,7 @@ subject, enforcing unuiqueness w/directive-->
         <i class="ticons ticons-attach_file"></i> {{t('additionalAttachments')}}
       </label>
       <input id="send-quote-files" name="send-quote-files" class="upload-multiple" type="file" multiple
-        (change)="uploadedFilesChange($event)" />
+        (change)="uploadedFilesChange($event)" #additionalAttachmentUpload />
       <div *ngFor="let attachment of sendQuoteModel.attachments; let i = index">
         <div class="additional-attachment">
           <span title="{{attachment.fileName}}">{{attachment.fileName}}</span>

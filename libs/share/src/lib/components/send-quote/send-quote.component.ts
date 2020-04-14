@@ -18,6 +18,7 @@ export class SendQuoteComponent implements OnInit {
   @Input() numSelected: number;
 
   @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
+  @ViewChild('additionalAttachmentUpload', {static:false}) additionalAttachmentUpload: ElementRef;
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
   editingSubject: boolean = false;
   isTranslationNeeded: boolean = true;
@@ -105,6 +106,7 @@ export class SendQuoteComponent implements OnInit {
     for(var i = 0; i < eventFiles.length; i++){
       this.processFileForModel(eventFiles[i]);
     }
+    this.additionalAttachmentUpload.nativeElement.value = null; // "Clear" the file input after so this change event always fires, needed for user to delete/upload same file again
   }
 
   async processFileForModel(file: File) {
