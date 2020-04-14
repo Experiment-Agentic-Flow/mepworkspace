@@ -4,9 +4,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { TestHelper } from "../../../test/TestHelper";
 import { Key } from '@grapecity/wijmo';
-import { Router } from '@angular/router';
 import { ChipLiteDeleteComponent } from './chip-lite-delete.component';
 
 describe('ChipLiteDeleteComponent', () => {
@@ -37,15 +35,12 @@ describe('ChipLiteDeleteComponent', () => {
     component.onKeyUp({ keyCode: Key.Enter } as KeyboardEvent,); 
     fixture.detectChanges(); 
     expect(spy).toHaveBeenCalled(); 
-}); 
+  }); 
 
-it("can check onTabKeyEscape2", () => { 
-  const spy = spyOn(component.delete, 'emit'); 
-  component.onKeyUp({ keyCode: Key.F1 } as KeyboardEvent,); 
-  fixture.detectChanges(); 
-  expect(spy).not.toHaveBeenCalled(); 
-}); 
-
-
-  
+  it("can check onTabKeyEscape2", () => { 
+    const spy = spyOn(component.delete, 'emit'); 
+    component.onKeyUp({ keyCode: Key.F1 } as KeyboardEvent,); 
+    fixture.detectChanges(); 
+    expect(spy).not.toHaveBeenCalled(); 
+  });
 });

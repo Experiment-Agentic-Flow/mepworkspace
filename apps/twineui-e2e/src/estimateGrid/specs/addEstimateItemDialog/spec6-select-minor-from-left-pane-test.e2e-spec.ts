@@ -14,17 +14,14 @@ const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 
-const jsonEstimateGridData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
+const jsonEstimateGridData = require('../../testData/data.json');
+const jsonCommon = require('../../../common/testData/data.json');
 
 describe("Add Estimate Item dialog left pane validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-    await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.clickAddItemsButton();
+    await estimateGridPage.createNewEstimateAndClickAddItemsButton();
   });
 
   afterAll(async () => {
