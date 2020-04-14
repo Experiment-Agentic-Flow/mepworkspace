@@ -28,7 +28,7 @@
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar [navData$]="navDataItems$"></mep-navigation-sidebar>
+      <mep-navigation-sidebar [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
       <router-outlet (activate)="onActivate($event)"></router-outlet>

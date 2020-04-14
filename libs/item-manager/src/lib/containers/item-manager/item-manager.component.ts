@@ -9,6 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Observable } from 'rxjs';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
 
 @Component({
   selector: 'mep-item-manager',
@@ -33,7 +34,7 @@ export class ItemManagerComponent implements OnInit {
   editedItemIdentifier: string;
   showList = false;
   breadcrumbArray = [];
-  navDataItems$: Observable<{ name: string, path: string}[]>;
+  navDataItems: NavigationElement[];
   activeArea: ActiveArea;
   activeComponent: ItemManagerChildComponent;
 
@@ -44,13 +45,14 @@ export class ItemManagerComponent implements OnInit {
     private route: ActivatedRoute) {
       
       
-    this.navDataItems$ = of([
+    this.navDataItems = [
       {
         path: "/itemmanager",
         name: this.translocoService.translate('sidebar.itemLibrary'),
-        area: ActiveArea.ItemLibrary
+        area: ActiveArea.ItemLibrary,
+        childElements: []
       }
-    ])
+    ]
   }
 
   ngOnInit() {
