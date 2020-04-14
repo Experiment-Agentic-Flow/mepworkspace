@@ -101,7 +101,7 @@ export class ViewState {
     this.data = data;
     this.estimateColumns = columns;
     this.insertColumns.forEach(column => {
-      column.isAdded = column.category === KnownCategory.visibleColumns().title;
+      column.isAdded = (this.estimateColumns.findIndex(ec => ec.binding == column.binding) > -1);
     })
   }
 
