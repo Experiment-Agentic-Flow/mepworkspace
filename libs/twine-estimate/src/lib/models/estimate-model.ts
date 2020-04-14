@@ -253,7 +253,7 @@ export class EstimateItemColumn {
   hovering: boolean;
   allowContextMenu: boolean = true;
   allowSorting: boolean = false;
-  disableSorting: boolean = false;
+  disabledColumn: boolean = false;
   maxLength: number;
   inputType: string = 'text';
   hidden: boolean = false;
@@ -264,10 +264,6 @@ export class EstimateItemColumn {
     if (init) {
       Object.assign(this, init);
     }
-  }
-
-  get id() {
-    return ((this.binding || "") + (this.bindingObject ? (this.bindingObject.id || '') : '')).trim();
   }
 }
 

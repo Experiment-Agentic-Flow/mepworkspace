@@ -46,29 +46,29 @@
 
             <!-- Column headers -->
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
-              <div class="row align-items-center" [id]="'header' + column.id"
-                (mouseenter)="onMouseEnterColumnHeader(column.id)"
-                (mouseleave)="onMouseLeaveColumnHeader(column.id)">
-                <div *ngIf="i>0 && _viewState.estimateColumns[i-1]?.hidden" [id]="column.id + 'unhideleft'"
+              <div class="row align-items-center" [id]="'header' + column.binding"
+                (mouseenter)="onMouseEnterColumnHeader(column.binding)"
+                (mouseleave)="onMouseLeaveColumnHeader(column.binding)">
+                <div *ngIf="i>0 && _viewState.estimateColumns[i-1]?.hidden" [id]="column.binding + 'unhideleft'"
                   [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)"
                   (mouseenter)="column.allowSorting=false">
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
-                <div [id]="'headerName' + column.id"
+                <div [id]="'headerName' + column.binding"
                   [ngClass]="['col', 'headerText', 'centerVertical', 'align-items-center']"
                   [ngStyle]="{'justify-content': column?.headerTextAlign, 'text-align': column?.headerTextAlign, 'padding-left': (column?.headerTextAlign === 'left' ? '7px' : '0px')}">
                   {{ column?.headerName }}<span *ngIf="_viewState.currentSort[column.binding]!=undefined"
                     style="left:10px;"
                     [ngClass]="'ticons ticons-'+ (_viewState.currentSort[column.binding] == true ?'arrow_upward':'arrow_downward')"></span>
                 </div>
-                <div [id]="column.id + 'menu'" *ngIf="i > 0" style="width: 26px; float: right"
+                <div [id]="column.binding + 'menu'" *ngIf="!column?.disabledColumn" style="width: 26px; float: right"
                   class="centerVertical" (click)="onMoreClicked($event);" (mouseenter)="column.allowSorting=false"
                   (mouseleave)="onContextMenu(i)">
-                  <mat-icon *ngIf="isHovering(column.id)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
+                  <mat-icon *ngIf="isHovering(column.binding)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
-                <div [id]="column.id + 'unhideright'" *ngIf="i>0 && _viewState.estimateColumns[i+1]?.hidden"
+                <div [id]="column.binding + 'unhideright'" *ngIf="i>0 && _viewState.estimateColumns[i+1]?.hidden"
                   (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;"
                   (mouseenter)="column.allowSorting=false">
@@ -82,7 +82,7 @@
               <div class="row" [id]="'cell' + column.binding">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
                   [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
-                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : _viewState.valueBinder(item, column)}}
+                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : item[column.binding] }}
                 </div>
               </div>
             </ng-template>

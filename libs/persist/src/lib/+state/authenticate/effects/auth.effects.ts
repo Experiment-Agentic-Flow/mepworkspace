@@ -56,13 +56,12 @@ export class AuthEffects {
       // don't have sign up date
       // userFields.plan = licenseState.license.productSku;
       userFields.subscriptionId = licenseState.license.productSku;
-      userFields.regionName = customerState.companySettings.region;
+      userFields.RegionNameCustom = customerState.companySettings.region;
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;
       accountFields.name = customerState.customer.accountName;
       accountFields.Program = customerState.customer.sku;
-      accountFields.regionName = customerState.companySettings.region;
 
       this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
     },

@@ -291,4 +291,9 @@ export class SystemsPage {
         }
         return systems;
     }
+
+    async clickCancelSystemButton(): Promise<void> {
+        await this.cancelSystemButton.click();
+        await browserWaitUntilElementIsClickable(this.addSystemButton, 120000);
+    }
 }
