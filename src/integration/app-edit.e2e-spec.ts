@@ -252,7 +252,7 @@ describe('Element Selector Edit', () => {
     using
       .cases(
         [fittingCategory, wrongTrimbleId],
-        // [fittingCategory, pipeTrimbleId], TO_DO_RAI
+        // [fittingCategory, pipeTrimbleId], TO_DO_FIX_TEST
         [fittingCategory, valveTrimbleId],
         [fittingCategory, pumpTrimbleId],
         [pipeCategory, wrongTrimbleId],
