@@ -9,7 +9,9 @@ import { ColorSelectorService } from './services/colorselector.service';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { NavigationBreadcrumbsComponent } from './components/navigation-breadcrumbs/navigation-breadcrumbs.component'
-import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component'
+import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
+import { ItemListComponent } from './components/item-list/item-list.component';
+import { ItemListCardComponent } from './components/item-list/list-card/list-card.component';
  
 @NgModule({
   imports: [
@@ -18,8 +20,12 @@ import { NavigationSidebarComponent } from './components/navigation-sidebar/navi
     DxButtonModule,
     DxPopupModule,
     FormsModule],
-  exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, NavigationSidebarComponent],
-  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, NavigationSidebarComponent],
+  exports: [
+    ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, 
+    NavigationBreadcrumbsComponent, NavigationSidebarComponent, ItemListComponent, ItemListCardComponent
+  ],
+  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, 
+    NavigationSidebarComponent, ItemListComponent, ItemListCardComponent],
   providers: [ColorSelectorService]
 
 })

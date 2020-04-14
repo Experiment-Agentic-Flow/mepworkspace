@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
-import { ItemListComponent } from '../.././components/item-list/item-list.component';
 import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerComponent } from './item-manager.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
@@ -11,6 +10,7 @@ import { ItemManagerObject } from '../../models/item-manager.model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/itemmanagermodal/itemmanagermodal.component';
 import { FormsModule } from '@angular/forms';
+import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 
 describe('ItemManagerComponent', () => {
   let component: ItemManagerComponent;
@@ -99,7 +99,7 @@ describe('ItemManagerComponent', () => {
       imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule],
       declarations: [ ItemManagerComponent,
         ContentPaneComponent,
-        ItemListComponent,
+        ItemManagerListComponent,
         ItemManagerModalComponent
       ],
       providers:[

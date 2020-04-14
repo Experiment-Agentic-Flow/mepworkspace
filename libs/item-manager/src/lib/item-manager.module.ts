@@ -9,7 +9,7 @@ import { ItemManagerEffects } from './+state/item-manager/item-manager.effects';
 import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ItemListComponent } from './components/item-list/item-list.component';
+import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { ShareModule } from '@hcworkspace/share';
 import { DxPopupModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
@@ -17,8 +17,7 @@ import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
-import { TakeoffListsContentComponent } from './components/takeoff-lists/takeoff-lists/takeoff-lists.component';
-import { TakeoffContentComponent } from './components/takeoff-lists/takeoff-lists-content/takeoff-lists-content.component';
+import { TakeoffListsContentComponent } from './components/takeoff-lists/takeoff-lists-content/takeoff-lists-content.component';
 
 @NgModule({
   imports: [
@@ -33,7 +32,8 @@ import { TakeoffContentComponent } from './components/takeoff-lists/takeoff-list
     FormsModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent, TakeoffListsContentComponent, TakeoffContentComponent]
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemManagerListComponent, ItemManagerModalComponent,
+    TakeoffListsContentComponent]
 })
 export class ItemManagerModule {
 
