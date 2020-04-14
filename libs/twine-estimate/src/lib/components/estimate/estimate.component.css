@@ -21,18 +21,18 @@
 
 .headerText {
   font-family: 'Open Sans';
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   /* Adjust when font changes and height increases */
-  min-height: 40px;
+  min-height: 32px;
   white-space: normal;
   word-wrap: break-word;
 }
 
 .cellText {
   font-family: 'Open Sans';
-  font-size: 13px;
-  min-height: 40px;
+  font-size: 12px;
+  min-height: 24px;
   white-space: normal;
 }
 

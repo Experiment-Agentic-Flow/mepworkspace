@@ -197,7 +197,8 @@ export class ViewState {
     column = new EstimateItemColumn();
     column.binding = 'takeoffQuantity';
     column.headerName = 'Takeoff Quantity';
-    column.width = 100;
+    // Wider (than 100) for text in one-line
+    column.width = 130;
     column.readonly = false;
     column.hovering = false;
     column.inputType = "number";
@@ -207,7 +208,7 @@ export class ViewState {
     column = new EstimateItemColumn();
     column.binding = 'unit';
     column.headerName = 'Unit';
-    column.width = 100;
+    column.width = 70;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Unit', new EstimateItemColumnFooterValue('sqft'));
