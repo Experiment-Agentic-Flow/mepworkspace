@@ -6,11 +6,11 @@ import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
-describe('Spec03 - Next select system button tests', ()=>{
+describe('Spec03 - Next select schedule items tests', ()=>{
     
     const drawingsPage = new DrawingsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateName = generateUniqueName('Next: Select Syetsm Tests');
+    const estimateName = generateUniqueName('Next: Select Schedule Items');
     
     beforeAll(async (done)=>{
         await login();
@@ -24,16 +24,16 @@ describe('Spec03 - Next select system button tests', ()=>{
     })
 
     it('Test01 ensure that correct url is displayed when button is clicked - no files uploaded', async ()=> {
-        await drawingsPage.clickSelectSystemButton();
-        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/systems');
+        await drawingsPage.clickNextScheduleItemsButton();
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/estimate-setup/scheduleitems');
         await secondaryNavigationPage.clickDrawingsLink();
     });
 
     it('Test02 ensure that correct url is displayed when button is clicked when drawings list is not empty', async ()=> {
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         
-        await drawingsPage.clickSelectSystemButton();
-        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/systems');
+        await drawingsPage.clickNextScheduleItemsButton();
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/estimate-setup/scheduleitems');
         
         await secondaryNavigationPage.clickDrawingsLink();
     });

@@ -57,7 +57,14 @@ export async function navigateToDrawingsPage(): Promise<void> {
   const drawingsPage = new DrawingsPage();
 
   await browser.get(browser.baseUrl + '/estimate-setup/drawings');
-  await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 1200000);
+  await browserWaitUntilElementIsClickable(drawingsPage.nextScheduleItemsButton, 1200000);
+}
+
+export async function navigateToScheduleItemsPage(): Promise<void> {
+  const drawingsPage = new DrawingsPage();
+
+  await browser.get(browser.baseUrl + '/estimate-setup/scheduleitems');
+  await browserWaitUntilElementIsClickable(drawingsPage.nextSystemsButton, 1200000);
 }
 
 export async function navigateToRegionPage(): Promise<void> {

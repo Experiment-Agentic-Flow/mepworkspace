@@ -53,7 +53,7 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
   it('Test02 ensure that uploaded takeoff items are linked to correct physical drawing - TestDrawing2', async () => {   
     await ticksheetPage.selectDrawing('TestDrawing2');
     const allCellValues = await ticksheetPage.getAllValuesForATakeoffItem();
-    expect(allCellValues).toEqual([ '  Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1', '45.00', '6.54', '1.000','6.54','0.053', '294.30', '2.385' ])
+    expect(allCellValues).toEqual([ '  Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1', '45.00', '6.29', '1.000','6.29','0.053', '283.05', '2.385' ])
   })
 
   it('Test03 ensure that correct takeoff items are linked to correct renamed drawing', async () => { 
