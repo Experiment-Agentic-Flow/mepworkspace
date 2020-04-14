@@ -1162,6 +1162,35 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPrice).toHaveBeenCalledTimes(0);
   });
 
+  it('should call fetchPriceForLuckinsItems on addNewTakeoffItemChanged when is UK license', () => {
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    picklistsFacade.autoAssignedSize$ = of('29mm');
+    picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '1235', catalog: Catalog.Luckins });
+
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue( of(<any>{
+      price: {
+        tsiItemCode: '1234',
+        price: '10.5',
+        labor: '1.2',
+        itemSize: '29mm'
+      }
+    }));
+    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const event = { fittingEntryId: '1235', type: <any>{}, name: '', catalog: Catalog.Luckins };
+    component.addNewTakeoffItemChanged(event);
+
+    expect(spyOnFetchPrice).toHaveBeenCalledTimes(1);
+  });
+
   it('should call picklistFacade.selectItemSize on addNewTakeoffSizeChanged when is UK license and catalog is "Custom"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
@@ -1597,5 +1626,37 @@ describe('TakeoffTicksheetComponent', () => {
     component.createCustomItem('', 'picklistId');
 
     expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search TruEst's item database");
+  });
+
+  it('should call takeoffFacade.updateRun on addNewTakeoffItemChanged with specified options', () => {
+    const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    picklistsFacade.autoAssignedSize$ = of('29mm');
+
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(true);
+
+    subject.ngOnInit();
+
+    const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun');
+
+    const event = { fittingEntryId: '123', type:'123', name: '', catalog: Catalog.Custom };
+    const options: AuditTrailRecord = {
+     catalog: null,
+     type: '123',
+     fittingEntryId: '123',
+     quantity: 0,
+     customItem: true,
+     materialName: null,
+     itemType: null,
+     manufacturerName: null,
+     sizeId: '29mm',
+     itemId: '123'
+    };
+
+    subject.addNewTakeoffItemChanged(event);
+
+    expect(spyUpdateRun).toHaveBeenCalledWith(options, null, true);
   });
 });

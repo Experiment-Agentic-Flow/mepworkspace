@@ -210,6 +210,23 @@ describe('SystemUpdateComponent', () => {
     expect(component.systemForEstimate.pickLists.length).toEqual(expected);
   });
 
+  it('synchronizeTrackPicklists should set trackPicklists to the current set of picklists', () => {
+    const expected = 2;
+    const newPicklist = {...component.systemForEstimate[0], id: '456'};
+    component.systemForEstimate.pickLists.push(newPicklist);
+    component.synchronizeTrackPicklists(false);
+    fixture.detectChanges();
+    expect(component.systemForEstimate.pickLists.length).toEqual(expected)
+  })
+
+  it('synchronizeTrackPicklists should set isCancelInProgress to false if called with false', () => {
+    const expected = false;
+    component.isCancelInProgress = true;
+    component.synchronizeTrackPicklists(false);
+    fixture.detectChanges();
+    expect(component.isCancelInProgress).toEqual(expected)
+  })
+
   describe('onSaveSystem ', () => {
     
     it('should emit if validation passes', () => {

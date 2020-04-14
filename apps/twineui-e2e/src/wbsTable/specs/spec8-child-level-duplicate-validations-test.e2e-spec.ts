@@ -25,7 +25,7 @@ describe("Duplicate code and description check 1", () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
-    await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
+    await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(1, 3, 1);
     await wbsItemsPage.getItemCodeAndDescriptionOfAWBSItem(1);
     await wbsItemsPage.clickLevelN(0);
   });
@@ -79,6 +79,19 @@ describe("Duplicate code and description check 1", () => {
   it("Test09 - For Level 2 and Beyond, Description should be case sensitive among its siblings in the current branch", async () => {
     await wbsItemsPage.editWBSItemDescription(WBSGlobals.wbsDescription.toUpperCase(), 1);
     expect(await wbsItemsPage.IsDescriptionFieldBorderBottomWhite()).toBe(true);
+  });
+
+  it("Test10 - A subnode of the same level across different hierarchy sets can have duplicate code", async () => {
+    await wbsItemsPage.getItemCodeAndDescriptionOfAWBSItem(0);
+    await wbsItemsPage.clickLevelN(1);
+    await browser.driver.switchTo().activeElement().sendKeys(WBSGlobals.wbsItemCode, protractor.Key.TAB);
+    expect(await wbsItemsPage.IsCodeFieldBorderBottomRed()).toBe(false);
+  });
+
+  it("Test11 - A subnode of the same level across different hierarchy sets can have duplicate description", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(WBSGlobals.wbsDescription, protractor.Key.TAB);
+    await browser.sleep(4000);
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(false);
   });
 
 });
