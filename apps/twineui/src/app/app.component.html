@@ -91,4 +91,4 @@
 </div>
 <!-- TODO: app-loc when needed -->
 <twine-loc></twine-loc>
-<hcworkspace-spinner [loading]="!isSignOut && (!(customerLoaded$ | async) || !(customerError$ | async))&& !(authSessionAcquired$ | async)"></hcworkspace-spinner>
+<hcworkspace-spinner [loading]="!isSignOut && (!(customerLoaded$ | async) || !(customerError$ | async)) && !(authSessionAcquired$ | async) && !(featureFlagAcquired$ | async)"></hcworkspace-spinner>
