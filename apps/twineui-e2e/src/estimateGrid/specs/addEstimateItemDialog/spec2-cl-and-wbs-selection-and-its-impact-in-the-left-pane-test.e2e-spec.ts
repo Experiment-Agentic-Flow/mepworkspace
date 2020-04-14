@@ -10,9 +10,11 @@ import { NavigateToAnEstimateUtil } from "../../../estimateLandingPage/utils/nav
 import { EstimateGridPage } from "../../pages/estimate-grid.page";
 import { CostLibraryCardsPage } from "../../../costLibraryCards/pages/cost-library-cards.page";
 import { CLCardsGlobals } from "../../../globals/cost-library-cards-global";
-import { browser } from "protractor";
+import { SystemLevelTablePage } from "../../../systemLevelTable/pages/system-level-table.page";
+import { WBSItemsPage } from "../../../wbsTable/pages/wbs-items.page";
 import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
 import { WBSGlobals } from "../../../globals/wbs-global";
+import { EstimateGridGlobals } from "../../../globals/estimate-grid-globals";
 
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
@@ -23,6 +25,8 @@ const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
+const systemLevelTablePage = new SystemLevelTablePage();
+const wbsItemsPage = new WBSItemsPage();
 
 const jsonCommon = require('../../../common/testData/data.json');
 const jsonEstimateGridData = require('../../testData/data.json');
@@ -33,65 +37,65 @@ describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
+    await createNewWBSUtil.createNewWBSAndEnableTableSharing(3, 3, 1);
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
     await costLibraryCardsPage.getListOfOnlineLibraries();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-    await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.clickAddItemsButton();
+    await createNewLibraryUtil.createNewLibrary();
+    await estimateGridPage.createNewEstimateAndClickAddItemsButton();
   });
 
   afterAll(async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
-  })
+  });
 
   it("Test01 - Clicking on the CL dropdown shows up the list of online cost libraries for selection", async () => {
     await estimateGridPage.clickCLDropdownAddEstItemDialog();
-    await console.log("List from landing page" + CLCardsGlobals.onlineLibraries);
     expect(await estimateGridPage.getCLDropdownListItemsAddEstItemDialog()).toEqual(CLCardsGlobals.onlineLibraries);
   });
 
-  it("Test02 - The user can select any of the online cost libraries from the CL dropdown list", async () => {
+  it("Test02 - Make sure that the offline cost libraries are not displayed in the CL dropdown list", async () => {
+    expect(await estimateGridPage.getCLDropdownListItemsAddEstItemDialog()).not.toContain(CLCreationGlobals.costLibraryName);
+  });
+
+  it("Test03 - The user can select any of the online cost libraries from the CL dropdown list", async () => {
     await estimateGridPage.clickCLDropdownAddEstItemDialog();
     await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costCenterTextInputBar);
-    expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(CLCreationGlobals.costLibraryName + " (" + CLCreationGlobals.costCenterTextInputBar + ")");
+    expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(CLCardsGlobals.onlineLibraries[0] + " (" + CLCreationGlobals.costCenterTextInputBar + ")");
   });
 
-  it("Test03 - Clicking on the WBS dropdown shows up the list of online WBSes that are attributed to the selected CL", async () => {
-    await estimateGridPage.clickWBSDropdownAddEstItemDialog();
-    expect(await estimateGridPage.getWBSDropdownListItemsAddEstItemDialog()).toBe(WBSGlobals.wbsName);
+  it("Test04 - As soon as the user selects an online cost library from the CL dropdown the first possible entry from the list of WBSes that are attributed to the selected CL should be the default WBS", async () => {
+    expect(await estimateGridPage.getSelectedWBSNameAddEstItemDialog()).toBe(WBSGlobals.wbsName);
   });
 
-  it("Test04 - Left pane should be blank if the user selects a WBS Type which has got no workbreakdowns defined under it", async () => {
-    expect(await estimateGridPage.isLeftPaneBlank()).toBe(true);
+  it("Test05 - Based on the WBS selection made the left pane should be populates with the appropriate WBS tree", async () => {
+    await estimateGridPage.getParentWorkBreakdownsOfASelectedWBSHeader(WBSGlobals.wbsName, 1);
+    expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane);
   });
 
-  it("Test05 - The first possible entry from the list of online WBSes that are attributed to the selected CL will be the default WBS", async () => {
+  it("Test06 - When the user switches back to the default cost library the first possible entry from the list of WBSes that are attributed to the default CL should be populated in the WBS dropdown", async () => {
     await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(jsonCommon.sampleCLAndWBSes.costLibrary);
     expect(await estimateGridPage.getSelectedWBSNameAddEstItemDialog()).toBe(jsonCommon.sampleCLAndWBSes.wbses[0]);
   });
 
-  it("Test06 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree(UniFormat)", async () => {
-    expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(jsonEstimateGridData.wbsTreeInCollapsedState.uniFormat);
+  it("Test07 - Appropriate WBS tree should be loaded in the left pane when the user switches back to default cost library from a different one", async () => {
+    await estimateGridPage.getParentWorkBreakdownsOfASelectedWBSHeader(jsonCommon.sampleCLAndWBSes.wbses[0], 1);
+    expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane);
   });
 
-  it("Test07 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree(UniFormat) in the collpased state", async () => {
-    expect(await estimateGridPage.isWBSTreeInTheLeftPaneCollapsed()).toBe(true);
+  it("Test08 - Clicking on the WBS dropdown shows up the list of online WBSes that are attributed to the selected CL", async () => {
+    await estimateGridPage.clickWBSDropdownAddEstItemDialog();
+    expect(await estimateGridPage.getWBSDropdownListItemsAddEstItemDialog()).toEqual(jsonCommon.sampleCLAndWBSes.wbses);
   });
 
-  it("Test08 - The user can select any of the online WBSes that are attributed to the selected CL from the WBS dropdown list", async () => {
+  it("Test09 - The user can select any of the online WBSes that are attributed to the selected CL from the WBS dropdown list", async () => {
     await estimateGridPage.selectAWBSFromWBSDropDownListAddEstItemDialog(jsonCommon.sampleCLAndWBSes.wbses[1]);
     expect(await estimateGridPage.getSelectedWBSNameAddEstItemDialog()).toBe(jsonCommon.sampleCLAndWBSes.wbses[1]);
   });
 
-  it("Test09 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree(MasterFormat)", async () => {
-    expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(jsonEstimateGridData.wbsTreeInCollapsedState.masterFormat);
-  });
-
-  it("Test10 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree(MasterFormat) in the collpased state", async () => {
-    expect(await estimateGridPage.isWBSTreeInTheLeftPaneCollapsed()).toBe(true);
+  it("Test10 - Appropriate WBS tree should be loaded in the left pane when the user selects a different WBS from the WBS dropdown", async () => {
+    await estimateGridPage.getParentWorkBreakdownsOfASelectedWBSHeader(jsonCommon.sampleCLAndWBSes.wbses[1], 1);
+    expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane);
   });
 
 });

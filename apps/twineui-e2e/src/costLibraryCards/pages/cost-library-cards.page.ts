@@ -285,6 +285,7 @@ export class CostLibraryCardsPage {
   };
 
   public async getListOfOnlineLibraries(): Promise<string[]> {
+    CLCardsGlobals.onlineLibraries = await [];
     await this.onlineCostLibraries.each(async (onlineLibrary) => {
       await onlineLibrary.getText().then(async (text) => {
         await CLCardsGlobals.onlineLibraries.push(text);
