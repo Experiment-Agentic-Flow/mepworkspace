@@ -163,8 +163,13 @@ export class ElementSelectorShellComponent implements OnInit {
    */
   private setError() {
     this.storeError.pipe(select(fromESState.getError)).subscribe(error => {
+      if (!error) {
+        return;
+      }
+
       this.handlerService.handleError(error);
-      if (!error || !error.status) {
+
+      if (!error.status) {
         return;
       }
 
