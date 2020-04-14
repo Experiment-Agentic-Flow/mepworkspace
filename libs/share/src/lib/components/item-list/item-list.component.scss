@@ -1,4 +1,4 @@
-.list-view {
+.item-list-view-container {
   display: flex;
   flex-direction: column;
 }
@@ -12,23 +12,6 @@
   display: flex;
   flex: 0 0 18%;
   margin: 0px 16px 16px 0px;
-  height: 64px;
-  border: 1px solid lightgray;
-  border-radius: 4px;
-  box-sizing: border-box;
-  font-size: 14px;
-  line-height: 19px;
-  align-items: center;
-
-  .item-icon {
-    flex: 0 0 18%;
-    font-size: 24px;
-    text-align: center;
-  }
-  
-  .item-text {
-    flex: 1;
-  }
 }
 
 @media screen and (max-width: 1500px) {

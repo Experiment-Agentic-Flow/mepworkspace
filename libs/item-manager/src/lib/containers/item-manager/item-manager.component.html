@@ -35,7 +35,7 @@
         (onClickElement)="setActiveElement($event)" [activeElement]="activeElement"
         (setHasNewElement)="setHasNewElement($event)" [hasNewElement]="hasNewElement">
       </itemmanager-content-pane>
-      <mep-item-list *ngIf="folderIdFromRoute == null"></mep-item-list>
+      <mep-item-manager-item-list *ngIf="folderIdFromRoute == null"></mep-item-manager-item-list>
     </div>
   </div>
 

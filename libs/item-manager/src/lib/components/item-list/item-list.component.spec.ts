@@ -1,20 +1,19 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ItemManagerListComponent } from './item-list.component';
 
-import { ItemListComponent } from './item-list.component';
-
-describe('ItemListComponent', () => {
-  let component: ItemListComponent;
-  let fixture: ComponentFixture<ItemListComponent>;
+describe('ItemManagerListComponent', () => {
+  let component: ItemManagerListComponent;
+  let fixture: ComponentFixture<ItemManagerListComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ItemListComponent ]
+      declarations: [ ItemManagerListComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ItemListComponent);
+    fixture = TestBed.createComponent(ItemManagerListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -1,0 +1,8 @@
+<div class="item-list-view-container">
+  <div class="list-container">
+    <mep-item-list-card *ngFor="let item of items" class="list-item" 
+      [icon]="getIconClass()"
+      [text]="item[displayProperty]">
+    </mep-item-list-card>
+  </div>
+</div>
