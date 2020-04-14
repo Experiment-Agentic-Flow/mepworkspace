@@ -27,7 +27,7 @@ import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-import { Observable, of } from "rxjs";
+import { Observable, of, Subscription, throwError } from "rxjs";
 
 fdescribe(ItemFormGrandRowComponent.name, () => {
   let component: ItemFormGrandRowComponent;
@@ -69,7 +69,7 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
     grandCostItem.displayNameUnitCost = "Unit Cost";
     grandCostItem.unitCost = testUnitCost;
     grandCostItem.displayNameTotal = "Total";
-    grandCostItem.total = 10;
+    grandCostItem.total = undefined;
     // assign inputs and outputs
     component.item = item;
     component.grandCostItem = grandCostItem;
@@ -80,11 +80,20 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
     updatedItem.fieldName = "unitCost";
 
     // simulate angular reporting changes to inputs
+    component.ngOnChanges({new: new SimpleChange(undefined,undefined,undefined)});
     component.ngOnChanges({
       item: new SimpleChange(undefined, item, true),
       grandCostItem: new SimpleChange(undefined, grandCostItem, true),
       updated$: new SimpleChange(undefined, updatedItem, true)
     });
+
+    updatedItem.fieldName = "xxxx";
+    component.ngOnChanges({
+      item: new SimpleChange(undefined, item, true),
+      grandCostItem: new SimpleChange(undefined, grandCostItem, true),
+      updated$: new SimpleChange(undefined, updatedItem, true)
+    });
+
   });
 
   it('should create', () => {
@@ -111,6 +120,8 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     const nameof = <T>(name: keyof T) => name;
+    component.item=null;
+    component.grandCostItem.costCenter=null;
     const id = component.generateElementId(nameof<GrandCostItem>("unitCost"));
 
     const input = helper.getById<HTMLInputElement>(id);
@@ -138,13 +149,23 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
     grandCostItem.displayNameTotal = "Total";
     grandCostItem.total = 10;
 
-    let updated$: Observable<ItemUpdate<GrandCostItem>>;
+    component.updated$ = new Observable();
     const updatedItem = new ItemUpdate<GrandCostItem>();
     updatedItem.item = grandCostItem;
     updatedItem.fieldName = "unitCost";
 
-    component.updated$ = updated$;
-    spyOnProperty(component, 'updated$', 'get').and.returnValue(of(updatedItem));
+    component.updated$=of(updatedItem);
     component.initFromUpdated();
+
+    updatedItem.item = component.grandCostItem;
+    component.updated$=of(updatedItem);
+    component.initFromUpdated();
+
+    updatedItem.fieldName = "costs.costCenterId";
+    component.updated$=of(updatedItem);
+    component.initFromUpdated();
+
+    //component.updated$=Observable.throw(new Error('error'));
+    //component.initFromInputs();
   })
-});
+}); 

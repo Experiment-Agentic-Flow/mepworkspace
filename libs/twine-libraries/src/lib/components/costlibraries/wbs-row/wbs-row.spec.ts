@@ -12,8 +12,13 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { Key } from '@grapecity/wijmo';
+import { SimpleChange } from '@angular/core';
+import { Subject, of, Subscription } from 'rxjs';
+import { compose } from '@ngrx/store';
+import { SnackbarService } from '../../../common/snackbar/SnackbarService';
+import { WbsHierarchyVM } from 'apps/twineui/src/app/viewModel/wbshierarchy';
 
-describe(WbsRowComponent.name, () => {
+fdescribe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
@@ -48,11 +53,8 @@ describe(WbsRowComponent.name, () => {
     wt.id = '1';
     wt.code = 'abc';
     wt.name = 'abc';
-    comp.wbsType = wt;
     wt.wbses = [];
-    //comp.library.systemWbsTypes.push(wt);
-
-    //comp.library.systemWbses = [];
+   
     let wbs1 = new WbsVM();
     wbs1.id = '1';
     wbs1.code = '007';
@@ -67,11 +69,11 @@ describe(WbsRowComponent.name, () => {
     wbs2.name = 'Agent Orange';
     wbs2.wbsType = wt;
     wt.wbses.push(wbs2);
-    //comp.library.systemWbses.push(wbs2);
-
+    wt.wbsHierarchy=new WbsHierarchyVM();
+    wt.wbsHierarchy.wbsTypes= [{...wt},{...wt},{...wt}];
+    comp.wbsType={...wt};
     comp.item = new ItemVM();
     comp.item.wbses = { 'abc': wbs1 };
-
     //let wbses = comp.wbses; //force creation of the internal (private) structures
 
     fixture.detectChanges();
@@ -99,6 +101,17 @@ describe(WbsRowComponent.name, () => {
 
     helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
   });
+
+  it('should call ngOninit',()=>{
+    comp.collapseChildWbsLists=new Subject();
+    spyOn(comp.collapseChildWbsLists,'subscribe').and.returnValue(new Subscription);
+    comp.ngOnInit();
+  })
+
+  it('Should check ngOnChanges',()=>{
+    comp.ngOnChanges({item: new SimpleChange(undefined,undefined,undefined)});
+    comp.ngOnChanges({item: new SimpleChange(undefined,true,undefined)});
+  })
 
   it('should select a choice from the dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
@@ -136,7 +149,7 @@ describe(WbsRowComponent.name, () => {
   it('should filter wbs on typing',()=>{
     const helper = new TestHelper(fixture.debugElement);
     let id='1';
-    comp.initDropDown(null, '1');
+    comp.initDropDown({cancelBubble:false,stopPropagation:()=>{}}as MouseEvent, '1');
     comp.filterWbs(id);
     fixture.detectChanges();
 
@@ -145,15 +158,58 @@ describe(WbsRowComponent.name, () => {
     helper.mustHaveIds([`droplist${id}`]);
   });
 
-  // it('Should move along the list on key up and down',()=>{
+  it('Should move along the list on key up and down',()=>{
     
-  //   let dropdown = document.getElementById('droplist' + '2');
-  //   const helper = new TestHelper(fixture.debugElement);
-  //   let event = { keyCode:Key.Up, target: new EventTarget } as KeyboardEvent;
+    let event = { keyCode:Key.Up, target: new EventTarget } as KeyboardEvent;
 
-  //   comp.onkeydown(event);
-  //   fixture.detectChanges();
-  //   expect().
-  // })
+    comp.onkeydown(event);
+    fixture.detectChanges();
+    //expect().
+  })
+
+  it('Should compare wbs',()=>{
+    let wbs1=new WbsVM();
+    let wbs2=new WbsVM();
+    expect(comp.compareWbs(wbs1,wbs2)).toBe(0);
+
+    wbs1.code='1';
+    wbs2.code='0';
+    expect(comp.compareWbs(wbs1,wbs2)).toBe(1);
+
+    wbs1.code='1';
+    wbs2.code='2';
+    expect(comp.compareWbs(wbs1,wbs2)).toBe(-1);
+
+    wbs1=new WbsVM();
+    wbs1.name='1';
+
+    wbs2=new WbsVM();
+    wbs2.name='0';
+    expect(comp.compareWbs(wbs1,wbs2)).toBe(1);
+
+    wbs1.name='1';
+    wbs2.name='2';
+    expect(comp.compareWbs(wbs1,wbs2)).toBe(-1);
+  })
+
+  it('On wbs cell click',()=>{
+    let event={cancelBubble:false,stopPropagation:()=>{}} as MouseEvent;
+    comp.clickWbsCell(event);
+    expect(event.cancelBubble).toBeTruthy();
+  })
+
+  it('Shouls show snackbar',()=>{
+    let snackbarService = TestBed.get(SnackbarService);
+    let spy=spyOn(snackbarService,'show');
+    comp.showSnackbar('Hi',null);
+    expect(spy).toHaveBeenCalled();
+  })
+
+  it('Shouls show snackbar',()=>{
+    let snackbarService = TestBed.get(SnackbarService);
+    let spy=spyOn(snackbarService,'show');
+    comp.showSnackbarError('Hi',null);
+    expect(spy).toHaveBeenCalled();
+  })
   // TODO: More? Hierarchical?
 });

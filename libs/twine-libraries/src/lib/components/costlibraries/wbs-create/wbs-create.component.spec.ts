@@ -269,12 +269,16 @@ fdescribe('WbsCreateComponent', () => {
   });
 
   it('should remove hierarchyLevel onKey', () => {
+    component.onKeyHierarchyRemove({ keyCode: Key.Up } as KeyboardEvent);
+
     component.onKeyHierarchyRemove({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.hierarchyRemove).toBeTruthy();
   });
 
   it('should add hierarchyLevel onKey', () => {
+    component.onKeyHierarchyAdd({ keyCode: Key.Up } as KeyboardEvent);
+    
     component.onKeyHierarchyAdd({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.hierarchyAdd).toBeTruthy();
@@ -351,6 +355,11 @@ it("should be focused out", () => {
 
     component.hierarchyAdd();
 
+    component.hierarchyLevels[0].name.setInitialValue('add');
+    component.hierarchyLevels[0].name.validateBlur();
+    component.hierarchyAdd();
+    component.hierarchyLevelFocusOut(component.hierarchyLevels[0]);
+
     component.spinnerFocusOutCalled = true;
     component.hierarchyLevels[0].name.setInitialValue('');
     component.hierarchyLevels[0].name.validateBlur();
@@ -388,17 +397,16 @@ it("should be focused out", () => {
     component.hierarchyLevels = new Array();
     let hierarchy = new HierarchyLevel();
     hierarchy.name = new TextInputLogic();
-    hierarchy.name.setInitialValue('');
-    hierarchy.name.errorCode = 'fieldIsRequired';
+    hierarchy.name.setInitialValue('hierarachy1');
+    hierarchy.name.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevels.push(hierarchy);
 
-    hierarchy.name.setInitialValue("Largest Name to test Max length Validation");
-    hierarchy.name.errorCode = 'fieldMustBeFewerChars';
+    hierarchy.name.setInitialValue("hierarachy2");
+    hierarchy.name.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevels.push(hierarchy);
+    component.hierarchyRemove();
 
-    hierarchy.name.setInitialValue('');
-    hierarchy.name.errorCode = 'fieldIsRequired';
-    component.hierarchyLevels.push(hierarchy);
+    component.spinnerFocusOutCalled = false;
 
     component.hierarchyRemove();
     component.setCreatingSingle();
@@ -436,8 +444,12 @@ it("should be focused out", () => {
   it('Should validate the name', () => {
     component.name.value = '';
     expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.name.errorCode).toMatch('fieldIsRequired');
 
     component.name.value = 'new ';
+    component.name.dirty = false;
+    expect(component.validateNameBlur()).toBeTruthy();
+
     component.name.dirty = true;
     expect(component.validateNameBlur()).toBeTruthy();
 
@@ -445,6 +457,10 @@ it("should be focused out", () => {
     component.name.dirty = true;
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
+
+    component.name.value = 'name';
+    component.name.errorCode='fieldMustBeFewerChars';
+    expect(component.validateNameBlur()).toBeFalsy();
 
     component.allWbsHierarchyNames.push('new');
     component.name.value = 'new';
@@ -508,6 +524,10 @@ it("should be focused out", () => {
     stepIndicator = component.stepIndicator;
     expect(stepIndicator).toBe(22);
 
+    component.step = 3;
+    stepIndicator = component.stepIndicator;
+    expect(stepIndicator).toBe(0);
+
     component.firstStep = 1;
     component.lastStep = 3;
     component.step = 1;
@@ -521,6 +541,10 @@ it("should be focused out", () => {
     component.step = 3;
     stepIndicator = component.stepIndicator;
     expect(stepIndicator).toBe(33);
+
+    component.step = 4;
+    stepIndicator = component.stepIndicator;
+    expect(stepIndicator).toBe(0);
   })
 
   it('should be able to get current step is First or Last', () => {
@@ -550,6 +574,10 @@ it("should be focused out", () => {
     component.step=2;
     component.initializePanelFocus();
 
+     component.allowFlat=false;
+    component.createHierarchyOfWbsTypes=false;
+    component.step=3;
+    component.initializePanelFocus();
     expect(spy).toHaveBeenCalled();
 
   })
