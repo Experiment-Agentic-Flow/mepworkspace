@@ -494,7 +494,7 @@ export class CostLibrarySettingsComponent {
         if (!this.centerName.hasError && !this.centerName.hasChanges) {
             this.editingCenterId = undefined;
             if (event) {
-                // Prevent side panel from receiving the event and closing it
+                // Prevent side panel from receiving the event and hence closing it
                 event.stopPropagation();
             }
         }
