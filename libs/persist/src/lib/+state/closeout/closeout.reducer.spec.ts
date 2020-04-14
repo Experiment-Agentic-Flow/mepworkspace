@@ -1,6 +1,6 @@
-import { LaborLoaded } from './closeout.actions';
+import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel, FinalPricingAdjustmentResponse } from '@hcworkspace/data-models/estimate-models';
 
 describe('Closeout Reducer', () => {
   const getCloseoutId = it => it['id'];
@@ -37,6 +37,29 @@ describe('Closeout Reducer', () => {
       expect(result.labor).toBeTruthy();
       expect(result.labor.id).toBe('PRODUCT-zzz');
     });
+
+    it('should update state after adjusting rental equipment', () => {
+      const payload : FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100};
+      const action = new RentalEquipmentUpdated(payload);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.finalPricing.rentalEquipmentPricing.adjustment).toEqual(1);
+    });
+
+    it('should update state after adjusting general expense', () => {
+      const payload : FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100};
+      const action = new GeneralExpenseUpdated(payload);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.finalPricing.generalExpensePricing.adjustment).toEqual(1);
+    });
+
+    it('should update state after adjusting subcontractor', () => {
+      const payload : FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100};
+      const action = new SubContractorUpdated(payload);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.finalPricing.subContractorsPricing.adjustment).toEqual(1);
+    });
+
+
   });
 
   describe('unknown action', () => {

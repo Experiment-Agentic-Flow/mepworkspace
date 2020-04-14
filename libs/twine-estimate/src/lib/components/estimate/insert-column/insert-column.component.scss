@@ -1,0 +1,10 @@
+.category-focus {
+  outline: none;
+  &:focus {
+    background-color: #cfe1ee;
+  }
+  &:hover {
+    background-color: #e4e4e6;
+  }
+}
+

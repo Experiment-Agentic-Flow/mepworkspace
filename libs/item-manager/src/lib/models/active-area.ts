@@ -1,5 +1,6 @@
 ﻿export enum ActiveArea {
   ItemLibrary,
   AssemblyLibrary,
-  TakeoffLists
+  TakeoffLists,
+  ItemLists
 }

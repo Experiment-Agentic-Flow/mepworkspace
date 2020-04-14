@@ -1,0 +1,77 @@
+<div class="row h-100" #insertColumnContainer>
+  <div class="col h-100">
+    <div class="row" style="min-height: 56px; background-color: #363545; color: white; font-size: 18px;">
+      <div class="col p-4">
+        <div class="row align-items-center">
+          <div class="col text-truncate">
+            Select Fields to Insert
+          </div>
+          <div class="col-auto">
+            <primary-button [id]="'insertColumnAdd'" text="Apply" [disabled]="selectedColumns?.length == 0"
+              [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onInsertColumn()"></primary-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="height: calc(100% - 66px);">
+      <div class="col h-100 p-3" style="background-color: #EAEAEF;">
+        <div class="card h-100 scroll-box">
+          <div class="card-body p-0">
+            <div class="row" *ngFor="let category of categories">
+              <div class="col">
+                <div class="row pl-2 category-focus align-items-center" tabindex="0"
+                  (click)="category.isExpanded = !category.isExpanded" click-on-enter-or-space
+                  style="min-height: 40px; font-size: 14px; cursor: pointer;"
+                  (keydown)="onColumnCategoryKeyDown($event, 'category', category)">
+                  <div class="col-auto" style="width: calc(100% - 24px); outline: none;">
+                    <div class="row align-items-center">
+                      <div class="col-auto">
+                        <i id="costcategory-icon" [ngClass]="category.icon" style="font-size: 24px; color: #595867"></i>
+                      </div>
+                      <div class="col-auto pl-2 text-truncate" [title]="category?.category"
+                        style="width: calc(100% - 24px); color: #363545;">
+                        {{ category?.category }}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <i id="expand-collapse-icon"
+                      [ngClass]="'ticons ticons-' + (category?.isExpanded ? 'chevron_down' : 'chevron_right')"
+                      style="font-size: 24px; color: #595867"></i>
+                  </div>
+                </div>
+                <ng-container *ngIf="category.isExpanded">
+                  <div class="row align-items-center" *ngFor="let column of insertColumns[category?.category]"
+                    style="min-height: 40px; font-size: 14px; cursor: pointer;" click-on-enter-or-space
+                    [ngClass]="column.isAdded ? 'category-focus-disabled':'category-focus'" tabindex=" 0"
+                    (click)="column.isChecked = !column.isChecked"
+                    (keydown)="onColumnCategoryKeyDown($event, 'column')">
+                    <div class="col text-truncate" style="margin-left: 15px; color: #363545">
+                      <div class="row">
+                        <div class="col-auto" style="width: 40px;">
+                          <custom-checkbox *ngIf="!column?.isAdded; else addedCheckBox;" [id]="column?.binding"
+                            [value]="column?.binding" [checked]="column.isChecked" noFocus="true">
+                          </custom-checkbox>
+                          <ng-template #addedCheckBox>
+                            <custom-checkbox [id]="column?.binding" [value]="column?.binding" [checked]="true"
+                              noFocus="true" [disabled]="true">
+                            </custom-checkbox>
+                          </ng-template>
+                        </div>
+                        <div class="col text-truncate" [title]="column?.headerName">
+                          {{ column?.headerName }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<i id="insertColumnCancel" class="ticons ticons-cancel" tabindex="0" (click)="onClose()" click-on-enter-or-space
+  style="left: 95%;position:absolute;top: -11px;color: white;font-size: 24px; cursor: pointer;"></i>

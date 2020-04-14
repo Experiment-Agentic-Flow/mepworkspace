@@ -8,7 +8,6 @@ import { NavigationElement } from '../../models/navigation-list.model';
   styleUrls: ['./navigation-sidebar.component.scss']
 })
 export class NavigationSidebarComponent implements OnInit {
-
   @Input() navData: NavigationElement[];
   @Output() itemSelected = new EventEmitter<ActiveArea>();
 
