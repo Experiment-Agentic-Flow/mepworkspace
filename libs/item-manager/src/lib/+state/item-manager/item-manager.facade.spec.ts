@@ -72,7 +72,7 @@ describe('ItemManagerFacade', () => {
     })
   });
 
-  fdescribe('Selected Area', () => {
+  describe('Selected Area', () => {
     it('should dispatch an action to set selected area', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
@@ -82,7 +82,7 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  fdescribe('Selected Item', () => {
+  describe('Selected Item', () => {
     it('should dispatch an action to set selected item', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
