@@ -148,6 +148,13 @@ export class SystemsPage {
         })
     }
 
+    async isBeginTakeoffButtonEnabled(): Promise<void> {
+        await this.beginTakeoffButton.isEnabled().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
 
     async isRemoveThisSystemButtonClickable(): Promise<boolean> {
         return await this.removeThisSystemButton.isEnabled().then(() => {

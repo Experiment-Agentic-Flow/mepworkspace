@@ -3,19 +3,25 @@ import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWa
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { DeleteDrawingPopUpPage } from './delete-drawing-pop-up.page';
 import { SystemsPage } from '../../systems/pages/systems.page';
+import { ScheduleItemsPage } from '../../estimate-setup/schedule-items/pages/schedule-items.page';
 
 const path = require('path');
 const dateFormat = require('dateformat');
 const pathToDrawings = '../../../../test-data/pdf-drawings/';
 
 export class DrawingsPage {
-    static pageURL = browser.baseUrl + '/drawings';
+    static pageURL = browser.baseUrl + '/estimate-setup/drawings';
 
     drawingList = browser.element(by.id('drawing-list'));
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
     clearSearchBoxIcon = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
-    selectSystemsButton = browser.element(by.id('select-systems-button'));
+    //selectSystemsButton = browser.element(by.id('select-systems-button'));  This refers to Next:Systems button
+    selectDrawingsLink = browser.element(by.id('Drawings'));
+    selectScheduledItemsButton = browser.element(by.id('Schedule Items'));
+    selectSystemsLink = browser.element(by.id('Systems'));
+    nextScheduleItemsButton = browser.element(by.id('select-systems-button'));  // This id does not seem to be relevant in naming, need to ask developer to get this rectified ASAP
+    nextSystemsButton = browser.element(by.id('btnNextSystems'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text', 'Browse files'));
     allDrawingRows = this.drawingList.element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-container"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]')).all(by.css('div[class="dx-item dx-list-item"]'));
@@ -33,7 +39,7 @@ export class DrawingsPage {
     getDrawingThumbnailElement(rowNumber): ElementFinder { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
     getDrawingNameElement(rowNumber): ElementFinder { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-name"]')); };
     getDrawingUploadedDateElement(rowNumber): ElementFinder { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-upload-date"]')); }
-    getEditDrawingButtonElement(rowNumber): ElementFinder { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-begin-edit-button"]')); };
+    getEditDrawingButtonElement(rowNumber): ElementFinder { return this.getDrawingRowElement(rowNumber).element(by.id('iconEditDrawing')); };
     getEditDrawingNameInputBoxElement(rowNumber): ElementFinder { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-name-input"]')); };
     getDeleteDrawingButtonElement(rowNumber): ElementFinder { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber): ElementFinder { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
@@ -124,7 +130,13 @@ export class DrawingsPage {
     }
 
     async clickEditDrawingButton(rowNumber): Promise<void> {
+        await browser.executeScript("arguments[0].scrollIntoView()", this.getEditDrawingButtonElement(rowNumber));
+        await browser.actions().mouseMove(this.getEditDrawingButtonElement(rowNumber)).perform();
         await this.getEditDrawingButtonElement(rowNumber).click();
+        const editDrawingInputBoxDisplayed = await this.isEditDrawingInputBoxDisplayed(rowNumber);
+        if(editDrawingInputBoxDisplayed === false){
+            await this.getEditDrawingButtonElement(rowNumber).click();
+        }
         await browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
     }
 
@@ -186,6 +198,7 @@ export class DrawingsPage {
         const uploadedDrawingNames = [];
         const noOfDrawings = await this.allDrawingNames.count();
         for(let i=0; i<=noOfDrawings-1; i++){
+            await browser.executeScript("arguments[0].scrollIntoView()", this.allDrawingNames.get(i));
             await browser.actions().mouseMove(await this.allDrawingNames.get(i)).perform();
             const drawingName = await this.allDrawingNames.get(i).getText();
             uploadedDrawingNames.push(drawingName);
@@ -219,8 +232,15 @@ export class DrawingsPage {
 
     async clickSelectSystemButton(): Promise<void> {
         const systemsPage = new SystemsPage();
-        await this.selectSystemsButton.click();
+        await this.selectSystemsLink.click();
         await browserWaitUntilElementIsClickable(systemsPage.addSystemButton, 120000);
+    }
+
+    async clickNextScheduleItemsButton(): Promise<void> {
+        const scheduleItemsPage = new ScheduleItemsPage();
+
+        await this.selectScheduledItemsButton.click();
+        await browserWaitUntilElementIsClickable(scheduleItemsPage.selectSystemsButton, 120000);
     }
 
     async clickDrawingThumbnail(rowNumber): Promise<void> {
