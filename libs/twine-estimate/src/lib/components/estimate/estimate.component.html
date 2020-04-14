@@ -38,7 +38,7 @@
         <!-- Estimate grid -->
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
-          (initialized)="initializeGrid(flex)" [autoRowHeights]="true">
+          (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)" [autoRowHeights]="true">
           <wj-flex-grid-column *ngFor="let column of _viewState.estimateColumns; let i = index;"
             [visible]="!column.hidden" [isReadOnly]="column.readonly" [binding]="column?.binding"
             [maxLength]="column?.maxLength" [header]="column.headerName" [allowSorting]="column.allowSorting"
@@ -82,7 +82,7 @@
               <div class="row" [id]="'cell' + column.binding">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
                   [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
-                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : item[column.binding] }}
+                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : (item['id'] !== ''? item[column.binding] : '') }}
                 </div>
               </div>
             </ng-template>

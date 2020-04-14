@@ -124,18 +124,46 @@ export class ViewState {
     }
 
     result['createdDate'] = estimate.createdDate;
+    // id is required to tell blank rows from real ones
+    result['id'] = estimate.id;
 
     return result;
   }
 
   addData(estimates: EstimateItem[]) {
-    this._estimates.push(...estimates);
-    if (this.data && this.data.length > 0) {
-      this.data = [...this.data, ...estimates.map(estimate => this.setUpGridRow(estimate))];
+    let tempItems: EstimateItem[] = [];
+    let tempData: any[] = [];
+
+    // Backup real ones
+    this._estimates.forEach(ei => {
+      if (ei.id !== '') {
+        tempItems.push(ei);
+      }
+    });
+    this.data.forEach(obj => {
+      if (obj['id'] !== '') {
+        tempData.push(obj);
+      }
+    });
+
+    // Add new ones (real or blank)
+    tempItems.push(...estimates);
+    tempData = [...tempData, ...estimates.map(estimate => this.setUpGridRow(estimate))];
+
+    // Pad blanks if needed
+    let diff = ViewState.maxBlankRows - tempItems.length;
+    if (diff > 0) {
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        ei.id = '';
+        tempItems.push(ei);
+        tempData.push(this.setUpGridRow(ei))
+      }
     }
-    else {
-      this.data = [...estimates.map(estimate => this.setUpGridRow(estimate))];
-    }
+
+    // Assign back
+    this._estimates = tempItems;
+    this.data = [...tempData];
   }
 
   getEstimateColumns(): EstimateItemColumn[] {
@@ -473,6 +501,23 @@ export class ViewState {
         this.estimateColumns = [...this.estimateColumns, ...insertColumns]
       }
       this.setUpGridData();
+    }
+  }
+
+  // Blank rows
+  static maxBlankRows: number = 100;
+
+  addBlankRows(numItems: number) {
+    const diff = ViewState.maxBlankRows - numItems;
+    if (diff > 0) {
+      const blanks: EstimateItem[] = [];
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        // Blanks have empty id
+        ei.id = '';
+        blanks.push(ei);
+      }
+      this.addData(blanks);
     }
   }
 }
