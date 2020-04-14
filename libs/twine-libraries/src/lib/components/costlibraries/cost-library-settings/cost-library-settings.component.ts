@@ -490,7 +490,7 @@ export class CostLibrarySettingsComponent {
         }, 250);
     }
 
-    onEditorFocusOut(event: FocusEvent) {
+    onEditorFocusOut(event: FocusEvent = undefined) {
         if (!this.centerName.hasError && !this.centerName.hasChanges) {
             this.editingCenterId = undefined;
             if (event) {
