@@ -305,7 +305,7 @@ describe('ProductSelectorShellComponent', () => {
       // when warning is changed in state, the subscribe from setError will be triggerd
       store.setState({
         ...mockedState,
-        Error: { error: null, warning: mockedWarning }
+        Error: { ...mockedState.Error, warning: mockedWarning }
       });
 
       expect(
