@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ViewEncapsulation } from "@angular/core"
+import { Component, Output, EventEmitter, ViewEncapsulation, Input } from "@angular/core"
 import { Key } from '@grapecity/wijmo';
 import { ChipLiteComponent } from "./chip-lite.component";
 
@@ -15,6 +15,8 @@ import { ChipLiteComponent } from "./chip-lite.component";
     encapsulation: ViewEncapsulation.None
 })
 export class ChipLiteDeleteComponent extends ChipLiteComponent{
+
+    @Input() isReadOnly: boolean = true;
 
     /**
      * Raised when a delete has been requested.

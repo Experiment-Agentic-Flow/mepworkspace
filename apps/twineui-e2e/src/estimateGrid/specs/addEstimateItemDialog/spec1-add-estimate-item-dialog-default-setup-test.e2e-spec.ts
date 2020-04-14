@@ -3,23 +3,21 @@ import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navi
 import { CreateEstimateUtil } from "../../../estimateCreationWizard/utils/create-estimate-helper.util";
 import { NavigateToAnEstimateUtil } from "../../../estimateLandingPage/utils/navigation-helper.util";
 import { EstimateGridPage } from "../../pages/estimate-grid.page";
+import { EstimateGridGlobals } from "../../../globals/estimate-grid-globals";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 
-const jsonEstimateGridData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
+const jsonEstimateGridData = require('../../testData/data.json');
+const jsonCommon = require('../../../common/testData/data.json');
 
 describe("Verify the default setup of Add Estimate Item dialog", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-    await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.clickAddItemsButton();
+    await estimateGridPage.createNewEstimateAndClickAddItemsButton();
   });
 
   afterAll(async () => {
@@ -36,7 +34,8 @@ describe("Verify the default setup of Add Estimate Item dialog", () => {
   });
 
   it("Test03 - In the left pane, appropriate WBS tree should be populated", async () => {
-    expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(jsonEstimateGridData.wbsTreeInCollapsedState.uniFormat);
+    await estimateGridPage.getParentWorkBreakdownsOfASelectedWBSHeader(jsonCommon.sampleCLAndWBSes.wbses[0], 1);
+    expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane);
   });
 
   it("Test04 - In the left pane, WBS tree should be in the collapsed state by default", async () => {
