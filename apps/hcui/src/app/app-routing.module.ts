@@ -24,9 +24,8 @@ import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-se
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
-import { ItemManagerGuard } from 'libs/item-manager/src/lib/services/item-manager.guard';
-import { ItemManagerComponent } from 'libs/item-manager/src/lib/containers/item-manager/item-manager.component';
-import { TakeoffListsContentComponent } from 'libs/item-manager/src/lib/components/takeoff-lists/takeoff-lists-content/takeoff-lists-content.component';
+import { itemManagerRoutes, ItemManagerGuard, TakeoffListManagementGuard } from '@hcworkspace/item-manager';
+
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -74,24 +73,16 @@ const appRoutes: Routes = [
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-    { 
-        path: 'itemmanager', // This path is so we can have an empty itemmanager path and use the same path (directly below)
-        redirectTo: 'itemmanager/',
-        pathMatch: 'full'
+    {
+        path: 'itemmanager',
+        children: [...itemManagerRoutes],
+        canActivate: [ItemManagerGuard]
     },
-    { 
-        path: 'itemmanager/takeofflists', // This path is so we can have an empty itemmanager path and use the same path (directly below)
-        component: TakeoffListsContentComponent,
-    },
-    {   
-        path: 'itemmanager/:folderId', 
-        component: ItemManagerComponent,
-        canActivate: [MepFeatureGuard, ItemManagerGuard] 
-    },
-    {   
-        path: 'itemmanager/lists/:listId', 
-        component: ItemManagerComponent,
-        canActivate: [MepFeatureGuard, ItemManagerGuard]
+    {
+        path: 'takeofflists',
+        redirectTo: 'itemmanager/takeofflists',
+        pathMatch: 'full',
+        canActivate: [TakeoffListManagementGuard]
     },
     {
         path: 'estimate-setup',

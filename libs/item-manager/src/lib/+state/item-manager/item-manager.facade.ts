@@ -13,6 +13,7 @@ export class ItemManagerFacade {
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
   takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
+  activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea))
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -34,9 +35,10 @@ export class ItemManagerFacade {
 
   setSelectedArea(area: ActiveArea) {
     this.store.dispatch(ItemManagerActions.setActiveArea(area));
-  }
+  } 
 
   setSelectedItem(itemId: string) {
     this.store.dispatch(ItemManagerActions.setSelectedItem(itemId));
   }
+
 }

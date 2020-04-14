@@ -1,5 +1,5 @@
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { promise, browser } from "protractor";
+import { browser } from "protractor";
 import { formatNumber } from "@angular/common";
 
 export async function calculateTotalLaborForRow(row): Promise<string> {

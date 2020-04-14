@@ -15,8 +15,8 @@
               <breadcrumb id="wbs-breadcrumb" class="section-title" [items]="breadcrumbItems"></breadcrumb>
               <!-- font buttons -->
               <icon-button id="wbs-settings" fontIcon="true" shouldShowCircle="false" icon="settings"
-                class="library-icon" title="{{'settings' | transloco}}" style="margin-right: 15px" (onButton)="openSettings()"
-                [disabled]="showSettings">
+                class="library-icon" title="{{'settings' | transloco}}" style="margin-right: 15px"
+                (onButton)="openSettings()" [disabled]="showSettings">
               </icon-button>
               <!-- Action buttons -->
               <primary-button class="section-action" [id]="'wbs-level-add'" [disabled]="hasWbsError"
@@ -57,13 +57,10 @@
       <div class="col-auto" style="width: 130px">
       </div>
     </div>
-    <div class="contanier scroll-bar-wrap" style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);"
-      *ngIf="wbsLoaded">
-      <div id="wbs-hierarchy-rows" class="scroll-box">
-        <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
-          [parentWbses]="wbses" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
-      </div>
-      <!-- For TypeScript strings -->
+    <div class="contanier scroll-box" id="wbs-hierarchy-rows"
+      style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);" *ngIf="wbsLoaded">
+      <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
+        [parentWbses]="wbses" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
     </div>
 
     <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" (close)="onCloseSettings()"

@@ -106,7 +106,15 @@
                     </p>
 
                     <div *ngIf="costCenters" class="d-flex flex-row flex-wrap">
-                        <chip-lite-delete *ngFor="let center of costCenters" id="{{center.id}}-costCenter" class="m-1" [label]="center.name" (delete)="onRemoveCostCenter(center)"></chip-lite-delete>
+                        <ng-container *ngFor="let center of costCenters">
+                            <chip-lite-delete *ngIf="editingCenterId != center.id" id="{{center.id}}-costCenter" class="m-1" [label]="center.name" [isReadOnly]="false"
+                                (delete)="onRemoveCostCenter(center)" (dblclick)="onDoubleClick(center)">
+                            </chip-lite-delete>
+                            <text-input *ngIf="editingCenterId == center.id" [id]="'center-editor'" isBubbleErrorToolTip="true"
+                                [textInput]="centerName" [maxLength]="maxCostCenterNameLength + 1" placeHolder="" [isCssMedium]="true"
+                                (editingComplete)="applyChanges()" (focusout)="onEditorFocusOut()">
+                            </text-input>
+                        </ng-container>
                     </div>
                 </div>
             </div>

@@ -14,8 +14,8 @@ exports.config = {
         username: '',
         password: '',
         // baseUrl:  'http://localhost:4200/'
-        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
+        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -161,19 +161,22 @@ exports.config = {
         // './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
 
         // './src/**/specs/addEstimateItemDialog/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec2-cl-and-wbs-dropdown-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec5-cl-items-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec6-cl-items-non-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec7-edit-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec8-blank-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec9-max-length-check-item-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec10-description-allowed-characters-check-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec11-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec12-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec13-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/addEstimateItemDialog/spec14-add-button-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec2-cl-and-wbs-selection-and-its-impact-in-the-left-pane-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec3-cl-dropdown-deleted-cost-center-and-cl-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec4-wbs-dropdown-deleted-wbs-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec5-blank-left-pane-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec6-select-minor-from-left-pane-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec7-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec8-cl-items-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec9-cl-items-non-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec10-edit-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec11-blank-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec12-max-length-check-item-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec13-description-allowed-characters-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec14-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec15-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec16-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec17-add-button-add-estimate-item-dialog-test.e2e-spec.ts',
 
         // './src/**/specs/grid/spec1-available-views-dropdown-test.e2e-spec.ts',
         // './src/**/specs/grid/spec2-different-views-and-its-impact-on-the-estimate-grid-test.e2e-spec.ts',
@@ -182,8 +185,6 @@ exports.config = {
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
-        // './src/**/specs/grid/spec8-hide-unhide-est-grid-column-test.e2e-spec.ts',
-        // './src/**/specs/grid/spec9-remove-est-grid-column-test.e2e-spec.ts'
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
@@ -196,34 +197,59 @@ exports.config = {
         // "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
         // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts",
 
-        './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
-        './src/**/spec2-units-table-add-button-test.e2e-spec.ts',
-        './src/**/spec3-units-table-blank-unit-test.e2e-spec.ts',
-        './src/**/spec4-units-table-add-new-unit-test.e2e-spec.ts',
-        './src/**/spec5-units-table-unit-min-and-max-length-test.e2e-spec.ts',
-        './src/**/spec6-units-table-unit-allowed-characters-test.e2e-spec.ts',
-        './src/**/spec7-units-table-duplicate-unit-test.e2e-spec.ts',
-        './src/**/spec8-units-table-aliases-field-fundamental-checks-test.e2e-spec.ts',
-        './src/**/spec9-units-table-aliases-allowed-characters-test.e2e-spec.ts',
-        './src/**/spec10-units-table-aliases-min-max-length-test.e2e-spec.ts',
-        './src/**/spec11-units-table-aliases-duplicate-check-test.e2e-spec.ts',
-        './src/**/spec12-units-table-aliases-case-sensitive-test.e2e-spec.ts',
-        './src/**/spec13-units-table-description-max-length-test.e2e-spec.ts',
-        './src/**/spec14-units-table-description-allowed-characters-test.e2e-spec.ts',
-        './src/**/spec15-units-table-unit-type-and-system-combobox-test.e2e-spec.ts',
-        './src/**/spec16-units-table-default-conversion-unit-and-convert-to-combobox-test.e2e-spec.ts',
-        './src/**/spec17-units-table-convert-from-section-test.e2e-spec.ts',
-        './src/**/spec18-units-table-convert-to-section-test.e2e-spec.ts',
-        './src/**/spec19-units-table-edit-unit-which-is-in-use-in-another-uom-default-conversion-unit-test.e2e-spec.ts',
-        './src/**/spec20-units-table-edit-unit-which-is-in-use-in-another-uom-convert-to-test.e2e-spec.ts',
-        './src/**/spec21-units-table-delete-unit-which-is-in-use-in-another-uom-default-conversion-unit-test.e2e-spec.ts',
-        './src/**/spec22-units-table-delete-unit-which-is-in-use-in-another-uom-convert-to-unit-test.e2e-spec.ts',
-        './src/**/spec23-units-table-cannot-delete-unit-which-is-in-use-test.e2e-spec.ts',
-        './src/**/spec24-units-table-cannot-delete-unit-dialog-test.e2e-spec.ts',
-        './src/**/spec25-units-table-delete-unit-test.e2e-spec.ts',
-        './src/**/spec26-units-table-delete-unit-when-there-is-field-data-error-test.e2e-spec.ts',
-        './src/**/spec27-units-table-undo-delete-test.e2e-spec.ts',
-        './src/**/spec28-units-table-expand-collapse-unit-row-test.e2e-spec.ts'
+        // './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
+        // './src/**/spec2-units-table-add-button-test.e2e-spec.ts',
+        // './src/**/spec3-units-table-blank-unit-test.e2e-spec.ts',
+        // './src/**/spec4-units-table-add-new-unit-test.e2e-spec.ts',
+        // './src/**/spec5-units-table-unit-min-and-max-length-test.e2e-spec.ts',
+        // './src/**/spec6-units-table-unit-allowed-characters-test.e2e-spec.ts',
+        // './src/**/spec7-units-table-duplicate-unit-test.e2e-spec.ts',
+        // './src/**/spec8-units-table-aliases-field-fundamental-checks-test.e2e-spec.ts',
+        // './src/**/spec9-units-table-aliases-allowed-characters-test.e2e-spec.ts',
+        // './src/**/spec10-units-table-aliases-min-max-length-test.e2e-spec.ts',
+        // './src/**/spec11-units-table-aliases-duplicate-check-test.e2e-spec.ts',
+        // './src/**/spec12-units-table-aliases-case-sensitive-test.e2e-spec.ts',
+        // './src/**/spec13-units-table-description-max-length-test.e2e-spec.ts',
+        // './src/**/spec14-units-table-description-allowed-characters-test.e2e-spec.ts',
+        // './src/**/spec15-units-table-unit-type-and-system-combobox-test.e2e-spec.ts',
+        // './src/**/spec16-units-table-default-conversion-unit-and-convert-to-combobox-test.e2e-spec.ts',
+        // './src/**/spec17-units-table-convert-from-section-test.e2e-spec.ts',
+        // './src/**/spec18-units-table-convert-to-section-test.e2e-spec.ts',
+        // './src/**/spec19-units-table-edit-unit-which-is-in-use-in-another-uom-default-conversion-unit-test.e2e-spec.ts',
+        // './src/**/spec20-units-table-edit-unit-which-is-in-use-in-another-uom-convert-to-test.e2e-spec.ts',
+        // './src/**/spec21-units-table-delete-unit-which-is-in-use-in-another-uom-default-conversion-unit-test.e2e-spec.ts',
+        // './src/**/spec22-units-table-delete-unit-which-is-in-use-in-another-uom-convert-to-unit-test.e2e-spec.ts',
+        // './src/**/spec23-units-table-cannot-delete-unit-which-is-in-use-test.e2e-spec.ts',
+        // './src/**/spec24-units-table-cannot-delete-unit-dialog-test.e2e-spec.ts',
+        // './src/**/spec25-units-table-delete-unit-test.e2e-spec.ts',
+        // './src/**/spec26-units-table-delete-unit-when-there-is-field-data-error-test.e2e-spec.ts',
+        // './src/**/spec27-units-table-undo-delete-test.e2e-spec.ts',
+        // './src/**/spec28-units-table-expand-collapse-unit-row-test.e2e-spec.ts'
+
+        // './src/**/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        // './src/**/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
+        // './src/**/spec3-code-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec4-code-field-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec5-description-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec6-description-field-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec7-parent-level-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/spec8-child-level-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/spec9-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
+        // './src/**/spec10-wbs-delete-cofirmation-modal-delete-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/spec11-wbs-expand-collapse-validaitons-test.e2e-spec.ts',
+        // './src/**/spec12-blank-wbs-name-settings-panel-test.e2e-spec.ts',
+        // './src/**/spec13-wbs-name-settings-panel-min&max-validation-test.e2e-spec.ts',
+        // './src/**/spec14-wbs-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec15-duplicate-WBS-name-settings-panel-validations-test.e2e-spec.ts',
+        // './src/**/spec16-settings-panel-default-wbs-level-names-validations-test.e2e-spec.ts',
+        // './src/**/spec17-settings-panel-wbs-level-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec18-settings-panel-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec19-settings-panel-wbs-level-name-duplicate-check-test.e2e-spec.ts',
+        // './src/**/spec20-wbs-sort-test.e2e-spec.ts',
+        // './src/**/spec21-cannot-delete-wbs-hierarchy-modal-test.e2e-spec.ts',
+        // './src/**/spec22-cannot-delete-wbs-hierarchy1-test.e2e-spec.ts',
+        // './src/**/spec23-cannot-delete-wbs-hierarchy2-test.e2e-spec.ts',
+        // './src/**/spec24-cannot-delete-wbs-hierarchy3-test.e2e-spec.ts'
     ],
 
     suites: {
@@ -233,7 +259,7 @@ exports.config = {
     },
 
     jasmineNodeOpts: {
-        defaultTimeoutInterval: 230000
+        defaultTimeoutInterval: 2300000
     },
     onPrepare: () => {
         require('ts-node').register({
@@ -244,8 +270,8 @@ exports.config = {
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
-        // browser.get("https://dev-twine.trimbleplatform.ninja/")
-        browser.get("https://stg-twine.trimbleplatform.ninja/");
+        browser.get("https://dev-twine.trimbleplatform.ninja/")
+        // browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,

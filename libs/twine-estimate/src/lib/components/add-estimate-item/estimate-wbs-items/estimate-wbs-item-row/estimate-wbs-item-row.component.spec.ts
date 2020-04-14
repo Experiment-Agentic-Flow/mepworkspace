@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsItemRowComponent } from './estimate-wbs-item-row.component';
 import { Key } from '@grapecity/wijmo';
-import { EstimateWbsItem, AddEstimateItem } from '../../add-estimate-item';
+import { AddEstimateWbsItem } from '../../../../models/estimate-model';
 
 describe('EstimateWbsItemRowComponent', () => {
   let component: EstimateWbsItemRowComponent;
@@ -17,13 +17,13 @@ describe('EstimateWbsItemRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateWbsItemRowComponent);
     component = fixture.componentInstance;
-    component.wbs = new EstimateWbsItem();
+    component.wbs = new AddEstimateWbsItem();
     component.wbs.code = "2000";
     component.wbs.name = "Concrete Materials";
     fixture.detectChanges();    
     component.setWbs = undefined;
     fixture.detectChanges();
-    component.setWbs = new EstimateWbsItem();
+    component.setWbs = new AddEstimateWbsItem();
   });
 
   it('should create', () => {
@@ -62,18 +62,18 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   it('should validate onKeyUp Expand or collapse 1', () => {
-    component.wbs = new EstimateWbsItem();
+    component.wbs = new AddEstimateWbsItem();
     component.wbs.workBreakDownTypeId = '12345';
     component.leafWbsHierarchyId = '1234';
     component.rowClicked();
     expect(component.wbs.workBreakDownTypeId).not.toEqual(component.leafWbsHierarchyId);
     fixture.detectChanges();
 
-    component.wbs = new EstimateWbsItem();
+    component.wbs = new AddEstimateWbsItem();
     component.wbs.workBreakDownTypeId = '1234';
     component.leafWbsHierarchyId = '1234';
     component.rowClicked();
-    AddEstimateItem.wbsItem.next(component.wbs);
+    AddEstimateWbsItem.wbsItem.next(component.wbs);
     expect(component.wbs.workBreakDownTypeId).toEqual(component.leafWbsHierarchyId);
 
     const spy= spyOn(component, 'rowClicked');
@@ -90,7 +90,7 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   it('should check background color', () => {
-    let wbs = new EstimateWbsItem();
+    let wbs = new AddEstimateWbsItem();
     wbs.isSelected = true;
     wbs.levelNo = 1;
     component.setWbs = wbs;
@@ -121,7 +121,7 @@ describe('EstimateWbsItemRowComponent', () => {
     component.getRowBackroundColor();
     expect(component.focused).toBeTruthy()
 
-    component.wbs = new EstimateWbsItem();
+    component.wbs = new AddEstimateWbsItem();
     component.wbs.isSelected = true;
     component.wbs.levelNo = 1;
     component.focused = false;

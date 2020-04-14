@@ -1,20 +1,14 @@
-import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
+import { browser, by, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
 import { PricedItemsGridColumns } from './priced-items.page';
-import { browserWaitUntilVisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
 export class GroupingDropDownList {
     pricedItemsGrid = browser.element(by.id('priced-items-grid'));
 
-    getGroupSelectBox(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('[id="group-select-' + groupLevel + '"]')) };
-    getClearGroupIcon(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('[id="group-clear-' + groupLevel + '"]')) };
+    private getGroupSelectBox(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('[id="group-select-' + groupLevel + '"]')) };
+    private getClearGroupIcon(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('[id="group-clear-' + groupLevel + '"]')) };
     getAllGroupByColumnElementsInDropDownList(groupLevel: number): ElementArrayFinder {
         return this.getGroupSelectBox(groupLevel).all(by.css('div[class^="ng-option"]'));
     };
-
-    async getNumberOfGroupByColumnsInDropDownList(groupLevel: number) {
-        const noOfAllGroupByColumns = await this.getAllGroupByColumnElementsInDropDownList(groupLevel).count();
-        return noOfAllGroupByColumns - 1;
-    }
 
     async groupByColumn(column: PricedItemsGridColumns, groupLevel: number) {
         await this.clickGroupSelectBox(groupLevel);
