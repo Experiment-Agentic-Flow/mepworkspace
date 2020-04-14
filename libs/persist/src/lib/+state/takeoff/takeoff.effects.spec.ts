@@ -156,7 +156,7 @@ describe('TakeoffEffects', () => {
       });
 
       const takeoffService = TestBed.get(TakeoffService);
-      takeoffService.saveTakeoffRecords = jasmine.createSpy('saveTakeoffRecords');
+      spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(cold('a|', {}));
 
       effects = TestBed.get(TakeoffEffects);
 
@@ -178,6 +178,8 @@ describe('TakeoffEffects', () => {
 
       const takeoffService = TestBed.get(TakeoffService);
       spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(cold('#', {}, 'error!'));
+
+      effects = TestBed.get(TakeoffEffects);
 
       expect(effects.saveTakeoff$).toBeObservable(
         hot('a', {
