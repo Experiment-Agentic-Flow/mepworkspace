@@ -1,13 +1,10 @@
-import {ActiveArea} from '../../models/active-area';
+import { ActiveArea } from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
-import { ActivatedRoute, Router } from '@angular/router';
-import { of, Observable } from 'rxjs';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
 
@@ -38,18 +35,18 @@ export class ItemManagerComponent implements OnInit {
   activeArea: ActiveArea;
   activeComponent: ItemManagerChildComponent;
 
-  constructor(
-    private itemManagerFacade: ItemManagerFacade,
-    private translocoService: TranslocoService,
-    private router: Router,
-    private route: ActivatedRoute) {
-      
-      
+  constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     this.navDataItems = [
       {
         path: "/itemmanager",
         name: this.translocoService.translate('sidebar.itemLibrary'),
         area: ActiveArea.ItemLibrary,
+        childElements: []
+      },
+      {
+        path: "/takeofflists",
+        name: this.translocoService.translate('sidebar.takeoffLists'),
+        area: ActiveArea.TakeoffLists,
         childElements: []
       }
     ]
@@ -57,41 +54,39 @@ export class ItemManagerComponent implements OnInit {
 
   ngOnInit() {
     this.itemManagerFacade.currentFolderInfo$
-    .pipe(takeWhile(() => this.alive))
-    .subscribe(ItemManagerObject => {
-      this.populateBreadcrumbs(ItemManagerObject);
-    });
-   
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(ItemManagerObject => {
+        this.populateBreadcrumbs(ItemManagerObject);
+      });
+
     this.itemManagerFacade.activeArea$.pipe(
       takeWhile(() => this.alive))
       .subscribe((activeArea) => {
         this.showList = activeArea === ActiveArea.ItemLists;
-    });
-
+      });
   }
 
-
-  onActivate(componentReference) { 
-    //get a reference to the component instatiated in the router outlet
+  onActivate(componentReference) {
     this.activeComponent = componentReference;
     componentReference.itemSelected.subscribe((selectedItem) => {
-        this.activeElement = selectedItem;
-   });
- }
+      this.activeElement = selectedItem;
+    });
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
- 
+
   populateBreadcrumbs(ItemManagerObject: ItemManagerObject) {
     let crumbs = [];
-    for(let i = ItemManagerObject.parentFolders.length - 1; i >=0; i--) {
+    for (let i = ItemManagerObject.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
         name: ItemManagerObject.parentFolders[i].name,
         path: (i == ItemManagerObject.parentFolders.length - 1) ? '/itemmanager/' : '/itemmanager/' + ItemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
       })
     }
 
-      this.breadcrumbArray = crumbs;
+    this.breadcrumbArray = crumbs;
   }
 
   editButtonClick() {
@@ -109,9 +104,8 @@ export class ItemManagerComponent implements OnInit {
   newItemListButtonClick() {
     this.activeComponent.addItem("itemList");
   }
-  
+
   setSelectedNavSideBarItem($event) {
     this.itemManagerFacade.setSelectedArea($event);
   }
-
 }
