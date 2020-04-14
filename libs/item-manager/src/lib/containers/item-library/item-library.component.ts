@@ -25,7 +25,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   isBenignClick: boolean; // clicks that are "OK" that should not deactive items, folders, modals (like when click delete button etc)
   isWindowClick: boolean; // track clicks that should trigger deactivate items, folders, modals, etc
   currentFolderId: string;
-  hasNewElement: boolean; // controls auto-scrolling when new element is present
+  hasNewElement = false;
   modalParameters: any;
 
   childFolders: ItemManagerObject[];
@@ -41,7 +41,6 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     private translocoService: TranslocoService,
     private router: Router,
     private route: ActivatedRoute) {
-    this.hasNewElement = false;
   }
 
   ngOnInit() {
@@ -344,7 +343,5 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     }
     else
       return;
-
   }
-
 }
