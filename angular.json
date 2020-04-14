@@ -1741,6 +1741,37 @@
           }
         }
       }
+    },
+    "work-breakdown-structures": {
+      "projectType": "library",
+      "root": "libs/work-breakdown-structures",
+      "sourceRoot": "libs/work-breakdown-structures/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/work-breakdown-structures/tsconfig.lib.json",
+              "libs/work-breakdown-structures/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/work-breakdown-structures/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/work-breakdown-structures/src/test.ts",
+            "tsConfig": "libs/work-breakdown-structures/tsconfig.spec.json",
+            "karmaConfig": "libs/work-breakdown-structures/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
