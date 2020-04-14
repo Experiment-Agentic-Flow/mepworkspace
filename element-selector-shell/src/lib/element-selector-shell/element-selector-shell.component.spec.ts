@@ -441,6 +441,14 @@ describe('ElementSelectorShellComponent', () => {
         expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(
           sendErrorInfoCalledTimes
         );
+        if (sendErrorInfoCalledTimes === 1) {
+          expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledWith(
+            mockedError.status.toString(),
+            mockedError.status === 404
+              ? AptrinsicService.tagWarning
+              : AptrinsicService.tagError
+          );
+        }
       }
     );
 
@@ -459,6 +467,7 @@ describe('ElementSelectorShellComponent', () => {
         });
 
         // Should see why is called multiple times
+        // expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(sendErrorHandlingInfoCalledTimes);
         expect(
           (component as any).handlerService.toggleWarning
         ).toHaveBeenCalled();
