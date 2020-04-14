@@ -17,7 +17,7 @@ import { ItemManagerChildComponent } from '../../models/item-manager-child-compo
 export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   @ViewChild("ItemManagerModal", {static: false}) modal: DxPopupComponent;
 
-  @Output() itemSelected: EventEmitter<any> = new EventEmitter();
+  itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
   activeElement: string;
