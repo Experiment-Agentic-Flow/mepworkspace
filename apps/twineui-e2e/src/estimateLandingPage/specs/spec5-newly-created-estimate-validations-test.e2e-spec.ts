@@ -23,6 +23,7 @@ describe("Newly created Estimate Validations", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
+    await leftNavigationPage.selectEstimatesFromLeftNav();
   });
 
   beforeEach(async () => {

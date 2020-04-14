@@ -41,8 +41,11 @@ export class CreateNewLibraryUtil {
   };
 
   public async createNewLibrary() {
+    await browser.sleep(2000);
     await costLibraryCardsPage.clickAddCostLibraryButton();
+    await costLibraryCreationPage.getCostLibraryName();
     await costLibraryCreationPage.clickCostLibraryCreateButton();
+    await itemsPage.clickBreadCrumb();
   };
 
 
