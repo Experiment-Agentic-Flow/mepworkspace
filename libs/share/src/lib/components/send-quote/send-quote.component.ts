@@ -39,6 +39,8 @@ export class SendQuoteComponent implements OnInit {
   }
 
   cancelSendQuote(){
+    this.attachedFiles = []; // Clear out our copy of the attached files
+    this.updateTotalFileSize(); // Update total file size (should be 0)
     this.closeSendQuotePanel.emit("close");
     this.isTranslationNeeded = true;
   }
