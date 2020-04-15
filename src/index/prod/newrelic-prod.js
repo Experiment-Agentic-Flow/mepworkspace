@@ -1,5 +1,10 @@
 window.NREUM || (NREUM = {});
-NREUM.init = { distributed_tracing: { enabled: true } };
+NREUM.init = {
+  distributed_tracing: {
+    enabled: true,
+    allowed_origins: ['https://stb-mepschemadataservice.mepdevelopment.com']
+  }
+};
 window.NREUM || (NREUM = {}),
   (__nr_require = (function(t, e, n) {
     function r(n) {
