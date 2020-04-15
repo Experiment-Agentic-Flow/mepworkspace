@@ -26,7 +26,7 @@ export class SendQuoteComponent implements OnInit {
 
   vendorList;
   attachedFiles: File[] = []; // Separate array of the raw (pre-base64 conversion) "File" types so we can keep track of their size
-  totalFileSizeMB;
+  totalFileSizeMB = 0;
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
 
@@ -56,6 +56,8 @@ export class SendQuoteComponent implements OnInit {
   sendQuote() {
     this.sendQuotePanel.emit(this.sendQuoteModel);
     this.isTranslationNeeded = true;
+    this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
+    this.updateTotalFileSize(); // Update total file size (should be 0)
   }
 
   addVendor() {
