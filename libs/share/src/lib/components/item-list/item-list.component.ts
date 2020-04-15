@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'mep-item-list',
@@ -6,22 +6,23 @@ import { Component, OnInit, Input } from '@angular/core';
   styleUrls: ['./item-list.component.scss']
 })
 export class ItemListComponent implements OnInit {
-  @Input() displayProperty: string;
+  @Input() listStyle: string; /* can only be 'card' or 'tile */
   @Input() items: any[];
-  @Input() icon: string = 'folder' || 'list'
+  @Input() activeElement: string;
+  @Input() title: string;
+  @Input() cssClass: string = 'folder' || 'list';
+  @Output() setActiveElement = new EventEmitter(); //emits an event with item.id when an item is selected
+  constructor() {}
 
-  constructor() {
+  ngOnInit() {}
+
+  selectActiveElement = (selectedItemId: string) => this.setActiveElement.emit(selectedItemId);
+
+  get isCardView() {
+    return this.listStyle === 'card';
   }
 
-  ngOnInit() {
-  }
-
-  getIconClass() {
-    switch(this.icon) {
-      case 'list':
-        return 'ticons-list';
-      default:
-        return 'ticons-image_outline';
-    }
+  get isTileView() {
+    return this.listStyle === 'tile';
   }
 }
