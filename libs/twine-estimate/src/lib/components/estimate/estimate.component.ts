@@ -72,6 +72,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.takeoffItems = result.auditList;
         if (this.takeoffItems) {
           this._viewState.estimates = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
+          // If less
+          this._viewState.addBlankRows(this.takeoffItems.length);
         }
       }
     })
@@ -213,6 +215,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
       //Dont remove commented below. Need for future use.
       this.estimateAddItem.initialize();
       this.estimateAddItemPopup.show();
+    }
+  }
+
+  itemsSourceChangedHandler() { 
+    if (this.flexGrid) {
+      this.flexGrid.rows.forEach(row => {
+        const ei = row.dataItem as EstimateItem;
+        if (ei.id === "") {
+          row.isReadOnly = true;
+        }
+      });
     }
   }
 
