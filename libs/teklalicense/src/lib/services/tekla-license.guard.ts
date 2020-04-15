@@ -41,7 +41,8 @@ export class TeklaLicenseGuard implements CanActivate {
           return of(true)
         }
         else {
-          return this.buildTree();
+          this.router.navigate(['/error']);
+          return of(false);
         }
       })
     )
