@@ -37,6 +37,7 @@ import {
   SelectedItemState
 } from '../+state/es-shell.reducer';
 import * as actions from '../+state/es-shell.actions';
+import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
 
@@ -242,6 +243,7 @@ describe('ElementSelectorShellComponent', () => {
     spyOnProperty(UserConfig, 'Category').and.returnValue(
       UserConfig.PipesCategory
     );
+    spyOn((component as any).userInfoStore, 'dispatch');
 
     component.ngOnInit();
 
@@ -255,6 +257,9 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).loadEditComponent).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
+    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(
+      fromSharedActions.getUserInfo()
+    );
   });
 
   using

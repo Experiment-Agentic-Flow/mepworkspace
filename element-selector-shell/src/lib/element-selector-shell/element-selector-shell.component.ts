@@ -8,6 +8,8 @@ import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
 
 import * as fromESState from '../+state/es-shell.reducer';
+import * as fromSharedState from 'libs/shared/state/src/lib/shared-state.reducer';
+import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actions';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import {
@@ -53,6 +55,7 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeSelProps: Store<
       fromESState.SelectablePropertiesState
     >,
+    private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService,
@@ -67,6 +70,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.isPipeSelector = UserConfig.Category === UserConfig.PipesCategory;
 
+    this.setupGainsight();
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setNumberOfPropertyColumns();
@@ -74,25 +78,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setSelectedItem();
     this.loadEditComponent();
 
-    // Default user
-    const userFields: GainsightUser = {
-      // Required for logged in app users
-      id: 'unique-user-id',
-      email: 'userEmail@address.com',
-      firstName: 'John',
-      lastName: 'Smith',
-      // unix time in ms
-      signUpDate: 1522697426479
-    };
-
-    // Default account
-    const accountFields: GainsightAccount = {
-      id: 'ES', // Required
-      name: 'Element Selector',
-      Program: 'Platinum' // flat custom attributes
-    };
-
-    this.identifyService.setupAptrinsic(userFields, accountFields);
+    this.userInfoStore.dispatch(fromSharedActions.getUserInfo());
   }
 
   /**
@@ -110,6 +96,20 @@ export class ElementSelectorShellComponent implements OnInit {
         fromESShellAction.initializeFilters({ editComponent: null })
       );
     }
+  }
+
+  /**
+   * Sets the user details and
+   */
+  private setupGainsight() {
+    this.userInfoStore
+      .pipe(select(fromSharedState.getUserDetails))
+      .subscribe(user => {
+        this.identifyService.setupAptrinsic(
+          user,
+          IdentifyService.defaultESAccount
+        );
+      });
   }
 
   /**
