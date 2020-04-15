@@ -75,9 +75,7 @@ export class AppPage {
   }
 
   getTabTitleText(i: number) {
-    return element
-      .all(by.id('tab-title'))
-      .get(i);
+    return element.all(by.id('tab-title')).get(i);
   }
 
   getOkButton() {
@@ -156,15 +154,11 @@ export class AppPage {
   }
 
   getImageTabText() {
-    return element
-      .all(by.className('dx-tab-content'))
-      .get(0);
+    return element.all(by.className('dx-tab-content')).get(0);
   }
 
   get3DTabText() {
-    return element
-      .all(by.className('dx-tab-content'))
-      .get(1);
+    return element.all(by.className('dx-tab-content')).get(1);
   }
 
   getImageTab() {
@@ -250,7 +244,11 @@ export class AppPage {
   }
 
   getSelectBoxSelectedValueCategories() {
-    return this.getSelectBoxes().getAttribute('ng-reflect-value');
+    return this.getSelectBoxes()
+      .get(0)
+      .all(by.tagName('input'))
+      .get(0)
+      .getAttribute('value');
   }
 
   getSelectBoxSelectedValueDiameters() {
