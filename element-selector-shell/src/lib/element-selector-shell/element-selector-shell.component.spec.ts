@@ -56,7 +56,6 @@ describe('ElementSelectorShellComponent', () => {
   let fixture: ComponentFixture<ElementSelectorShellComponent>;
   let errorService: ErrorHandlerService;
 
-  const newValue = 'test_value';
   const noDataWarning = false;
 
   const testManufacturers = [
@@ -107,8 +106,8 @@ describe('ElementSelectorShellComponent', () => {
 
   const mockedState = {
     Error: {
-      error: newValue,
-      warning: { name: newValue, type: newValue }
+      error: null,
+      warning: null
     },
     TreeView: {
       manufacturers: testManufacturers,
@@ -380,15 +379,17 @@ describe('ElementSelectorShellComponent', () => {
 
   using
     .cases(
-      [null, undefined, 0],
-      [undefined, undefined, 0],
-      ['error', undefined, 0],
-      [{ errorMessage: 'error' }, undefined, 0],
+      [null, undefined, 0, 0, 0],
+      [undefined, undefined, 0, 0, 0],
+      ['error', undefined, 0, 0, 1],
+      [{ errorMessage: 'error' }, undefined, 0, 0, 1],
       [
         new HttpErrorResponse({ error: 'unauthorized', status: 401 }),
         JSON.stringify(
           new HttpErrorResponse({ error: 'unauthorized', status: 401 })
         ),
+        1,
+        1,
         1
       ],
       [
@@ -396,32 +397,44 @@ describe('ElementSelectorShellComponent', () => {
         JSON.stringify(
           new HttpErrorResponse({ error: 'forbidden', status: 403 })
         ),
+        1,
+        1,
         1
       ],
-      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0]
+      [
+        new HttpErrorResponse({ error: 'not found', status: 404 }),
+        undefined,
+        0,
+        1,
+        1
+      ]
     )
     .it(
       'setError',
-      (mockedError, expectedCurrentError, setErrorCodeCalledTimes) => {
-        store.setState({
-          ...mockedState,
-          Error: { error: mockedError, warning: undefined }
-        });
+      (
+        mockedError,
+        expectedCurrentError,
+        setErrorCodeCalledTimes,
+        sendErrorInfoCalledTimes,
+        handleErrorCallTimes
+      ) => {
         component.boundObjectName = 'bndObjName';
         window[component.boundObjectName] = {
           setErrorCode(param: string) {
             return param;
           }
         };
-        spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
-          () => {}
-        );
-        spyOn((component as any).handlerService, 'handleError').and.callFake(
-          () => {}
-        );
-        component.currentError = undefined;
+        spyOn(window[component.boundObjectName], 'setErrorCode');
+        spyOn((component as any).handlerService, 'handleError');
+        spyOn(component as any, 'sendErrorHandlingInfo');
 
-        (component as any).setError();
+        (component as any).currentError = undefined;
+
+        // when error is changed in state, the subscribe from setError will be triggerd
+        store.setState({
+          ...mockedState,
+          Error: { ...mockedState.Error, error: mockedError }
+        });
 
         expect(component.currentError).toEqual(expectedCurrentError);
         expect(
@@ -429,9 +442,46 @@ describe('ElementSelectorShellComponent', () => {
         ).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
         expect(
           (component as any).handlerService.handleError
-        ).toHaveBeenCalledTimes(1);
+        ).toHaveBeenCalledTimes(handleErrorCallTimes);
+        expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(
+          sendErrorInfoCalledTimes
+        );
+        if (sendErrorInfoCalledTimes === 1) {
+          expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledWith(
+            mockedError.status.toString(),
+            mockedError.status === 404
+              ? AptrinsicService.tagWarning
+              : AptrinsicService.tagError
+          );
+        }
       }
     );
+
+  using
+    .cases([null, 0], [{ name: 'warningName', type: 'warning' }, 1])
+    .it(
+      'setError - warning',
+      (mockedWarning, sendErrorHandlingInfoCalledTimes) => {
+        spyOn((component as any).handlerService, 'toggleWarning');
+        spyOn(component as any, 'sendErrorHandlingInfo');
+
+        // when warning is changed in state, the subscribe from setError will be triggerd
+        store.setState({
+          ...mockedState,
+          Error: { ...mockedState.Error, warning: mockedWarning }
+        });
+
+        // Should see why is called multiple times
+        // expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(sendErrorHandlingInfoCalledTimes);
+        expect(
+          (component as any).handlerService.toggleWarning
+        ).toHaveBeenCalled();
+        expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(
+          sendErrorHandlingInfoCalledTimes
+        );
+      }
+    );
+
   using
     .cases(
       ['place', AptrinsicService.placeButton],
@@ -455,6 +505,25 @@ describe('ElementSelectorShellComponent', () => {
         (component as any).sendSelectedItemDataToGainsight
       ).toHaveBeenCalledTimes(1);
     });
+
+  it('sendErrorHandlingInfo', () => {
+    const info = 'testInfo';
+    const type = 'testType';
+
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(
+      () => {}
+    );
+
+    (component as any).sendErrorHandlingInfo(info, type);
+
+    expect(
+      (component as any).aptrinsicService.aptrinsicTrack
+    ).toHaveBeenCalledWith(AptrinsicService.tagErrorEvent, {
+      [AptrinsicService.tagType]: type,
+      [AptrinsicService.tagInfo]: info
+    });
+  });
+
   using
     .cases([true, 1], [false, 0])
     .it('secondaryButtonMethod', (enableButtonValue, expectedCallTimes) => {

@@ -163,10 +163,24 @@ export class ElementSelectorShellComponent implements OnInit {
    */
   private setError() {
     this.storeError.pipe(select(fromESState.getError)).subscribe(error => {
-      this.handlerService.handleError(error);
-      if (!error || !error.status) {
+      if (!error) {
         return;
       }
+
+      this.handlerService.handleError(error);
+
+      if (!error.status) {
+        return;
+      }
+
+      // We should trigger error even if the error status is unauthorized or forbidden
+      const errorStatus: string = error.status.toString();
+      const type: string =
+        errorStatus === AptrinsicService.tagError404
+          ? AptrinsicService.tagWarning
+          : AptrinsicService.tagError;
+      this.sendErrorHandlingInfo(errorStatus, type);
+
       if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
         return;
       }
@@ -174,9 +188,7 @@ export class ElementSelectorShellComponent implements OnInit {
       this.currentError = JSON.stringify(error);
       const boundObjectSetErrorMethod = 'setErrorCode';
       if (window[this.boundObjectName]) {
-        window[this.boundObjectName][boundObjectSetErrorMethod](
-          error.status.toString()
-        );
+        window[this.boundObjectName][boundObjectSetErrorMethod](errorStatus);
       }
     });
 
@@ -184,6 +196,7 @@ export class ElementSelectorShellComponent implements OnInit {
       // if a warning occurs, the selector will emit the warning, which will be handled by error handling service
       if (!!warning) {
         this.handlerService.toggleWarning(warning);
+        this.sendErrorHandlingInfo(warning.name, AptrinsicService.tagWarning);
       }
     });
   }
@@ -251,5 +264,17 @@ export class ElementSelectorShellComponent implements OnInit {
       AptrinsicService.selectedElement,
       gainsightParameters
     );
+  }
+
+  /**
+   * Sends error handling info
+   * @param info - information about error/warning
+   * @param type - error or warning
+   */
+  private sendErrorHandlingInfo(info: string, type: string) {
+    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagErrorEvent, {
+      [AptrinsicService.tagType]: type,
+      [AptrinsicService.tagInfo]: info
+    });
   }
 }
