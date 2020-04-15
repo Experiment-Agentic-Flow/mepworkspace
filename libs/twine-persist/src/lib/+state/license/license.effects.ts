@@ -16,16 +16,13 @@ import { TeklaLicenseService } from '@hcworkspace/teklalicense';
 export class LicenseEffects {
 
   @Effect()
-  validateLicense$ = this.actions$.pipe(
+  activateLicense$ = this.actions$.pipe(
     ofType(LicenseActionTypes.ActivateLicense),
     map((action: ActivateLicense) => action),
     switchMap((action) => {
       return this.teklalicenseService.activateLicense().pipe(
         map(result => {
           return new LicenseActivated();
-        }),
-        catchError(() => {
-          return of(new ActivateLicenseError(''))
         })
       )
     })

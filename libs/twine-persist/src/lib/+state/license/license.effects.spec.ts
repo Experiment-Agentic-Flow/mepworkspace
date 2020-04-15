@@ -41,10 +41,10 @@ describe('LicenseEffects', () => {
     effects = TestBed.get(LicenseEffects);
   });
 
-  describe('validateLicense$', () => {
+  describe('activateLicense$', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new ActivateLicense() });
-      expect(effects.validateLicense$).toBeObservable(
+      expect(effects.activateLicense$).toBeObservable(
         hot('-a-|', { a: new LicenseActivated() })
       );
     });

@@ -5,8 +5,7 @@ export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',
   CustomerLoaded = '[Customer] Customer Loaded',
   CustomerLoadError = '[Customer] Customer Load Error',
-  AddCustomerClaim = '[Customer] Add Customer Claim',
-  AddCustomerClaimError = '[Customer] Add Customer Claim Error'
+  AddCustomerClaim = '[Customer] Add Customer Claim'
 }
 
 export class LoadCustomer implements Action {
@@ -28,18 +27,12 @@ export class AddCustomerClaim implements Action {
   constructor(public payload: Customer) { }
 }
 
-export class AddCustomerClaimError implements Action {
-  readonly type = CustomerActionTypes.AddCustomerClaimError;
-  constructor(public payload: any) { }
-}
-
 export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError
-  | AddCustomerClaim | AddCustomerClaimError;
+  | AddCustomerClaim;
 
 export const fromCustomerActions = {
   LoadCustomer,
   CustomerLoaded,
   CustomerLoadError,
-  AddCustomerClaim,
-  AddCustomerClaimError
+  AddCustomerClaim
 };
