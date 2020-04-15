@@ -3,7 +3,7 @@ import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade
 import { ActiveArea } from '../../models/active-area';
 
 @Component({
-  selector: 'hcworkspace-takeoff-lists',
+  selector: 'mep-takeoff-lists',
   templateUrl: './takeoff-lists.component.html',
   styleUrls: ['./takeoff-lists.component.scss']
 })

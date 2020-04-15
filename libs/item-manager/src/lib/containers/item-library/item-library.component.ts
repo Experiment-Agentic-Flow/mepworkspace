@@ -10,7 +10,7 @@ import { ActiveArea } from '../../models/active-area';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
-  selector: 'hcworkspace-item-library',
+  selector: 'mep-item-library',
   templateUrl: './item-library.component.html',
   styleUrls: ['./item-library.component.scss']
 })

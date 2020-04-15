@@ -1120,7 +1120,6 @@ describe('ItemLibraryComponent', () => {
           partList: [],
           parentFolders: [],
           childFolders: [],
-          takeoffLists: []
         },
         {
           id: 'notActiveId',
@@ -1131,7 +1130,6 @@ describe('ItemLibraryComponent', () => {
           partList: [],
           parentFolders: [],
           childFolders: [],
-          takeoffLists: []
         }
       ];
 
