@@ -126,8 +126,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     }
 
     // Checks if this id exists in folders or itemLists
-    if ((this.childFolders || [])
-      .filter(item => item.id === id).length === 0) {
+    if ((this.childFolders || []).filter(item => item.id === id).length === 0) {
       this.activeElement = undefined;
       this.itemSelected.emit(this.activeElement);
       return;
@@ -154,14 +153,14 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
       // Auto-activated after newly created folder or item list
       this.createdItemIdentifier = "";
     }
+
     this.activeElement = id;
     this.itemSelected.emit(this.activeElement);
   }
 
   resetActiveElement(force: boolean = false) {
-    if (this.isWindowClick) {
-      this.isWindowClick = false;
-    }
+    this.isWindowClick = false;
+
     if (force || !this.activeElementUpdated && !this.isBenignClick) {
       this.activeElement = undefined;
     }
