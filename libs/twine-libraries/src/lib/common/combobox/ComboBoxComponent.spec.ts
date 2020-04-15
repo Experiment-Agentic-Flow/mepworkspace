@@ -4,7 +4,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { ComboBoxComponent, BaseComboComponent } from "./ComboBoxComponent";
-import { EventEmitter } from "@angular/core";
+import { EventEmitter, SimpleChange } from "@angular/core";
 import { TestHelper } from "libs/twine-libraries/src/test/TestHelper";
 import { Key } from '@grapecity/wijmo';
 import { UnitDeleted } from "libs/twine-persist/src/lib/+state/units/units.actions";
@@ -343,24 +343,42 @@ describe(ComboBoxComponent.name, () => {
   it('ngOnChanges', () => {
     const available = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
     component.source = available;
-    component.ngOnChanges({ source: <any>{ currentValue: available[0] } });
+    fixture.detectChanges();
+    component.ngOnChanges(
+      {
+        selectedValue: new SimpleChange(null, available[0].id, false),
+    });
     expect(component.source.length).toBe(3);
+
+    component.ngOnChanges(
+      {
+        selectedValue: new SimpleChange(null, "3", false),
+    });
+    expect(component.source[0].id).not.toEqual("3");
+
+    component.ngOnChanges({
+        selectedValue: new SimpleChange(undefined, undefined, false),
+    });
+    expect(component.source.length).toBe(3);
+
+    component.source = undefined;
+    component.ngOnChanges(
+      {
+        selectedValue: new SimpleChange(null, available[0].id, false),
+    });
+    expect(component.source).toBeUndefined();
   });
 
   //onDocClick
   it('onDocClick', () => {
+    const debugEl: HTMLElement = fixture.debugElement.nativeElement;
+    const div: HTMLElement = debugEl.querySelector('div');
+    div.click();
     component.visible = true;
-    const eve = { clientX: 20, clientY: 10 } as MouseEvent;
-    component.onDocClick(eve);
-    expect(component.keySuggestion).toBe('white');
+    fixture.detectChanges();
+    expect(div.click).toBeDefined();
   })
 
-  it('else part with onDocClick', () => {
-    component.visible = true;
-    const eve = { clientX: undefined, clientY: undefined } as MouseEvent;
-    component.onDocClick(eve);
-    expect(eve.clientX).toBeUndefined();
-  })
   //ComboHelper
   describe(ComboHelper.name, () => {
     it("scrollIfNeeded", () => {
@@ -369,5 +387,4 @@ describe(ComboBoxComponent.name, () => {
       expect(component.keyIndex).toBeDefined();
     });
   });
-
 });

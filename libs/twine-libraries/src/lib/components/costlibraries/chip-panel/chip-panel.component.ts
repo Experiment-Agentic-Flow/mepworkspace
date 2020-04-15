@@ -46,7 +46,7 @@ export class ChipPanelComponent {
         return this._isAdding;
     }
 
-    constructor(public panelService: ChipPanelService) {
+    constructor(private panelService: ChipPanelService) {
         this.panelService.chipAdded.subscribe(
             (data: {panelId: string, vm: any}) => {
                 if (data.panelId === this.id && !this.items.any(i => i.text === name)) {
