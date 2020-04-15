@@ -24,6 +24,7 @@ import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { InsertColumnComponent } from './components/estimate/insert-column/insert-column.component';
+import { FieldListComponent } from './components/estimate/field-list/field-list.component';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 
 export const estimatingRoutes: Route[] = [
@@ -53,7 +54,8 @@ export const estimatingRoutes: Route[] = [
     EstimateWbsItemContainerComponent,
     EstimateClItemRowComponent,
     TakeoffItemsComponent,
-    InsertColumnComponent
+    InsertColumnComponent,
+    FieldListComponent
     // SpreadsheetComponent
   ]
 })
