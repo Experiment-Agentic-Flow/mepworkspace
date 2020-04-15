@@ -26,8 +26,10 @@ import {
 } from '../+state/ps-shell.reducer';
 import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
+import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actions';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { HttpErrorResponse } from '@angular/common/http';
+import { UserInfoState } from 'libs/shared/state/src/lib/shared-state.reducer';
 
 const testProduct: Product = {
   manufacturerName: 'manufacurer_test_name',
@@ -95,15 +97,26 @@ const mockedState = {
   },
   TrimbleId: {
     trimbleId: stringEmpty
+  },
+  UserInfo: {
+    user: {
+      country: '',
+      email: '',
+      firstName: '',
+      id: '',
+      lastName: '',
+      signUpDate: 0
+    }
   }
 };
 
-describe('ProductSelectorShellComponent', () => {
+fdescribe('ProductSelectorShellComponent', () => {
   let store: MockStore<{
     Error: ErrorState;
     Products: ProductsState;
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
+    UserInfo: UserInfoState;
   }>;
 
   let component: ProductSelectorShellComponent;
@@ -132,6 +145,10 @@ describe('ProductSelectorShellComponent', () => {
           provide: 'msdsApiUrl',
           useValue: stringEmpty
         },
+        {
+          provide: 'trimbleIdentityUrl',
+          useValue: stringEmpty
+        },
         provideMockStore({ initialState: mockedState }),
         {
           provide: TRANSLOCO_CONFIG,
@@ -148,6 +165,7 @@ describe('ProductSelectorShellComponent', () => {
         Products: ProductsState;
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
+        UserInfo: UserInfoState;
       }>
     >(Store);
     fixture = TestBed.createComponent(ProductSelectorShellComponent);
@@ -182,20 +200,25 @@ describe('ProductSelectorShellComponent', () => {
   it('onInit', () => {
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => stringEmpty);
     spyOn(component as any, 'setPrimaryButtonText');
+    spyOn(component as any, 'setupGainsight');
     spyOn(component as any, 'setTrimbleId');
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'tryLoadEditProduct');
-    spyOn((component as any).productStore, 'dispatch');
+    spyOn((component as any).userInfoStore, 'dispatch');
 
     component.ngOnInit();
 
     expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
+    expect((component as any).setupGainsight).toHaveBeenCalledTimes(1);
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).tryLoadEditProduct).toHaveBeenCalledTimes(1);
+    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(
+      fromSharedActions.getUserInfo()
+    );
   });
 
   using
@@ -387,7 +410,7 @@ describe('ProductSelectorShellComponent', () => {
     });
   });
 
-  it('SetSelectedItem', () => {
+  fit('SetSelectedItem', () => {
     store.setState({
       ...mockedState,
       Products: { ...mockedState.Products, selectedProduct: testProduct }

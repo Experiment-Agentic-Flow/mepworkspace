@@ -18,6 +18,7 @@ import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { SharedUserInfoModule } from '@contentselectorworkspacenew/shared/user-info';
 import {
   DxSelectBoxModule,
   DxTextBoxModule,
@@ -39,8 +40,10 @@ import {
 } from './+state/ps-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
+import { reducerUserInfo } from 'libs/shared/state/src/lib/shared-state.reducer';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { PsGainsightModule } from '@contentselectorworkspacenew/ps/gainsight';
+import { SharedStateModule } from '@contentselectorworkspacenew/shared/state';
 
 @NgModule({
   imports: [
@@ -50,6 +53,7 @@ import { PsGainsightModule } from '@contentselectorworkspacenew/ps/gainsight';
     SharedDataAccessMsdsModule,
     SharedButtonsModule,
     SharedLoadingScreenModule,
+    SharedUserInfoModule,
     TranslocoModule,
     DxSelectBoxModule,
     DxTextBoxModule,
@@ -67,7 +71,8 @@ import { PsGainsightModule } from '@contentselectorworkspacenew/ps/gainsight';
     StoreModule.forFeature('Error', reducerErrors),
     EffectsModule.forRoot([PSEffects]),
     EffectsModule.forFeature([PSEffects]),
-    PsGainsightModule
+    PsGainsightModule,
+    SharedStateModule
   ],
   declarations: [
     FiltersComponent,

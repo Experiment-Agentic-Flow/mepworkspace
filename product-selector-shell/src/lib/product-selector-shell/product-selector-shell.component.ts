@@ -6,17 +6,19 @@ import { Component, OnInit } from '@angular/core';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
+import * as fromSharedState from 'libs/shared/state/src/lib/shared-state.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
+import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actions';
 import {
   IdentifyService,
-  GainsightAccount,
-  GainsightUser
+  GainsightAccount
 } from '@contentselectorworkspacenew/shared/gainsight';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { Product } from '@contentselectorworkspacenew/ps/util';
 import { ProductListComponent } from '../product-list/product-list.component';
+import { IUser } from 'libs/shared/user-info/src/lib/models/user-details.models';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -43,6 +45,7 @@ export class ProductSelectorShellComponent implements OnInit {
     private readonly storeError: Store<fromPSState.ErrorState>,
     private readonly productStore: Store<fromPSState.ProductsState>,
     private readonly filterStore: Store<fromPSState.FiltersState>,
+    private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly identifyService: IdentifyService,
     private readonly aptrinsicService: AptrinsicService
   ) {}
@@ -51,30 +54,14 @@ export class ProductSelectorShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
 
+    this.setupGainsight();
     this.setSelectedItem();
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setError();
     this.tryLoadEditProduct();
-    // Default user
-    const userFields: GainsightUser = {
-      // Required for logged in app users
-      id: 'unique-user-id',
-      email: 'psUser@address.com',
-      firstName: 'Jane',
-      lastName: 'Doe',
-      // unix time in ms
-      signUpDate: 1522697426479
-    };
 
-    // Default account
-    const accountFields: GainsightAccount = {
-      id: 'PS', // Required
-      name: 'Product Selector',
-      Program: 'Platinum' // flat custom attributes
-    };
-
-    this.identifyService.setupAptrinsic(userFields, accountFields);
+    this.userInfoStore.dispatch(fromSharedActions.getUserInfo());
   }
 
   /**
@@ -135,9 +122,23 @@ export class ProductSelectorShellComponent implements OnInit {
     const itemIndex = (this.selectedItem as any).index;
     let pageNumber = Math.trunc(itemIndex / ProductListComponent.pageSize);
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagScrollBarUsed, {
-      [AptrinsicService.tagPageNumber]: pageNumber++, // Cannot increment in initialization because you cannot increment a function
+      [AptrinsicService.tagPageNumber]: ++pageNumber, // Cannot increment in initialization because you cannot increment a function
       [AptrinsicService.tagSelectedElementIndex]: itemIndex
     });
+  }
+
+  /**
+   * Sets the user details and
+   */
+  private setupGainsight() {
+    this.userInfoStore
+      .pipe(select(fromSharedState.getUserDetails))
+      .subscribe(user => {
+        this.identifyService.setupAptrinsic(
+          user,
+          IdentifyService.defaultPSAccount
+        );
+      });
   }
 
   /**
