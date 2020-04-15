@@ -4,5 +4,7 @@
       cssClass="list"
       title="Takeoff Lists"
       [items]="takeoffLists$ | async"
+      (setActiveElement)="selectTakeOffList($event)"
+      [activeElement]="selectedTakeOffListId$ | async"
   ></mep-item-list>
 </div>

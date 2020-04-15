@@ -12,9 +12,11 @@ import { TakeoffList } from '../../models/takeoff-list.model';
 export class TakeoffListsComponent implements OnInit, AfterViewInit {
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
+  selectedTakeOffListId$: Observable<string>;
 
-  constructor(private itemManagerFacade: ItemManagerFacade) { 
+  constructor(private itemManagerFacade: ItemManagerFacade) {
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
+    this.selectedTakeOffListId$ = this.itemManagerFacade.selectedTakeOffListId$;
   }
 
   ngAfterViewInit(): void {
@@ -24,4 +26,9 @@ export class TakeoffListsComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     this.itemManagerFacade.loadTakeoffLists();
   }
+
+  selectTakeOffList(takeOffListId: string){
+    this.itemManagerFacade.setSelectedItem(takeOffListId);
+  }
+
 }
