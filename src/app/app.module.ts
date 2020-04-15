@@ -55,6 +55,7 @@ import {
     },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+    { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     httpLoader,
     {
       provide: TRANSLOCO_CONFIG,
