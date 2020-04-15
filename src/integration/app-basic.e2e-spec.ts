@@ -163,7 +163,7 @@ describe('Element Selector Basic', async () => {
     ).toContain(selectedTreeItem);
   });
 
-  // TO_DO_RAI
+  // TO_DO_FIX_TEST
   // it('Test if the value selected appears in the text box', async () => {
   //   const selectSecondManufacturer = page.getManufacturer(1);
   //   await browserWaitHelper.waitForElementToBeClickable(
@@ -218,39 +218,37 @@ describe('Element Selector Basic', async () => {
     expect(cancelButtonClasses).not.toContain(dxStateDisabled);
   });
 
-  // TO_DO_RAI
-  // it('Test if place button is enabled after selection', async () => {
-  //   await page.selectFirstItemOfEveryPickbox();
-  //   await browser.driver.sleep(sleepTime);
+  it('Test if place button is enabled after selection', async () => {
+    await page.selectFirstItemOfEveryPickbox();
+    await browser.driver.sleep(sleepTime);
 
-  //   const okButtonClasses = await page
-  //     .getOkButton()
-  //     .getAttribute(classAttribute);
-  //   expect(okButtonClasses).not.toContain(dxStateDisabled);
-  // });
+    const okButtonClasses = await page
+      .getOkButton()
+      .getAttribute(classAttribute);
+    expect(okButtonClasses).not.toContain(dxStateDisabled);
+  });
 
-  // TO_DO_RAI
   // FILTERS
-  // it('Test if the fitting is changed', async () => {
-  //   const fittingsFilter = page.getFittingsFilter();
-  //   await browserWaitHelper.verifyElementPresence(fittingsFilter);
-  //   await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
+  it('Test if the fitting is changed', async () => {
+    const fittingsFilter = page.getFittingsFilter();
+    await browserWaitHelper.verifyElementPresence(fittingsFilter);
+    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
-  //   await fittingsFilter.click();
-  //   await browser.driver.sleep(sleepTime);
+    await fittingsFilter.click();
+    await browser.driver.sleep(sleepTime);
 
-  //   const previousSelectedElement = await page.getSelectedFittingValue();
+    const previousSelectedElement = await page.getSelectedFittingValue();
 
-  //   const selectSecondItem = page.getItem(1);
-  //   await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
+    const selectSecondItem = page.getItem(1);
+    await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
 
-  //   await selectSecondItem.click();
-  //   await browser.driver.sleep(sleepTime);
+    await selectSecondItem.click();
+    await browser.driver.sleep(sleepTime);
 
-  //   const currentSelectedElement = await page.getSelectedFittingValue();
+    const currentSelectedElement = await page.getSelectedFittingValue();
 
-  //   expect(currentSelectedElement).not.toEqual(previousSelectedElement);
-  // });
+    expect(currentSelectedElement).not.toEqual(previousSelectedElement);
+  });
 
   // TOOLTIP
   it('Test if the tooltip is visible on hover', async () => {
@@ -264,7 +262,7 @@ describe('Element Selector Basic', async () => {
     await browserWaitHelper.verifyElementVisibility(tooltipVisibility);
   });
 
-  // TO_DO_RAI
+  // TO_DO_FIX_TEST
   // // LOADING SCREEN
   // // ToDo: loading screen isn't tested correct
   // it('Test if the loading screen appears on the tree view and SP', async () => {
