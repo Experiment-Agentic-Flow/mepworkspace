@@ -28,7 +28,19 @@ export class InsertColumnComponent implements OnInit {
   }
 
   init() {
-    this.allcolumns = [...this._viewState.insertColumns];
+    let knownCategories = ['', KnownCategory.visibleColumns().title, KnownCategory.wbsType().title]
+    this.allcolumns = [...this._viewState.insertColumns.sort((c1, c2) => {
+      let index1 = knownCategories.indexOf((c1.category || '').trim());
+      let index2 = knownCategories.indexOf((c2.category || '').trim());
+
+      if (index1 >= 0 && index2 >= 0) {
+        let index = index1 - index2;
+        return ((index > 0) ? 1 : (index) < 0 ? -1 : 0);
+      }
+
+      return ((index1 > -1) ? -1 : (index2 > -1) ? 1 : 0);
+    })];
+    this.selectedIds = [];
   }
 
   onInsertColumn() {
