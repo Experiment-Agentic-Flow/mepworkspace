@@ -38,11 +38,14 @@ const getCurrentFolderInfo = createSelector(
 
 export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
 
+export const getSelectedTakeOffList = createSelector(getItemManagerState, (state) => state.selectedTakeOffListId);
+
 export const itemManagerQuery = {
   getFolders,
   getParentFolders,
   getCurrentFolderInfo,
   getTakeoffLists,
   getSelectedItem,
-  getActiveArea
+  getActiveArea,
+  getSelectedTakeOffList
 };

@@ -13,7 +13,8 @@ export class ItemManagerFacade {
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
   takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
-  activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea))
+  activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
+  selectedTakeOffListId$ = this.store.pipe(select(itemManagerQuery.getSelectedTakeOffList));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 

@@ -110,4 +110,18 @@ describe('ItemListComponent', () => {
 
     expect(component.setActiveElement.emit).toHaveBeenCalled();
   });
+
+  it('should render an element as active when activeElement is the current element', () =>{
+    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
+    component.listStyle = "card";
+    component.cssClass = "list";
+    component.title = "Takeoff Lists";
+    component.activeElement = "1001";
+
+    fixture.detectChanges();
+
+    const listItem = fixture.debugElement.nativeElement.querySelector('.activeElement');
+
+    expect(listItem).toBeTruthy();
+  })
 });

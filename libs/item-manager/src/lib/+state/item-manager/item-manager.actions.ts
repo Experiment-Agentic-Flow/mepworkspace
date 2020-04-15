@@ -68,7 +68,7 @@ export const setActiveArea = createAction(
 );
 
 export const setSelectedItem = createAction(
-    '[Item Manager] Set Selected Item',
+    '[Item Manager] Set Selected Takeoff List Item',
     (payload: any) => ({payload})
 );
 
