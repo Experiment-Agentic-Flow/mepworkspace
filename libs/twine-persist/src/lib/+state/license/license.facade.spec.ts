@@ -23,8 +23,7 @@ interface TestSchema {
   license: LicenseState;
 }
 
-// TODO: fix this
-xdescribe('LicenseFacade', () => {
+describe('LicenseFacade', () => {
   const license: License = {
     id: '1',
     uuid: '11',
@@ -62,11 +61,14 @@ xdescribe('LicenseFacade', () => {
         ]
       })
 
+      class CustomFeatureModule { }
+
       @NgModule({
         imports: [
           NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
+          CustomFeatureModule,
           HttpClientTestingModule
         ]
       })
@@ -80,17 +82,17 @@ xdescribe('LicenseFacade', () => {
     it('activate() should return all the flags', async done => {
       try {
         let isLicenseActive = await readFirst(facade.licenseActive$);
-        let isLoaded = await readFirst(facade.loaded$);
         let isActivationComplete = await readFirst(facade.activationComplete$);
 
         expect(isLicenseActive).toBe(false);
-        expect(isLoaded).toBe(false);
         expect(isActivationComplete).toBe(false);
 
         facade.activate();
 
+        isLicenseActive = await readFirst(facade.licenseActive$);
+        isActivationComplete = await readFirst(facade.activationComplete$);
+
         expect(isLicenseActive).toBe(true);
-        expect(isLoaded).toBe(true);
         expect(isActivationComplete).toBe(true);
 
         done();
