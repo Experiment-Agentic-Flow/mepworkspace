@@ -490,21 +490,28 @@ export class CostLibrarySettingsComponent {
         }, 250);
     }
 
-    onEditorFocusOut(event: FocusEvent = undefined) {
+    onEditorFocusOut() {
         if (!this.centerName.hasError && !this.centerName.hasChanges) {
             this.editingCenterId = undefined;
-            if (event) {
-                // Prevent side panel from receiving the event and hence closing it
-                event.stopPropagation();
-            }
         }
     }
 
-    applyChanges() {
-        if (this.centerName.hasError || !this.centerName.hasChanges) {
+    applyChanges(costCenterId: string) {
+        if (this.centerName.hasError) {
             return;
-        }
+        } 
         
+        // First focus on side panel so that it won't close prematurely upon hitting Enter
+        document.getElementById('panel').focus();
+        setTimeout(() => {
+            // Then on the chip's icon
+            document.getElementById(`${costCenterId}-costCenter-icon`).focus();
+        }, 250);
+
+        if (!this.centerName.hasChanges) {
+            return true;
+        }
+
         const patch = new JsonPatch();
         patch.replace("name", this.centerName.value);
 
