@@ -246,7 +246,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     @HostListener("document:click", ["$event"])
-    public onDocClick(event: MouseEvent) {
+    private onDocClick(event: MouseEvent) {
         if (this.visible) {
             const r0 = this.divCombo.getBoundingClientRect();
             const r1 = this.divComboItems.getBoundingClientRect();

@@ -10,6 +10,7 @@ import { RouterTestingModule } from "@angular/router/testing"
 // import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
 import { TwineCommonModule } from "../../../common/twine-common.module"
 import { EventEmitter, SimpleChange } from "@angular/core"
+import { ChipPanelService } from "./chip-panel-service"
 
 describe(ChipPanelComponent.name,
   () => {
@@ -52,26 +53,26 @@ describe(ChipPanelComponent.name,
       component.id = "3";
       let newItem = { id: '1', name: 'west' }
 
-      component.panelService.chipAdded.emit({ panelId: "2", vm: newItem });
+      const panelService = TestBed.get(ChipPanelService)
+      panelService.chipAdded.emit({ panelId: "2", vm: newItem });
       expect(component.items.length).toBe(1);
-      component.panelService.chipAdded.emit({ panelId: "3", vm: newItem });
-      expect(component.panelService.chipAdded).toBeDefined();
+      panelService.chipAdded.emit({ panelId: "3", vm: newItem });
+      expect(panelService.chipAdded).toBeDefined();
       expect(component.items.length).toBe(2);
 
       const spy = spyOn(component, 'doneAdding')
-      component.panelService.doneAdding.emit("3");
-      expect(component.panelService.doneAdding).toBeDefined();
+      panelService.doneAdding.emit("3");
+      expect(panelService.doneAdding).toBeDefined();
       expect(component.items.length).toBe(2);
-      component.panelService.doneAdding.emit("2");
+      panelService.doneAdding.emit("2");
       expect(spy).toHaveBeenCalled();
 
-      component.panelService.chipRemoved.emit({ panelId: "2", dataId: '1' });
-      expect(component.panelService.chipRemoved).toBeDefined();
+      panelService.chipRemoved.emit({ panelId: "2", dataId: '1' });
+      expect(panelService.chipRemoved).toBeDefined();
       expect(component.items.length).toBe(2);
 
-      component.panelService.chipRemoved.emit({ panelId: "3", dataId: '1' });
+      panelService.chipRemoved.emit({ panelId: "3", dataId: '1' });
       expect(component.items.length).toBe(1);
-
     });
 
     it('add', () => {
