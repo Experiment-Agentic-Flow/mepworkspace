@@ -52,7 +52,7 @@ export class SystemsPage {
     systemDropdownPanel = browser.element(by.css('.ng-dropdown-panel-items'));
 
     getRequiredItemList(itemList: ItemLists): ElementFinder { return this.itemListDropDownList.element(by.id('' + itemList)) }
-    getRequiredSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
+    getRequiredSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', systemName)) }
     getRequiredSavedSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
     getAllSystemsNameElements() { return browser.element.all(by.css('[role="option"]')) };
 
@@ -213,7 +213,7 @@ export class SystemsPage {
     }
 
     async selectSystem(systemName: string): Promise<void> {
-        await browser.executeScript("arguments[0].scrollIntoView()", this.getRequiredSystem(systemName));
+        await this.clickSelectSystemDropdown();
         await this.getRequiredSystem(systemName).click();
         await browserWaitUntilElementIsClickable(this.createNewSystemButton, 120000);
     }
