@@ -159,9 +159,8 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   }
 
   resetActiveElement(force: boolean = false) {
-    if(this.isWindowClick) {
-      this.isWindowClick = false;
-    }    
+    this.isWindowClick = false;
+       
     if(force || !this.activeElementUpdated && !this.isBenignClick) {
       this.activeElement = undefined;
     }
