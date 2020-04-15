@@ -1,3 +1,6 @@
+export * from './lib/+state\settings-service/settings-service.facade';
+export * from './lib/+state\settings-service/settings-service.reducer';
+export * from './lib/+state\settings-service/settings-service.selectors';
 export * from './lib/+state/appconfig/appconfig.facade';
 export * from './lib/+state/appconfig/appconfig.reducer';
 export * from './lib/+state/appconfig/appconfig.selectors';

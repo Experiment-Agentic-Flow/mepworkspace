@@ -1,18 +1,14 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
-
 export const environment = {
   env: "dev",
-  production: false,
-  showToasts: false,
   isUnitTestEnvironment: false,
+  production: true,
+  showToasts: false,
   tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
-  redirectUrl: "http://localhost:4200/login",
+  redirectUrl: "https://dev-twine.trimbleplatform.ninja/login",
   clientIdQ: "&client_id=",
-  consumerKey: "VbUjqLHYdCYuLf6ArBW1bWXDOaga",
-  productId: "94ca3ebb-5fe6-41dd-a0a2-9e47505a0d4c",
-  logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin",
+  consumerKey: "umk4N_zRRYKLAvzYfYVCjGfmJgYa",
+  productId: "8d6290af-d059-4a6d-a422-8fc4f6c36ce0",
+  logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-twine.trimbleplatform.ninja%3A%2Flogin",
   closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
@@ -46,27 +42,18 @@ export const environment = {
   ipServiceURI: "https://api.ipify.org?format=json",
   ampURI: "https://ecom-stg.trimblepaas.com/account",
 
-  costLibraryURI: "http://localhost:49992/costlibraries",
-  unitURI: "http://localhost:49991/units",
-  wbsURI: "http://localhost:60888/workbreakdowns",
-  // costLibraryURI: "https://dev-services.trimbleplatform.ninja/costlibraries",
-  // unitURI: "https://dev-services.trimbleplatform.ninja/units",
-  // wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns",
+  costLibraryURI: "https://dev-services.trimbleplatform.ninja/costlibraries",
+  unitURI: "https://dev-services.trimbleplatform.ninja/units",
+  wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns",
 
-  logRocketProjectId: "4ozw0m/twine-localhost",
-  companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings",
+  logRocketProjectId: "bnggrb/twine-localhost",
+  companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
   contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api",
   contractManagementAppURI: "https://test.mep-jasper.com",
+
   useWijmo: true,
   wijmoLIC: "Trimble,trimbleplatform|dev-twine.trimbleplatform.ninja,189333918686117#B0ed8UThlUXFWT0dFZVpXW7lTexglTqZTS4RWS9MUWsdnN7QlSaNkep3USKJ6K7ZjNHlXQQlVbNVlR8JUTyonbnhnS5hnT4IUNvxEVvcVMTRTT9tmRQlkaGV6MnJkc6MGO7oWVUJGTkFTTjNEUT3EMyR4N7RDMv8Wa4lGcRpUTT3EZOFGVRtyb9RGaalHVOpUSBF5U7g7SjBXYTNzcFdTeN3kUmxmaVN7S7k5K9wGe0Rmcs3SOxQTdDJkSxgkRYF4Z6Ynb5dDVrYWVspGdDtSZ7hFW75keQNGVQtCZBRneFdXWkxER5N6UlxGaiJEcKt4a8p4bYt6VpN7Yi3ia5VlI0IyUiwiI5ADO7Y4MwEjI0ICSiwSOxEDN4IzM7kTM0IicfJye#4Xfd5nIzMEMCJiOiMkIsISZy36Qg2Wbql6ViojIOJyebpjIkJHUiwiI9ETOxUDMgMDMzADMyAjMiojI4J7QiwiIhpmbp9mLtJ7bmRXYsBXZsJWbpJHduUmbpdHdtYXZkxSby3mZ4FGbwVGbi5WayRnI0IyctRkIsISZsJWbpJHViojIh94QiwiI7ETM6gjN8ETOzMzM9gTMiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34zdIRUTm34ZSZnQ7FFe5IWO6pVVVFDeQJFShVDVBV5ZPlWcy2iS7ZmZw3SMu9Gbz54QwhVS85EewgHTi3WSqhjTz86VxhDOoNXNm3kb096a4oUa6YXefNdO",
+  storeInLocal: true,
   showAptrinsic: false
 };
-
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/dist/zone-error';  // Included with Angular CLI.
+///log rocket account: vasistan account
