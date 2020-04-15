@@ -241,15 +241,16 @@ fdescribe('ProductSelectorShellComponent', () => {
 
   using
     .cases(
-      [null, undefined, 0, 0],
-      [undefined, undefined, 0, 0],
-      ['error', undefined, 0, 0],
-      [{ errorMessage: 'error' }, undefined, 0, 0],
+      [null, undefined, 0, 0, 0],
+      [undefined, undefined, 0, 0, 0],
+      ['error', undefined, 0, 0, 1],
+      [{ errorMessage: 'error' }, undefined, 0, 0, 1],
       [
         new HttpErrorResponse({ error: 'unauthorized', status: 401 }),
         JSON.stringify(
           new HttpErrorResponse({ error: 'unauthorized', status: 401 })
         ),
+        1,
         1,
         1
       ],
@@ -259,12 +260,14 @@ fdescribe('ProductSelectorShellComponent', () => {
           new HttpErrorResponse({ error: 'forbidden', status: 403 })
         ),
         1,
+        1,
         1
       ],
       [
         new HttpErrorResponse({ error: 'not found', status: 404 }),
         undefined,
         0,
+        1,
         1
       ]
     )
@@ -274,12 +277,9 @@ fdescribe('ProductSelectorShellComponent', () => {
         mockedError,
         expectedCurrentError,
         setErrorCodeCalledTimes,
-        sendErrorInfoCalledTimes
+        sendErrorInfoCalledTimes,
+        handleErrorCallTimes
       ) => {
-        store.setState({
-          ...mockedState,
-          Error: { error: mockedError, warning: undefined }
-        });
         component.boundObjectName = 'bndObjName';
         window[component.boundObjectName] = {
           setErrorCode(param: string) {
@@ -292,7 +292,11 @@ fdescribe('ProductSelectorShellComponent', () => {
 
         (component as any).currentError = undefined;
 
-        (component as any).setError();
+        // when error is changed in state, the subscribe from setError will be triggerd
+        store.setState({
+          ...mockedState,
+          Error: { ...mockedState.Error, error: mockedError }
+        });
 
         expect((component as any).currentError).toEqual(expectedCurrentError);
         expect(
@@ -300,25 +304,32 @@ fdescribe('ProductSelectorShellComponent', () => {
         ).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
         expect(
           (component as any).handlerService.handleError
-        ).toHaveBeenCalledTimes(1);
+        ).toHaveBeenCalledTimes(handleErrorCallTimes);
         expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(
           sendErrorInfoCalledTimes
         );
+        if (sendErrorInfoCalledTimes === 1) {
+          expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledWith(
+            mockedError.status.toString(),
+            mockedError.status === 404
+              ? AptrinsicService.tagWarning
+              : AptrinsicService.tagError
+          );
+        }
       }
     );
 
   using
     .cases([null, 0], [{ name: 'warningName', type: 'warning' }, 1])
     .it('setError - warning', (mockedWarning, toggleWarningCalledTimes) => {
-      store.setState({
-        ...mockedState,
-        Error: { error: null, warning: mockedWarning }
-      });
-
       spyOn((component as any).handlerService, 'toggleWarning');
       spyOn(component as any, 'sendErrorHandlingInfo');
 
-      (component as any).setError();
+      // when warning is changed in state, the subscribe from setError will be triggerd
+      store.setState({
+        ...mockedState,
+        Error: { ...mockedState.Error, warning: mockedWarning }
+      });
 
       expect(
         (component as any).handlerService.toggleWarning
@@ -421,24 +432,22 @@ fdescribe('ProductSelectorShellComponent', () => {
     expect((component as any).selectedItem).toEqual(testProduct);
   });
 
-  using
-    .cases(
-      ['401', AptrinsicService.tagError],
-      ['404', AptrinsicService.tagWarning],
-      ['nameWarning', AptrinsicService.tagWarning]
-    )
-    .it('sendErrorHandlingInfo', (info, type) => {
-      spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+  it('sendErrorHandlingInfo', () => {
+    const info = 'testInfo';
+    const type = 'testType';
 
-      (component as any).sendErrorHandlingInfo(info, type);
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
-      expect(
-        (component as any).aptrinsicService.aptrinsicTrack
-      ).toHaveBeenCalledWith(AptrinsicService.tagErrorEvent, {
-        [AptrinsicService.tagType]: type,
-        [AptrinsicService.tagInfo]: info
-      });
+    (component as any).sendErrorHandlingInfo(info, type);
+
+    expect(
+      (component as any).aptrinsicService.aptrinsicTrack
+    ).toHaveBeenCalledWith(AptrinsicService.tagErrorEvent, {
+      [AptrinsicService.tagType]: type,
+      [AptrinsicService.tagInfo]: info
     });
+  });
+
   it('sendSelectedIndexInfo', () => {
     const index = 1;
     let pageNumber = Math.trunc(index / ProductListComponent.pageSize);

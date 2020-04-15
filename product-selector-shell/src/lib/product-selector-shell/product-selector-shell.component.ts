@@ -174,8 +174,13 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   private setError() {
     this.storeError.pipe(select(fromPSState.getError)).subscribe(error => {
+      if (!error) {
+        return;
+      }
+
       this.handlerService.handleError(error);
-      if (!error || !error.status) {
+
+      if (!error.status) {
         return;
       }
 
