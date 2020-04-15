@@ -58,6 +58,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
     },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+    { provide: 'trimbleIdentityUrl', useValue: environment.trimbleIdentityUrl },
     httpLoader,
     {
       provide: TRANSLOCO_CONFIG,
