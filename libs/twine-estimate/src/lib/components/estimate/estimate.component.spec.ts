@@ -25,6 +25,7 @@ import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { FlexGridUpdatableWrapper } from './view/FlexGridUpdatableWrapper';
 import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
+import { FieldListComponent } from './field-list/field-list.component';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -126,7 +127,7 @@ describe('EstimateComponent', () => {
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent],
+        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent],
       providers: [
         { provide: Store },
         {

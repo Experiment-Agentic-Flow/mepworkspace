@@ -112,7 +112,7 @@
                             </chip-lite-delete>
                             <text-input *ngIf="editingCenterId == center.id" [id]="'center-editor'" isBubbleErrorToolTip="true"
                                 [textInput]="centerName" [maxLength]="maxCostCenterNameLength + 1" placeHolder="" [isCssMedium]="true"
-                                (editingComplete)="applyChanges()" (focusout)="onEditorFocusOut()">
+                                (editingComplete)="applyChanges()" (focusout)="onEditorFocusOut($event)">
                             </text-input>
                         </ng-container>
                     </div>
