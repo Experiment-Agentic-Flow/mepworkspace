@@ -78,7 +78,7 @@ describe('ItemManagerFacade', () => {
       const subject = new ItemManagerFacade(storeStub);
       const mockSelectedArea = ActiveArea.ItemLibrary;
       subject.setSelectedArea(mockSelectedArea);
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setActiveArea);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setActiveArea(ActiveArea.ItemLibrary));
     });
   });
 
@@ -88,7 +88,7 @@ describe('ItemManagerFacade', () => {
       const subject = new ItemManagerFacade(storeStub);
       const mockSelectedId = '10001';
       subject.setSelectedItem(mockSelectedId);
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setSelectedItem);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setSelectedItem('10001'));
     });
   });
 });
