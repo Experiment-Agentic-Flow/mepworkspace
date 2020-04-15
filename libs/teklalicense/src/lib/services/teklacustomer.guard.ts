@@ -96,7 +96,8 @@ export class TeklaCustomerGuard implements CanActivate {
           )
         }
         else {
-          return this.buildTree('login');
+          this.router.navigate(['/login']);
+          return of(false);
         }
       })
     )
