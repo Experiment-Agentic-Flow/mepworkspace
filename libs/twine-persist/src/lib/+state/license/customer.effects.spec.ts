@@ -37,8 +37,6 @@ describe('CustomerEffects', () => {
     'addCustomerClaim',
     'activateLicense'
   ]);
-  mockTeklaLicenseService.addCustomerClaim.and.returnValue(of(new AddCustomerClaim(customer)));
-  mockTeklaLicenseService.getCustomers.and.returnValue(of(customer));
 
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any { }
@@ -66,6 +64,8 @@ describe('CustomerEffects', () => {
 
   describe('loadCustomer$', () => {
     it('should work', () => {
+      mockTeklaLicenseService.getCustomers.and.returnValue(of(customer));
+
       actions$ = hot('-a-|', { a: new LoadCustomer() });
       expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoaded(customer) }));
     });
@@ -81,6 +81,8 @@ describe('CustomerEffects', () => {
 
   describe('addCustomerClaim$', () => {
     it('should emit actions for TeklaLicenseService add claim', () => {
+      mockTeklaLicenseService.addCustomerClaim.and.returnValue(of(new AddCustomerClaim(customer)));
+
       actions$ = hot('-a', { a: new AddCustomerClaim(<any>{ customer: { organization_name: 'Twine test' } }) });
       expect(subject.addCustomerClaim$).toBeObservable(hot('-a', { a: new CustomerClaimAdded() }));
     });
