@@ -64,7 +64,7 @@ describe(SidePanelComponent.name, () => {
         expect(styles.width).toBe('0px');
     });
 
-    xit('should support custom width', () => {
+    it('should support custom width', () => {
         let expected = 100;
         component.width = expected;
         fixture.detectChanges();        

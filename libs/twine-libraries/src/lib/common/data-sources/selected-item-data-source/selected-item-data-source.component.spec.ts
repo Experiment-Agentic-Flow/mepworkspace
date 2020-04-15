@@ -38,17 +38,7 @@ describe('SelectedItemDataSourceComponent', () => {
   });
 
   it('should create', () => {
+    component.selectedItem;
     expect(component).toBeDefined();
   });
-
-  it('should create1', () => {
-    //component._selectedItem
-    component.selectedItem;
-  });
-
-  // xit('should select', () => {
-  //   component.items = ['item1','item2','item3'];
-  //   component.select((component.items[0]) => true);
-
-  // });
 });

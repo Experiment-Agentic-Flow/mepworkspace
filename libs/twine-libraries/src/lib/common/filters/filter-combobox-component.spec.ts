@@ -224,14 +224,6 @@ describe(FilterComboBoxComponent.name, () => {
     expect(event.stopPropagation).toHaveBeenCalled();
     });
 
-    // it("should check on combo changed", () => {
-    //   let selected = {id: '1' , name: 'filter'};
-    //   component.onComboChanged(selected);
-    //   fixture.detectChanges();
-  
-
-    // });
-
     it('should check click1', () => { 
       let spy = spyOn(component.clearFilter , 'emit'); 
       component.cancelFilter(); 
