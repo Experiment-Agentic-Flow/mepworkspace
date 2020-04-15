@@ -1,9 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ItemListComponent } from './item-list.component';
-import { By } from '@angular/platform-browser';
-import { MockComponent } from 'ng-mocks';
-import { ItemListCardComponent } from './list-card/list-card.component';
 
 describe('ItemListComponent', () => {
   let component: ItemListComponent;
@@ -11,7 +7,7 @@ describe('ItemListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ItemListComponent, MockComponent(ItemListCardComponent)]
+      declarations: [ ItemListComponent]
     })
     .compileComponents();
   }));
@@ -26,30 +22,92 @@ describe('ItemListComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should provide the card view a placeholder icon when no icon was specified', () => {
-    component.items = [ { name: 'item'}];
-    fixture.detectChanges();
-    const listCard = fixture.debugElement.query(By.directive(ItemListCardComponent)).injector.get(ItemListCardComponent); 
+  it('should not render a list or title when no items specified', () =>{
+    component.items = null;
+    component.listStyle = "card";
+    component.cssClass = "list";
+    component.title = "Takeoff Lists";
 
-    expect(listCard.icon).toEqual('ticons-image_outline');
+    fixture.detectChanges();
+
+    const listContainer = fixture.debugElement.nativeElement.querySelector('.list-container');
+    const listHeading = fixture.debugElement.nativeElement.querySelector('.list-title');
+    expect(listContainer).toBeFalsy();
+    expect(listHeading).toBeFalsy();
   });
 
-  it('should provide the card view with a trimble list icon when icon was specified as list', () => {
-    component.items = [ { name: 'item'}];
-    component.icon = 'list';
-    fixture.detectChanges();
-    const listCard = fixture.debugElement.query(By.directive(ItemListCardComponent)).injector.get(ItemListCardComponent);
+  it('should display a title when supplied', () =>{
+    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
+    component.listStyle = "card";
+    component.cssClass = "list";
+    component.title = "Takeoff Lists";
 
-    expect(listCard.icon).toEqual('ticons-list');
+    fixture.detectChanges();
+
+    const listWithTitle = fixture.debugElement.nativeElement.querySelector('.list-title');
+    expect(listWithTitle.textContent.trim()).toBe('Takeoff Lists');
   });
 
-  it('should provide the card view with text of the item using the specifed display property', () => {
-    component.items = [ { name: 'item a'}, { name: 'item b'}];
-    component.displayProperty = 'name'
+  it('should display a item list with card view with a list icon', () => {
+    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
+    component.listStyle = "card";
+    component.cssClass = "list";
+    component.title = "Takeoff Lists";
+
     fixture.detectChanges();
-    const listCards = fixture.debugElement.queryAll(By.directive(ItemListCardComponent)).map(x => x.injector.get(ItemListCardComponent));
-    
-    expect(listCards[0].text).toEqual('item a');
-    expect(listCards[1].text).toEqual('item b');
+
+    const listItem = fixture.debugElement.nativeElement.querySelector('.card-item');
+    expect(listItem).toBeTruthy();
+    expect(listItem.id).toBe('1001');
+
+    const listItemIcon = fixture.debugElement.nativeElement.querySelector('.ticons.ticons-list');
+    expect(listItemIcon).toBeTruthy();
+  });
+
+  it('should display a item list with card view with a folder icon', () => {
+    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
+    component.listStyle = "card";
+    component.cssClass = "folder";
+    component.title = "Takeoff Lists";
+
+    fixture.detectChanges();
+
+    const listItem = fixture.debugElement.nativeElement.querySelector('.card-item');
+    expect(listItem).toBeTruthy();
+    expect(listItem.id).toBe('1001');
+
+    const listItemIcon = fixture.debugElement.nativeElement.querySelector('.ticons.ticons-folder');
+    expect(listItemIcon).toBeTruthy();
+  });
+
+  it('should display a item list with tile view with a list icon', () => {
+    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
+    component.listStyle = "tile";
+    component.cssClass = "list";
+    component.title = "Takeoff Lists";
+
+    fixture.detectChanges();
+
+    const listItem = fixture.debugElement.nativeElement.querySelector('.tile-item');
+    expect(listItem).toBeTruthy();
+    expect(listItem.id).toBe('1001');
+
+    const listItemIcon = fixture.debugElement.nativeElement.querySelector('.tile-item-image>.tile-item-image-container>.list-icon');
+    expect(listItemIcon).toBeTruthy();
+  });
+
+  it('should emit the setActiveElement event when an item is selected', () => {
+    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
+    component.listStyle = "card";
+    component.cssClass = "list";
+    component.title = "Takeoff Lists";
+
+    fixture.detectChanges();
+
+    const listItem = fixture.debugElement.nativeElement.querySelector('.card-item');
+    spyOn(component.setActiveElement, 'emit');
+    listItem.click();
+
+    expect(component.setActiveElement.emit).toHaveBeenCalled();
   });
 });
