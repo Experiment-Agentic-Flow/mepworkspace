@@ -450,6 +450,7 @@ export class CostLibrarySettingsComponent {
             this.centerName.revertToOriginal();
         }
         this.editingCenterId = undefined;
+        this.updating = false;
     }
 
     // Rename cost center
@@ -491,24 +492,25 @@ export class CostLibrarySettingsComponent {
     }
 
     onEditorFocusOut() {
-        if (!this.centerName.hasError && !this.centerName.hasChanges) {
+        if (!this.updating && !this.centerName.hasError && !this.centerName.hasChanges) {
             this.editingCenterId = undefined;
         }
     }
 
-    applyChanges(costCenterId: string) {
-        if (this.centerName.hasError) {
+    private updating = false;
+
+    applyChanges() {
+        if (this.updating || this.centerName.hasError) {
             return;
         } 
         
-        // First focus on side panel so that it won't close prematurely upon hitting Enter
+        // Turn it on to avoid calling applyChanges and onEditorFocusOut twice
+        this.updating = true;
+        // Focus on side panel so that it won't close prematurely upon hitting Enter
         document.getElementById('panel').focus();
-        setTimeout(() => {
-            // Then on the chip's icon
-            document.getElementById(`${costCenterId}-costCenter-icon`).focus();
-        }, 250);
 
         if (!this.centerName.hasChanges) {
+            this.updating = false;
             return true;
         }
 
@@ -519,8 +521,10 @@ export class CostLibrarySettingsComponent {
             (data: CostCenterDto) => {
                 this.costCenterRenamed.emit(data);
                 this.editingCenterId = undefined;
+                this.updating = false;
             },
             (error: HttpErrorResponse) => {
+                this.updating = false;
                 if (error.status == 409) {
                     this.centerName.errorCode = 'costCenterAlreadyExists';
                 } else {
