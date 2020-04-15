@@ -13,6 +13,7 @@ export class ProductSetupService {
 
   readonly truEstProduct = 'truest';
   readonly trimbleProduct = 'trimble';
+  readonly trimmetProduct = 'trimmet';
 
   constructor(@Inject(DOCUMENT) private document: HTMLDocument, private titleService: Title) {}
 
@@ -23,7 +24,7 @@ export class ProductSetupService {
     }
     if (product === this.trimmet) {
       this.titleService.setTitle('Estimation');
-      this.setFaviconByProduct(this.truEstProduct, this.trimbleProduct);
+      this.setFaviconByProduct(this.truEstProduct, this.trimmetProduct);
     }
   }
 
@@ -32,8 +33,8 @@ export class ProductSetupService {
     if (product === this.truEst) {
       logo = isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
     }
-    if (product === this.trimmet && !isMenuHidden) {
-      logo = './assets/images/trimbleLogoOnly.svg';
+    if (product === this.trimmet) {
+      logo = isMenuHidden ? './assets/images/trimmetLogo.svg' : './assets/images/trimmetLogoOnly.svg';
     }
     return logo;
   }
