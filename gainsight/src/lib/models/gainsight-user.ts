@@ -2,18 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export interface IGainsightUser {
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-    signUpDate: number;
-}
+import { IUser } from 'libs/shared/user-info/src/lib/models/user-details.models';
 
-export class GainsightUser implements IGainsightUser {
-    id: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-    signUpDate: number;
+export class GainsightUser implements IUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  signUpDate: number;
 }
