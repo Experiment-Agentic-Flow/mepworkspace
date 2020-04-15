@@ -37,6 +37,8 @@ import {
   UtilsService,
   EsUtilModule
 } from '@contentselectorworkspacenew/es/util';
+import { SharedStateModule } from '@contentselectorworkspacenew/shared/state';
+import { SharedUserInfoModule } from '@contentselectorworkspacenew/shared/user-info';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { EsGainsightModule } from '@contentselectorworkspacenew/es/gainsight';
 
@@ -64,7 +66,9 @@ import { EsGainsightModule } from '@contentselectorworkspacenew/es/gainsight';
     SharedDataAccessMsdsModule,
     EsGainsightModule,
     HttpClientModule,
-    TranslocoModule
+    TranslocoModule,
+    SharedStateModule,
+    SharedUserInfoModule
   ],
   declarations: [
     ElementSelectorShellComponent,
