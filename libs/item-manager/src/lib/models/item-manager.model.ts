@@ -13,7 +13,6 @@ export class ItemManagerObject implements IItemManagerObject {
   partList: PartViewModel[];
   parentFolders: ItemManagerObject[];
   childFolders: ItemManagerObject[];
-  takeoffLists: ItemManagerObject[];
 }
 
 export interface PartViewModel { //equates to a file...can never be a parent/always a child

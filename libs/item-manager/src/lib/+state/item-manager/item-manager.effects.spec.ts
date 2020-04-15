@@ -28,7 +28,6 @@ describe('Item Manager Effects', () => {
       parentFolders: null,
       isItemList: false,
       parentId: null,
-      takeoffLists: []
     };
 
     const initialState = {

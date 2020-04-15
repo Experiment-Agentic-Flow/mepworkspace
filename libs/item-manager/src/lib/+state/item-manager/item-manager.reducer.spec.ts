@@ -17,7 +17,6 @@ describe('Item Manager Reducer', () => {
       partList: [],
       parentFolders: [],
       childFolders: [],
-      takeoffLists:[]
     };
   });
 
