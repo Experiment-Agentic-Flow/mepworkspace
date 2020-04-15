@@ -45,7 +45,6 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
   });
 
   it('should focus', () => {
-    //component.input = { nativeElement: 'div' } as ElementRef;
     component.input = {
       nativeElement: {
         focus: () => {}
@@ -54,15 +53,10 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
     component.focus();
 
     fixture.detectChanges();
-  });
 
-  it('should focus1', () => {
     component.input = { nativeElement: undefined } as ElementRef;
     component.focus();
-  });
 
-  it('should focus2', () => {
-    //component.input = { nativeElement: 'text' } as ElementRef;
     component.input = {
       nativeElement: {
         value: 'text'
@@ -70,5 +64,6 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
     };
     component.formatter = text => 'text';
     component.findMatch('text');
+    expect(component.findMatch('text')).toBeTruthy();
   });
 });
