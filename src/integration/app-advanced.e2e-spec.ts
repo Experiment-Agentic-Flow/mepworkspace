@@ -76,10 +76,10 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check if Categories contains empty items', async () => {
-    const secondTextEditorInput  = await page.getTexteditorInputs().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(secondTextEditorInput );
+    const secondTextEditorInput = page.getTexteditorInputs().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondTextEditorInput);
 
-    await secondTextEditorInput .click();
+    await secondTextEditorInput.click();
     await browser.driver.sleep(sleepTime);
     const index = await page.getItems().count();
     for (let i = 0; i < index; i++) {
@@ -165,6 +165,8 @@ describe('Product Selector Advanced - valve category', async () => {
     await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
     await secondSelectedBox.click();
+    await browser.driver.sleep(sleepTime);
+    await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
 
     const dxTagRemoveButoon = page.getDxTagRemoveButoon().get(0);
@@ -256,7 +258,10 @@ describe('Product Selector Advanced - valve category', async () => {
     await browser.driver.sleep(sleepTime);
 
     const diameterHeaders = page.getDiameterHeaders().get(0);
-    await browserWaitHelper.verifyElementTextPresence(diameterHeaders, 'Milimeter');
+    await browserWaitHelper.verifyElementTextPresence(
+      diameterHeaders,
+      'Milimeter'
+    );
   });
 
   it('Test should check if Diameters filter second header is Inch', async () => {
@@ -266,20 +271,14 @@ describe('Product Selector Advanced - valve category', async () => {
     await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
 
+    // scroll to DN
+    await browser
+      .actions()
+      .mouseMove(page.getDiameterHeaders().get(1))
+      .perform();
+
     const diameterHeaders = page.getDiameterHeaders().get(1);
     await browserWaitHelper.verifyElementTextPresence(diameterHeaders, 'Inch');
-
-    // await page
-    //   .getSelectBoxes()
-    //   .get(2)
-    //   .click();
-    // await browser.driver.sleep(sleepTime);
-    // expect(
-    //   await page
-    //     .getDiameterHeaders()
-    //     .get(1)
-    //     .getText()
-    // ).toEqual('Inch');
   });
 
   it('Test should check if Diameters filter third header is DN', async () => {
@@ -367,7 +366,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Manufacturers dropdown with no content resets when closed', async () => {
     for (let i = 0; i < numberOfRepeats; ++i) {
-      const thirdTextEditorInput  = page.getTexteditorInputs().get(2);
+      const thirdTextEditorInput = page.getTexteditorInputs().get(2);
       await browserWaitHelper.waitForElementToBeClickable(thirdTextEditorInput);
 
       await thirdTextEditorInput.click();
@@ -470,23 +469,43 @@ describe('Product Selector Advanced - valve category', async () => {
   // AVAILABLE AREA
 
   it('Test if Type label appears in the available area', async () => {
-    const secondPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(1);
-    await browserWaitHelper.verifyElementTextPresence(secondPropertieFromGridContainer, type);
+    const secondPropertieFromGridContainer = page
+      .getPropertiesFromGridContainer()
+      .get(1);
+    await browserWaitHelper.verifyElementTextPresence(
+      secondPropertieFromGridContainer,
+      type
+    );
   });
 
   it('Test if Manufacturer label appears in the available area', async () => {
-    const fourthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(3);
-    await browserWaitHelper.verifyElementTextPresence(fourthPropertieFromGridContainer, manufacturer);
+    const fourthPropertieFromGridContainer = page
+      .getPropertiesFromGridContainer()
+      .get(3);
+    await browserWaitHelper.verifyElementTextPresence(
+      fourthPropertieFromGridContainer,
+      manufacturer
+    );
   });
 
   it('Test if Specification label appears in the available area', async () => {
-    const sixthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(5);
-    await browserWaitHelper.verifyElementTextPresence(sixthPropertieFromGridContainer, specification);
+    const sixthPropertieFromGridContainer = page
+      .getPropertiesFromGridContainer()
+      .get(5);
+    await browserWaitHelper.verifyElementTextPresence(
+      sixthPropertieFromGridContainer,
+      specification
+    );
   });
 
   it('Test if Article number label appears in the available area', async () => {
-    const eighthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(7);
-    await browserWaitHelper.verifyElementTextPresence(eighthPropertieFromGridContainer, articleNumber);
+    const eighthPropertieFromGridContainer = page
+      .getPropertiesFromGridContainer()
+      .get(7);
+    await browserWaitHelper.verifyElementTextPresence(
+      eighthPropertieFromGridContainer,
+      articleNumber
+    );
   });
 
   it('Test if it turns light blue when mouse is over', async () => {
@@ -496,7 +515,9 @@ describe('Product Selector Advanced - valve category', async () => {
       .mouseMove(firstGridElement)
       .perform();
     await browser.driver.sleep(sleepTime);
-    expect(await firstGridElement.getCssValue(backgroundColor)).toBe(hoverColor);
+    expect(await firstGridElement.getCssValue(backgroundColor)).toBe(
+      hoverColor
+    );
   });
 
   it('Test if it turns dark blue after we click on the element', async () => {
@@ -505,7 +526,9 @@ describe('Product Selector Advanced - valve category', async () => {
 
     await firstGridElement.click();
     await browser.driver.sleep(sleepTime);
-    expect(await firstGridElement.getCssValue(backgroundColor)).toEqual(clickColor);
+    expect(await firstGridElement.getCssValue(backgroundColor)).toEqual(
+      clickColor
+    );
   });
 
   it('Test if it turns light blue when deselect an element', async () => {
@@ -518,7 +541,9 @@ describe('Product Selector Advanced - valve category', async () => {
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
     await firstGridElement.click();
     await browser.driver.sleep(sleepTime);
-    expect(await firstGridElement.getCssValue(backgroundColor)).toEqual(hoverColor);
+    expect(await firstGridElement.getCssValue(backgroundColor)).toEqual(
+      hoverColor
+    );
   });
 
   it('Test if background color turns back to white after clicking on another element', async () => {
@@ -532,14 +557,19 @@ describe('Product Selector Advanced - valve category', async () => {
 
     await secondGridElement.click();
     await browser.driver.sleep(sleepTime);
-    expect(await firstGridElement.getCssValue(backgroundColor)).toEqual(whiteColor);
+    expect(await firstGridElement.getCssValue(backgroundColor)).toEqual(
+      whiteColor
+    );
   });
 
   // DETAILS AREA
 
   it('Test if nothing shows in detail part when no valve is selected', async () => {
     const noSelectedText = page.getNoSelectText();
-    await browserWaitHelper.verifyElementTextPresence(noSelectedText, noSelectTextForValve);
+    await browserWaitHelper.verifyElementTextPresence(
+      noSelectedText,
+      noSelectTextForValve
+    );
   });
 
   it('Test if deselect an element Select valve to preview message will apper in detail area', async () => {
@@ -564,7 +594,10 @@ describe('Product Selector Advanced - valve category', async () => {
     const index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
       const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
-      await browserWaitHelper.verifyElementTextPresence(labelsFromDetailArea, valveProperties[i]);
+      await browserWaitHelper.verifyElementTextPresence(
+        labelsFromDetailArea,
+        valveProperties[i]
+      );
     }
   });
 
@@ -820,14 +853,17 @@ describe('Product Selector Advanced - valve category', async () => {
     await page.clickInput(3);
     await browser.driver.sleep(sleepTime);
 
-    // the index for clickListItem doesn't start from 0 because a list of items are randered
+    // the index for clickListItem doesn't start from 0 because a list of items are rendered
     // from previous dropdown
-    await page.clickListItem(8);
+    await page.clickListItem(7);
 
     const index = await page.getTexteditorInputs().count();
     for (let i = 0; i < index; i++) {
       const textEditorInputs = page.getTexteditorInputs().get(i);
-      await browserWaitHelper.verifyElementTextPresence(textEditorInputs, page.stringEmpty);
+      await browserWaitHelper.verifyElementTextPresence(
+        textEditorInputs,
+        page.stringEmpty
+      );
     }
 
     // await page.clickInput(1);
@@ -896,11 +932,6 @@ describe('Product Selector Advanced - valve category', async () => {
     await imageTab.click();
     await browser.driver.sleep(sleepTime);
 
-    const tableRow3D = page.get3DTableRow();
-    await browserWaitHelper.verifyElementTextPresence(tableRow3D, 'tr');
-
-    const tableCell3D = page.get3DTableCell();
-    await browserWaitHelper.verifyElementTextPresence(tableCell3D, 'td');
     expect(await page.get3DTableRow().getAttribute(classAttribute)).toContain(
       'hide3d'
     );
@@ -910,24 +941,6 @@ describe('Product Selector Advanced - valve category', async () => {
     expect(await page.get3DDiv().getAttribute(classAttribute)).toContain(
       'hide3d'
     );
-
-    // await page
-    //   .getElementFromGridContainer()
-    //   .get(0)
-    //   .click();
-    // await browser.driver.sleep(sleepTime);
-    // await page.getImageTab().click();
-    // expect(await page.get3DTableRow().getTagName()).toBe('tr');
-    // expect(await page.get3DTableCell().getTagName()).toBe('td');
-    // expect(await page.get3DTableRow().getAttribute(classAttribute)).toContain(
-    //   'hide3d'
-    // );
-    // expect(await page.get3DTableCell().getAttribute(classAttribute)).toContain(
-    //   'hide3d'
-    // );
-    // expect(await page.get3DDiv().getAttribute(classAttribute)).toContain(
-    //   'hide3d'
-    // );
   });
 
   it('Test if we see the 3D container when we switch from 3d tab to image tab and back to 3D', async () => {
@@ -948,11 +961,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
     await tab3D.click();
     await browser.driver.sleep(sleepTime);
-    const tableRow3D = page.get3DTableRow();
-    await browserWaitHelper.verifyElementTextPresence(tableRow3D, 'tr');
 
-    const tableCell3D = page.get3DTableCell();
-    await browserWaitHelper.verifyElementTextPresence(tableCell3D, 'td');
     expect(
       await page.get3DTableRow().getAttribute(classAttribute)
     ).not.toContain('hide3d');
@@ -962,25 +971,6 @@ describe('Product Selector Advanced - valve category', async () => {
     expect(await page.get3DDiv().getAttribute(classAttribute)).not.toContain(
       'hide3d'
     );
-
-    // await page
-    //   .getElementFromGridContainer()
-    //   .get(0)
-    //   .click();
-    // await browser.driver.sleep(sleepTime);
-    // await page.getImageTab().click();
-    // await page.get3DTab().click();
-    // expect(await page.get3DTableRow().getTagName()).toBe('tr');
-    // expect(await page.get3DTableCell().getTagName()).toBe('td');
-    // expect(
-    //   await page.get3DTableRow().getAttribute(classAttribute)
-    // ).not.toContain('hide3d');
-    // expect(
-    //   await page.get3DTableCell().getAttribute(classAttribute)
-    // ).not.toContain('hide3d');
-    // expect(await page.get3DDiv().getAttribute(classAttribute)).not.toContain(
-    //   'hide3d'
-    // );
   });
 
   it('Test if on startup 3D tab is selected', async () => {
@@ -1031,6 +1021,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if pump page is running', async () => {
+    console.log(await browser.getCurrentUrl());
     expect(await browser.getCurrentUrl()).toBe(pumpUrl);
   });
 
@@ -1052,7 +1043,9 @@ describe('Product Selector Advanced - pump category', async () => {
       .mouseMove(fisrtGridElement)
       .perform();
     await browser.driver.sleep(sleepTime);
-    expect(await fisrtGridElement.getCssValue(backgroundColor)).toBe(hoverColor);
+    expect(await fisrtGridElement.getCssValue(backgroundColor)).toBe(
+      hoverColor
+    );
   });
 
   it('Test if it turns dark blue after we click on the element', async () => {
@@ -1061,7 +1054,9 @@ describe('Product Selector Advanced - pump category', async () => {
 
     await fisrtGridElement.click();
     await browser.driver.sleep(sleepTime);
-    expect(await fisrtGridElement.getCssValue(backgroundColor)).toEqual(clickColor);
+    expect(await fisrtGridElement.getCssValue(backgroundColor)).toEqual(
+      clickColor
+    );
   });
 
   it('Test if it turns light blue when deselect an element', async () => {
@@ -1072,7 +1067,9 @@ describe('Product Selector Advanced - pump category', async () => {
     await browser.driver.sleep(sleepTime);
     await fisrtGridElement.click();
     await browser.driver.sleep(sleepTime);
-    expect(await fisrtGridElement.getCssValue(backgroundColor)).toEqual(hoverColor);
+    expect(await fisrtGridElement.getCssValue(backgroundColor)).toEqual(
+      hoverColor
+    );
   });
 
   it('Test if background color turns back to white after clicking on another element', async () => {
@@ -1087,32 +1084,57 @@ describe('Product Selector Advanced - pump category', async () => {
 
     await secondGridElement.click();
     await browser.driver.sleep(sleepTime);
-    expect(await firstGridElement.getCssValue(backgroundColor)).toEqual(whiteColor);
+    expect(await firstGridElement.getCssValue(backgroundColor)).toEqual(
+      whiteColor
+    );
   });
 
   it('Test if Type label appears in the available area', async () => {
-    const secondPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(1);
-    await browserWaitHelper.verifyElementTextPresence(secondPropertieFromGridContainer, type);
+    const secondPropertieFromGridContainer = page
+      .getPropertiesFromGridContainer()
+      .get(1);
+    await browserWaitHelper.verifyElementTextPresence(
+      secondPropertieFromGridContainer,
+      type
+    );
   });
 
   it('Test if Manufacturer label appears in the available area', async () => {
-    const fourthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(3);
-    await browserWaitHelper.verifyElementTextPresence(fourthPropertieFromGridContainer, manufacturer);
+    const fourthPropertieFromGridContainer = page
+      .getPropertiesFromGridContainer()
+      .get(3);
+    await browserWaitHelper.verifyElementTextPresence(
+      fourthPropertieFromGridContainer,
+      manufacturer
+    );
   });
 
   it('Test if Specification label appears in the available area', async () => {
-    const sixthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(5);
-    await browserWaitHelper.verifyElementTextPresence(sixthPropertieFromGridContainer, specification);
+    const sixthPropertieFromGridContainer = page
+      .getPropertiesFromGridContainer()
+      .get(5);
+    await browserWaitHelper.verifyElementTextPresence(
+      sixthPropertieFromGridContainer,
+      specification
+    );
   });
 
   it('Test if Article number appears in the available area', async () => {
-    const eighthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(7);
-    await browserWaitHelper.verifyElementTextPresence(eighthPropertieFromGridContainer, articleNumber);
+    const eighthPropertieFromGridContainer = page
+      .getPropertiesFromGridContainer()
+      .get(7);
+    await browserWaitHelper.verifyElementTextPresence(
+      eighthPropertieFromGridContainer,
+      articleNumber
+    );
   });
 
   it('Test if Select a pump to preview text and the border shows up in detail part when no pump is selected', async () => {
     const noSelectedText = page.getNoSelectText();
-    await browserWaitHelper.verifyElementTextPresence(noSelectedText, noSelectTextForPump);
+    await browserWaitHelper.verifyElementTextPresence(
+      noSelectedText,
+      noSelectTextForPump
+    );
     expect(
       await page.getBorderFromDetailArea().getCssValue('border-bottom')
     ).toBe(detailAreaBorderCss);
@@ -1207,7 +1229,10 @@ describe('Product Selector Advanced - pump category', async () => {
     const index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
       const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
-      await browserWaitHelper.verifyElementTextPresence(labelsFromDetailArea, pumpProperties[i]);
+      await browserWaitHelper.verifyElementTextPresence(
+        labelsFromDetailArea,
+        pumpProperties[i]
+      );
     }
   });
 
