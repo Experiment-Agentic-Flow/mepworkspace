@@ -51,6 +51,10 @@ export class ItemsPage {
   costCenterChips = element.all(by.css("chip > div[id*='panelCostCenters-']"));
   costTypeTab = element(by.css("div[class='tab-headers'] [id*='-tab1']"));
   costFieldPlaceholder = element.all(by.css("div[class='nocost-text']")).get(0);
+  wbsCombobox = element.all(by.className("wbs-cell"));
+  wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
+  wbsDropdownListItem = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
+  
 
   public async getBreadCrumbCLNameText(): Promise<string> {
     return await this.bcrumbCLName.getText();
@@ -648,6 +652,19 @@ export class ItemsPage {
       const text = await item.getText();
       return text === costType;
     }).click();
+  };
+
+  public async clickWBSDropdown(indexNumber: number) {
+    await this.wbsCombobox.get(indexNumber).click();
+  };
+
+  public async associateOrDissociateACLItemToAWBS(dropdownIndex: number, listItemIndex: number): Promise<any> {
+    await this.clickWbsTab();
+    await browserWaitUntilVisibilityOf(this.wbsCombobox.get(dropdownIndex), ItemsPage.timeout);
+    await this.clickWBSDropdown(dropdownIndex);
+    await browserWaitUntilVisibilityOf(this.wbsDropdownList.get(dropdownIndex), ItemsPage.timeout);
+    await this.wbsDropdownListItem.get(listItemIndex).click();
+    await browser.sleep(2000);
   };
 
 }

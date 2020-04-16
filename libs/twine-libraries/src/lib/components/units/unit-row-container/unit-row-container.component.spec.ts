@@ -455,7 +455,7 @@ describe('UnitsRowContainerComponent', () => {
     component.allUnits[1].aliasesLogic.setInitialValue('cm1');
     component.unit.aliasesLogic.setInitialValue('cm1     ');
     component.unit.aliasesLogic.validateBlur();
-    expect(component.unit.aliasesLogic.errorCode).toBe('unitAliasAlreadyExists');
+    expect(component.unit.aliasesLogic.errorCode).toBe('unitAliasAlreadyDefinedInAnotherAlias');
 
     component.unit.aliasesLogic.setInitialValue('cm   ');
     component.unit.aliasesLogic.validateBlur();

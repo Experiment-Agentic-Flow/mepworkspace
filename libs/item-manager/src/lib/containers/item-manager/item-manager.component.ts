@@ -1,4 +1,4 @@
-import { ItemManagerObject } from './../../models/item-manager.model';
+import { ItemManagerObject, Origin } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { takeWhile } from 'rxjs/operators';
@@ -6,6 +6,7 @@ import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 @Component({
   selector: 'mep-item-manager',
@@ -24,6 +25,7 @@ export class ItemManagerComponent implements OnInit {
   currentFolderId: string;
   hasNewElement: boolean; // controls auto-scrolling when new element is present
   modalParameters: any;
+  region: string;
   
   childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
@@ -45,11 +47,18 @@ export class ItemManagerComponent implements OnInit {
     private itemManagerFacade: ItemManagerFacade,
     private translocoService: TranslocoService,
     private router: Router,
+    private regionService: MepFeatureApi,
     private route: ActivatedRoute) {
       this.hasNewElement = false;
   }
 
   ngOnInit() {
+
+    // where am I?
+    this.regionService.region$.pipe( takeWhile( () => this.alive)).subscribe( region => {
+      this.region = region;
+    })
+
     this.itemManagerFacade.currentFolderInfo$
       .pipe(takeWhile(() => this.alive))
       .subscribe(ItemManagerObject => {
@@ -63,13 +72,13 @@ export class ItemManagerComponent implements OnInit {
       this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
 
       if(this.folderIdFromRoute != null && this.folderIdFromRoute != "") {
-        this.itemManagerFacade.loadFolder(this.folderIdFromRoute);
+        this.itemManagerFacade.loadFolder(this.folderIdFromRoute, Origin.ItemManager, this.region);
       }
       else if(this.listIdFromRoute != null && this.listIdFromRoute != "") {
-        this.itemManagerFacade.loadFolder(this.listIdFromRoute);
+        this.itemManagerFacade.loadFolder(this.listIdFromRoute, Origin.ItemManager, this.region);
       }
       else {
-        this.itemManagerFacade.loadFolder("");
+        this.itemManagerFacade.loadFolder("", Origin.ItemManager, this.region);
       }
     })
     
@@ -228,9 +237,9 @@ export class ItemManagerComponent implements OnInit {
   }
   
   upsert(itemType, name, isEdit: boolean = false) {
-    let itemManagerObject = new ItemManagerObject();
+    let itemManagerObject = new ItemManagerObject(this.region);
     
-    itemManagerObject = { ...itemManagerObject, name: name }
+    itemManagerObject = { ...itemManagerObject, name: name.trim() }
 
     if(this.activeElement && isEdit) {
       itemManagerObject.id = this.activeElement;
@@ -287,11 +296,11 @@ export class ItemManagerComponent implements OnInit {
       this.modalParameters = {
         action: "create",
         type: elementType,
-        title: this.translocoService.translate("itemManager.addFolder"),
+        title: this.translocoService.translate("itemManager.addNewFolder"),
         label: this.translocoService.translate("itemManager.folderName"),
         placeholder: this.translocoService.translate("itemManager.folderName"),
         cancel: this.translocoService.translate("cancel"),
-        submit: this.translocoService.translate("itemManager.createFolder"),
+        submit: this.translocoService.translate("itemManager.addFolder"),
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
@@ -303,11 +312,11 @@ export class ItemManagerComponent implements OnInit {
       this.modalParameters = {
         action: "create",
         type: elementType,
-        title: this.translocoService.translate("itemManager.addItemList"),
+        title: this.translocoService.translate("itemManager.addNewItemList"),
         label: this.translocoService.translate("itemManager.itemListName"),
         placeholder: this.translocoService.translate("itemManager.itemListName"),
         cancel: this.translocoService.translate("cancel"),
-        submit: this.translocoService.translate("itemManager.createItemList"),
+        submit: this.translocoService.translate("itemManager.addItemList"),
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),

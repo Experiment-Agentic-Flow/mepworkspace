@@ -5,7 +5,7 @@ import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondar
 import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 import { stringLocalisationData } from '../../../test-data/localisation/string-localisation-data';
 
-describe('Verify Estimate Status for UK specific user', () => {
+describe('Verify Estimate ID for UK specific user', () => {
   const estimateName = generateUniqueName('UK Estimate ID');
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
