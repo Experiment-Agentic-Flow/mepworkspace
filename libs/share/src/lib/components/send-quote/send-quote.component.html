@@ -127,7 +127,7 @@ subject, enforcing unuiqueness w/directive-->
           <span title="{{attachment.fileName}}">{{attachment.fileName}}</span>
           <i class="ticons ticons-trash_outline" (click)="deleteAttachment(i)"></i>
         </div>
-        <div class="t-input-error-message" *ngIf="checkFileSizeLimit(attachedFiles[i]) > 10">
+        <div class="t-input-error-message" *ngIf="attachedFiles[i] && checkFileSizeLimit(attachedFiles[i]) > 10">
           {{t('singleFileTooLarge', { fileSizeMB: checkFileSizeLimit(attachedFiles[i]).toFixed(2) } )}}
           <!-- File too large: Max file size is 10MB. This file is {{checkFileSizeLimit(attachedFiles[i]).toFixed(2)}}MB -->
         </div>
