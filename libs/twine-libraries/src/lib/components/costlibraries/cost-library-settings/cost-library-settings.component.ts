@@ -450,6 +450,7 @@ export class CostLibrarySettingsComponent {
             this.centerName.revertToOriginal();
         }
         this.editingCenterId = undefined;
+        this.updating = false;
     }
 
     // Rename cost center
@@ -463,11 +464,13 @@ export class CostLibrarySettingsComponent {
             return false;
         }
 
-        this.centerName.value = this.centerName.value.trim();
-        const ln = this.centerName.value.toLowerCase();
-        if (this.library.costCenters.any(p => p.id != this.editingCenterId && p.name.toLowerCase() === ln)) {
-            this.centerName.errorCode = 'costCenterAlreadyExists';
-            return false;
+        if (this.centerName.hasChanges) {
+            this.centerName.value = this.centerName.value.trim();
+            const ln = this.centerName.value.toLowerCase();
+            if (this.library.costCenters.any(p => p.id != this.editingCenterId && p.name.toLowerCase() === ln)) {
+                this.centerName.errorCode = 'costCenterAlreadyExists';
+                return false;
+            }
         }
 
         return true;
@@ -487,14 +490,30 @@ export class CostLibrarySettingsComponent {
             }
         }, 250);
     }
-    
+
     onEditorFocusOut() {
-        if (!this.centerName.hasError && !this.centerName.hasChanges) {
+        if (!this.updating && !this.centerName.hasError && !this.centerName.hasChanges) {
             this.editingCenterId = undefined;
         }
     }
 
+    private updating = false;
+
     applyChanges() {
+        if (this.updating || this.centerName.hasError) {
+            return;
+        } 
+        
+        // Turn it on to avoid calling applyChanges and onEditorFocusOut twice
+        this.updating = true;
+        // Focus on side panel so that it won't close prematurely upon hitting Enter
+        document.getElementById('panel').focus();
+
+        if (!this.centerName.hasChanges) {
+            this.updating = false;
+            return true;
+        }
+
         const patch = new JsonPatch();
         patch.replace("name", this.centerName.value);
 
@@ -502,8 +521,10 @@ export class CostLibrarySettingsComponent {
             (data: CostCenterDto) => {
                 this.costCenterRenamed.emit(data);
                 this.editingCenterId = undefined;
+                this.updating = false;
             },
             (error: HttpErrorResponse) => {
+                this.updating = false;
                 if (error.status == 409) {
                     this.centerName.errorCode = 'costCenterAlreadyExists';
                 } else {

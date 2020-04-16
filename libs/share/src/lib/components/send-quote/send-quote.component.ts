@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild }
 import { MantaEmailRequest, AttachedFile } from '../../models/send-quote.model';
 import { VendorInfo } from "../../models/vendor-info.model";
 import { NgForm } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-send-quote',
@@ -19,16 +20,20 @@ export class SendQuoteComponent implements OnInit {
   @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
   editingSubject: boolean = false;
+  isTranslationNeeded: boolean = true;
+  sender: {name: string, email: string};
 
   vendorList;
 
-  constructor() { }
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
+    this.translateTemplate();
   }
 
   cancelSendQuote(){
     this.closeSendQuotePanel.emit("close");
+    this.isTranslationNeeded = true;
   }
 
   submitForm(form: NgForm){
@@ -41,6 +46,7 @@ export class SendQuoteComponent implements OnInit {
 
   sendQuote() {
     this.sendQuotePanel.emit(this.sendQuoteModel);
+    this.isTranslationNeeded = true;
   }
 
   addVendor() {
@@ -60,6 +66,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   startEditSubject() {
+    this.translateTemplate();
     this.editingSubject = true;
     setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
@@ -76,7 +83,9 @@ export class SendQuoteComponent implements OnInit {
   }
 
   selectVendorQuoteTitleInput() {
-    this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+    if(this.titleEdit) {
+      this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+    }
   }
 
   // Custom "trackBy" function as *ngFor was having weird issues without this
@@ -131,5 +140,65 @@ export class SendQuoteComponent implements OnInit {
       }
       reader.onerror = error => reject(error);
     });
+  }
+
+  translateTemplate() {
+    if(this.isTranslationNeeded) {
+      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template', 
+        {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress});
+      this.sender = {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress};
+    }
+  }
+
+  nameChanged(event) {
+    this.isTranslationNeeded = false;
+    if(!this.sendQuoteModel.fromName) {
+      return;
+    }
+    if(this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.name.toLocaleLowerCase())) {
+      this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.name, this.sendQuoteModel.fromName);
+    }
+    this.sender.name = this.sendQuoteModel.fromName;
+  }
+
+  emailChanged(event) {
+    this.isTranslationNeeded = false;
+    if(!this.sendQuoteModel.fromAddress) {
+      return;
+    }
+    if(this.sendQuoteModel.htmlContent.toLocaleLowerCase().includes(this.sender.email.toLocaleLowerCase())) {
+      this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.email, this.sendQuoteModel.fromAddress);
+    }
+    this.sender.email = this.sendQuoteModel.fromAddress;
+  }
+
+  // Helper function to work around JS not having a replace all function (yet)
+  replaceAll(sourceString, searchValue, replaceValue) {
+    let regExp = new RegExp(this.escapeRegExp(searchValue), "ig");
+    return sourceString.replace(regExp, replaceValue);
+  }
+
+  // Fixes replacing strings which contain RegEx-sensitive characters, as per https://stackoverflow.com/a/6969486/12881456
+  escapeRegExp(string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // $& means the whole matched string
+  }
+
+  // Complex fix for weird textarea enter issue. Shift-enter works, but isn't a good option for our users.
+  // Code below forcibly injects newline upon pressing enter. If you are able to resolve this, please feel free.
+  textAreaKeyUp(event) {
+    let keyEvent = event as KeyboardEvent;
+    if(keyEvent.key == "Enter" && !keyEvent.shiftKey) {
+      let textArea = document.getElementById("send-quote-message") as HTMLInputElement;
+
+      let newText = "\n";
+      let start = textArea.selectionStart;
+      let end = textArea.selectionEnd;
+      let text = textArea.value;
+      let before = text.substring(0, start);
+      let after  = text.substring(end, text.length);
+      textArea.value = (before + newText + after);
+      textArea.selectionStart = textArea.selectionEnd = start + newText.length;
+      textArea.focus();
+    }    
   }
 }
