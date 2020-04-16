@@ -56,7 +56,7 @@ export class ViewState {
   set estimates(_estimates: EstimateItem[]) {
     if (_estimates && _estimates.length > 0) {
       this._estimates = _estimates;
-      this.setUpGridData();
+      this.data = this.setUpGridData();
     }
   }
 
@@ -88,7 +88,7 @@ export class ViewState {
 
   refreshDetailsByView(selectedView: Views = Views.TakeOffView) {
     let columns = [...this.getEstimateColumns()];
-    let data = [...this.data];
+    let data = [...this.setUpGridData()];
 
     if (selectedView === Views.AllDetailsView) {
       columns.forEach(column => column.allowSorting = !column.disabledColumn);
@@ -112,7 +112,7 @@ export class ViewState {
       result.push(this.setUpGridRow(estimate));
     });
 
-    this.data = result;
+    return result;
   }
 
   private setUpGridRow(estimate: EstimateItem) {
@@ -501,7 +501,7 @@ export class ViewState {
       else {
         this.estimateColumns = [...this.estimateColumns, ...insertColumns]
       }
-      this.setUpGridData();
+      this.data = this.setUpGridData();
     }
   }
 
@@ -520,5 +520,23 @@ export class ViewState {
       }
       this.addData(blanks);
     }
+  }
+
+  //We will add more functionality in upcoming. Example: Each item cost value changes
+  updateRow(rowIndex: number, colIndex: number) {
+    let rows = this._gridWrapper.grid.rows;
+    let row = rows[rowIndex];
+    let dataItem = row.dataItem;
+    let column = this._gridWrapper.grid.columns[colIndex].binding;
+    let estimateItem = this.estimates.find(e => e.id === dataItem.id);
+
+    if (estimateItem) {
+      estimateItem[column] = dataItem[column];
+      let updatedRow = this.setUpGridRow(estimateItem);
+      row.dataItem = updatedRow;
+      rows.splice(rowIndex, 1, row);
+    }
+
+    return estimateItem;
   }
 }
