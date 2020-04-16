@@ -30,6 +30,9 @@ import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actio
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UserInfoState } from 'libs/shared/state/src/lib/shared-state.reducer';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { UserDetails } from 'libs/shared/user-info/src/lib/models/user-details.models';
+import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
 
 const testProduct: Product = {
   manufacturerName: 'manufacurer_test_name',
@@ -100,17 +103,17 @@ const mockedState = {
   },
   UserInfo: {
     user: {
-      country: '',
-      email: '',
-      firstName: '',
-      id: '',
-      lastName: '',
+      country: stringEmpty,
+      email: stringEmpty,
+      firstName: stringEmpty,
+      id: stringEmpty,
+      lastName: stringEmpty,
       signUpDate: 0
     }
   }
 };
 
-fdescribe('ProductSelectorShellComponent', () => {
+describe('ProductSelectorShellComponent', () => {
   let store: MockStore<{
     Error: ErrorState;
     Products: ProductsState;
@@ -135,7 +138,8 @@ fdescribe('ProductSelectorShellComponent', () => {
         SharedDevextremeTestDoublesModule,
         SharedButtonsModule,
         SharedUtilsPipesMarkTextModule,
-        SharedLoadingScreenModule
+        SharedLoadingScreenModule,
+        HttpClientTestingModule
       ],
       providers: [
         ErrorHandlerService,
@@ -421,7 +425,7 @@ fdescribe('ProductSelectorShellComponent', () => {
     });
   });
 
-  fit('SetSelectedItem', () => {
+  it('SetSelectedItem', () => {
     store.setState({
       ...mockedState,
       Products: { ...mockedState.Products, selectedProduct: testProduct }
@@ -459,8 +463,31 @@ fdescribe('ProductSelectorShellComponent', () => {
     expect(
       (component as any).aptrinsicService.aptrinsicTrack
     ).toHaveBeenCalledWith(AptrinsicService.tagScrollBarUsed, {
-      [AptrinsicService.tagPageNumber]: pageNumber++,
+      [AptrinsicService.tagPageNumber]: ++pageNumber,
       [AptrinsicService.tagSelectedElementIndex]: index
     });
+  });
+
+  it('SetupGainsight', () => {
+    const testUserDetials: UserDetails = {
+      country: 'mockCountry',
+      email: 'test@mock.com',
+      firstName: 'mockFirstName',
+      id: 'mockId',
+      lastName: 'mockLastName',
+      signUpDate: 1234567890000
+    };
+    spyOn((component as any).identifyService, 'setupAptrinsic');
+
+    store.setState({
+      ...mockedState,
+      UserInfo: { ...mockedState.UserInfo, user: testUserDetials }
+    });
+
+    (component as any).setupGainsight();
+
+    expect(
+      (component as any).identifyService.setupAptrinsic
+    ).toHaveBeenCalledWith(testUserDetials, IdentifyService.defaultPSAccount);
   });
 });

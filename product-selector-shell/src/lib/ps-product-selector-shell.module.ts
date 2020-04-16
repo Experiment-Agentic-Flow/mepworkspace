@@ -4,9 +4,8 @@
 
 import { NgModule, ErrorHandler } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { TranslocoModule } from '@ngneat/transloco';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
+import { HttpClientModule } from '@angular/common/http';
 
 import { FiltersComponent } from './filters/filters.component';
 import { ProductListComponent } from './product-list/product-list.component';
@@ -40,7 +39,6 @@ import {
 } from './+state/ps-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
-import { reducerUserInfo } from 'libs/shared/state/src/lib/shared-state.reducer';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { PsGainsightModule } from '@contentselectorworkspacenew/ps/gainsight';
 import { SharedStateModule } from '@contentselectorworkspacenew/shared/state';
