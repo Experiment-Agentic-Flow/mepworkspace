@@ -26,8 +26,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EventEmitter } from 'events';
 import { Key } from '@grapecity/wijmo';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
-fdescribe(ChipWbsBoxComponent.name, () => {
+describe(ChipWbsBoxComponent.name, () => {
   let component: ChipWbsBoxComponent;
   let fixture: ComponentFixture<ChipWbsBoxComponent>;
 
@@ -100,7 +101,7 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     expect(component.items.length).toBe(1);
 
     component.isReadOnly = true;
-    component.selectedWbsIds=[];
+    component.selectedWbsIds = [];
     component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
     expect(component.items.length).toBe(1);
 
@@ -122,11 +123,22 @@ fdescribe(ChipWbsBoxComponent.name, () => {
   });
 
   it('onErrorValidator should be called when the onKeyUp method calls', () => {
+    component.escapeKeyReverts = true;
+    component.textInput.value = 'new';
+    component.textInput.errorCode='';
     component.escapeKeyReverts=true;
-    component.textInput.value='new';
     const spy = spyOn(component.onErrorValidator, 'emit').and.callThrough();
     component.onKeyUp({ keyCode: Key.Enter } as KeyboardEvent);
     fixture.detectChanges();
+    expect(component.textInput.focused).toBeTruthy();
+
+    component.textInput.value = 'new';
+    component.onKeyUp({ keyCode: Key.Enter } as KeyboardEvent);
+    expect(component.textInput.focused).toBeTruthy();
+
+    component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);
+
+    component.onKeyUp({ keyCode: Key.Tab } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -147,39 +159,67 @@ fdescribe(ChipWbsBoxComponent.name, () => {
   });
 
   it('onkeydown', () => {
-    component.onKeyDown({ keyCode:Key.Up } as KeyboardEvent);
+    component.onKeyDown({ keyCode: Key.Up } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.tabDown).toBeFalsy();
 
-    component.restoreFocusOnError=true;
-    component.textInput.value='new';
+    component.restoreFocusOnError = true;
+    component.escapeKeyReverts=true;
+    component.textInput.value = 'new';
     component.onKeyDown({ keyCode: 9 } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.tabDown).toBeTruthy();
 
-    component.textInput.value='';
-    component.textInput.errorCode='fieldIsRequired';
+    component.escapeKeyReverts=true;
     component.onKeyDown({ keyCode: 9 } as KeyboardEvent);
+
+    component.escapeKeyReverts=false;
+    component.onKeyDown({ keyCode: 9 } as KeyboardEvent);
+
     fixture.detectChanges();
     expect(component.textInput.tabDown).toBeTruthy();
+
+    component.textInput.value = '';
+    component.textInput.errorCode = 'fieldIsRequired';
+    component.onKeyDown({ keyCode: 9 } as KeyboardEvent);
+
+    component.restoreFocusOnError = false;
+    component.onKeyDown({ keyCode: 9 } as KeyboardEvent);
+
+    fixture.detectChanges();
+    expect(component.textInput.tabDown).toBeTruthy();
+
+    component.restoreFocusOnError = true;
+    component.onKeyDown({ keyCode: 9 } as KeyboardEvent);
+    expect(component.textInput.tabDown).toBeTruthy();
+
   });
 
   it('can add cost center with tab focus using KeyboardEvent', () => {
+    component.onKeyUp({ } as KeyboardEvent);
+
     component.onKeyUp({ keyCode: 13 } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.focused).toBeTruthy();
 
     component.textInput.value = 'test';
+    component.textInput.errorCode = '';
     component.onKeyUp({ keyCode: 27 } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.focused).toBeTruthy();
   });
 
   it('onTogglePlaceholder should be called when the placeHolderText method calls ', () => {
+
     const spy = spyOn(component.onTogglePlaceholder, 'emit').and.callThrough();
     component.placeHolderText();
     fixture.detectChanges();
+
+    component.onTogglePlaceholder=undefined;
+    component.placeHolderText();
+
     expect(spy).toHaveBeenCalled();
+
   });
 
   it('should add chip in ChipItem[]', () => {
@@ -204,6 +244,10 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     expect(component.textInput.errorCode).toBeTruthy();
     expect(component.costCenterErrorCode).toBeTruthy();
     expect(component.costCenterErrorArgs).toBeTruthy();
+    component.textInput.value = 'abc';
+    component.validateNameBlur();
+    expect(component.costCenterErrorArgs).toBeFalsy();
+
   });
 
   it('addingCostCenter', () => {
@@ -216,6 +260,9 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     component.addingCostCenter();
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
+
+    component.textInput.errorCode = 'error';
+    component.addingCostCenter();
 
     let obj1 = new ChipItem('1', 'east', component.config);
     component.items.push(obj1);
@@ -230,7 +277,7 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     component.setInputWidth();
     fixture.detectChanges();
 
-    let str = { style: { width: '', minWidth: '' }, readOnly: false, offsetLeft: '',focus:false };
+    let str = { style: { width: '', minWidth: '' }, readOnly: false, offsetLeft: '', focus: false };
     component.inputElem = new ElementRef(str);
     component.setInputWidth();
     fixture.detectChanges();
@@ -241,12 +288,13 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     fixture.detectChanges();
     expect(component.items).toBeTruthy();
 
-    component.textInput.focused=true;  
-    component.textInput.value='new';
+    component.textInput.value = 'new';
+    component.inputElem = new ElementRef(str);
     component.setInputWidth();
     expect(component.items).toBeTruthy();
 
-    component.textInput.value='';
+    component.textInput.value = '';
+    component.textInput.focused=false;
     component.setInputWidth();
     expect(component.items).toBeTruthy();
 
@@ -298,7 +346,7 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     component.items.push({ id: '2', text: 'east', config: component.config } as ChipItem);
     component.items.push(obj);
 
-    const item = component.items.find(i => i.id === '2');
+    const item = component.items.find(i => i.id === '1');
     component.textInput.value = '';
     item.text = component.textInput.value;
     component.removeEditingChip(item.id);
@@ -308,21 +356,35 @@ fdescribe(ChipWbsBoxComponent.name, () => {
 
   it('can add the cost center when there is no items', () => {
     component.textInput.value = 'test';
+    component.textInput.errorCode = 'test';
+    component.addingCostCenter();
+
+    component.textInput.value = 'test';
+    component.textInput.errorCode = '';
     const spy = spyOn(component.onCostCenter, 'emit');
     component.addingCostCenter();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should remove chip item', () => {
-    const spy = spyOn(component.onCostCenterRemove, 'emit');
-    component.items.push({ id: '1', text: 'West' } as InputChipItem);
-    component.items.push({ id: '2', text: 'east' } as InputChipItem);
-    component.items.push({ id: '2', text: 'east' } as InputChipItem);
-    
+    const spy = spyOn(component.onCostCenterRemove, 'emit').and.callThrough();
+    let item = new InputChipItem('1', 'west', new InputChipConfig(false, true));
+    item.textInput.errorCode = 'fieldIsRequired';
+    component.items=[];
+    component.items.push(item);
+    component.items.push(item);
     component.removeChip('1');
-    component.items.push({ id: '2', text: 'east' } as InputChipItem);
+    //expect(result).toMatch('1');
+
+    item = new InputChipItem('2', 'east', new InputChipConfig(false, true));
+    item.textInput.errorCode = 'costCenterAlreadyExists';
+    //component.items=[];
+    component.items.push(item);
+    component.items.push(item);
+    let result=(component.onCostCenterRemove.emit as any).calls.mostRecent().args[0];
     component.removeChip('2');
     expect(spy).toHaveBeenCalled();
+    expect(result).toMatch('1');
   });
 
   it('should select the wbs chip()', () => {
@@ -339,8 +401,7 @@ fdescribe(ChipWbsBoxComponent.name, () => {
   });
 
   it('should be focused on wbs-chip box', () => {
-    let chip=new ChipComponent();
-    chip.isEditing=true;
+    
     component.chipComPonentChildrenList = new QueryList<ChipComponent>();
     component.onInputDivFocus();
     fixture.detectChanges();
@@ -351,15 +412,29 @@ fdescribe(ChipWbsBoxComponent.name, () => {
   });
 
   it('should on focus out of chip-wbs box', () => {
+    component.textInput=new TextInputLogic();
     component.textInput.value = '';
-    component.textInput.errorCode='';
+    component.textInput.errorCode = '';
+    component.escapeKeyReverts=true;
     const spy = spyOn(component.onFocusOutEvent, 'emit');
-    component.restoreFocusOnError=true;
+    component.onFocusOut();
+
+    component.escapeKeyReverts=false;
+    component.onFocusOut();
+
+    component.multiple=true;
+    component.textInput.value = '';
+    component.textInput.errorCode = 'error';
+    component.restoreFocusOnError = true;
+    component.onFocusOut();
+    expect(spy).toHaveBeenCalled();
+
+    component.restoreFocusOnError = false;
     component.onFocusOut();
     expect(spy).toHaveBeenCalled();
 
     component.textInput.value = 'name';
-    component.textInput.errorCode='';
+    component.textInput.errorCode = '';
     component.onFocusOut();
     expect(spy).toHaveBeenCalled();
   });
@@ -372,9 +447,9 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     expect(component.getMarginBtm).toBeTruthy();
     expect(component.getMarginBtmForError).toBeTruthy();
     expect(component.getBackgroundColor).toBeTruthy();
-    component.textInput.focused=true;
+    component.textInput.focused = true;
     expect(component.getBackgroundColor).toBeTruthy();
-    component.chipComPonentChildrenList=new QueryList<ChipComponent>();
+    component.chipComPonentChildrenList = new QueryList<ChipComponent>();
     expect(component.isEditedChipFocused).toBeFalsy();
   });
 
@@ -397,12 +472,25 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     component.textInput.errorCode = 'costCenterAlreadyExists';
     component.checkClearDuplicateError();
     expect(component.textInput.errorCode).toBeTruthy();
+
+    component.textInput.value = 'east';
+    item.text = component.textInput.value;
+    component.textInput.errorCode = 'costCenterAlreadyExists';
+    component.checkClearDuplicateError();
+    expect(component.textInput.errorCode.length).toBe(0);
+
   });
   it('should call edit completed', () => {
+    
     const spy = spyOn(component.onEditingCompletedEvent, 'emit');
     component.editCompleted();
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
+
+    component.onEditingCompletedEvent = undefined;
+    component.editCompleted();
+    expect(spy).toHaveBeenCalled();
+
   });
   it('should disable existing chip while adding', () => {
     component.disableEditWhileAdding(null);
@@ -436,7 +524,7 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     component.textInput.value = 'test';
     component.onTabKeyAddCostCenter({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
-    expect(component.items).toBeTruthy();   
+    expect(component.items).toBeTruthy();
   });
   it('On Error Editing Chip', () => {
     let error = "";
@@ -451,32 +539,33 @@ fdescribe(ChipWbsBoxComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('Should Calculate Width',()=>{
-    component.items=[];
+  it('Should Calculate Width', () => {
+    component.items = [];
     component.calculateWidth();
 
-    component.inputElem={nativeElement:{style:{width:'50%',minWidth : '30px'}} as HTMLElement} as ElementRef;
+    component.inputElem = { nativeElement: { style: { width: '50%', minWidth: '30px' } } as HTMLElement } as ElementRef;
     let obj = new ChipItem('1', 'west', component.config);
     component.items.push(obj);
     component.calculateWidth();
 
-    component.inputElem.nativeElement.readOnly=true;
+    component.inputElem.nativeElement.readOnly = true;
     component.calculateWidth();
 
-    component.textInput.value='new';
+    component.textInput.value = 'new';
     component.calculateWidth();
   });
 
-  it('on Input Div Focus',()=>{
+  it('on Input Div Focus', () => {
 
     component.onInputDivFocus();
-    let chip=new ChipComponent();
-    chip.isEditing=true;
-    component.inputElem={nativeElement:{style:{width:'50%',minWidth : '30px'},focus:()=>{}} as HTMLElement} as ElementRef;
-    // component.chipComPonentChildrenList={_results:chip, dirty:true, changes:null,first:null,last:null,length:1,
-    //   destroy:()=>{},filter:()=>{return null;},find:()=>{return null;},forEach:()=>{},map:()=>{return null;},notifyOnChanges:()=>{return null;}
-    //   ,reduce:()=>{return null;},reset:()=>{return null;},setDirty:()=>{return null;},some:()=>{return null;},toArray:()=>{return null;},toString:()=>{return null;}};
-    // component.onInputDivFocus();
+    let chip = new ChipComponent();
+    chip.isEditing = true;
+    
+    component.inputElem = { } as ElementRef;
+    component.onInputDivFocus();
+
+    component.inputElem = { nativeElement: { style: { width: '50%', minWidth: '30px' }, focus: () => { } } as HTMLElement } as ElementRef;
+    component.onInputDivFocus();
     expect(component.inputElem.nativeElement.focus).toBeTruthy();
   })
 });

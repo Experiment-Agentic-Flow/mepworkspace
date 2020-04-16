@@ -168,6 +168,9 @@ describe('WbsSettingsComponent', () => {
   })
 
   it('must have required UI Items', () => {
+    component.wbsTypeNameInput=null;
+    component.beginEdit();
+
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds(['edit-btn', `${component.wbsType.id}-attribute-list`, 'toggleOnlineSwitch']);
 
@@ -208,7 +211,9 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('on Tab key should start edit', () => {
-    component.onTabKeyEvent({ keyCode: Key.Enter } as KeyboardEvent);
+    component.onTabKeyEvent({ keyCode: Key.Up } as KeyboardEvent);
+
+    component.onTabKeyEvent({ keyCode: Key.Space } as KeyboardEvent);
     component.beginEdit();
     fixture.detectChanges();
     //expect(component.wbsTypeNameInput.input.nativeElement.focus).toHaveBeenCalled();
@@ -223,7 +228,8 @@ describe('WbsSettingsComponent', () => {
     component.wbsType.isOnline = false;
 
     const service = TestBed.get(CostLibraryService);
-    let spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
+    let spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline');
+    spy.and.returnValue(of(true));
     // spyOn(component.wbsTypeCantChangeOnlineModal,'show');
     // checkWbsTypeIsInUseAndOnline.and.returnValue(of(true));
 
@@ -232,7 +238,12 @@ describe('WbsSettingsComponent', () => {
     // expect(component.wbsTypeCantChangeOnlineModal.show).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
 
-    spy = spyOn(component, 'saveSettings');
+    spy.and.returnValue(of(false));
+    component.name.value='';
+    component.name.errorCode='error';
+    component.toggleOnline(false);
+
+    //spy = spyOn(component, 'saveSettings');
     component.toggleOnline(true);
     expect(spy).toHaveBeenCalled();
 
@@ -242,6 +253,7 @@ describe('WbsSettingsComponent', () => {
     component.name.setInitialValue('qwerty');
     component.wbsType.isOnline = false;
     let level = new HierarchyLevel();
+    let levelno=level.label;
     level.nameLogic.setInitialValue('Level 1');
     level.nameLogic.dirty = true;
     component.levels = [level];
@@ -294,12 +306,15 @@ describe('WbsSettingsComponent', () => {
 
   it('Should be able to set WBS Settings Data', () => {
     let wbsSettingsVM: WbsSettingsVM = new WbsSettingsVM();
+    component.setWbsSettingsData=wbsSettingsVM;
+
     wbsSettingsVM.wbsTypeData = component.wbsType;
     wbsSettingsVM.wbsHierarchies = component.wbsHierarchies;
     wbsSettingsVM.lastModified = new Date();
     wbsSettingsVM.lastModifiedBy = "User 1";
     let spy = spyOn(component, 'validateNameBlur');
 
+    component.setWbsSettingsData=wbsSettingsVM;
     component.loadWbsSettingsData(wbsSettingsVM, true);
     expect(spy).toBeTruthy();
   })

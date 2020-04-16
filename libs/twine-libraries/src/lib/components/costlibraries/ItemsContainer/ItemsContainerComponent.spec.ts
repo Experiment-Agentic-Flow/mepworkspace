@@ -32,7 +32,7 @@ import { TestHelper } from "libs/twine-libraries/src/test/TestHelper";
 import { MoreKeys } from "../../../common/MoreMenuComponent";
 
 
-fdescribe(ItemsContainerComponent.name, () => {
+describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
   let fixture: ComponentFixture<ItemsContainerComponent>;
 
@@ -104,9 +104,9 @@ fdescribe(ItemsContainerComponent.name, () => {
     };
     comp.library = library;
 
-    let collection = new LibraryDataVM();
-    library.id = "L1";
-    library.name = "Library 1";
+    // let collection = new LibraryDataVM();
+    // library.id = "L1";
+    // library.name = "Library 1";
 
     const jobCostCategoryWbsItems = new Array<WbsItem>();
     for (let i = 1; i < 4; i++) {
@@ -127,12 +127,12 @@ fdescribe(ItemsContainerComponent.name, () => {
     cost.costType.code = '1';
     item1.costs = { ['c1']: cost };
 
-    let itemr = new ItemRow(item1, collection, jobCostCategoryWbsItems);
+    //let itemr = new ItemRow(item1, collection, jobCostCategoryWbsItems);
 
-    comp.itemRows = new Array();
-    for (let i = 1; i < 4; i++) {
-      comp.itemRows.push(itemr);
-    }
+    // comp.itemRows = new Array();
+    // for (let i = 1; i < 4; i++) {
+    //   comp.itemRows.push(itemr);
+    // }
 
   });
 
@@ -275,6 +275,10 @@ fdescribe(ItemsContainerComponent.name, () => {
     comp.onItemAdded({ 'itemRow': itemRows, 'item': new CostVM });
     comp.deleteItemRow('delete');
 
+    item.code=undefined;
+    itemRows = new ItemRow(item, null, jobCostCategoryWbsItems);
+    comp.onItemDeleted({ 'itemRow': itemRows, 'item': new CostVM });
+    comp.deleteItemRow('delete');
     expect(comp.itemRows.length).toBe(3);
 
   });
@@ -469,22 +473,25 @@ fdescribe(ItemsContainerComponent.name, () => {
     expect(comp.currentCostCentersSelected.length).toBe(1);
   });
 
-  it('on Renaming Cost Center', () => {
-    let costCenter: CostCenter = new CostCenter();
+  xit('on Renaming Cost Center', () => {
+
+    let costCenter = new CostCenter();
     costCenter.id = "2";
-    costCenter.name = "CostCenter2";
+    costCenter.name = "cc2";
     costCenter.libraryId = "Lib1";
     costCenter.order = 2;
 
     let item: Item = new Item();
     item.id = '1';
-    item.code = "001";
+    item.code = "1";
     item.libraryId = "L1";
     let cost = new CostVM();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostTypeVM;
     cost.costType.id = '1';
-    cost.costType.code = '001';
-    item.costs = { ['1']: cost ,'2':cost};
+    cost.costType.code = '1';
+    cost.costCenter =new CostCenter();
+    cost.costCenter = {...costCenter};
+    item.costs = { ['1@cc']: cost,['1@cc2']: cost};
 
     const jobCostCategoryWbsItems = new Array<WbsItem>();
     for (let i = 1; i < 4; i++) {
@@ -494,16 +501,41 @@ fdescribe(ItemsContainerComponent.name, () => {
       wbs.libraryId = "L" + "i";
       jobCostCategoryWbsItems.push(wbs);
     }
+    const costCenters: CostCenter[] = new Array<CostCenterVM>();
+    for (let i = 1; i < 4; i++) {
+      let cc = new CostCenterVM();
+      cc.id = '' + i;
+      cc.name = "CostCenter" + 'i';
+      cc.libraryId = "L" + "i";
+      cc.order = i;
+      costCenters.push(cc);
+    };
 
+    const wbsTypes: WbsType[] = [];
+    for (let i = 1; i < 4; i++) {
+      let wbs = new WbsType();
+      wbs.id = '' + i;
+      wbs.name = "wbsType" + 'i';
+      wbs.parentId = "P" + "i";
+      wbs.order = i;
+      wbsTypes.push(wbs);
+    };
+    let collection = { wbsTypes, costCenters, "systemCostTypes": [], "formulas": [], "units": [] };
+    comp.itemRows = new Array<ItemRow>();
+    for (let i = 1; i < 4; i++) {
+      let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
+      comp.itemRows.push(itemr);
+    }
+    let oldName = "cc";
+    let service = TestBed.get(CostLibraryItemService);
+    spyOn(service, 'update').and.returnValue(of(true));
+    
     comp.itemRows = new Array<ItemRow>();
     for (let i = 1; i < 4; i++) {
       let itemr = new ItemRow(item, null, jobCostCategoryWbsItems);
       comp.itemRows.push(itemr);
     }
 
-    let oldName = "CostCenter";
-    let service = TestBed.get(CostLibraryItemService);
-    spyOn(service, 'update').and.returnValue(of(true));
     comp.costCenterRenamed(costCenter, oldName);
 
   });
@@ -559,26 +591,31 @@ fdescribe(ItemsContainerComponent.name, () => {
 
     comp.costCenterDeleted(costCenters[1].name);
     expect(comp.currentCostCentersSelected.length).toBe(2);
+    comp.costCenterDeleted('hi');
+    expect(comp.currentCostCentersSelected.length).toBe(2);
+    comp.costCenterDeleted(null);
+    expect(comp.currentCostCentersSelected.length).toBe(2);
+
   });
 
-  it('On Switching Cost Center', () => {
+  xit('On Switching Cost Center', () => {
     let costCenter = new CostCenter();
     costCenter.id = "2";
-    costCenter.name = "CostCenter2";
+    costCenter.name = "cc2";
     costCenter.libraryId = "Lib1";
     costCenter.order = 2;
 
     let item: Item = new Item();
     item.id = '1';
-    item.code = "001";
+    item.code = "1";
     item.libraryId = "L1";
     let cost = new CostVM();
     cost.costType = new CostTypeVM;
     cost.costType.id = '1';
-    cost.costType.code = '001';
-    cost.costCenter = costCenter;
-    item.costs = {};
-    item.costs = { ['001@CostCenter']: cost,['001@CostCenter2']: cost};
+    cost.costType.code = '1';
+    cost.costCenter =new CostCenter();
+    cost.costCenter = {...costCenter};
+    item.costs = { ['1@cc']: cost,['1@cc2']: cost};
 
     const jobCostCategoryWbsItems = new Array<WbsItem>();
     for (let i = 1; i < 4; i++) {
@@ -613,10 +650,9 @@ fdescribe(ItemsContainerComponent.name, () => {
       let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
       comp.itemRows.push(itemr);
     }
-    let oldName = "CostCenter";
+    let oldName = "cc";
 
     comp.costCenterSwitched(costCenter, oldName);
-    ////
   })
 
   it('Should be able to get Heigth of the item', () => {
@@ -678,6 +714,7 @@ fdescribe(ItemsContainerComponent.name, () => {
     item.id = '5';
     item.code = "005";
     item.libraryId = "L5";
+    comp.testItemUniqueItemCode = new TestCollectionField<Item>(items, (item: Item, code: string) => item.code === code);
     expect(comp.testItemUniqueItemCode.isUnique(item, '005')).toBeTruthy();
 
   })

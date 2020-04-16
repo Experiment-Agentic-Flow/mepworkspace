@@ -21,7 +21,7 @@ import { Key } from '@grapecity/wijmo';
 import { Router } from '@angular/router';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
-fdescribe('WbsCreateComponent', () => {
+describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
   let fixture: ComponentFixture<WbsCreateComponent>;
 

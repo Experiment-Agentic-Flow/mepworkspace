@@ -18,7 +18,7 @@ import { compose } from '@ngrx/store';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { WbsHierarchyVM } from 'apps/twineui/src/app/viewModel/wbshierarchy';
 
-fdescribe(WbsRowComponent.name, () => {
+describe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
@@ -53,27 +53,41 @@ fdescribe(WbsRowComponent.name, () => {
     wt.id = '1';
     wt.code = 'abc';
     wt.name = 'abc';
-    wt.wbses = [];
+    wt.wbses = [];  
    
+    let wt1 = new WbsTypeVM();
+    wt1.id = '2';
+    wt1.code = 'des';
+    wt1.name = 'des';
+    wt1.wbses = []; 
+
     let wbs1 = new WbsVM();
     wbs1.id = '1';
-    wbs1.code = '007';
-    wbs1.name = 'James Bond';
+    wbs1.code = '00Trump';
+    wbs1.name = 'Agent Orange';
     wbs1.wbsType = wt;
+    wbs1.parent=new WbsVM();
+    wbs1.parent.id='abc';
     wt.wbses.push(wbs1);
+    wt1.wbses.push(wbs1);
     //comp.library.systemWbses.push(wbs1);
 
     let wbs2 = new WbsVM();
     wbs2.id = '2';
-    wbs2.code = '00Trump';
-    wbs2.name = 'Agent Orange';
+    wbs2.code = '007';
+    wbs2.name = 'James Bond';
     wbs2.wbsType = wt;
+    wbs2.parent=new WbsVM();
+    wbs2.parent=wbs2;
+    wbs2.parent.code='des';
     wt.wbses.push(wbs2);
+    wt1.wbses.push(wbs2);
+    
     wt.wbsHierarchy=new WbsHierarchyVM();
-    wt.wbsHierarchy.wbsTypes= [{...wt},{...wt},{...wt}];
+    wt.wbsHierarchy.wbsTypes= [{...wt},{...wt1}];
     comp.wbsType={...wt};
     comp.item = new ItemVM();
-    comp.item.wbses = { 'abc': wbs1 };
+    comp.item.wbses = { 'abc': wbs1, 'des':wbs2 };
     //let wbses = comp.wbses; //force creation of the internal (private) structures
 
     fixture.detectChanges();
@@ -86,7 +100,7 @@ fdescribe(WbsRowComponent.name, () => {
   it('should have default UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     // Uncomment it to see element
-    //console.log(fixture.debugElement.nativeElement)
+    console.log(fixture.debugElement.nativeElement)
     // Must have these
     helper.mustHaveIds([`flat${comp.id}`, `wbs${comp.wbses[0].wbsType.id}`]);
   });
@@ -96,7 +110,7 @@ fdescribe(WbsRowComponent.name, () => {
 
     helper.cantHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
 
-    comp.initDropDown(null, '1');
+    comp.initDropDown({cancelBubble:false,stopPropagation:()=>{}}as MouseEvent, '1');
     fixture.detectChanges();
 
     helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
@@ -104,7 +118,8 @@ fdescribe(WbsRowComponent.name, () => {
 
   it('should call ngOninit',()=>{
     comp.collapseChildWbsLists=new Subject();
-    spyOn(comp.collapseChildWbsLists,'subscribe').and.returnValue(new Subscription);
+    spyOn(comp.collapseChildWbsLists,'next').and.callThrough();
+    //comp.collapseChildWbsLists.next();
     comp.ngOnInit();
   })
 
@@ -116,7 +131,7 @@ fdescribe(WbsRowComponent.name, () => {
   it('should select a choice from the dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
 
-    comp.expandOrCollapse(null, '1');
+    comp.expandOrCollapse({cancelBubble:false,stopPropagation:()=>{}}as MouseEvent, '1');
     fixture.detectChanges();
 
     helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
@@ -130,6 +145,9 @@ fdescribe(WbsRowComponent.name, () => {
     expect(wbsinput).toBeTruthy();
     expect(wbsinput.innerText == '00Trump Agent Orange').toBeTruthy();
     expect(comp.item.wbses['abc'].name == 'Agent Orange').toBeTruthy();
+
+    comp.selectWbs('1', '00Trump Agent Orange');
+
   });
 
   it('should unassign a wbs', () => {
@@ -159,10 +177,20 @@ fdescribe(WbsRowComponent.name, () => {
   });
 
   it('Should move along the list on key up and down',()=>{
-    
-    let event = { keyCode:Key.Up, target: new EventTarget } as KeyboardEvent;
+    const helper = new TestHelper(fixture.debugElement);
+    let id='1';
+    comp.initDropDown({cancelBubble:false,stopPropagation:()=>{}}as MouseEvent, '1');
+    //comp.filterWbs(id);
+    fixture.detectChanges();
 
-    comp.onkeydown(event);
+    let wbsinput = document.getElementById(`wbs1`) as EventTarget;
+
+    comp.onkeydown({ key:"tab", target: wbsinput,preventDefault:()=>{} } as KeyboardEvent);
+    comp.onkeydown({ key:"shift", target: wbsinput,preventDefault:()=>{} } as KeyboardEvent);
+    comp.onkeydown({ key:"down", target: wbsinput,preventDefault:()=>{} } as KeyboardEvent);
+    comp.onkeydown({ key:"up", target: wbsinput,preventDefault:()=>{} } as KeyboardEvent);
+    comp.onkeydown({ key:"enter", target: wbsinput,preventDefault:()=>{} } as KeyboardEvent);
+
     fixture.detectChanges();
     //expect().
   })
@@ -209,6 +237,12 @@ fdescribe(WbsRowComponent.name, () => {
     let snackbarService = TestBed.get(SnackbarService);
     let spy=spyOn(snackbarService,'show');
     comp.showSnackbarError('Hi',null);
+    expect(spy).toHaveBeenCalled();
+  })
+
+  it('Should loose focus',()=>{
+    let spy=spyOn(comp.collapseLists,'emit');
+    comp.loseFocus({}as FocusEvent,'1');
     expect(spy).toHaveBeenCalled();
   })
   // TODO: More? Hierarchical?

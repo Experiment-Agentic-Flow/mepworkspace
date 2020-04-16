@@ -21,7 +21,7 @@ import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
 
-fdescribe(CostLibrarySettingsComponent.name, () => {
+describe(CostLibrarySettingsComponent.name, () => {
   let component: CostLibrarySettingsComponent;
   let fixture: ComponentFixture<CostLibrarySettingsComponent>;
 
