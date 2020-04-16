@@ -175,6 +175,13 @@ export function systemwbsesReducer(
       }
       break;
     }
+
+    case SystemwbsesActionTypes.ClearSystemwbsesState: {
+      state = {
+        ...initialSystemWbsesState
+      }
+      break;
+    }
   }
   return state;
 }
