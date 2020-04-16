@@ -88,7 +88,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/truestFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct('truest', 'trimmet');
+    service.setFaviconByProduct(['truest'], 'trimmet');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
@@ -103,7 +103,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/trimmetFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct('truest', 'trimmet');
+    service.setFaviconByProduct(['truest'], 'trimmet');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
@@ -118,7 +118,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/trimbleFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct('trimble','truest');
+    service.setFaviconByProduct(['trimble'],'truest');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
@@ -133,7 +133,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/truestFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct('trimble','truest');
+    service.setFaviconByProduct(['trimble'],'truest');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 

@@ -20,11 +20,11 @@ export class ProductSetupService {
   setFavicon(product: string) {
     if (product === this.truEst) {
       this.titleService.setTitle('TruEst');
-      this.setFaviconByProduct(this.trimbleProduct, this.truEstProduct);
+      this.setFaviconByProduct([this.trimbleProduct, this.trimmetProduct], this.truEstProduct);
     }
     if (product === this.trimmet) {
       this.titleService.setTitle('Estimation');
-      this.setFaviconByProduct(this.truEstProduct, this.trimmetProduct);
+      this.setFaviconByProduct([this.trimbleProduct, this.truEstProduct], this.trimmetProduct);
     }
   }
 
@@ -51,18 +51,20 @@ export class ProductSetupService {
 
   setGenericPage() {
     this.titleService.setTitle('Trimble');
-    this.setFaviconByProduct(this.truEstProduct, this.trimbleProduct);
+    this.setFaviconByProduct([this.truEstProduct, this.trimmetProduct], this.trimbleProduct);
   }
 
-  setFaviconByProduct(searchProduct: string, replaceProduct: string) {
+  setFaviconByProduct(searchProduct: string[], replaceProduct: string) {
     const items = this.document.getElementsByClassName('appIcon');
     for (let index = 0; index < items.length; index++) {
       const element = <HTMLElement>items[index];
       let path = element.getAttribute('href');
-      if (path.indexOf(searchProduct) !== -1) {
-        path = path.replace(searchProduct, replaceProduct);
-        element.setAttribute('href', path);
-      }
+      searchProduct.forEach(product => {
+        if (path.indexOf(product) !== -1) {
+          path = path.replace(product, replaceProduct);
+          element.setAttribute('href', path);
+        }
+      });
     }
   }
 }
