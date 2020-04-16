@@ -17,9 +17,6 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
-    
-
-    const modalService = {};
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of({}),
@@ -46,8 +43,6 @@ describe('ItemManagerComponent', () => {
       ]
     })
     .compileComponents();
-
-    
   }));
 
   it('should create', () => {
@@ -56,7 +51,6 @@ describe('ItemManagerComponent', () => {
 
     expect(component).toBeTruthy();
   });
-
  
   describe('ngOnInit', () => {
     it('should call populateBreadcrumbs passing in the currentFolderInfo from the itemManagerFacade', () => {
@@ -76,32 +70,32 @@ describe('ItemManagerComponent', () => {
       expect(component.populateBreadcrumbs).toHaveBeenCalledWith(mockFolderInfo);
     });
 
-    it('should set showList to true if the active area is Area.ItemLists ', () => {
+    it('should set showAddNewButton to false if the active area is Area.ItemLists ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
      
       itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLists);
      
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.showList = false;
+      component.showAddNewButton = true;
       component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
      
       fixture.detectChanges();
-      expect(component.showList).toEqual(true);
+      expect(component.showAddNewButton).toEqual(false);
     });
 
-    it('should set showList to false if the active area is not Area.ItemLists ', () => {
+    it('should set showAddNewButton to true if the active area is NOT Area.ItemLists ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
      
       itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
      
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.showList = true;
+      component.showAddNewButton = false;
       component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
      
       fixture.detectChanges();
-      expect(component.showList).toEqual(false);
+      expect(component.showAddNewButton).toEqual(true);
     });
   });
 
@@ -182,7 +176,6 @@ describe('ItemManagerComponent', () => {
     });
   });
 
-
   describe('editButtonClicked', () => {
     it('should call editItem on the activeComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -198,16 +191,18 @@ describe('ItemManagerComponent', () => {
     });
   });
 
-  describe('deleteButtonClick', () => {
-    it('should set isBenignClick to true', () => {
+  describe('deleteButtonClicked', () => {
+    it('should call deleteItem on the activeComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.isBenignClick = false;
+      component.activeComponent = <any>{
+        deleteItem() {}      
+      };
 
-    
+      component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
       component.deleteButtonClick();
 
-      expect(component.isBenignClick).toEqual(true);
+      expect(component.activeComponent.deleteItem).toHaveBeenCalled();
     });
   });
 
@@ -244,11 +239,4 @@ describe('ItemManagerComponent', () => {
       expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
     });
   });
-
-   
-
-    
- 
-  
-
 });

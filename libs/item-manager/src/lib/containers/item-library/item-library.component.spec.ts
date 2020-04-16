@@ -1014,45 +1014,6 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-  describe('deleteButtonClick', () => {
-
-    it('should set isBenignClick to true', () => {
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.isBenignClick = false;
-
-      component.deleteButtonClick();
-      expect(component.isBenignClick).toEqual(true);
-    });
-  });
-
-  describe('newFolderButtonClick', () => {
-
-    it('should call addItem with "folder" as the parameter', () => {
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.addItem = jasmine.createSpy('addItem');
-
-      component.newFolderButtonClick();
-
-      expect(component.addItem).toHaveBeenCalledWith("folder");
-    });
-  });
-
-  describe('newItemListButtonClick', () => {
-
-    it('should call addItem with "itemList" as the parameter', () => {
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.addItem = jasmine.createSpy('addItem');
-
-      component.newItemListButtonClick();
-
-      expect(component.addItem).toHaveBeenCalledWith("itemList");
-    });
-  });
-
-
   describe('upsert', () => {
     it('isEdit false with type "folder" should create a new object and call facade saveFolder', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -1356,5 +1317,17 @@ describe('ItemLibraryComponent', () => {
 
   });
 
+  describe('deleteItem', () => {
+
+    it('should set isBenignClick to true', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.isBenignClick = false;
+     
+      component.deleteItem();
+
+      expect(component.isBenignClick).toEqual(true);
+    });
+  });
 
 });
