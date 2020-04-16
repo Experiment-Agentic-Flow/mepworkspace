@@ -53,7 +53,7 @@ const costLibraryServiceStub = <any>{
   checkWbsTypeIsInUseAndOnline() { return of([]); }
 }
 
-fdescribe('SystemlevelTablesComponent', () => {
+describe('SystemlevelTablesComponent', () => {
   let component: SystemlevelTablesComponent;
   let fixture: ComponentFixture<SystemlevelTablesComponent>;
   let costLibraryService: CostLibraryService;
@@ -117,7 +117,7 @@ fdescribe('SystemlevelTablesComponent', () => {
           createdBy: '',
           lastModified: '',
           action: 'newPage',
-          route: '/libraries/wbs/wbsTable',
+          route: '/libraries/wbs/wbsType',
           isOnline: false,
           focused: false,
           translationNeeded: true
@@ -127,7 +127,7 @@ fdescribe('SystemlevelTablesComponent', () => {
           createdBy: '',
           lastModified: '',
           action: 'newPage',
-          route: '/libraries/wbs/wbsTable1',
+          route: '/libraries/wbs/wbsType',
           isOnline: true,
           focused: false,
           translationNeeded: true
@@ -262,14 +262,25 @@ fdescribe('SystemlevelTablesComponent', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
     const spy1 = spyOn(systemWbsesFacade, 'selectWbsTypes');
-    const table = libraryType[0].elements;
-    component.navigateToTable(table[0], 'wbsType')
+    const table =  {
+      id: '',
+      name: 'libraries.systemLevelTables.tableName.wbsType',
+      createdBy: '',
+      lastModified: '',
+      action: 'newPage',
+      route: '/libraries/wbs/wbsType',
+      isOnline: false,
+      focused: false,
+      translationNeeded: true
+    };
+    
+    component.navigateToTable(table, 'wbsType')
     expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
-    component.navigateToTable(table[0], 'wbsType')
+    component.navigateToTable(table, 'wbsType')
     expect(routerSpy).toHaveBeenCalled();
     // expect(spy1).not.toHaveBeenCalled();
   });

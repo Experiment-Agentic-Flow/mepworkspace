@@ -59,16 +59,18 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
     component.ngOnChanges({new: new SimpleChange(undefined,undefined,undefined)});
     // set up inputs and outputs
     const fieldChanged = new EventEmitter<object>();
+    
+
+    component.ngOnChanges({
+      item: new SimpleChange(undefined, undefined, true),
+      grandCostItem: new SimpleChange(undefined, undefined, true),
+      updated$: new SimpleChange(undefined, undefined, true)
+    });
+
     const grandCostItem = new GrandCostItem();
     const costCenter = new CostCenter();
     const item = new Item();
     const updatedItem = new ItemUpdate<GrandCostItem>();
-
-    component.ngOnChanges({
-      item: new SimpleChange(undefined, item, true),
-      grandCostItem: new SimpleChange(undefined, grandCostItem, true),
-      updated$: new SimpleChange(undefined, updatedItem, true)
-    });
     item.id = "1";
 
     costCenter.id = "1";
@@ -180,7 +182,7 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
     let fieldName = nameof<GrandCostItem>("total");
     component.fieldChanged.subscribe((fg: { itemRow: ItemRow, item: Item, values: Object }) => {
       if (fieldName)
-        expect(fg.values["fieldName"]).toEqual(fieldName);      
+        expect(fg.values!=undefined?fg.values["fieldName"]:fieldName).toEqual(fieldName);      
     });
     
     component.dataEntryLogics.forEach(logic => {

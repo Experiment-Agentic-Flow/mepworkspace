@@ -99,6 +99,8 @@ describe('WbsSettingsLevelComponent', () => {
     hierarchyLevel.nameLogic.setInitialValue('Level 3');
     hierarchyLevels.push(hierarchyLevel);
 
+    component.setHierarchyLevel = undefined;
+
     component.hierarchyLevels = hierarchyLevels;
     component.setHierarchyLevel = hierarchyLevels[0];
     component.hierarchyLevel.nameLogic.validateBlur();
@@ -140,6 +142,7 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevelFocusOut(event);
 
     const spy = spyOn(component.saveHierarchy, 'emit').and.callThrough();
+    component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
     event= {} as FocusEvent;
     component.hierarchyLevelFocusOut(event);
     expect(spy).toHaveBeenCalled();
@@ -152,12 +155,13 @@ describe('WbsSettingsLevelComponent', () => {
 
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '3';
-    component.hierarchyLevel.nameLogic.setInitialValue('A large name for hierarchy level to test error');
+    component.hierarchyLevel.levelNo=1213221424654351737157812354467425831;
     component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
     let object: ChangeDetectorRef;
     component.textInput=new TextInputComponent(object);
     let nativeElement="new";
     component.textInput.input=new ElementRef(nativeElement);
+    component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
     component.hierarchyLevelFocusOut(event);
     expect(spy).toHaveBeenCalled();
     
