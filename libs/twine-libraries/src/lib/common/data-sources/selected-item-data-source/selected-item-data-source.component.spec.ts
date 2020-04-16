@@ -38,29 +38,7 @@ describe('SelectedItemDataSourceComponent', () => {
   });
 
   it('should create', () => {
+    component.selectedItem;
     expect(component).toBeDefined();
   });
-
-  // it('should create1', () => {
-  //   const spy = spyOnProperty(component, 'selectedItem').and.returnValue('item');
-  //   expect(component.selectedItem).toBe('item');
-  //   expect(spy).toHaveBeenCalled();
-
-  //   // component.selectedItem();
-  //   // fixture.detectChanges();
-  //   // expect(component.selectedItem).toBe('item');
-  //   // expect(spy).toHaveBeenCalled();
-  // });
-
-  // it('should create2', () => {
-
-  //   const items: Array<string>  = ['hasdg','asdasd','dasd','dasdasd'];
-
-  //   const spy = spyOnProperty(component, 'items').and.returnValue([items]);
-  //   component.select()
-  //   expect(component.selectedItem).toBe('hasdg');
-  //   expect(spy).toHaveBeenCalled();
-
-    
-  // });
 });
