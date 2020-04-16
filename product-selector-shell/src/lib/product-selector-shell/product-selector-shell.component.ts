@@ -6,19 +6,14 @@ import { Component, OnInit } from '@angular/core';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
-import * as fromSharedState from 'libs/shared/state/src/lib/shared-state.reducer';
+import * as fromSharedState from '@contentselectorworkspacenew/shared/state';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actions';
-import {
-  IdentifyService,
-  GainsightAccount
-} from '@contentselectorworkspacenew/shared/gainsight';
+import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { Product } from '@contentselectorworkspacenew/ps/util';
 import { ProductListComponent } from '../product-list/product-list.component';
-import { IUser } from 'libs/shared/user-info/src/lib/models/user-details.models';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -61,7 +56,7 @@ export class ProductSelectorShellComponent implements OnInit {
     this.setError();
     this.tryLoadEditProduct();
 
-    this.userInfoStore.dispatch(fromSharedActions.getUserInfo());
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
 
   /**
