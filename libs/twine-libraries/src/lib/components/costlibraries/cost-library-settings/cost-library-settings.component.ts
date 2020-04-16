@@ -287,6 +287,11 @@ export class CostLibrarySettingsComponent {
     private centerToRemove: CostCenterVM;
 
     onRemoveCostCenter(center: CostCenterVM) {
+        if (this.centerName.hasError) {
+            // Don't popup if rename has error
+            return;
+        }
+        
         this.sendModalChanged(true);
         this.centerToRemove = center;
         if (this.library.costCenters.length >= 2) {
