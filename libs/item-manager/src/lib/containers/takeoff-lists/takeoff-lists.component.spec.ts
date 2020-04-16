@@ -4,7 +4,9 @@ import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade
 import { By } from '@angular/platform-browser';
 import { ItemListComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
+import { ActiveArea } from '../../models/active-area';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 describe('TakeoffListsComponent', () => {
   let component: TakeoffListsComponent;
@@ -12,11 +14,17 @@ describe('TakeoffListsComponent', () => {
 
   beforeEach(async(() => {
     const itemManagerFacade = {
-      setSelectedArea: jasmine.createSpy()
+      loadTakeoffLists: jasmine.createSpy('loadTakeoffLists'),
+      setSelectedArea: jasmine.createSpy(),
+      takeoffLists$: of()
     }
     TestBed.configureTestingModule({
-      declarations: [ TakeoffListsComponent ],
-      providers: [ { provide: ItemManagerFacade, useValue: itemManagerFacade } ]
+      imports: [TranslocoTestingModule],
+      declarations: [ TakeoffListsComponent, MockComponent(ItemListComponent) ],
+      providers: [ 
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: ItemManagerFacade, useValue: itemManagerFacade }
+     ]
     })
     .compileComponents();
   }));
@@ -31,23 +39,25 @@ describe('TakeoffListsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display a heading for the take off lists', () => {
+  it('should display a title for the take off lists', () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
-    const displayedHeading = fixture.debugElement.query(By.css('.heading')).nativeElement.textContent;
-    expect(displayedHeading).toEqual('Takeoff Lists');
+
+    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    expect(listComponent.title).toEqual('Takeoff Lists');
   });
 
-  it('should provide the name as the property to be displayed', () => {
+  it('should display the take off lists as a card view', () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
+
     const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
-    expect(listComponent.displayProperty).toEqual('name');
+    expect(listComponent.listStyle).toEqual('card');
   });
 
   it('should provide a list of takeoff lists', () => {
     const facadeStub = TestBed.get(ItemManagerFacade);
-    facadeStub.takeoffLists$.next([{ id: '1', name: 'list a'}]);
+    facadeStub.takeoffLists$ = of([{ id: '1', name: 'list a'}]);
 
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
