@@ -1,10 +1,10 @@
 import {ActiveArea} from '../../models/active-area';
-import { ItemManagerObject } from './../../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator } from './../../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 
 export const loadFolder = createAction(
   '[ItemManager] Folders Load',
-  (payload: string) => ({payload})
+  (folderId: string, origin: Origin, disriminator: Discriminator) => ({folderId, origin, disriminator}),
 );
 
 export const loadFolderSuccess = createAction(

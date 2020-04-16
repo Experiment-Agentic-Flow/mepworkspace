@@ -13,6 +13,7 @@ import { ItemManagerModalComponent } from '../../components/itemmanagermodal/ite
 import { FormsModule } from '@angular/forms';
 import { ActiveArea } from '../../models/active-area';
 import { EventEmitter } from '@angular/core';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -28,6 +29,10 @@ describe('ItemManagerComponent', () => {
       editFolder() {}
     };
 
+    const regionServiceStub = <any> {
+      region$: of()
+    }
+
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule],
       declarations: [ ItemManagerComponent,
@@ -37,6 +42,7 @@ describe('ItemManagerComponent', () => {
       ],
       providers:[
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub}
       ]
     })
     .compileComponents();

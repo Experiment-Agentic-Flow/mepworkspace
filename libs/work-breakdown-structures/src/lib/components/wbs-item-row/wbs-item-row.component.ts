@@ -1,21 +1,15 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { DropdownItem } from '../../../common/BaseDropdown';
-import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { WbsItemsFacade, WbsService } from '@hcworkspace/twine-persist';
+import { WbsItemsFacade, WbsService, CostLibraryItemService } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
-import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
-import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
-import { SnackbarService } from '../../../common/snackbar/SnackbarService';
-import { BsConfirmModalComponent, ConfirmModalData } from '../../../common/modals/bs-confirm-modal.component';
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
-import { BaseModalData } from '../../../common/modals/bs-base-modal';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
+import { TextInputComponent, BsConfirmModalComponent, DropdownItem, SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, MoreKeys, ConfirmModalData, BaseModalData } from '@hcworkspace/twine-libraries';
+import { BsSimpleModalComponent } from 'libs/twine-libraries/src/lib/common/modals/bs-simple-modal.component';
+import { EditingWbsRow } from '../../models/wbs-model';
 
 @Component({
   selector: 'wbs-item-row',

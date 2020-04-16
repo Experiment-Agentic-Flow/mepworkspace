@@ -16,7 +16,7 @@ export class ItemManagerEffects {
   loadFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadFolder.type),
     concatMap( action => {
-      return this.itemManagerService.loadFolder(action.payload).pipe(
+      return this.itemManagerService.loadFolder(action.folderId, action.origin, action.disriminator).pipe(
         map( retrievedFolder => {
           return ItemManagerActions.loadFolderSuccess(retrievedFolder);
         }),

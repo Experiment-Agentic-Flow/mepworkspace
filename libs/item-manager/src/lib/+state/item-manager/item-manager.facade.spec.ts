@@ -5,7 +5,7 @@ import { ItemManagerFacade } from './item-manager.facade';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerState, ItemManagerPartialState, initialState, itemManagerReducer } from './item-manager.reducer';
-import { ItemManagerObject } from '../../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 
 interface TestSchema {
   itemManager: ItemManagerState;
@@ -25,7 +25,11 @@ describe('ItemManagerFacade', () => {
       parentFolders: null,
       isItemList: false,
       parentId: null,
-    };
+      version: null, 
+      origin: null,
+      discriminator: null
+
+    }
 
     TestBed.configureTestingModule({
       providers: [
@@ -39,8 +43,8 @@ describe('ItemManagerFacade', () => {
     it('should dispatch an action to load a folder', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
-      subject.loadFolder("test-folder-id");
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadFolder("test-folder-id"));
+      subject.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US));
     });
   });
 
