@@ -11,7 +11,7 @@ let page: AppPage;
 const browserWaitHelper = new BrowserWaitHelper();
 const pumpCategory = 'pump';
 const valveCategory = 'valve';
-const valveTrimbleId = '67cf5854-fbb8-408d-9409-9f7ed9f4a917';
+const valveTrimbleId = '1b89c720-c989-414b-943e-512e911b14f7';
 const middleValveTrimbleId = 'a342c3d1-f212-421d-bd15-16626f793376';
 const pipeTrimbleId = 'fd89f27f-04e4-4190-a155-7d842c40d9ae';
 const fittingTrimbleId = 'c97a193c-ac0e-4905-bbff-9bd9fc118511';
@@ -63,7 +63,7 @@ describe('Product Selector Edit', () => {
       await page.navigateTo(category, editTrimbleId);
       await browser.waitForAngular();
       const stateDisabled = 'dx-state-disabled';
-      const productRow = page.getElementFromGridContainer().get(0);
+      const productRow = page.getElementFromGridContainer().get(3);
 
       await browserWaitHelper.verifyElementPresence(page.getOkButton());
 
