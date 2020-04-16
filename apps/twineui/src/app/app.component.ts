@@ -8,8 +8,7 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade } from '@hcworkspace/twine-persist';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
@@ -109,15 +108,6 @@ export class AppComponent implements OnInit {
     );
 
     this.showBusy$ = this.store.select(state => state.isBusy);
-
-    // if (this.env.storeInLocal) {
-    //   this.renderer.listen('window', 'storage', event => {
-    //     this.store.dispatch(new Storage(event.key));
-    //   });
-    // }
-    // else {
-    //   this.store.dispatch(new ClearToken());
-    // }
 
     this.menuItems = [];
 

@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { TakeoffList } from '../../models/takeoff-list.model';
 
 @Component({
-  selector: 'hcworkspace-takeoff-lists',
+  selector: 'mep-takeoff-lists',
   templateUrl: './takeoff-lists.component.html',
   styleUrls: ['./takeoff-lists.component.scss']
 })

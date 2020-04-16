@@ -14,17 +14,10 @@ import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.mod
   styleUrls: ['./item-manager.component.scss']
 })
 export class ItemManagerComponent implements OnInit {
-  @Output() editClicked: EventEmitter<any> = new EventEmitter();
   alive = true;
-  activeElement: string;
-  activeElementUpdated: boolean;
+  activeElement: string;  
   isBenignClick: boolean; // clicks that are "OK" that should not deactive items, folders, modals (like when click delete button etc)
-  isWindowClick: boolean; // track clicks that should trigger deactivate items, folders, modals, etc
-  currentFolderId: string;
-  hasNewElement: boolean; // controls auto-scrolling when new element is present
-  folderIdFromRoute: string = null;
   listIdFromRoute: string = null;
-  childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
@@ -42,9 +35,10 @@ export class ItemManagerComponent implements OnInit {
         name: this.translocoService.translate('sidebar.itemLibrary'),
         area: ActiveArea.ItemLibrary,
         childElements: []
+        
       },
       {
-        path: "/takeofflists",
+        path: "takeofflists",
         name: this.translocoService.translate('sidebar.takeoffLists'),
         area: ActiveArea.TakeoffLists,
         childElements: []
@@ -53,6 +47,9 @@ export class ItemManagerComponent implements OnInit {
   }
 
   ngOnInit() {
+
+   
+
     this.itemManagerFacade.currentFolderInfo$
       .pipe(takeWhile(() => this.alive))
       .subscribe(ItemManagerObject => {

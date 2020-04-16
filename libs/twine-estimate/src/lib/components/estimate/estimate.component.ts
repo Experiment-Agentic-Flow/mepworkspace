@@ -72,6 +72,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.takeoffItems = result.auditList;
         if (this.takeoffItems) {
           this._viewState.estimates = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
+          // If less
+          this._viewState.addBlankRows(this.takeoffItems.length);
         }
       }
     })
@@ -131,7 +133,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimatesFacade.clearEstimatesState();
     this.estimateItemsFacade.clearEstimateItemsState();
     this.costtypefacade.clearCostType();
+    this.systemWbsFacade.clearSystemwbsesState();
     this.systemWbsFacade.clearSelectedWbsTypes();
+    this.wbsItemsFacade.clearWbsItemsState();
   }
 
   ngAfterViewInit(): void {
@@ -216,6 +220,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
+  itemsSourceChangedHandler() {
+    if (this.flexGrid) {
+      this.flexGrid.rows.forEach(row => {
+        const ei = row.dataItem as EstimateItem;
+        if (ei.id === "") {
+          row.isReadOnly = true;
+        }
+      });
+    }
+  }
+
   initializeGrid(flex: FlexGrid) {
     this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
@@ -226,7 +241,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.menu.setupGrid(this._gridWrapper);
 
     flex.cellEditEnded.addHandler((s: FlexGrid, e: CellEditEndingEventArgs) => {
-      let estimateItem = e.panel.grid.rows[e.row].dataItem as EstimateItem;
+      let estimateItem = this._viewState.updateRow(e.row, e.col);
       this.estimateItemsFacade.addEstimateItem(estimateItem.toTakeOffVM(this.estimate.id).toDto());
     });
 
@@ -267,13 +282,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  showInsertColumnModal(){
+  showInsertColumnModal() {
     this.insertColumn.init();
     this.insertColumnModal.show();
   }
 
-  get insertColumnModalStyle():{[key: string]: string}{
-    let style = {'width': '374px', 'left': 'calc(50% - 187px)'};
+  get insertColumnModalStyle(): { [key: string]: string } {
+    let style = { 'width': '374px', 'left': 'calc(50% - 187px)' };
 
     // if(this.flexGrid && this.flexGrid.hostElement){
     //   let element = this.flexGrid.hostElement;

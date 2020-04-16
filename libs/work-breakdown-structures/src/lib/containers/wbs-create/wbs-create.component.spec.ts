@@ -1,15 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WbsCreateComponent, HierarchyLevel } from './wbs-create.component';
+import { WbsCreateComponent } from './wbs-create.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
-import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';
-import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
-import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
-import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
-import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { FormsModule } from '@angular/forms';
-import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
@@ -18,6 +12,7 @@ import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
@@ -47,15 +42,9 @@ describe('WbsCreateComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
+      imports: [RouterTestingModule, TwineCommonModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
-        WbsCreateComponent,
-        PrimaryButtonComponent,
-        TextInputComponent,
-        PlusMinusTextInputComponent,
-        InputLabelComponent,
-        TextInputErrorComponent,
-        ErrorMessagesComponent
+        WbsCreateComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

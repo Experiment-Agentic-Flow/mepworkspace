@@ -9,7 +9,7 @@ import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../../services/item-manager.service';
 import { StateService } from '@hcworkspace/persist';
-import { ItemManagerObject } from '../../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 
 describe('Item Manager Effects', () => {
 
@@ -28,6 +28,9 @@ describe('Item Manager Effects', () => {
       parentFolders: null,
       isItemList: false,
       parentId: null,
+      version: null,
+      origin: null,
+      discriminator: null,
       takeoffLists: [],
     };
 
@@ -38,7 +41,7 @@ describe('Item Manager Effects', () => {
       parentFolders: null,
       childFolders:[],
       takeoffLists: []
-    }
+    };
     const itemManagerService = {};
     const itemManagerFacade = {};
     const stateService = {};
@@ -62,7 +65,7 @@ describe('Item Manager Effects', () => {
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ],
-    })
+    });
 
     subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
   });
@@ -145,12 +148,12 @@ describe('Item Manager Effects', () => {
     let mockTakeoffList = Object.assign({}, mockFolder);
     const service: ItemManagerService = TestBed.get(ItemManagerService);
     service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
-  
+
     // Act
     actions$.next(ItemManagerActions.loadTakeoffLists());
     let result;
     subject.loadTakeoffLists$.subscribe(action => result = action);
-  
+
     // Assert
     expect(service.loadTakeoffLists).toHaveBeenCalled();
     expect(result).toEqual(ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffList));
@@ -167,7 +170,8 @@ describe('Item Manager Effects', () => {
     subject.loadTakeoffLists$.subscribe(action => result = action);
 
     // Assert
-    expect(result).toBeFalsy(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));  
+    expect(result).toBeFalsy(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
   });
+
 });
 
