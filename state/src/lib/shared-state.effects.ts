@@ -7,7 +7,7 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { switchMap, map, catchError } from 'rxjs/operators';
 import { of } from 'rxjs/internal/observable/of';
 import * as actions from './shared-state.actions';
-import { UserInfoService } from 'libs/shared/user-info/src/lib/services/user-info.service';
+import { UserInfoService } from '@contentselectorworkspacenew/shared/user-info';
 
 @Injectable()
 export class SEffects {

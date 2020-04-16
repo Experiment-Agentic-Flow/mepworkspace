@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { UserDetails } from 'libs/shared/user-info/src/lib/models/user-details.models';
+import { UserDetails } from '@contentselectorworkspacenew/shared/user-info';
 import { UserInfoState } from './shared-state.reducer';
 
 export class StateMocks {

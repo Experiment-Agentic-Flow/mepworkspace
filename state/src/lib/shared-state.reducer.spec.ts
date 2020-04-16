@@ -9,31 +9,16 @@ import { StateMocks } from './state.mocks';
 import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
 import { TestBed } from '@angular/core/testing';
 import { SharedStateModule } from './shared-state.module';
-import { StoreModule } from '@ngrx/store';
-import { reducerUserInfo } from './shared-state.reducer';
-import { provideMockStore } from '@ngrx/store/testing';
 
 describe('Shared State reducer', () => {
-  const mockedState = {
-    UserInfo: {
-      user: {
-        country: '',
-        email: '',
-        firstName: '',
-        id: '',
-        lastName: '',
-        signUpDate: 0
-      }
-    }
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [SharedStateModule],
       providers: [
-        provideMockStore({
-          initialState: mockedState
-        })
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
+        }
       ]
     }).compileComponents();
   });
@@ -81,8 +66,10 @@ describe('Shared State reducer', () => {
         expect(result.user).toEqual(expectedUserInfo);
       });
 
-    fit('selector', () => {
-      const result = sharedReducer.getUserDetails(StateMocks.mockUserInfoState);
+    it('selector', () => {
+      const result = sharedReducer.getUserDetails({
+        UserInfo: StateMocks.mockUserInfoState
+      });
       expect(result).toEqual(StateMocks.mockUserInfoState.user);
     });
   });
