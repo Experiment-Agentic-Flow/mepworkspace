@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
-import { DropdownItem } from '../../../common/BaseDropdown';
 import 'rxjs/add/operator/map';
-import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { DropdownItem } from '@hcworkspace/twine-libraries';
+import { EditingWbsRow } from '../../models/wbs-model';
 
 @Component({
   selector: 'wbs-items-container',

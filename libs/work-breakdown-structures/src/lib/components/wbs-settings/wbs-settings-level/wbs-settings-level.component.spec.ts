@@ -1,44 +1,34 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WbsSettingsLevelComponent } from './wbs-settings-level.component';
-import { TwineCommonModule } from 'libs/twine-libraries/src/lib/common/twine-common.module';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { StoreModule, Store } from '@ngrx/store';
-import { WbsSettingsComponent, HierarchyLevel } from '../wbs-settings.component';
-import { WbsComponent } from 'libs/twine-libraries/src/lib/containers/wbs/wbs.component';
+import { WbsSettingsComponent } from '../wbs-settings.component';
 import { WbsItemRowComponent } from '../../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../../wbs-items-container/wbs-items-container.component';
-import { WbsItemsFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { WbsItemsFacade, SystemwbsesFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
-import { TextInput1Component } from 'libs/twine-libraries/src/lib/common/reactive/TextInput1Component';
-import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { WbsComponent } from '../../../containers/wbs/wbs.component';
+import { HierarchyLevel } from '../../../models/wbs-model';
 
 describe('WbsSettingsLevelComponent', () => {
   let component: WbsSettingsLevelComponent;
   let fixture: ComponentFixture<WbsSettingsLevelComponent>;
-  let wbsItem: WbsTypeDto;
-  let wbsSettings: HierarchyLevel;
 
-  const scheduler = new TestScheduler((actual, expected) => {
-    expect(actual).toEqual(expected);
-  });
 
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return;
       },
-      loadAllSystemWbses() {}
+      loadAllSystemWbses() { }
     };
 
     const wbsItemsFacadeStub = <any>{
@@ -48,8 +38,8 @@ describe('WbsSettingsLevelComponent', () => {
       get getUpdated$() {
         return of([]);
       },
-      clearUpdatedWbsItem() {},
-      loadAll() {}
+      clearUpdatedWbsItem() { },
+      loadAll() { }
     };
 
     TestBed.configureTestingModule({
@@ -113,12 +103,12 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevel.nameLogic.validateBlur();
   });
 
-  xit('Should focus based on hierarchy level',()=>{
+  xit('Should focus based on hierarchy level', () => {
     let hierarchyLevel = new HierarchyLevel();
     hierarchyLevel.id = '1';
     hierarchyLevel.nameLogic.setInitialValue('');
     const spy = spyOn(component.saveHierarchy, 'emit').and.callThrough();
-    let event= {} as FocusEvent;
+    let event = {} as FocusEvent;
     component.hierarchyLevelFocusOut(event);
     expect(spy).toHaveBeenCalled();
 
@@ -134,11 +124,11 @@ describe('WbsSettingsLevelComponent', () => {
     hierarchyLevel.nameLogic.setInitialValue('Level 3');
     component.hierarchyLevelFocusOut(event);
     expect(spy).toHaveBeenCalled();
-    
+
   });
 
-  xit('Should focus based on hierarchy level',()=>{
-    
+  xit('Should focus based on hierarchy level', () => {
+
     let hierarchyLevel = new HierarchyLevel();
     hierarchyLevel.id = '1';
     hierarchyLevel.nameLogic.setInitialValue('');

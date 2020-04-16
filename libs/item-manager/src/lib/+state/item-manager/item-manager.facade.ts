@@ -18,8 +18,8 @@ export class ItemManagerFacade {
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
-  loadFolder(parentId) {
-    this.store.dispatch(ItemManagerActions.loadFolder(parentId));
+  loadFolder(parentId, origin, region) {
+    this.store.dispatch(ItemManagerActions.loadFolder(parentId, origin, region));
   }
 
   saveFolder(saveFolder: ItemManagerObject) {

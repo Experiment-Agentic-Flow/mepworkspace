@@ -6,22 +6,23 @@ import { By } from '@angular/platform-browser';
 import { ItemListComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { ActiveArea } from '../../models/active-area';
 
 describe('TakeoffListsComponent', () => {
   let component: TakeoffListsComponent;
   let fixture: ComponentFixture<TakeoffListsComponent>;
 
   beforeEach(async(() => {
-    const itemManagerFacade = { 
+    const itemManagerFacade = {
       takeoffLists$: new BehaviorSubject(null),
       loadTakeoffLists() {}
     };
-    
+
     TestBed.configureTestingModule({
       providers: [
         { provide: ItemManagerFacade, useValue: itemManagerFacade}
       ],
-      declarations: [ 
+      declarations: [
         TakeoffListsComponent,
         MockComponent(ItemListComponent)
       ]
@@ -73,5 +74,13 @@ describe('TakeoffListsComponent', () => {
     fixture.detectChanges();
 
     expect(facadeStub.loadTakeoffLists).toHaveBeenCalled();
+  });
+
+  it('should set the currently active area to be Takeoff Lists', () => {
+    const itemManagerFacade = TestBed.get(ItemManagerFacade);
+
+    fixture = TestBed.createComponent(TakeoffListsComponent);
+    component = fixture.componentInstance;
+    expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.TakeoffLists);
   });
 });

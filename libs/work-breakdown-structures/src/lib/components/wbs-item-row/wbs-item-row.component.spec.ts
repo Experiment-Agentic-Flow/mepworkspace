@@ -5,27 +5,22 @@ import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
-import { WbsItemsFacade, SystemwbsesFacade, WbsService } from '@hcworkspace/twine-persist';
+import { WbsItemsFacade, SystemwbsesFacade, WbsService, CostLibraryItemService, TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { WbsItemRowComponent } from './wbs-item-row.component';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { WbsComponent } from '../../../containers/wbs/wbs.component';
+import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
-import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { DropDown } from '@grapecity/wijmo.input';
 import { Key } from '@grapecity/wijmo';
-import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { WbsComponent } from '../../containers/wbs/wbs.component';
+import { EditingWbsRow } from '../../models/wbs-model';
+import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 
 describe('WbsItemsRowComponent', () => {
   let component: WbsItemRowComponent;
   let fixture: ComponentFixture<WbsItemRowComponent>;
-  let wbsItems: WbsTypeDto;
 
   beforeEach(async(() => {
     const wbsItemsFacadeStub = <any>{
