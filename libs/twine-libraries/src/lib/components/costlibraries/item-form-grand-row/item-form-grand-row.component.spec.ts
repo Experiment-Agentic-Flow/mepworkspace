@@ -28,6 +28,7 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { Observable, of, Subscription, throwError } from "rxjs";
+import { nameof } from "../../../utils/nameof";
 
 fdescribe(ItemFormGrandRowComponent.name, () => {
   let component: ItemFormGrandRowComponent;
@@ -55,11 +56,19 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
 
     // https://angular.io/guide/testing#component-with-inputs-and-outputs
 
+    component.ngOnChanges({new: new SimpleChange(undefined,undefined,undefined)});
     // set up inputs and outputs
     const fieldChanged = new EventEmitter<object>();
     const grandCostItem = new GrandCostItem();
     const costCenter = new CostCenter();
     const item = new Item();
+    const updatedItem = new ItemUpdate<GrandCostItem>();
+
+    component.ngOnChanges({
+      item: new SimpleChange(undefined, item, true),
+      grandCostItem: new SimpleChange(undefined, grandCostItem, true),
+      updated$: new SimpleChange(undefined, updatedItem, true)
+    });
     item.id = "1";
 
     costCenter.id = "1";
@@ -75,12 +84,10 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
     component.grandCostItem = grandCostItem;
     component.fieldChanged = fieldChanged;
 
-    const updatedItem = new ItemUpdate<GrandCostItem>();
     updatedItem.item = grandCostItem;
     updatedItem.fieldName = "unitCost";
 
     // simulate angular reporting changes to inputs
-    component.ngOnChanges({new: new SimpleChange(undefined,undefined,undefined)});
     component.ngOnChanges({
       item: new SimpleChange(undefined, item, true),
       grandCostItem: new SimpleChange(undefined, grandCostItem, true),
@@ -167,5 +174,20 @@ fdescribe(ItemFormGrandRowComponent.name, () => {
 
     //component.updated$=Observable.throw(new Error('error'));
     //component.initFromInputs();
+  });
+
+  it('On value changes',()=>{
+    let fieldName = nameof<GrandCostItem>("total");
+    component.fieldChanged.subscribe((fg: { itemRow: ItemRow, item: Item, values: Object }) => {
+      if (fieldName)
+        expect(fg.values["fieldName"]).toEqual(fieldName);      
+    });
+    
+    component.dataEntryLogics.forEach(logic => {
+      if (logic.dataEntryInfo.fieldName == fieldName) {
+        const newValue = logic.textInputLogic.value + "1"; // change the existing value
+        logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
+      }
+    });
   })
 }); 

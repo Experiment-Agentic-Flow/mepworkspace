@@ -75,8 +75,8 @@ describe(ViewCostLibrariesComponent.name, () => {
   describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
-      let costLibrary:CostLibraryDto[]=[];
-      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
+      let costLibrary:CostLibraryDto[]=[{id:'1',isOnline:true,name:'cost1'},{id:'2',isOnline:true,name:'cost2'}];
+      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -135,6 +135,9 @@ describe(ViewCostLibrariesComponent.name, () => {
   });
 
   it('should delete cost library', () => {
+    component.costLibraryDeleteConfirmModal=undefined;
+    component.showCostLibraryDeleteConfirmModal();
+
     component.costLibraryDeleteConfirmModal=new BsConfirmModalComponent();
     component.showCostLibraryDeleteConfirmModal();
     fixture.detectChanges();
@@ -147,12 +150,18 @@ describe(ViewCostLibrariesComponent.name, () => {
     fixture.detectChanges();
     expect(routerSpy).toHaveBeenCalled();
 
+    component.onTabCostLibraryNavigation({ keyCode: 15 } as KeyboardEvent, library);
+    fixture.detectChanges();
+
     component.onTabCostLibraryNavigation({ keyCode: 13 } as KeyboardEvent, library);
     fixture.detectChanges();
     expect(routerSpy).toHaveBeenCalled();
   });
 
   it('should call deleteCostLibrary with the object in the facade that particular cost library should be deleted when clicking confirmOk()', () => {
+    component.deleteCostLibraryDto=undefined;
+    component.confirmOk();
+    
     const costLibrariesFacade = TestBed.get(CostLibrariesFacade);
 
     spyOn(costLibrariesFacade, 'deleteCostLibrary').and.callFake((costLibraryDto: CostLibraryDto) => expect(costLibraryDto === library));

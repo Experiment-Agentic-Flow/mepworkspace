@@ -53,7 +53,7 @@ const costLibraryServiceStub = <any>{
   checkWbsTypeIsInUseAndOnline() { return of([]); }
 }
 
-describe('SystemlevelTablesComponent', () => {
+fdescribe('SystemlevelTablesComponent', () => {
   let component: SystemlevelTablesComponent;
   let fixture: ComponentFixture<SystemlevelTablesComponent>;
   let costLibraryService: CostLibraryService;
@@ -113,7 +113,7 @@ describe('SystemlevelTablesComponent', () => {
       elements: [
         {
           id: '',
-          name: 'libraries.systemLevelTables.tableName.wbsTable',
+          name: 'libraries.systemLevelTables.tableName.wbsType',
           createdBy: '',
           lastModified: '',
           action: 'newPage',
@@ -123,7 +123,7 @@ describe('SystemlevelTablesComponent', () => {
           translationNeeded: true
         }, {
           id: '1',
-          name: 'libraries.systemLevelTables.tableName.wbsTable1',
+          name: 'libraries.systemLevelTables.tableName.wbsType1',
           createdBy: '',
           lastModified: '',
           action: 'newPage',
@@ -152,7 +152,7 @@ describe('SystemlevelTablesComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }, { path: 'cost' }] } } }]
+        { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();
   }));
 
@@ -262,14 +262,14 @@ describe('SystemlevelTablesComponent', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
     const spy1 = spyOn(systemWbsesFacade, 'selectWbsTypes');
-    const table = component.libraryTypes[0].elements;
+    const table = libraryType[0].elements;
     component.navigateToTable(table[0], 'wbsType')
     expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
-    component.navigateToTable(table[0], 'type')
+    component.navigateToTable(table[0], 'wbsType')
     expect(routerSpy).toHaveBeenCalled();
     // expect(spy1).not.toHaveBeenCalled();
   });
@@ -375,7 +375,10 @@ describe('SystemlevelTablesComponent', () => {
 
   it('change online settings', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$').and.returnValue(of([allWbsTypeDtos[1]]));
+    let wbsType = new WbsTypeDto();
+    wbsType.id = '2';
+    wbsType.name = 'test';
+    const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$').and.returnValue(of(wbsType));
     component.changeOnlineSettings(allWbsTypeDtos[0], true);
     expect(spy).toHaveBeenCalled();
   })
@@ -384,6 +387,7 @@ describe('SystemlevelTablesComponent', () => {
     component.getMoreItems(allWbsTypeDtos[1]);
     expect(allWbsTypeDtos[1].isOnline).toBeTruthy();
 
+    allWbsTypeDtos[0].isOnline=false;
     component.getMoreItems(allWbsTypeDtos[0]);
     expect(allWbsTypeDtos[0].isOnline).toBeFalsy();
   })
@@ -416,7 +420,7 @@ describe('SystemlevelTablesComponent', () => {
     expect(systemWbsesFacade.loadAllSystemWbses).toHaveBeenCalled();
     // expect(routerSpy).toHaveBeenCalled();
 
-    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(undefined));
+    const spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(allWbsTypeDtos));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -424,10 +428,38 @@ describe('SystemlevelTablesComponent', () => {
   it('should reset to wbs page', () => {
     let entity: WbsTypeEntities = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-    spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(entity);
+    spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(entity));
     component.libraryTypes = libraryType;
+    component.libraryTypes[0].translationNeeded=true;
+    component.libraryTypes[0].elements[0].translationNeeded=true;
+    let index = component.libraryTypes.findIndex(x => x.type = 'wbsType')
+    component.libraryTypes[index].elements = [
+      {
+        id: '',
+        name: 'libraries.systemLevelTables.tableName.wbsTable',
+        createdBy: '',
+        lastModified: '',
+        action: 'newPage',
+        route: '/libraries/wbs/wbsTable',
+        isOnline: false,
+        focused: false,
+        translationNeeded: true
+      }, {
+        id: '1',
+        name: 'libraries.systemLevelTables.tableName.wbsTable1',
+        createdBy: '',
+        lastModified: '',
+        action: 'newPage',
+        route: '/libraries/wbs/wbsTable1',
+        isOnline: true,
+        focused: false,
+        translationNeeded: true
+      }
+    ];
+
     component.resetToSelectedWbs();
     expect(component.libraryTypes[1].type).toBe('wbsType');
+    
 
   });
 

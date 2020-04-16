@@ -25,7 +25,7 @@ import { ElementRef } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 
-fdescribe('WbsItemsRowComponent', () => {
+describe('WbsItemsRowComponent', () => {
   let component: WbsItemRowComponent;
   let fixture: ComponentFixture<WbsItemRowComponent>;
   let wbsItems: WbsTypeDto;
@@ -100,6 +100,8 @@ fdescribe('WbsItemsRowComponent', () => {
   });
 
   it('should call ngOnInit', () => {
+    component.setTextCode=new TextInputComponent(null);
+    component.setTextDescription=new TextInputComponent(null);
     let wbsItemsFacade = TestBed.get(WbsItemsFacade);
     let wbs = new WbsVM();
     wbs.name = 'wbs1';
@@ -110,9 +112,9 @@ fdescribe('WbsItemsRowComponent', () => {
     component.wbs.wbs = new WbsVM();
     component.wbs.nameLogic.setInitialValue('wbs1');
     component.wbs.codeLogic.setInitialValue('001');
-    component.wbs.lastFocusElement = ({ relatedTarget: new EventTarget()  } as FocusEvent).relatedTarget as HTMLElement;
+    component.wbs.lastFocusElement = ({ relatedTarget: new EventTarget() } as FocusEvent).relatedTarget as HTMLElement;
     fixture.detectChanges();
-    component.wbsRowItem = {nativeElement:{style:{width:'',minWidth : ''}, contains:()=>{return null;}} } as ElementRef;
+    component.wbsRowItem = { nativeElement: { style: { width: '', minWidth: '' }, contains: () => { return null; } } } as ElementRef;
 
     spyOnProperty(wbsItemsFacade, 'getCreated$', 'get').and.returnValue(of(wbs));
     let spy = spyOn(wbsItemsFacade, 'clearCreatedWbsItem');
@@ -147,20 +149,33 @@ fdescribe('WbsItemsRowComponent', () => {
   });
 
   it('should validate onKeyUp Expand or collapse', () => {
-    component.onKeyupExpandOrCollapse({keyCode:Key.Up} as KeyboardEvent);   
+    component.onKeyupExpandOrCollapse({ keyCode: Key.Up } as KeyboardEvent);
 
     component.wbs.codeLogic.setInitialValue('Largest name to validate the maximum length');
-    component.wbs.codeLogic.errorCode='fieldMustBeFewerChars';
+    component.wbs.codeLogic.errorCode = 'fieldMustBeFewerChars';
     EditingWbsRow.errorId = 'error';
     component.onExpandOrCollapseClick();
 
     component.onKeyupExpandOrCollapse({ keyCode: Key.Enter } as KeyboardEvent);
+    component.wbs.codeLogic.setInitialValue('new');
+    component.wbs.codeLogic.errorCode = '';
+    component.wbs.isCreateSave=true;
+    component.wbs.wbs=undefined;
     component.onExpandOrCollapseClick();
     fixture.detectChanges();
 
     component.onKeyupExpandOrCollapse({ keyCode: Key.Space } as KeyboardEvent);
     component.onExpandOrCollapseClick();
     fixture.detectChanges();
+
+    component.wbs.editingWbsRowParent=new EditingWbsRow();
+    component.wbs.editingWbsRowParent.children=[];
+    let siblings=component.getSiblingWbses;
+    component.wbsRowItem=undefined;
+    component.onExpandOrCollapseClick();
+
+    component.wbsRowItem = { nativeElement: { style: { width: '', minWidth: '' }, contains: () => { return null; } } } as ElementRef;
+    component.onExpandOrCollapseClick();
 
   });
 
@@ -200,11 +215,13 @@ fdescribe('WbsItemsRowComponent', () => {
     wbs.wbs.id = '01';
     wbs.wbs.code = '001';
     component.wbs.children.push(wbs);
-    component.allWbses = new Array<EditingWbsRow>();
-
+    component.allWbses = new Array<EditingWbsRow>();    
+    
     component.wbsHierarchies = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
     component.onTabAddChildLevel(({ keycode: Key.Enter } as unknown) as KeyboardEvent);
     component.addChildLevels();
+    component.wbs.isExpanded=false;
+    
     expect(component.addChildLevels).toBeTruthy();
   });
 
@@ -356,30 +373,32 @@ fdescribe('WbsItemsRowComponent', () => {
   it('Should focus out row', () => {
     component.wbs.isRowSelected = false;
     component.rowFocusOut({ relatedTarget: new EventTarget() } as FocusEvent);
-    
+
     component.wbs = new EditingWbsRow();
     component.rowFocusOut({ relatedTarget: new EventTarget() } as FocusEvent);
 
     component.wbs.isRowSelected = true;
     component.wbs.nameLogic.setInitialValue('wbs1');
-    component.wbs.codeInput= new TextInputComponent(null);
-    component.wbs.codeInput.input=new ElementRef(null);
+    component.wbs.codeInput = new TextInputComponent(null);
+    component.wbs.codeInput.input = new ElementRef(null);
 
     component.parentWbses = new Array();
     component.parentWbses.push(component.wbs);
     component.wbs.wbs = new WbsVM();
     component.wbs.wbs.id = '1';
-    component.wbs.dirty=true;
-    component.wbs.lastFocusElement = ({ relatedTarget: new EventTarget()  } as FocusEvent).relatedTarget as HTMLElement;
-    component.wbsRowItem = {nativeElement:{style:{width:'',minWidth : ''}, contains:()=>{return null;}} } as ElementRef;
-    
-    component.rowFocusOut({ relatedTarget: new EventTarget() } as FocusEvent);    
+    component.wbs.dirty = true;
+    component.wbs.lastFocusElement = ({ relatedTarget: new EventTarget() } as FocusEvent).relatedTarget as HTMLElement;
+    component.wbsRowItem = { nativeElement: { style: { width: '', minWidth: '' }, contains: () => { return null; } } } as ElementRef;
 
-    component.wbs.wbs=new WbsVM();
     component.rowFocusOut({ relatedTarget: new EventTarget() } as FocusEvent);
 
-    component.wbs.codeLogic.errorCode='eitherWbsItemCodeOrItemDescriptionIsRequried';
-    component.rowFocusOut({ relatedTarget: new EventTarget(), stopPropagation:()=>{}, preventDefault:()=>{} } as FocusEvent);
+    component.wbs.wbs = new WbsVM();
+    component.wbs.wbs.id=null;
+    component.rowFocusOut({ relatedTarget: new EventTarget() } as FocusEvent);
+
+    component.wbs.codeLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
+    component.wbs.nameLogic.errorCode = 'fieldIsRequired';
+    component.rowFocusOut({ relatedTarget: new EventTarget(), stopPropagation: () => { }, preventDefault: () => { } } as FocusEvent);
     fixture.detectChanges();
 
     //component.wbs.
@@ -400,7 +419,7 @@ fdescribe('WbsItemsRowComponent', () => {
 
     component.wbs.wbs = wbs.wbs;
 
-    let spy=spyOn(component,'deleteWbsFromCollection');
+    let spy = spyOn(component, 'deleteWbsFromCollection');
     component.deleteWbs();
 
     expect(spy).toHaveBeenCalled();
@@ -417,6 +436,28 @@ fdescribe('WbsItemsRowComponent', () => {
     component.deleteLevels = [...levels.children];
 
     component.getLevelsForDeletion(levels);
+
+  })
+  it('On wbsHierarchy Name Focus', () => {
+    component.wbs=new EditingWbsRow();
+    component.wbs.nameLogic.errorCode='';
+    component.wbs.codeLogic.errorCode='';
+    component.wbsHierarchyNameFocus({} as FocusEvent);
+
+    component.allWbses = [component.wbs, component.wbs];
+    component.wbs = new EditingWbsRow();
+    component.wbs.codeInput = new TextInputComponent(null);
+    component.wbs.codeLogic.setInitialValue('new');
+    component.wbs.codeInput.input = { nativeElement: { style: { width: '', minWidth: '' } } } as ElementRef;
+    component.wbs.nameLogic.setInitialValue('name');
+    component.wbsHierarchyNameFocus({} as FocusEvent);
+
+    component.wbs.isRowSelected = true;
+    component.wbsHierarchyNameFocus({} as FocusEvent);
+
+    component.wbs.nameLogic.setInitialValue('avHADTRGRHTRGAMSBMCWUIDVYWEFJWVFYUFGWEFWEFH')
+    component.wbs.nameLogic.errorCode = 'fieldMustBeFewerChars';
+    component.wbsHierarchyNameFocus({} as FocusEvent);
 
   })
 
@@ -462,11 +503,22 @@ fdescribe('WbsItemsRowComponent', () => {
 
     component.wbs.codeLogic.setInitialValue('avHADTRGRHTRGAMSBMCWUIDVYWEFJWVFYUFGWEFWEFH')
     component.wbs.codeLogic.errorCode = 'fieldMustBeFewerChars';
+    component.wbs.nameLogic.setInitialValue('avHADTRGRHTRGAMSBMCWUIDVYWEFJWVFYUFGWEFWEFH')
+    component.wbs.nameLogic.errorCode = 'fieldMustBeFewerChars';
     component.allWbses = new Array<EditingWbsRow>();
     component.allWbses.push(component.wbs);
-    component.wbsItemRowFocus({ currentTarget: new EventTarget } as FocusEvent, true);
+    component.wbsItemRowFocus({ currentTarget: new EventTarget } as FocusEvent, false);
     fixture.detectChanges();
 
+    component.wbs = new EditingWbsRow();
+    component.wbs.codeLogic.setInitialValue('new');
+    component.wbs.nameLogic.setInitialValue('name');
+    component.wbsRowPageX = 1;
+    component.wbsRowPageY = 1;
+    component.wbs.isCreateSave = true;
+
+    component.wbsItemRowFocus({ currentTarget: new EventTarget } as FocusEvent, true);
+    fixture.detectChanges();
   })
 
   it('on WbsRow MouseDown', () => {
@@ -485,24 +537,7 @@ fdescribe('WbsItemsRowComponent', () => {
     expect(component.wbsHierarchyNameFocusByClick).toBeTruthy();
   })
 
-  it('On wbsHierarchy Name Focus', () => {
-    component.wbsHierarchyNameFocus({} as FocusEvent);
-
-    component.allWbses=[component.wbs, component.wbs];
-    component.wbs = new EditingWbsRow();
-    component.wbs.codeInput=new TextInputComponent(null);
-    component.wbs.codeLogic.setInitialValue('new');
-    component.wbs.codeInput.input={nativeElement:{style:{width:'',minWidth : ''}}} as ElementRef;
-    component.wbs.nameLogic.setInitialValue('name');
-    component.wbsHierarchyNameFocus({} as FocusEvent);
-
-    component.wbs.isRowSelected=true;
-    component.wbsHierarchyNameFocus({} as FocusEvent);
-
-    component.wbs.nameLogic.errorCode='error';
-    component.wbsHierarchyNameFocus({} as FocusEvent);
-    
-  })
+  
 
   it('should check whether the children has error', () => {
     let wbs = new EditingWbsRow();
@@ -530,8 +565,8 @@ fdescribe('WbsItemsRowComponent', () => {
 
   })
 
-  it('Shouid validate Name blur',()=>{
-    component.wbs.nameLogic.value='new';
+  it('Shouid validate Name blur', () => {
+    component.wbs.nameLogic.value = 'new';
     component.wbs.wbs = new WbsVM();
     component.wbs.wbs.id = '1';
     component.parentWbses = new Array();
