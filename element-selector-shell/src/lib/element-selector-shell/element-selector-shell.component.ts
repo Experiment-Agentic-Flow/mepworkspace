@@ -8,15 +8,10 @@ import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
 
 import * as fromESState from '../+state/es-shell.reducer';
-import * as fromSharedState from 'libs/shared/state/src/lib/shared-state.reducer';
-import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actions';
+import * as fromSharedState from '@contentselectorworkspacenew/shared/state';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import {
-  IdentifyService,
-  GainsightAccount,
-  GainsightUser
-} from '@contentselectorworkspacenew/shared/gainsight';
+import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem } from 'libs/es/util/src/lib/selected-item';
 import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
@@ -78,7 +73,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setSelectedItem();
     this.loadEditComponent();
 
-    this.userInfoStore.dispatch(fromSharedActions.getUserInfo());
+    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
   }
 
   /**
