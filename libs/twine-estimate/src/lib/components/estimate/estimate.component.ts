@@ -133,6 +133,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimatesFacade.clearEstimatesState();
     this.estimateItemsFacade.clearEstimateItemsState();
     this.costtypefacade.clearCostType();
+    this.systemWbsFacade.clearSystemwbsesState();
     this.systemWbsFacade.clearSelectedWbsTypes();
     this.wbsItemsFacade.clearWbsItemsState();
   }
