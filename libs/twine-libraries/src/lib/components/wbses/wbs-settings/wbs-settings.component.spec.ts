@@ -23,7 +23,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { wbsItemsFacadeStub } from '../../../containers/wbs/wbs.component.spec';
 
-describe('WbsSettingsComponent', () => {
+fdescribe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
   let fixture: ComponentFixture<WbsSettingsComponent>;
 
@@ -131,44 +131,41 @@ describe('WbsSettingsComponent', () => {
 
 
   it('Should test call on ngOnInit- allSystemWbses$', () => {
-    let names = [];
+    let names: any[]=[];
     for (let i = 0; i < 3; i++) {
-      names[i] = 'wbs' + i;
+      let row = { 'id': '' + i, 'name': 'wbs' + i }
+      names.push(row);
     }
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     let spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names));
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-
-    let error = "true";
-    spy.and.returnValue(of(error));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('Should call WBS Item Updated on ngOnInit- getUpdated', () => {
 
-    let wbsItem: WbsItem = { id: '1', 
-                            name: 'new',
-                            code: '001',
-                            libraryId: 'Library 1',    
-                            lastModified: new Date(), 
-                            parentWorkBreakDownId: '1', 
-                            quantity: '1', 
-                            lastModifiedBy: 'user1', 
-                            unit: 'meter', 
-                            workBreakDownTypeId: '1' 
-                          };
+    let wbsItem: WbsItem = {
+      id: '1',
+      name: 'new',
+      code: '001',
+      libraryId: 'Library 1',
+      lastModified: new Date(),
+      parentWorkBreakDownId: '1',
+      quantity: '1',
+      lastModifiedBy: 'user1',
+      unit: 'meter',
+      workBreakDownTypeId: '1'
+    };
     let wbsItemsFacade = TestBed.get(WbsItemsFacade);
     spyOnProperty(wbsItemsFacade, 'getUpdated$', 'get').and.returnValue(of(wbsItem));
-    let spy=spyOn(wbsItemsFacade,'clearUpdatedWbsItem');
-    
+    let spy = spyOn(wbsItemsFacade, 'clearUpdatedWbsItem');
+
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   })
 
   it('must have required UI Items', () => {
-    component.wbsTypeNameInput=null;
+    component.wbsTypeNameInput = null;
     component.beginEdit();
 
     const helper = new TestHelper(fixture.debugElement);
@@ -184,6 +181,15 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('should not create WBS w/o name', () => {
+    let names = [];
+    for (let i = 0; i < 3; i++) {
+      let row = { 'id': '' + i, 'name': 'wbs' + i }
+      names.push(row);
+    }
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    let spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(names));
+    component.ngOnInit();
+
     component.name.value = '';
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
@@ -239,8 +245,8 @@ describe('WbsSettingsComponent', () => {
     expect(spy).toHaveBeenCalled();
 
     spy.and.returnValue(of(false));
-    component.name.value='';
-    component.name.errorCode='error';
+    component.name.value = '';
+    component.name.errorCode = 'error';
     component.toggleOnline(false);
 
     //spy = spyOn(component, 'saveSettings');
@@ -253,7 +259,7 @@ describe('WbsSettingsComponent', () => {
     component.name.setInitialValue('qwerty');
     component.wbsType.isOnline = false;
     let level = new HierarchyLevel();
-    let levelno=level.label;
+    let levelno = level.label;
     level.nameLogic.setInitialValue('Level 1');
     level.nameLogic.dirty = true;
     component.levels = [level];
@@ -305,16 +311,24 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('Should be able to set WBS Settings Data', () => {
-    let wbsSettingsVM: WbsSettingsVM = new WbsSettingsVM();
-    component.setWbsSettingsData=wbsSettingsVM;
+    let wbsType = new WbsTypeVM();
+    wbsType.name = 'Test';
+    wbsType.id = '1';
 
-    wbsSettingsVM.wbsTypeData = component.wbsType;
-    wbsSettingsVM.wbsHierarchies = component.wbsHierarchies;
+    let wbsSettingsVM: WbsSettingsVM = new WbsSettingsVM();
+    component.setWbsSettingsData = wbsSettingsVM;
+    wbsSettingsVM.wbsTypeData = { ...wbsType };
+
+    wbsType = new WbsTypeVM();
+    wbsType.name = 'Test wbs';
+    wbsType.id = '2';
+
+    wbsSettingsVM.wbsHierarchies = [{ ...wbsType }];
     wbsSettingsVM.lastModified = new Date();
     wbsSettingsVM.lastModifiedBy = "User 1";
     let spy = spyOn(component, 'validateNameBlur');
 
-    component.setWbsSettingsData=wbsSettingsVM;
+    component.setWbsSettingsData = wbsSettingsVM;
     component.loadWbsSettingsData(wbsSettingsVM, true);
     expect(spy).toBeTruthy();
   })
