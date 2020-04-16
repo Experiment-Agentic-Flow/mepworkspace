@@ -492,7 +492,7 @@ describe(ItemsContainerComponent.name, () => {
     item.costs = { ['1@cc']: cost,['1@cc2']: cost};
 
     const jobCostCategoryWbsItems = new Array<WbsItem>();
-    for (let i = 1; i < len; i++) {
+    for (let i = 1; i < 4; i++) {
       let wbs = new WbsItem();
       wbs.id = '' + i;
       wbs.code = "001";
@@ -550,7 +550,7 @@ describe(ItemsContainerComponent.name, () => {
       cc.order = i;
       costCenters.push(cc);
     };
-    const wbsTypes: WbsType[] = [];
+    let wbsTypes: WbsType[] = [];
     for (let i = 1; i < 4; i++) {
       let wbs = new WbsType();
       wbs.id = '' + i;
@@ -570,8 +570,14 @@ describe(ItemsContainerComponent.name, () => {
     cost.costType.code = '001';
     item.costs = { ['1']: cost ,'2':cost};
 
-    const wbsTypes = createWbsItems(4);
-    const jobCostCategoryWbsItems = createJobCost(4);
+    const jobCostCategoryWbsItems = new Array<WbsItem>();
+    for (let i = 1; i < 4; i++) {
+      let wbs = new WbsItem();
+      wbs.id = '' + i;
+      wbs.code = "001";
+      wbs.libraryId = "L" + "i";
+      jobCostCategoryWbsItems.push(wbs);
+    }
 
     let collection = { wbsTypes, costCenters, "systemCostTypes": [], "formulas": [], "units": [] };
     comp.itemRows = new Array();
