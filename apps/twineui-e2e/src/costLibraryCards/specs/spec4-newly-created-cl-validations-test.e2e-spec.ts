@@ -48,7 +48,7 @@ describe("Newly created CL Validations", () => {
 
   it("Test04 - Clicking on a cost library tile should take the user to the respective cost library page", async () => {
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
-    expect(await itemsPage.getBreadCrumbCLNameText()).toBe(CLCreationGlobals.costLibraryName);
+    expect(await itemsPage.getBreadCrumbCLNameText()).toBe(CLCreationGlobals.costLibraryName.toLocaleUpperCase());
   });
 
 });

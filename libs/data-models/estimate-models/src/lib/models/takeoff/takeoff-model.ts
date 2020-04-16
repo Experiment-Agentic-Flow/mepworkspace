@@ -3,6 +3,7 @@ import { CanvasObject } from "@hcworkspace/data-models/estimate-models";
 
 export interface TakeoffDataModel {
     groupId: string;
+    groupOrder?: number;
     itemId: string;
     auditType: string;
     primaryPayload: string;
@@ -11,6 +12,7 @@ export interface TakeoffDataModel {
 
 export interface TakeoffViewModel {
   groupId: string;
+  groupOrder?: number;
   itemId: string;
   auditType: string;
   primaryPayload: CanvasObject[];
@@ -25,5 +27,12 @@ export interface TakeoffView
     totalPrice: number;
     totalLabor: number;
     message: string;
+}
+
+export interface UniqueTakeoffs
+{
+  fittingEntryId: string;
+  unitPrice: number;
+  unitLabor: number;
 }
 

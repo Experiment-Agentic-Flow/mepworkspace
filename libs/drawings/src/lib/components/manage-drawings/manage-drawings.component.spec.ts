@@ -111,7 +111,7 @@ describe('ManageDrawingComponent', () => {
     expect(emits[1]).toEqual(['drawing1', 'drawing2']);
   });
 
-  it('should emit the physical drawings list when the save button is clicked', fakeAsync( async () => {
+  it('should emit the physical drawings list when the save button is clicked', fakeAsync(async () => {
     const stateService: StateService = TestBed.get(StateService);
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
@@ -157,7 +157,7 @@ describe('ManageDrawingComponent', () => {
     expect(cancelSpy).toHaveBeenCalled();
   });
 
-  describe('Validation', ()=> {
+  describe('Validation', () => {
 
     it('should pass when editing a row that remains unique', () => {
       // Arrange
@@ -169,25 +169,25 @@ describe('ManageDrawingComponent', () => {
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = () => {}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
       const eventData = {
-          isValid: false,
-          key: 'id-2',
-          newData: { name: 'edited-name' },
-          oldData: { name: 'name-2', code: 'code' },
+        isValid: false,
+        key: 'id-2',
+        newData: { name: 'edited-name' },
+        oldData: { name: 'name-2', code: 'code' },
       };
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(true);
     });
-  
+
     it('should fail when modifying the name to one that already exists and the codes are the same, including whitespaces', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
@@ -197,8 +197,8 @@ describe('ManageDrawingComponent', () => {
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -208,10 +208,10 @@ describe('ManageDrawingComponent', () => {
         newData: { name: ' drawing-1 ' },
         oldData: { name: 'drawing-2', code: 'code' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
@@ -222,8 +222,8 @@ describe('ManageDrawingComponent', () => {
       stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -232,10 +232,10 @@ describe('ManageDrawingComponent', () => {
         key: 'id-1',
         newData: { name: '', code: '' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
@@ -246,8 +246,8 @@ describe('ManageDrawingComponent', () => {
       stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -256,10 +256,10 @@ describe('ManageDrawingComponent', () => {
         key: 'id-1',
         newData: { name: '  ', code: '' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
@@ -273,8 +273,8 @@ describe('ManageDrawingComponent', () => {
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -284,10 +284,10 @@ describe('ManageDrawingComponent', () => {
         newData: { code: ' code ' },
         oldData: { name: 'drawing-X', code: '' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
@@ -301,8 +301,8 @@ describe('ManageDrawingComponent', () => {
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -312,15 +312,15 @@ describe('ManageDrawingComponent', () => {
         newData: { code: ' ' },
         oldData: { name: 'drawing-X', code: '1' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
-    });    
+    });
   });
-  
+
   it('should trim white space from front and end of name value on row updating', () => {
     // Arrange
     const stateService: StateService = TestBed.get(StateService);
@@ -416,11 +416,12 @@ describe('ManageDrawingComponent', () => {
 
     const component = fixture.componentInstance;
     const fakeEvent = {
-      stopPropagation: function() {}
+      stopPropagation: function () { }
     };
     const instance = {
       getDataSource: () => { },
-      deleteRow() { }
+      deleteRow() { },
+      saveEditData: () => Promise.resolve({})
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
@@ -457,11 +458,12 @@ describe('ManageDrawingComponent', () => {
 
     const component = fixture.componentInstance;
     const fakeEvent = {
-      stopPropagation: function() {}
+      stopPropagation: function () { }
     };
     const instance = {
       getDataSource: () => { },
-      deleteRow() { }
+      deleteRow() { },
+      saveEditData: () => Promise.resolve({})
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
@@ -497,7 +499,7 @@ describe('ManageDrawingComponent', () => {
 
     const component = fixture.componentInstance;
     const fakeEvent = {
-      stopPropagation: function() {}
+      stopPropagation: function () { }
     };
     const instance = {
       getDataSource: () => { },
@@ -523,15 +525,16 @@ describe('ManageDrawingComponent', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = () => {}
+    stateService.loadEstimate = () => { }
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     fixture.detectChanges();
 
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ 
-      instance: { 
-        saveEditData() { return Promise.resolve() } } 
+    subject.dataGrid = <any>{
+      instance: {
+        saveEditData() { return Promise.resolve() }
+      }
     };
     subject.onSave = <any>{ emit: jasmine.createSpy('emit') }
     fixture.detectChanges();
@@ -540,11 +543,11 @@ describe('ManageDrawingComponent', () => {
     subject.isValid = false;
     await subject.save();
 
-    subject.isValid=true;
+    subject.isValid = true;
     await subject.save();
 
     // Assert
     expect(subject.onSave.emit).toHaveBeenCalledTimes(1);
   });
-  
+
 });

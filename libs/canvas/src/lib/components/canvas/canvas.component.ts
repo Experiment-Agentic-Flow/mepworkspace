@@ -45,20 +45,31 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   ngOnInit() {
     const viewport = { height: 1000, width: 1680 };
-    //console.log('INITIAL CANVAS SIZE: '+ this.calculateCanvasSize());
+    const drawingPosition = this.appSettings && this.appSettings.drawingPosition ? this.appSettings.drawingPosition : {
+      rotate: 0,
+      scale: 0,
+      x: 0,
+      y: 0,
+      xr: 0,
+      yr: 0,
+      width: 1680,
+      height: 1000,
+      loaded: true
+    }
+
     this.options = {
       viewport: viewport,
       canvasId: 'annotationCanvas',
-      drawingId: this.appSettings.drawingId,
-      drawingName: this.appSettings.drawingName,
-      jobId: this.appSettings.jobId,
-      jobName: this.appSettings.jobName,
-      activeUser: this.userSettings.userId,
+      drawingId: this.appSettings ? this.appSettings.drawingId : '',
+      drawingName: this.appSettings ? this.appSettings.drawingName : '',
+      jobId: this.appSettings ? this.appSettings.jobId : '',
+      jobName: this.appSettings ? this.appSettings.jobName : '',
+      activeUser: this.userSettings ? this.userSettings.userId : '',
       detached: false,
-      activeIndustry: this.appSettings.activeIndustry,
-      activeLayer: this.appSettings.activeLayer,
-      keybindings: this.userSettings.keybindings,
-      snapAngles: this.userSettings.snapAngles,
+      activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
+      activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
+      keybindings: this.userSettings ? this.userSettings.keybindings : '',
+      snapAngles: this.userSettings ? this.userSettings.snapAngles: '',
       adderValue: 0,
       showAdderAndElevation: true,
       canvasLock: false,
@@ -75,7 +86,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       this.processAnnotationsChange();
     }
 
-    this.MEPCanvas.setPosition(this.appSettings.drawingPosition);
+
+    this.MEPCanvas.setPosition(drawingPosition);
     this.MEPCanvas.changeMode({ name: 'Select' });
   }
 

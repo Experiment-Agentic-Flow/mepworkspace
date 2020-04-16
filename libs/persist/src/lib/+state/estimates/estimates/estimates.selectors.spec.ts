@@ -1,6 +1,6 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
-import { MeasurementSystem, PhysicalDrawing, Estimate, draft, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, PhysicalDrawing, draft, UniqueTakeoffs, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -33,6 +33,13 @@ describe('Estimates Selectors', () => {
           status: draft
         });
 
+    const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>
+      <any>{
+        fittingEntryId: fittingEntryId,
+        unitPrice: price,
+        unitLabor: labor
+    };
+
     storeState = {
       estimates: {
         estimateList: [
@@ -53,6 +60,10 @@ describe('Estimates Selectors', () => {
           estimate1: 'estimate1-id',
           estimate2: 'estimate2-id'
         },
+        uniqueLuckinsTakeoffItems: [
+          createTakeoff('123', 1, 2),
+          createTakeoff('456', 5, 0)
+        ],
         successOnEstimateTransfer: true,
         errorOnEstimateTransfer: false
       }
@@ -100,6 +111,22 @@ describe('Estimates Selectors', () => {
         expect(result).toEqual({ });
       });
 
+      it('getLuckinsTakeoffItems() should return list of unique takeoff items for UK estimates across all drawings', () => {
+        const results = estimatesQuery.getLuckinsTakeoffItems(storeState);
+
+        expect(results.length).toEqual(2);
+      });
+
+      it('getLuckinsTakeoffItems() should return an empty list if the estimate is not loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false
+          }
+        };
+
+        const result = estimatesQuery.getLuckinsTakeoffItems(updatedState);
+        expect(result).toEqual([]);
+      });
     });
 
 

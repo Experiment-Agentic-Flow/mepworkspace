@@ -416,7 +416,6 @@ export class SystemlevelTablesComponent implements OnInit {
       let selectedId = splitRoute[3];
 
       this.systemWbsesFacade.clearSelectedWbsTypes();
-      this.systemWbsesFacade.selectWbsTypes(selectedId);
     }
 
     this.router.navigate([table.route]);

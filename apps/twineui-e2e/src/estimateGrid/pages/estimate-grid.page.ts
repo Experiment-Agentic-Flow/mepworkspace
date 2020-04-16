@@ -5,11 +5,21 @@ import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { SortTableUtil } from "../../common/utils/sort-table-helper.util";
 import { SortTableGlobals } from "../../globals/sort-table-global";
+import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/navigation-helper.util";
+import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
 const jsonCommon = require('../../common/testData/data.json');
+
 const sortTableUtil = new SortTableUtil();
+const wbsItemsPage = new WBSItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
+const createEstimateUtil = new CreateEstimateUtil();
+const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 
 export class EstimateGridPage {
   static timeout = 30000;
@@ -67,16 +77,31 @@ export class EstimateGridPage {
   takeoffItemDescriptionBar = element.all(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
   descriptionError = element.all(by.css("span[id*='Error']"));
   addButtonAddEstItemDialog = element(by.id("estimate-add-item-add-buttonButton"));
-  itemDescriptionEstGrid = element.all(by.id("cellItemDescription"));
+  itemDescriptionEstGrid = element.all(by.id("cellitemDescription"));
   unitColHeader = element(by.id("headerUnit"));
   unitCell = element.all(by.id("cellUnit"));
+  gridColumnHeaders = element.all(by.css("div[class='col headerText centerVertical align-items-center']"));
   sortColumnAToZ = element(by.xpath("//div[contains(text(),'Sort Column A-Z')]"));
   sortColumnZToA = element(by.xpath("//div[contains(text(),'Sort Column Z-A')]"));
+  verticalCue = element.all(by.css("div[class='col-auto h-100 align-items-center']"));
+  noWBSAvailable = element(by.xpath("//span[contains(text(),'No WBS available')]"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
     await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
     await browser.sleep(5000);
+  };
+
+  public async createNewEstimateAndClickAddItemsButton() {
+    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await createEstimateUtil.createNewEstimate();
+    await this.clickAddItemsButton();
+  };
+
+  public async navigateToNewlyCreatedEstimateAndClickAddItemsButton() {
+    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
+    await this.clickAddItemsButton();
   };
 
   public async getAvailableViewsComboboxSelectedValue(): Promise<string> {
@@ -211,6 +236,57 @@ export class EstimateGridPage {
     return await arr;
   };
 
+  public async getEstimateGridColumnHeaders(): Promise<string[]> {
+    const arr = await [];
+    await this.gridColumnHeaders.each(async (item) => {
+      const text = await item.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async clickContextMenuOption(indexNumber: number) {
+    await this.contextMenuItems.get(indexNumber).click();
+  };
+
+  public async isTakeOffQuantityColumnHeaderDisplayed(): Promise<boolean> {
+    return await this.takeoffQuantityColHeader.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isVerticalCueDisplayed(indexNumber:number): Promise<boolean> {
+    return await this.verticalCue.get(indexNumber).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async verifyTheBackgroundColourOfVerticalCue(indexNumber:number): Promise<boolean> {
+    await this.isVerticalCueDisplayed(indexNumber);
+
+    const result = await this.verticalCue.get(indexNumber).getAttribute("background-color");
+
+    if (result === jsonEstimateGridData.colorCodeRgb.verticalCue) {
+      return true;
+    }
+
+    else if (result === jsonEstimateGridData.colorCodeRgba.verticalCue) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async clickVerticalCueInTheColumnHeader(indexNumber:number) {
+    await this.verticalCue.get(indexNumber).click();
+  };
+
   public async clickItemDescSortIndicator() {
     await this.itemDesSortIndicator.click();
   };
@@ -252,6 +328,14 @@ export class EstimateGridPage {
 
   public async getSelectedWBSNameAddEstItemDialog(): Promise<string> {
     return await this.selectedWBSAddEstDialog.getText();
+  };
+
+  public async isNoWBSAvailableForTheSelectedCLDisplayed(): Promise<boolean> {
+    return await this.noWBSAvailable.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async isWBSTreeInTheLeftPaneCollapsed(): Promise<boolean> {
@@ -312,6 +396,18 @@ export class EstimateGridPage {
     return await arr;
   };
 
+  public async getParentWorkBreakdownsOfASelectedWBSHeader(wbsName, ParentWBSTypeIndex): Promise<string[]> {
+    await wbsItemsPage.getParentWorkBreakDownsUnderAWBSHeader(wbsName, ParentWBSTypeIndex);
+    EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane = await [];
+
+    for(let i = 0; i < WBSGlobals.parentWorkBreakdowns.length; i++) {
+      const text = await WBSGlobals.parentWorkBreakdowns[i].join(' - ');
+      await text.replace(",", " - ");
+      await EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane.push(text);
+    }
+    return await EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane;
+  };
+
   public async getCLItemDesFromMiddlePane() {
     const arr = await [];
     await this.clItemDescMiddlePane.each(async (item) => {
@@ -340,7 +436,7 @@ export class EstimateGridPage {
   };
 
   public async getWBSDropdownListItemsAddEstItemDialog(): Promise<any> {
-    return await this.wbsDropdownListAddEstItemDialog.getText();
+    return await this.wbsDropdownListItemsAddEstItemDialog.getText();
   };
 
   public async selectACLFromCLDropDownListAddEstItemDialog(libraryName) {
@@ -353,7 +449,10 @@ export class EstimateGridPage {
   };
 
   public async selectAWBSFromWBSDropDownListAddEstItemDialog(wbsName) {
-    await this.clickWBSDropdownAddEstItemDialog();
+    const result = await this.wbsDropdownListAddEstItemDialog.isDisplayed();
+    if(result === false) {
+      await this.clickWBSDropdownAddEstItemDialog();
+    }
     await this.wbsDropdownListItemsAddEstItemDialog.filter(async (wbs) => {
       const onlineWBS = await wbs.getText();
       return await onlineWBS === wbsName;
@@ -480,21 +579,23 @@ export class EstimateGridPage {
     await browser.executeScript(dragAndDrop, this.clItemRowsInSelectedState.first(), this.takeoffItemsPane);
   };
 
-  public async getACLItemRowCodeDescFromLeftPane(indexNumber: number): Promise<string> {
+  public async getACLItemRowCodeDescFromMiddlePane(indexNumber: number): Promise<string> {
     const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
     const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
     const result = await textAfterRemovingNewLine.split(" ");
-    await result.pop();
+    if (result.length > 1) {
+      await result.pop();
+    }
     return await result.join(" ");
   };
 
   public async selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(indexNumber: number) {
-    EstimateGridGlobals.clItemSelectedThroughDoubleClick = await this.getACLItemRowCodeDescFromLeftPane(indexNumber);
+    EstimateGridGlobals.clItemSelectedThroughDoubleClick = await this.getACLItemRowCodeDescFromMiddlePane(indexNumber);
     await browser.actions().doubleClick(this.clItemRowMiddlePane.get(indexNumber)).perform();
   };
 
   public async dragAndDropACLItemFromTheMiddlePane(indexNumber: number) {
-    EstimateGridGlobals.droppedCLItem = await this.getACLItemRowCodeDescFromLeftPane(indexNumber);
+    EstimateGridGlobals.droppedCLItem = await this.getACLItemRowCodeDescFromMiddlePane(indexNumber);
     await browser.executeScript(dragAndDrop, this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane);
   };
 

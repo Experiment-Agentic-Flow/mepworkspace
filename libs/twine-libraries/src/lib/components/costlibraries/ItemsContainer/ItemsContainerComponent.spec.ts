@@ -19,7 +19,6 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
 import { CostCenterVM as CostCenter, CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsTypeVM as WbsType, WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
-import { compose } from "@ngrx/store";
 import { of } from "rxjs";
 import { CostCenterService } from "libs/twine-persist/src/lib/costcenters/services/costcenter.service";
 import { RouterTestingModule } from '@angular/router/testing';
@@ -30,7 +29,6 @@ import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
 import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 import { TestHelper } from "libs/twine-libraries/src/test/TestHelper";
 import { MoreKeys } from "../../../common/MoreMenuComponent";
-
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
@@ -494,7 +492,7 @@ describe(ItemsContainerComponent.name, () => {
     item.costs = { ['1@cc']: cost,['1@cc2']: cost};
 
     const jobCostCategoryWbsItems = new Array<WbsItem>();
-    for (let i = 1; i < 4; i++) {
+    for (let i = 1; i < len; i++) {
       let wbs = new WbsItem();
       wbs.id = '' + i;
       wbs.code = "001";
@@ -572,14 +570,8 @@ describe(ItemsContainerComponent.name, () => {
     cost.costType.code = '001';
     item.costs = { ['1']: cost ,'2':cost};
 
-    const jobCostCategoryWbsItems = new Array<WbsItem>();
-    for (let i = 1; i < 4; i++) {
-      let wbs = new WbsItem();
-      wbs.id = '' + i;
-      wbs.code = "001";
-      wbs.libraryId = "L" + "i";
-      jobCostCategoryWbsItems.push(wbs);
-    }
+    const wbsTypes = createWbsItems(4);
+    const jobCostCategoryWbsItems = createJobCost(4);
 
     let collection = { wbsTypes, costCenters, "systemCostTypes": [], "formulas": [], "units": [] };
     comp.itemRows = new Array();

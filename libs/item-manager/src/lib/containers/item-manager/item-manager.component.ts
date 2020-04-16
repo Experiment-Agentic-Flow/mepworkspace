@@ -1,8 +1,13 @@
-import { Component, OnInit } from '@angular/core';
-import { ItemManagerViewModel } from '../../models/item-manager.model';
-import { ContentPaneComponent } from '../../components/content-pane/content-pane.component';
-import { NgbModal, ModalDismissReasons, NgbModalOptions} from '@ng-bootstrap/ng-bootstrap';
-import { ModalAddNewComponent } from '../../components/modal-add-new/modal-add-new.component';
+import { ActiveArea } from '../../models/active-area';
+import { ItemManagerObject } from './../../models/item-manager.model';
+import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
+import { Component, OnInit, EventEmitter, Output } from '@angular/core';
+import { takeWhile } from 'rxjs/operators';
+import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-item-manager',
@@ -10,82 +15,93 @@ import { ModalAddNewComponent } from '../../components/modal-add-new/modal-add-n
   styleUrls: ['./item-manager.component.scss']
 })
 export class ItemManagerComponent implements OnInit {
-
   alive = true;
-  activeElement: string;
-  activeElementUpdated: boolean;
-  benignClick: boolean;
-  modalOptions: NgbModalOptions;
-  folders: ItemManagerViewModel[];
-  itemLists: ItemManagerViewModel[];
+  activeElement: string;  
+  listIdFromRoute: string = null;
+  folders: ItemManagerObject[];
+  itemLists: ItemManagerObject[];
+  createdItemIdentifier: string;
+  editedItemIdentifier: string;
+  showAddNewButton = false;
+  breadcrumbArray = [];
+  navDataItems: NavigationElement[];
+  activeArea: ActiveArea;
+  activeComponent: ItemManagerChildComponent;
 
-  constructor(private modalService: NgbModal) {
-    this.modalOptions = {
-      centered: true,
-      windowClass: 'modalAddNewContainer'
-    }
+  constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
+    this.navDataItems = [
+      {
+        path: "/itemmanager",
+        name: this.translocoService.translate('sidebar.itemLibrary'),
+        area: ActiveArea.ItemLibrary,
+        childElements: []
+      },
+      {
+        path: "takeofflists",
+        name: this.translocoService.translate('sidebar.takeoffLists'),
+        area: ActiveArea.TakeoffLists,
+        childElements: []
+      }
+    ]
   }
 
   ngOnInit() {
-    //Test data to be replaced once the API in hooked up
-    this.folders = [];
-    this.folders[0] = {name: "Pipe & Tubing", id: "0", parentId: ""};
-    this.folders[1] = {name: "Fittings", id: "1", parentId: ""};
-    this.folders[2] = {name: "Valves", id: "2", parentId: ""};
-    this.folders[3] = {name: "Nipples", id: "3", parentId: ""};
-    this.folders[4] = {name: "Flanges", id: "4", parentId: ""};
-    this.folders[5] = {name: "Hangers", id: "5", parentId: ""};
-    this.folders[6] = {name: "Consumables", id: "6", parentId: ""};
+    this.itemManagerFacade.currentFolderInfo$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(ItemManagerObject => {
+        this.populateBreadcrumbs(ItemManagerObject);
+      });
 
-    this.itemLists = [];
-    this.itemLists[0] = {name: "Wyes", id: "7", parentId: ""};
-    this.itemLists[1] = {name: "1/8 Bends", id: "8", parentId: ""};
-    this.itemLists[2] = {name: "1/4 Bends", id: "9", parentId: ""};
-    this.itemLists[3] = {name: "Combinations", id: "10", parentId: ""};
-    this.itemLists[4] = {name: "Other Parts", id: "11", parentId: ""};
+    this.itemManagerFacade.activeArea$.pipe(
+      takeWhile(() => this.alive))
+      .subscribe((activeArea) => {
+        this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
+      });
+  }
 
-    if(this.itemLists)
-      this.itemLists.sort((a,b) => (a.name > b.name) ? 1 : -1);
-
-    if(this.folders)
-      this.folders.sort((a,b) => (a.name > b.name) ? 1 : -1);
+  onActivate(componentReference) {
+    this.activeComponent = componentReference;
+    componentReference.itemSelected.pipe(
+      takeWhile(() => this.alive)
+    )
+    .subscribe((selectedItem) => {
+      this.activeElement = selectedItem;
+    });
   }
 
   ngOnDestroy() {
     this.alive = false;
   }
 
-  setActiveElement(id: string) {
-    this.activeElement = id;
-    this.activeElementUpdated = true;
-  }
+  populateBreadcrumbs(ItemManagerObject: ItemManagerObject) {
+    let crumbs = [];
+    for (let i = ItemManagerObject.parentFolders.length - 1; i >= 0; i--) {
+      crumbs.push({
+        name: ItemManagerObject.parentFolders[i].name,
+        path: (i == ItemManagerObject.parentFolders.length - 1) ? '/itemmanager/' : '/itemmanager/' + ItemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
+      })
+    }
 
-  resetActiveElement() {
-    if(!this.activeElementUpdated && !this.benignClick)
-      this.activeElement = undefined;
-    this.activeElementUpdated = false;
-    this.benignClick = false;
+    this.breadcrumbArray = crumbs;
   }
 
   editButtonClick() {
-    this.benignClick = true;
+    this.activeComponent.editItem();
   }
 
   deleteButtonClick() {
-    this.benignClick = true;
+    this.activeComponent.deleteItem();
   }
 
-  openModal(createType) {
-    const modalRef = this.modalService.open(ModalAddNewComponent, this.modalOptions);
-    modalRef.componentInstance.createType = createType;
-    modalRef.result.then(
-      (result) => {
-        console.log("result: ", result);
-      },
-      (reason) => {
-        console.log("reason: ", reason);
-      }
-    )
+  newFolderButtonClick() {
+    this.activeComponent.addItem("folder");
   }
 
+  newItemListButtonClick() {
+    this.activeComponent.addItem("itemList");
+  }
+
+  setSelectedNavSideBarItem($event) {
+    this.itemManagerFacade.setSelectedArea($event);
+  }
 }

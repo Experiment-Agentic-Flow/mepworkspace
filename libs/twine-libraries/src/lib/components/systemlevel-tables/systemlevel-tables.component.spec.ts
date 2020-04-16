@@ -276,13 +276,11 @@ describe('SystemlevelTablesComponent', () => {
     
     component.navigateToTable(table, 'wbsType')
     expect(spy).toHaveBeenCalled();
-    expect(spy1).toHaveBeenCalled();
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
     component.navigateToTable(table, 'wbsType')
     expect(routerSpy).toHaveBeenCalled();
-    // expect(spy1).not.toHaveBeenCalled();
   });
 
   it('showDeletePopup', () => {
