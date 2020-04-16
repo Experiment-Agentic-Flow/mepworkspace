@@ -47,6 +47,9 @@ export class ItemManagerComponent implements OnInit {
   }
 
   ngOnInit() {
+
+   
+
     this.itemManagerFacade.currentFolderInfo$
       .pipe(takeWhile(() => this.alive))
       .subscribe(ItemManagerObject => {

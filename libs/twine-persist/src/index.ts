@@ -33,5 +33,7 @@ export * from './lib/models/dto/estimate-item';
 export * from './lib/models/dto/estimate';
 export * from './lib/models/model';
 export * from './lib/costlibraries/services/costlibrary.service';
+export * from './lib/costlibraries/services/costlibraryitem.service'
 export * from './lib/config/services/twine-persist-config.service';
+export * from './lib/CrudService';
 
