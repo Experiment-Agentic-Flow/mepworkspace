@@ -16,7 +16,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { DuplicateEstimateViewModel, EstimateViewModel, Estimate, draft, estimateStatus } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, draft, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 
 
@@ -63,6 +63,7 @@ describe('ViewComponent', () => {
       get selectedEstimates$() { return of([]); },
       get loaded$() { return of(); },
       get allEstimates$() { return of([]); },
+      get currentStatus$() { return of() },
       setEstimateCreatePopupVisibleStatus: () => {},
       setEstimateEditPopupVisibleStatus: () => {},
       setEstimateDuplicatePopupVisibleStatus: () => {},
@@ -554,17 +555,53 @@ describe('ViewComponent', () => {
     expect(component.allEstimatesCards[1].isEstimateTransferred).toEqual(false);
   });
 
-  // it('should return current status on getGurrentStatus', () => {
-  //   const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-  //   spyOnProperty(estimateFacade, 'currentStatus$').and.returnValue(of(function( ));
+  it('should return current localisedStatus on getGurrentStatus', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const status = of(() => 'Won');
+    spyOnProperty(estimateFacade, 'currentStatus$').and.returnValue(status);
 
-  //   const testFixture = TestBed.createComponent(ViewComponent);
-  //   const component = testFixture.componentInstance;
-  //   testFixture.detectChanges();
+    const testFixture = TestBed.createComponent(ViewComponent);
+    const component = testFixture.componentInstance;
+    testFixture.detectChanges();
 
-  //   expect(component.allEstimatesCards.length).toEqual(2);
-  //   expect(component.allEstimatesCards[0].isEstimateTransferred).toEqual(true);
-  //   expect(component.allEstimatesCards[0].status).toEqual('Won');
-  //   expect(component.allEstimatesCards[1].isEstimateTransferred).toEqual(false);
-  // });
+    component.statusList = [
+      { statusKey: 'Draft', localisedStatus: 'Draft' },
+      { statusKey: 'Won', localisedStatus: 'WonTest' }
+    ];
+    const emits = [];
+    component.getCurrentStatus('').subscribe(result => emits.push(result));
+
+    expect(emits[0]).toEqual('WonTest');
+  });
+
+  it('should set isPopupCreated to false on onHidden', () => {
+    const testFixture = TestBed.createComponent(ViewComponent);
+    const component = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    component.onHidden();
+
+    expect(component.isPopupCreated).toEqual(false);
+  });
+
+  it('should get all estimates and have a created date to sort by', () => {
+    const estimateFacadeStub: EstimatesFacade = TestBed.get(EstimatesFacade);
+    spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
+    spyOnProperty(estimateFacadeStub, 'allEstimates$')
+      .and.returnValue(of([
+        { createdDate: new Date(2001, 1, 2) },
+        { createdDate: new Date(2001, 1, 1) },
+        { createdDate: new Date(2001, 1, 3) },
+        { createdDate: new Date(2001, 1, 6) }]));
+
+    const testFixture = TestBed.createComponent(ViewComponent);
+    const component = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    expect(component.allEstimatesCards).toEqual(<any>[
+      { createdDate: new Date(2001, 1, 6) },
+      { createdDate: new Date(2001, 1, 3) },
+      { createdDate: new Date(2001, 1, 2) },
+      { createdDate: new Date(2001, 1, 1) }])
+  });
 });
