@@ -9,6 +9,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { IconButtonComponent } from '../buttons/IconButtonComponent';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key } from '@grapecity/wijmo';
 
 describe(SidePanelComponent.name, () => {
     let component: SidePanelComponent;
@@ -78,4 +79,57 @@ describe(SidePanelComponent.name, () => {
         let panelStyles = window.getComputedStyle(panel.nativeElement);
         expect(panelStyles.width).toBe(`${expected}px`);
     });
+
+    it('should support action on onTabKeyClose', () => {
+        const spy = spyOn(component.close, 'emit');
+        component.onTabKeyClose({ keyCode: Key.Space } as KeyboardEvent);
+        expect(spy).toHaveBeenCalled();
+    
+      });
+
+      it('should support action on onTabKeyClose1', () => {
+        const spy = spyOn(component.close, 'emit')
+    
+        component.onTabKeyClose({ keyCode: Key.Enter } as KeyboardEvent);
+        fixture.detectChanges();
+        expect(spy).toHaveBeenCalled();
+    
+      });
+
+      it('should support action on onTabKeyClose2', () => {
+        const spy = spyOn(component.close, 'emit')
+    
+        component.onTabKeyClose({ keyCode: Key.F1 } as KeyboardEvent);
+        fixture.detectChanges();
+        expect(spy).not.toHaveBeenCalled();
+    
+      });
+
+      it('on Tab by esc key should navigate back to libraries page', () => {
+        const spy = spyOn(component.close, 'emit');
+        component.onTabEsc(({ keyCode: escape } as unknown as number));
+        fixture.detectChanges()
+        expect(spy).not.toHaveBeenCalled();
+      });
+
+      it('should check row focusout', () => {
+        component.focusOutHide = true;
+        const spy = spyOn(component.close, 'emit');
+        // sidePanel = spyOn(component.panel.nativeElement , 'contains')
+        //sidePanel.and.returnValue(true)
+        component.onFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
+        expect(spy).toHaveBeenCalled();
+    
+       
+      });
+      it('should check row focusout1', () => {
+        component.focusOutHide = false;
+        const spy = spyOn(component.close, 'emit');
+        // sidePanel = spyOn(component.panel.nativeElement , 'contains')
+        //sidePanel.and.returnValue(true)
+        component.onFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
+        expect(spy).not.toHaveBeenCalled();
+    
+       
+      });
 });

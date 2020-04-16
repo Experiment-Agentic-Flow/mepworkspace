@@ -61,14 +61,14 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     const code = e.newData.code === undefined ? e.oldData.code : e.newData.code.trim();
 
     const matched = this.localPhysicalDrawings$.value.filter(d => d.id != e.key
-                      && d.name === name 
-                      && d.code === code);
+      && d.name === name
+      && d.code === code);
 
-    if(matched.length > 0) {
+    if (matched.length > 0) {
       e.isValid = false;
       e.errorText = "This drawing Name & Code have already been used";
     }
-    else if(name === '') {
+    else if (name === '') {
       e.isValid = false;
     }
 
@@ -102,10 +102,10 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdating(e) {
-    if(e.newData.name) {
+    if (e.newData.name) {
       e.newData.name = e.newData.name.trim();
     }
-    if(e.newData.code) {
+    if (e.newData.code) {
       e.newData.code = e.newData.code.trim();
     }
   }
@@ -122,12 +122,11 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   async save() {
-
     // Try to commit the current cell edit before saving
-    return this.dataGrid.instance.saveEditData().then(async() => {
+    return this.dataGrid.instance.saveEditData().then(async () => {
       if (this.isValid && !(await this.anyDeletedDrawingsInUse())) {
-          this.onSave.emit(this.localPhysicalDrawings$.value);
-          this.onClose.emit();
+        this.onSave.emit(this.localPhysicalDrawings$.value);
+        this.onClose.emit();
       }
     });
   }
@@ -138,6 +137,9 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
   async deleteRow(data, event) {
     event.stopPropagation();
+
+    // Commit any changes to the current row first
+    this.dataGrid.instance.saveEditData();
 
     const rowIndex = data.row.rowIndex;
     const drawing: PhysicalDrawing = this.localPhysicalDrawings$.value[rowIndex];

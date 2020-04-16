@@ -1,12 +1,27 @@
-import { ItemManagerActionsUnion, loadManagedItems, managedItemsLoadSuccess, managedItemsLoadError } from './item-manager.actions';
+import {ActiveArea} from '../../models/active-area';
+import {TakeoffList} from '../../models/takeoff-list.model';
+import {ItemManagerObject} from './../../models/item-manager.model';
+import {
+  editFolderSuccess,
+  ItemManagerActionsUnion,
+  loadFolderSuccess,
+  loadTakeoffListsSuccess,
+  saveFolderSuccess, setActiveArea, setSelectedItem
+} from './item-manager.actions';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
-export interface Entity {}
-
-export interface ItemManagerState {
-  managedItems: Entity[]; 
-  managedItemsLoaded: boolean;
+export interface ItemManagerState  //get response object
+{
+  id: string;
+  name: string;
+  sortOrder: number;
+  parentFolders: ItemManagerObject[]; //need id, name
+  isItemList: boolean;
+  //partList: PartViewModel[];
+  childFolders: ItemManagerObject[];
+  takeoffLists: TakeoffList[];
+  activeArea: ActiveArea;
 }
 
 export interface ItemManagerPartialState {
@@ -14,17 +29,67 @@ export interface ItemManagerPartialState {
 }
 
 export const initialState: ItemManagerState = {
-  managedItems: [],
-  managedItemsLoaded: false
+  id: null,
+  name: null,
+  sortOrder: 0,
+  parentFolders: [], //need id, name
+  isItemList: false,
+  // partList: PartViewModel[];
+  childFolders:[],
+  takeoffLists: [],
+  activeArea: null
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
   switch (action.type) {
-    case managedItemsLoadSuccess.type: {
+
+    case loadFolderSuccess.type: {
       state = {
         ...state,
-        managedItems: [...action.payload],
-        managedItemsLoaded: true
+        id: action.payload.id,
+        name: action.payload.name,
+        childFolders: [...action.payload.childFolders],
+        parentFolders: [...action.payload.parentFolders]
+      };
+      break;
+    }
+
+    case saveFolderSuccess.type: {
+      state = {
+        ...state,
+        childFolders: [...state.childFolders, action.payload]
+      };
+      break;
+    }
+
+    case editFolderSuccess.type: {
+      state = {
+        ...state,
+        childFolders: [...state.childFolders.filter(f => f.id !== action.payload.id), action.payload]
+      };
+      break;
+    }
+
+    case loadTakeoffListsSuccess.type: {
+      state = {
+          ...state,
+          takeoffLists: [...action.payload]
+      };
+      break;
+    }
+
+    case setActiveArea.type: {
+      state = {
+        ...state,
+        activeArea: action.payload
+      };
+      break;
+    }
+
+    case setSelectedItem.type: {
+      state = {
+        ...state,
+        id: action.payload
       };
       break;
     }

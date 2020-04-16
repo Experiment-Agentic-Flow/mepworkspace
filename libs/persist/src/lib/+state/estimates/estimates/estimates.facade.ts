@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { Estimate, DuplicateEstimateViewModel, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
-import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -35,6 +35,8 @@ export class EstimatesFacade {
   estimateSetupUrlForEstimate$ = this.store.select(estimatesQuery.getEstimateSetupNavigationUrl);
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
+
+  uniqueLuckinsTakeoffItems$ = this.store.select(estimatesQuery.getLuckinsTakeoffItems);
 
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
@@ -93,7 +95,6 @@ export class EstimatesFacade {
     this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 
-
   setEstimateCreatePopupVisibleStatus(status: boolean) {
     this.EstimateCreatePopupVisible.next(status)
   }
@@ -113,6 +114,14 @@ export class EstimatesFacade {
 
   setEstimateDuplicateSpinnerVisibleStatus(status: boolean) {
     this.EstimateDuplicateSpinnerVisible.next(status);
+  }
+
+  loadUniqueLuckinsTakeoffItems(estimateId: string) {
+    this.store.dispatch(new LoadUniqueLuckinsTakeoffItems(estimateId));
+  }
+
+  addUniqueLuckinsTakeoffItem(newTakeoff: UniqueTakeoffs) {
+    this.store.dispatch(new AddNewLuckinsTakeoffItem(newTakeoff));
   }
 
   transferWonEstimate(estimateId: string) {

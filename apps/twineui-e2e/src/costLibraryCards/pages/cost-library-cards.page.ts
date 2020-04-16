@@ -260,7 +260,7 @@ export class CostLibraryCardsPage {
       await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.offline);
     }
 
-    await browser.sleep(2000);
+    await browser.sleep(5000);
   };
 
   public async deleteACostLibrary(indexNumber: number) {
@@ -285,6 +285,7 @@ export class CostLibraryCardsPage {
   };
 
   public async getListOfOnlineLibraries(): Promise<string[]> {
+    CLCardsGlobals.onlineLibraries = await [];
     await this.onlineCostLibraries.each(async (onlineLibrary) => {
       await onlineLibrary.getText().then(async (text) => {
         await CLCardsGlobals.onlineLibraries.push(text);

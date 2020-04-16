@@ -12,7 +12,7 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { EstimatesEffects } from './estimates.effects';
 import { LoadEstimates, EstimatesLoaded, EstimatesLoadError, SelectEstimate, EstimateSelected, SelectEstimateError, CreateEstimate, CreateEstimateError, EstimateCreated, UpdateEstimate, EstimateUpdated, UpdateEstimateError, DeleteEstimate, EstimateDeleted, DeleteEstimateError } from './estimates.actions';
 import { EstimateService } from '../../estimates/services/estimate.service';
-import { EstimateDto, CreateEstimateDto } from 'apps/twineui/src/app/dto/estimate';
+import { EstimateDto, CreateEstimateDto } from '../../models/dto/estimate';
 
 describe('EstimatesEffects', () => {
   let actions: Observable<any>;

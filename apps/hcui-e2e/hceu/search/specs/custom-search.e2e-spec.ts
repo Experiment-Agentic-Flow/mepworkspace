@@ -8,6 +8,8 @@ import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondar
 import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
 import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
+import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
+import { browser } from 'protractor';
 
 describe('Verify Adding Custom Item to Takeoff', () => {
   const estimateName = generateUniqueName('Custom Item e2e');
@@ -15,11 +17,12 @@ describe('Verify Adding Custom Item to Takeoff', () => {
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
   const tickSheetPage = new TicksheetPage();
+  const drawingsPage = new DrawingsPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired );
-    await secondaryNavigationPage.clickSystemsLink();
+    await drawingsPage.clickSelectSystemButton();
     await addSystemAndNavigateToTakeOff();
     done();
   });

@@ -1,0 +1,96 @@
+@import '../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
+
+.navigation-breadcrumbs {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 14px;
+  height:56px;
+  width: 100%;
+  flex-direction: row;
+}
+
+.breadcrumb {
+  background-color: white;
+  padding: 0px;
+  margin: 0px;
+  border: none;
+}
+
+.breadcrumb-active {
+  height: 19px;
+  color: $col_gray_dark_2;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 19px;
+}
+
+.breadcrumb-inactive {
+  display: flex;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline; 
+  }
+}
+
+a {
+  color: $col_gray_dark_2;
+  &:hover {
+    color: $col_gray_dark_2;
+  }
+}
+
+.breadcrumb-separator {
+  padding-left: 8px;
+  padding-right: 8px;
+  font-weight: bold;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  & i {
+    font-size: 24px;
+  }
+}
+
+.breadcrumb-ellipsis {
+  font-size: 24px;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+
+  & .breadcrumb-separator {
+    display: inline;
+  }
+}
+
+.breadcrumb-ellipsis-dropdown {
+  display: none;
+  position: absolute;
+  top: 32px;
+  background-color: white;
+  font-size: 14px;
+  font-weight: normal;
+  padding: 8px 0px;
+  box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+}
+
+.breadcrumb-ellipsis-content:hover .breadcrumb-ellipsis-dropdown {
+  display: block;
+}
+
+.breadcrumb-ellipsis-folder {
+  white-space: nowrap;
+  padding: 4px 16px;
+}
+
+.breadcrumb-ellipsis-folder:hover {
+  background-color: #F3F3F7;
+}
+
+.breadcrumb-ellipsis-folder:hover a {
+  text-decoration: underline;
+}

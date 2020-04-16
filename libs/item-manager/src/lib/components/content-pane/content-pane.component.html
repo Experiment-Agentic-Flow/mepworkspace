@@ -1,29 +1,29 @@
 <div class="item-manager-content-pane" *transloco="let t; read: 'itemManager'">
   
-  <div class="group-container" *ngIf="folders">
+  <div class="group-container" *ngIf="folders && folders.length > 0">
     <div class="group-title">
       {{ t('folders') }}
     </div>
     <div class="list-items">
 
-      <div *ngFor='let folder of folders' class="folder list-item" title="{{folder.name}}" 
+      <div *ngFor='let folder of folders' class="folder list-item" id="{{folder.id}}" title="{{folder.name}}" 
         [ngClass]="{'activeElement': folder.id === activeElement}" (click)="setActiveElement(folder.id)">
         <span>
           <i  class="ticons ticons-folder"></i>
-          <span class="folder-text">{{folder.name}}</span>
+          <span class="folder-text" [ngClass]="'sort-order-' + folder.sortOrder">{{folder.name}}</span>
         </span>
       </div>
 
     </div>
   </div>
 
-  <div class="group-container" *ngIf="itemLists">
+  <div class="group-container" *ngIf="itemLists && itemLists.length > 0">
     <div class="group-title">
       {{ t('lists') }}
     </div>
     <div class="list-items">
       
-      <div *ngFor='let list of itemLists' class="list list-item" title="{{list.name}}" 
+      <div *ngFor='let list of itemLists' class="list list-item" id="{{list.id}}" title="{{list.name}}" 
         [ngClass]="{'activeElement': list.id === activeElement}" (click)="setActiveElement(list.id)">
         <div class="list-image">
           <div class="list-image-container">
@@ -31,7 +31,7 @@
           </div>
         </div>
         <span>
-          <span class="list-text">{{list.name}}</span>
+          <span class="list-text" [ngClass]="'sort-order-' + list.sortOrder">{{list.name}}</span>
         </span>
       </div>
       

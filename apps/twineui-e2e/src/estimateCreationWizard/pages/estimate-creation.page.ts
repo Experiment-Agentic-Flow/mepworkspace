@@ -41,12 +41,14 @@ export class EstimateCreationPage {
   public async clickCreateButton() {
     await browserWaitUntilVisibilityOf(this.escButton, EstimateCreationPage.timeout);
     await this.createButton.click();
+    // await estimateGridPage.clickWijimoLicenseCloseButton();
   };
 
   public async clearEstimateName() {
     await this.estimateName.click();
+    await this.getEstimateName();
 
-    for (let i = 257; i > 0; i--) {
+    for (let i = EstimateCreationGlobals.estimateName.length; i > 0; i--) {
       await this.estimateName.sendKeys(protractor.Key.BACK_SPACE);
       await this.estimateName.sendKeys(protractor.Key.DELETE);
     };

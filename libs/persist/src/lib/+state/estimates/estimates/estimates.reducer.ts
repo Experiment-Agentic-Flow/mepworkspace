@@ -1,6 +1,6 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import {ROUTER_NAVIGATED, RouterNavigatedAction} from '@ngrx/router-store';
-import { Estimate } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -24,6 +24,7 @@ export interface EstimatesState {
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: {[estimateId: string] : string};
+  uniqueLuckinsTakeoffItems: UniqueTakeoffs[];
 }
 
 export const initialStateEst: EstimatesState = {
@@ -33,7 +34,8 @@ export const initialStateEst: EstimatesState = {
   selectedEstimateLoaded: false,
   estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
-  estimatesNavigationList: {}
+  estimatesNavigationList: {},
+  uniqueLuckinsTakeoffItems: []
 };
 
 export function estimatesReducer(
@@ -205,6 +207,21 @@ export function estimatesReducer(
       break;
     };
 
+    case EstimatesActionTypes.UniqueLuckinsTakeoffItemsLoaded: {
+      state = {
+        ...state,
+        uniqueLuckinsTakeoffItems: [...action.uniqueLuckinsTakeoffItems]
+      };
+      break;
+    };
+
+    case EstimatesActionTypes.NewLuckinsTakeoffItemAdded: {
+      state = {
+        ...state,
+        uniqueLuckinsTakeoffItems: [...state.uniqueLuckinsTakeoffItems, action.takeoffItem]
+      };
+      break;
+    };
     case EstimatesActionTypes.ReloadEstimate: {
       const index = state.estimateList.map(item => item.id).indexOf(action.estimate.id);
       state = {

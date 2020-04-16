@@ -9,8 +9,6 @@ import { UiVersionBannerComponent } from './components/ui-version-banner/ui-vers
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
-import { NavigationBreadcrumbsComponent } from './components/navigation-breadcrumbs/navigation-breadcrumbs.component';
 
 export const uiCommonRoutes: Route[] = [
   {path: '', component: UiCommonComponent, canActivate: [MepAuthGuard]}
@@ -18,8 +16,7 @@ export const uiCommonRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init()],
-  declarations: [TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent, NavigationSidebarComponent, NavigationBreadcrumbsComponent
-  ],
-  exports:[TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent, NavigationSidebarComponent, NavigationBreadcrumbsComponent]
+  declarations: [TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent],
+  exports:[TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent]
 })
 export class UiCommonModule {}

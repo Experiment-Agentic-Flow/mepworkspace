@@ -1,23 +1,23 @@
-<div class="item-manager" (click)="resetActiveElement()">
+<div class="item-manager" *transloco="let t; read: 'itemManager'">
 
-  <div class="item-manager-action-bar" *transloco="let t; read: 'itemManager'">
-
-    <div class="dropdown" id="itemMgrAddNewDropDown">
+  <div class="item-manager-action-bar">
+    <div class="dropdown" id="itemMgrAddNewDropDown" *ngIf="showAddNewButton">
       <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
         {{ t('addNew') }}
       </button>
 
       <div class="dropdown-menu">
-        <a class="dropdown-item" (click)="openModal('folder')">{{t('folder')}}</a>
-        <a class="dropdown-item" (click)="openModal('itemList')">{{t('itemList')}}</a>
+        <a class="dropdown-item" (click)="newFolderButtonClick()">{{t('folder')}}</a>
+        <a class="dropdown-item" (click)="newItemListButtonClick()">{{t('itemList')}}</a>
         <!-- leaving this for eventual accubid/import menu items -->
         <!-- <div class="dropdown-divider"></div> -->
         <!-- <a class="dropdown-item" routerLink="/itemmanager">Library from Accubid</a> -->
         <!-- <a class="dropdown-item" routerLink="/itemmanager">Import from Excel</a> -->
       </div>
     </div>
-
-    <mep-navigation-breadcrumbs></mep-navigation-breadcrumbs>
+    <div class="breadcrumbs">
+      <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
+    </div>
 
     <div class="button-container" *ngIf="activeElement">
       <button class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
@@ -27,11 +27,10 @@
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar></mep-navigation-sidebar>
+      <mep-navigation-sidebar [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
-      <itemmanager-content-pane [folders]="folders" [itemLists]="itemLists" (onClickElement)="setActiveElement($event)" [activeElement]="activeElement"></itemmanager-content-pane>
+      <router-outlet (activate)="onActivate($event)"></router-outlet>
     </div>
   </div>
-  
 </div>

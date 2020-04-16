@@ -1,4 +1,5 @@
 @import '../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
 
 :host ::ng-deep .dx-overlay-content {
   min-width: 300px !important;
@@ -33,7 +34,7 @@
 }
 
 :host ::ng-deep .ng-select.ng-select-single .ng-select-container {
-  height: 40px;
+  height: 42px;
 }
 
 :host ::ng-deep .dx-texteditor-input {
@@ -54,8 +55,8 @@
   font-style: italic;
   font-family: 'Open Sans', Arial, sans-serif;
   font-size: 12px;
-  height: 40px;
-  line-height: 40px;
+  height: 42px;
+  line-height: 42px;
 }
 
 :host ::ng-deep .dx-template-wrapper {
@@ -173,7 +174,7 @@ font-weight: bold;
 // adding :host to these .float-btn selections caused some layout problems
 ::ng-deep .noOstTicksheet .add-takeoff-row .float-btn {
   position: absolute;
-  left: 462px;
+  left: 448px;
 }
 
 ::ng-deep .ostTicksheet .add-takeoff-row .float-btn {
@@ -211,7 +212,7 @@ font-weight: bold;
 }
 
 // adding :host here caused some layout problems
-::ng-deep .ostTicksheet {
+::ng-deep .ostTicksheet, ::ng-deep .noOstTicksheet {
   & .grid-takeoff {
     border-right-width: 0px;
     border-bottom-width: 0px;
@@ -247,6 +248,12 @@ font-weight: bold;
 
 // adding :host here caused some layout problems
 ::ng-deep .ostTicksheet, ::ng-deep .noOstTicksheet {
+  & .grid-takeoff {
+    border-right-width: 0px;
+    border-bottom-width: 0px;
+    height:42px !important;
+  }
+
   & .grid-takeoff-picklist {
     width: 140px;
 
@@ -272,7 +279,7 @@ font-weight: bold;
   }
 
   & .grid-takeoff-quantity {
-    width: 68px;
+    width: 67px;
 
     & .dx-texteditor-input {
       text-align: center;
@@ -286,6 +293,42 @@ font-weight: bold;
   }
 }
 
+::ng-deep .noOstTicksheet .add-takeoff-container {
+  border-bottom: 1px solid $col_gray_1;
+  border-right: 1px solid $col_gray_1;
+  
+  position: relative; // Required for correct placement of ng-select dropdown
+}
+
 .row.add-takeoff-header .grid-takeoff.add-takeoff-section {
   height: 32px !important;
+}
+
+:host ::ng-deep .add-takeoff-container ng-select {
+  & .ng-select-container {
+    border-right: none;
+    border-bottom: none;
+  }
+}
+
+:host ::ng-deep .add-takeoff-container ng-dropdown-panel {
+
+  & .ng-dropdown-panel-items.scroll-host {
+    border-left: 1px solid $col_gray_1;
+    border-right: 1px solid $col_gray_1;
+  }
+
+  & .ng-option-label {
+    font-size: 12px;
+  }
+
+  & .ng-dropdown-footer .ng-tag-label {
+    background-color: white;
+    border: 1px solid $col_gray_1;
+    border-top: none;
+  }
+
+  & .ng-option:not(.ng-option-marked) span {
+    font-weight: normal;
+  }
 }

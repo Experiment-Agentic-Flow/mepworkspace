@@ -38,7 +38,8 @@ describe('CanvasComponent', () => {
     rotateDrawing: (rotation: any) => null,
     loadDrawing: (drawing: any) => null,
     endRun: (externalRequest: boolean) => null,
-    setRunValid: (valid: boolean) => null
+    setRunValid: (valid: boolean) => null,
+    svgExport: () => null,
   };
 
   beforeEach(async(() => {

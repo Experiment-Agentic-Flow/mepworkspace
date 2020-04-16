@@ -7,6 +7,7 @@ import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.u
 import { HoneycombIndexPage } from '../../../src/app/pages/honeycomb-index.page';
 import { UserSettingsPage } from '../../../src/libs/authenticate/pages/user-settings.page';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
+import { browserWaitUntilVisibilityOf } from '../../../src/libs/common/utils/browser-wait-helper.util';
 
 describe('Verify Region based on multiple customers', () => {
   const regionPage = new RegionPage();
@@ -19,7 +20,8 @@ describe('Verify Region based on multiple customers', () => {
     await loginWithoutRegion(browser.params.login.customerName);
     await regionPage.selectRegion(Region.UK);
     await regionPage.clickContinueButton();
-    await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),30000);
+    await browserWaitUntilVisibilityOf(estimatesPage.createEstimateButton,30000);
+    //await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),30000);
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await logout();
     done();
@@ -32,12 +34,14 @@ describe('Verify Region based on multiple customers', () => {
     expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimates');
   });
   it('Test02 Ensure customer name in user settings', async () => {
+    await estimatesPage.navigate();
     await honeycombIndexPage.clickUserSettingsButton();
     expect(await userSettingsPage.getCustomerName()).toContain(browser.params.login.customerName);
   });
   it('Test03 Ensure correct list of estimates displayed for the customer', async () => {
-    await browser.refresh();
-    await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),30000);
+    //await browser.refresh();
+    //await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),30000);
+    await estimatesPage.navigate();
     expect(await estimatesPage.isEstimateDisplayed(estimateName)).toBe(true);
   });
   afterAll(async (done) => {

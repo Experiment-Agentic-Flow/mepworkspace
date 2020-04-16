@@ -19,7 +19,6 @@ describe("Available views dropdown validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
   });
 
   afterAll(async () => {
@@ -35,7 +34,7 @@ describe("Available views dropdown validations", () => {
     expect(await estimateGridPage.isAvailableViewsDropdownListDisplayed()).toBe(true);
   });
 
-  it("Test03 - Available views count should be 2", async () => {
+  it("Test03 - Verify the total no.of views displayed besides the Available Views upon clicking on the System Views dropdown", async () => {
     expect(await estimateGridPage.getAvailableViewsCount()).toEqual(2);
   });
 

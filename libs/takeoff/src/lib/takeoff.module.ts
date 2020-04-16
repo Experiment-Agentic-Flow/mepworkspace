@@ -78,4 +78,3 @@ export const takeoffRoutes: Route[] = [
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
 export class TakeoffModule {}
-
