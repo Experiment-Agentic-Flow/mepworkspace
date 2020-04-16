@@ -4,6 +4,17 @@ export interface IItemManagerObject {
   parentId: string; //Parent Folder Id, can be null
 }
 
+export enum Origin {
+  ItemManager = "ItemManager",
+  TakeoffList = "TakeoffList",
+}
+
+export enum Discriminator {
+  US = 'US',
+  UK = 'UK'
+}
+
+
 export class ItemManagerObject implements IItemManagerObject {
   id: string;  
   name: string;
@@ -13,6 +24,14 @@ export class ItemManagerObject implements IItemManagerObject {
   partList: PartViewModel[];
   parentFolders: ItemManagerObject[];
   childFolders: ItemManagerObject[];
+  version: string;
+  origin: Origin;
+  discriminator: Discriminator;
+
+  constructor(region) {
+    this.origin = Origin.ItemManager;
+    this.discriminator = region;
+  }
 }
 
 export interface PartViewModel { //equates to a file...can never be a parent/always a child
