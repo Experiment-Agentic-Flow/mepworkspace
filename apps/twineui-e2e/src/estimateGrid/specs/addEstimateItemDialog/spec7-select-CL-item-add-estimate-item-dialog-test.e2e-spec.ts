@@ -11,16 +11,13 @@ const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 
-const jsonCommon = require('../../common/testData/data.json');
+const jsonCommon = require('../../../common/testData/data.json');
 
 describe("Selecting a CL item from the middle pane", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-    await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.clickAddItemsButton();
+    await estimateGridPage.createNewEstimateAndClickAddItemsButton();
     await estimateGridPage.clickExpandCollapseIconWBSPane(0);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
   });
@@ -42,7 +39,7 @@ describe("Selecting a CL item from the middle pane", () => {
 
   it("Test03 - Pressing the enter/spacebar key when a CL item in the middle pane has the tab focus should populate the Takeoff pane with the respective item", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER);
-    expect(await estimateGridPage.getTakeoffPaneItemCodeDesc(1)).toBe(EstimateGridGlobals.selectedWBSMinorCode + ":" + await estimateGridPage.getACLItemRowCodeDescFromLeftPane(1));
+    expect(await estimateGridPage.getTakeoffPaneItemCodeDesc(1)).toBe(EstimateGridGlobals.selectedWBSMinorCode + ":" + await estimateGridPage.getACLItemRowCodeDescFromMiddlePane(1));
   });
 
   it("Test04 - Takeoff Items count should be incremented by one everytime when the user selects an item from the middle pane", async () => {

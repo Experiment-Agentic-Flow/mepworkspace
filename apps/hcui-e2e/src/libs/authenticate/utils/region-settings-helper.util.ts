@@ -4,7 +4,10 @@ import { HttpService } from '../../summary/pricedItems/utils/http.service';
 export type Region = 'UK' | 'US' | 'CA';
 interface CustomerInfo {
   selectedId: string,
-  list: { accountId: string, accountName: string }[]
+  list: { accountId: string, accountName: string }[],
+  companySettings:{
+    regionSettings:{luckinsIdentifier:string,contractManagementEnabled:boolean}
+  }
 }
 
 interface Estimates {
@@ -85,5 +88,11 @@ export async function getMcaaLicenseFlag(): Promise<boolean> {
   const licensesInfo = await this.getLicenseInfo();
   const requiredFlag = licensesInfo.featureData;
   return requiredFlag.TruEst_MCAA_Labor;
+}
+
+export async function getContractManagementEnabledFlag(): Promise<boolean> {
+  const customersInfo = await this.getCustomersInfo();
+  const requiredFlag = customersInfo.companySettings.regionSettings.contractManagementEnabled;
+  return requiredFlag;
 }
 
