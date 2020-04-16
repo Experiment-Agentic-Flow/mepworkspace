@@ -154,7 +154,7 @@
       "items": "items",
       "message": "Message",
       "cancel": "Cancel",
-      "sendQuote": "Send Quote",      
+      "sendQuote": "Send Quote",
       "vendorCompanyRequired": "Vendor company is required",
       "vendorEmailRequired": "Vendor email is required",
       "vendorEmailInvalid": "Vendor email must be a valid email address",
@@ -539,7 +539,8 @@
   },
   "sidebar": {
     "itemLibrary": "Item Library",
-    "assemblyLibrary": "Assembly Library"
+    "assemblyLibrary": "Assembly Library",
+    "takeoffLists": "Takeoff Lists"
   },
   "eula": {
     "decline": "Decline",
