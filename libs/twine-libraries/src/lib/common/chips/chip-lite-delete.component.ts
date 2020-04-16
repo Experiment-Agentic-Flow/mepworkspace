@@ -16,6 +16,7 @@ import { ChipLiteComponent } from "./chip-lite.component";
 })
 export class ChipLiteDeleteComponent extends ChipLiteComponent{
 
+    @Input() id: string;
     @Input() isReadOnly: boolean = true;
 
     /**

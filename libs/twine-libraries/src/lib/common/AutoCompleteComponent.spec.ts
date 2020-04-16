@@ -84,27 +84,25 @@ describe(AutoCompleteComponent.name, () => {
     expect(input.placeholder).toBe(component.placeHolder);
   });
 
-
-  //TODO -Else part not covered
   it('onKeyUp', () => {
     component.textInput.value = "";
     component.shouldGetSuggestions = false;
     component.id = "ac";
     component.onKeyUp({keyCode: Key.Space} as KeyboardEvent);
-    fixture.detectChanges();
-
+    expect(component.textInput.errorCode).toBe("");
     component.onKeyUp({keyCode: Key.Tab} as KeyboardEvent);
-
     component.textInput.value = "abc";
     component.id = "ac";
     component.onKeyUp({keyCode: Key.Space} as KeyboardEvent);
     fixture.detectChanges();
+    expect(component.textInput.hasValue).toBeTruthy();
   })
 
   it('ngAfterViewInit', () => {
+    component.textInput.value = "abc"
     component.id = "ac";
     component.tabPressed = false;
-    component.searchProvider.suggested.emit("ac")
+    component.searchProvider.suggested.emit("ac");
     component.ngAfterViewInit();
     expect(component.tabPressed).toBeFalsy();
 
@@ -118,12 +116,7 @@ describe(AutoCompleteComponent.name, () => {
   it('should show error when no matches found', () => {
     component.textInput.value = "a";
     component.onKeyUp({ code: 'a' } as KeyboardEvent);
-    fixture.detectChanges();
-
     expect(component.textInput.errorCode).toBe('noMatchesFound')
-    const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([`${component.id}Error`]);
-    fixture.detectChanges();
 
     component.textInput.errorCode = "";
     component.onKeyUp({ keyCode: Key.Enter } as KeyboardEvent);
@@ -138,20 +131,18 @@ describe(AutoCompleteComponent.name, () => {
   it('onKeyDown', () => {
     component.keyIndex = -1;
     component.onKeyDown({keyCode: Key.Enter} as KeyboardEvent)
-
+    expect(component.keyIndex).toBe(-1);
     component.keyIndex = 1;
     component.onKeyDown({keyCode: Key.Enter} as KeyboardEvent)
-
+    expect(component.keyIndex).toBe(1);
     component.onKeyDown({keyCode: Key.Tab} as KeyboardEvent)
-
     component.textInput.errorCode = "error";
     component.onKeyDown({keyCode: Key.Tab} as KeyboardEvent);
     fixture.detectChanges();   
     expect(component.textInput.hasError).toBeTruthy();
-
   });
 
-  it('onFocus', () => {
+  it('should get focus', () => {
     component.OnFocusEventAutoComplete = undefined;
     component.onFocus()
     expect(component.textInput.focused).toBe(true);
@@ -164,30 +155,27 @@ describe(AutoCompleteComponent.name, () => {
     component.onFocusOut();
     expect(component.textInput.focused).toBeFalsy();
   })
-  it('backgroundColor', () => {
+  it('should get correct background color', () => {
     component.backgroundColor;
     expect(component.backgroundColor).toBe('white');
 
     component.disabled = true;
     component.color;
     component.backgroundColor;
-    fixture.detectChanges();
+    expect(component.backgroundColor).toBe('#F9F9FB');
 
     component.inheritBackground = true;
     component.backgroundColor;
     expect(component.backgroundColor).toBe('inherit');
-    fixture.detectChanges();
 
     component.inputDivHeight = "30";    
     component.inputDivHeight;
-    expect(component._inputDivHeight).toBe("30");
+    expect(component.inputDivHeight).toBe("30");
   });
 
-  it('onTabSelectItem', () => {
+  it('should selecte suggesion and hide dropdown with onTabSelectItem', () => {
     let item: ISearchType;
     component.onTabSelectItem({ keyCode: Key.End } as KeyboardEvent, item);
-    fixture.detectChanges();
-
     const spy = spyOn(component, 'selectSuggestion')
     component.onTabSelectItem(({ keyCode: Key.Enter } || { keyCode: Key.Space }) as KeyboardEvent, item);
     fixture.detectChanges();

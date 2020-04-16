@@ -1,26 +1,23 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { WbsSettingsComponent, HierarchyLevel } from './wbs-settings.component';
-import { TwineCommonModule } from '../../../common/twine-common.module';
+import { WbsSettingsComponent } from './wbs-settings.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { FormsModule } from '@angular/forms';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import { SystemwbsesFacade, WbsItemsFacade } from '@hcworkspace/twine-persist';
-import { WbsComponent } from '../../../containers/wbs/wbs.component';
+import { SystemwbsesFacade, WbsItemsFacade, JsonPatch, CostLibraryService, TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { Key } from '@grapecity/wijmo';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
+import { TwineCommonModule, BsSimpleModalComponent } from '@hcworkspace/twine-libraries';
+import { WbsComponent } from '../../containers/wbs/wbs.component';
+import { EditingWbsRow, HierarchyLevel } from '../../models/wbs-model';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
@@ -37,10 +34,10 @@ describe('WbsSettingsComponent', () => {
       get updateError$() {
         return of([]);
       },
-      loadAllSystemWbses() {},
-      updateWbsType(id: string, patch: JsonPatch) {},
-      clearWbsTypeUpdateError() {},
-      clearUpdatedWbsType() {}
+      loadAllSystemWbses() { },
+      updateWbsType(id: string, patch: JsonPatch) { },
+      clearWbsTypeUpdateError() { },
+      clearUpdatedWbsType() { }
     };
 
     const costLibraryServiceStub = <any>{
@@ -57,8 +54,8 @@ describe('WbsSettingsComponent', () => {
         return of(undefined);
       },
 
-      loadAll() {},
-      clearUpdatedWbsItem() {}
+      loadAll() { },
+      clearUpdatedWbsItem() { }
     };
 
     TestBed.configureTestingModule({
@@ -162,35 +159,34 @@ describe('WbsSettingsComponent', () => {
     component.saveSettings();
   });
 
-  it('Should Validate Name key',()=>{
-    component.name.value="Name";
+  it('Should Validate Name key', () => {
+    component.name.value = "Name";
     expect(component.validateNameKey()).toBeTruthy();
 
-    component.name.value="very Large value to test Name validation";
+    component.name.value = "very Large value to test Name validation";
     expect(component.validateNameKey()).toBeFalsy();
-  }) ; 
+  });
 
-  xit('Should toggle WBS Type online on Enter',()=>{
-    component.name.value="Name";
+  xit('Should toggle WBS Type online on Enter', () => {
+    component.name.value = "Name";
     component.wbsType = new WbsTypeVM();
     component.wbsType.name = 'Test';
     component.wbsType.id = '1';
-    component.wbsType.isOnline=false;
-    let event={ keyCode: Key.Enter} as KeyboardEvent;
+    component.wbsType.isOnline = false;
+    let event = { keyCode: Key.Enter } as KeyboardEvent;
     component.onKeyUpOnline(event);
     //expect(component.saveSettings()).toHaveBeenCalled();
 
     component.wbsType = new WbsTypeVM();
     component.wbsType.name = 'Test';
     component.wbsType.id = '1';
-    component.wbsType.isOnline=true;
-    component.wbsTypeCantChangeOnlineModal=new BsSimpleModalComponent();
+    component.wbsType.isOnline = true;
+    component.wbsTypeCantChangeOnlineModal = new BsSimpleModalComponent();
     const service = TestBed.get(CostLibraryService);
     const spy = spyOn(service, 'checkWbsTypeIsInUseAndOnline').and.callThrough();
 
     component.onKeyUpOnline(event);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
-
   })
 });

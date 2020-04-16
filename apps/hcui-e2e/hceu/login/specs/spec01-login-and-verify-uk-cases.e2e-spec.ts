@@ -7,17 +7,9 @@ import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { CreateEstimatePopUpPage,EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
-import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { searchData } from "../../../test-data/search-data/search-data";
 import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
-import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
-import { CloseoutDirectLaborPage } from "../../../src/libs/closeout/pages/closeout-direct-labor.page";
-import { CloseoutIndirectLaborPage } from "../../../src/libs/closeout/pages/closeout-indirect-labor.page";
-import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/closeout-rental-equipment.page";
-import { CloseoutGeneralExpensesPage } from "../../../src/libs/closeout/pages/closeout-general-expenses.page";
-import { CloseoutSubcontractorsPage } from "../../../src/libs/closeout/pages/closeout-subcontractors.page";
-import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 
 describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
@@ -28,14 +20,6 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
   const searchPage = new SearchPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const takeoffPage = new TakeoffPage();
-  const closeoutPage = new CloseoutPage();
-  const secondaryNavigationPage = new SecondaryNavigationPage();
-  const closeoutDirectLabourPage = new CloseoutDirectLaborPage();
-  const closeoutIndirectLabourPage = new CloseoutIndirectLaborPage();
-  const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
-  const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
-  const closeoutSubcontractorsPage = new CloseoutSubcontractorsPage();
-  const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
   const groupingDropDownList = new GroupingDropDownList();
   
   beforeAll(async (done) => {
