@@ -43,6 +43,7 @@ import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { UserDetails } from '@contentselectorworkspacenew/shared/user-info';
 import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -144,11 +145,11 @@ describe('ElementSelectorShellComponent', () => {
     },
     UserInfo: {
       user: {
-        country: '',
-        email: '',
-        firstName: '',
-        id: '',
-        lastName: '',
+        country: stringEmpty,
+        email: stringEmpty,
+        firstName: stringEmpty,
+        id: stringEmpty,
+        lastName: stringEmpty,
         signUpDate: 0
       }
     }
