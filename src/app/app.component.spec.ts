@@ -23,16 +23,25 @@ describe('AppComponent', () => {
         SharedErrorModule,
         RouterModule.forRoot([]),
         EffectsModule.forRoot([]),
-        StoreModule.forRoot({}, {
-          runtimeChecks: {
-            strictStateImmutability: true,
-            strictActionImmutability: true,
-            strictStateSerializability: true,
-            strictActionSerializability: true
+        StoreModule.forRoot(
+          {},
+          {
+            runtimeChecks: {
+              strictStateImmutability: true,
+              strictActionImmutability: true,
+              strictStateSerializability: true,
+              strictActionSerializability: true
+            }
           }
-        })
+        )
       ],
-      providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }]
+      providers: [
+        { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+        {
+          provide: 'trimbleIdentityUrl',
+          useValue: environment.trimbleIdentityUrl
+        }
+      ]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AppComponent);
