@@ -63,7 +63,7 @@ describe('EstimateComponent', () => {
         return of([]);
       },
       loadAllCostTypes() { },
-      clearCostType() {}
+      clearCostType() { }
     };
 
     const systemWbsesFacadeStub = <any>{
@@ -83,7 +83,8 @@ describe('EstimateComponent', () => {
       loadAllSystemWbses() { },
       selectWbsTypes() { },
       deleteWbsType() { },
-      updateWbsType() { }
+      updateWbsType() { },
+      clearWbsItemsState() { }
     };
 
     const costLibraryServiceStub = <any>{
@@ -109,7 +110,8 @@ describe('EstimateComponent', () => {
       get allWbsItems$() {
         return of([]);
       },
-      loadAll: () => { }
+      loadAll: () => { },
+      clearWbsItemsState: () => { }
     };
 
     TestBed.configureTestingModule({

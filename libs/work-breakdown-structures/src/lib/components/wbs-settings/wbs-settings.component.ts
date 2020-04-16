@@ -1,19 +1,12 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
-import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
-import { TextInputLogic, TextInputLogicMode } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { SystemwbsesFacade, WbsItemsFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsItemsFacade, CostLibraryService, JsonPatch } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { PlusMinusTextInputComponent } from 'libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent';
-import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
-import { WbsCreationComponentConsts } from '../../costlibraries/wbs-create/wbs-create.component';
-import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
-import { BaseModalData } from '../../../common/modals/bs-base-modal';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
+import { PlusMinusTextInputComponent, TextInputComponent, BsSimpleModalComponent, TextInputLogic, TextInputLogicMode, DateTimeFormats, BaseModalData } from '@hcworkspace/twine-libraries';
+import { WbsSettingsVM, HierarchyLevel, WbsCreationComponentConsts } from '../../models/wbs-model';
 
 @Component({
   selector: 'hcworkspace-wbssettings',
@@ -280,24 +273,4 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       this.systemWbsesFacade.updateWbsType(level.id, patchLevel);
     }
   }
-}
-
-export class HierarchyLevel {
-  nameLogic: TextInputLogic = new TextInputLogic();
-  id: string;
-  levelNo: number;
-  get label(): string {
-    return 'Hierarchy Level ' + this.levelNo;
-  }
-
-  get name() {
-    return this.nameLogic.hasValue ? this.nameLogic.value.trim() : undefined;
-  }
-}
-
-export class WbsSettingsVM {
-  wbsTypeData: WbsTypeVM;
-  wbsHierarchies: WbsTypeVM[];
-  lastModified: Date;
-  lastModifiedBy: string;
 }
