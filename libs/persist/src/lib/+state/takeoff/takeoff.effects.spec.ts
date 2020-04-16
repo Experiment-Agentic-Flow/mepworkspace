@@ -5,18 +5,19 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot } from '@nrwl/nx/testing';
+import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { TakeoffEffects } from './takeoff.effects';
-import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled } from './takeoff.actions';
+import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled, TakeoffSaved, TakeoffSaveError } from './takeoff.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffService } from './services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TakeoffDataModel, TakeoffView, TakeoffViewModel, AuditTrailRecord, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, 
+import { TakeoffDataModel, TakeoffView, TakeoffViewModel, AuditTrailRecord, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY,
   CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('TakeoffEffects', () => {
-  let actions: Observable<any>;
+  let actions$: Observable<any>;
   let effects: TakeoffEffects;
 
   const mockTakeoffService = jasmine.createSpyObj('TakeoffService',['getAllTakeoffByDrawingId'] );
@@ -34,11 +35,24 @@ describe('TakeoffEffects', () => {
   const mockCancelRunCommand = getMockCancelRunCommand();
   const mockEndRunCommand = getMockEndRunCommand();
 
-  const mockTakeoffService2 = jasmine.createSpyObj('TakeoffService', ['getAllTakeoffRecordsByDrawingId']);
-  mockTakeoffService2.getAllTakeoffRecordsByDrawingId.and.returnValue(of(takeoffViewMock));
-
   const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand']);
 
+  const takeoffServiceStub: TakeoffService = <any>{
+    saveTakeoffRecords() { return of() },
+    getAllTakeoffRecordsByDrawingId() { return of(takeoffViewMock) }
+  };
+
+  const initialState = {
+    takeoff: {
+      list: [
+        <any>{ itemId: 'item1', groupOrder: 2,  primaryPayload: null, secondaryPayload: null }
+      ],
+      auditTrail: [ <any>{ id: 'item1'} ]
+    },
+    estimates: {
+      selectedId: 'item1'
+    }
+  };
 
   beforeEach(() => {
 
@@ -58,10 +72,11 @@ describe('TakeoffEffects', () => {
         TakeoffEffects,
         DataPersistence,
         {provide: PersistConfigService, useValue: {}},
-        { provide: TakeoffService, useValue: mockTakeoffService2 },
+        { provide: TakeoffService, useFactory: () => takeoffServiceStub },
         { provide: ToolsService, useValue: mockToolsService },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        provideMockActions(() => actions)
+        provideMockActions(() => actions$),
+        provideMockStore({ initialState })
       ]
     });
 
@@ -70,7 +85,7 @@ describe('TakeoffEffects', () => {
 
   describe('loadTakeoff$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: new LoadTakeoff('abc') });
+      actions$ = hot('-a-|', { a: new LoadTakeoff('abc') });
       expect(effects.loadTakeoff$).toBeObservable(
         hot('-a-|', { a: new TakeoffRecordsLoaded(takeoffViewMock)})
       );
@@ -81,7 +96,7 @@ describe('TakeoffEffects', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
-      actions = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
+      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
       expect(effects.runStarted$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
       );
@@ -92,7 +107,7 @@ describe('TakeoffEffects', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
-      actions = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics(), false) });
+      actions$ = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics(), false) });
       expect(effects.runStarted$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
       );
@@ -103,7 +118,7 @@ describe('TakeoffEffects', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
-      actions = hot('-a-|', { a: new NewRunEnded(null, true, null) });
+      actions$ = hot('-a-|', { a: new NewRunEnded(null, true, null) });
       expect(effects.runEnded$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand)})
       );
@@ -114,9 +129,62 @@ describe('TakeoffEffects', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
-      actions = hot('-a-|', { a: new NewRunCancelled() });
+      actions$ = hot('-a-|', { a: new NewRunCancelled() });
       expect(effects.runCancelled$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand)})
+      );
+    });
+  });
+
+  describe('saveTakeoff$', () => {
+    it('should return TakeoffSaved action', () => {
+      actions$ = hot('a', { a: new SaveTakeoff(<any>{ itemId: 'item1', groupOrder: undefined }, 1) });
+
+      const takeoffService = TestBed.get(TakeoffService);
+      spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(of(<any>{ itemId: 'item1', groupOrder: 3 }));
+
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.saveTakeoff$).toBeObservable(
+        hot('a', { a: new TakeoffSaved(<any>{ itemId: 'item1', groupOrder: 3 }, 1) })
+      );
+    });
+
+    it('should call saveTakeoffRecords with given object', () => {
+      actions$ = hot('a', {
+        a: new SaveTakeoff(<any>{ groupId: 'a1', groupOrder: undefined, itemId: 'item1', auditType: '' }, 1)
+      });
+
+      const takeoffService = TestBed.get(TakeoffService);
+      spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(cold('a|', {}));
+
+      effects = TestBed.get(TakeoffEffects);
+
+      effects.saveTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(takeoffService.saveTakeoffRecords).toHaveBeenCalledWith({
+        groupId: 'a1',
+        groupOrder: 2,
+        itemId: 'item1',
+        auditType: '',
+        primaryPayload: undefined,
+        secondaryPayload: '{"id":"item1","estimateId":"item1"}'
+      });
+    });
+
+    it('should emit TakeoffSaveError when an error occurs', () => {
+      actions$ = hot('a', { a: new SaveTakeoff(<any>{ itemId: 'item1', groupOrder: undefined }, 1) });
+
+      const takeoffService = TestBed.get(TakeoffService);
+      spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(cold('#', {}, 'error!'));
+
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.saveTakeoff$).toBeObservable(
+        hot('a', {
+          a: new TakeoffSaveError('error!')
+        })
       );
     });
   });

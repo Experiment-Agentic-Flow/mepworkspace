@@ -74,5 +74,9 @@ export class FieldUtils {
             key += costTypeCode;
         
         return key;
-    }    
+    }
+    
+    static splitCostKey(key: string) {
+        return key.split("@");
+    }
 }

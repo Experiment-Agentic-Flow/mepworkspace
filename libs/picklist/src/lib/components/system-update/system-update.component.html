@@ -69,7 +69,8 @@
         </button>
 
         <dx-button class="btn btn-primary --small" itemtype="default" id="btnSaveSystem"
-          (onClick)="onSaveSystem($event)" [validationGroup]="validationGroupName">
+          (onClick)="onSaveSystem($event)" [validationGroup]="validationGroupName"
+          [disabled]="isCancelInProgress">
           {{ t('systems.saveChanges') }}
         </dx-button>
       </div>

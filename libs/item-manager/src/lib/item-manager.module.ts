@@ -17,7 +17,49 @@ import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
+import { ItemLibraryComponent } from './containers/item-library/item-library.component';
+import { RouterModule, Routes } from '@angular/router';
+import { TakeoffListManagementGuard } from './services/takeoff-list.guard';
+import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
 
+export const itemManagerRoutes: Routes = [
+  {
+    path: '',
+    data: { itemManagerRouteEnabled: true },
+    component: ItemManagerComponent,
+    children: [
+      {
+        path: 'takeofflists/:id',
+        pathMatch: 'full',
+        component: TakeoffListsComponent,
+        canActivate: [TakeoffListManagementGuard]
+      },
+      {
+        path: 'takeofflists',
+        component: TakeoffListsComponent,
+        data: { itemSelected: 'false' },
+        canActivate: [TakeoffListManagementGuard]
+      },
+
+      {
+        path: ':folderId',
+        pathMatch: 'full',
+        component: ItemLibraryComponent
+      },
+      {
+        path: 'lists/:listId',
+        pathMatch: 'full',
+        component: ItemListComponent
+      },
+
+      {
+        path: '',
+        component: ItemLibraryComponent,
+        data: { itemSelected: 'false' }
+      },
+    ]
+  }
+];
 @NgModule({
   imports: [
     CommonModule,
@@ -28,10 +70,11 @@ import { ItemManagerModalComponent } from './components/itemmanagermodal/itemman
     DxPopupModule,
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
-    FormsModule
+    FormsModule,
+    RouterModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent]
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent, ItemLibraryComponent, TakeoffListsComponent]
 })
 export class ItemManagerModule {
 
@@ -40,5 +83,5 @@ export class ItemManagerModule {
       ngModule: ItemManagerModule,
       providers: [{ provide: ItemManagerConfig, useValue: config }]
     };
-}
+  }
 }

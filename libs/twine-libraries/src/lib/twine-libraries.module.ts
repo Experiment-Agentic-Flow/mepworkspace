@@ -28,13 +28,7 @@ import { Route } from '@angular/router';
 import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
-import { WbsCreateComponent } from './components/costlibraries/wbs-create/wbs-create.component';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
-import { WbsComponent } from './containers/wbs/wbs.component';
-import { WbsItemsContainerComponent } from './components/wbses/wbs-items-container/wbs-items-container.component';
-import { WbsItemRowComponent } from './components/wbses/wbs-item-row/wbs-item-row.component';
-import { WbsSettingsComponent } from './components/wbses/wbs-settings/wbs-settings.component';
-import { WbsSettingsLevelComponent } from './components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { UnitComponent } from './containers/units/unit.component';
 import { UnitRowContainerComponent } from './components/units/unit-row-container/unit-row-container.component';
 import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/unit-row-expanded.component';
@@ -49,8 +43,6 @@ export const librariesRoutes: Route[] = [
   { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }
@@ -86,13 +78,7 @@ export const librariesRoutes: Route[] = [
     LibrariesComponent,
     SystemlevelTablesComponent,
     ViewCostLibrariesComponent,
-    WbsCreateComponent,
     WbsRowComponent,
-    WbsComponent,
-    WbsItemsContainerComponent,
-    WbsItemRowComponent,
-    WbsSettingsComponent,
-    WbsSettingsLevelComponent,
     UnitComponent,
     UnitRowContainerComponent,
     UnitRowExpandedComponent
@@ -101,6 +87,6 @@ export const librariesRoutes: Route[] = [
 })
 export class TwineLibrariesModule {
   constructor(modalUrlService: ModalUrlService) {
-    modalUrlService.register(["libraries/costs/create", "libraries/wbs/create"]);
+    modalUrlService.register(["libraries/costs/create"]);
   }
 }

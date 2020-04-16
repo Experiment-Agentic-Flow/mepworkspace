@@ -67,7 +67,7 @@
                         {{myTl('manageWbsLabel')}}
                     </p>
                     <div *ngIf="wbsTypes" class="d-flex flex-row flex-wrap">
-                        <chip-lite-delete *ngFor="let type of wbsTypes" id="{{type.id}}-wbsType" class="m-1" [label]="type.name" (delete)="onRemoveWbsType(type)"></chip-lite-delete>
+                        <chip-lite-delete *ngFor="let type of wbsTypes" [id]="type.id + '-wbsType'" class="m-1" [label]="type.name" (delete)="onRemoveWbsType(type)"></chip-lite-delete>
                     </div>
                 </div>
             </div>
@@ -107,10 +107,10 @@
 
                     <div *ngIf="costCenters" class="d-flex flex-row flex-wrap">
                         <ng-container *ngFor="let center of costCenters">
-                            <chip-lite-delete *ngIf="editingCenterId != center.id" id="{{center.id}}-costCenter" class="m-1" [label]="center.name" 
+                            <chip-lite-delete *ngIf="editingCenterId != center.id" [id]="center.id + '-costCenter'" class="m-1" [label]="center.name" [isReadOnly]="false"
                                 (delete)="onRemoveCostCenter(center)" (dblclick)="onDoubleClick(center)">
                             </chip-lite-delete>
-                            <text-input *ngIf="editingCenterId == center.id" [id]="'center-editor'" isBubbleErrorToolTip="true"
+                            <text-input *ngIf="editingCenterId == center.id" [id]="'center-editor'" isBubbleErrorToolTip="true" simulateNextInputControlOnEnter="false"
                                 [textInput]="centerName" [maxLength]="maxCostCenterNameLength + 1" placeHolder="" [isCssMedium]="true"
                                 (editingComplete)="applyChanges()" (focusout)="onEditorFocusOut()">
                             </text-input>
