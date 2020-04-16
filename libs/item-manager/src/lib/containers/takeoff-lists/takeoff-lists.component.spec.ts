@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { By } from '@angular/platform-browser';
@@ -12,19 +11,12 @@ describe('TakeoffListsComponent', () => {
   let fixture: ComponentFixture<TakeoffListsComponent>;
 
   beforeEach(async(() => {
-    const itemManagerFacade = { 
-      takeoffLists$: new BehaviorSubject(null),
-      loadTakeoffLists() {}
-    };
-    
+    const itemManagerFacade = {
+      setSelectedArea: jasmine.createSpy()
+    }
     TestBed.configureTestingModule({
-      providers: [
-        { provide: ItemManagerFacade, useValue: itemManagerFacade}
-      ],
-      declarations: [ 
-        TakeoffListsComponent,
-        MockComponent(ItemListComponent)
-      ]
+      declarations: [ TakeoffListsComponent ],
+      providers: [ { provide: ItemManagerFacade, useValue: itemManagerFacade } ]
     })
     .compileComponents();
   }));
@@ -73,5 +65,13 @@ describe('TakeoffListsComponent', () => {
     fixture.detectChanges();
 
     expect(facadeStub.loadTakeoffLists).toHaveBeenCalled();
+  });
+
+  it('should set the currently active area to be Takeoff Lists', () => {
+    const itemManagerFacade = TestBed.get(ItemManagerFacade);
+    
+    fixture = TestBed.createComponent(TakeoffListsComponent);
+    component = fixture.componentInstance;
+    expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.TakeoffLists);
   });
 });

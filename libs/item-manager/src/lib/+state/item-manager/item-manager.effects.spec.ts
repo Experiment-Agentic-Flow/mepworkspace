@@ -9,7 +9,7 @@ import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../../services/item-manager.service';
 import { StateService } from '@hcworkspace/persist';
-import { ItemManagerObject } from '../../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 
 describe('Item Manager Effects', () => {
 
@@ -28,8 +28,10 @@ describe('Item Manager Effects', () => {
       parentFolders: null,
       isItemList: false,
       parentId: null,
-      takeoffLists: [],
-    };
+      version: null, 
+      origin: null,
+      discriminator: null
+    }
 
     const initialState = {
       id: null,
@@ -74,10 +76,10 @@ describe('Item Manager Effects', () => {
     subject.loadFolder$.subscribe(action => result = action);
 
     // Act
-    actions$.next(ItemManagerActions.loadFolder("test-folder-id"));
+    actions$.next(ItemManagerActions.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US));
 
     // Assert
-    expect(service.loadFolder).toHaveBeenCalledWith('test-folder-id');
+    expect(service.loadFolder).toHaveBeenCalledWith('test-folder-id', Origin.ItemManager, Discriminator.US);
     expect(result).toEqual(ItemManagerActions.loadFolderSuccess(mockFolder));
   });
 
@@ -154,6 +156,20 @@ describe('Item Manager Effects', () => {
     // Assert
     expect(service.loadTakeoffLists).toHaveBeenCalled();
     expect(result).toEqual(ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffList));
+  });
+
+  it('should make an API request and fail to load a takeoffList', () => {
+    let mockTakeoffList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
+
+    // Act
+    actions$.next(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
+    let result;
+    subject.loadTakeoffLists$.subscribe(action => result = action);
+
+    // Assert
+    expect(result).toBeFalsy(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));  
   });
 
   it('should make an API request and fail to load a takeoffList', () => {

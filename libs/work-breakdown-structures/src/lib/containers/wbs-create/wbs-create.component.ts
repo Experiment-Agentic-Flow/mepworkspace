@@ -10,30 +10,14 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
-import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
-import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
-import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
-import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-
-export const WbsCreationComponentConsts = {
-  maxLengths: {
-    wbsHierarchyName: WbsHierarchyDto.constraints.name.maxLength,
-    wbsTypeName: WbsTypeDto.constraints.name.maxLength,
-    numberOfHierarchyLevels: WbsHierarchyDto.constraints.wbsTypes.maxNumberOf
-  },
-  minLengths: {
-    wbsHierarchyName: WbsHierarchyDto.constraints.name.minLength,
-    wbsTypeName: WbsTypeDto.constraints.name.minLength,
-    numberOfHierarchyLevels: 1
-  }
-  //key: 'wbs'
-};
+import { WbsCreationComponentConsts, WbsCreateHierarchyLevel } from '../../models/wbs-model';
+import { PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
+import { FocusHelper } from 'libs/twine-libraries/src/lib/utils/focus-helper/focus-helper';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export const enum StepIndicators {
   none = 0,
@@ -48,7 +32,7 @@ export const enum StepIndicators {
 @Component({
   selector: 'hcworkspace-wbs-create',
   templateUrl: './wbs-create.component.html',
-  styleUrls: ['./wbs-create.component.scss', '../../../common/textinput/TextInputComponent.css'],
+  styleUrls: ['./wbs-create.component.scss'],
   host: {
     '(document:keyup)': 'onKeyUp($event)'
   }
@@ -71,7 +55,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
-  hierarchyLevels: HierarchyLevel[] = [];
+  hierarchyLevels: WbsCreateHierarchyLevel[] = [];
   spinnerFocusOutCalled: boolean;
 
   // keep track of where in the wizard we are
@@ -353,8 +337,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     return this.hierarchyLevels.any(hl => hl.name.hasError);
   }
 
-  createNewHierarchyLevel(): HierarchyLevel {
-    let hierarchyLevel = new HierarchyLevel();
+  createNewHierarchyLevel(): WbsCreateHierarchyLevel {
+    let hierarchyLevel = new WbsCreateHierarchyLevel();
     let levelIndex = this.hierarchyLevels.length;
     let levelNumberText = (levelIndex + 1).toString();
     hierarchyLevel.name = new TextInputLogic();
@@ -564,7 +548,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     return true;
   }
 
-  hierarchyLevelFocusOut(hierarchyLevel: HierarchyLevel) {
+  hierarchyLevelFocusOut(hierarchyLevel: WbsCreateHierarchyLevel) {
     // If the user erases the default value and does not enter their own, set it to the default value upon clicking off the field
     if (!hierarchyLevel.name.hasValue) {
       hierarchyLevel.name.setInitialValue(
@@ -572,16 +556,5 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       );
       this.validateHierarchyLevel(hierarchyLevel.index, false);
     }
-  }
-}
-
-export class HierarchyLevel {
-  name: TextInputLogic;
-  index: number; // 0 based
-  label: string;
-  code: string;
-
-  get id(): string {
-    return 'wbsType' + this.index;
   }
 }

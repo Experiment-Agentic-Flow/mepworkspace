@@ -1,15 +1,29 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemManagerListComponent } from './item-list.component';
+import { of } from 'rxjs';
+import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
   let fixture: ComponentFixture<ItemManagerListComponent>;
 
+  const itemManagerFacadeStub = <any>{
+    childFolders$: of([]),
+    currentFolderInfo$: of(),
+    loadFolder() { },
+    saveFolder() { },
+    editFolder() { },
+    setSelectedArea() { },
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ItemManagerListComponent ]
+      declarations: [ItemManagerListComponent],
+      providers: [
+        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub }
+      ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -18,7 +32,11 @@ describe('ItemManagerListComponent', () => {
     fixture.detectChanges();
   });
 
+
   it('should create', () => {
+    const fixture = TestBed.createComponent(ItemManagerListComponent);
+    const component = fixture.componentInstance;
+
     expect(component).toBeTruthy();
   });
 });
