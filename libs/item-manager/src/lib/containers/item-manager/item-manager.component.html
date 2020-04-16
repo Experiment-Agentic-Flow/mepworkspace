@@ -1,7 +1,7 @@
 <div class="item-manager" *transloco="let t; read: 'itemManager'">
 
   <div class="item-manager-action-bar">
-    <div class="dropdown" id="itemMgrAddNewDropDown" *ngIf="!showList">
+    <div class="dropdown" id="itemMgrAddNewDropDown" *ngIf="showAddNewButton">
       <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
         {{ t('addNew') }}
       </button>

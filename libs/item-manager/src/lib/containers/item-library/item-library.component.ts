@@ -211,19 +211,6 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     this.modalParameters.input = null;
   }
 
-
-  deleteButtonClick() {
-    this.isBenignClick = true;
-  }
-
-  newFolderButtonClick() {
-    this.addItem("folder");
-  }
-
-  newItemListButtonClick() {
-    this.addItem("itemList");
-  }
-
   upsert(itemType, name, isEdit: boolean = false) {
     let itemManagerObject = new ItemManagerObject(this.region);
 
@@ -353,5 +340,9 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     }
     else
       return;
+  }
+
+  deleteItem() {
+    this.isBenignClick = true;
   }
 }
