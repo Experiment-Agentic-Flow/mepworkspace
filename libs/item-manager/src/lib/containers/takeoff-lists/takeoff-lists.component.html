@@ -1,4 +1,4 @@
-<div class="takeoff-lists-view-container">
+<div class="takeoff-lists-view-container" *transloco="let t; read: 'itemManager'">
   <mep-item-list
       listStyle="card"
       cssClass="list"
@@ -6,3 +6,4 @@
       [items]="takeoffLists$ | async"
   ></mep-item-list>
 </div>
+<!-- t('searchTakeoff') -->
