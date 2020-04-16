@@ -375,12 +375,41 @@ describe('SendQuoteComponent', () => {
       srcElement: {
         files: [ {}, {}, {} ]
       }
+    };
+
+    let mockEl = {
+      nativeElement: {
+        value: null
+      }
     }
+
+    component.additionalAttachmentUpload = mockEl;
 
     spyOn(component, 'processFileForModel');
     component.uploadedFilesChange(mockEvent);
 
     expect(component.processFileForModel).toHaveBeenCalledTimes(3);
+  });
+
+  it('uploadedFilesChange should null the additionalAttachmentUpload element\'s value so change event fires on reupload of same file', () => {
+    let mockEvent = {
+      srcElement: {
+        files: [ {}, {}, {} ]
+      }
+    };
+
+    let mockEl = {
+      nativeElement: {
+        value: "RANDOM VALUEEEE"
+      }
+    }
+
+    component.additionalAttachmentUpload = mockEl;
+
+    spyOn(component, 'processFileForModel');
+    component.uploadedFilesChange(mockEvent);
+
+    expect(component.additionalAttachmentUpload.nativeElement.value).toBeNull();
   });
 
   it('processFileForModel should call convertToBase64 for each *new* file', async () => {
