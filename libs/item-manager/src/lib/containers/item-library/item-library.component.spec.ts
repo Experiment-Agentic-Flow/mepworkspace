@@ -6,7 +6,7 @@ import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
-import { ItemManagerObject } from '../../models/item-manager.model';
+import { ItemManagerObject, Origin } from '../../models/item-manager.model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/itemmanagermodal/itemmanagermodal.component';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +14,7 @@ import { ItemLibraryComponent } from './item-library.component';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ActiveArea } from '../../models/active-area';
 import { ItemSizeSelected } from '@hcworkspace/persist';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 describe('ItemLibraryComponent', () => {
 
@@ -91,6 +92,10 @@ describe('ItemLibraryComponent', () => {
       ]
     };
 
+    const regionServiceStub = <any> {
+      region$: of()
+    }
+
     const activatedRouteMock = <any>{
       paramMap: of({
         get() { }
@@ -132,6 +137,7 @@ describe('ItemLibraryComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub}
       ]
     })
       .compileComponents();
@@ -271,9 +277,10 @@ describe('ItemLibraryComponent', () => {
       component.populateChildFolders = jasmine.createSpy('populateChildFolders');
       component.folders = [];
       component.itemLists = [];
+      component.region = "UK";
 
       fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith(component.folderIdFromRoute);
+      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith(component.folderIdFromRoute,Origin.ItemManager, "UK");
     });
 
     it('should call itemManagerFacade.loadFolder with the listId if the folderId is null and listid is not null or empty', () => {
@@ -301,9 +308,10 @@ describe('ItemLibraryComponent', () => {
       component.populateChildFolders = jasmine.createSpy('populateChildFolders');
       component.folders = [];
       component.itemLists = [];
+      component.region = "UK";
 
       fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith(component.listIdFromRoute);
+      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith(component.listIdFromRoute, Origin.ItemManager, "UK");
     });
 
     it('should call itemManagerFacade.loadFolder with "" if the folderId and listid are empty', () => {
@@ -327,9 +335,10 @@ describe('ItemLibraryComponent', () => {
       component.populateChildFolders = jasmine.createSpy('populateChildFolders');
       component.folders = [];
       component.itemLists = [];
+      component.region = "UK";
 
       fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith("");
+      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith("",Origin.ItemManager, "UK" );
     });
   });
 
@@ -1120,6 +1129,9 @@ describe('ItemLibraryComponent', () => {
           partList: [],
           parentFolders: [],
           childFolders: [],
+          version: null, 
+          origin: null,
+          discriminator: null
         },
         {
           id: 'notActiveId',
@@ -1130,6 +1142,9 @@ describe('ItemLibraryComponent', () => {
           partList: [],
           parentFolders: [],
           childFolders: [],
+          version: null, 
+          origin: null,
+          discriminator: null
         }
       ];
 
