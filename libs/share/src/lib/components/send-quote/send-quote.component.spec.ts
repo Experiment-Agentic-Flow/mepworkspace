@@ -1,8 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
-import { Directive, forwardRef, Input } from '@angular/core';
+import { Directive, forwardRef, Input, ElementRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
@@ -28,12 +29,26 @@ describe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
   let fixture: ComponentFixture<SendQuoteComponent>;
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ SendQuoteComponent, UniqueQuoteNameValidatorStubDirective ],
-      imports: [ FormsModule, TranslocoModule, TranslocoLocaleModule.init() ],
+      imports: [ FormsModule, TranslocoModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     })
     .compileComponents();
@@ -66,6 +81,7 @@ describe('SendQuoteComponent', () => {
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
     component.sendQuoteModel = sendQuoteModel;
+    component.isTranslationNeeded = true;
 
     const fb = new FormBuilder();
     const formGroup = fb.group({
@@ -90,10 +106,169 @@ describe('SendQuoteComponent', () => {
     expect(component.closeSendQuotePanel.emit).toHaveBeenCalledWith("close");
   });
 
+  it('cancelSendQuote should set isTranslationNeeded to true', () => {
+    // to stop any unintended effects of closeSendQuotePanel
+    spyOn(component.closeSendQuotePanel, "emit");
+    component.isTranslationNeeded = false;
+    component.cancelSendQuote();
+    expect(component.isTranslationNeeded).toBe(true);
+  });
+
   it('sendQuote should emit the send quote model', () => {
     spyOn(component.sendQuotePanel, "emit");
     component.sendQuote();
     expect(component.sendQuotePanel.emit).toHaveBeenCalledWith(component.sendQuoteModel);
+  });
+
+  it('sendQuote should set isTranslationNeeded to true', () => {
+    // to stop any actual email from being sent
+    spyOn(component.sendQuotePanel, "emit");
+    component.isTranslationNeeded = false;
+    component.sendQuote();
+    expect(component.isTranslationNeeded).toBe(true);
+  });
+
+  it('nameChanged should set isTranslationNeeded to false', () => {
+    component.sender = {name: "test", email: null};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.nameChanged(null);
+    expect(component.isTranslationNeeded).toBe(false);
+  });
+
+  it('nameChanged should set sender.name to a new value if fromName is truthy', () => {
+    component.sender = {name: "test", email: null};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromName = "name";
+    component.nameChanged(null);
+    expect(component.sender.name).toBe("name");
+  });
+
+  it('nameChanged should not set sender.name to a new value if fromName is non-truthy', () => {
+    component.sender = {name: "test", email: null};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromName = null;
+    component.nameChanged(null);
+    expect(component.sender.name).toBe("test");
+  });
+
+  it('nameChanged should update htmlContent if it contains sender name and fromName is truthy', () => {
+    component.sender = {name: "lorem", email: null};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromName = "name";
+    component.nameChanged(null);
+    expect(component.sendQuoteModel.htmlContent).toBe("name ipsum");
+  });
+
+  it('nameChanged should not update htmlContent if it contains sender name and fromName is non-truthy', () => {
+    component.sender = {name: "lorem", email: null};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromName = null;
+    component.nameChanged(null);
+    expect(component.sendQuoteModel.htmlContent).toBe("lorem ipsum");
+  });
+
+  it('emailChanged should set isTranslationNeeded to false', () => {
+    component.sender = {name: null, email: "test"};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.emailChanged(null);
+    expect(component.isTranslationNeeded).toBe(false);
+  });
+
+  it('emailChanged should set sender.email to a new value if fromAddress is truthy', () => {
+    component.sender = {name: null, email: "test"};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromAddress = "email";
+    component.emailChanged(null);
+    expect(component.sender.email).toBe("email");
+  });
+
+  it('emailChanged should not set sender.email to a new value if fromAddress is non-truthy', () => {
+    component.sender = {name: null, email: "test"};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromAddress = null;
+    component.emailChanged(null);
+    expect(component.sender.email).toBe("test");
+  });
+
+  it('emailChanged should update htmlContent if it contains sender email and fromAddress is truthy', () => {
+    component.sender = {name: null, email: "lorem"};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromAddress = "email";
+    component.emailChanged(null);
+    expect(component.sendQuoteModel.htmlContent).toBe("email ipsum");
+  });
+
+  it('emailChanged should not update htmlContent if it contains sender email and fromAddress is non-truthy', () => {
+    component.sender = {name: null, email: "lorem"};
+    component.sendQuoteModel.htmlContent = "lorem ipsum";
+    component.sendQuoteModel.fromAddress = null;
+    component.emailChanged(null);
+    expect(component.sendQuoteModel.htmlContent).toBe("lorem ipsum");
+  });
+
+  it('translateTemplate should set sender properties if isTranslationNeeded is true', () => {
+    component.translateTemplate();
+    expect(component.sender.name).toBe(component.sendQuoteModel.fromName);
+    expect(component.sender.email).toBe(component.sendQuoteModel.fromAddress);
+  });
+
+  it('translateTemplate should not set sender properties if isTranslationNeeded is false', () => {
+    component.isTranslationNeeded = false;
+    component.translateTemplate();
+    expect(component.sender.name).toBeFalsy;
+    expect(component.sender.email).toBeFalsy;
+  });
+
+  it('replaceAll should replace lowercase values with uppercase values', () => {
+    let source = "The quick brown fox jumped over the lazy dog";
+    let search = "fox"
+    let replace = "SHEEP";
+    let result = component.replaceAll(source, search, replace);
+    expect(result).toContain("SHEEP");
+  });
+
+  it('replaceAll should replace uppercase values with lowercase values', () => {
+    let source = "The quick brown FOX jumped over the lazy dog";
+    let search = "fox"
+    let replace = "sheep";
+    let result = component.replaceAll(source, search, replace);
+    expect(result).toContain("sheep");
+  });
+
+  it('replaceAll should replace all instances of a search string', () => {
+    let source = "The quick brown fox jumped over the lazy dog";
+    let search = "the"
+    let replace = "split";
+    let result = component.replaceAll(source, search, replace);
+    expect(result.split("split").length).toBe(3);
+  });
+
+  it('replaceAll should replace all instances of a search string with regex operators', () => {
+    let source = "The! quick+ brown#/@\ ?*fox [jumped ]over, the! \tlazy \r\ndog";
+    let search = "the!"
+    let replace = "split";
+    let result = component.replaceAll(source, search, replace);
+    expect(result.split("split").length).toBe(3);
+  });
+
+  it('textAreaKeyUp should focus the textArea on enter press', () => {
+    let keyEvent = new KeyboardEvent("keyup", {key: "Enter"});
+    let textArea = document.createElement('textarea');
+    document.getElementById = jasmine.createSpy().and.returnValue(textArea);
+    const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
+    
+    component.textAreaKeyUp(keyEvent);
+    expect(focusSpy).toHaveBeenCalled();
+  });
+
+  it('textAreaKeyUp should not focus the textArea on backspace press', () => {
+    let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+    let textArea = document.createElement('textarea');
+    document.getElementById = jasmine.createSpy().and.returnValue(textArea);
+    const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
+    
+    component.textAreaKeyUp(keyEvent);
+    expect(focusSpy).not.toHaveBeenCalled();
   });
 
   it('addVendor should add a new empty vendor to the list of vendors', () => {
@@ -124,6 +299,15 @@ describe('SendQuoteComponent', () => {
     component.deleteVendor(-2);
   });
 
+  it('startEditSubject should call translateTemplate', () => {
+    const translocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    component.startEditSubject();
+
+    expect(translationSpy).toHaveBeenCalled();
+  });
+
   it('startEditSubject should change editingSubject to true', () => {
     component.editingSubject = false;
     component.startEditSubject();
@@ -139,12 +323,13 @@ describe('SendQuoteComponent', () => {
 
   it('sendEditSubject should NOT change editingSubject to false if it is empty', () => {
     component.editingSubject = true;
-    const fb2 = new FormBuilder();
-    const formGroup2 = fb2.group({
-      'send-quote-title': {
-        valid: false
-      }
-    });
+
+    let titleDiv = document.createElement("div");
+    let inputElement = document.createElement("input");
+    titleDiv.appendChild(inputElement);
+    let titleRef = new ElementRef(titleDiv);
+
+    component.titleEdit = titleRef;
 
     component.submitQuoteForm.form.controls['send-quote-title'].setErrors({'required': true});
 
