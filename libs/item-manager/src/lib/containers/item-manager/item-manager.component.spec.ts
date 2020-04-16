@@ -11,6 +11,7 @@ import { ItemManagerObject } from '../../models/item-manager.model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/itemmanagermodal/itemmanagermodal.component';
 import { FormsModule } from '@angular/forms';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 describe('ItemManagerComponent', () => {
   let component: ItemManagerComponent;
@@ -94,6 +95,10 @@ describe('ItemManagerComponent', () => {
       editFolder() {}
     };
 
+    const regionServiceStub = <any> {
+      region$: of()
+    }
+
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule],
       declarations: [ ItemManagerComponent,
@@ -103,6 +108,7 @@ describe('ItemManagerComponent', () => {
       ],
       providers:[
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub}
       ]
     })
     .compileComponents();
@@ -412,7 +418,11 @@ describe('ItemManagerComponent', () => {
           isItemList: false,
           partList: [],
           parentFolders: [],
-          childFolders: []
+          childFolders: [],
+          version: null, 
+          origin: null,
+          discriminator: null
+    
         },
         {
           id: 'notActiveId',
@@ -422,7 +432,11 @@ describe('ItemManagerComponent', () => {
           isItemList: false,
           partList: [],
           parentFolders: [],
-          childFolders: []
+          childFolders: [],
+          version: null, 
+          origin: null,
+          discriminator: null
+    
         }
       ]
 

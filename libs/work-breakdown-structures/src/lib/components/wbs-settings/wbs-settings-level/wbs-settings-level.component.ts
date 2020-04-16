@@ -1,11 +1,8 @@
 import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { HierarchyLevel } from '../wbs-settings.component';
-import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
-import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { WbsCreationComponentConsts } from '../../../costlibraries/wbs-create/wbs-create.component';
 import { TranslocoService } from '@ngneat/transloco';
+import { HierarchyLevel, WbsCreationComponentConsts } from '../../../models/wbs-model';
+import { TextInputComponent } from '@hcworkspace/twine-libraries';
 
 @Component({
   selector: 'hcworkspace-wbssettingslevel',

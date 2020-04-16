@@ -4,19 +4,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
-import { WbsItemsFacade, SystemwbsesFacade, WbsService } from '@hcworkspace/twine-persist';
+import { WbsItemsFacade, SystemwbsesFacade, WbsService, TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { WbsItemsContainerComponent } from './wbs-items-container.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-
-import { WbsComponent } from '../../../containers/wbs/wbs.component';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { of } from 'rxjs';
-import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { WbsComponent } from '../../containers/wbs/wbs.component';
+import { EditingWbsRow } from '../../models/wbs-model';
 
 describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
