@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { IUser } from 'libs/shared/user-info/src/lib/models/user-details.models';
+import { IUser } from '@contentselectorworkspacenew/shared/user-info';
 
 export class GainsightUser implements IUser {
   id: string;

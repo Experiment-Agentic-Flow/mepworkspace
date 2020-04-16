@@ -11,7 +11,7 @@ import {
 } from '@ngrx/store';
 
 import * as SharedActions from './shared-state.actions';
-import { IUser } from 'libs/shared/user-info/src/lib/models/user-details.models';
+import { IUser } from '@contentselectorworkspacenew/shared/user-info';
 import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
 
 // -------------------------------USER-INFO--------------------------------------------

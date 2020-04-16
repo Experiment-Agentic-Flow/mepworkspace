@@ -5,7 +5,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { UserDetails, IUserInfo } from '../models/user-details.models';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 

@@ -3,7 +3,7 @@
  */
 
 import { createAction, props } from '@ngrx/store';
-import { UserDetails } from 'libs/shared/user-info/src/lib/models/user-details.models';
+import { UserDetails } from '@contentselectorworkspacenew/shared/user-info';
 
 /**
  * Requests the user info

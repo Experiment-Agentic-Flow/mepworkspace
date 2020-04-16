@@ -7,7 +7,7 @@ import {
   GainsightUser,
   GainsightAccount
 } from '@contentselectorworkspacenew/shared/gainsight';
-import { IUser } from 'libs/shared/user-info/src/lib/models/user-details.models';
+import { IUser } from '@contentselectorworkspacenew/shared/user-info';
 
 @Injectable({
   providedIn: 'root'
@@ -16,10 +16,10 @@ export class IdentifyService {
   // Default user
   public static userFields: GainsightUser = {
     // Required for logged in app users
-    id: 'unique-user-id-2',
-    email: 'psUser@address2.com',
+    id: 'unique-user-id',
+    email: 'psUser@address.com',
     firstName: 'Jan',
-    lastName: 'D',
+    lastName: 'Do',
     // unix time in ms
     signUpDate: 1522697426479
   };
