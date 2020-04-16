@@ -77,15 +77,14 @@ describe(BsComboBoxComponent.name, () => {
     expect(button.disabled).toBeTruthy();
   });
 
-  it('borderBottom', () => {
+  it('should get correct selected value and borderBottom', () => {
     component._selectedValue = "item2"
-    component.selectedValue
+    component.selectedValue;
     expect(component.selectedValue).toBe('item2');
-    fixture.detectChanges();
 
     component.isCssNoBorder = true;
     component.borderBottom;
-    fixture.detectChanges();
+    expect(component.borderBottom).toBe('none');
 
     component.dropDownErrorCode = "error"
     component.borderBottom;
@@ -101,12 +100,21 @@ describe(BsComboBoxComponent.name, () => {
 
     // component.dropDownErrorCode = undefined;
     // component.dropDownErrorArgs = undefined;
-    component.onFocusOut();
-    fixture.detectChanges();
+    // component.onFocusOut();
+    // fixture.detectChanges();
+    // expect(component.focused).toBeFalsy();
 
+    component._selectedItem = {name: "name", id: "1", key: "1", text: "name"}
+    component.selectedItem;
+    component.onFocusOut();
+    expect(component.dropDownErrorCode).toBeUndefined();
+    
     component.OnFocusOutEvent = undefined;
     component.id = undefined || "1";
+    // const spy = spyOn(component.OnFocusOutEvent, 'emit');
     component.onFocusOut();
+    expect(component.focused).toBeFalsy();
+    // expect(spy).toHaveBeenCalled();
   })
 
   it('should validate itemClicked and set value to selectedItem and selectedvalue properities', () => {
@@ -121,7 +129,7 @@ describe(BsComboBoxComponent.name, () => {
     component.itemClicked(items[2], event);
     fixture.detectChanges();
     component.itemClicked(items[1], event);
-    expect(component.items[1].childList).toBeDefined();;
+    expect(component.items[1].childList).toBeDefined();
     component.onItem = undefined;
 
     component.itemClicked(items[2], event);
@@ -202,6 +210,18 @@ describe(BsComboBoxComponent.name, () => {
     const event1 = { keyCode: Key.End } as KeyboardEvent;
     component.onTabSelectItem(event1, component.items[1]);
     expect(component.items.length).toBe(3);
+    component.itemClicked(component.items[1], event);
+    expect(component.items[1].childList).toBeUndefined();
+
+    const event2 = { keyCode: Key.Delete, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
+    const spy = spyOn(event2, 'preventDefault');
+    component.onKeyPress(event2);
+    expect(spy).not.toHaveBeenCalled();
+
+    const event3 = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
+    const spy1 = spyOn(event3, 'preventDefault');
+    component.onKeyPress(event3);
+    expect(spy1).toHaveBeenCalled();
   });
 
   it('onKeyUp', () => {
@@ -209,7 +229,7 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
     component.onKeyUp(({ keyCode: Key.Down } || { keyCode: Key.Up } || { keyCode: Key.Tab }) as KeyboardEvent);
     fixture.detectChanges();
-    expect(component.id).toBeDefined();
+    expect(component.focused).toBeTruthy();
 
     component.focused = undefined;
     component.onKeyUp({ keyCode: Key.Delete } as KeyboardEvent);
@@ -251,7 +271,4 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
     expect(component.itemsSource.length).toBe(3);
   })
-
-
-
 });

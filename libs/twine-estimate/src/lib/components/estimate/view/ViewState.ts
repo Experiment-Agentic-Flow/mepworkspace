@@ -56,7 +56,7 @@ export class ViewState {
   set estimates(_estimates: EstimateItem[]) {
     if (_estimates && _estimates.length > 0) {
       this._estimates = _estimates;
-      this.setUpGridData();
+      this.data = this.setUpGridData();
     }
   }
 
@@ -88,7 +88,7 @@ export class ViewState {
 
   refreshDetailsByView(selectedView: Views = Views.TakeOffView) {
     let columns = [...this.getEstimateColumns()];
-    let data = [...this.data];
+    let data = [...this.setUpGridData()];
 
     if (selectedView === Views.AllDetailsView) {
       columns.forEach(column => column.allowSorting = !column.disabledColumn);
@@ -101,7 +101,7 @@ export class ViewState {
     this.data = data;
     this.estimateColumns = columns;
     this.insertColumns.forEach(column => {
-      column.isAdded = column.category === KnownCategory.visibleColumns().title;
+      column.isAdded = (this.estimateColumns.findIndex(ec => ec.binding == column.binding) > -1);
     })
   }
 
@@ -112,7 +112,7 @@ export class ViewState {
       result.push(this.setUpGridRow(estimate));
     });
 
-    this.data = result;
+    return result;
   }
 
   private setUpGridRow(estimate: EstimateItem) {
@@ -124,18 +124,46 @@ export class ViewState {
     }
 
     result['createdDate'] = estimate.createdDate;
+    // id is required to tell blank rows from real ones
+    result['id'] = estimate.id;
 
     return result;
   }
 
   addData(estimates: EstimateItem[]) {
-    this._estimates.push(...estimates);
-    if (this.data && this.data.length > 0) {
-      this.data = [...this.data, ...estimates.map(estimate => this.setUpGridRow(estimate))];
+    let tempItems: EstimateItem[] = [];
+    let tempData: any[] = [];
+
+    // Backup real ones
+    this._estimates.forEach(ei => {
+      if (ei.id !== '') {
+        tempItems.push(ei);
+      }
+    });
+    this.data.forEach(obj => {
+      if (obj['id'] !== '') {
+        tempData.push(obj);
+      }
+    });
+
+    // Add new ones (real or blank)
+    tempItems.push(...estimates);
+    tempData = [...tempData, ...estimates.map(estimate => this.setUpGridRow(estimate))];
+
+    // Pad blanks if needed
+    let diff = ViewState.maxBlankRows - tempItems.length;
+    if (diff > 0) {
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        ei.id = '';
+        tempItems.push(ei);
+        tempData.push(this.setUpGridRow(ei))
+      }
     }
-    else {
-      this.data = [...estimates.map(estimate => this.setUpGridRow(estimate))];
-    }
+
+    // Assign back
+    this._estimates = tempItems;
+    this.data = [...tempData];
   }
 
   getEstimateColumns(): EstimateItemColumn[] {
@@ -169,7 +197,8 @@ export class ViewState {
     column = new EstimateItemColumn();
     column.binding = 'takeoffQuantity';
     column.headerName = 'Takeoff Quantity';
-    column.width = 100;
+    // Wider (than 100) for text in one-line
+    column.width = 130;
     column.readonly = false;
     column.hovering = false;
     column.inputType = "number";
@@ -179,7 +208,7 @@ export class ViewState {
     column = new EstimateItemColumn();
     column.binding = 'unit';
     column.headerName = 'Unit';
-    column.width = 100;
+    column.width = 70;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Unit', new EstimateItemColumnFooterValue('sqft'));
@@ -472,7 +501,42 @@ export class ViewState {
       else {
         this.estimateColumns = [...this.estimateColumns, ...insertColumns]
       }
-      this.setUpGridData();
+      this.data = this.setUpGridData();
     }
+  }
+
+  // Blank rows
+  static maxBlankRows: number = 100;
+
+  addBlankRows(numItems: number) {
+    const diff = ViewState.maxBlankRows - numItems;
+    if (diff > 0) {
+      const blanks: EstimateItem[] = [];
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        // Blanks have empty id
+        ei.id = '';
+        blanks.push(ei);
+      }
+      this.addData(blanks);
+    }
+  }
+
+  //We will add more functionality in upcoming. Example: Each item cost value changes
+  updateRow(rowIndex: number, colIndex: number) {
+    let rows = this._gridWrapper.grid.rows;
+    let row = rows[rowIndex];
+    let dataItem = row.dataItem;
+    let column = this._gridWrapper.grid.columns[colIndex].binding;
+    let estimateItem = this.estimates.find(e => e.id === dataItem.id);
+
+    if (estimateItem) {
+      estimateItem[column] = dataItem[column];
+      let updatedRow = this.setUpGridRow(estimateItem);
+      row.dataItem = updatedRow;
+      rows.splice(rowIndex, 1, row);
+    }
+
+    return estimateItem;
   }
 }

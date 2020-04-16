@@ -1,9 +1,10 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule, MatIcon } from "@angular/material/icon";
-import { TestHelper, MockMatIconComponent } from "../../test/TestHelper"
+import { MatIconModule } from "@angular/material/icon";
 import { FormsModule } from "@angular/forms";
 import { Key } from '@grapecity/wijmo';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent";
 import { TextInputErrorComponent } from "./textinput/TextInputErrorComponent";
@@ -17,8 +18,12 @@ describe(PlusMinusTextInputComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule],
-      declarations: [PlusMinusTextInputComponent, TextInputErrorComponent, ErrorMessagesComponent]
+      imports: [RouterTestingModule, MatIconModule, FormsModule, TranslocoTestingModule,
+        TranslocoLocaleModule.init(),],
+      declarations: [PlusMinusTextInputComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     }).compileComponents();
   }));
 
@@ -52,7 +57,6 @@ describe(PlusMinusTextInputComponent.name, () => {
 
     component.textInput.value = "1";
     component.onKeyUp({ keyCode: Key.Up } as KeyboardEvent);
-    fixture.detectChanges();
     expect(component.textInput.hasValue).toBeTruthy();
 
     component.textInput.value = "1";
@@ -73,47 +77,74 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.hasMinimum = true;
     component.minimumValue = 2;
     component.onClickMinus(event);
-    expect(component.textInput.hasValue).toBeTruthy();
+    expect(component.textInput.hasValue).toBeTruthy();    
   });
 
   it('numericOnlyKeyPress & numericOnlyPaste', () => {
     let event = { key: "a" } as KeyboardEvent;
     component.numericOnlyKeyPress(event);
-
     const dt1 = new DataTransfer();
     const event1 = new ClipboardEvent('paste', { clipboardData: dt1 });
     event1.clipboardData.setData('text/plain', '');
-    component.numericOnlyPaste(event1)
+    component.numericOnlyPaste(event1);
+    expect(component.numericOnlyPaste).toBeTruthy();
   });
 
   it('onButtonKeyPress', () => {
     const event = { keyCode: Key.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    const spy = spyOn(event, 'preventDefault');
     component.onButtonKeyPress(event);
+    expect(spy).not.toHaveBeenCalled();
 
     const event1 = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    const spy1 = spyOn(event1, 'preventDefault')
     component.onButtonKeyPress(event1);
+    expect(spy1).toHaveBeenCalled();
 
     const event2 = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    const spy2 = spyOn(event2, 'preventDefault')
     component.onButtonKeyPress(event2);
     expect(component.textInput.hasValue).toBeFalsy();
+    expect(spy2).toHaveBeenCalled();
   });
 
   it('ngAfterViewInit', () => {
-    component.ngAfterViewInit();
-    component.textInput.validateBlur = () => { return true }
-    component.textInput.value = undefined;
-    component.hasMaximum = true;
-    component.hasMinimum = true;
-    component.ngAfterViewInit();
+    component.textInput.validatorKey = () => {return true};
     fixture.detectChanges();
-
-    component.textInput.errorCode = ""
-    component.minimumValue = 5;
-    component.textInput.integerValue;
-    component.maximumValue = 15;
-    component.textInput.validateBlur = () => { return true }
     component.ngAfterViewInit();
-    expect(component.textInput.hasError).toBeFalsy();
-  })
+    expect(component.textInput.errorCode).toBeFalsy();
 
+    component.minimumValue = 2;
+    component.maximumValue = 9;
+    component.textInput.validatorKey = undefined;    
+    component.textInput.value = "test";
+    fixture.detectChanges();
+    component.ngAfterViewInit();
+     component.textInput.validateKey();
+    expect(component.textInput.errorCode).toBe('fieldMustBeNumeric');
+
+    component.textInput.value = "1";
+    component.textInput.setValueDirect(1);
+    component.hasMinimum =true;
+    component.hasMaximum = false;
+    fixture.detectChanges();
+    component.textInput.validateBlur();
+    expect(component.textInput.errorCode).toBe('fieldMustBeNumericGreaterThan');
+
+     component.textInput.value = "1";
+     component.textInput.setValueDirect(1);
+     component.hasMinimum =true;
+     component.hasMaximum = true;
+     fixture.detectChanges();
+     component.textInput.validateBlur();
+     expect(component.textInput.errorCode).toBe('fieldMustBeNumericInRange');
+     
+     component.textInput.value = "1";
+     component.textInput.setValueDirect(1);
+     component.hasMinimum = false;
+     component.hasMaximum = true;
+     fixture.detectChanges();
+     component.textInput.validateBlur();
+     expect(component.textInput.hasError).toBeFalsy();
+  })
 });
