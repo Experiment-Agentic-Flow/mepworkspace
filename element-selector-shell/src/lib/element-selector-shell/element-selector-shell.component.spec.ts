@@ -37,9 +37,12 @@ import {
   SelectedItemState
 } from '../+state/es-shell.reducer';
 import * as actions from '../+state/es-shell.actions';
-import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actions';
+import * as fromSharedState from '@contentselectorworkspacenew/shared/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { UserDetails } from '@contentselectorworkspacenew/shared/user-info';
+import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -50,6 +53,7 @@ describe('ElementSelectorShellComponent', () => {
     TrimbleId: TrimbleIdState;
     EditComponent: EditComponentState;
     SelectedItem: SelectedItemState;
+    UserInfo: fromSharedState.UserInfoState;
   }>;
 
   let component: ElementSelectorShellComponent;
@@ -137,6 +141,16 @@ describe('ElementSelectorShellComponent', () => {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
       properties: []
+    },
+    UserInfo: {
+      user: {
+        country: '',
+        email: '',
+        firstName: '',
+        id: '',
+        lastName: '',
+        signUpDate: 0
+      }
     }
   };
 
@@ -152,7 +166,8 @@ describe('ElementSelectorShellComponent', () => {
         TranslocoTestingModule,
         SharedButtonsModule,
         SharedDevextremeTestDoublesModule,
-        SharedLoadingScreenModule
+        SharedLoadingScreenModule,
+        HttpClientTestingModule
       ],
 
       providers: [
@@ -181,6 +196,8 @@ describe('ElementSelectorShellComponent', () => {
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
+        SelectedItem: SelectedItemState;
+        UserInfo: fromSharedState.UserInfoState;
       }>
     >(Store);
     fixture = TestBed.createComponent(ElementSelectorShellComponent);
@@ -257,7 +274,7 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).loadEditComponent).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(
-      fromSharedActions.getUserInfo()
+      fromSharedState.getUserInfo()
     );
   });
 
@@ -574,5 +591,28 @@ describe('ElementSelectorShellComponent', () => {
     expect(
       (component as any).aptrinsicService.aptrinsicTrack
     ).toHaveBeenCalledWith(AptrinsicService.selectedElement, parameter);
+  });
+
+  it('SetupGainsight', () => {
+    const testUserDetials: UserDetails = {
+      country: 'mockCountry',
+      email: 'test@mock.com',
+      firstName: 'mockFirstName',
+      id: 'mockId',
+      lastName: 'mockLastName',
+      signUpDate: 1234567890000
+    };
+    spyOn((component as any).identifyService, 'setupAptrinsic');
+
+    store.setState({
+      ...mockedState,
+      UserInfo: { ...mockedState.UserInfo, user: testUserDetials }
+    });
+
+    (component as any).setupGainsight();
+
+    expect(
+      (component as any).identifyService.setupAptrinsic
+    ).toHaveBeenCalledWith(testUserDetials, IdentifyService.defaultESAccount);
   });
 });
