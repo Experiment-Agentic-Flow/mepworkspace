@@ -19,19 +19,28 @@ describe('AppComponent', () => {
         BrowserModule,
         RouterModule.forRoot([]),
         EffectsModule.forRoot([]),
-        StoreModule.forRoot({}, {
-          runtimeChecks: {
-            strictStateImmutability: false,
-            strictActionImmutability: false,
-            strictStateSerializability: false,
-            strictActionSerializability: false,
+        StoreModule.forRoot(
+          {},
+          {
+            runtimeChecks: {
+              strictStateImmutability: false,
+              strictActionImmutability: false,
+              strictStateSerializability: false,
+              strictActionSerializability: false
+            }
           }
-        }),
+        ),
         SharedErrorModule,
         PsProductSelectorShellModule
       ],
       declarations: [AppComponent],
-      providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }]
+      providers: [
+        { provide: 'msdsApiUrl', useValue: environment.apiUrl },
+        {
+          provide: 'trimbleIdentityUrl',
+          useValue: environment.trimbleIdentityUrl
+        }
+      ]
     }).compileComponents();
   });
 
