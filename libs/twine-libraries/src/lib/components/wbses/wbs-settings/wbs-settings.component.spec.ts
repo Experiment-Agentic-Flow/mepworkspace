@@ -23,7 +23,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { wbsItemsFacadeStub } from '../../../containers/wbs/wbs.component.spec';
 
-fdescribe('WbsSettingsComponent', () => {
+describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
   let fixture: ComponentFixture<WbsSettingsComponent>;
 

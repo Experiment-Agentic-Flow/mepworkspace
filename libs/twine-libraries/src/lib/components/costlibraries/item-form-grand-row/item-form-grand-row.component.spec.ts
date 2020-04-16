@@ -30,7 +30,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { Observable, of, Subscription, throwError } from "rxjs";
 import { nameof } from "../../../utils/nameof";
 
-fdescribe(ItemFormGrandRowComponent.name, () => {
+describe(ItemFormGrandRowComponent.name, () => {
   let component: ItemFormGrandRowComponent;
   let fixture: ComponentFixture<ItemFormGrandRowComponent>;
   const testUnitCost = 12345;
