@@ -288,11 +288,10 @@ i.clickable {
     font-family: $font-family;
     .status-value {
       cursor: pointer;
-      padding-right: 0px !important;
-      padding-left: 1px !important;
+      padding-left: 2px;
     }
     .status-value-transferred{
-      padding-left: 1px;
+      padding-left: 2px;
     }
     .statusbutton {
       cursor: pointer;
