@@ -56,7 +56,7 @@ export class TakeoffEffects {
         }
       }
 
-      if(action.payload.groupOrder == null) {
+      if(action.payload.groupOrder == null && target) {
         action.payload.groupOrder = target.groupOrder;
       }
 
