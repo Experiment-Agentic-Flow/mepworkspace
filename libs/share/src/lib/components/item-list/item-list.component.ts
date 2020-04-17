@@ -10,8 +10,9 @@ export class ItemListComponent implements OnInit {
   @Input() listStyle: string = 'card' || 'tile';
   @Input() iconClass: string; // any trimble icon suffix i.e ticons-folder = folder
   @Input() items: any[];
-  @Input() activeElement: string;
+  @Input() selectedItem: any;
   @Input() title: string;
+  @Input() displayName: string;
   @Output() selectedItemChanged = new EventEmitter(); //emits an event with item.id when an item is selected
   @ContentChild('itemIcon',{static: false}) iconTemplateRef: TemplateRef<any>; // look for a custom icon element provided by <ng-Template #itemIcon></ng-template>
   
@@ -21,7 +22,7 @@ export class ItemListComponent implements OnInit {
 
   ngOnInit() {}
 
-  itemSelected = (selectedItemId: string) => this.selectedItemChanged.emit(selectedItemId);
+  itemSelected = (selectedItem: any) => this.selectedItemChanged.emit(selectedItem);
 
   get isCardView() {
     return this.listStyle === 'card';

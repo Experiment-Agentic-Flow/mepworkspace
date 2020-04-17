@@ -2,6 +2,7 @@
   <mep-item-list
     listStyle="card"
     title="{{ t('takeoffLists')}}"
+    displayName="name"
     [items]="takeoffLists$ | async"
   >
     <ng-template #itemIcon>

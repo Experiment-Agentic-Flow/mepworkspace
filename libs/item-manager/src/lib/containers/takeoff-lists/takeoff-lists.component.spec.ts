@@ -67,6 +67,18 @@ describe('TakeoffListsComponent', () => {
     expect(listComponent.items).toEqual([{ id: '1', name: 'list a'}]);
   });
 
+  it('should display the name of takeoff list items', () => {
+    const facadeStub = TestBed.get(ItemManagerFacade);
+    facadeStub.takeoffLists$ = of([{ id: '1', name: 'list a'}]);
+
+    const fixture = TestBed.createComponent(TakeoffListsComponent);
+    fixture.detectChanges();
+
+    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+
+    expect(listComponent.displayName).toEqual('name');
+  });
+
   it('should request to load takeoff lists', () => {
     const facadeStub :ItemManagerFacade = TestBed.get(ItemManagerFacade);
     facadeStub.loadTakeoffLists = jasmine.createSpy('loadTakeoffLists');

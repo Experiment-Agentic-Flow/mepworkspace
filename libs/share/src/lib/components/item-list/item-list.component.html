@@ -5,25 +5,23 @@
   <div class="list-items">
 
     <ng-container *ngIf="isCardView">
-      <div *ngFor="let item of items" class="list-item list-item-card" [ngClass]="{ active: item.id === activeElement }"  id="{{item.id}}"
-        title="{{item.name}}"
-        (click)="itemSelected(item.id)"
+      <div *ngFor="let item of items" class="list-item list-item-card" [ngClass]="{ active: item.id === selectedItem?.id }"  id="{{item.id}}"
+        title="{{item[displayName]}}"
+        (click)="itemSelected(item)"
       >
         <div class="item-icon item-icon-card">
           <i *ngIf="iconClass && !iconTemplateRef" class="ticons ticons-{{iconClass}}"></i>
           <!-- Project custom icon if specified (looks for ng-template reference with #itemIcon) -->
           <ng-container *ngIf="iconTemplateRef" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
         </div>
-        <div class="item-text item-text-card">
-          {{item.name}}
-        </div>
+        <div class="item-text item-text-card">{{item[displayName]}}</div>
       </div>
     </ng-container>
 
     <ng-container *ngIf="isTileView">
-      <div *ngFor="let item of items" class="list-item list-item-tile" [ngClass]="{ active: item.id === activeElement }" id="{{item.id}}"
-        title="{{item.name}}"  
-        (click)="itemSelected(item.id)"
+      <div *ngFor="let item of items" class="list-item list-item-tile" [ngClass]="{ active: item.id === selectedItem?.id }" id="{{item.id}}"
+        title="{{item[displayName]}}"  
+        (click)="itemSelected(item)"
       >
           <div class="item-icon item-icon-tile">
             <i *ngIf="iconClass" class="ticons ticons-{{iconClass}}"></i>
@@ -31,7 +29,7 @@
             <ng-container *ngIf="iconTemplateRef && !iconClass" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
           </div>
           <div class="item-text item-text-tile" data-test="list-item-text">
-            {{item.name}}
+            {{item[displayName]}}
           </div>
       </div>
     </ng-container>
