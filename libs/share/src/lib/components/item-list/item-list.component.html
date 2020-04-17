@@ -10,8 +10,9 @@
         (click)="itemSelected(item.id)"
       >
         <div class="item-icon item-icon-card">
-          <i *ngIf="iconClass" class="ticons ticons-{{iconClass}}"></i>
-          <ng-container *ngIf="iconTemplateRef && !iconClass" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
+          <i *ngIf="iconClass && !iconTemplateRef" class="ticons ticons-{{iconClass}}"></i>
+          <!-- Project custom icon if specified (looks for ng-template reference with #itemIcon) -->
+          <ng-container *ngIf="iconTemplateRef" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
         </div>
         <div class="item-text item-text-card">
           {{item.name}}
@@ -26,6 +27,7 @@
       >
           <div class="item-icon item-icon-tile">
             <i *ngIf="iconClass" class="ticons ticons-{{iconClass}}"></i>
+            <!-- Project custom icon if specified (looks for ng-template reference with #itemIcon) -->
             <ng-container *ngIf="iconTemplateRef && !iconClass" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
           </div>
           <div class="item-text item-text-tile" data-test="list-item-text">
