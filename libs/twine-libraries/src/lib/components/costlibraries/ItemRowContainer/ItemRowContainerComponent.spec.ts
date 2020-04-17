@@ -29,8 +29,9 @@ import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype"
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto"
 import { of } from "rxjs"
 import { MoreKeys } from "../../../common/MoreMenuComponent"
+import { WbsVM } from "apps/twineui/src/app/viewModel/wbs"
 
-describe(ItemRowContainerComponent.name, () => {
+fdescribe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
   const descriptionText = "Concrete Slab";
@@ -75,6 +76,36 @@ describe(ItemRowContainerComponent.name, () => {
 
     const item = new ItemVM();
     item.id = "1";
+    item.wbses = {};
+
+    const wbsTypes: WbsTypeVM[] = [];
+
+    let wbsType = new WbsTypeVM();
+    wbsType.code = '1001';
+    wbsType.id = "1";
+    wbsType.name = "wbsType 1";
+    wbsType.isJobCostCategory = false;
+    wbsType.isOnline = true;
+    wbsType.order = 3;
+    wbsTypes.push(wbsType);
+
+    wbsType = new WbsTypeVM();
+    wbsType.code = '1002';
+    wbsType.id = "2";
+    wbsType.name = "wbsType 2";
+    wbsType.isJobCostCategory = false;
+    wbsType.isOnline = true;
+    wbsType.order = 1;
+    wbsTypes.push(wbsType);
+
+    wbsType = new WbsTypeVM();
+    wbsType.code = '1003';
+    wbsType.id = "3";
+    wbsType.name = "wbsType 3";
+    wbsType.isJobCostCategory = false;
+    wbsType.isOnline = true;
+    wbsType.order = 2;
+    wbsTypes.push(wbsType);
 
     const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
@@ -82,10 +113,31 @@ describe(ItemRowContainerComponent.name, () => {
     // const fieldChanged = new EventEmitter<object>();
     const systemCostTypes = mockCostTypes;//: CostType[] = [];
     const itemColumnInfos = undefined; // yes, undefined
-    const updated$ = undefined
+    const updated$ = undefined;
+    const wbses = []
 
-    const wbsTypes = [];
-    const costCenters = [];
+    let wbs = new WbsVM();
+    wbs.name = "General Conditions";
+    wbs.wbsType = wbsTypes[0];
+    wbs.id = '1';
+    wbs.code = '1001';
+    wbses.push(wbs);
+
+    wbs = new WbsVM();
+    wbs.name = "Slab";
+    wbs.wbsType = wbsTypes[1];
+    wbs.id = '2';
+    wbs.code = '1002'
+    wbses.push(wbs);
+
+    const costCenters: CostCenterVM[] = [
+      { id: "1", name: "East", libraryId: '1', order: 2 },
+      { id: "2", name: "North", libraryId: '1', order: 1 },
+      { id: "3", name: "South", libraryId: '3', order: 3 },
+      { id: "4", name: "West", libraryId: '2', order: 4 },
+      { id: "5", name: "NorthEast", libraryId: '2', order: undefined },
+      { id: "6", name: "NorthWest", libraryId: '2', order: undefined }
+    ];;
     const formulas = [];
     const units = [];
 
@@ -93,14 +145,15 @@ describe(ItemRowContainerComponent.name, () => {
       wbsTypes: WbsTypeVM[];
       costCenters: CostCenterVM[];
       systemCostTypes: CostTypeVM[];
+      wbses: WbsVM[];
       formulas: { id: string, name: string }[];
       units: UnitDto[];
-    } = { wbsTypes: wbsTypes, costCenters: costCenters, systemCostTypes: systemCostTypes, formulas: formulas, units: units };
+    } = { wbsTypes: wbsTypes, costCenters: costCenters, systemCostTypes: systemCostTypes, wbses: wbses, formulas: formulas, units: units };
 
-    comp.itemRow = new ItemRow(item, collections, wbsTypes);
+    comp.itemRow = new ItemRow(item, collections, wbses);
 
     comp.item.description = descriptionText;
-    const itemRow = new ItemRow(item, collections, wbsTypes);
+    const itemRow = new ItemRow(item, collections, wbses);
 
     item.description = descriptionText;
     item.takeOffUnit = "each";
@@ -110,7 +163,10 @@ describe(ItemRowContainerComponent.name, () => {
     const cost = new CostItem();
     cost.rate = 100;
     cost.costType = systemCostTypes[0];
+    cost.unitCost = 10;
+    cost.costCenter = { id: "1", name: "East", libraryId: '1', order: 2 };
     item.costs[systemCostTypes[0].code] = cost;
+    item.wbses[wbsTypes[0].code] = wbs;
 
     comp.itemRow = itemRow;
     comp.itemColumnInfos = itemColumnInfos;
@@ -182,12 +238,21 @@ describe(ItemRowContainerComponent.name, () => {
     // Init cost types and 2 centers
     comp.library.systemCostTypes = CostTypeTemplates.getMockCostTypes();
 
-    const costCenters = [{ id: "1", name: "East" }, { id: "2", name: "West" }];
+    const costCenters = [
+      { id: "1", name: "East", libraryId: '1', order: 2 },
+      { id: "2", name: "North", libraryId: '1', order: 1 },
+      { id: "3", name: "South", libraryId: '3', order: 3 },
+      { id: "4", name: "West", libraryId: '2', order: 4 },
+      { id: "5", name: "NorthEast", libraryId: '2', order: undefined },
+      { id: "6", name: "NorthWest", libraryId: '2', order: undefined }
+    ];
     comp.library.costCenters = [];
     costCenters.forEach(cc => {
       let ccvm = new CostCenterVM();
       ccvm.id = cc.id;
       ccvm.name = cc.name;
+      ccvm.order = 1;
+      ccvm.libraryId = '1';
       comp.library.costCenters.push(ccvm);
     });
 
@@ -400,6 +465,9 @@ describe(ItemRowContainerComponent.name, () => {
 
     let costCenter = new CostCenterVM();
     costCenter.name = "East";
+    costCenter.order = 1;
+    costCenter.id = '1';
+    costCenter.libraryId = '1';
     comp.itemRow.collections.costCenters.push(costCenter);
 
     comp.allCostsCentersAreUnselected;
@@ -530,5 +598,219 @@ describe(ItemRowContainerComponent.name, () => {
     comp.expanded.itemRow = comp.itemRow;
     comp.onMouseLeave();
     expect(comp.expanded.itemRow).toBe(comp.itemRow);
+  })
+
+  it('should focus or focus out item row ', () => {
+    comp.itemRow.onFocus();
+    expect(comp.itemRow.isSelected).toBe(true);
+
+    comp.itemRow.onFocusOut();
+    expect(comp.itemRow.isSelected).toBe(false);
+  })
+
+  it('should update cost item', () => {
+    let costCenter = new CostCenterVM();
+    costCenter.id = '1';
+    costCenter.name = "East";
+    costCenter.libraryId = '1';
+    costCenter.order = 1;
+
+    const gci = new GrandCostItem();
+    gci.costCenter = costCenter;
+    gci.unitCost = 100;
+    gci.total = 120;
+
+    const cost = new CostItem();
+    cost.costCenter = gci.costCenter;
+    cost.unitCost = 100;
+
+    comp.itemRow.costItems.push(cost);
+    comp.itemRow.grandCostItems.push(gci);
+    let values: object = { 'values': { 'fieldName': 'id' }, 'item': { 'id': '1' } };
+    comp.itemRow.costItemUpdated(cost, values);
+
+    // Else part
+    const cost1 = new CostItem();
+    cost1.costCenter = gci.costCenter;
+    comp.itemRow.costItems.push(cost1);
+    comp.itemRow.costItemUpdated(cost, values);
+
+    expect(comp.itemRow.costItems.length).toBeGreaterThan(0);
+    expect(comp.itemRow.grandCostItems.length).toBeGreaterThan(0);
+  })
+
+  it('should item get updated', () => {
+    spyOn(comp.itemRow.itemUpdatedSubject, 'next');
+    comp.itemRow.itemUpdated('id');
+
+    // Else part
+    comp.itemRow.itemUpdated('');
+    expect(comp.itemRow.itemUpdatedSubject.next).toHaveBeenCalled();
+  })
+
+  it('should show these wbs types', () => {
+    let wbsTypes: WbsTypeVM[] = [];
+    let wbsType = new WbsTypeVM();
+    wbsType.id = "1";
+    wbsType.name = "wbsType 1";
+    wbsType.isJobCostCategory = false;
+    wbsType.isOnline = true;
+    wbsTypes.push(wbsType);
+
+    comp.itemRow.showTheseWbsTypes(wbsTypes);
+    expect(comp.itemRow.wbsItems.length).toBe(0);
+  })
+
+  it('should add cost center to show', () => {
+    const costCenters = new CostCenterVM();
+    costCenters.id = '1';
+    costCenters.name = 'East';
+    costCenters.libraryId = '1';
+    costCenters.order = 1;
+    comp.itemRow.addCostCenterToShow(costCenters)
+
+    expect(costCenters).toBeDefined();
+  })
+
+  it('else part for load Item Row Cost Items', () => {
+    comp.itemRow.item = undefined;
+    comp.itemRow.loadItemRowCostItems();
+
+    expect(comp.itemRow.item).toBeUndefined();
+  })
+
+  it('should load item row grand cost items', () => {
+    const gcis: GrandCostItem[] = [];
+    const gci = new GrandCostItem();
+    gci.costCenter = undefined;
+    gci.unitCost = 100;
+    gci.total = 120;
+    gcis.push(gci);
+
+    comp.itemRow.loadItemRowGrandCostItems(gcis);
+
+    expect(comp.itemRow.grandCostItems.length).toBeGreaterThan(0);
+  })
+
+  it('should load Item Row Wbs Items', () => {
+    let wbsTypes: WbsTypeVM[] = [];
+    let wbsType = new WbsTypeVM();
+    wbsType.id = "1";
+    wbsType.name = "wbsType 1";
+    wbsType.isJobCostCategory = false;
+    wbsType.isOnline = true;
+    wbsType.order = 3;
+    wbsTypes.push(wbsType);
+
+    comp.itemRow.showTheseWbsTypes(wbsTypes);
+
+    const wbses: WbsVM[] = [];
+    const wbs = new WbsVM();
+    wbs.id = "1";
+    wbs.code = '100';
+    wbs.wbsType = wbsType;
+    wbses.push(wbs);
+
+    comp.itemRow.loadItemRowWbsItems(wbses);
+    expect(comp.itemRow.wbsItems.length).toBeGreaterThan(0);
+
+    comp.itemRow.showTheseWbsTypes(undefined);
+    comp.itemRow.loadItemRowWbsItems(wbses);
+  })
+
+  it('should empty id if item row item is undefined', () => {
+    comp.itemRow.item = undefined;
+    comp.itemRow.id;
+
+    expect(comp.itemRow.id).toBe('');
+  })
+
+  it('Else part for create grand cost item', () => {
+    // Without unit cost
+    const mockCostTypes = CostTypeTemplates.getMockCostTypes();
+    const systemCostTypes = mockCostTypes;
+
+    let cost = new CostItem();
+    cost.rate = 100;
+    cost.costType = systemCostTypes[0];
+    cost.costCenter = { id: "1", name: "East", libraryId: '1', order: 2 };
+
+    comp.itemRow.item.costs[systemCostTypes[0].code] = cost;
+    comp.itemRow.createGrandCostItem();
+
+    expect(cost.unitCost).toBeUndefined();
+  })
+
+  it('should not add unit cost if costs is empty', () => {
+    comp.itemRow.item = new ItemVM();
+    comp.itemRow.item.costs = undefined;
+    comp.itemRow.createGrandCostItem();
+
+    expect(comp.itemRow.item.costs).toBeUndefined();
+  })
+
+  it('else part for load Item Row Wbs Items', () => {
+    comp.itemRow.item = new ItemVM();
+    comp.itemRow.item.wbses = undefined
+    comp.itemRow.loadItemRowWbsItems(undefined);
+
+    expect(comp.itemRow.item.wbses).toBeUndefined();
+  })
+
+  it("should reflect cost type and center selection orders", () => {
+    let mockCostType = new CostTypeVM();
+    mockCostType.id = '12';
+    mockCostType.name = 'test cost type';
+
+    const costCenters = [
+      { id: "1", name: "East", libraryId: '1', order: 2 },
+      { id: "2", name: "North", libraryId: '1', order: 1 },
+      { id: "3", name: "South", libraryId: '3', order: 3 },
+      { id: "4", name: "West", libraryId: '2', order: 4 },
+      { id: "5", name: "NorthEast", libraryId: '2', order: undefined },
+      { id: "6", name: "NorthWest", libraryId: '2', order: undefined }
+    ];
+
+    comp.library.costCenters = [];
+    costCenters.forEach(cc => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = cc.id;
+      ccvm.name = cc.name;
+      ccvm.libraryId = '1';
+      comp.library.costCenters.push(ccvm);
+
+      ccvm = new CostCenterVM();
+      ccvm.id = '1';
+      ccvm.name = 'second cost center';
+      ccvm.order = 7;
+      ccvm.libraryId = '1';
+      comp.library.costCenters.push(ccvm);
+    });
+
+    comp.expanded.itemRow = comp.itemRow;
+
+    fixture.detectChanges();
+
+    let costType = mockCostType;
+    let costItems: CostItem[] = [];
+    comp.library.costCenters.forEach(costCenter => {
+      const costItem = new CostItem();
+      costItem.costType = costType;
+      costItem.costCenter = costCenter;
+      costItems.push(costItem);
+    });
+
+    comp.itemRow.showTheseCostCenters(comp.library.costCenters);
+    comp.itemRow.loadItemRowCostItems(costItems);
+    fixture.detectChanges();
+
+    expect(comp.itemRow.costItems.length).toBe(comp.library.costCenters.length);
+  });
+
+  it('should not allow to load grand cost items if collections cost centers is empty', () => {
+    comp.itemRow.collections.costCenters = [];
+    comp.itemRow.loadItemRowGrandCostItems();
+
+    expect(comp.itemRow.collections.costCenters).toEqual([]);
   })
 });
