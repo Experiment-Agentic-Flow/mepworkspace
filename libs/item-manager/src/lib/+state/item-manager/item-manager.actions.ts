@@ -62,13 +62,29 @@ export const loadTakeoffListsFailed = createAction(
     (payload: any) => ({payload})
 );
 
+
+export const editTakeoffList = createAction (
+    '[ItemManager] Edit TakeoffList',
+    (payload: ItemManagerObject) => ({payload})
+);
+
+export const editTakeoffListSuccess = createAction (
+    '[ItemManager] Edit TakeoffList Success',
+    (payload: ItemManagerObject) => ({payload})
+);
+
+export const editTakeoffListError = createAction (
+    '[ItemManager] Edit TakeoffList Error',
+    (payload: any) => ({payload})
+);
+
 export const setActiveArea = createAction(
     '[Item Manager] Set Active Area',
     (payload: any) => ({payload})
 );
 
 export const setSelectedItem = createAction(
-    '[Item Manager] Set Selected Takeoff List Item',
+    '[Item Manager] Set Selected Item',
     (payload: any) => ({payload})
 );
 
