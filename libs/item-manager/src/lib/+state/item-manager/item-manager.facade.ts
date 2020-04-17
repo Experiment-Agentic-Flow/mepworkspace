@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import {ActiveArea} from '../../models/active-area';
+import {TakeoffList} from '../../models/takeoff-list.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
@@ -14,7 +15,7 @@ export class ItemManagerFacade {
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
   takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
   activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
-  selectedTakeOffListId$ = this.store.pipe(select(itemManagerQuery.getSelectedTakeOffList));
+  selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -36,10 +37,14 @@ export class ItemManagerFacade {
 
   setSelectedArea(area: ActiveArea) {
     this.store.dispatch(ItemManagerActions.setActiveArea(area));
-  } 
+  }
 
   setSelectedItem(itemId: string) {
     this.store.dispatch(ItemManagerActions.setSelectedItem(itemId));
+  }
+
+  editTakeoffList(takeoffList: TakeoffList){
+    //todo
   }
 
 }
