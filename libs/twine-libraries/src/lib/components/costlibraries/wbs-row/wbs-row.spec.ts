@@ -18,7 +18,7 @@ import { compose } from '@ngrx/store';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { WbsHierarchyVM } from 'apps/twineui/src/app/viewModel/wbshierarchy';
 
-describe(WbsRowComponent.name, () => {
+xdescribe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
