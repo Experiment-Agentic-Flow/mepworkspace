@@ -1,27 +1,37 @@
-<div class="list-container" *ngIf="items && items.length > 0">
-  <div class="list-title">
+<div class="item-list-container" *ngIf="items && items.length > 0">
+  <div class="list-title" *ngIf="title">
     {{ title }}
   </div>
-
   <div class="list-items">
-    <div
-      *ngFor="let item of items"
-      class="{{ listStyle }}-item"
-      id="{{ item.id }}"
-      title="{{ item.name }}"
-      [ngClass]="{ activeElement: item.id === activeElement }"
-      (click)="selectActiveElement(item.id)"
-    >
-      <div class="tile-item-image" *ngIf="isTileView">
-        <div class="tile-item-image-container">
-          <div class="list-icon"></div>
+
+    <ng-container *ngIf="isCardView">
+      <div *ngFor="let item of items" class="list-item list-item-card" [ngClass]="{ active: item.id === activeElement }"  id="{{item.id}}"
+        title="{{item.name}}"
+        (click)="itemSelected(item.id)"
+      >
+        <div class="item-icon item-icon-card">
+          <i *ngIf="iconClass" class="ticons ticons-{{iconClass}}"></i>
+          <ng-container *ngIf="iconTemplateRef && !iconClass" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
+        </div>
+        <div class="item-text item-text-card">
+          {{item.name}}
         </div>
       </div>
+    </ng-container>
 
-      <span>
-        <i *ngIf="isCardView" class="ticons ticons-{{ cssClass }}"></i>
-        <span class="{{ listStyle }}-item-text" [ngClass]="'sort-order-' + item.sortOrder">{{ item.name }}</span>
-      </span>
-    </div>
+    <ng-container *ngIf="isTileView">
+      <div *ngFor="let item of items" class="list-item list-item-tile" [ngClass]="{ active: item.id === activeElement }" id="{{item.id}}"
+        title="{{item.name}}"  
+        (click)="itemSelected(item.id)"
+      >
+          <div class="item-icon item-icon-tile">
+            <i *ngIf="iconClass" class="ticons ticons-{{iconClass}}"></i>
+            <ng-container *ngIf="iconTemplateRef && !iconClass" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
+          </div>
+          <div class="item-text item-text-tile" data-test="list-item-text">
+            {{item.name}}
+          </div>
+      </div>
+    </ng-container>
   </div>
 </div>
