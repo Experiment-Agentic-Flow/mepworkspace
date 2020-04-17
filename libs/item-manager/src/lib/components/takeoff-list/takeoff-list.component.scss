@@ -1,0 +1,18 @@
+:host ::ng-deep .dx-treelist-headers {
+  font-weight: bold;
+  color: #363545;
+  background-color: #F9F9FB;
+
+  & .dx-treelist-text-content {
+    margin-top: 6px;
+  }
+}
+
+:host ::ng-deep .dx-treelist-empty-space {
+  width: 0;
+}
+
+//!!!WIP
+// :host ::ng-deep .dx-row-focused {
+//   background-color: #FFFAE3;
+// }

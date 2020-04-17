@@ -75,13 +75,19 @@ export class TakeoffListComponent implements OnInit, AfterViewInit {
     this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
   }
 
+  onFocusedRowChanging(e) {
+    //!!!WIP
+    // e.element.style.backgroundColor = "#FFFAE3";
+    // console.dir(e.element.style);
+  }
+
   onDragChange(e) {
-    let visibleRows = e.component.getVisibleRows(),
-      sourceNode = e.component.getNodeByKey(e.itemData.ID),
-      targetNode = visibleRows[e.toIndex].node;
+    let visibleRows = e.component.getVisibleRows();
+    let sourceNode = e.component.getNodeByKey(e.itemData.id);
+    let targetNode = visibleRows[e.toIndex].node;
 
     while (targetNode && targetNode.data) {
-      if (targetNode.data.ID === sourceNode.data.ID) {
+      if (targetNode.data.id === sourceNode.data.id) {
         e.cancel = true;
         break;
       }
@@ -90,26 +96,14 @@ export class TakeoffListComponent implements OnInit, AfterViewInit {
   }
 
   onReorder(e) {
-    let visibleRows = e.component.getVisibleRows(),
-      sourceData = e.itemData,
-      targetData = visibleRows[e.toIndex].data;
+    let visibleRows = e.component.getVisibleRows();
+    let sourceData = e.itemData;
+    let targetData = visibleRows[e.toIndex].data;
 
-    if (e.dropInsideItem) {
-      e.itemData.Head_ID = targetData.ID;
-      e.component.refresh();
-    } else {
-      let sourceIndex = this.items.indexOf(sourceData),
-        targetIndex = this.items.indexOf(targetData);
+    let sourceIndex = this.items.indexOf(sourceData);
+    let targetIndex = this.items.indexOf(targetData);
 
-      if (sourceData.Head_ID !== targetData.Head_ID) {
-        sourceData.Head_ID = targetData.Head_ID;
-        if (e.toIndex > e.fromIndex) {
-          targetIndex++;
-        }
-      }
-
-      this.items.splice(sourceIndex, 1);
-      this.items.splice(targetIndex, 0, sourceData);
-    }
+    this.items.splice(sourceIndex, 1);
+    this.items.splice(targetIndex, 0, sourceData);
   }
 }
