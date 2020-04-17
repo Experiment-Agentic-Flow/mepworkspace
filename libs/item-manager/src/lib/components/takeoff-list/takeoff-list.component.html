@@ -1,0 +1,24 @@
+<div class="takeoff-list" *transloco="let t; read: 'itemManager'">
+
+  <dx-tree-list
+    id="items"
+    [dataSource]="items"
+    keyExpr="id"
+    [showRowLines]="true"
+    [showBorders]="true"
+    focusedRowEnabled="true">
+    <dxo-sorting mode="none"></dxo-sorting>
+    <!-- <dxo-row-dragging
+      [onDragChange]="onDragChange"
+      [onReorder]="onReorder"
+      [allowReordering]="true"
+      [showDragIcons]="true">
+    </dxo-row-dragging> -->
+    <dxi-column dataField="name" caption="Description" width="32%"></dxi-column>
+    <dxi-column dataField="material" caption="Material" width="17%"></dxi-column>
+    <dxi-column dataField="jointType" caption="Install Type" width="17%"></dxi-column>
+    <dxi-column dataField="itemType" caption="Item Type" width="17%"></dxi-column>
+    <dxi-column dataField="manufacturer" caption="Manufaturer" width="17%"></dxi-column>
+  </dx-tree-list>
+
+</div>
