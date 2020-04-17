@@ -1,12 +1,11 @@
 <div class="takeoff-lists-view-container" *transloco="let t; read: 'itemManager'">
   <mep-item-list
-      listStyle="tile"
-      iconClass="folder"
-      title="{{ t('takeoffLists')}}"
-      [items]="takeoffLists$ | async"
+    listStyle="card"
+    title="{{ t('takeoffLists')}}"
+    [items]="takeoffLists$ | async"
   >
     <ng-template #itemIcon>
-      <div class="list-icon-tile"></div>
+      <div class="list-icon"></div>
     </ng-template>
   </mep-item-list>
 </div>
