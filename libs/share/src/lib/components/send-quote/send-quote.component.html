@@ -114,6 +114,9 @@ subject, enforcing unuiqueness w/directive-->
       <div class="field-label">{{t('message')}}</div>
       <textarea id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent" 
         (keyup)="textAreaKeyUp($event)" maxlength="5000"></textarea>
+      <div class="t-input-error-message" *ngIf="isQuoteMessageInvalid">
+        {{t('noMessageError')}}
+      </div>
     </div>
 
     <div class="additional-attachments">

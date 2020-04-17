@@ -21,6 +21,7 @@ export class SendQuoteComponent implements OnInit {
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
   editingSubject: boolean = false;
   isTranslationNeeded: boolean = true;
+  isQuoteMessageInvalid: boolean = false;
   sender: {name: string, email: string};
 
   vendorList;
@@ -37,6 +38,12 @@ export class SendQuoteComponent implements OnInit {
   }
 
   submitForm(form: NgForm){
+    this.isQuoteMessageInvalid = this.isTextAreaEmpty();
+
+    if(this.isQuoteMessageInvalid) {
+      return false;
+    }
+
     if(form.valid){
       this.sendQuote();
       return true;
@@ -199,6 +206,15 @@ export class SendQuoteComponent implements OnInit {
       textArea.value = (before + newText + after);
       textArea.selectionStart = textArea.selectionEnd = start + newText.length;
       textArea.focus();
-    }    
+    }   
+    
+    if(this.isQuoteMessageInvalid) {
+      this.isQuoteMessageInvalid = this.isTextAreaEmpty();
+    }
+  }
+
+  isTextAreaEmpty() : boolean {
+    let textArea = document.getElementById("send-quote-message") as HTMLInputElement;
+    return textArea.value.trim() ? false : true;
   }
 }
