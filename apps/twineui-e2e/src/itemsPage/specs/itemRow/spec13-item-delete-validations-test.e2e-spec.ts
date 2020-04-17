@@ -1,13 +1,15 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { ItemsPage } from "../pages/items-page.page";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { ItemsPageGlobals } from "../../globals/items-page-global";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { browser } from "protractor";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
+
+const jsonItems = require('../../../itemsPage/testData/data.json');
 
 describe("Item Delete validations", () => {
 

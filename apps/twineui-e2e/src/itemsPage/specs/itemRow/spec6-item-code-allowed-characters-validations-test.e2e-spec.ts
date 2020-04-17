@@ -1,14 +1,15 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { browser, protractor } from "protractor";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { ItemsPage } from "../pages/items-page.page";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { browserWaitUntilVisibilityOf } from "../../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
-const jsonCommon = require('../../common/testData/data.json');
+
+const jsonCommon = require('../../../common/testData/data.json');
 
 describe("Item code allowed characters validations", () => {
 
