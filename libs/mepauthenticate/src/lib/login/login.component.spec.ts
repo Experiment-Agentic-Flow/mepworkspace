@@ -40,7 +40,7 @@ describe('LoginComponent', () => {
     get consumerKey() { return; },
     get productId() { return; },
     loginAuthViaTpass(a, b) { return of('ab') },
-    isSessionValid(x) { return of() }
+    isSessionValid(x) { return of( {'accesstoken': 'token'} ) }
   }
 
   beforeEach(async(() => {
