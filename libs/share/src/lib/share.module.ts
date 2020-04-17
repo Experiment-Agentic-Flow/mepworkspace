@@ -5,15 +5,15 @@ import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus.directive';
-import { TranslocoModule } from '@ngneat/transloco';
 import { ColorSelectorService } from './services/colorselector.service';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { NavigationBreadcrumbsComponent } from './components/navigation-breadcrumbs/navigation-breadcrumbs.component'
-import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
+import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component'
 import { ItemListComponent } from './components/item-list/item-list.component';
-import { ItemListCardComponent } from './components/item-list/list-card/list-card.component';
- 
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -21,13 +21,10 @@ import { ItemListCardComponent } from './components/item-list/list-card/list-car
     TranslocoModule,
     DxButtonModule,
     DxPopupModule,
+    TranslocoLocaleModule.init(),
     FormsModule],
-  exports: [
-    ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, 
-    NavigationBreadcrumbsComponent, NavigationSidebarComponent, ItemListComponent, ItemListCardComponent
-  ],
-  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, 
-    NavigationSidebarComponent, ItemListComponent, ItemListCardComponent],
+  exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, NavigationSidebarComponent, ItemListComponent],
+  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, NavigationSidebarComponent,ItemListComponent],
   providers: [ColorSelectorService]
 
 })
