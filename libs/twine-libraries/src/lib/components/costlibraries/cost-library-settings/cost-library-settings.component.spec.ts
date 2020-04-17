@@ -23,7 +23,7 @@ import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
 import { HttpErrorResponse } from '@angular/common/http';
 
-fdescribe(CostLibrarySettingsComponent.name, () => {
+describe(CostLibrarySettingsComponent.name, () => {
   let component: CostLibrarySettingsComponent;
   let fixture: ComponentFixture<CostLibrarySettingsComponent>;
 
