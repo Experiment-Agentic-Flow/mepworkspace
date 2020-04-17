@@ -1,7 +1,7 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
-import { ItemsPage } from "../pages/items-page.page";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();

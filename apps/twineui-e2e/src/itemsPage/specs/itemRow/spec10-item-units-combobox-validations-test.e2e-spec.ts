@@ -1,20 +1,21 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { ItemsPage } from "../pages/items-page.page";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { UnitsTablePage } from "../../unitsTable/pages/units-table.page";
-import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { ItemsPageGlobals } from "../../globals/items-page-global";
-import { UnitsTableGlobals } from "../../globals/units-table-globals";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { UnitsTablePage } from "../../../unitsTable/pages/units-table.page";
+import { SystemLevelTablePage } from "../../../systemLevelTable/pages/system-level-table.page";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
+import { UnitsTableGlobals } from "../../../globals/units-table-globals";
 import { browser, protractor } from "protractor";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
-const jsonItems = require('../../itemsPage/testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
+
+const jsonItems = require('../../../itemsPage/testData/data.json');
+const jsonCommon = require('../../../common/testData/data.json');
 
 describe("Units dropdown field validations", () => {
 

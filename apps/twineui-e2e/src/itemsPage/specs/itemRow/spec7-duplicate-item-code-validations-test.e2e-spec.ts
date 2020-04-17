@@ -1,15 +1,15 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { browser, protractor } from "protractor";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { ItemsPage } from "../pages/items-page.page";
-import { ItemsPageGlobals } from "../../globals/items-page-global";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 
-const jsonItems = require('../../itemsPage/testData/data.json');
+const jsonItems = require('../../../itemsPage/testData/data.json');
 
 describe("Duplicate item code validations", () => {
 
