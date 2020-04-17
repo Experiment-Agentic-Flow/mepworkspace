@@ -7,6 +7,7 @@ export interface IFeatureToggle {
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TRUEST_ITEMMANAGER: boolean;
+  TruEst_TakeoffListMgmt: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -19,6 +20,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TRUEST_ITEMMANAGER: boolean;
+  TruEst_TakeoffListMgmt: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -30,5 +32,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_MCAA_Labor: false,
   TruEst_Schedule_Items: false,
   TruEst_Takeoff_FullPricing: false,
-  TRUEST_ITEMMANAGER: false
+  TRUEST_ITEMMANAGER: false,
+  TruEst_TakeoffListMgmt: false
 }

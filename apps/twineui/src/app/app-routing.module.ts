@@ -1,11 +1,12 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-import { LoginComponent } from '@hcworkspace/mepauthenticate';
+import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
 import { librariesRoutes } from '@hcworkspace/twine-libraries';
 import { estimatingRoutes } from '@hcworkspace/twine-estimate';
+import { WbsCreateComponent, WbsComponent } from '@hcworkspace/work-breakdown-structures';
 
 // For development experimentation.
 import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
@@ -18,7 +19,10 @@ const appRoutes: Routes = [
   { path: '', children: [...librariesRoutes] , canActivate: [TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard]},
   { path: 'login', component: LoginComponent },
   { path: 'login/:code', component: LoginComponent },
-  { path: 'libraries', children: [...librariesRoutes] },
+  { path: 'libraries', children: [
+    ...librariesRoutes,
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }] },
   { path: 'estimates', children: [...estimatingRoutes] },
   { path: 'error', component: LicenseErrorsComponent },
   // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.

@@ -224,6 +224,20 @@ describe(FilterComboBoxComponent.name, () => {
     expect(event.stopPropagation).toHaveBeenCalled();
     });
 
+    it('should check click1', () => { 
+      let spy = spyOn(component.clearFilter , 'emit'); 
+      component.cancelFilter(); 
+      fixture.detectChanges(); 
+      expect(spy).toHaveBeenCalledWith(component.filterSource.displayName); 
+    }); 
+
+    it('should check click2', () => { 
+      component.setClearAndFocus(); 
+      fixture.detectChanges(); 
+      expect(component.clearSearch).toBeTruthy(); 
+    }); 
+
+
    
 
     // Auto test will cover user interaction

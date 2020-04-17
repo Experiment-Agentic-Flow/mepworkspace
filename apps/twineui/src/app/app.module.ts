@@ -57,6 +57,7 @@ import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
+import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
 import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
 import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
 
@@ -93,6 +94,7 @@ const env = browserWindow['__environment'] || {}
     LoggerModule.forRoot(loggerConfig),
     TwineLibrariesModule,
     TwineEstimateModule,
+    WorkBreakdownStructuresModule,
     TeklalicenseModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
