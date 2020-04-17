@@ -7,6 +7,7 @@ import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-item-manager',
@@ -16,13 +17,12 @@ import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.mod
 export class ItemManagerComponent implements OnInit {
   alive = true;
   activeElement: string;  
-  isBenignClick: boolean; // clicks that are "OK" that should not deactive items, folders, modals (like when click delete button etc)
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  showList = false;
+  showAddNewButton = false;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
   activeArea: ActiveArea;
@@ -35,7 +35,6 @@ export class ItemManagerComponent implements OnInit {
         name: this.translocoService.translate('sidebar.itemLibrary'),
         area: ActiveArea.ItemLibrary,
         childElements: []
-        
       },
       {
         path: "takeofflists",
@@ -47,9 +46,6 @@ export class ItemManagerComponent implements OnInit {
   }
 
   ngOnInit() {
-
-   
-
     this.itemManagerFacade.currentFolderInfo$
       .pipe(takeWhile(() => this.alive))
       .subscribe(ItemManagerObject => {
@@ -59,13 +55,16 @@ export class ItemManagerComponent implements OnInit {
     this.itemManagerFacade.activeArea$.pipe(
       takeWhile(() => this.alive))
       .subscribe((activeArea) => {
-        this.showList = activeArea === ActiveArea.ItemLists;
+        this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
       });
   }
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.subscribe((selectedItem) => {
+    componentReference.itemSelected.pipe(
+      takeWhile(() => this.alive)
+    )
+    .subscribe((selectedItem) => {
       this.activeElement = selectedItem;
     });
   }
@@ -91,7 +90,7 @@ export class ItemManagerComponent implements OnInit {
   }
 
   deleteButtonClick() {
-    this.isBenignClick = true;
+    this.activeComponent.deleteItem();
   }
 
   newFolderButtonClick() {
