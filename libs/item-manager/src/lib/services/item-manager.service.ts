@@ -19,7 +19,7 @@ export class ItemManagerService {
       { id: "7", name: "Carbon Steel, Galv, Std Wt, Groove" },
       { id: "8", name: "PVC, DWV, SDR35, Gasket" },
       { id: "9", name: "Copper, Type L, Press" },
-      { id: "10", name: "Malleable Iron, Black, 150#, Thread" }
+      { id: "10", name: "Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove" }
   ]
 
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }

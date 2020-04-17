@@ -1,22 +1,27 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ContentChild, TemplateRef, ViewEncapsulation } from '@angular/core';
 
 @Component({
   selector: 'mep-item-list',
   templateUrl: './item-list.component.html',
-  styleUrls: ['./item-list.component.scss']
+  styleUrls: ['./item-list.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
 export class ItemListComponent implements OnInit {
-  @Input() listStyle: string; /* can only be 'card' or 'tile */
+  @Input() listStyle: string = 'card' || 'tile';
+  @Input() iconClass: string = '' || 'folder' || 'list'
   @Input() items: any[];
   @Input() activeElement: string;
   @Input() title: string;
-  @Input() cssClass: string = 'folder' || 'list';
-  @Output() setActiveElement = new EventEmitter(); //emits an event with item.id when an item is selected
-  constructor() {}
+  @Output() selectedItemChanged = new EventEmitter(); //emits an event with item.id when an item is selected
+  @ContentChild('itemIcon',{static: false}) iconTemplateRef: TemplateRef<any>;
+  
+  constructor() {
+    this.iconClass = ''
+  }
 
   ngOnInit() {}
 
-  selectActiveElement = (selectedItemId: string) => this.setActiveElement.emit(selectedItemId);
+  itemSelected = (selectedItemId: string) => this.selectedItemChanged.emit(selectedItemId);
 
   get isCardView() {
     return this.listStyle === 'card';
