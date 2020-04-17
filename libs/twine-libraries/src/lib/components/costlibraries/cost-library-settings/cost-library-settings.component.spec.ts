@@ -20,8 +20,10 @@ import { SimpleChange } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
+import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
+import { HttpErrorResponse } from '@angular/common/http';
 
-describe(CostLibrarySettingsComponent.name, () => {
+fdescribe(CostLibrarySettingsComponent.name, () => {
   let component: CostLibrarySettingsComponent;
   let fixture: ComponentFixture<CostLibrarySettingsComponent>;
 
@@ -36,6 +38,12 @@ describe(CostLibrarySettingsComponent.name, () => {
       },
     };
 
+    const costCenterServiceStub=<any>{
+      update(id, patch) {
+        return of([]);
+      }
+    }
+
     TestBed.configureTestingModule({
       imports: [FormsModule, HttpClientTestingModule, RouterTestingModule, TwineCommonModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       // Don't declare TwineCommonModule's components here
@@ -44,7 +52,9 @@ describe(CostLibrarySettingsComponent.name, () => {
       ],
       providers: [
         { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costlibraries" } },
-        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub }
+        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
+        { provide: CostCenterService, useFactory: () => costCenterServiceStub }
+
       ]
     })
       .compileComponents();
@@ -289,15 +299,21 @@ describe(CostLibrarySettingsComponent.name, () => {
 
   });
 
-  xit('Should Close Panel', () => {
+  it('Should Close Panel', () => {
     component.name.value = 'value';
-    component.name.errorCode = '';
-    //component.onPanelClose();
+    component.name.errorCode = 'fieldMustBeMoreChars';
     let spy = spyOn(component.name, 'revertToOriginal');
 
+    component.onSidePanelClose();
+    expect(spy).toHaveBeenCalled();
+
+    spy = spyOn(component.centerName, 'revertToOriginal');
+
     component.name.value = '';
-    component.name.errorCode = 'fieldMustBeMoreChars';
-    //component.onPanelClose();
+    component.name.errorCode='';
+    component.centerName.errorCode = 'fieldMustBeMoreChars';
+   
+    component.onSidePanelClose();
     expect(spy).toHaveBeenCalled();
   });
 
@@ -307,5 +323,94 @@ describe(CostLibrarySettingsComponent.name, () => {
     component.cantDisableWarned();
     fixture.detectChanges();
     //expect(spy).toHaveBeenCalled();
+  })
+
+  it('Should validate center Rename on blur',()=>{
+    expect(component.validateCenterRenameBlur()).toBeFalsy();
+    expect(component.centerName.errorCode).toBe('fieldIsRequired');
+
+    let costCenter = new CostCenterVM();
+    costCenter.id = '1';
+    costCenter.name = "CostCenter1";
+    costCenter.libraryId = "L1";
+    costCenter.order = 1;
+    component.library.costCenters = new Array<CostCenterVM>();
+    component.library.costCenters.push(costCenter);
+
+    component.centerName.setInitialValue('new');
+    component.centerName.value="CostCenter1";
+    component.editingCenterId ='2';
+    expect(component.validateCenterRenameBlur()).toBeFalsy();
+    expect(component.centerName.errorCode).toBe('costCenterAlreadyExists');
+
+    component.centerName.value="new center";
+    expect(component.validateCenterRenameBlur()).toBeTruthy();
+
+  })
+
+  it('On double click',()=>{
+    component.centerName.value='';
+    component.centerName.errorCode='fieldMustBeMoreChars';
+    
+    let costCenter = new CostCenterVM();
+    costCenter.id = '1';
+    costCenter.name = "CostCenter1";
+    costCenter.libraryId = "L1";
+    costCenter.order = 1;
+
+    component.onDoubleClick(costCenter);
+
+    component.centerName.value='value';
+    component.centerName.errorCode='';
+    component.onDoubleClick(costCenter);
+
+  })
+
+  it('On Editor Focus out',()=>{
+    component.centerName.value='value';
+    component.centerName.errorCode='';
+
+    component.centerName.setInitialValue('new');
+    component.centerName.value="Test";
+    component.onEditorFocusOut();
+
+    component.centerName.setInitialValue('new');
+    component.centerName.value="new";
+    component.onEditorFocusOut();
+    expect(component.editingCenterId).toBe(undefined);
+  })
+
+  it('On applying changes',()=>{
+    component.centerName.value='';
+    component.centerName.errorCode='fieldMustBeMoreChars';
+    fixture.detectChanges();
+    component.applyChanges();
+    
+    let costcenter=new CostCenterDto();
+    costcenter.id='1';
+    costcenter.name='costcenter';
+    costcenter.libraryId='1';
+
+    let costCenterService = TestBed.get(CostCenterService);
+    let spy = spyOn(costCenterService, 'update');
+    spy.and.returnValue(of(costcenter));
+    var dummyElement = document.createElement('panel');
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement);
+
+    component.centerName.value='test';
+    component.centerName.setInitialValue('test');
+    component.centerName.errorCode='';
+    component.applyChanges();
+
+    component.centerName.setInitialValue('new');
+    component.centerName.value='test';
+    let spyEmit=spyOn(component.costCenterRenamed,'emit');
+    component.applyChanges();
+    expect(spyEmit).toHaveBeenCalled();
+    expect(component.editingCenterId).toBe(undefined);
+    
+    spy.and.returnValue(of(new HttpErrorResponse({status:409})));
+    component.applyChanges();
+
   })
 });
