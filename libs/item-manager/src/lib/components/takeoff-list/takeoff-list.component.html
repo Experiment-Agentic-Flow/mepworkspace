@@ -6,19 +6,20 @@
     keyExpr="id"
     [showRowLines]="true"
     [showBorders]="true"
-    focusedRowEnabled="true">
+    focusedRowEnabled="true"
+    (onFocusedRowChanging)="onFocusedRowChanging($event)">
     <dxo-sorting mode="none"></dxo-sorting>
-    <!-- <dxo-row-dragging
+    <dxo-row-dragging
       [onDragChange]="onDragChange"
       [onReorder]="onReorder"
       [allowReordering]="true"
       [showDragIcons]="true">
-    </dxo-row-dragging> -->
-    <dxi-column dataField="name" caption="Description" width="32%"></dxi-column>
-    <dxi-column dataField="material" caption="Material" width="17%"></dxi-column>
-    <dxi-column dataField="jointType" caption="Install Type" width="17%"></dxi-column>
-    <dxi-column dataField="itemType" caption="Item Type" width="17%"></dxi-column>
-    <dxi-column dataField="manufacturer" caption="Manufaturer" width="17%"></dxi-column>
+    </dxo-row-dragging>
+    <dxi-column dataField="name" caption="{{t('description')}}" width="32%"></dxi-column>
+    <dxi-column dataField="material" caption="{{t('material')}}" width="17%"></dxi-column>
+    <dxi-column dataField="jointType" caption="{{t('installType')}}" width="17%"></dxi-column>
+    <dxi-column dataField="itemType" caption="{{t('itemType')}}" width="17%"></dxi-column>
+    <dxi-column dataField="manufacturer" caption="{{t('manufacturer')}}" width="17%"></dxi-column>
   </dx-tree-list>
 
 </div>
