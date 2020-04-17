@@ -31,7 +31,7 @@ import { of } from "rxjs"
 import { MoreKeys } from "../../../common/MoreMenuComponent"
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs"
 
-fdescribe(ItemRowContainerComponent.name, () => {
+describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
   const descriptionText = "Concrete Slab";
