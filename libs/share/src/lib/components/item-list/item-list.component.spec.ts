@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemListComponent } from './item-list.component';
 import { Component } from '@angular/core';
+import { By } from '@angular/platform-browser';
 
 describe('ItemListComponent', () => {
   let component: ItemListComponent;
@@ -68,7 +69,7 @@ describe('ItemListComponent', () => {
     component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
     component.listStyle = "tile";
     component.iconClass = "list";
-
+    component.displayName = ""
     fixture.detectChanges();
 
     const listItem = fixture.debugElement.nativeElement.querySelector('.list-item-tile');
@@ -79,7 +80,18 @@ describe('ItemListComponent', () => {
     expect(listItemIcon).toBeTruthy();
   });
 
-  it('should emit the item id when an item is selected', () => {
+  it('should display the item text using the display name provided', () => {
+    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
+    component.listStyle = "tile";
+    component.iconClass = "list";
+    component.displayName = "name"
+    fixture.detectChanges();
+
+    const itemText = fixture.debugElement.query(By.css('.item-text')).nativeElement.textContent.trim();
+    expect(itemText).toBe('item');
+  });
+
+  it('should emit the item when an item is selected', () => {
     component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
     component.listStyle = "card";
     component.iconClass = "list";
@@ -90,6 +102,6 @@ describe('ItemListComponent', () => {
     const listItem = fixture.debugElement.nativeElement.querySelector('.list-item.list-item-card');
     listItem.click();
 
-    expect(component.selectedItemChanged.emit).toHaveBeenCalled();
+    expect(component.selectedItemChanged.emit).toHaveBeenCalledWith({ name: 'item', id: '1001', sortOrder: 1});
   });
 });
