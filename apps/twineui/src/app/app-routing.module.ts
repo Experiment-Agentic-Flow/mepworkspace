@@ -11,6 +11,7 @@ import { WbsCreateComponent, WbsComponent } from '@hcworkspace/work-breakdown-st
 // For development experimentation.
 import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
 import { TwineFeatureGuard } from './services/twine-feature.guard';
+import { UnitComponent } from '@hcworkspace/units';
 
 const appRoutes: Routes = [
 
@@ -23,6 +24,7 @@ const appRoutes: Routes = [
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }] },
   { path: 'estimates', children: [...estimatingRoutes] },
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }
   // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
   // { path: '**', redirectTo: 'libraries' },
 ];
