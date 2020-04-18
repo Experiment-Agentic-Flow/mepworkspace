@@ -58,6 +58,7 @@ import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
 import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
+import { UnitsModule } from '@hcworkspace/units';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -92,6 +93,7 @@ const env = browserWindow['__environment'] || {}
     TwineLibrariesModule,
     TwineEstimateModule,
     WorkBreakdownStructuresModule,
+    UnitsModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),

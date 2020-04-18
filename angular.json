@@ -1773,6 +1773,34 @@
           "styleext": "scss"
         }
       }
+    },
+    "units": {
+      "projectType": "library",
+      "root": "libs/units",
+      "sourceRoot": "libs/units/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/units/tsconfig.lib.json", "libs/units/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/units/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/units/src/test.ts",
+            "tsConfig": "libs/units/tsconfig.spec.json",
+            "karmaConfig": "libs/units/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
