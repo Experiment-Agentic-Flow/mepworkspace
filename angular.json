@@ -1004,6 +1004,7 @@
               "libs/twine-libraries/src/lib/common/directives/on-keys/**/*.ts",
               "libs/twine-libraries/src/lib/common/localization/**/*.ts",
               "libs/twine-libraries/src/lib/common/autoComplete/**/*.ts",
+              "libs/twine-libraries/src/lib/components/extensions/**/*.ts",
               "libs/twine-libraries/src/lib/common/directives/text-input/**/*.ts"
             ]
           }
