@@ -61,24 +61,33 @@ xdescribe(WbsRowComponent.name, () => {
     wt1.name = 'des';
     wt1.wbses = []; 
 
+    let wbs = new WbsVM();
+    wbs.id = '3';
+    wbs.code = '00Trump';
+    wbs.name = 'Agent Orange';
+    wbs.wbsType = wt;
+    wbs.parent=new WbsVM();
+    wbs.parent.id='abc';
+
     let wbs1 = new WbsVM();
-    wbs1.id = '1';
+    wbs1.id = '01';
     wbs1.code = '00Trump';
     wbs1.name = 'Agent Orange';
     wbs1.wbsType = wt;
     wbs1.parent=new WbsVM();
     wbs1.parent.id='abc';
+    wbs1.parent=wbs;
     wt.wbses.push(wbs1);
     wt1.wbses.push(wbs1);
     //comp.library.systemWbses.push(wbs1);
 
     let wbs2 = new WbsVM();
-    wbs2.id = '2';
+    wbs2.id = '02';
     wbs2.code = '007';
     wbs2.name = 'James Bond';
-    wbs2.wbsType = wt;
+    wbs2.wbsType = wt1;
     wbs2.parent=new WbsVM();
-    wbs2.parent=wbs2;
+    wbs2.parent=wbs;
     wbs2.parent.code='des';
     wt.wbses.push(wbs2);
     wt1.wbses.push(wbs2);
@@ -87,15 +96,25 @@ xdescribe(WbsRowComponent.name, () => {
     wt.wbsHierarchy.wbsTypes= [{...wt},{...wt1}];
     comp.wbsType={...wt};
     comp.item = new ItemVM();
-    comp.item.wbses = { 'abc': wbs1, 'des':wbs2 };
+    comp.item.wbses = { 'abc': wbs1, 'des': wbs2};
     //let wbses = comp.wbses; //force creation of the internal (private) structures
 
     fixture.detectChanges();
+    comp.ngOnChanges({item: new SimpleChange(undefined,undefined,undefined)});
+    comp.ngOnChanges({item: new SimpleChange(undefined,true,undefined)});
   });
 
+ 
   it('should create', () => {
     expect(comp).toBeTruthy();
   });
+
+  it('should call ngOninit',()=>{
+    comp.collapseChildWbsLists=new Subject();
+    spyOn(comp.collapseChildWbsLists,'next').and.callThrough();
+    //comp.collapseChildWbsLists.next();
+    comp.ngOnInit();
+  })
 
   it('should have default UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
@@ -115,18 +134,6 @@ xdescribe(WbsRowComponent.name, () => {
 
     helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
   });
-
-  it('should call ngOninit',()=>{
-    comp.collapseChildWbsLists=new Subject();
-    spyOn(comp.collapseChildWbsLists,'next').and.callThrough();
-    //comp.collapseChildWbsLists.next();
-    comp.ngOnInit();
-  })
-
-  it('Should check ngOnChanges',()=>{
-    comp.ngOnChanges({item: new SimpleChange(undefined,undefined,undefined)});
-    comp.ngOnChanges({item: new SimpleChange(undefined,true,undefined)});
-  })
 
   it('should select a choice from the dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
@@ -161,7 +168,7 @@ xdescribe(WbsRowComponent.name, () => {
     let wbsinput = document.getElementById(`wbs${comp.wbses[0].wbsType.id}`);
     expect(wbsinput).toBeTruthy();
     expect(wbsinput.innerText == '').toBeTruthy();
-    expect(!comp.item.wbses['abc'] || !comp.item.wbses['abc'].id).toBeTruthy();
+    expect(!comp.item.wbses['abc'] || !comp.item.wbses['abc'].id).toBeFalsy();
   });
 
   it('should filter wbs on typing',()=>{
@@ -178,7 +185,6 @@ xdescribe(WbsRowComponent.name, () => {
 
   it('Should move along the list on key up and down',()=>{
     const helper = new TestHelper(fixture.debugElement);
-    let id='1';
     comp.initDropDown({cancelBubble:false,stopPropagation:()=>{}}as MouseEvent, '1');
     //comp.filterWbs(id);
     fixture.detectChanges();
@@ -245,5 +251,5 @@ xdescribe(WbsRowComponent.name, () => {
     comp.loseFocus({}as FocusEvent,'1');
     expect(spy).toHaveBeenCalled();
   })
-  // TODO: More? Hierarchical?
-});
+//   // TODO: More? Hierarchical?
+ });
