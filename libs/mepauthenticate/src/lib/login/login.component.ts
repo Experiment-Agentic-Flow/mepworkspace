@@ -25,7 +25,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.credentialService.isSessionValid('').pipe(
       takeWhile(() => this.alive)
     ).subscribe(response => {
-      if (response) {
+      if (response && response.accessToken !== "") {
         this.appApi.validAuthentication$.pipe(
           take(1)
         ).subscribe(v => {
