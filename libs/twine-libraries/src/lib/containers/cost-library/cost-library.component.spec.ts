@@ -744,6 +744,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('Should add cost center', () => {
+    component.library=new LibraryDataVM();
     component.costCenterInput.value = "";
     let result = component.addCostCenter();
     expect(result).toBeUndefined();

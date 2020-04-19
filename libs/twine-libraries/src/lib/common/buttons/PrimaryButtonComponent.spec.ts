@@ -32,6 +32,7 @@ describe(PrimaryButtonComponent.name, () => {
     fixture = TestBed.createComponent(PrimaryButtonComponent);
     component = fixture.componentInstance;
     component.id = "pb";
+    component.ngOnInit();
     fixture.detectChanges();
   });
 
