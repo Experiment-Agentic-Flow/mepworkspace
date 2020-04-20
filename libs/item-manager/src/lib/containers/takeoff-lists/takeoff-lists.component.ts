@@ -71,4 +71,8 @@ export class TakeoffListsComponent implements OnInit, AfterViewInit, ItemManager
     this.modal.instance.hide();
   }
 
+  onModalHidden(event) {
+    this.modalParameters.input = null;
+  }
+
 }
