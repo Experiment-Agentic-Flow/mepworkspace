@@ -40,7 +40,7 @@ export class CreateNewLibraryUtil {
     await costLibraryCreationPage.clickCostLibraryCreateButton();
   };
 
-  public async createNewLibrary() {
+  public async createNewLibraryWithNoWBSAndCC() {
     await browser.sleep(2000);
     await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.getCostLibraryName();
@@ -52,7 +52,7 @@ export class CreateNewLibraryUtil {
   public async createNewCostCategoryAndAssignItToACLItem() {
     await costTypeTablePage.createACostCategory();
     await costTypeTablePage.clickBreadcrumb();
-    await this.createNewLibrary();
+    await this.createNewLibraryWithNoWBSAndCC();
     await itemsPage.addItem(0);
     await itemsPage.assignUnassignCostCategoryToAnItem(0);
     await itemsPage.clickBreadCrumb();
@@ -62,6 +62,7 @@ export class CreateNewLibraryUtil {
   public async createNewLibraryWithAWBS() {
     await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.enterCostLibraryname();
+    await costLibraryCreationPage.getCostLibraryName();
     await costLibraryCreationPage.selectDeselectAWBSChip(0);
     await costLibraryCreationPage.clickCostLibraryCreateButton();
   };

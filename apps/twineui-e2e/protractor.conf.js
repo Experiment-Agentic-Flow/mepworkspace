@@ -79,7 +79,7 @@ exports.config = {
         // "./src/**/specs/spec4-newly-created-cl-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec5-cl-online-offline-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec6-cl-delete-cofirmation-modal-test.e2e-spec.ts",
-        // "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts"
+        // "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts",
 
         /***************************** System Level Tables *****************************/
         
@@ -113,21 +113,21 @@ exports.config = {
 
         /***************************** CL Item Row *****************************/
         
-        './src/**/specs/itemRow/spec1-add-item-button-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec2-blank-item-code-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec3-add-new-item-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec10-item-units-combobox-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec12-item-more-button-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec13-item-delete-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec14-item-undo-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec15-item-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec1-add-item-button-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec2-blank-item-code-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec3-add-new-item-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec10-item-units-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec12-item-more-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec13-item-delete-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec14-item-undo-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec15-item-duplicate-validations-test.e2e-spec.ts',
 
         /***************************** Estimate Creation Wizard *****************************/
         

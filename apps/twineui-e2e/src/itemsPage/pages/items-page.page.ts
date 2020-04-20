@@ -4,6 +4,7 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
+import { async } from "q";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonItems = require('../../itemsPage/testData/data.json');
@@ -54,6 +55,7 @@ export class ItemsPage {
   wbsCombobox = element.all(by.className("wbs-cell"));
   wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
   wbsDropdownListItem = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
+  wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='panelWbsTypes-']"));
   
 
   public async getBreadCrumbCLNameText(): Promise<string> {
@@ -666,5 +668,14 @@ export class ItemsPage {
     await this.wbsDropdownListItem.get(listItemIndex).click();
     await browser.sleep(2000);
   };
+
+  public async getListOFAddedWBSesFromTheWBSContainer(): Promise<string[]> {
+    const arr = await [];
+    await this.wbsChipText.each(async(chip) => {
+      const text = await chip.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  }
 
 }

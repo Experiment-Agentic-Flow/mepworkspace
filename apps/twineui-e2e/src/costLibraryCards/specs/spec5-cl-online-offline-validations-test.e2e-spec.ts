@@ -16,8 +16,7 @@ describe("CL online/offline validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
-    await itemsPage.clickBreadCrumb();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSAndCC();
   });
 
   afterAll(async () => {
