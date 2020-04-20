@@ -1,13 +1,12 @@
 import { ActiveArea } from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-item-manager',
@@ -16,19 +15,17 @@ import { Observable } from 'rxjs';
 })
 export class ItemManagerComponent implements OnInit {
   alive = true;
-  //activeElement: string;
+  activeElement: string;
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
   showAddNewButton = false;
-  showDropDown = false;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
   activeArea: ActiveArea;
   activeComponent: ItemManagerChildComponent;
-  selectedItemId$ : Observable<string>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     this.navDataItems = [
@@ -44,9 +41,7 @@ export class ItemManagerComponent implements OnInit {
         area: ActiveArea.TakeoffLists,
         childElements: []
       }
-    ];
-
-    this.selectedItemId$ = itemManagerFacade.selectedItemId$;
+    ]
   }
 
   ngOnInit() {
@@ -60,18 +55,19 @@ export class ItemManagerComponent implements OnInit {
       takeWhile(() => this.alive))
       .subscribe((activeArea) => {
         this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
-        this.showDropDown = activeArea === ActiveArea.ItemLibrary;
       });
   }
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.pipe(
-      takeWhile(() => this.alive)
-    )
-    .subscribe((selectedItem) => {
-      //this.activeElement = selectedItem;
-    });
+    if (componentReference.itemSelected) {
+      componentReference.itemSelected.pipe(
+        takeWhile(() => this.alive)
+      )
+        .subscribe((selectedItem) => {
+          this.activeElement = selectedItem;
+        });
+    }
   }
 
   ngOnDestroy() {
@@ -108,9 +104,5 @@ export class ItemManagerComponent implements OnInit {
 
   setSelectedNavSideBarItem($event) {
     this.itemManagerFacade.setSelectedArea($event);
-  }
-
-  newButtonClick() {
-    this.activeComponent.addItem("folder");
   }
 }
