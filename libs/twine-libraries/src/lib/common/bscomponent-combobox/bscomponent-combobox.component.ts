@@ -206,6 +206,10 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     }
   }
 
+  restrictDropDownClose(event) {
+    event.stopPropagation();
+  }
+
   private  _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
