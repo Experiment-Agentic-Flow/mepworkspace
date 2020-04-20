@@ -28,7 +28,7 @@ export class ItemManagerEffects {
         })
       )
     })
-  ))
+  ));
 
   saveFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.saveFolder.type),
@@ -45,7 +45,7 @@ export class ItemManagerEffects {
         })
       );
     })
-  ))
+  ));
 
   editFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.editFolder.type),
@@ -66,7 +66,7 @@ export class ItemManagerEffects {
   loadTakeoffLists$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadTakeoffLists.type),
     concatMap(action => {
-      return  this.itemManagerService.loadTakeoffLists().pipe(
+      return this.itemManagerService.loadTakeoffLists().pipe(
         map(takeoffLists => {
           return ItemManagerActions.loadTakeoffListsSuccess(takeoffLists);
         }),
@@ -79,4 +79,19 @@ export class ItemManagerEffects {
     })
   ));
 
+  addTakeoffList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.addTakeoffList),
+      concatMap(action => {
+       return this.itemManagerService.saveTakeoffList(action.payload).pipe(
+         map(takeoffList => {
+           return ItemManagerActions.addTakeoffListSuccess(takeoffList);
+         }),
+         catchError(_ => {
+           return of(
+             ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
+           );
+         })
+       );
+      })
+  ));
 }

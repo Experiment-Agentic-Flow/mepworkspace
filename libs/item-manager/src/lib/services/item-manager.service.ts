@@ -43,4 +43,12 @@ export class ItemManagerService {
       catchError(()=> of(this.mockTakeoffListData)),
     );
   }
+
+  saveTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {
+    return this.httpClient.post<TakeoffList>(`${this.config.itemManagerURI}/takeofflist`, takeoffList)
+  }
+
+  editTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {
+    return this.httpClient.put<TakeoffList>(`${this.config.itemManagerURI}/takeofflist`, takeoffList)
+  }
 }

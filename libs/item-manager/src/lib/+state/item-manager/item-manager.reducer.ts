@@ -2,6 +2,7 @@ import {ActiveArea} from '../../models/active-area';
 import {TakeoffList} from '../../models/takeoff-list.model';
 import {ItemManagerObject} from './../../models/item-manager.model';
 import {
+  addTakeoffListSuccess,
   editFolderSuccess,
   ItemManagerActionsUnion,
   loadFolderSuccess,
@@ -93,6 +94,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         selectedItemId: action.payload
+      };
+      break;
+    }
+
+    case addTakeoffListSuccess.type: {
+      state = {
+        ...state,
+        takeoffLists: [...state.takeoffLists, action.payload]
       };
       break;
     }

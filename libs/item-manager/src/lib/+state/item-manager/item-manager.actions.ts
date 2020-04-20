@@ -1,4 +1,4 @@
-import {ActiveArea} from '../../models/active-area';
+import { TakeoffList } from '../../models/takeoff-list.model';
 import { ItemManagerObject, Origin, Discriminator } from './../../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 
@@ -62,18 +62,32 @@ export const loadTakeoffListsFailed = createAction(
     (payload: any) => ({payload})
 );
 
+export const addTakeoffList = createAction (
+    '[ItemManager] Add TakeoffList',
+    (payload: TakeoffList) => ({payload})
+);
+
+export const addTakeoffListSuccess = createAction (
+    '[ItemManager] Add TakeoffList Success',
+    (payload: TakeoffList) => ({payload})
+);
+
+export const addTakeoffListFailed = createAction (
+    '[ItemManager] Add TakeoffList Error',
+    (payload: any) => ({payload})
+);
 
 export const editTakeoffList = createAction (
     '[ItemManager] Edit TakeoffList',
-    (payload: ItemManagerObject) => ({payload})
+    (payload: TakeoffList) => ({payload})
 );
 
 export const editTakeoffListSuccess = createAction (
     '[ItemManager] Edit TakeoffList Success',
-    (payload: ItemManagerObject) => ({payload})
+    (payload: TakeoffList) => ({payload})
 );
 
-export const editTakeoffListError = createAction (
+export const editTakeoffListFailed = createAction (
     '[ItemManager] Edit TakeoffList Error',
     (payload: any) => ({payload})
 );
@@ -102,7 +116,10 @@ const allItemManagerActions = union({
   loadTakeoffListsSuccess,
   loadTakeoffListsFailed,
   setActiveArea,
-  setSelectedItem
+  setSelectedItem,
+  addTakeoffList,
+  addTakeoffListSuccess,
+  addTakeoffListFailed,
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

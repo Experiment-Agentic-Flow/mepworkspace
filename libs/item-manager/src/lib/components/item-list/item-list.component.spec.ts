@@ -1,11 +1,11 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ItemManagerListComponent } from './item-list.component';
+import { ItemListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 
-describe('ItemManagerListComponent', () => {
-  let component: ItemManagerListComponent;
-  let fixture: ComponentFixture<ItemManagerListComponent>;
+describe('ItemListComponent', () => {
+  let component: ItemListComponent;
+  let fixture: ComponentFixture<ItemListComponent>;
 
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
@@ -18,7 +18,7 @@ describe('ItemManagerListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ItemManagerListComponent],
+      declarations: [ItemListComponent],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub }
       ]
@@ -27,14 +27,14 @@ describe('ItemManagerListComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ItemManagerListComponent);
+    fixture = TestBed.createComponent(ItemListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(ItemManagerListComponent);
+    const fixture = TestBed.createComponent(ItemListComponent);
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();

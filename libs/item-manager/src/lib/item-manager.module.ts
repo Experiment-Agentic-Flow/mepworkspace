@@ -16,7 +16,7 @@ import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
-import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
+import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { RouterModule, Routes } from '@angular/router';
 import { TakeoffListManagementGuard } from './services/takeoff-list.guard';

@@ -43,8 +43,7 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.setSelectedItem(itemId));
   }
 
-  editTakeoffList(takeoffList: TakeoffList){
-    //todo
+  addTakeoffList(takeoffList: TakeoffList) {
+    this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
   }
-
 }
