@@ -11,7 +11,7 @@ import { SystemsPage } from "../../../src/libs/systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../src/libs/common/utils/browser-wait-helper.util";
 import { EstimatesPage } from "../../../src/libs/estimates/pages/estimates.page";
 
-describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
+describe('Verify UK Price Update', () => {
     const pricingUpdatePage = new PricingUpdatePage();
     const pricedItemsPage = new PricedItemsPage();
     const systemsPage = new SystemsPage();
@@ -71,7 +71,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
 
     beforeAll(async (done) => {
         await login();
-        await seeder.createEstimateWithNoDrawingUploadTakeoff(estimateName, dataArray,'luckins' );
+        await seeder.createEUEstimateWithNoDrawingUploadTakeoff(estimateName, dataArray,'luckins' );
         await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.navigateToSummaryPage();
@@ -93,10 +93,10 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     it('Test02 ensure that prices are updated correctly when "Update Prices" button is clicked', async () => {
         await pricingUpdatePage.clickShowDetailsLink();
         await pricingUpdatePage.clickUpdatePricesButton();
-
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['3.70']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['70.74']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['14.10']);
+        await browser.sleep(7000);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['70.74']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['14.10']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['3.70']);
     })
 
     it('Test03 ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
@@ -107,7 +107,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
 
     it('Test04 ensure that edited discount multiplier, net price are returned to default value when "Update Prices" button is clicked', async () => {
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual(['1.000']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['70.74']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['14.10']);
     })
 
     it('Test05 ensure that edited labor value is retained when "Update Prices" button is clicked', async () => {
@@ -131,9 +131,9 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     })
 
     it('Test09 ensure that when user clicks on to another page (Closeout, Takeoff, etc.) and return to Summary page, the indicator is no longer there', async () => {
-        await secondaryNavigationPage.clickSystemsLink();
-        await browserWaitUntilElementIsClickable(systemsPage.beginTakeoffButton, 120000);
-        await secondaryNavigationPage.clickSummaryLink();
+        await secondaryNavigationPage.clickTakeoffLink();
+        await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
+        await takeoffPage.navigateToSummaryPage();
         await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 120000);
         expect(await pricedItemsPage.isGridCellHighlighted(0)).toBeFalsy();
         expect(await pricedItemsPage.isGridCellHighlighted(1)).toBeFalsy();
