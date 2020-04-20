@@ -32,8 +32,8 @@ describe('ItemListComponent', () => {
 
     fixture.detectChanges();
 
-    const listContainer = fixture.debugElement.nativeElement.querySelector('.item-list-container');
-    const listTitle = fixture.debugElement.nativeElement.querySelector('.list-title');
+    const listContainer = fixture.debugElement.nativeElement.querySelector('.item-grid-container');
+    const listTitle = fixture.debugElement.nativeElement.querySelector('.grid-title');
     expect(listContainer).toBeFalsy();
     expect(listTitle).toBeFalsy();
   });
@@ -46,7 +46,7 @@ describe('ItemListComponent', () => {
 
     fixture.detectChanges();
 
-    const listWithTitle = fixture.debugElement.nativeElement.querySelector('.list-title');
+    const listWithTitle = fixture.debugElement.nativeElement.querySelector('.grid-title');
     expect(listWithTitle.textContent.trim()).toBe('Title');
   });
   
@@ -57,7 +57,7 @@ describe('ItemListComponent', () => {
 
     fixture.detectChanges();
 
-    const listItem = fixture.debugElement.nativeElement.querySelector('.list-item-card');
+    const listItem = fixture.debugElement.nativeElement.querySelector('.grid-item-card');
     expect(listItem).toBeTruthy();
     expect(listItem.id).toBe('1001');
 
@@ -72,7 +72,7 @@ describe('ItemListComponent', () => {
     component.displayName = ""
     fixture.detectChanges();
 
-    const listItem = fixture.debugElement.nativeElement.querySelector('.list-item-tile');
+    const listItem = fixture.debugElement.nativeElement.querySelector('.grid-item-tile');
     expect(listItem).toBeTruthy();
     expect(listItem.id).toBe('1001');
 
@@ -99,7 +99,7 @@ describe('ItemListComponent', () => {
     spyOn(component.selectedItemChanged, 'emit');
     fixture.detectChanges();
 
-    const listItem = fixture.debugElement.nativeElement.querySelector('.list-item.list-item-card');
+    const listItem = fixture.debugElement.nativeElement.querySelector('.grid-item.grid-item-card');
     listItem.click();
 
     expect(component.selectedItemChanged.emit).toHaveBeenCalledWith({ name: 'item', id: '1001', sortOrder: 1});
@@ -110,7 +110,7 @@ describe('ItemListComponent', () => {
     component.gridStyle = "card";
     fixture.detectChanges();
 
-    const item = fixture.debugElement.nativeElement.querySelectorAll('.list-item')[0];
+    const item = fixture.debugElement.nativeElement.querySelectorAll('.grid-item')[0];
     item.click();
     fixture.detectChanges();
 
