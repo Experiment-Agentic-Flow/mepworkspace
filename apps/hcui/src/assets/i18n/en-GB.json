@@ -536,7 +536,8 @@
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
-    "itemManager": "Item Manager"
+    "createTakeoffList": "Create Takeoff List",
+    "takeoffListName": "Takeoff List Name"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
