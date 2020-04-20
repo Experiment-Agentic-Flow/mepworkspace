@@ -1,78 +1,46 @@
-import { Component, OnInit, AfterViewInit, EventEmitter, ViewChild } from '@angular/core';
+import { Component, OnInit, AfterViewInit, EventEmitter } from '@angular/core';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { ActiveArea } from '../../models/active-area';
-import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { TranslocoService } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
+import { Observable } from 'rxjs';
+import {ItemManagerChildComponent} from '../../models/item-manager-child-component';
+import { TakeoffList } from '../../models/takeoff-list.model';
 
 @Component({
   selector: 'mep-takeoff-lists',
   templateUrl: './takeoff-lists.component.html',
   styleUrls: ['./takeoff-lists.component.scss']
 })
-export class TakeoffListsComponent implements OnInit, AfterViewInit, ItemManagerChildComponent {
-  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
-
+export class TakeoffListsComponent implements OnInit, ItemManagerChildComponent, AfterViewInit {
+  takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
-  modalParameters: any;
+  selectedTakeOffListId$: Observable<string>;
 
-  constructor(
-    private itemManagerFacade: ItemManagerFacade, 
-    private translocoService: TranslocoService
-    ) { }
+  constructor(private itemManagerFacade: ItemManagerFacade) {
+    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
+    this.selectedTakeOffListId$ = this.itemManagerFacade.selectedItemId$;
+  }
 
- 
   ngAfterViewInit(): void {
     this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
   }
 
   ngOnInit() {
+    this.itemManagerFacade.loadTakeoffLists();
   }
 
-  submitButtonIsEnabled(input: string) {
-    if (!input) {
-      return false;
-    }
-    return input.trim().length > 0;
+  selectTakeOffList(takeOffList: TakeoffList){
+    this.itemManagerFacade.setSelectedItem(takeOffList.id);
   }
 
-  editItem(): void {
-    throw new Error("Method not implemented.");
+  public addItem(itemType): void {
+    //Todo
   }
 
-  addItem(itemType) {
-    this.modalParameters = null;
-   
-    this.modalParameters = {
-      action: "create",
-      type: itemType,
-      title: this.translocoService.translate("itemManager.addNewFolder"),
-      label: this.translocoService.translate("itemManager.folderName"),
-      placeholder: this.translocoService.translate("itemManager.folderName"),
-      cancel: this.translocoService.translate("cancel"),
-      submit: this.translocoService.translate("itemManager.addFolder"),
-      submitButtonIsEnabled: this.submitButtonIsEnabled,
-      primaryCallback: this.modalCallback.bind(this),
-      secondaryCallback: this.modalHide.bind(this),
-      sender: this
-    };
+  public editItem(): void {
+    //Todo
   }
 
-  deleteItem(): void {
-    throw new Error("Method not implemented.");
+  public deleteItem(): void {
+    //Todo
   }
-  
-
-  modalCallback(data) {
-    this.modal.instance.hide();
-  }
-
-  modalHide(data) {
-    this.modal.instance.hide();
-  }
-
-  onModalHidden(event) {
-    this.modalParameters.input = null;
-  }
-
 }
