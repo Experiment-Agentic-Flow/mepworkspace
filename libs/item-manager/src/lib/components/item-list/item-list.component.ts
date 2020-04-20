@@ -10,23 +10,22 @@ import { ItemManagerChildComponent } from '../../models/item-manager-child-compo
 })
 export class ItemListComponent implements OnInit, AfterViewInit, ItemManagerChildComponent {
 
-  itemSelected: EventEmitter<any>;
+  itemSelected: EventEmitter<any> = new EventEmitter();
 
   constructor(
     private itemManagerFacade: ItemManagerFacade) { }
 
-  editItem(): void {
+  editItem() {
     throw new Error("Method not implemented.");
   }
-  addItem(itemType: any): void {
+  addItem(itemType: any) {
     throw new Error("Method not implemented.");
   }
-  deleteItem(): void {
+  deleteItem() {
     throw new Error("Method not implemented.");
   }
  
-  ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLists);
+  ngAfterViewInit() {    
   }
 
   ngOnInit() {
