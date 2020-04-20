@@ -6,7 +6,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { TakeoffListComponent } from './takeoff-list.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 
-fdescribe('TakeoffListComponent', () => {
+describe('TakeoffListComponent', () => {
 
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
@@ -47,7 +47,43 @@ fdescribe('TakeoffListComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffListComponent);
     const component = fixture.componentInstance;
-
     expect(component).toBeTruthy();
+  });
+
+  it('should reorder items when dragged', () => {
+    const fixture = TestBed.createComponent(TakeoffListComponent);
+    const component = fixture.componentInstance;
+    component.items = <any> [
+      { id: '1', name: 'One' },
+      { id: '2', name: 'Two' }
+    ];
+
+    const treelist = {
+      getVisibleRows: () => {
+        return [
+          { node: { data: { id: '1', name: 'One' } } },
+          { node: { data: { id: '2', name: 'Two' } } }
+        ]
+      },
+      getNodeByKey: (id: string) => {
+        switch (id) {
+          case '1':
+            return { data: { id: '1', name: 'One' } };
+          case '2':
+            return { data: { id: '2', name: 'Two' } };
+        }
+      }
+    }
+
+    // Drag 2nd item to top of list
+    const e = {
+      component: treelist,
+      itemData: { id: '2', name: 'Two' },
+      toIndex: 0
+    }
+    component.onDragChange(e);
+    component.onReorder(e);
+
+    expect(component.items[0].id).toEqual('2');
   });
 });
