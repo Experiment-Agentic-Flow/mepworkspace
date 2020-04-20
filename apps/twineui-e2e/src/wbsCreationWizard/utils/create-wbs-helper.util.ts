@@ -16,19 +16,16 @@ export class CreateNewWBSUtil {
     await systemLevelTablePage.selectWBSFromNewTable();
     await wbsCreationPage.editWBSName();
     await wbsCreationPage.editWBSHierarchyLevels(levelsToBeApplied);
+    await wbsCreationPage.getExistingWBSLevelNamesList();
     await wbsCreationPage.clickCreateButton();
   };
 
-  public async createNewWBSAndEnableTableSharing(levelsToBeApplied: number, setsToBeDefined: number = 0, noOfChildsToBeAddedUnderAParent: number = 0): Promise<void> {
+  public async createNewWBSAndEnableTableSharing(levelsToBeApplied: number, setsToBeDefined: number = 0, noOfChildsToBeAddedUnderAParent: number = 0) {
 
     await systemLevelTablePage.wbsTableNames.count().then(async (wbsTablesCount) => {
       if (wbsTablesCount <= 2) {
         for (let i = wbsTablesCount; i < 3; i++) {
-          await systemLevelTablePage.clickNewTableButton();
-          await systemLevelTablePage.selectWBSFromNewTable();
-          await wbsCreationPage.editWBSName();
-          await wbsCreationPage.editWBSHierarchyLevels(levelsToBeApplied);
-          await wbsCreationPage.clickCreateButton();
+          await this.createNewWBS(levelsToBeApplied);
           await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(setsToBeDefined, levelsToBeApplied, noOfChildsToBeAddedUnderAParent);
           await navigateToSLTFromWBSUtil.clickBreadcrumb();
           await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
