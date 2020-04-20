@@ -1,14 +1,14 @@
 import { Component, OnInit, Input, Output, EventEmitter, ContentChild, TemplateRef, ViewEncapsulation } from '@angular/core';
 
 @Component({
-  selector: 'mep-item-list',
-  templateUrl: './item-list.component.html',
-  styleUrls: ['./item-list.component.scss'],
+  selector: 'mep-grid-view',
+  templateUrl: './grid-view.component.html',
+  styleUrls: ['./grid-view.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class ItemListComponent implements OnInit {
-  @Input() listStyle: string = 'card' || 'tile';
-  @Input() iconClass: string; // any trimble icon suffix i.e ticons-folder = folder
+export class GridViewComponent implements OnInit {
+  @Input() gridStyle: string = 'card' || 'tile';
+  @Input() iconClass: string = '' // any trimble icon suffix i.e ticons-folder = folder
   @Input() items: any[];
   @Input() selectedItem: any;
   @Input() title: string;
@@ -17,7 +17,6 @@ export class ItemListComponent implements OnInit {
   @ContentChild('itemIcon',{static: false}) iconTemplateRef: TemplateRef<any>; // look for a custom icon element provided by <ng-Template #itemIcon></ng-template>
   
   constructor() {
-    this.iconClass = ''
   }
 
   ngOnInit() {}
@@ -28,10 +27,10 @@ export class ItemListComponent implements OnInit {
   }
 
   get isCardView() {
-    return this.listStyle === 'card';
+    return this.gridStyle === 'card';
   }
 
   get isTileView() {
-    return this.listStyle === 'tile';
+    return this.gridStyle === 'tile';
   }
 }

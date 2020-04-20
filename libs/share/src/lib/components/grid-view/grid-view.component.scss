@@ -1,11 +1,11 @@
 @import './trimbleStyles/font.scss';
 @import './trimbleStyles/colors.scss';
 // NOTE! Keep all styles within the top level container as view encapsulation has been turned off and could result in styles bleeding out.
-.item-list-container { 
+.grid-view-container { 
   display: flex;
   flex-direction: column;
 
-  .list-title {
+  .grid-title {
     height: 16px;
     width: auto;
     color: $col_trimble_gray;
@@ -14,11 +14,11 @@
     line-height: 17px;
     margin: 0 0 10px 0;
   }
-  .list-items {
+  .grid-items {
     display: flex;
     flex-wrap: wrap;
   }
-  .list-item {
+  .grid-item {
     display: flex;
     flex: 0 0 19%;
     min-width: 19%;
@@ -34,11 +34,11 @@
       margin-right: 0px; // Remove margin on every 5th item of row i.e the last item.
     }
     
-    &.list-item-card {
+    &.grid-item-card {
       flex-direction: row;
       height: 64px;
     }
-    &.list-item-tile {
+    &.grid-item-tile {
       flex-direction: column;
       height: 215px;
     }
@@ -100,7 +100,7 @@
   }
   
   @media screen and (min-width: 1201px) and (max-width: 1500px) {
-    .list-item {
+    .grid-item {
       flex: 0 0 23.5%;
       min-width: 23.5;
       margin: 0px 16px 16px 0px !important; // Reset margins. Necessary as items may have been affected by nth-Child rule within other media queries that no longer apply.
@@ -110,7 +110,7 @@
     }
   }
   @media screen and (min-width: 901px) and (max-width: 1200px) {
-    .list-item {
+    .grid-item {
       flex: 0 0 31.5%;
       min-width: 31.5%;
       margin: 0px 16px 16px 0px !important;
@@ -120,7 +120,7 @@
     }
   }
   @media screen and (min-width: 801px) and (max-width: 900px) {
-    .list-item {
+    .grid-item {
       flex: 0 0 48%;
       min-width: 48%;
       margin: 0px 16px 16px 0px !important;
@@ -130,7 +130,7 @@
     }
   }
   @media screen and (max-width: 800px) {
-    .list-item {
+    .grid-item {
       flex: 0 0 100%;
       min-width: 100%;
       margin: 0px 0px 16px 0px !important;

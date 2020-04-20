@@ -1,21 +1,21 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ItemListComponent } from './item-list.component';
+import { GridViewComponent } from './grid-view.component';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
 describe('ItemListComponent', () => {
-  let component: ItemListComponent;
-  let fixture: ComponentFixture<ItemListComponent>;
+  let component: GridViewComponent;
+  let fixture: ComponentFixture<GridViewComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ItemListComponent ]
+      declarations: [ GridViewComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ItemListComponent);
+    fixture = TestBed.createComponent(GridViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -24,40 +24,40 @@ describe('ItemListComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should not render a list or list title when no items specified', () =>{
+  it('should not render the grid of items or a title when no items have been specified', () =>{
     component.items = null;
-    component.listStyle = "card";
+    component.gridStyle = "card";
     component.iconClass = "list";
-    component.title = "Takeoff Lists";
+    component.title = "Title";
 
     fixture.detectChanges();
 
-    const listContainer = fixture.debugElement.nativeElement.querySelector('.item-list-container');
-    const listHeading = fixture.debugElement.nativeElement.querySelector('.list-title');
+    const listContainer = fixture.debugElement.nativeElement.querySelector('.item-grid-container');
+    const listTitle = fixture.debugElement.nativeElement.querySelector('.grid-title');
     expect(listContainer).toBeFalsy();
-    expect(listHeading).toBeFalsy();
+    expect(listTitle).toBeFalsy();
   });
 
   it('should display a list title when supplied', () =>{
     component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
-    component.listStyle = "card";
+    component.gridStyle = "card";
     component.iconClass = "list";
-    component.title = "Takeoff Lists";
+    component.title = "Title";
 
     fixture.detectChanges();
 
-    const listWithTitle = fixture.debugElement.nativeElement.querySelector('.list-title');
-    expect(listWithTitle.textContent.trim()).toBe('Takeoff Lists');
+    const listWithTitle = fixture.debugElement.nativeElement.querySelector('.grid-title');
+    expect(listWithTitle.textContent.trim()).toBe('Title');
   });
   
-  it('should display an item list in card view using the trimble icon class specified', () => {
+  it('should display the grid of items in card view using the trimble icon class specified', () => {
     component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
-    component.listStyle = "card";
+    component.gridStyle = "card";
     component.iconClass = "folder";
 
     fixture.detectChanges();
 
-    const listItem = fixture.debugElement.nativeElement.querySelector('.list-item-card');
+    const listItem = fixture.debugElement.nativeElement.querySelector('.grid-item-card');
     expect(listItem).toBeTruthy();
     expect(listItem.id).toBe('1001');
 
@@ -65,14 +65,14 @@ describe('ItemListComponent', () => {
     expect(listItemIcon).toBeTruthy();
   });
 
-  it('should display a item list in tile view using the trimble icon class specified', () => {
+  it('should display the grid of items in tile view using the trimble icon class specified', () => {
     component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
-    component.listStyle = "tile";
+    component.gridStyle = "tile";
     component.iconClass = "list";
     component.displayName = ""
     fixture.detectChanges();
 
-    const listItem = fixture.debugElement.nativeElement.querySelector('.list-item-tile');
+    const listItem = fixture.debugElement.nativeElement.querySelector('.grid-item-tile');
     expect(listItem).toBeTruthy();
     expect(listItem.id).toBe('1001');
 
@@ -82,7 +82,7 @@ describe('ItemListComponent', () => {
 
   it('should display the item text using the display name provided', () => {
     component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
-    component.listStyle = "tile";
+    component.gridStyle = "tile";
     component.iconClass = "list";
     component.displayName = "name"
     fixture.detectChanges();
@@ -91,31 +91,32 @@ describe('ItemListComponent', () => {
     expect(itemText).toBe('item');
   });
 
-  it('should emit the item when an item is selected', () => {
+  it('should emit the selected item when a grid item is clicked', () => {
     component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
-    component.listStyle = "card";
+    component.gridStyle = "card";
     component.iconClass = "list";
     
     spyOn(component.selectedItemChanged, 'emit');
     fixture.detectChanges();
 
-    const listItem = fixture.debugElement.nativeElement.querySelector('.list-item.list-item-card');
+    const listItem = fixture.debugElement.nativeElement.querySelector('.grid-item.grid-item-card');
     listItem.click();
 
     expect(component.selectedItemChanged.emit).toHaveBeenCalledWith({ name: 'item', id: '1001', sortOrder: 1});
   });
 
-  it('should render an element as active when activeElement is the current element', () =>{
-    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
-    component.listStyle = "card";
-    component.cssClass = "list";
-    component.title = "Takeoff Lists";
-    component.activeElement = "1001";
-
+  it('should render a single card element as active when an item is selected', () =>{
+    component.items = [{ name: 'item', id: '1001'}, { name: 'item b', id: '1002'}];
+    component.gridStyle = "card";
     fixture.detectChanges();
 
-    const listItem = fixture.debugElement.nativeElement.querySelector('.activeElement');
+    const item = fixture.debugElement.nativeElement.querySelectorAll('.grid-item')[0];
+    item.click();
+    fixture.detectChanges();
 
-    expect(listItem).toBeTruthy();
+    const activeItems = fixture.debugElement.nativeElement.querySelectorAll('.active');
+
+    expect(activeItems.length).toEqual(1);
+    expect(activeItems[0]).toBeTruthy();
   })
 });
