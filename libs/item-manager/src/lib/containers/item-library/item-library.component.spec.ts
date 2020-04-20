@@ -342,29 +342,7 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should call itemManagerFacade.setSelectedArea with ActiveArea.ItemLibrary', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const mockFolderInfo = <any>{
-        id: "current folder test",
-        name: "Mock Folder",
-      };
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-      itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
-
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.populateChildFolders = jasmine.createSpy('populateChildFolders');
-      component.folders = [];
-      component.itemLists = [];
-
-      fixture.detectChanges();
-
-      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLibrary);
-    });
-
-  });
-
+ 
   describe('ngOnDestroy', () => {
     it('should set alive to false', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);

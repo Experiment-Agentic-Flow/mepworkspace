@@ -1,6 +1,4 @@
 import { Component, OnInit, AfterViewInit, EventEmitter, ViewChild } from '@angular/core';
-import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { ActiveArea } from '../../models/active-area';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -10,27 +8,16 @@ import { DxPopupComponent } from 'devextreme-angular';
   templateUrl: './takeoff-lists.component.html',
   styleUrls: ['./takeoff-lists.component.scss']
 })
-export class TakeoffListsComponent implements OnInit, AfterViewInit, ItemManagerChildComponent {
+export class TakeoffListsComponent implements  ItemManagerChildComponent {
   @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
   modalParameters: any;
 
-  constructor(
-    private itemManagerFacade: ItemManagerFacade, 
-    private translocoService: TranslocoService
-    ) {
-      
-  }
+  constructor(private translocoService: TranslocoService) {   
 
+  } 
  
-  ngAfterViewInit(): void {
-    
-  }
-
-  ngOnInit() {
-  }
-
   submitButtonIsEnabled(input: string) {
     if (!input) {
       return false;
