@@ -20,8 +20,8 @@
   }
   .list-item {
     display: flex;
-    flex: 0 0 18%;
-    min-width: 18%;
+    flex: 0 0 19%;
+    min-width: 19%;
     margin: 0px 16px 16px 0px;
     border: 1px solid lightgray;
     border-radius: 4px;
@@ -29,6 +29,10 @@
     font-size: 14px;
     line-height: 19px;
     align-items: center;
+
+    &:nth-child(5n+0) { 
+      margin-right: 0px; // Remove margin on every 5th item of row i.e the last item.
+    }
     
     &.list-item-card {
       flex-direction: row;
@@ -44,28 +48,6 @@
       background-color: $col_yellow_pale_2;
     }
     
-    .item-text {
-      font-family: $primary-font;
-      color: $col_trimble_gray;	
-      font-size: 16px;
-      font-weight: 600;	
-      line-height: 22px; // determines height of text container.
-      white-space: nowrap; 
-      overflow: hidden;
-      text-overflow: ellipsis;
-
-      &.item-text-card {
-        width: 80%;
-        max-width: 80%;
-        padding: 15px 15px 15px 0px;
-      }
-      &.item-text-tile { 
-        width: 100%;
-        align-self: flex-start;
-        padding: 16px;
-      }
-
-    }
     .item-icon {
       div {
         max-height: 100%; // constrain any projected icon content.
@@ -92,26 +74,66 @@
         padding: 5px;
       }
     }
+    .item-text {
+      font-family: $primary-font;
+      color: $col_trimble_gray;	
+      font-size: 16px;
+      font-weight: 600;	
+      line-height: 22px; // Determines height of text container.
+      white-space: nowrap; 
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      &.item-text-card {
+        width: 80%;
+        max-width: 80%;
+        padding: 15px 15px 15px 0px;
+      }
+      &.item-text-tile { 
+        width: 100%;
+        align-self: flex-start;
+        padding: 16px;
+      }
+
+    }
+    
   }
   
-  @media screen and (max-width: 1500px) {
+  @media screen and (min-width: 1201px) and (max-width: 1500px) {
     .list-item {
-      flex: 0 0 23%;
+      flex: 0 0 23.5%;
+      min-width: 23.5;
+      margin: 0px 16px 16px 0px !important; // Reset margins. Necessary as items may have been affected by nth-Child rule within other media queries that no longer apply.
+      &:nth-child(4n+0) {
+        margin-right: 0px !important;
+      }
     }
   }
-  @media screen and (max-width: 1200px) {
+  @media screen and (min-width: 901px) and (max-width: 1200px) {
     .list-item {
-      flex: 0 0 31%;
+      flex: 0 0 31.5%;
+      min-width: 31.5%;
+      margin: 0px 16px 16px 0px !important;
+      &:nth-child(3n+0) {
+        margin-right: 0px !important;
+      }
     }
   }
-  @media screen and (max-width: 900px) {
+  @media screen and (min-width: 801px) and (max-width: 900px) {
     .list-item {
-      flex: 0 0 47%;
+      flex: 0 0 48%;
+      min-width: 48%;
+      margin: 0px 16px 16px 0px !important;
+      &:nth-child(2n+0) {
+        margin-right: 0px !important;
+      }
     }
   }
   @media screen and (max-width: 800px) {
     .list-item {
-      flex: 0 0 98%;
+      flex: 0 0 100%;
+      min-width: 100%;
+      margin: 0px 0px 16px 0px !important;
     }
   }
   

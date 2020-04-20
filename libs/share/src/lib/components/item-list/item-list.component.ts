@@ -13,7 +13,7 @@ export class ItemListComponent implements OnInit {
   @Input() selectedItem: any;
   @Input() title: string;
   @Input() displayName: string;
-  @Output() selectedItemChanged = new EventEmitter(); //emits an event with item.id when an item is selected
+  @Output() selectedItemChanged = new EventEmitter();
   @ContentChild('itemIcon',{static: false}) iconTemplateRef: TemplateRef<any>; // look for a custom icon element provided by <ng-Template #itemIcon></ng-template>
   
   constructor() {
@@ -22,7 +22,10 @@ export class ItemListComponent implements OnInit {
 
   ngOnInit() {}
 
-  itemSelected = (selectedItem: any) => this.selectedItemChanged.emit(selectedItem);
+  itemSelected = (selectedItem: any) => {
+    this.selectedItem = selectedItem;
+    this.selectedItemChanged.emit(selectedItem);
+  }
 
   get isCardView() {
     return this.listStyle === 'card';

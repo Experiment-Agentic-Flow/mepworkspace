@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerComponent } from './item-manager.component';
@@ -38,6 +38,7 @@ describe('ItemManagerComponent', () => {
         ItemManagerModalComponent
       ],
       providers:[
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub}
       ]
