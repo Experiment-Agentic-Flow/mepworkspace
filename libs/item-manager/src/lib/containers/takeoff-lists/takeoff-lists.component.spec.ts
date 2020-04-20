@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { By } from '@angular/platform-browser';
-import { ItemListComponent } from '@hcworkspace/share';
+import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ActiveArea } from '../../models/active-area';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -20,7 +20,7 @@ describe('TakeoffListsComponent', () => {
     }
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ TakeoffListsComponent, MockComponent(ItemListComponent) ],
+      declarations: [ TakeoffListsComponent, MockComponent(GridViewComponent) ],
       providers: [ 
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useValue: itemManagerFacade }
@@ -43,7 +43,7 @@ describe('TakeoffListsComponent', () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
     expect(listComponent.title).toBeDefined();
   });
 
@@ -51,8 +51,8 @@ describe('TakeoffListsComponent', () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
-    expect(listComponent.listStyle).toEqual('card');
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
+    expect(listComponent.gridStyle).toEqual('card');
   });
 
   it('should provide a list of takeoff lists', () => {
@@ -62,7 +62,7 @@ describe('TakeoffListsComponent', () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
     expect(listComponent.items).toEqual([{ id: '1', name: 'list a'}]);
   });
@@ -74,7 +74,7 @@ describe('TakeoffListsComponent', () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
     expect(listComponent.displayName).toEqual('name');
   });
