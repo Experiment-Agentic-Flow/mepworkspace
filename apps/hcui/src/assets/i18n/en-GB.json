@@ -167,7 +167,11 @@
       "appearsInMultiQuotes": "This item appears in multiple quotes",
       "noVendor": "No vendor",
       "noQuoteRequest": "No quote request",
-      "sendForQuote": "Send for quote"
+      "sendForQuote": "Send for quote",
+      "additionalAttachments" : "Additional Attachments",
+      "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
+      "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
   },
   "drawings": {
