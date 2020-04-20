@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewChild } from '@angular/core';
+import { Component, OnInit, AfterViewInit } from '@angular/core';
 
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { ActiveArea } from '../../models/active-area';
@@ -11,8 +11,6 @@ import { PartViewModel } from '../../models/item-manager.model';
 })
 export class TakeoffListComponent implements OnInit, AfterViewInit {
   items: PartViewModel[] = [];
-
-  @ViewChild('itemsListView', { static: true }) itemsListView;
 
   constructor(private itemManagerFacade: ItemManagerFacade) {
     this.items = this.getItems();
