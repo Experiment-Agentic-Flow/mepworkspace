@@ -12,7 +12,11 @@
   width: 0;
 }
 
-//!!!WIP
-// :host ::ng-deep .dx-row-focused {
-//   background-color: #FFFAE3;
-// }
+:host ::ng-deep .dx-treelist-rowsview .dx-row-focused.dx-data-row > td:not(.dx-focused), .dx-treelist-rowsview .dx-row-focused.dx-data-row > tr > td:not(.dx-focused) {
+  background-color: #FFFAE3;
+  color: #363545;
+}
+
+:host ::ng-deep .dx-treelist-rowsview .dx-row-focused.dx-data-row > td, .dx-treelist-rowsview .dx-row-focused.dx-data-row > tr:last-child > td {
+  border-bottom: 1px solid #ddd;
+}
