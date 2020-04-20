@@ -25,11 +25,11 @@ describe('ItemManagerFacade', () => {
       parentFolders: null,
       isItemList: false,
       parentId: null,
-      takeoffLists: [],
-      version: null,
+      version: null, 
       origin: null,
       discriminator: null
-    };
+
+    }
 
     TestBed.configureTestingModule({
       providers: [

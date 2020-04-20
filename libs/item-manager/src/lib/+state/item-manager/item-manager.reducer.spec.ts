@@ -2,7 +2,7 @@ import {ActiveArea} from '../../models/active-area';
 import {TakeoffList} from '../../models/takeoff-list.model';
 import { ItemManagerState, initialState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject } from '../../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -17,10 +17,10 @@ describe('Item Manager Reducer', () => {
       partList: [],
       parentFolders: [],
       childFolders: [],
-      takeoffLists: [],
-      version: null,
+      version: null, 
       origin: null,
       discriminator: null
+
     };
   });
 
