@@ -43,7 +43,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     private translocoService: TranslocoService,
     private router: Router,
     private regionService: MepFeatureApi,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute) {     
   }
 
   ngOnInit() {
@@ -81,8 +81,8 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   }
 
 
-  ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLibrary);
+  ngAfterViewInit() {
+   
   }
 
   ngOnDestroy() {
