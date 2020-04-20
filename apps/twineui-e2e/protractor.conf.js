@@ -11,7 +11,7 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'twine@poovin.mxtest.pro',
+        username: 'venkateshkumar_Selvarajan@trimble.com',
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
@@ -113,21 +113,28 @@ exports.config = {
 
         /***************************** CL Item Row *****************************/
         
-        './src/**/specs/itemRow/spec1-add-item-button-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec2-blank-item-code-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec3-add-new-item-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec10-item-units-combobox-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec12-item-more-button-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec13-item-delete-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec14-item-undo-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec15-item-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec1-add-item-button-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec2-blank-item-code-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec3-add-new-item-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec10-item-units-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec12-item-more-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec13-item-delete-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec14-item-undo-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec15-item-duplicate-validations-test.e2e-spec.ts',
+
+        /***************************** CL Settings Panel Row *****************************/
+        './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec3-cl-name-settings-panel-max-length-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec4-cl-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec5-duplicate-cl-name-settings-panel-validations-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
         
