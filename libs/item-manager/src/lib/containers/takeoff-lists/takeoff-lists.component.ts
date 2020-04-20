@@ -19,11 +19,13 @@ export class TakeoffListsComponent implements OnInit, AfterViewInit, ItemManager
   constructor(
     private itemManagerFacade: ItemManagerFacade, 
     private translocoService: TranslocoService
-    ) { }
+    ) {
+      
+  }
 
  
   ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
+    
   }
 
   ngOnInit() {

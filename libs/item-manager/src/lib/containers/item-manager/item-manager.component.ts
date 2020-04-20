@@ -2,7 +2,7 @@ import { ActiveArea } from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
 import { Component, OnInit, EventEmitter, Output } from '@angular/core';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
@@ -22,8 +22,8 @@ export class ItemManagerComponent implements OnInit {
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  showAddNewButton = false;
-  showDropDown = false;
+  showAddNewButtonNoDropDown$: Observable<boolean>;
+  showAddNewButtonWithDropDown$: Observable<boolean>;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
   activeArea: ActiveArea;
@@ -44,6 +44,12 @@ export class ItemManagerComponent implements OnInit {
         childElements: []
       }
     ]
+    
+    this.showAddNewButtonNoDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
+      map((activeArea) => activeArea === ActiveArea.TakeoffLists));
+
+    this.showAddNewButtonWithDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
+      map((activeArea) => activeArea === ActiveArea.ItemLibrary));
   }
 
   ngOnInit() {
@@ -53,12 +59,6 @@ export class ItemManagerComponent implements OnInit {
         this.populateBreadcrumbs(ItemManagerObject);
       });
 
-    this.itemManagerFacade.activeArea$.pipe(
-      takeWhile(() => this.alive))
-      .subscribe((activeArea) => {
-        this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
-        this.showDropDown = activeArea === ActiveArea.ItemLibrary;
-      });
   }
 
   onActivate(componentReference) {
@@ -108,6 +108,10 @@ export class ItemManagerComponent implements OnInit {
   }
 
   newButtonClick() {
-    this.activeComponent.addItem("folder");
+    this.activeComponent.addItem("");
+  }
+
+  activeAreaChanged(e){
+    this.itemManagerFacade.setSelectedArea(e);
   }
 }
