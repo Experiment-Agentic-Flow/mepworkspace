@@ -19,7 +19,7 @@ import { Key } from '@grapecity/wijmo';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AppconfigFacade } from '@hcworkspace/twine-persist';
+import { AppconfigFacade, CustomerFacade } from '@hcworkspace/twine-persist';
 import { Router } from "@angular/router";
 import { AppBusy } from './+state/app.actions';
 import { EffectsModule } from '@ngrx/effects';
@@ -34,6 +34,7 @@ import { IconButtonComponent } from 'libs/twine-libraries/src/lib/common/buttons
 import { UserAvatarComponent } from 'libs/twine-libraries/src/lib/common/UserAvatarComponent';
 import { PrimaryButtonComponent } from 'libs/twine-libraries/src/lib/common/buttons/PrimaryButtonComponent';
 import { Storage } from './+state/app.reducer';
+import { SpinnerComponent } from 'libs/twine-libraries/src/lib/common/spinner/spinner.component';
 
 interface TestSchema {
   app: AppState;
@@ -52,6 +53,9 @@ const featureMenuItems: any = [
 const featureFacadeStub = {
   get featureFlagData$() {
     return of(featureToggleData);
+  },
+  get featureFlagsAcquired$() {
+    return of();
   }
 };
 
@@ -62,6 +66,15 @@ const appConfigFacadeStub = {
 
   setNavMenuExpand() { return of(); }
 };
+
+const customerFacadeStub = {
+  get loaded$() {
+    return of();
+  },
+  get error$() {
+    return of();
+  }
+}
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -105,6 +118,9 @@ describe('AppComponent', () => {
       },
       get isLogRocketEnabled$() {
         return of(false);
+      },
+      get sessionAcquired$() {
+        return of();
       }
     };
 
@@ -118,7 +134,7 @@ describe('AppComponent', () => {
       ],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, BusyStubDirective, DxTemplateStubDirective, TwineLocComponent,
-        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent],
+        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent, SpinnerComponent],
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -128,7 +144,8 @@ describe('AppComponent', () => {
         { provide: LoggerConfigService, useValue: {} },
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
         { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
       ]
     }).compileComponents();
     store = TestBed.get(Store);
