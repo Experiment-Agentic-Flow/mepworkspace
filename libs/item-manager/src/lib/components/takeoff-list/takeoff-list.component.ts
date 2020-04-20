@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild } from '@angular/core';
 
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { ActiveArea } from '../../models/active-area';
@@ -12,6 +12,8 @@ import { PartViewModel } from '../../models/item-manager.model';
 export class TakeoffListComponent implements OnInit, AfterViewInit {
   items: PartViewModel[] = [];
 
+  @ViewChild('itemsListView', { static: true }) itemsListView;
+
   constructor(private itemManagerFacade: ItemManagerFacade) {
     this.items = this.getItems();
     this.onReorder = this.onReorder.bind(this);
@@ -19,11 +21,11 @@ export class TakeoffListComponent implements OnInit, AfterViewInit {
 
   //!!!TODO: Call selector to get items instead...
   getItems(): PartViewModel[] {
-    return [
+    const items = [
       {
         id: '1',
         name: 'PVC Sch40 DWV Pipe 20ft',
-        material: '',
+        material: 'Mat 1',
         itemType: 'Pipe',
         jointType: 'Soldered',
         size: '2"',
@@ -38,7 +40,7 @@ export class TakeoffListComponent implements OnInit, AfterViewInit {
       {
         id: '2',
         name: 'BR STD Nipple x4 Thrd',
-        material: '',
+        material: 'Mat 2',
         itemType: 'Wye',
         jointType: 'Soldered',
         size: '2"',
@@ -53,7 +55,7 @@ export class TakeoffListComponent implements OnInit, AfterViewInit {
       {
         id: '3',
         name: 'Nipple Std Wt Galv Stl x4',
-        material: '',
+        material: 'Mat 3',
         itemType: 'Wye',
         jointType: 'Soldered',
         size: '2"',
@@ -65,7 +67,13 @@ export class TakeoffListComponent implements OnInit, AfterViewInit {
         catalog: '',
         estimateId: 'EST001'
       }
-    ]
+    ];
+
+    // for (let i = 4; i <= 60; i++) {
+    //   items.push(<any>{ id: i.toString(), material: 'Mat ' + i, name: i.toString() });
+    // }
+
+    return items;
   }
 
   ngOnInit() {
@@ -73,12 +81,6 @@ export class TakeoffListComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
-  }
-
-  onFocusedRowChanging(e) {
-    //!!!WIP
-    // e.element.style.backgroundColor = "#FFFAE3";
-    // console.dir(e.element.style);
   }
 
   onDragChange(e) {

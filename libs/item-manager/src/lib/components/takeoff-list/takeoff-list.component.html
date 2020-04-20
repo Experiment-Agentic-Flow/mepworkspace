@@ -1,13 +1,13 @@
 <div class="takeoff-list" *transloco="let t; read: 'itemManager'">
 
   <dx-tree-list
+    #itemsListView
     id="items"
     [dataSource]="items"
     keyExpr="id"
     [showRowLines]="true"
     [showBorders]="true"
-    focusedRowEnabled="true"
-    (onFocusedRowChanging)="onFocusedRowChanging($event)">
+    focusedRowEnabled="true">
     <dxo-sorting mode="none"></dxo-sorting>
     <dxo-row-dragging
       [onDragChange]="onDragChange"
