@@ -16,7 +16,8 @@ describe("Cost library tile - Order of creation", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await createNewLibraryUtil.createNewLibraryWithNoWBSAndCC();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
+    await itemsPage.clickBreadCrumb();
   });
 
   afterAll(async () => {
@@ -29,7 +30,8 @@ describe("Cost library tile - Order of creation", () => {
   });
 
   it("Test02 - Last modified CL should not top the list of cost library cards", async () => {
-    await createNewLibraryUtil.createNewLibraryWithNoWBSAndCC();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
+    await itemsPage.clickBreadCrumb();
     await costLibraryCardsPage.clickEnableDisableLibrarySharing(1);
     expect(await costLibraryCardsPage.getNewlyCreatedCLNameFromLibrariesLandingPage()).toBe(CLCreationGlobals.costLibraryName);
   });

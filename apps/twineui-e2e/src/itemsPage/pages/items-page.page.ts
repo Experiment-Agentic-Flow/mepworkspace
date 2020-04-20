@@ -289,6 +289,22 @@ export class ItemsPage {
     }
   };
 
+  public async isWBSChipSelected(indexNumber: number): Promise<boolean> {
+    const result = await this.wbsChips.get(indexNumber).getCssValue("background-color");
+
+    if (result === jsonItems.colorCodeRgb.chipSelected) {
+      return true;
+    }
+
+    else if (result === jsonItems.colorCodeRgba.chipSelected) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
 
   public async isDescriptionForBothItemsSame(indexNumber1: number, indexNumber2: number): Promise<boolean> {
     const result1 = await this.itemDescriptionInputText.get(indexNumber1).getAttribute("title");
@@ -467,6 +483,10 @@ export class ItemsPage {
 
   public async selectDeselectCcChip(indexNumber: number) {
     await this.costCenterChips.get(indexNumber).click();
+  };
+
+  public async selectDeselectWBSChip(indexNumber: number) {
+    await this.wbsChips.get(indexNumber).click();
   };
 
   public async clickSnackBarUndoButton() {

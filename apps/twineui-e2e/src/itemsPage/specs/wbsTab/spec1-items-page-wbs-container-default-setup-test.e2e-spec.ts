@@ -23,7 +23,7 @@ describe("WBS container and WBS Tab default setup", () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
     // await systemLevelTablePage.getListOfOnlineWBSTables();
-    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    // await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
   });
 
   afterAll(async () => {
