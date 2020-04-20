@@ -1,10 +1,10 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ItemManagerConfig } from '../config/item-manager.config';
-import { ItemManagerObject, Discriminator, Origin } from '../models/item-manager.model';
-import { Observable, of } from 'rxjs';
 import { mapTo, map, catchError, tap } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
+import { ItemManagerObject, Discriminator, Origin } from '../models/item-manager.model';
+import { Observable, of } from 'rxjs';
 
 @Injectable( )
 export class ItemManagerService {
@@ -19,7 +19,7 @@ export class ItemManagerService {
       { id: "7", name: "Carbon Steel, Galv, Std Wt, Groove" },
       { id: "8", name: "PVC, DWV, SDR35, Gasket" },
       { id: "9", name: "Copper, Type L, Press" },
-      { id: "10", name: "Malleable Iron, Black, 150#, Thread" }
+      { id: "10", name: "Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove" }
   ]
 
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }

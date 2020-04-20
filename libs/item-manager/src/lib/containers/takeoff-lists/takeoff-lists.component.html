@@ -1,10 +1,12 @@
-<div class="takeoff-lists-view-container">
+<div class="takeoff-lists-view-container" *transloco="let t; read: 'itemManager'">
   <mep-item-list
-      listStyle="card"
-      cssClass="list"
-      title="Takeoff Lists"
-      [items]="takeoffLists$ | async"
-      (setActiveElement)="selectTakeOffList($event)"
-      [activeElement]="selectedTakeOffListId$ | async"
-  ></mep-item-list>
+    listStyle="card"
+    title="{{ t('takeoffLists')}}"
+    displayName="name"
+    [items]="takeoffLists$ | async"
+  >
+    <ng-template #itemIcon>
+      <div class="list-icon"></div>
+    </ng-template>
+  </mep-item-list>
 </div>

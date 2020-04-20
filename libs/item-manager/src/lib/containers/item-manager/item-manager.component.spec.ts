@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
-import { ItemListComponent } from '../.././components/item-list/item-list.component';
 import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerComponent } from './item-manager.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
@@ -9,11 +8,12 @@ import { DxPopupModule } from 'devextreme-angular';
 import { of, ReplaySubject } from 'rxjs';
 import { ItemManagerObject } from '../../models/item-manager.model';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ItemManagerModalComponent } from '../../components/itemmanagermodal/itemmanagermodal.component';
+import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { FormsModule } from '@angular/forms';
 import { ActiveArea } from '../../models/active-area';
 import { EventEmitter } from '@angular/core';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -28,16 +28,17 @@ describe('ItemManagerComponent', () => {
 
     const regionServiceStub = <any> {
       region$: of()
-    };
+    }
 
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule],
       declarations: [ ItemManagerComponent,
         ContentPaneComponent,
-        ItemListComponent,
+        ItemManagerListComponent,
         ItemManagerModalComponent
       ],
       providers:[
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub}
       ]
@@ -51,7 +52,7 @@ describe('ItemManagerComponent', () => {
 
     expect(component).toBeTruthy();
   });
-
+ 
   describe('ngOnInit', () => {
     it('should call populateBreadcrumbs passing in the currentFolderInfo from the itemManagerFacade', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
@@ -66,34 +67,34 @@ describe('ItemManagerComponent', () => {
       component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
 
       fixture.detectChanges();
-
+      
       expect(component.populateBreadcrumbs).toHaveBeenCalledWith(mockFolderInfo);
     });
 
     it('should set showAddNewButton to false if the active area is Area.ItemLists ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-
+     
       itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLists);
-
+     
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.showAddNewButton = true;
       component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
-
+     
       fixture.detectChanges();
       expect(component.showAddNewButton).toEqual(false);
     });
 
     it('should set showAddNewButton to true if the active area is NOT Area.ItemLists ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-
+     
       itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
-
+     
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.showAddNewButton = false;
       component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
-
+     
       fixture.detectChanges();
       expect(component.showAddNewButton).toEqual(true);
     });
@@ -125,7 +126,7 @@ describe('ItemManagerComponent', () => {
         }
       ]
     };
-
+    
     component.breadcrumbArray = [];
     component.populateBreadcrumbs(mockFolderInfo);
 
@@ -154,7 +155,7 @@ describe('ItemManagerComponent', () => {
       };
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
+      
       component.activeComponent = null;
       component.onActivate(childComponent);
 
@@ -165,11 +166,11 @@ describe('ItemManagerComponent', () => {
       const childComponent = {
         itemSelected: new EventEmitter()
       };
-
+     
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeElement = '';
-
+          
       component.onActivate(childComponent);
       childComponent.itemSelected.emit('new active element');
       expect(component.activeElement).toEqual('new active element');
@@ -181,7 +182,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        editItem() {}
+        editItem() {}      
       };
 
       component.activeComponent.editItem = jasmine.createSpy('editItem');
@@ -196,7 +197,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        deleteItem() {}
+        deleteItem() {}      
       };
 
       component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
@@ -213,7 +214,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        editItem() {}
+        editItem() {}      
       };
 
       component.activeComponent.addItem = jasmine.createSpy('addItem');
@@ -230,7 +231,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        editItem() {}
+        editItem() {}      
       };
 
       component.activeComponent.addItem = jasmine.createSpy('addItem');
