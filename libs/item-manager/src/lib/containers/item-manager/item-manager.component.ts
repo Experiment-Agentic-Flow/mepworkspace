@@ -23,6 +23,7 @@ export class ItemManagerComponent implements OnInit {
   createdItemIdentifier: string;
   editedItemIdentifier: string;
   showAddNewButton = false;
+  showDropDown = false;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
   activeArea: ActiveArea;
@@ -59,6 +60,7 @@ export class ItemManagerComponent implements OnInit {
       takeWhile(() => this.alive))
       .subscribe((activeArea) => {
         this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
+        this.showDropDown = activeArea === ActiveArea.ItemLibrary;
       });
   }
 
@@ -106,5 +108,9 @@ export class ItemManagerComponent implements OnInit {
 
   setSelectedNavSideBarItem($event) {
     this.itemManagerFacade.setSelectedArea($event);
+  }
+
+  newButtonClick() {
+    this.activeComponent.addItem("folder");
   }
 }
