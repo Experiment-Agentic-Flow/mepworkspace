@@ -537,7 +537,11 @@
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
     "itemManager": "Item Manager",
-    "takeoffLists": "Takeoff Lists"
+    "description": "Description",
+    "material": "Material",
+    "installType": "Install Type",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
