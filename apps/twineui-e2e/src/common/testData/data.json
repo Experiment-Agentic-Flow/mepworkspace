@@ -64,6 +64,10 @@
     "online": "Online",
     "offline": "Offline"
   },
+  "clStatus": {
+    "online": "Online",
+    "offline": "Offline"
+  },
   "sampleCLAndWBSes": {
     "costLibrary": "Sample Cost Library",
     "wbses": [

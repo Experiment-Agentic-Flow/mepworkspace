@@ -6,7 +6,7 @@ import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/ut
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { async } from "q";
 
-const jsonCommon = require('../../common/testData/data.json');
+const jsonCommon = require('../../common/testData/data.json')
 const jsonItems = require('../../itemsPage/testData/data.json');
 
 export class ItemsPage {
@@ -15,6 +15,11 @@ export class ItemsPage {
   breadcrumb = element(by.id("bcrumb0"));
   bcrumbCLName = element(by.id("bcrumb1"));
   gearIcon = element(by.id("settingsButton"));
+  gearPanelCLNameInput = element(by.id("name-"));
+  gearPanelCLNameBar = element(by.id("name-Bar"));
+  gearPanelError = element(by.className("speech-bubble speech-bubble-overlay"));
+  SharingToggle = element(by.id("toggleOnlineSwitch"));
+  statusText = element(by.id("online-text"));
   addItemButton = element(by.id("add-itemButton"));
   addItemButtonText = element(by.css("button[id='add-itemButton'] > span"));
   itemCodeBar = element.all(by.css("div[id*='codeBar']"));
@@ -697,5 +702,102 @@ export class ItemsPage {
     });
     return await arr;
   }
+
+  public async clearCLNameGearPanel() {
+    await this.gearPanelCLNameInput.click();
+    for (let i = 101; i > 0; i--) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    };
+  };
+
+  public async isCLNameFieldBorderBottomBlueGearPanel(): Promise<boolean> {
+    let result = await this.gearPanelCLNameBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    } 
+
+    else {
+      return false;
+    };
+  };
+
+  public async isCLNameFieldBorderBottomWhiteGearPanel(): Promise<boolean> {
+    let result = await this.gearPanelCLNameBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom1) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isCLNameFieldBorderBottomRedGearPanel(): Promise<boolean> {
+    let result = await this.gearPanelCLNameBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async getCLNameGearPanel(): Promise<string> {
+    return await this.gearPanelCLNameInput.getAttribute("title");
+  };
+
+  public async getCLNameErrorStringGearPanel(): Promise<string> {
+    return await this.gearPanelError.getText();
+  };
+
+  public async clickTableSharingToggle() {
+    await this.SharingToggle.click();
+    await browser.sleep(2000);
+  };
+
+  public async isCLTableShared(): Promise<boolean> {
+    let result = await this.statusText.getText();
+
+    if (result === jsonCommon.clStatus.online) {
+      return true;
+    }
+
+    else {
+      try {
+        if (result === jsonCommon.clStatus.offline) {
+          return false;
+        }
+      } catch (error) {
+
+      }
+    }
+  };
+
+  public async getCostLibraryNameGearPanel(): Promise<string> {
+    return ItemsPageGlobals.costLibraryName = await this.gearPanelCLNameInput.getAttribute('title');
+  };
+
+  public async enterCostLibrarynameGearPanel(name: string = generateUniqueName(4)) {
+    await this.clearCLNameGearPanel();
+    await this.gearPanelCLNameInput.sendKeys(name);
+    await this.getCostLibraryNameGearPanel();
+  };
 
 }
