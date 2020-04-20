@@ -3,10 +3,16 @@ import { ItemsPage } from "../../pages/items-page.page";
 import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-helper.util";
+import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
+const createNewWBSUtil = new CreateNewWBSUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
 const jsonCommon = require('../../../common/testData/data.json');
 
@@ -14,7 +20,10 @@ describe("Blank item code validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
+    await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
+    await createNewLibraryUtil.createNewLibraryWithUserDefinedWBS();
     await itemsPage.clickAddItemButton();
   });
 
@@ -54,8 +63,8 @@ describe("Blank item code validation", () => {
   }); 
 
   it("Test08 - Make sure that the user is able to access other components in the page when there is an error in the item code field", async () => {
-    await itemsPage.selectDeselectCcChip(0);
-    expect(await itemsPage.isCostCenterChipSelected(0)).toBe(false);
+    await itemsPage.selectDeselectWBSChip(0);
+    expect(await itemsPage.isWBSChipSelected(0)).toBe(false);
   });
 
 })

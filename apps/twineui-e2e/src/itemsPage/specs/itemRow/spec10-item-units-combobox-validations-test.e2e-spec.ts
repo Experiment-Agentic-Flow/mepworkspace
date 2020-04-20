@@ -6,6 +6,8 @@ import { UnitsTablePage } from "../../../unitsTable/pages/units-table.page";
 import { SystemLevelTablePage } from "../../../systemLevelTable/pages/system-level-table.page";
 import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { UnitsTableGlobals } from "../../../globals/units-table-globals";
+import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 import { browser, protractor } from "protractor";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
@@ -13,6 +15,8 @@ const itemsPage = new ItemsPage();
 const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
 const jsonItems = require('../../../itemsPage/testData/data.json');
 const jsonCommon = require('../../../common/testData/data.json');
@@ -21,11 +25,13 @@ describe("Units dropdown field validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await systemLevelTablePage.expandUnits();
     await systemLevelTablePage.clickUnitsTable();
     await unitsTablePage.getUnitsList();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
-    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.addItem(0);
   });
 
