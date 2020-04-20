@@ -28,8 +28,8 @@ export class TakeoffListsComponent implements OnInit, ItemManagerChildComponent,
     this.itemManagerFacade.loadTakeoffLists();
   }
 
-  selectTakeOffList(takeOffListId: string){
-    this.itemManagerFacade.setSelectedItem(takeOffListId);
+  selectTakeOffList(takeOffList: TakeoffList){
+    this.itemManagerFacade.setSelectedItem(takeOffList.id);
   }
 
   public addItem(itemType): void {
