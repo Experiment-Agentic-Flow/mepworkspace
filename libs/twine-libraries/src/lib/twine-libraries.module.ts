@@ -33,15 +33,16 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from './utils/modal-url-service';
 import { TwineFeatureGuard } from '../../../../apps/twineui/src/app/services/twine-feature.guard';
+import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 
 export const librariesRoutes: Route[] = [
-  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }
+  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
 ];
 
 @NgModule({
