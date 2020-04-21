@@ -22,6 +22,7 @@ export class TakeoffPage {
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     takeoffMaterial = browser.element.all(by.css('.total-value')).last();
     takeoffLabour = browser.element.all(by.css('.total-title')).first();
+    estimateSetupLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
     async enterDrawingName(drawingName: string): Promise<void> {
         await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
@@ -59,6 +60,10 @@ export class TakeoffPage {
 
     async clickMenuButton(): Promise<void> {
         await this.menuButton.click();
+    }
+
+    async clickEstimateSetupLink(): Promise<void> {
+        await this.estimateSetupLink.click();
     }
 
     async clickDrawingsLink(waitForLoad = true) {
