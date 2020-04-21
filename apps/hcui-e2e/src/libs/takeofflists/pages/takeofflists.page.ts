@@ -18,6 +18,8 @@ export class TakeoffListsPage {
   takeoffListsGridView = browser.element(by.id('takeoffLists'));
   takeoffListsGrid = this.takeoffListsGridView.element(by.id('gridItems'));
   allTakeoffLists = this.takeoffListsGrid.all(by.css('[class^="grid-item grid-item-card"]'));
+  editNameButton = browser.element(by.id('main-content')).element(by.css('[class="item-manager"]')).element(by.buttonText('Edit Name'));
+  deleteButton = browser.element(by.id('main-content')).element(by.css('[class="item-manager"]')).element(by.buttonText('Delete'));
   private getRequiredTakeoffListCard(requiredTakeoffList: TakeoffLists): ElementFinder { return browser.element(by.css('[data-test-item-text="' + requiredTakeoffList + '"]')); }
 
   async clickTakeoffList(requiredTakeoffList: TakeoffLists): Promise<void> {
@@ -39,5 +41,13 @@ export class TakeoffListsPage {
     }
 
     return takeoffListsDescriptions;
+  }
+
+  async clickEditNameButton(): Promise<void> {
+    await this.editNameButton.click();
+  }
+
+  async clickDeleteButton(): Promise<void> {
+    await this.deleteButton.click();
   }
 }
