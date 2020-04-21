@@ -26,12 +26,11 @@ import {
 } from '../+state/ps-shell.reducer';
 import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-import * as fromSharedActions from 'libs/shared/state/src/lib/shared-state.actions';
+import * as fromSharedState from '@contentselectorworkspacenew/shared/state';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 import { HttpErrorResponse } from '@angular/common/http';
-import { UserInfoState } from 'libs/shared/state/src/lib/shared-state.reducer';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { UserDetails } from 'libs/shared/user-info/src/lib/models/user-details.models';
+import { UserDetails } from '@contentselectorworkspacenew/shared/user-info';
 import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
 
 const testProduct: Product = {
@@ -119,7 +118,7 @@ describe('ProductSelectorShellComponent', () => {
     Products: ProductsState;
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
-    UserInfo: UserInfoState;
+    UserInfo: fromSharedState.UserInfoState;
   }>;
 
   let component: ProductSelectorShellComponent;
@@ -169,7 +168,7 @@ describe('ProductSelectorShellComponent', () => {
         Products: ProductsState;
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
-        UserInfo: UserInfoState;
+        UserInfo: fromSharedState.UserInfoState;
       }>
     >(Store);
     fixture = TestBed.createComponent(ProductSelectorShellComponent);
@@ -221,7 +220,7 @@ describe('ProductSelectorShellComponent', () => {
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).tryLoadEditProduct).toHaveBeenCalledTimes(1);
     expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(
-      fromSharedActions.getUserInfo()
+      fromSharedState.getUserInfo()
     );
   });
 
