@@ -2,7 +2,7 @@ import { Product } from '@hcworkspace/data-models/estimate-models';
 
 export const environment = {
   isUnitTestEnvironment: false,
-  production: false,
+  production: true,
   showToasts: true,
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://euhcui.trimbleplatform.com/login',
