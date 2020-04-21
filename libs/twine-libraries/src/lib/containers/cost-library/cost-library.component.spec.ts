@@ -168,6 +168,30 @@ describe(CostLibraryComponent.name, () => {
       delete(id: string) { return of([]) }
     }
 
+    const wbsTypeServiceStub =<any>{
+      get([]) {
+        return of({ items: undefined });
+      }
+    }
+
+    const wbsServiceStub =<any>{
+      get([]) {
+        return of({ items: undefined });
+      }
+    }
+
+    const costtypeServiceStub =<any>{
+      getAllCostTypes() {
+        return of({ items: undefined });
+      }
+    }
+
+    const unitServiceStub =<any>{
+      get([]) {
+        return of({ items: undefined });
+      }
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       // Don't declare TwineCommonModule's components here
@@ -188,7 +212,12 @@ describe(CostLibraryComponent.name, () => {
           }
         },
         { provide: CostLibraryService, useFactory: () => costLibrariesServiceStub },
-        { provide: CostCenterService, useFactory: () => costCenterServiceStub }
+        { provide: CostCenterService, useFactory: () => costCenterServiceStub },
+        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
+        { provide: CosttypeService, useFactory: () => costtypeServiceStub },
+        { provide: UnitService, useFactory: () => unitServiceStub },
+
       ]
     })
       .compileComponents();
@@ -231,30 +260,34 @@ describe(CostLibraryComponent.name, () => {
 
   // Auto test will cover user interactions
   it('Should check ngOnInit calls', () => {
+    let itemsContainerComponent = spyOn(component.itemsContainerComponent, 'libraryLoaded');
+
     const Service = TestBed.get(CostLibraryService);
     let spy = spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(of(libraryDto));
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+    //component.ngOnInit();
 
     const wbsService = TestBed.get(WbsTypeService);
     let wbssvc = spyOn(wbsService, 'get').and.returnValue(of(systemWbsTypeDtos));
-    component.ngOnInit();
-    expect(wbssvc).toHaveBeenCalled();
+    //component.ngOnInit();
 
     const wService = TestBed.get(WbsService);
     let wsvc = spyOn(wService, 'get').and.returnValue(of(systemWbsDtos));
-    component.ngOnInit();
-    expect(wsvc).toHaveBeenCalled();
+    //component.ngOnInit();
 
     const cService = TestBed.get(CosttypeService);
     let csvc = spyOn(cService, 'getAllCostTypes').and.returnValue(of(systemCostTypes));
-    component.ngOnInit();
-    expect(csvc).toHaveBeenCalled();
+    //component.ngOnInit();
 
     const uService = TestBed.get(UnitService);
     let usvc = spyOn(uService, 'get').and.returnValue(of(units));
     component.ngOnInit();
+    expect(csvc).toHaveBeenCalled();
+    expect(wsvc).toHaveBeenCalled();
+    expect(wbssvc).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
     expect(usvc).toHaveBeenCalled();
+    expect(component.selectedChipWbsTypes).toBeDefined();
+    expect(itemsContainerComponent).toHaveBeenCalled();
   });
 
   it('should have required UI items', () => {
@@ -287,7 +320,11 @@ describe(CostLibraryComponent.name, () => {
 
     const dto = new CostCenterDto();
     dto.id = dto.name = "Central";
+    component.library=new LibraryDataVM();
+    component.library.items=[];
     component.library.costCenters=[];
+    let itemsContainerComponent = spyOn(component.itemsContainerComponent, 'costCenterAdded');
+    itemsContainerComponent.and.returnValue();
     component.costCenterAdded(dto);
 
     fixture.detectChanges();
@@ -630,6 +667,9 @@ describe(CostLibraryComponent.name, () => {
       ccvm.name = n.name;
       library.costCenters.push(ccvm);
     });
+    component.library=new LibraryDataVM();
+    component.library.items=[];
+    component.library.costCenters=[];
 
     const costCenterService = TestBed.get(CostCenterService);
     let svc = spyOn(costCenterService, 'add').and.returnValue(of(library));
@@ -746,6 +786,9 @@ describe(CostLibraryComponent.name, () => {
 
   it('Should add cost center', () => {
     component.library=new LibraryDataVM();
+    component.library.items=[];
+    component.library.costCenters=[];
+
     component.costCenterInput.value = "";
     let result = component.addCostCenter();
     expect(result).toBeUndefined();
@@ -842,6 +885,9 @@ describe(CostLibraryComponent.name, () => {
     const response = cold("#", null, { error: 'Error' })
     const spy = spyOn(costCenterService, 'add').and.returnValue(response);
     spyOn(window.console, 'log').and.returnValue(<any>{ log: error });
+    component.library=new LibraryDataVM();
+    component.library.items=[];
+    component.library.costCenters=[];
 
     let value = { library, fieldName: "costCenters", extra: 'new' };
     component.onLibraryUpdated(value);

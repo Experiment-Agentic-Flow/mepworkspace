@@ -15,7 +15,7 @@ import { Key } from '@grapecity/wijmo';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TwineCommonModule, BsSimpleModalComponent } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, BsSimpleModalComponent, TextInputLogic } from '@hcworkspace/twine-libraries';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import { EditingWbsRow, HierarchyLevel, WbsSettingsVM } from '../../models/wbs-model';
 
@@ -99,6 +99,7 @@ describe('WbsSettingsComponent', () => {
     let wbsType = new WbsTypeVM();
     wbsType.name = 'new';
     wbsType.id = '1';
+    
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const spy = spyOnProperty(systemWbsesFacade, 'getUpdated$', 'get').and.returnValue(of(wbsType));
 
@@ -109,6 +110,9 @@ describe('WbsSettingsComponent', () => {
     component.ngOnInit();
 
     wbsType.id = '2';
+    let index=component.wbsHierarchies.findIndex(wh => wh.id === wbsType.id)
+    component.levels[index]=new HierarchyLevel();
+    component.levels[index].nameLogic=new TextInputLogic();
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });

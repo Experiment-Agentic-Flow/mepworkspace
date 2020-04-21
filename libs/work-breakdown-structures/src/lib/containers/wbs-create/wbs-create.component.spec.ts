@@ -39,7 +39,7 @@ describe('WbsCreateComponent', () => {
       },
 
       loadAllSystemWbses() { },
-
+      clearSelectedWbsTypes() { },
       createWbs(wbs: any) { return of([]); },
 
       get error$() {
@@ -98,7 +98,7 @@ describe('WbsCreateComponent', () => {
     });
 
     it('should call ngOnInit()-getSelectedWbsTypes', () => {
-      let selectedWbsTypes: WbsTypeEntities = [{ id: '1', name: 'wbs@3', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
+      let selectedWbsTypes: WbsTypeEntities = [{ id: '1', name: 'wbs@3', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: 'wbs1', rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
 
       let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
       let spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
@@ -108,7 +108,7 @@ describe('WbsCreateComponent', () => {
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
 
-      selectedWbsTypes=[{ id: '2', name: 'wbs', code: '002', createdBy: 'User2', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user2', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs2', wbses: [] }]
+      selectedWbsTypes = [{ id: '2', name: 'wbs', code: '002', createdBy: 'User2', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user2', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs2', wbses: [] }]
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
     });
@@ -277,7 +277,7 @@ describe('WbsCreateComponent', () => {
 
   it('should add hierarchyLevel onKey', () => {
     component.onKeyHierarchyAdd({ keyCode: Key.Up } as KeyboardEvent);
-    
+
     component.onKeyHierarchyAdd({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.hierarchyAdd).toBeTruthy();
@@ -458,7 +458,7 @@ it("should be focused out", () => {
     expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
 
     component.name.value = 'name';
-    component.name.errorCode='fieldMustBeFewerChars';
+    component.name.errorCode = 'fieldMustBeFewerChars';
     expect(component.validateNameBlur()).toBeFalsy();
 
     component.allWbsHierarchyNames.push('new');
@@ -559,23 +559,23 @@ it("should be focused out", () => {
   })
 
   it('Should be able to set step', () => {
-    let spy= spyOn(component.focusHelper,'requestFocusOnId');
+    let spy = spyOn(component.focusHelper, 'requestFocusOnId');
 
-    component.step=1;
+    component.step = 1;
     component.initializePanelFocus();
 
-    component.createHierarchyOfWbsTypes=true;
-    component.step=2;
+    component.createHierarchyOfWbsTypes = true;
+    component.step = 2;
     component.initializePanelFocus();
 
-    component.allowFlat=true;
-    component.createHierarchyOfWbsTypes=false;
-    component.step=2;
+    component.allowFlat = true;
+    component.createHierarchyOfWbsTypes = false;
+    component.step = 2;
     component.initializePanelFocus();
 
-     component.allowFlat=false;
-    component.createHierarchyOfWbsTypes=false;
-    component.step=3;
+    component.allowFlat = false;
+    component.createHierarchyOfWbsTypes = false;
+    component.step = 3;
     component.initializePanelFocus();
     expect(spy).toHaveBeenCalled();
 
@@ -591,16 +591,16 @@ it("should be focused out", () => {
     //expect(component.hierarchyLevels[0].name.errorCode).toBe('fieldMustBeFewerChars');
   })
 
-  it('Should check showing defined Wbs types',()=>{
-    component.allowFlat=true;
-    component.step=3;
+  it('Should check showing defined Wbs types', () => {
+    component.allowFlat = true;
+    component.step = 3;
     component.hierarchyLevels[0].name.setInitialValue('');
-    
+
     expect(component.showingDefineWbsTypes).toBeTruthy();
     expect(component.showingDefineWbsTypesSingle).toBeTruthy();
 
-    component.hierarchyLevels[1]=new WbsCreateHierarchyLevel();
-    component.hierarchyLevels[1].name=new TextInputLogic();
+    component.hierarchyLevels[1] = new WbsCreateHierarchyLevel();
+    component.hierarchyLevels[1].name = new TextInputLogic();
     component.hierarchyLevels[1].name.setInitialValue('new');
     expect(component.showingDefineWbsTypesHierarchical).toBeTruthy();
 

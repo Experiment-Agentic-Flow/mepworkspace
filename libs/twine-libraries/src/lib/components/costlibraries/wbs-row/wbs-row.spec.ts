@@ -89,7 +89,7 @@ xdescribe(WbsRowComponent.name, () => {
     wbses.parent.id = '1';
 
     let wbses1 = new WbsVM();
-    wbses1.id = '101';
+    wbses1.id = '2';
     wbses1.code = '00wbses';
     wbses1.name = 'Agent';
     wbses1.wbsType = new WbsTypeVM();
@@ -158,7 +158,7 @@ xdescribe(WbsRowComponent.name, () => {
 
   it('should call ngOninit', () => {
     comp.collapseChildWbsLists = new Subject();
-    //comp.collapseChildWbsLists.next(of(true));
+    comp.collapseChildWbsLists.next(true);
     comp.ngOnInit();
   })
 
@@ -176,6 +176,10 @@ xdescribe(WbsRowComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
 
     helper.cantHaveIds([`droplist${comp.wbses[1].wbsType.id}`]);
+
+    comp.initDropDown({ cancelBubble: false, stopPropagation: () => { } } as MouseEvent, '0001');
+    fixture.detectChanges();
+    helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
 
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => { } } as MouseEvent, '2');
     fixture.detectChanges();
@@ -336,6 +340,10 @@ xdescribe(WbsRowComponent.name, () => {
     wbs1.wbsType = comp.wbsType.wbsHierarchy.wbsTypes[0];
     comp.wbsHasCompletePath(wbs1);
 
+  })
+
+  it('should check drop Up Or Down',()=>{
+    expect(comp.dropUpOrDown(`wbs${comp.wbses[0].wbsType.id}`)).toBeNull();
   })
   //   // TODO: More? Hierarchical?
 });
