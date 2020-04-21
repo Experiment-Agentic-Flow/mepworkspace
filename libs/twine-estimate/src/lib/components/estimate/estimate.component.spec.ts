@@ -80,6 +80,7 @@ describe('EstimateComponent', () => {
         return of(undefined);
       },
       clearSelectedWbsTypes() { },
+      clearSystemwbsesState() { },
       loadAllSystemWbses() { },
       selectWbsTypes() { },
       deleteWbsType() { },
