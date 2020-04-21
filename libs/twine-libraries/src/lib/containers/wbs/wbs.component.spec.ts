@@ -36,7 +36,7 @@ export const wbsItemsFacadeStub = <any>{
   clearUpdatedWbsItem() { }
 };
 
-fdescribe('WbsComponent', () => {
+describe('WbsComponent', () => {
   let component: WbsComponent;
   let fixture: ComponentFixture<WbsComponent>;
   let wbses: any[] = new Array<WbsEntities>();
