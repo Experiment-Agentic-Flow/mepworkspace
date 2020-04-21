@@ -56,6 +56,7 @@ export class TakeoffEffects {
         }
       }
 
+      //target does not exist with annotations (circle, arrow vs a length or count annotation)
       if(action.payload.groupOrder == null && target) {
         action.payload.groupOrder = target.groupOrder;
       }
