@@ -49,18 +49,17 @@ export class AppComponent implements OnInit, OnDestroy {
           this.isLogoHidden = false;
         }
       });
+    
 
     this.router.events
       .pipe(
         takeWhile(() => this.alive),
         filter(event => event instanceof NavigationStart),
-        map(event => {
-          const navEvent: NavigationStart = <any>event;
-          return navEvent;
-        }),
+        map((event: NavigationStart) => event),
         withLatestFrom(customerFacade.sku$)
       )
       .subscribe(([navEvent, sku]) => {
+        this.itemManager = navEvent.url.startsWith('/itemmanager');
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
           this.productSetup.setGenericPage();
         } else {
@@ -132,7 +131,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onCurrentRouteChanged(route) {
     this.isMenuHidden = this.hideMenu(route);
-    this.itemManager = route.startsWith('/itemmanager');
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
   }

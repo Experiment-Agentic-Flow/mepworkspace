@@ -88,6 +88,7 @@
     "laborGreater": "Labor must be a value of 0.0 or greater",
     "laborNumber": "Labor must be a number",
     "laborARequiredValue": "Labor is a required value",
+    "template": "Hello,\n\nI would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.\n\nPlease contact me if you have any questions,\n\n{{name}}\n\n{{email}}",
     "warningBox": {
       "viewDetails": "View Details",
       "hideDetails": "Hide Details",
@@ -154,7 +155,7 @@
       "items": "items",
       "message": "Message",
       "cancel": "Cancel",
-      "sendQuote": "Send Quote",      
+      "sendQuote": "Send Quote",
       "vendorCompanyRequired": "Vendor company is required",
       "vendorEmailRequired": "Vendor email is required",
       "vendorEmailInvalid": "Vendor email must be a valid email address",
@@ -165,7 +166,11 @@
       "appearsInMultiQuotes": "This item appears in multiple quotes",
       "noVendor": "No vendor",
       "noQuoteRequest": "No quote request",
-      "sendForQuote": "Send for quote"
+      "sendForQuote": "Send for quote",
+      "additionalAttachments" : "Additional Attachments",
+      "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
+      "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
   },
   "drawings": {
@@ -183,7 +188,8 @@
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
     "amp": "Account Management",
-    "contractManagement": "Contract Management"
+    "contractManagement": "Contract Management",
+    "itemManager": "Item Manager"
   },
   "systems": {
     "title": "Define your systems",
@@ -539,7 +545,8 @@
   },
   "sidebar": {
     "itemLibrary": "Item Library",
-    "assemblyLibrary": "Assembly Library"
+    "assemblyLibrary": "Assembly Library",
+    "takeoffLists": "Takeoff Lists"
   },
   "eula": {
     "decline": "Decline",
