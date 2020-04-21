@@ -23,7 +23,8 @@ describe('ItemManagerComponent', () => {
       activeArea$: of({}),
       loadFolder() { },
       saveFolder() { },
-      editFolder() { }
+      editFolder() { },
+      setSelectedArea() { },
     };
 
     const regionServiceStub = <any>{
@@ -233,10 +234,10 @@ describe('ItemManagerComponent', () => {
     });
   });
 
+  
+
   describe('newFolderButtonClick', () => {
     it('should call addItem on the activeComponent with the argument "folder"', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
@@ -252,8 +253,6 @@ describe('ItemManagerComponent', () => {
 
   describe('newItemListButtonClick', () => {
     it('should call addItem on the activeComponent with the argument "itemList"', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
@@ -266,4 +265,34 @@ describe('ItemManagerComponent', () => {
       expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
     });
   });
+
+  describe('addNewButtonClick', () => {
+    it('should call addItem on the activeComponent with the argument ""', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        editItem() { }
+      };
+
+      component.activeComponent.addItem = jasmine.createSpy('addItem');
+      component.addNewButtonClick();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('');
+    });
+  });
+
+  describe('activeAreaChanged', () => {
+    it('should call itemManagerFacade.setSelectedArea with the activeArea passed in', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      spyOn(itemManagerFacadeStub, 'setSelectedArea');
+      
+      component.activeAreaChanged(ActiveArea.ItemLibrary);
+
+      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLibrary);
+    });
+  });
+
+
 });

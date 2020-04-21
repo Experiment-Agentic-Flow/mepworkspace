@@ -652,14 +652,15 @@ describe('ItemLibraryComponent', () => {
         });
 
 
-        it('should call resetActiveElement with true and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
+        it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
           const routerSub = <Router>TestBed.get(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
 
           component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue("itemList")
+          spyOn(component, 'getActiveElementType').and.returnValue("itemList");
+          spyOn(itemManagerFacade, 'setSelectedArea');
           component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
           component.childFolders = <any>[
@@ -669,6 +670,7 @@ describe('ItemLibraryComponent', () => {
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).toHaveBeenCalledWith(true);
+          expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLists);
           expect(routerSub.navigate).toHaveBeenCalledWith(['/itemmanager/lists', 'id1']);
         });
 
@@ -1198,7 +1200,7 @@ describe('ItemLibraryComponent', () => {
       expect(component.isBenignClick).toEqual(true);
     });
 
-    it('should the modal parameters for a folder if itemType passed in is "folder', () => {
+    it('should set the modal parameters for a folder if itemType passed in is "folder', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
@@ -1216,7 +1218,7 @@ describe('ItemLibraryComponent', () => {
        
     });
 
-    it('the modal parameters for an itemList if itemType passed in is "itemList', () => {
+    it('should set the modal parameters for an itemList if itemType passed in is "itemList', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
