@@ -25,7 +25,7 @@ const appRoutes: Routes = [
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }] },
   { path: 'estimates', children: [...estimatingRoutes] },
-  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'error', component: LicenseErrorsComponent },
   // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
   // { path: '**', redirectTo: 'libraries' },
