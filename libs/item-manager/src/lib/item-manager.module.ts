@@ -76,7 +76,15 @@ export const itemManagerRoutes: Routes = [
     RouterModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent,ItemManagerListComponent, ItemManagerModalComponent, ItemLibraryComponent, TakeoffListsComponent, TakeoffListComponent]
+  declarations: [
+    ItemManagerComponent, 
+    ContentPaneComponent,     
+    ItemManagerListComponent,
+    ItemManagerModalComponent, 
+    ItemLibraryComponent, 
+    TakeoffListsComponent, 
+    TakeoffListComponent
+  ]
 
 })
 export class ItemManagerModule {
