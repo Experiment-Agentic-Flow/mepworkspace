@@ -4,11 +4,11 @@ import { ActiveArea } from '../../models/active-area';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
-  selector: 'mep-item-list',
+  selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.scss']
 })
-export class ItemListComponent implements OnInit, AfterViewInit, ItemManagerChildComponent {
+export class ItemManagerListComponent implements OnInit, AfterViewInit, ItemManagerChildComponent {
 
   itemSelected: EventEmitter<any> = new EventEmitter();
 
