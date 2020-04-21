@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
-import { ItemListComponent } from '../.././components/item-list/item-list.component';
 import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { ItemManagerObject, Origin } from '../../models/item-manager.model';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ItemManagerModalComponent } from '../../components/itemmanagermodal/itemmanagermodal.component';
 import { FormsModule } from '@angular/forms';
 import { ItemLibraryComponent } from './item-library.component';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ActiveArea } from '../../models/active-area';
 import { ItemSizeSelected } from '@hcworkspace/persist';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
+import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 
 describe('ItemLibraryComponent', () => {
 
@@ -129,10 +129,11 @@ describe('ItemLibraryComponent', () => {
       declarations: [
         ItemLibraryComponent,
         ContentPaneComponent,
-        ItemListComponent,
+        ItemManagerListComponent,
         ItemManagerModalComponent
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Router, useFactory: () => router },
