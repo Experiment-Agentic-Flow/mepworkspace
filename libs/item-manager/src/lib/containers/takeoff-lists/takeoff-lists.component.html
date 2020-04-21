@@ -13,9 +13,9 @@
 
 <dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"
     [closeOnOutsideClick]="true" class="itemManagerDxPopup" [showCloseButton]="true"
-    [visible]="modalParameters" (onHidden)="onModalHidden($event)">
-
-    <div *dxTemplate="let data of 'content'">
-      <mep-itemmanagermodal [data]="modalParameters"></mep-itemmanagermodal>
-    </div>
-  </dx-popup>
+    [visible]="modalParameters" (onHidden)="onModalHidden($event)"
+>
+  <div *dxTemplate="let data of 'content'">
+    <mep-item-manager-modal [data]="modalParameters"></mep-item-manager-modal>
+  </div>
+</dx-popup>
