@@ -5,16 +5,27 @@ import { Observable, throwError } from 'rxjs';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
+import { LicenseFacade } from '../../+state/license/license.facade';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CompanySettingsService {
+  isAppSettingsFeature: boolean;
+  settingsServiceURI: string;
   constructor(
     @Inject(PersistConfigService) private env: PersistConfig,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade
-  ) {}
+    private logsFacade: LogsFacade,
+    private licenseFacade: LicenseFacade
+  ) {
+    this.licenseFacade.featureAppSettings$.subscribe(isAvailable => (this.isAppSettingsFeature = isAvailable));
+
+    this.settingsServiceURI = this.env.companySettingsURI;
+    if (this.isAppSettingsFeature) {
+      this.settingsServiceURI = this.env.applicationSettingsURI;
+    }
+  }
 
   getCompanySettings(accountId: string): Observable<CompanySettings> {
     return this.httpClient

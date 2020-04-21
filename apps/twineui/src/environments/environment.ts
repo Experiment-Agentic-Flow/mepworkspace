@@ -35,8 +35,8 @@ export const environment = {
   loggerURI: "",
   licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
-  productSKUs: [{ sku: "SUB-TRUEST-12M" }],
-  trialproductSKUs: [{ sku: "SOF-TRUEST-TRIAL" }],
+  productSKUs: [{ sku: "Twine" }],
+  trialproductSKUs: [{ sku: "Twine" }],
 
   authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",
   featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
