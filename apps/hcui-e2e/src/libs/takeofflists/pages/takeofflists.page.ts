@@ -15,8 +15,9 @@ export enum TakeoffLists {
 export class TakeoffListsPage {
   takeoffListsLink = browser.element(by.id('Takeoff Lists'));
   takeoffListsTitle = browser.element(by.id('takeoffLists')).element(by.id('gridTitle'));
-  private takeoffListsGrid = browser.element(by.id('takeoffLists')).element(by.id('gridItems'));
-  allTakeoffLists = this.takeoffListsGrid.all(by.css('[class^="list-item list-item-card"]'));
+  takeoffListsGridView = browser.element(by.id('takeoffLists'));
+  takeoffListsGrid = this.takeoffListsGridView.element(by.id('gridItems'));
+  allTakeoffLists = this.takeoffListsGrid.all(by.css('[class^="grid-item grid-item-card"]'));
   private getRequiredTakeoffListCard(requiredTakeoffList: TakeoffLists): ElementFinder { return browser.element(by.css('[data-test-item-text="' + requiredTakeoffList + '"]')); }
 
   async clickTakeoffList(requiredTakeoffList: TakeoffLists): Promise<void> {
@@ -30,8 +31,9 @@ export class TakeoffListsPage {
 
   async getDescriptionOfAllTakeoffLists(): Promise<string[]> {
     const takeoffListsDescriptions: string[] = [];
-    
-    for (let i = 0; i <= this.allTakeoffLists.length - 1; i++) {
+    const noOfTakeoffListsCards = await this.getNumberOfTakeoffLists();
+
+    for (let i = 0; i <= noOfTakeoffListsCards - 1; i++) {
       const takeoffListDescription = await this.allTakeoffLists.get(i).getText();
       takeoffListsDescriptions.push(takeoffListDescription);
     }
