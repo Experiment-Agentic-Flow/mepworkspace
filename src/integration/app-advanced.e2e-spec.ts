@@ -188,20 +188,6 @@ describe('Product Selector Advanced - valve category', async () => {
     await dxTagRemoveButoon.click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getManufacturersSelectBoxOptions().count()).toEqual(0);
-
-    // await page
-    //   .getSelectBoxes()
-    //   .get(1)
-    //   .click();
-    // await browser.driver.sleep(sleepTime);
-    // await page.clickListItem(0);
-    // await browser.driver.sleep(sleepTime);
-    // page
-    //   .getDxTagRemoveButoon()
-    //   .get(0)
-    //   .click();
-    // await browser.driver.sleep(sleepTime);
-    // expect(await page.getManufacturersSelectBoxOptions().count()).toEqual(0);
   });
 
   it('Test should check Manufacturers multiple selection', async () => {
@@ -806,19 +792,6 @@ describe('Product Selector Advanced - valve category', async () => {
 
     const scrollFromDetailArea = page.getScrollFromDetailArea();
     await browserWaitHelper.verifyElementVisibility(scrollFromDetailArea);
-
-    // const width = 1087;
-    // const height = 636;
-    // await page
-    //   .getElementFromGridContainer()
-    //   .get(0)
-    //   .click();
-    // await browser.driver
-    //   .manage()
-    //   .window()
-    //   .setSize(width, height);
-    // await browser.driver.sleep(sleepTime);
-    // expect(await page.getScrollFromDetailArea().isDisplayed()).toBe(true);
   });
 
   // RESET
@@ -865,27 +838,6 @@ describe('Product Selector Advanced - valve category', async () => {
         page.stringEmpty
       );
     }
-
-    // await page.clickInput(1);
-    // await browser.driver.sleep(sleepTime);
-    // await page.clickListItem(0);
-    // await browser.driver.sleep(sleepTime);
-    // await page.clickInput(3);
-    // await browser.driver.sleep(sleepTime);
-
-    // // the index for clickListItem doesn't start from 0 because a list of items are randered
-    // // from previous dropdown
-    // await page.clickListItem(8);
-
-    // const index = await page.getTexteditorInputs().count();
-    // for (let i = 0; i < index; i++) {
-    //   expect(
-    //     await page
-    //       .getTexteditorInputs()
-    //       .get(i)
-    //       .getText()
-    //   ).toEqual(page.stringEmpty);
-    // }
   });
 
   // 3D TAB
