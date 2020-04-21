@@ -4,23 +4,23 @@ export const environment = {
   isUnitTestEnvironment: false,
   production: false,
   showToasts: true,
-  tpassUrl: 'https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
+  tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://euhcui.trimbleplatform.com/login',
   clientIdQ: '&client_id=',
   consumerKey: 'wATHJypmW7Z3jN7Ac8v4icrOdhUa',
   productId: 'c5e23f86-b817-475c-9933-2eae8d836b68',
   logoutUrl:
-    'https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Feuhcui.trimbleplatform.com%3A%2Flogin',
+    'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Feuhcui.trimbleplatform.com%3A%2Flogin',
 
   trimbleEcom:
-    'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Feuhcui.trimbleplatform.com',
-  ampURI: 'https://ecom-stg.trimblepaas.com/account',
+    'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Feuhcui.trimbleplatform.com',
+  ampURI: 'https://ecom-prd.trimblepaas.com/account',
 
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications',
-  authenticationURIv2: 'https://dev-services.trimbleplatform.ninja/authentications/v2',
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
-  licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
-  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  authenticationURI: 'https://services.trimbleplatform.ninja/authentications',
+  authenticationURIv2: 'https://services.trimbleplatform.ninja/authentications/v2',
+  licenseURI: 'https://services.trimbleplatform.ninja/licenses',
+  licenseURIv2: 'https://services.trimbleplatform.ninja/licenses/v2',
+  featureFlagURI: 'https://services.trimbleplatform.ninja/featureflags',
 
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
