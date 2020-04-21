@@ -14,16 +14,14 @@ export enum TakeoffLists {
 };
 export class TakeoffListsPage {
   takeoffListsLink = browser.element(by.id('Takeoff Lists'));
-  takeoffListsList = browser.element(by.id('main-content')).element(by.css('[class="item-manager"]')).element(by.css('[class="list-items"]'));
-  allTakeoffLists = this.takeoffListsList.all(by.css('[class^="list-item list-item-card"]'));
+  takeoffListsTitle = browser.element(by.id('takeoffLists')).element(by.id('gridTitle'));
+  private takeoffListsGrid = browser.element(by.id('takeoffLists')).element(by.id('gridItems'));
+  allTakeoffLists = this.takeoffListsGrid.all(by.css('[class^="list-item list-item-card"]'));
+  private getRequiredTakeoffListCard(requiredTakeoffList: TakeoffLists): ElementFinder { return browser.element(by.css('[data-test-item-text="' + requiredTakeoffList + '"]')); }
 
   async clickTakeoffList(requiredTakeoffList: TakeoffLists): Promise<void> {
-    return this.allTakeoffLists.filter(async(takeoffList)=>{
-      return await takeoffList.getText().then((takeoffListDescription)=>
-      {
-        return takeoffListDescription == requiredTakeoffList;
-      })
-    }).first().click();
+    const cardItem = await this.getRequiredTakeoffListCard(requiredTakeoffList);
+    await cardItem.click();
   }
 
   async getNumberOfTakeoffLists(): Promise<number> {
@@ -32,9 +30,8 @@ export class TakeoffListsPage {
 
   async getDescriptionOfAllTakeoffLists(): Promise<string[]> {
     const takeoffListsDescriptions: string[] = [];
-    const noOfDisplayedTakeoffLists = await this.getNumberOfTakeoffLists();
-
-    for(let i=0; i<=noOfDisplayedTakeoffLists-1; i++){
+    
+    for (let i = 0; i <= this.allTakeoffLists.length - 1; i++) {
       const takeoffListDescription = await this.allTakeoffLists.get(i).getText();
       takeoffListsDescriptions.push(takeoffListDescription);
     }
