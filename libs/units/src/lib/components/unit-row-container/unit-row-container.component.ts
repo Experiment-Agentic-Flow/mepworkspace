@@ -1,19 +1,15 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef } from '@angular/core';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
-import { DropdownItem, BsBaseItem } from '../../../common/BaseDropdown';
-import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { EditingUnitRow, UnitOfMeasureToFrom, UnitVM } from '../../../../../../../apps/twineui/src/app/viewModel/unit';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
-import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
-import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
 import { Key } from '@grapecity/wijmo';
-import { SnackbarService } from '../../../common/snackbar/SnackbarService';
-import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { EditingUnitRow } from '../../models/units-model';
+import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
+import { BsBaseItem, TextInputComponent, DropdownItem, SnackbarService, MoreKeys, SnackbarEntryActionType } from '@hcworkspace/twine-libraries';
+import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
+import { UnitVM, UnitOfMeasureToFrom } from 'apps/twineui/src/app/viewModel/unit';
 
 export const UnitComponentConsts = {
   maxLengths: {
