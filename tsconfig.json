@@ -55,7 +55,8 @@
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
       "@hcworkspace/symbol-points": ["libs/symbol-points/src/index.ts"],
       "@hcworkspace/work-breakdown-structures": ["libs/work-breakdown-structures/src/index.ts"],
-      "@hcworkspace/teklalicense": ["libs/teklalicense/src/index.ts"]
+      "@hcworkspace/teklalicense": ["libs/teklalicense/src/index.ts"],
+      "@hcworkspace/units": ["libs/units/src/index.ts"]
     }
   },
   "exclude": [
