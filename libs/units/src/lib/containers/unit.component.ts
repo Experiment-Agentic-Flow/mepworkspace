@@ -1,16 +1,14 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
-import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
+import { UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
-import { SnackbarService } from '../../common/snackbar/SnackbarService';
-import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
+import { BsSimpleModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, BaseModalData } from '@hcworkspace/twine-libraries';
+import { EditingUnitRow } from '../models/units-model';
 
 @Component({
   selector: 'hcworkspace-units',
@@ -241,7 +239,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
-    this.breadcrumbItems.push([this.translation.translate('units.breadcrumbTitle'), '/libraries/units']);
+    this.breadcrumbItems.push([this.translation.translate('units.breadcrumbTitle'), '/units']);
     this.breadcrumbItems.push([this.translation.translate('units.breadcrumbTableName'), '']);
   }
 
