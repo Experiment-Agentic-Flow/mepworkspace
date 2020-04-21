@@ -80,11 +80,6 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     window.addEventListener("click", this.handleWindowClick)
   }
 
-
-  ngAfterViewInit() {
-   
-  }
-
   ngOnDestroy() {
     this.alive = false;
     window.removeEventListener("click", this.handleWindowClick);
@@ -153,6 +148,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
         }
         if (this.getActiveElementType() === "itemList") {
           this.resetActiveElement(true);
+          this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLists);
           this.router.navigate(['/itemmanager/lists', id]);
           return;
         }
