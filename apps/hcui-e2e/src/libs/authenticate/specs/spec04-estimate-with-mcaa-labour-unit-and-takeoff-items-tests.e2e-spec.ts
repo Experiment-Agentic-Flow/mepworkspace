@@ -20,6 +20,7 @@ import { navigateToTicksheetPage, navigateToSummaryPage } from "../../common/uti
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { SystemsPage } from "../../systems/pages/systems.page";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests', () => {
   const indexPage = new HoneycombIndexPage();
@@ -34,6 +35,7 @@ describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests
   const systemsPage = new SystemsPage();
   const takeoffPage = new TakeoffPage();
   const pricedItemsPage = new PricedItemsPage();
+  const estimateSetupPage = new EstimateSetupPage();
   const estimateName = generateUniqueName('EstimateWithMCAALabor');
   const drawingName = 'E1.1 - Trimble WCO';
 
@@ -55,7 +57,7 @@ describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests
   it('Test01 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {
     await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
-    await drawingsPage.clickSelectSystemButton();
+    await estimateSetupPage.clickSystemsLink();
     await addSystems(['Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await browser.sleep(1500);
