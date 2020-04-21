@@ -188,7 +188,8 @@
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
     "amp": "Account Management",
-    "contractManagement": "Contract Management"
+    "contractManagement": "Contract Management",
+    "itemManager": "Item Manager"
   },
   "systems": {
     "title": "Define your systems",
@@ -545,7 +546,8 @@
     "material": "Material",
     "installType": "Install Type",
     "itemType": "Item Type",
-    "manufacturer": "Manufacturer"
+    "manufacturer": "Manufacturer",
+    "takeoffLists": "Takeoff Lists"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
