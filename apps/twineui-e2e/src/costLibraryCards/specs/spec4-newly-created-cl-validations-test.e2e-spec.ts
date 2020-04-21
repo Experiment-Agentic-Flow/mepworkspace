@@ -30,6 +30,7 @@ describe("Newly created CL Validations", () => {
   afterAll(async () => {
     await itemsPage.clickBreadCrumb();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await userProfilePage.clickSignOut();
   });
 
   it("Test01 - Make sure that the newly created cost library is marked offline by default", async () => {
