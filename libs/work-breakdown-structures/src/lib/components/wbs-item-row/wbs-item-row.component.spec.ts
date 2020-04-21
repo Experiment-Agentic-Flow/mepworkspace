@@ -176,7 +176,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbsRowItem = undefined;
     component.onExpandOrCollapseClick();
 
-    component.wbsRowItem = { nativeElement: { style: { width: '', minWidth: '' }, contains: () => { return null; } } } as ElementRef;
+    component.wbsRowItem = { nativeElement: document.createElement('div') as EventTarget } as ElementRef;
     component.onExpandOrCollapseClick();
     expect(component.wbs.isExpanded).toBeFalsy();
   });
@@ -322,7 +322,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbs.wbs = new WbsVM();
 
     component.wbs.wbs.id = '1';
-
+    let spy=spyOn(component.wbs,'setFocusOnErrorElement');
     component.wbs.wbsHasError;
     component.wbs.setFocusOnErrorElement();
     fixture.detectChanges();
@@ -332,6 +332,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbs.setFocusOnErrorElement();
     fixture.detectChanges();
     component.wbsCantDeleteConfirmOk();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('Should save or update wbs', () => {
@@ -420,7 +421,7 @@ describe('WbsItemsRowComponent', () => {
 
     fixture.detectChanges();
 
-    //component.wbs.
+    expect(component.wbs.nameLogic.errorCode).toBe('');
   })
 
   it('Should delete wbs', () => {
@@ -472,12 +473,13 @@ describe('WbsItemsRowComponent', () => {
     component.wbs = new EditingWbsRow();
     component.wbs.codeInput = new TextInputComponent(null);
     component.wbs.codeLogic.setInitialValue('new');
-    component.wbs.codeInput.input = { nativeElement: { style: { width: '', minWidth: '' } } } as ElementRef;
+    component.wbs.codeInput.input = { nativeElement: document.createElement('input') as HTMLElement } as ElementRef;
     component.wbs.nameLogic.setInitialValue('name');
     component.wbsHierarchyNameFocus({} as FocusEvent);
 
     component.wbs.isRowSelected = true;
     component.wbsHierarchyNameFocus({} as FocusEvent);
+    expect(component.wbs.codeInput.input.nativeElement.focus).toBeTruthy();
   })
 
   it('should cancel the wbs items delete', () => {
@@ -591,6 +593,6 @@ describe('WbsItemsRowComponent', () => {
     component.wbs.wbs.id = '1';
     component.parentWbses = new Array();
     component.parentWbses.push(component.wbs);
-    component.validateNameBlur();
+    expect(component.validateNameBlur()).toBeTruthy();
   })
 });
