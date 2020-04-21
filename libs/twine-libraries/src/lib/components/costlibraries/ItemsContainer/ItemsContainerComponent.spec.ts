@@ -435,11 +435,11 @@ describe(ItemsContainerComponent.name, () => {
 
   it('on Adding Cost Center', () => {
 
-    let costCenters: CostCenter = new CostCenter();
-    costCenters.id = "2";
-    costCenters.name = "CostCenter2";
-    costCenters.libraryId = "Lib1";
-    costCenters.order = 2;
+    let costCenter: CostCenter = new CostCenter();
+    costCenter.id = "2";
+    costCenter.name = "CostCenter2";
+    costCenter.libraryId = "Lib1";
+    costCenter.order = 2;
 
     let item: Item = new Item();
     item.id = '1';
@@ -459,15 +459,26 @@ describe(ItemsContainerComponent.name, () => {
       wbs.libraryId = "L" + "i";
       jobCostCategoryWbsItems.push(wbs);
     }
+    const wbsTypes: WbsType[] = [];
+    for (let i = 1; i < 4; i++) {
+      let wbs = new WbsType();
+      wbs.id = '' + i;
+      wbs.name = "wbsType" + 'i';
+      wbs.parentId = "P" + "i";
+      wbs.order = i;
+      wbsTypes.push(wbs);
+    };
+    let costCenters=[costCenter];
+    let collection:ItemRowCollections = { wbsTypes, costCenters, "systemCostTypes": null, "formulas": null, "units": null };
 
     comp.itemRows = new Array();
     for (let i = 1; i < 4; i++) {
-      let itemr = new ItemRow(item, null, jobCostCategoryWbsItems);
+      let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
       comp.itemRows.push(itemr);
     }
 
     comp.currentCostCentersSelected = [];
-    comp.costCenterAdded(costCenters);
+    comp.costCenterAdded(costCenter);
     expect(comp.currentCostCentersSelected.length).toBe(1);
   });
 

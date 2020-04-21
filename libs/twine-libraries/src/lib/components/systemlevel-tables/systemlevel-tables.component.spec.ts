@@ -261,7 +261,6 @@ describe('SystemlevelTablesComponent', () => {
   it('navigateToTable', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
-    const spy1 = spyOn(systemWbsesFacade, 'selectWbsTypes');
     const table =  {
       id: '',
       name: 'libraries.systemLevelTables.tableName.wbsType',
@@ -273,12 +272,12 @@ describe('SystemlevelTablesComponent', () => {
       focused: false,
       translationNeeded: true
     };
-    
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate').and.returnValue(true);
     component.navigateToTable(table, 'wbsType')
     expect(spy).toHaveBeenCalled();
 
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    
     component.navigateToTable(table, 'wbsType')
     expect(routerSpy).toHaveBeenCalled();
   });
