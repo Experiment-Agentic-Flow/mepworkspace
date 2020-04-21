@@ -29,6 +29,7 @@ export class LicenseFacade {
   featureMCAALabor$ = this.featureFlagData$.pipe(map(data => data.TruEst_MCAA_Labor));
   featureScheduleItems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Schedule_Items));
   featureItemManager$ = this.featureFlagData$.pipe(map(data => data.TRUEST_ITEMMANAGER));
+  featureAppSettings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Application_Settings));
 
   constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
 

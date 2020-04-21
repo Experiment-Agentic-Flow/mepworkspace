@@ -29,5 +29,6 @@ export const persistConfig: PersistConfig = {
     featureFlagURI: environment.featureFlagURI,
     useTakeoffV2: environment.useTakeoffV2,
     companySettingsURI: environment.companySettingsURI,
+    applicationSettingsURI: environment.applicationSettingsURI,
     contractManagementURI: environment.contractManagementURI
   }
