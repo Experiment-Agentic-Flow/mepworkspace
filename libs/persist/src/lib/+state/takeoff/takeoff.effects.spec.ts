@@ -173,6 +173,26 @@ describe('TakeoffEffects', () => {
       });
     });
 
+    it('should not assign group order if there is no AuditTrail/SecondaryPayload', () => {
+     const CanvasObject = new Array<CanvasObject>();
+      const primaryPayloadObj =   CanvasObject;
+      actions$ = hot('a', {
+        a: new SaveTakeoff(<any>{ groupId: 'a1', groupOrder: undefined,  auditType: '', primaryPayload: primaryPayloadObj }, 1)
+      });
+
+      const takeoffService = TestBed.get(TakeoffService);
+      spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(cold('a|', {}));
+
+      effects = TestBed.get(TakeoffEffects);
+
+      effects.saveTakeoff$.subscribe();
+      getTestScheduler().flush();
+
+      expect(takeoffService.saveTakeoffRecords).toHaveBeenCalledWith({
+        groupId: 'a1', groupOrder: undefined, itemId: undefined, auditType: '', primaryPayload: '[]', secondaryPayload: undefined 
+      });
+    });
+
     it('should emit TakeoffSaveError when an error occurs', () => {
       actions$ = hot('a', { a: new SaveTakeoff(<any>{ itemId: 'item1', groupOrder: undefined }, 1) });
 
