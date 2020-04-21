@@ -123,6 +123,11 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       };
       break;
     }
+    case WbsItemsActionTypes.ClearWbsItemsState: {
+      state = {
+        ...initialStateWbsItems
+      }
+    }
   }
   return state;
 }

@@ -52,6 +52,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly estimateItemsFacade: EstimateItemsFacade,
     private readonly systemWbsFacade: SystemwbsesFacade,
     private readonly wbsItemsFacade: WbsItemsFacade) {
+    this._viewState.init();
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.commandExecuter = new EstimateItemsExecuter(this._viewState);
     this._viewState.showInsertColumnModal = this.showInsertColumnModal.bind(this);
@@ -65,12 +66,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     this.estimateItemsFacade.selectedEstimateItems$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      this._viewState.data = [];
+      this._viewState.estimates = [];
       this.takeoffLoading = false;
       if (result) {
         this.takeoffItems = result.auditList;
         if (this.takeoffItems) {
-          this._viewState.data = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
+          this._viewState.estimates = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
+          // If less
+          this._viewState.addBlankRows(this.takeoffItems.length);
         }
       }
     })
@@ -129,6 +132,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.unsubscribe.complete();
     this.estimatesFacade.clearEstimatesState();
     this.estimateItemsFacade.clearEstimateItemsState();
+    this.costtypefacade.clearCostType();
+    this.systemWbsFacade.clearSystemwbsesState();
+    this.systemWbsFacade.clearSelectedWbsTypes();
+    this.wbsItemsFacade.clearWbsItemsState();
   }
 
   ngAfterViewInit(): void {
@@ -170,17 +177,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   onMouseEnterColumnHeader(fieldName: string) {
     this._viewState.estimateColumns.forEach(column => {
-      column.hovering = (column.id === fieldName);
+      column.hovering = (column.binding === fieldName);
     })
   }
 
   onMouseLeaveColumnHeader(fieldName: string) {
-    const col = this._viewState.estimateColumns.mustFind(c => c.id === fieldName);
+    const col = this._viewState.estimateColumns.mustFind(c => c.binding === fieldName);
     col.hovering = false;
   }
 
   isHovering(fieldName: string): boolean {
-    const col = this._viewState.estimateColumns.mustFind(c => c.id === fieldName);
+    const col = this._viewState.estimateColumns.mustFind(c => c.binding === fieldName);
     return col.hovering;
   }
 
@@ -200,7 +207,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onContextMenu(index: number) {
-    this._viewState.estimateColumns[index].allowSorting = (!this._viewState.estimateColumns[index].disableSorting && this.selectedEstimateView != Views.TakeOffView);
+    this._viewState.estimateColumns[index].allowSorting = (!this._viewState.estimateColumns[index].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
   }
 
   _gridWrapper: FlexGridUpdatableWrapper;
@@ -210,6 +217,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
       //Dont remove commented below. Need for future use.
       this.estimateAddItem.initialize();
       this.estimateAddItemPopup.show();
+    }
+  }
+
+  itemsSourceChangedHandler() {
+    if (this.flexGrid) {
+      this.flexGrid.rows.forEach(row => {
+        const ei = row.dataItem as EstimateItem;
+        if (ei.id === "") {
+          row.isReadOnly = true;
+        }
+      });
     }
   }
 
@@ -223,12 +241,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.menu.setupGrid(this._gridWrapper);
 
     flex.cellEditEnded.addHandler((s: FlexGrid, e: CellEditEndingEventArgs) => {
-      let estimateItem = e.panel.grid.rows[e.row].dataItem as EstimateItem;
+      let estimateItem = this._viewState.updateRow(e.row, e.col);
       this.estimateItemsFacade.addEstimateItem(estimateItem.toTakeOffVM(this.estimate.id).toDto());
     });
 
     flex.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-      this._viewState.draggedColumn(e);
+      this._viewState.draggedColumn();
     })
 
     flex.sortedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
@@ -264,13 +282,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  showInsertColumnModal(){
+  showInsertColumnModal() {
     this.insertColumn.init();
     this.insertColumnModal.show();
   }
 
-  get insertColumnModalStyle():{[key: string]: string}{
-    let style = {'width': '374px', 'left': 'calc(50% - 187px)'};
+  get insertColumnModalStyle(): { [key: string]: string } {
+    let style = { 'width': '374px', 'left': 'calc(50% - 187px)' };
 
     // if(this.flexGrid && this.flexGrid.hostElement){
     //   let element = this.flexGrid.hostElement;

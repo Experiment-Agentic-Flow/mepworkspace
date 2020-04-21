@@ -18,14 +18,21 @@ exports.config = {
   ],
 
   suites: {
+    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    // UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     Common: './src/**/common/specs/*.e2e-spec.ts',
     MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
-    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
     Systems: './src/**/systems/specs/*.e2e-spec.ts',
-    Closeout: './src/**/closeout/specs/*.e2e-spec.ts'
+    Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
+    UKLogin : './hceu/login/specs/spec*.e2e-spec.ts',
+    CurrencyLocalisation : './hceu/estimate-currency/specs/spec*.e2e-spec.ts',
+    StringLocalisation : './hceu/string-localisation/specs/spec*.e2e-spec.ts',
+    EstimateId : './hceu/estimate-id/specs/estimate-id.e2e-spec.ts',
+    EstimateStatus : './hceu/estimate-status/specs/estimate-status.e2e-spec.ts',
+    Summary : './hceu/summary/specs/spec*.e2e-spec.ts',
+    Search:'./hceu/search/specs/*.e2e-spec.ts'
   },
 
   capabilities: {

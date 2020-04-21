@@ -21,7 +21,6 @@ describe("Sort estimate grid by clicking on column headers", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.addSampleCostLibraryItemsToEstimateGrid(1);
     await estimateGridPage.clickAvailableViewsCombobox();
     await estimateGridPage.selectAnyOfTheSystemViewsFromAvailableViewsComboboxList(1);

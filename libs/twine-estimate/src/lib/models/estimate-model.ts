@@ -187,7 +187,7 @@ export class EstimateItem {
   workBreakDownIds: { [wbsTypeCode: string]: string };
   costs: EstimateItemCost[];
   get laborHours(): number {
-    return this.unitCostByCostCategory('1');
+    return this.unitCostByCostCategory('1') || 0;
   }
 
   get laborTotal(): number {
@@ -195,7 +195,7 @@ export class EstimateItem {
   }
 
   get materialPrice(): number {
-    return this.unitCostByCostCategory('3');
+    return this.unitCostByCostCategory('3') || 0;
   }
 
   get materialTotal(): number {
@@ -253,7 +253,7 @@ export class EstimateItemColumn {
   hovering: boolean;
   allowContextMenu: boolean = true;
   allowSorting: boolean = false;
-  disableSorting: boolean = false;
+  disabledColumn: boolean = false;
   maxLength: number;
   inputType: string = 'text';
   hidden: boolean = false;
@@ -264,10 +264,6 @@ export class EstimateItemColumn {
     if (init) {
       Object.assign(this, init);
     }
-  }
-
-  get id() {
-    return ((this.binding || "") + (this.bindingObject ? (this.bindingObject.id || '') : '')).trim();
   }
 }
 
@@ -281,7 +277,7 @@ export class InsertEstimateItemColumn extends EstimateItemColumn {
 
   isAdded: boolean = false;
   isChecked: boolean = false;
-  category: string = KnownCategory.visibleColumns().title;
+  category: string = '';
   icon: string = KnownCategory.visibleColumns().icon;
 }
 

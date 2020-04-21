@@ -1,26 +1,18 @@
 import { Injectable } from "@angular/core";
 import { FlexGridUpdatableWrapper } from "./FlexGridUpdatableWrapper";
 import { EstimateItemColumn, EstimateView, Views, EstimateItemColumnFooter, EstimateItemColumnFooterValue, EstimateItem, EstimateCostType, InsertEstimateItemColumn, EstimateWbsType, KnownCategory, EstimateWbsItem } from "../../../models/estimate-model";
-import { TwineContextMenu, ContextMenuCommand, EstimateItemsCommandNames } from "./TwineContextMenu";
-import { EstimateItemsExecuter } from "../services/EstimateItemsCommandExecuter";
+import { ContextMenuCommand, EstimateItemsCommandNames } from "./TwineContextMenu";
 import * as wijmo from '@grapecity/wijmo';
 import { Subject } from "rxjs";
-import { withLatestFrom } from "rxjs/operators";
 
 @Injectable({ providedIn: "root" })
 export class ViewState {
   private _gridWrapper: FlexGridUpdatableWrapper;
 
-  data: EstimateItem[] = [];
+  data: any[] = [];
   estimateColumns: EstimateItemColumn[] = [];
-  estimateviews: EstimateView[] = [
-    new EstimateView(Views.TakeOffView, 'Takeoff View'),
-    new EstimateView(Views.AllDetailsView, 'All Details View')
-  ];
+  estimateviews: EstimateView[] = [];
   selectedEstimateView: Views;
-  menu: TwineContextMenu;
-  commandExecuter: EstimateItemsExecuter;
-  menuItems: Array<ContextMenuCommand> = [];
   currentSort: any = {};
   columnsSourceChanged: Subject<Array<EstimateItemColumn>> = new Subject();
   showInsertColumnModal = (): void => { };
@@ -31,7 +23,7 @@ export class ViewState {
   }
   set costTypes(_costTypes: EstimateCostType[]) {
     if (_costTypes && _costTypes.length > 0) {
-      this._costTypes = _costTypes;
+      this._costTypes = _costTypes.filter(ct => !ct.isDeleted);
       this.generateCostTypeColumns();
     }
   }
@@ -57,7 +49,18 @@ export class ViewState {
     }
   }
 
-  insertColumns: InsertEstimateItemColumn[] = [...this.getEstimateColumns().map(column => new InsertEstimateItemColumn(column, true))];
+  private _estimates: EstimateItem[] = [];
+  get estimates(): EstimateItem[] {
+    return this._estimates
+  }
+  set estimates(_estimates: EstimateItem[]) {
+    if (_estimates && _estimates.length > 0) {
+      this._estimates = _estimates;
+      this.data = this.setUpGridData();
+    }
+  }
+
+  insertColumns: InsertEstimateItemColumn[] = [];
   private insertColumnIndex: number = -1;
 
 
@@ -65,12 +68,30 @@ export class ViewState {
     this._gridWrapper = grid;
   }
 
+  init() {
+    this._gridWrapper = undefined;
+    this.data = [];
+    this.estimates = [];
+    this.estimateColumns = [];
+    this.estimateviews = [
+      new EstimateView(Views.TakeOffView, 'Takeoff View'),
+      new EstimateView(Views.AllDetailsView, 'All Details View')
+    ];
+    this.currentSort = {};
+    this._costTypes = [];
+    this._estimates = [];
+    this._wbsItems = [];
+    this._wbsTypes = [];
+    this.insertColumns = [...this.getEstimateColumns().map(column => new InsertEstimateItemColumn(column, true))];
+    this.insertColumnIndex = -1;
+  }
+
   refreshDetailsByView(selectedView: Views = Views.TakeOffView) {
     let columns = [...this.getEstimateColumns()];
-    let data = [...this.data];
+    let data = [...this.setUpGridData()];
 
     if (selectedView === Views.AllDetailsView) {
-      columns.forEach(column => column.allowSorting = !column.disableSorting);
+      columns.forEach(column => column.allowSorting = !column.disabledColumn);
     }
     else if (selectedView === Views.TakeOffView) {
       data = data.sort((a, b) => new Date(a.createdDate as Date).getTime() - new Date(b.createdDate as Date).getTime());
@@ -79,14 +100,70 @@ export class ViewState {
     this.currentSort = {};
     this.data = data;
     this.estimateColumns = columns;
+    this.insertColumns.forEach(column => {
+      column.isAdded = (this.estimateColumns.findIndex(ec => ec.binding == column.binding) > -1);
+    })
   }
 
-  addData(data: EstimateItem[]) {
-    if (this.data && this.data.length > 0) {
-      this.data = [...this.data, ...data];
-    } else {
-      this.data = [...data];
+  private setUpGridData() {
+    let result = [];
+
+    this.estimates.forEach(estimate => {
+      result.push(this.setUpGridRow(estimate));
+    });
+
+    return result;
+  }
+
+  private setUpGridRow(estimate: EstimateItem) {
+    let result = {};
+
+    for (let i = 1; i < this.estimateColumns.length; i++) {
+      let column = this.estimateColumns[i];
+      result[column.binding] = this.valueBinder(estimate, column);
     }
+
+    result['createdDate'] = estimate.createdDate;
+    // id is required to tell blank rows from real ones
+    result['id'] = estimate.id;
+
+    return result;
+  }
+
+  addData(estimates: EstimateItem[]) {
+    let tempItems: EstimateItem[] = [];
+    let tempData: any[] = [];
+
+    // Backup real ones
+    this._estimates.forEach(ei => {
+      if (ei.id !== '') {
+        tempItems.push(ei);
+      }
+    });
+    this.data.forEach(obj => {
+      if (obj['id'] !== '') {
+        tempData.push(obj);
+      }
+    });
+
+    // Add new ones (real or blank)
+    tempItems.push(...estimates);
+    tempData = [...tempData, ...estimates.map(estimate => this.setUpGridRow(estimate))];
+
+    // Pad blanks if needed
+    let diff = ViewState.maxBlankRows - tempItems.length;
+    if (diff > 0) {
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        ei.id = '';
+        tempItems.push(ei);
+        tempData.push(this.setUpGridRow(ei))
+      }
+    }
+
+    // Assign back
+    this._estimates = tempItems;
+    this.data = [...tempData];
   }
 
   getEstimateColumns(): EstimateItemColumn[] {
@@ -99,7 +176,7 @@ export class ViewState {
     column.hovering = false;
     column.allowDragging = false;
     column.allowContextMenu = false;
-    column.disableSorting = true;
+    column.disabledColumn = true;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter();
 
@@ -120,7 +197,8 @@ export class ViewState {
     column = new EstimateItemColumn();
     column.binding = 'takeoffQuantity';
     column.headerName = 'Takeoff Quantity';
-    column.width = 100;
+    // Wider (than 100) for text in one-line
+    column.width = 130;
     column.readonly = false;
     column.hovering = false;
     column.inputType = "number";
@@ -130,7 +208,7 @@ export class ViewState {
     column = new EstimateItemColumn();
     column.binding = 'unit';
     column.headerName = 'Unit';
-    column.width = 100;
+    column.width = 70;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Unit', new EstimateItemColumnFooterValue('sqft'));
@@ -140,7 +218,6 @@ export class ViewState {
     column.headerName = 'Labor Hours';
     column.cellTextAlign = 'right';
     column.width = 200;
-    column.readonly = false;
     column.inputType = "number";
     column.hovering = false;
     columns.push(column);
@@ -152,6 +229,7 @@ export class ViewState {
     column.cellTextAlign = 'right';
     column.width = 200;
     column.hovering = false;
+    column.inputType = "number";
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
 
@@ -160,7 +238,6 @@ export class ViewState {
     column.headerName = 'Material Price';
     column.cellTextAlign = 'right';
     column.width = 200;
-    column.readonly = false;
     column.inputType = "number";
     column.hovering = false;
     columns.push(column);
@@ -172,6 +249,7 @@ export class ViewState {
     column.cellTextAlign = 'right';
     column.width = 200;
     column.hovering = false;
+    column.inputType = "number";
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
 
@@ -200,7 +278,7 @@ export class ViewState {
 
   removeColumn(colIndex: number) {
     let column = this.estimateColumns[colIndex];
-    let insertColumn = this.insertColumns.find(ic => ic.id === column.id);
+    let insertColumn = this.insertColumns.find(ic => ic.binding === column.binding);
 
     if (insertColumn) {
       insertColumn.isAdded = false;
@@ -209,7 +287,7 @@ export class ViewState {
     this.estimateColumns.removeAtIndex(colIndex);
   }
 
-  draggedColumn(event: any) {
+  draggedColumn() {
     if (this._gridWrapper &&
       this._gridWrapper.grid &&
       this._gridWrapper.grid.columns &&
@@ -227,7 +305,7 @@ export class ViewState {
   }
 
   unhideColumn(colIndex: number, type: string = 'left') {
-    this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disableSorting && this.selectedEstimateView != Views.TakeOffView);
+    this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
 
     let newColIndex = (type === 'right' ? (colIndex + 1) : (colIndex - 1));
     if (newColIndex >= 0 && newColIndex < this.estimateColumns.length) {
@@ -235,7 +313,7 @@ export class ViewState {
     }
   }
 
-  columnFilter(colIndex: number, item: ContextMenuCommand): boolean {
+  columnFilter(item: ContextMenuCommand): boolean {
     //TODO: In future we need unhide option in content menu we can uncomment this one.
     // if (item.name === EstimateItemsCommandNames.UnhideColumnLeft || item.name === EstimateItemsCommandNames.UnhideColumnRight) {
     //   let newColIndex: number
@@ -252,11 +330,12 @@ export class ViewState {
     // else 
 
     if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
-      return (this.estimateColumns.filter(column => !column.hidden).length > 2);
+      return this.estimateColumns && (this.estimateColumns.filter(column => !column.hidden).length > 2);
     }
-    else if (item.name === EstimateItemsCommandNames.InsertColumnLeft || item.name === EstimateItemsCommandNames.InsertColumnRight) {
-      return this.insertColumns.length > 0
-    }
+    // TODO: dont remove the code. will need in future. 
+    // else if (item.name === EstimateItemsCommandNames.InsertColumnLeft || item.name === EstimateItemsCommandNames.InsertColumnRight) {
+    //   return this.insertColumns && (this.insertColumns.filter(ic => !ic.isAdded).length > 0);
+    // }
 
     return true;
   }
@@ -296,7 +375,7 @@ export class ViewState {
   }
 
   private wbsValueBinder(item: EstimateItem, wbsType: EstimateWbsType, column: string): any {
-    if (item.workBreakDownIds && wbsType && this.wbsItems.length > 0) {
+    if (item.workBreakDownIds && wbsType && this.wbsItems && this.wbsItems.length > 0) {
       let code = item[wbsType.code];
       if (code == undefined) {
         let wtHeader = this.wbsTypes.filter(wt => wt.rootWorkBreakDownTypeId === wbsType.rootWorkBreakDownTypeId).max(wt => wt.order);
@@ -346,7 +425,7 @@ export class ViewState {
     let category: string = KnownCategory.wbsType().title;
     let icon: string = KnownCategory.wbsType().icon;
 
-    return new InsertEstimateItemColumn({ binding: `${bindingPrefix}.title`, bindingObject: wbsType, headerName: wbsType.name, cellTextAlign: 'left', category: category, icon: icon })
+    return new InsertEstimateItemColumn({ binding: `${bindingPrefix}.title.${wbsType.id}`, bindingObject: wbsType, headerName: wbsType.name, cellTextAlign: 'left', category: category, icon: icon })
   }
 
   private getColumnFieldByCostCategory(costType: EstimateCostType): InsertEstimateItemColumn[] {
@@ -361,37 +440,37 @@ export class ViewState {
       switch (costType.costTypeTemplate.id) {
         case "1":
           columns = [
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
           ]
           break;
         case "2":
           columns = [
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
           ]
           break;
         case "3":
           columns = [
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.quantityAdjustment`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameQuantityAdjustment}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.rate.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameRate}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.conversion.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameConversion}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unit.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnit}`, category: category }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.quantityAdjustment.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameQuantityAdjustment}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon }),
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
           ]
           break;
         case "4":
           columns = [
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
           ]
           break;
         case "5":
           columns = [
-            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
+            new InsertEstimateItemColumn({ binding: `${bindingPrefix}.unitCost.${costType.id}`, bindingObject: bindingObject, headerName: `${costType.name} ${costType.costTypeTemplate.displayNameUnitCost}`, inputType: 'number', cellTextAlign: 'right', category: category, icon: icon })
           ]
           break;
       }
@@ -414,13 +493,50 @@ export class ViewState {
   }
 
   onInsertColumn(...insertColumns: InsertEstimateItemColumn[]) {
-    if (this.insertColumnIndex > -1) {
+    if (this.insertColumnIndex > -1 && this.estimateColumns) {
+      insertColumns.forEach(column => { column.disabledColumn = false; column.allowSorting = (this.selectedEstimateView != Views.TakeOffView) });
       if (this.insertColumnIndex < this.estimateColumns.length) {
         this.estimateColumns.splice(this.insertColumnIndex, 0, ...insertColumns);
       }
       else {
         this.estimateColumns = [...this.estimateColumns, ...insertColumns]
       }
+      this.data = this.setUpGridData();
     }
+  }
+
+  // Blank rows
+  static maxBlankRows: number = 100;
+
+  addBlankRows(numItems: number) {
+    const diff = ViewState.maxBlankRows - numItems;
+    if (diff > 0) {
+      const blanks: EstimateItem[] = [];
+      for (let i = 0; i < diff; i++) {
+        const ei = new EstimateItem();
+        // Blanks have empty id
+        ei.id = '';
+        blanks.push(ei);
+      }
+      this.addData(blanks);
+    }
+  }
+
+  //We will add more functionality in upcoming. Example: Each item cost value changes
+  updateRow(rowIndex: number, colIndex: number) {
+    let rows = this._gridWrapper.grid.rows;
+    let row = rows[rowIndex];
+    let dataItem = row.dataItem;
+    let column = this._gridWrapper.grid.columns[colIndex].binding;
+    let estimateItem = this.estimates.find(e => e.id === dataItem.id);
+
+    if (estimateItem) {
+      estimateItem[column] = dataItem[column];
+      let updatedRow = this.setUpGridRow(estimateItem);
+      row.dataItem = updatedRow;
+      rows.splice(rowIndex, 1, row);
+    }
+
+    return estimateItem;
   }
 }

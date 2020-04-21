@@ -36,6 +36,12 @@ export class CloseoutIndirectLaborPage {
 
     costHeader = element(by.css('[data-test-header="cost"]'));
     totalHeader = element(by.css('[data-test-header="total"]'));
+    burdenTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Burden"]'));
+    fringeTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Fringe"]'));
+    hourlyCostTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Hourly Cost"]'));
+    burdenTextBoxes = browser.element.all(by.css('[data-test-field="burden"]'));
+    fringeTextBoxes = browser.element.all(by.css('[data-test-field="fringe"]'));
+    hourlyCostTextBoxes = browser.element.all(by.css('[data-test-field="hourlyCost"]'));
     projectTotal = element.all(by.css('.total-value')).last();
     totalIndirectLabourCost = element.all(by.css('.closeout-footer-value')).last();
     totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
@@ -247,6 +253,48 @@ export class CloseoutIndirectLaborPage {
 
     async getTotalIndirectLabourCostFooterTitle(): Promise<string>{
         return await this.totalIndirectLabourCostFooterTitle.getText();
+    }
+
+    async isBurdenColumnTitleDisplayed(): Promise<boolean> {
+        return this.burdenTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
+    async isFringeColumnTitleDisplayed(): Promise<boolean> {
+        return this.fringeTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isHourlyCostColumnTitleDisplayed(): Promise<boolean> {
+        return this.hourlyCostTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isBurdenColumnTextboxesDisplayed(): Promise<number> {
+        return this.burdenTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
+    async isFringeColumnTextboxesDisplayed(): Promise<number> {
+        return this.fringeTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
+    async isHourlyCostColumnTextboxesDisplayed(): Promise<number> {
+        return this.hourlyCostTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
     }
 
 }; // end CloseoutIndirectLaborPage

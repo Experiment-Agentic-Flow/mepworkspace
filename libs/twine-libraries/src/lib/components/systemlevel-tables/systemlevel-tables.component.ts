@@ -82,7 +82,7 @@ export class SystemlevelTablesComponent implements OnInit {
           createdBy: '',
           lastModified: '',
           action: 'newPage',
-          route: '/libraries/units/unitstable',
+          route: '/units/unitstable',
           isOnline: false,
           focused: false,
           translationNeeded: true
@@ -416,7 +416,6 @@ export class SystemlevelTablesComponent implements OnInit {
       let selectedId = splitRoute[3];
 
       this.systemWbsesFacade.clearSelectedWbsTypes();
-      this.systemWbsesFacade.selectWbsTypes(selectedId);
     }
 
     this.router.navigate([table.route]);

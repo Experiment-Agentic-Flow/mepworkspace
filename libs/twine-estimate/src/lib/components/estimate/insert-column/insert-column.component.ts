@@ -1,6 +1,8 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { InsertEstimateItemColumn, InsertColumnCategory, KnownCategory } from '../../../models/estimate-model';
 import { ViewState } from '../view/ViewState';
+import * as $ from "jquery";
+import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode } from '../field-list/field-list.model';
 
 @Component({
   selector: 'hcworkspace-insert-column',
@@ -9,64 +11,75 @@ import { ViewState } from '../view/ViewState';
 })
 export class InsertColumnComponent implements OnInit {
 
-  constructor(private _viewState: ViewState) {
+  constructor(public _viewState: ViewState) {
 
   }
-
+  @ViewChild('insertColumnContainer', { static: false }) insertColumnContainer: ElementRef;
   insertColumns: { [key: string]: InsertEstimateItemColumn[] } = {};
+  allcolumns: InsertEstimateItemColumn[] = [];
+  nonCategoryColumns: InsertEstimateItemColumn[] = [];
   categories: InsertColumnCategory[] = [];
   @Output() close = new EventEmitter();
+  fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;
+  fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
+  selectedIds: string[];
 
   ngOnInit() {
   }
 
   init() {
-    this.formCategories(this._viewState.insertColumns);
-  }
+    let knownCategories = ['', KnownCategory.visibleColumns().title, KnownCategory.wbsType().title]
+    this.allcolumns = [...this._viewState.insertColumns.sort((c1, c2) => {
+      let index1 = knownCategories.indexOf((c1.category || '').trim());
+      let index2 = knownCategories.indexOf((c2.category || '').trim());
 
-  private formCategories(columns: InsertEstimateItemColumn[]) {
-    this.insertColumns = {};
-    columns.forEach(column => {
-      column.isChecked = false;
-      if (!column.isAdded) {
-        this.insertColumns[column.category] = this.insertColumns[column.category] || [];
-        this.insertColumns[column.category].push(column);
+      if (index1 >= 0 && index2 >= 0) {
+        let index = index1 - index2;
+        return ((index > 0) ? 1 : (index) < 0 ? -1 : 0);
       }
-    })
 
-    let knownCategoryTitles: string[] = [KnownCategory.visibleColumns().title, KnownCategory.wbsType().title];
-    let knownCategories: InsertColumnCategory[] = []
-    this.categories = [];
-
-    Object.keys(this.insertColumns).forEach(key => {
-      let index = knownCategoryTitles.indexOf(key);
-      let category = new InsertColumnCategory(key, this.insertColumns[key][0].icon);
-      if (index > -1) {
-        knownCategories.splice(index, 0, category);
-      }
-      else {
-        this.categories.push(category);
-      }
-    })
-
-    this.categories.splice(0, 0, ...knownCategories);
+      return ((index1 > -1) ? -1 : (index2 > -1) ? 1 : 0);
+    })];
+    this.selectedIds = [];
   }
 
   onInsertColumn() {
-    this.selectedColumns.forEach(column => { column.isAdded = true; });
-    this._viewState.onInsertColumn(...this.selectedColumns);
-    this.onClose();
+    let selectedColumns = this._viewState.insertColumns.filter(column => this.selectedIds.indexOf(column.binding) > -1);
+
+    if (selectedColumns && selectedColumns.length > 0) {
+      selectedColumns.forEach(column => { column.isAdded = true; });
+      this._viewState.onInsertColumn(...selectedColumns);
+      this.onClose();
+    }
   }
 
   onClose() {
     this.close.emit();
   }
 
-  get selectedColumns(): InsertEstimateItemColumn[] {
-    if (this._viewState && this._viewState.insertColumns && this._viewState.insertColumns.length > 0) {
-      let columns = this._viewState.insertColumns;
-      return columns.filter(column => column.isChecked);
+  onSelectedFieldIds(selectedIds: string[]) {
+    this.selectedIds = selectedIds || [];
+
+    if (this.fieldSelectionMode == FieldInfoSelectionMode.Single) {
+      this.onInsertColumn();
     }
-    return [];
+  }
+
+  getFieldInfo(columns: InsertEstimateItemColumn[]): FieldInfo[] {
+    let fields = []
+
+    if (columns && columns.length > 0) {
+      fields = columns.filter(column => !column.disabledColumn).map(column => {
+        let field = new FieldInfo();
+        field.key = column.binding;
+        field.displayName = column.headerName;
+        field.isChecked = field.isDisabled = column.isAdded;
+        field.headerIcon = column.icon;
+        field.headerName = column.category;
+        return field;
+      })
+    }
+
+    return fields
   }
 }

@@ -87,7 +87,7 @@ export class TwineContextMenu {
     private menu: Menu;
     public gridWrapper: FlexGridUpdatableWrapper;
     
-    filter: (colIndex: number, commandName: any) => boolean;
+    filter: (commandName: ContextMenuCommand) => boolean;
 
     constructor(
         private _commandRouter: CommandRouter,
@@ -156,11 +156,11 @@ export class TwineContextMenu {
 
             // apply a filter to show/hide items depending on the cell type
             this.menu.collectionView.filter = (item: ContextMenuCommand) => {
-                return item.visible && (this.filter == undefined || this.filter(this.hittest.col, item));
+                return item.visible && (this.filter == undefined || this.filter(item));
             }
 
 
-            if (this.menu.collectionView.items.length === 0) {
+            if (!this.menu.collectionView.items || this.menu.collectionView.items.length === 0) {
                 this.menu.hide();
             }
         });
