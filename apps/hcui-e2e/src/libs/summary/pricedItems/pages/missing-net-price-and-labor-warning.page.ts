@@ -1,6 +1,5 @@
-import { browser, by, promise, WebElement } from 'protractor';
+import { browser, by, WebElement } from 'protractor';
 import { PricedItemsPage, PricedItemsGridColumns } from './priced-items.page';
-import { browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
 export class WarningsPage {
     warningBox = browser.element(by.css('[data-test="missing-information-warning"]'));
@@ -48,7 +47,7 @@ export class WarningsPage {
         await this.showDetailsLink.click();
     }
     
-    async isNetPriceWarningDisplayed() {
+    async isNetPriceWarningDisplayed(): Promise<boolean> {
         await browser.executeScript('window.scrollTo(0,0);');
         return await this.netPriceWarning.isDisplayed().then(() => {
             return true;
@@ -57,7 +56,7 @@ export class WarningsPage {
         })
     }
 
-    async isLaborWarningDisplayed() {
+    async isLaborWarningDisplayed(): Promise<boolean> {
         await browser.executeScript('window.scrollTo(0,0);');
         return await this.laborWarning.isDisplayed().then(()=>{
             return true;
@@ -66,7 +65,7 @@ export class WarningsPage {
         })
     }
 
-    async isGridCellHighlighted(row, column: PricedItemsGridColumns) {
+    async isGridCellHighlighted(row, column: PricedItemsGridColumns): Promise<boolean> {
         const pricedItemsPage = new PricedItemsPage();
         if (column === PricedItemsGridColumns.NetPrice) {
             await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(row, PricedItemsGridColumns.NetPrice));
@@ -80,99 +79,7 @@ export class WarningsPage {
         }
     }
 
-    async getRowNumbersWithMissingNetPrice() {
-        const pricedItemsPage = new PricedItemsPage();
-        const rowsWithMissingNetPrice = [];
-
-        const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
-        for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
-            const netPrice = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice);
-            if (parseFloat(netPrice) === 0.00 || netPrice === null || netPrice === '') {
-                const rowNumber = await pricedItemsPage.getAllColumnsForRow(rowIndex).last().element(by.tagName('div')).getAttribute('data-test-row');
-                rowsWithMissingNetPrice.push(rowNumber);
-            }
-        }
-        return rowsWithMissingNetPrice;
-    }
-
-    async getRowsWithMissingNetPrice() {
-        const pricedItemsPage = new PricedItemsPage();
-        const rowsWithMissingNetPrice = [];
-
-        const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
-        for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
-            const netPrice = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice);
-            if (parseFloat(netPrice) === 0.00 || netPrice === null || netPrice === '') {
-                const rowNumber = await pricedItemsPage.getAllColumnsForRow(rowIndex).last().element(by.tagName('div')).getAttribute('data-test-row');
-                rowsWithMissingNetPrice.push(rowNumber);
-            }
-        }
-        return rowsWithMissingNetPrice;
-    }
-
-    async getRowNumbersWithMissingLabor() {
-        const pricedItemsPage = new PricedItemsPage();
-        const rowsWithMissingLabor = [];
-
-        const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
-
-        for (let rowIndex = 0; rowIndex <= noOfRows -1 ; rowIndex++) {
-            const labor = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Labor);
-            if (parseFloat(labor) === 0.000 || labor === null || labor === '') {
-                const rowNumber = await pricedItemsPage.getAllColumnsForRow(rowIndex).last().element(by.tagName('div')).getAttribute('data-test-row');
-                rowsWithMissingLabor.push(rowNumber);
-            }
-        }
-        return rowsWithMissingLabor;
-    }
-
-    async getNumberOfRowsWithMissingNetPrice() {
-        const pricedItemsPage = new PricedItemsPage();
-        let noOfRowsWithMissingNetPrice = 0;
-
-        const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
-        for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
-            const netPrice = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice);
-            if (netPrice === '0.00' || netPrice === null || netPrice === '') {
-                noOfRowsWithMissingNetPrice = noOfRowsWithMissingNetPrice + 1;
-            }
-        }
-        return noOfRowsWithMissingNetPrice;
-    }
-
-    async getNumberOfRowsWithMissingLabor() {
-        const pricedItemsPage = new PricedItemsPage();
-        let noOfRowsWithMissingLabor = 0;
-
-        const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
-        for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
-            browser.executeScript('arguments[0].scrollIntoView()', await pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.Labor));
-            const labor = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Labor);
-            if (labor === '0.000' || labor === null || labor === '') {
-                noOfRowsWithMissingLabor = noOfRowsWithMissingLabor + 1;
-            }
-        }
-        return noOfRowsWithMissingLabor;
-    }
-
-    async getTotalNumberOfRowsWithMissingInformation() {
-        const pricedItemsPage = new PricedItemsPage();
-        let noOfRowsWithMissingInformation = 0;
-
-        const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
-        for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
-            const netPrice = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice);
-            const labor = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Labor);
-            if ((netPrice === '0.00' || netPrice === null || netPrice === '') && (parseFloat(labor) === 0.000 || labor === null || labor === '')) {
-                noOfRowsWithMissingInformation = noOfRowsWithMissingInformation + 1;
-            } else {
-                noOfRowsWithMissingInformation = noOfRowsWithMissingInformation + 1;
-            }
-        }
-        return noOfRowsWithMissingInformation;
-    }
-
-    async enterNetPriceForAllRowsWithMissingNetPrice() {
+    async enterNetPriceForAllRowsWithMissingNetPrice(): Promise<void> {
         let missingPriceCell: WebElement;
         while(missingPriceCell = await this.findFirstMissingPrice()) {
             await missingPriceCell.click();
@@ -181,17 +88,17 @@ export class WarningsPage {
         }
     }
 
-    async findFirstMissingPrice() {
+    private async findFirstMissingPrice(): Promise<WebElement> {
         const missing = await browser.findElements(by.css('.warning-cell-value[data-test-field="netPrice"]'));
         return missing.length > 0 ? missing[0] : null;
     }
 
-    async findFirstMissingLabor() {
+    private async findFirstMissingLabor(): Promise<WebElement> {
         const missing = await browser.findElements(by.css('.warning-cell-value[data-test-field="laborHours"]'));
         return missing.length > 0 ? missing[0] : null;
     }
 
-    async enterLaborForAllRowsWithMissingLabor() {
+    async enterLaborForAllRowsWithMissingLabor(): Promise<void> {
         let missingLaborCell: WebElement;
         while(missingLaborCell = await this.findFirstMissingLabor()) {
             await missingLaborCell.click();

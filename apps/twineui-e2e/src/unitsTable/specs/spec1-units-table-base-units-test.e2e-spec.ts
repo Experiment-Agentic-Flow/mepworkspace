@@ -5,9 +5,12 @@ import { UnitsTablePage } from "../pages/units-table.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { UnitsTableGlobals } from "../../globals/units-table-globals";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
+const leftNavigationPage = new LeftNavigationPage();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
@@ -23,7 +26,7 @@ describe("Validate base units", () => {
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Verify the list of base units", async () => {
@@ -32,13 +35,15 @@ describe("Validate base units", () => {
 
   it("Test02 - Aliases should be editable for base units", async () => {
     await unitsTablePage.clearTheAliasesField(0);
-    await unitsTablePage.enterNewAliases(0, alias);
-    expect(await unitsTablePage.getAliasesFromAUnitOfMeasure(0)).toBe(alias);
+    await unitsTablePage.enterNewAliases(0, 1, alias);
+    await unitsTablePage.getAliasesFromAUnitOfMeasure(0)
+    expect(await UnitsTableGlobals.aliases[0]).toBe(alias);
   });
 
   it("Test03 - Make sure that the changes made to the aliases field of a base unit are saved on tab out", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await unitsTablePage.getAliasesFromAUnitOfMeasure(0)).toBe(alias);
+    await unitsTablePage.getAliasesFromAUnitOfMeasure(0)
+    expect(await UnitsTableGlobals.aliases[0]).toBe(alias);
   });
 
   it("Test04 - The description should be editable for base units", async () => {
@@ -58,7 +63,7 @@ describe("Validate base units", () => {
   });
 
   it("Test07 - Other than the Aliases and Description fields the rest all should be in the disabled state for a base unit", async () => {
-    expect(await unitsTablePage.isAllTheFieldsExceptForAliasAndDesDisabledForABaseUnit()).toBe(true);
+    expect(await unitsTablePage.isAllTheFieldsExceptForAliasAndDesDisabledForAUnit()).toBe(true);
   });
 
   it("Test08 - User should be allowed to collapse a base unit by clicking on the expand/collapse icon", async () => {

@@ -11,6 +11,7 @@ import { WbsRowComponent } from './wbs-row';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { Key } from '@grapecity/wijmo';
 
 describe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
@@ -132,5 +133,27 @@ describe(WbsRowComponent.name, () => {
     expect(!comp.item.wbses['abc'] || !comp.item.wbses['abc'].id).toBeTruthy();
   });
 
+  it('should filter wbs on typing',()=>{
+    const helper = new TestHelper(fixture.debugElement);
+    let id='1';
+    comp.initDropDown(null, '1');
+    comp.filterWbs(id);
+    fixture.detectChanges();
+
+    let wbsinput = document.getElementById(`wbs${id}`);
+    expect(wbsinput).toBeTruthy();
+    helper.mustHaveIds([`droplist${id}`]);
+  });
+
+  // it('Should move along the list on key up and down',()=>{
+    
+  //   let dropdown = document.getElementById('droplist' + '2');
+  //   const helper = new TestHelper(fixture.debugElement);
+  //   let event = { keyCode:Key.Up, target: new EventTarget } as KeyboardEvent;
+
+  //   comp.onkeydown(event);
+  //   fixture.detectChanges();
+  //   expect().
+  // })
   // TODO: More? Hierarchical?
 });

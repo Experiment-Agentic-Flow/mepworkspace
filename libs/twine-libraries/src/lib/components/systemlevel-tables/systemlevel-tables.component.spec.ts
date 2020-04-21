@@ -42,7 +42,6 @@ export const systemWbsesFacadeStub = <any>{
   clearSelectedWbsTypes() { },
   clearDeletedWbsType() { },
   loadAllSystemWbses() { },
-  selectWbsTypes() {},
   deleteWbsType() {},
   updateWbsType() {},
 
@@ -239,17 +238,14 @@ describe('SystemlevelTablesComponent', () => {
   it('navigateToTable', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
-    const spy1 = spyOn(systemWbsesFacade, 'selectWbsTypes');
     const table = component.libraryTypes[0].elements;
     component.navigateToTable(table[0], 'wbsType')
     expect(spy).toHaveBeenCalled();
-    expect(spy1).toHaveBeenCalled();
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
     component.navigateToTable(table[0], 'type')
     expect(routerSpy).toHaveBeenCalled();
-    // expect(spy1).not.toHaveBeenCalled();
   });
 
   it('showDeletePopup', () => {

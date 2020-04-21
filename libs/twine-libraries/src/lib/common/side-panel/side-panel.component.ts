@@ -62,6 +62,7 @@ export class SidePanelComponent {
   }
 
   onTabKeyClose(event: KeyboardEvent) {
+    // Hm, Enter may close side panel prematurelly from TI
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.hide();
     }

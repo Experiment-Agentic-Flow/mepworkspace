@@ -301,11 +301,11 @@ describe('ContentDataFacade', () => {
     const service = TestBed.get(ContentDataService);
     const facade = new ContentDataFacade(store, service);
 
-    expect(facade.takeOffItemPrice$).toBeDefined;
-    expect(facade.takeOffItemPrice$).toBeObservable;
+    expect(facade.luckinsItemPrice$).toBeDefined;
+    expect(facade.luckinsItemPrice$).toBeObservable;
 
     const emits = [];
-    facade.takeOffItemPrice$.subscribe(price => {
+    facade.luckinsItemPrice$.subscribe(price => {
       emits.push(price);
     });
 

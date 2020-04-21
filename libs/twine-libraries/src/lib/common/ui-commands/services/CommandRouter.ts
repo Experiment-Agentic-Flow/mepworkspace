@@ -14,7 +14,6 @@ export class CommandRouter {
 
     private _subExecuters: Object;
     private _changeListeners: CommandChangeListener[];
-    filter: (colIndex: number, commandName: any) => boolean;
 
     constructor() {
         this._subExecuters = {};
