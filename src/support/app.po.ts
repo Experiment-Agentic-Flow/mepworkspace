@@ -6,9 +6,11 @@ import { browser, element, by } from 'protractor';
 
 export class AppPage {
   stringEmpty = '';
+  request = require('superagent');
 
-  navigateTo(category?: string, trimbleId?: string) {
+  navigateTo(accesToken: string, category?: string, trimbleId?: string) {
     let url = browser.baseUrl + '?';
+    url += accesToken ? 'e2eaccesstoken=' + accesToken + '&' : this.stringEmpty;
     url += category ? 'category=' + category + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
     return browser.get(url) as Promise<any>;
@@ -232,5 +234,18 @@ export class AppPage {
     return this.getSearchBox()
       .get(index)
       .getAttribute(classAttribute);
+  }
+
+  async getAccessToken() {
+    return await this.request
+      .post(
+        'https://identity.trimble.com/token?grant_type=password&username=test_oh@test.test&password=Trimble2018!&scope=openid'
+      )
+      .send('')
+      .set(
+        'Authorization',
+        `Basic NE80cnBVT2JfRFA0VFhpUGlNTGJNQUV3c0JjYTpMdUdGX0FRNERMZ0t4VDFuSlpKSUNEVGZlZW9h`
+      )
+      .set('Content-Type', 'application/x-www-form-urlencoded');
   }
 }
