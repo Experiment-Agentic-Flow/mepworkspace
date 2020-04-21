@@ -9,7 +9,7 @@ import { PartViewModel } from '../../models/item-manager.model';
   templateUrl: './takeoff-list.component.html',
   styleUrls: ['./takeoff-list.component.scss']
 })
-export class TakeoffListComponent implements OnInit, AfterViewInit {
+export class TakeoffListComponent implements OnInit {
   items: PartViewModel[] = [];
 
   constructor(private itemManagerFacade: ItemManagerFacade) {
@@ -75,10 +75,6 @@ export class TakeoffListComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit() {
-  }
-
-  ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
   }
 
   onDragChange(e) {
