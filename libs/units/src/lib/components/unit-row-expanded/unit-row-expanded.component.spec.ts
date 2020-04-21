@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { UnitRowExpandedComponent } from './unit-row-expanded.component';
-import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
+import { UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EditingUnitRow } from '../../models/units-model';
 
 describe('UnitsRowExpandedComponent', () => {
   let component: UnitRowExpandedComponent;

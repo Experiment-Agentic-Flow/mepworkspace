@@ -29,23 +29,20 @@ import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
-import { UnitComponent } from './containers/units/unit.component';
-import { UnitRowContainerComponent } from './components/units/unit-row-container/unit-row-container.component';
-import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/unit-row-expanded.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from './utils/modal-url-service';
 import { TwineFeatureGuard } from '../../../../apps/twineui/src/app/services/twine-feature.guard';
+import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 
 export const librariesRoutes: Route[] = [
-  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }
+  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
 ];
 
 @NgModule({
@@ -78,10 +75,7 @@ export const librariesRoutes: Route[] = [
     LibrariesComponent,
     SystemlevelTablesComponent,
     ViewCostLibrariesComponent,
-    WbsRowComponent,
-    UnitComponent,
-    UnitRowContainerComponent,
-    UnitRowExpandedComponent
+    WbsRowComponent
   ],
   providers: [CreateComponent]
 })

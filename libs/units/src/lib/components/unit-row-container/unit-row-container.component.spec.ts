@@ -4,23 +4,21 @@ import { UnitRowContainerComponent } from './unit-row-container.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
-import { TwineCommonModule } from '../../../common/twine-common.module';
 
 import { StoreModule, Store } from '@ngrx/store';
 import { FormsModule } from '@angular/forms';
 import { UnitRowExpandedComponent } from '../unit-row-expanded/unit-row-expanded.component';
 import { UnitsFacade } from '@hcworkspace/twine-persist';
-import { SnackbarService } from '../../../common/snackbar/SnackbarService';
-import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
+import { UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { Key } from '@grapecity/wijmo';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EditingUnitRow } from '../../models/units-model';
+import { TwineCommonModule, SnackbarService, SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType, MoreKeys } from '@hcworkspace/twine-libraries';
 
 describe('UnitsRowContainerComponent', () => {
   let component: UnitRowContainerComponent;
@@ -492,7 +490,7 @@ describe('UnitsRowContainerComponent', () => {
     component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     expect(component.unitRowPageX).toBe(20);
     expect(component.unitRowPageY).toBe(20);
-    
+
     component.allUnits[1].unitLogic.errorCode = 'errorCode';
     spyOn(component.allUnits[1], 'setFocusOnErrorElement');
     component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
