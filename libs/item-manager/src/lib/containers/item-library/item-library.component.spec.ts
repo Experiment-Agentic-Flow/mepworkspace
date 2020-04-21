@@ -344,29 +344,7 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should call itemManagerFacade.setSelectedArea with ActiveArea.ItemLibrary', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const mockFolderInfo = <any>{
-        id: "current folder test",
-        name: "Mock Folder",
-      };
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-      itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
-
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.populateChildFolders = jasmine.createSpy('populateChildFolders');
-      component.folders = [];
-      component.itemLists = [];
-
-      fixture.detectChanges();
-
-      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLibrary);
-    });
-
-  });
-
+ 
   describe('ngOnDestroy', () => {
     it('should set alive to false', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -676,14 +654,15 @@ describe('ItemLibraryComponent', () => {
         });
 
 
-        it('should call resetActiveElement with true and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
+        it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
           const routerSub = <Router>TestBed.get(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
 
           component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue("itemList")
+          spyOn(component, 'getActiveElementType').and.returnValue("itemList");
+          spyOn(itemManagerFacade, 'setSelectedArea');
           component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
           component.childFolders = <any>[
@@ -693,6 +672,7 @@ describe('ItemLibraryComponent', () => {
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).toHaveBeenCalledWith(true);
+          expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLists);
           expect(routerSub.navigate).toHaveBeenCalledWith(['/itemmanager/lists', 'id1']);
         });
 
@@ -1222,7 +1202,7 @@ describe('ItemLibraryComponent', () => {
       expect(component.isBenignClick).toEqual(true);
     });
 
-    it('should the modal parameters for a folder if itemType passed in is "folder', () => {
+    it('should set the modal parameters for a folder if itemType passed in is "folder', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
@@ -1240,7 +1220,7 @@ describe('ItemLibraryComponent', () => {
 
     });
 
-    it('the modal parameters for an itemList if itemType passed in is "itemList', () => {
+    it('should set the modal parameters for an itemList if itemType passed in is "itemList', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
