@@ -82,7 +82,7 @@ export class SystemlevelTablesComponent implements OnInit {
           createdBy: '',
           lastModified: '',
           action: 'newPage',
-          route: '/libraries/units/unitstable',
+          route: '/units/unitstable',
           isOnline: false,
           focused: false,
           translationNeeded: true
