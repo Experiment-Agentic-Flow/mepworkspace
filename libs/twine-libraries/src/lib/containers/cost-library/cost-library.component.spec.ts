@@ -287,6 +287,7 @@ describe(CostLibraryComponent.name, () => {
 
     const dto = new CostCenterDto();
     dto.id = dto.name = "Central";
+    component.library.costCenters=[];
     component.costCenterAdded(dto);
 
     fixture.detectChanges();
