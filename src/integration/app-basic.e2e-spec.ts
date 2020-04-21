@@ -104,32 +104,50 @@ describe('Product Selector - valve category', () => {
 
   it('Test should check if translate for "Search valves" label is correct', async () => {
     const firstFilterLabel = page.getFiltersLabel(0);
-    await browserWaitHelper.verifyElementTextPresence(firstFilterLabel, 'Search valves');
+    await browserWaitHelper.verifyElementTextPresence(
+      firstFilterLabel,
+      'Search valves'
+    );
   });
 
   it('Test should check if translate for "Category" label is correct', async () => {
     const secondFilterLabel = page.getFiltersLabel(1);
-    await browserWaitHelper.verifyElementTextPresence(secondFilterLabel, 'Category');
+    await browserWaitHelper.verifyElementTextPresence(
+      secondFilterLabel,
+      'Category'
+    );
   });
 
   it('Test should check if translate for "Manufacturers" label is correct', async () => {
-   const thirdFilterLabel = page.getFiltersLabel(2);
-   await browserWaitHelper.verifyElementTextPresence(thirdFilterLabel, 'Manufacturers');
+    const thirdFilterLabel = page.getFiltersLabel(2);
+    await browserWaitHelper.verifyElementTextPresence(
+      thirdFilterLabel,
+      'Manufacturers'
+    );
   });
 
   it('Test should check if translate for "Diameter" label is correct', async () => {
     const fourthFilterLabel = page.getFiltersLabel(3);
-    await browserWaitHelper.verifyElementTextPresence(fourthFilterLabel, 'Diameter');
+    await browserWaitHelper.verifyElementTextPresence(
+      fourthFilterLabel,
+      'Diameter'
+    );
   });
 
   it('Test should check if translate for "Available valves" label is correct', async () => {
     const fifthFilterLabel = page.getFiltersLabel(4);
-    await browserWaitHelper.verifyElementTextPresence(fifthFilterLabel, 'Available valves');
+    await browserWaitHelper.verifyElementTextPresence(
+      fifthFilterLabel,
+      'Available valves'
+    );
   });
 
   it('Test should check if translate for "Selected valve" label is correct', async () => {
     const selectedLabelText = page.getSelectedLabelText();
-    await browserWaitHelper.verifyElementTextPresence(selectedLabelText, 'Selected valve');
+    await browserWaitHelper.verifyElementTextPresence(
+      selectedLabelText,
+      'Selected valve'
+    );
   });
 
   it('Test should check if translate for "Search valves" placeholder is correct', async () => {
@@ -137,7 +155,7 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test should check if translate for "Category" placeholder is correct', async () => {
-     expect(await page.getPlaceholderText(1)).toEqual('Search/select');
+    expect(await page.getPlaceholderText(1)).toEqual('Search/select');
   });
 
   it('Test should check if translate for "Manufacturers" placeholder is correct', async () => {
@@ -180,7 +198,10 @@ describe('Product Selector - valve category', () => {
 
   it('Test should check if translate for image tab title is correct', async () => {
     const imageTabTitleText = page.getTabTitleText(0);
-    await browserWaitHelper.verifyElementTextPresence(imageTabTitleText, 'Image');
+    await browserWaitHelper.verifyElementTextPresence(
+      imageTabTitleText,
+      'Image'
+    );
   });
 
   it('Test should check if translate for 3D tab title is correct', async () => {
@@ -194,8 +215,11 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test should check if translate for detail container is correct', async () => {
-   const noSelectedText = page.getNoSelectText();
-   await browserWaitHelper.verifyElementTextPresence(noSelectedText, 'Select a valve to preview');
+    const noSelectedText = page.getNoSelectText();
+    await browserWaitHelper.verifyElementTextPresence(
+      noSelectedText,
+      'Select a valve to preview'
+    );
   });
 
   it('Test should check if dropdowneditor icon appears', async () => {
@@ -212,8 +236,8 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test if 3D tab shows up in the detail area', async () => {
-     const tab3DText = page.get3DTabText();
-     await browserWaitHelper.verifyElementTextPresence(tab3DText, '3D');
+    const tab3DText = page.get3DTabText();
+    await browserWaitHelper.verifyElementTextPresence(tab3DText, '3D');
   });
 
   it('Test should check if reset icon appears when type', async () => {
@@ -241,36 +265,16 @@ describe('Product Selector - valve category', () => {
       await resetButtons.click();
       await browser.driver.sleep(sleepTime);
 
-      await browserWaitHelper.verifyElementTextPresence(textEditorInputs, page.stringEmpty);
+      await browserWaitHelper.verifyElementTextPresence(
+        textEditorInputs,
+        page.stringEmpty
+      );
 
       await browserWaitHelper.waitForElementToBeClickable(textEditorInputs);
 
       await textEditorInputs.click();
       await browser.driver.sleep(sleepTime);
     }
-    // index = await page.getResetButtons().count();
-    // for (let i = 0; i < index; i++) {
-    //   await page
-    //     .getTexteditorInputs()
-    //     .get(i)
-    //     .sendKeys(wrongString);
-    //   await browser.driver.sleep(sleepTime);
-    //   await page
-    //     .getResetButtons()
-    //     .get(i)
-    //     .click();
-    //   await browser.driver.sleep(sleepTime);
-    //   expect(
-    //     await page
-    //       .getTexteditorInputs()
-    //       .get(i)
-    //       .getText()
-    //   ).toEqual(page.stringEmpty);
-    //   await page
-    //     .getTexteditorInputs()
-    //     .get(i)
-    //     .click();
-    // }
   });
 
   it('Test should check if reset icon disappears after click on it', async () => {
@@ -285,37 +289,12 @@ describe('Product Selector - valve category', () => {
 
       await resetButtons.click();
       await browser.driver.sleep(sleepTime);
-      expect(
-        resetButtons.isDisplayed()
-      ).toBe(false);
+      expect(resetButtons.isDisplayed()).toBe(false);
       await browserWaitHelper.waitForElementToBeClickable(textEditorInputs);
 
       await textEditorInputs.click();
       await browser.driver.sleep(sleepTime);
     }
-    // index = await page.getResetButtons().count();
-    // for (let i = 0; i < index; i++) {
-    //   await page
-    //     .getTexteditorInputs()
-    //     .get(i)
-    //     .sendKeys(wrongString);
-    //   await browser.driver.sleep(sleepTime);
-    //  await page
-    //     .getResetButtons()
-    //     .get(i)
-    //     .click();
-    //   await browser.driver.sleep(sleepTime);
-    //   expect(
-    //     await page
-    //       .getResetButtons()
-    //       .get(i)
-    //       .isDisplayed()
-    //   ).toBe(false);
-    //   await page
-    //     .getTexteditorInputs()
-    //     .get(i)
-    //     .click();
-    // }
   });
 
   it('Test should check if placeholder is "No valves found" if try to search non-existent item', async () => {
@@ -327,31 +306,25 @@ describe('Product Selector - valve category', () => {
       .sendKeys(wrongString);
     await browser.driver.sleep(sleepTime);
     const datagridNodata = page.getDatagridNodata();
-    await browserWaitHelper.verifyElementTextPresence(datagridNodata, noValvesFound);
-
-    // index = await page.getTexteditorInputs().count();
-    // await browser.driver.sleep(sleepTime);
-    // await page
-    //   .getTexteditorInputs()
-    //   .get(0)
-    //   .sendKeys(wrongString);
-    // await browser.driver.sleep(sleepTime);
-    // expect(await page.getDatagridNodata().getText()).toEqual(noValvesFound);
+    await browserWaitHelper.verifyElementTextPresence(
+      datagridNodata,
+      noValvesFound
+    );
   });
 
   it('Test should check if dropdowns placeholder is "No result" if try to search non-existent item', async () => {
     index = await page.getSelectBoxes().count();
     for (let i = 0; i < index; i++) {
-     const selectedBoxInput = page.getSelectBoxInput(i);
-     await browserWaitHelper.waitForElementToBeClickable(selectedBoxInput);
+      const selectedBoxInput = page.getSelectBoxInput(i);
+      await browserWaitHelper.waitForElementToBeClickable(selectedBoxInput);
 
-     await selectedBoxInput.click();
-     await browser.driver.sleep(sleepTime);
-     await selectedBoxInput.sendKeys(wrongString);
-     await browser.driver.sleep(sleepTime);
+      await selectedBoxInput.click();
+      await browser.driver.sleep(sleepTime);
+      await selectedBoxInput.sendKeys(wrongString);
+      await browser.driver.sleep(sleepTime);
 
-     const noResultMessage = page.getEmptyMessages().get(i);
-     await browserWaitHelper.verifyElementVisibility(noResultMessage);
+      const noResultMessage = page.getEmptyMessages().get(i);
+      await browserWaitHelper.verifyElementVisibility(noResultMessage);
     }
   });
 
@@ -367,9 +340,9 @@ describe('Product Selector - valve category', () => {
       await browser.driver.sleep(sleepTime);
       expect(
         await page
-        .getSelectBoxes()
-        .get(i)
-        .getAttribute(classAttribute)
+          .getSelectBoxes()
+          .get(i)
+          .getAttribute(classAttribute)
       ).toContain(borderRedClass);
     }
   });
@@ -387,9 +360,9 @@ describe('Product Selector - valve category', () => {
       await browser.driver.sleep(sleepTime);
       expect(
         await page
-        .getTexteditorInputs()
-        .get(i)
-        .getAttribute(ariaExpanded)
+          .getTexteditorInputs()
+          .get(i)
+          .getAttribute(ariaExpanded)
       ).toEqual('true');
     }
   });
@@ -426,7 +399,10 @@ describe('Product Selector - pump category', () => {
 
   it('Test if "Search pumps" label is correctly translated', async () => {
     const firstFilterLabel = page.getFiltersLabel(0);
-    await browserWaitHelper.verifyElementTextPresence(firstFilterLabel, searchPumps);
+    await browserWaitHelper.verifyElementTextPresence(
+      firstFilterLabel,
+      searchPumps
+    );
   });
 
   it('Test if "Available pumps" label is displayed', async () => {
@@ -436,7 +412,10 @@ describe('Product Selector - pump category', () => {
 
   it('Test if "Available pumps" label is correctly translated', async () => {
     const fourthFilterLabel = page.getFiltersLabel(4);
-    await browserWaitHelper.verifyElementTextPresence(fourthFilterLabel, availablePumps);
+    await browserWaitHelper.verifyElementTextPresence(
+      fourthFilterLabel,
+      availablePumps
+    );
   });
 
   it('Test if "Selected pump" label is displayed', async () => {
@@ -446,7 +425,10 @@ describe('Product Selector - pump category', () => {
 
   it('Test if "Selected pump" label is correctly translated', async () => {
     const selectedLabel = page.getSelectedLabel();
-    await browserWaitHelper.verifyElementTextPresence(selectedLabel, selectedPump);
+    await browserWaitHelper.verifyElementTextPresence(
+      selectedLabel,
+      selectedPump
+    );
   });
 
   it('Test if "No pumps found" text displays if try to search a non-existing item', async () => {
@@ -456,7 +438,10 @@ describe('Product Selector - pump category', () => {
       .sendKeys(wrongString);
     await browser.driver.sleep(sleepTime);
     const datagridNodata = page.getDatagridNodata();
-    await browserWaitHelper.verifyElementTextPresence(datagridNodata, noPumpsFound);
+    await browserWaitHelper.verifyElementTextPresence(
+      datagridNodata,
+      noPumpsFound
+    );
   });
 
   it('Test if Diameter is empty', async () => {
@@ -477,39 +462,9 @@ describe('Product Selector - pump category', () => {
     await browser.driver.sleep(sleepTime);
 
     const textEditorInputFourth = page.getTexteditorInputs().get(3);
-    await browserWaitHelper.verifyElementTextPresence(textEditorInputFourth, '');
+    await browserWaitHelper.verifyElementTextPresence(
+      textEditorInputFourth,
+      ''
+    );
   });
-
-  // TODO
-  // it('Test if Diameter is empty', async () => {
-  //   const diameterSelectBox = page.getTexteditorInputs().get(3);
-  //   await diameterSelectBox.sendKeys(wrongString);
-  //   const searchTextbox = page.getTexteditorInputs().get(0);
-  //   await searchTextbox.sendKeys(wrongString);
-
-  //   await browser.wait(
-  //     EC.elementToBeClickable(page.getTexteditorInputs().get(1)),
-  //     sleepTime,
-  //     'Category SelectBox taking too long to appear in the DOM'
-  //   );
-  //   await page
-  //     .getTexteditorInputs()
-  //     .get(1)
-  //     .click();
-  //   await browser.wait(
-  //     EC.elementToBeClickable(page.getItems().get(0)),
-  //     sleepTime,
-  //     'Category SelectBox item taking too long to appear in the DOM'
-  //   );
-  //   await page
-  //     .getItems()
-  //     .get(0)
-  //     .click();
-  //   expect(
-  //     await page
-  //       .getTexteditorInputs()
-  //       .get(3)
-  //       .getText()
-  //   ).toBe('');
-  // });
 });
