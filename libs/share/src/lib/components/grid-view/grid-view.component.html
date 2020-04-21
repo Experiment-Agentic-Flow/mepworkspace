@@ -14,7 +14,7 @@
           <!-- Project custom icon if specified (looks for ng-template reference with #itemIcon) -->
           <ng-container *ngIf="iconTemplateRef" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
         </div>
-        <div class="item-text item-text-card" data-test="grid-item-text">{{item[displayName]}}</div>
+        <div class="item-text item-text-card" [attr.data-test-item-text]="item[displayName]">{{item[displayName]}}</div>
       </div>
     </ng-container>
 
@@ -28,7 +28,7 @@
             <!-- Project custom icon if specified (looks for ng-template reference with #itemIcon) -->
             <ng-container *ngIf="iconTemplateRef && !iconClass" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
           </div>
-          <div class="item-text item-text-tile" data-test="grid-item-text">
+          <div class="item-text item-text-tile" [attr.data-test-item-text]="item[displayName]">
             {{item[displayName]}}
           </div>
       </div>
