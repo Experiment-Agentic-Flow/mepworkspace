@@ -93,7 +93,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.showAddNewButton = false;
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
+      component.populateBreadcrumbs = () => {};
      
       fixture.detectChanges();
       expect(component.showAddNewButton).toEqual(true);
@@ -160,20 +160,6 @@ describe('ItemManagerComponent', () => {
       component.onActivate(childComponent);
 
       expect(component.activeComponent).toEqual(<any>childComponent);
-    });
-
-    it('should set the activeElement to the child Component itemSelected when the itemSelected is fired on the child component', () => {
-      const childComponent = {
-        itemSelected: new EventEmitter()
-      };
-     
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeElement = '';
-          
-      component.onActivate(childComponent);
-      childComponent.itemSelected.emit('new active element');
-      expect(component.activeElement).toEqual('new active element');
     });
   });
 

@@ -16,7 +16,6 @@ import { Observable } from 'rxjs';
 })
 export class ItemManagerComponent implements OnInit {
   alive = true;
-  activeElement: string;  
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -27,6 +26,7 @@ export class ItemManagerComponent implements OnInit {
   navDataItems: NavigationElement[];
   activeArea: ActiveArea;
   activeComponent: ItemManagerChildComponent;
+  selectedItemId$ : Observable<string>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     this.navDataItems = [
@@ -42,7 +42,9 @@ export class ItemManagerComponent implements OnInit {
         area: ActiveArea.TakeoffLists,
         childElements: []
       }
-    ]
+    ];
+
+    this.selectedItemId$ = itemManagerFacade.selectedItemId$;
   }
 
   ngOnInit() {
@@ -61,12 +63,6 @@ export class ItemManagerComponent implements OnInit {
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.pipe(
-      takeWhile(() => this.alive)
-    )
-    .subscribe((selectedItem) => {
-      this.activeElement = selectedItem;
-    });
   }
 
   ngOnDestroy() {
