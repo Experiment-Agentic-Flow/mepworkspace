@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { GridViewComponent } from './grid-view.component';
-import { Component } from '@angular/core';
+import { Component, ElementRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
 describe('ItemListComponent', () => {
@@ -9,7 +9,8 @@ describe('ItemListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ GridViewComponent ]
+      declarations: [ GridViewComponent ],
+      providers: [ ]
     })
     .compileComponents();
   }));
@@ -105,7 +106,20 @@ describe('ItemListComponent', () => {
     expect(component.selectedItemChanged.emit).toHaveBeenCalledWith({ name: 'item', id: '1001', sortOrder: 1});
   });
 
-  it('should render a single card element as active when an item is selected', () =>{
+  it('should emit undefined item when a non grid item is clicked', () => {
+    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
+    component.gridStyle = "card";
+    component.iconClass = "list";
+    
+    spyOn(component.selectedItemChanged, 'emit');
+    fixture.detectChanges();
+
+    fixture.componentInstance.clickout({});
+
+    expect(component.selectedItemChanged.emit).toHaveBeenCalledWith(undefined);
+  });
+
+  it('should render an item as active when it is selected', () =>{
     component.items = [{ name: 'item', id: '1001'}, { name: 'item b', id: '1002'}];
     component.gridStyle = "card";
     fixture.detectChanges();
@@ -119,4 +133,21 @@ describe('ItemListComponent', () => {
     expect(activeItems.length).toEqual(1);
     expect(activeItems[0]).toBeTruthy();
   })
+
+  it('should NOT render an item as active when the item is no longer selected', () => {
+    component.items = [{ name: 'item', id: '1001'}, { name: 'item b', id: '1002'}];
+    component.gridStyle = "card";
+    fixture.detectChanges();
+
+    const item = fixture.debugElement.nativeElement.querySelectorAll('.grid-item')[0];
+    item.click();
+    fixture.detectChanges();
+
+    fixture.componentInstance.clickout({ });
+    fixture.detectChanges();
+
+    const activeItems = fixture.debugElement.nativeElement.querySelectorAll('.active');
+
+    expect(activeItems.length).toEqual(0);
+  });
 });
