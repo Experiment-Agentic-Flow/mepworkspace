@@ -60,6 +60,7 @@ import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
 import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
 import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
 import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
+import { UnitsModule } from '@hcworkspace/units';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -96,6 +97,7 @@ const env = browserWindow['__environment'] || {}
     TwineEstimateModule,
     WorkBreakdownStructuresModule,
     TeklalicenseModule,
+    UnitsModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),

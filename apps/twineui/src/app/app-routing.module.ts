@@ -12,6 +12,7 @@ import { WbsCreateComponent, WbsComponent } from '@hcworkspace/work-breakdown-st
 import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
 import { TwineFeatureGuard } from './services/twine-feature.guard';
 import { TeklaLicenseGuard, TeklaCustomerGuard, LicenseErrorsComponent } from '@hcworkspace/teklalicense';
+import { UnitComponent } from '@hcworkspace/units';
 
 const appRoutes: Routes = [
 
@@ -24,6 +25,7 @@ const appRoutes: Routes = [
   { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
   { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }] },
   { path: 'estimates', children: [...estimatingRoutes] },
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }
   { path: 'error', component: LicenseErrorsComponent },
   // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
   // { path: '**', redirectTo: 'libraries' },
