@@ -10,6 +10,7 @@ import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-hel
 import { ManageDrawingListPage } from "../../../ticksheet/pages/manageDrawingList.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
+import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec03 - Delete physical drawing tests', () => {
   const estimateName = generateUniqueName('DeletePhysicalDrawingTests');
@@ -17,21 +18,20 @@ describe('Spec03 - Delete physical drawing tests', () => {
   const systemsPage = new SystemsPage();
   const ticksheetPage = new TicksheetPage();
   const manageDrawingListPage = new ManageDrawingListPage();
+  const estimateSetupPage = new EstimateSetupPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
-    await drawingsPage.clickContinueWithoutDrawingLink();
+    await estimateSetupPage.clickSystemsLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1','TestDrawing2','TestDrawing3');
     await ticksheetPage.selectDrawing('TestDrawing2');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Supply)','Type L Hard Copper Tube PE','1', 45);
-    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('TestDrawing1');
     await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Supply)', 'VIC 10 90 Elbow', '3/4', 78);
-    await ticksheetPage.clickCancelTakeoffButton(); 
     done();
   })
 

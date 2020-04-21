@@ -1,18 +1,23 @@
 import { async, TestBed } from '@angular/core/testing';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { ItemManagerModalComponent } from '../../components/itemmanagermodal/itemmanagermodal.component';
 import { of } from 'rxjs';
-
+import { By } from '@angular/platform-browser';
+import { MockComponent } from 'ng-mocks';
+import { ActiveArea } from '../../models/active-area';
+import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
+import { ItemListComponent } from '@hcworkspace/share';
 
 describe('TakeoffListsComponent', () => {
 
   beforeEach(async(() => {
     const itemManagerFacade = {
-      setSelectedArea: jasmine.createSpy()
+      loadTakeoffLists: jasmine.createSpy('loadTakeoffLists'),
+      setSelectedArea: jasmine.createSpy(),
+      takeoffLists$: of()
     }
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -31,11 +36,15 @@ describe('TakeoffListsComponent', () => {
       imports:[
         TranslocoTestingModule, 
         DxPopupModule, 
-        FormsModule ],
+        FormsModule 
+      ],
       declarations: [ 
         TakeoffListsComponent, 
-        ItemManagerModalComponent ],
-      providers: [ 
+        ItemManagerModalComponent,
+        MockComponent(ItemListComponent)
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useValue: itemManagerFacade } ,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ]
@@ -140,7 +149,6 @@ describe('TakeoffListsComponent', () => {
     });
   });
 
-
   describe('onModalHidden', () => {
     it('should null the modalParameters.input', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
@@ -155,4 +163,62 @@ describe('TakeoffListsComponent', () => {
     });
   });
 
+  it('should display a title for the take off lists', () => {
+    const fixture = TestBed.createComponent(TakeoffListsComponent);
+    fixture.detectChanges();
+
+    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    expect(listComponent.title).toBeDefined();
+  });
+
+  it('should display the take off lists as a card view', () => {
+    const fixture = TestBed.createComponent(TakeoffListsComponent);
+    fixture.detectChanges();
+
+    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    expect(listComponent.listStyle).toEqual('card');
+  });
+
+  it('should provide a list of takeoff lists', () => {
+    const facadeStub = TestBed.get(ItemManagerFacade);
+    facadeStub.takeoffLists$ = of([{ id: '1', name: 'list a'}]);
+
+    const fixture = TestBed.createComponent(TakeoffListsComponent);
+    fixture.detectChanges();
+
+    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+
+    expect(listComponent.items).toEqual([{ id: '1', name: 'list a'}]);
+  });
+
+  it('should display the name of takeoff list items', () => {
+    const facadeStub = TestBed.get(ItemManagerFacade);
+    facadeStub.takeoffLists$ = of([{ id: '1', name: 'list a'}]);
+
+    const fixture = TestBed.createComponent(TakeoffListsComponent);
+    fixture.detectChanges();
+
+    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+
+    expect(listComponent.displayName).toEqual('name');
+  });
+
+  it('should request to load takeoff lists', () => {
+    const facadeStub :ItemManagerFacade = TestBed.get(ItemManagerFacade);
+    facadeStub.loadTakeoffLists = jasmine.createSpy('loadTakeoffLists');
+
+    const fixture = TestBed.createComponent(TakeoffListsComponent);
+    fixture.detectChanges();
+
+    expect(facadeStub.loadTakeoffLists).toHaveBeenCalled();
+  });
+
+  it('should set the currently active area to be Takeoff Lists', () => {
+    const itemManagerFacade = TestBed.get(ItemManagerFacade);
+    
+    
+    const fixture = TestBed.createComponent(TakeoffListsComponent);
+    const component = fixture.componentInstance;
+    expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.TakeoffLists);
+  });
 });
