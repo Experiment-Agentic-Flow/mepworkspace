@@ -46,6 +46,7 @@ export const environment = {
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   ipServiceURI: 'https://api.ipify.org?format=json',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
+  applicationSettingsURI: "https://euservices.trimbleplatform.ninja/applicationsettings",
   contractManagementAppURI: 'https://test.mep-jasper.com',
   contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
 
