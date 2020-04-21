@@ -546,7 +546,8 @@
     "material": "Material",
     "installType": "Install Type",
     "itemType": "Item Type",
-    "manufacturer": "Manufacturer"
+    "manufacturer": "Manufacturer",
+    "takeoffLists": "Takeoff Lists"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
