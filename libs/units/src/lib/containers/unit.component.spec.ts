@@ -4,23 +4,21 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, SnackbarService, TextInputComponent } from '@hcworkspace/twine-libraries';
 import { StoreModule, Store } from '@ngrx/store';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
-import { UnitRowContainerComponent } from '../../components/units/unit-row-container/unit-row-container.component';
-import { UnitRowExpandedComponent } from '../../components/units/unit-row-expanded/unit-row-expanded.component';
-import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
+import { UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
 import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
-import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { ChangeDetectorRef } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EditingUnitRow } from '../models/units-model';
+import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/units';
 
 describe('UnitComponent', () => {
   let component: UnitComponent;
