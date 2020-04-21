@@ -3,27 +3,18 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TwineCommonModule, SuggestionSelection, UnitSearchType, UnitSearchProvider } from '@hcworkspace/twine-libraries';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, Translation, TranslocoService } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 
-import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper"
-import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { CreateEstimateComponent } from './create-estimate.component';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { AuthFacade } from '@hcworkspace/persist';
-import { UnitSearchType, SuggestionSelection, UnitSearchProvider } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
-import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
-import { UnitsFacade } from '@hcworkspace/twine-persist';
-import { EstimateError } from 'libs/twine-persist/src/lib/+state/estimates/estimates.reducer';
+import { EstimateDto, EstimatesFacade, UnitsFacade, EstimateError, TwinePersistConfigService, CreateEstimateDto } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 
-//TODO: VJ Changed service calls to ngrx state management methodology.
 describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
   let fixture: ComponentFixture<CreateEstimateComponent>;
@@ -70,8 +61,6 @@ describe('CreateEstimateComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: EstimateService, useFactory: () => estimateServiceStub },
-        { provide: UnitService, useFactory: () => unitServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         {
@@ -96,13 +85,7 @@ describe('CreateEstimateComponent', () => {
 
   it('should have required UI items', () => {
     expect(component.okDisabled).toBeFalsy();
-    // TODO: Mock translate?
-    //expect(component.name.value).toBe("Estimate 1");
     expect(component.unitLogic.value).toBe("sqft");
-
-    const helper = new TestHelper(fixture.debugElement);
-    // Must have these
-    helper.mustHaveIds(["wizard-title", 'estimate-name', 'project-size', 'units-comboButton', "okButton"]);
   });
 
   it('should parse project size properly', () => {
@@ -125,25 +108,25 @@ describe('CreateEstimateComponent', () => {
   it('should validate name field with validateNameBlur()', () => {
     component.estimates = [];
     component.name.value = '';
-    component.validateNameBlur();
+    component.name.validateBlur();
     expect(component.name.errorCode).toBeTruthy();
     fixture.detectChanges();
 
     component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as EstimateDto];
     component.name.value = "Estimate 1";
-    component.validateNameBlur();
+    component.name.validateBlur();
     expect(component.name.errorCode).toBeTruthy();
 
     component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as EstimateDto];
     component.name.value = "test estimate";
     component.size.value = "test estimate size";
-    component.validateNameBlur();
+    component.name.validateBlur();
     expect(component.name.errorCode).toBeFalsy();
     fixture.detectChanges();
 
     component.estimates = [];
     component.name.value = "test";
-    component.validateNameBlur();
+    component.name.validateBlur();
     expect(component.name.errorCode).toBeFalsy();
     fixture.detectChanges();
   });
@@ -151,28 +134,27 @@ describe('CreateEstimateComponent', () => {
   it("should create estimate with any alphanumeric chars", () => {
     const alphaNumeric = "abcdefghijklmnopqrstuvwxyz0123456789~!@#$%^&*()_+|}{:?><"
     component.name.value = alphaNumeric;
-    component.validateNameKey();
+    component.name.validateKey();
     expect(component.name.errorCode).toBeFalsy();
   });
 
   it("should not create estimate with more than 256 char length", () => {
     const maxLength = 'a'.repeat(EstimateDto.constraints.name.maxLength + 1)
     component.name.value = maxLength;
-    component.validateNameKey();
+    component.name.validateKey();
     expect(component.name.errorCode).toBeTruthy();
   });
 
   it("should create estimate with 256 char length", () => {
     const maxLength = 'a'.repeat(EstimateDto.constraints.name.maxLength)
     component.name.value = maxLength;
-    component.validateNameKey();
+    component.name.validateKey();
     expect(component.name.errorCode).toBeFalsy();
   });
 
   it('should handle unit', () => {
     component.unitLogic.value = null;
     component.onSuggestionEntered("test");
-    fixture.detectChanges();
 
     const selected = new SuggestionSelection();
     const v = new UnitDto();
@@ -192,15 +174,27 @@ describe('CreateEstimateComponent', () => {
   it('ngOninit', () => {
     const estimatesFacade = TestBed.get(EstimatesFacade);
     const unitsFacade = TestBed.get(UnitsFacade);
+    const translation = TestBed.get(TranslocoService);
+    const spyGetElementById = spyOn(document, 'getElementById').withArgs('estimate-name');
 
-    component.estimates = [];
-    let allEstimatesSpy = spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of(component.estimates));
-    component.ngOnInit();
+    spyOn(translation, 'translate').withArgs('estimates.createEstimate.untitled').and.returnValue('Estimate');
 
-    component.untitled = "Estimate 1";
-    component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as EstimateDto];
+    let allEstimate = spyOnProperty(estimatesFacade, 'allEstimates$');
+    allEstimate.and.returnValue(of([]));
+    spyGetElementById.and.returnValue(undefined);
     component.ngOnInit();
-    expect(allEstimatesSpy).toHaveBeenCalled();
+    expect(component.estimates.length).toBe(0);
+    expect(component.name.value).toBe("Estimate 1");
+    expect(document.getElementById('estimate-name')).toBeUndefined();
+
+    allEstimate.and.returnValue(of([{ name: "Estimate 1" } as EstimateDto]));
+    let element = document.createElement('div');
+    spyGetElementById.and.returnValue(element);
+    let spyElement = spyOn(element, 'focus');
+    component.ngOnInit();
+    expect(component.estimates.length).toBe(1);
+    expect(component.name.value).toBe("Estimate 2");
+    expect(spyElement).toHaveBeenCalled();
 
     let loadError = new EstimateError('load', 'error');
     let loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError));
@@ -222,11 +216,10 @@ describe('CreateEstimateComponent', () => {
     let unit = new UnitDto();
     unit.unit = "sqft";
     let allUnits = [new UnitDto(), unit]
-    let allUnitsSpy = spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
-    component.unitSearchProvider = new UnitSearchProvider();
-    component.unitSearchProvider.reloadSuggestions();
+    spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
     component.ngOnInit();
-    expect(allUnitsSpy).toHaveBeenCalled();
+    component.onSuggestionEntered('test');
+    expect(component.unitLogic.errorCode).toBe('');
   });
 
   it('should check error with estimatesFacade and negative check for allUnits', () => {
@@ -242,11 +235,10 @@ describe('CreateEstimateComponent', () => {
     let unit = new UnitDto();
     unit.unit = "m";
     let allUnits = [new UnitDto(), unit]
-    let allUnitsSpy = spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
-    component.unitSearchProvider = new UnitSearchProvider();
-    component.unitSearchProvider.reloadSuggestions();
+    spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
     component.ngOnInit();
-    expect(allUnitsSpy).toHaveBeenCalled();
+    component.onSuggestionEntered('test');
+    expect(component.unitLogic.errorCode).toBe('noMatchesFound');
   });
 
   it('should check negative case error with estimatesFacade', () => {
@@ -255,7 +247,6 @@ describe('CreateEstimateComponent', () => {
     let createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(error));
     component.ngOnInit();
     expect(createErrorSpy).toHaveBeenCalled();
-    fixture.detectChanges();
   });
 
   it('ngOnInit error check with estimatesFacade', () => {
@@ -264,7 +255,6 @@ describe('CreateEstimateComponent', () => {
     let errorSpy = spyOnProperty(estimatesFacadeSpy, 'error$').and.returnValue(of(error));
     component.ngOnInit();
     expect(errorSpy).toHaveBeenCalled();
-    fixture.detectChanges();
   });
 
   it('should create estimate with onOk()', () => {
@@ -277,8 +267,8 @@ describe('CreateEstimateComponent', () => {
 
   it('else part for estimate duplicate name on blur', () => {
     component.estimates = undefined;
-    component.validateNameBlur();
-    expect(component.validateNameBlur()).toBe(true);
+    let result = component.name.validateBlur();
+    expect(result).toBe(true);
   });
 
 });

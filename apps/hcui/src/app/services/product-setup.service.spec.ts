@@ -43,7 +43,7 @@ describe('ProductSetupService', () => {
     expect(link.href.indexOf('truestFavicon.png')).not.toEqual(-1);
   });
 
-  it('should set "Estimation" title and trimble favicon when product is TRIMMET on setFavicon', () => {
+  it('should set "Estimation" title and trimmet favicon when product is TRIMMET on setFavicon', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
@@ -59,7 +59,7 @@ describe('ProductSetupService', () => {
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
     const link: HTMLLinkElement = <any>document.getElementsByClassName(className)[0];
-    expect(link.href.indexOf('trimbleFavicon.png')).not.toEqual(-1);
+    expect(link.href.indexOf('trimmetFavicon.png')).not.toEqual(-1);
   });
 
   it('should set "Trimble" title and trimble favicon on setGenericPage', () => {
@@ -81,29 +81,29 @@ describe('ProductSetupService', () => {
     expect(link.href.indexOf('trimbleFavicon.png')).not.toEqual(-1);
   });
 
-  it('should set trimble favicon on setFaviconByProduct', () => {
+  it('should set trimmet favicon on setFaviconByProduct', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
     dummyElement.href = 'assets/favicons/truestFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct('truest', 'trimble');
+    service.setFaviconByProduct(['truest'], 'trimmet');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
     const link = <any>document.getElementsByClassName(className)[0];
-    expect(link.href.indexOf('trimbleFavicon.png')).not.toEqual(-1);
+    expect(link.href.indexOf('trimmetFavicon.png')).not.toEqual(-1);
   });
 
-  it('should not set trimble favicon on setFaviconByProduct if the favicon is already the trimble one', () => {
+  it('should not set trimmet favicon on setFaviconByProduct if the favicon is already the trimmet one', () => {
     const className = 'appIcon';
     let dummyElement = document.createElement('link');
     dummyElement.className = className;
-    dummyElement.href = 'assets/favicons/trimbleFavicon.png';
+    dummyElement.href = 'assets/favicons/trimmetFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct('truest', 'trimble');
+    service.setFaviconByProduct(['truest'], 'trimmet');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
@@ -118,7 +118,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/trimbleFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct('trimble','truest');
+    service.setFaviconByProduct(['trimble'],'truest');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
@@ -133,7 +133,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/truestFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    service.setFaviconByProduct('trimble','truest');
+    service.setFaviconByProduct(['trimble'],'truest');
 
     expect(document.getElementsByClassName(className).length).toEqual(1);
 
@@ -153,16 +153,16 @@ describe('ProductSetupService', () => {
     expect(logo).toEqual('../assets/images/blueMidBkg_hrz.svg');
   });
 
-  it('should return trimble logo when product is TRIMMET and isMenuHidden is false', () => {
+  it('should return trimmet logo when product is TRIMMET and isMenuHidden is false', () => {
     const logo = service.getHeaderIcon('TRIMMET', false);
 
-    expect(logo).toEqual('./assets/images/trimbleLogoOnly.svg');
+    expect(logo).toEqual('./assets/images/trimmetLogoOnly.svg');
   });
 
-  it('should return trimble logo with title when product is TRIMMET and isMenuHidden is true', () => {
+  it('should return trimmet logo with title when product is TRIMMET and isMenuHidden is true', () => {
     const logo = service.getHeaderIcon('TRIMMET', true);
 
-    expect(logo).toEqual('./assets/images/trimbleLogo.svg');
+    expect(logo).toEqual('./assets/images/trimmetLogo.svg');
   });
 
   it('should return trimble logo when product is not defined', () => {

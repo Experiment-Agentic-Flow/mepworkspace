@@ -35,7 +35,7 @@ export const environment = {
     loggerURI: "",
 
     //local
-    //closeoutURI: "http://localhost:49792/closeouts",
+    // closeoutURI: "http://localhost:49792/closeouts",
     //authenicationURI : "http://localhost:5000/authentications",
     //licenseURI : "http://localhost:5000/licenses",
     //estimateURI : "http://localhost:49791/estimates/estimate",
@@ -74,6 +74,6 @@ export const environment = {
     useTakeoffV2: true,
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api",
+    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
     itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder"
 };

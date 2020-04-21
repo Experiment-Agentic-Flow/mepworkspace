@@ -5,3 +5,5 @@ export * from './lib/schedule-items.module';
 export * from './lib/application-services/state.service';
 export * from './lib/application-services/schedule-items-navigation.service';
 export * from './lib/config/schedule-items.config';
+export * from './lib/services/unassigned-schedule-items.guard';
+export * from './lib/services/schedule-items-saving.guard';

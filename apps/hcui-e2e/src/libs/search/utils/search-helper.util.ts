@@ -48,7 +48,9 @@ export async function createNewCustomItem(dataArray):Promise<void>{
   await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
   await createNewItemPopUpPage.enterItemName(dataArray.itemName);
   await createNewItemPopUpPage.enterSizeOneValue(dataArray.sizeOne);
+  browser.sleep(2000);
   await createNewItemPopUpPage.enterSizeTwoValue(dataArray.sizeTwo);
+  browser.sleep(2000);
   await createNewItemPopUpPage.enterSizeThreeValue(dataArray.sizeThree);
   await createNewItemPopUpPage.enterPrice(dataArray.price);
   await createNewItemPopUpPage.enterLabour(dataArray.labour);

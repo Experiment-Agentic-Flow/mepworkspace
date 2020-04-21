@@ -9,15 +9,57 @@ import { ItemManagerEffects } from './+state/item-manager/item-manager.effects';
 import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ItemListComponent } from './components/item-list/item-list.component';
 import { ShareModule } from '@hcworkspace/share';
 import { DxPopupModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
-import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
+import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
+import { ItemLibraryComponent } from './containers/item-library/item-library.component';
+import { RouterModule, Routes } from '@angular/router';
+import { TakeoffListManagementGuard } from './services/takeoff-list.guard';
+import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
+import { ItemManagerListComponent } from './components/item-list/item-list.component';
 
+export const itemManagerRoutes: Routes = [
+  {
+    path: '',
+    data: { itemManagerRouteEnabled: true },
+    component: ItemManagerComponent,
+    children: [
+      {
+        path: 'takeofflists/:id',
+        pathMatch: 'full',
+        component: TakeoffListsComponent,
+        canActivate: [TakeoffListManagementGuard]
+      },
+      {
+        path: 'takeofflists',
+        component: TakeoffListsComponent,
+        data: { itemSelected: 'false' },
+        canActivate: [TakeoffListManagementGuard]
+      },
+
+      {
+        path: ':folderId',
+        pathMatch: 'full',
+        component: ItemLibraryComponent
+      },
+      {
+        path: 'lists/:listId',
+        pathMatch: 'full',
+        component: ItemManagerListComponent
+      },
+
+      {
+        path: '',
+        component: ItemLibraryComponent,
+        data: { itemSelected: 'false' }
+      },
+    ]
+  }
+];
 @NgModule({
   imports: [
     CommonModule,
@@ -28,10 +70,11 @@ import { ItemManagerModalComponent } from './components/itemmanagermodal/itemman
     DxPopupModule,
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
-    FormsModule
+    FormsModule,
+    RouterModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent]
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemManagerListComponent, ItemManagerModalComponent, ItemLibraryComponent, TakeoffListsComponent]
 })
 export class ItemManagerModule {
 
@@ -40,5 +83,5 @@ export class ItemManagerModule {
       ngModule: ItemManagerModule,
       providers: [{ provide: ItemManagerConfig, useValue: config }]
     };
-}
+  }
 }

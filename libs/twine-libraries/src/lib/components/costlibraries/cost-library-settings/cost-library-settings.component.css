@@ -88,3 +88,7 @@ p.card-text {
     font-size:26px;
     /*outline: 0;*/
 }
+
+#center-editor {
+    margin: 2px;
+}
