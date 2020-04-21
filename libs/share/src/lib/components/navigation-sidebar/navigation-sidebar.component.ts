@@ -1,4 +1,5 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { ActiveArea } from '../../../../../item-manager/src/lib/models/active-area';
 import { NavigationElement } from '../../models/navigation-list.model';
 
 @Component({
@@ -7,12 +8,15 @@ import { NavigationElement } from '../../models/navigation-list.model';
   styleUrls: ['./navigation-sidebar.component.scss']
 })
 export class NavigationSidebarComponent implements OnInit {
-
   @Input() navData: NavigationElement[];
+  @Output() itemSelected = new EventEmitter<ActiveArea>();
 
   constructor() { }
 
   ngOnInit() {
   }
 
+  selectActiveArea(selectedArea: ActiveArea) {
+    this.itemSelected.emit(selectedArea);
+  }
 }

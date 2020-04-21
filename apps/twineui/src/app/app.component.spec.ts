@@ -3,19 +3,13 @@ import { AppComponent } from './app.component';
 import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { of, empty } from 'rxjs';
-import { By } from '@angular/platform-browser';
-import { getTestScheduler } from 'jasmine-marbles';
+import { of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { TwineLocComponent } from './TwineLocComponent';
-import { SnackbarComponent } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarComponent";
+import { SnackbarComponent } from "libs/twine-libraries/src/lib/common/snackbar/SnackbarComponent";
+import "libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HttpClientModule } from '@angular/common/http';
-import { HeaderComponent } from "../../../../libs/twine-libraries/src/lib/common/HeaderComponent";
-import { UserAvatarComponent } from "../../../../libs/twine-libraries/src/lib/common/UserAvatarComponent";
-import { IconButtonComponent } from "../../../../libs/twine-libraries/src/lib/common/buttons/IconButtonComponent";
-import { PrimaryButtonComponent } from "../../../../libs/twine-libraries/src/lib/common/buttons/PrimaryButtonComponent";
-import "../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
 import { PersistConfigService, AuthFacade } from '@hcworkspace/persist';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
@@ -25,8 +19,8 @@ import { Key } from '@grapecity/wijmo';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AppconfigFacade } from '@hcworkspace/twine-persist';
-import { Router, NavigationEnd } from "@angular/router";
+import { AppconfigFacade, CustomerFacade } from '@hcworkspace/twine-persist';
+import { Router } from "@angular/router";
 import { AppBusy } from './+state/app.actions';
 import { EffectsModule } from '@ngrx/effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
@@ -34,7 +28,13 @@ import { featureReducer, featureInitialState } from 'libs/twine-persist/src/lib/
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as LogRocket from 'logrocket';
-import { reducers, metaReducers, AppState } from './+state/app.reducer';
+import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
+import { HeaderComponent } from 'libs/twine-libraries/src/lib/common/HeaderComponent';
+import { IconButtonComponent } from 'libs/twine-libraries/src/lib/common/buttons/IconButtonComponent';
+import { UserAvatarComponent } from 'libs/twine-libraries/src/lib/common/UserAvatarComponent';
+import { PrimaryButtonComponent } from 'libs/twine-libraries/src/lib/common/buttons/PrimaryButtonComponent';
+import { Storage } from './+state/app.reducer';
+import { SpinnerComponent } from 'libs/twine-libraries/src/lib/common/spinner/spinner.component';
 
 interface TestSchema {
   app: AppState;
@@ -53,6 +53,9 @@ const featureMenuItems: any = [
 const featureFacadeStub = {
   get featureFlagData$() {
     return of(featureToggleData);
+  },
+  get featureFlagsAcquired$() {
+    return of();
   }
 };
 
@@ -61,8 +64,17 @@ const appConfigFacadeStub = {
     return of();
   },
 
-  setNavMenuExpand(isMenuExpanded: boolean) { return of(); }
+  setNavMenuExpand() { return of(); }
 };
+
+const customerFacadeStub = {
+  get loaded$() {
+    return of();
+  },
+  get error$() {
+    return of();
+  }
+}
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -106,6 +118,9 @@ describe('AppComponent', () => {
       },
       get isLogRocketEnabled$() {
         return of(false);
+      },
+      get sessionAcquired$() {
+        return of();
       }
     };
 
@@ -119,7 +134,7 @@ describe('AppComponent', () => {
       ],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, BusyStubDirective, DxTemplateStubDirective, TwineLocComponent,
-        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent],
+        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent, SpinnerComponent],
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -129,7 +144,8 @@ describe('AppComponent', () => {
         { provide: LoggerConfigService, useValue: {} },
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
         { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
       ]
     }).compileComponents();
     store = TestBed.get(Store);
@@ -233,13 +249,17 @@ describe('AppComponent', () => {
     isMenuExpand.and.returnValue(of(true));
 
     // window for gainsight
-    window['aptrinsic'] = (name: any, func: any) => { };
+    window['aptrinsic'] = () => { };
 
     // router event
     const routerStub = TestBed.get(Router);
     routerStub.navigate(['']);
 
     store.dispatch(new AppBusy(true));
+
+    //Added for UT coverage. Dont know what expect need for this. will do in future
+    store.dispatch(new Storage('auth'));
+    store.dispatch(new ClearToken());
 
     //let authFacade = TestBed.get(AuthFacade);
     //spyOnProperty(authFacade, 'isLogRocketEnabled$', 'get').and.returnValue(of(true));

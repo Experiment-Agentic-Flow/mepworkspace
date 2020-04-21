@@ -31,7 +31,7 @@ describe('Spec01 - Upload drawing performance test', () => {
 
     for (let i = 0; i <= 10; i++) {
       await createNewEstimate(generateUniqueName('UploadDrawingUsingUIPerformanceTest'), EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-      await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 12000);
+      await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsLink, 12000);
 
       const startTimeInMillSeconds = await performanceMetricsUtil.getTimeHelper();
 

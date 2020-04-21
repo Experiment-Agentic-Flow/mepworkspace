@@ -5,6 +5,15 @@ export class WBSGlobals {
   static wbsLevelNames = new Array();
   static wbsItemCode = "";
   static wbsDescription = "";
-  static wbsLevel = "";
+  static parentWorkBreakdowns = [];
+  static childWorkBreakdowns = [];
+  static sortedWorkBreakdownsList = [];
+  static parentWorkBreakdownsFromTheUI = [];
+  static childrenWorkBreakdownsFromTheUI = [];
+
+  // WBS Service
+
+  static wbsTypesHeaders = [];
+  static wbsTypesHierarchy = [];
 
 }
