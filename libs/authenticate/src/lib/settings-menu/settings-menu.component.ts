@@ -86,6 +86,24 @@ export class SettingsMenuComponent  {
     });
   }
 
+  clickItemManagerLink(e: Event) {
+    this.closePopover();
+    
+    // Avoid the clickInside/clickOut HostListeners
+    e.stopImmediatePropagation();
+    
+    // Timeout allows the dropdown to actually close (render on screen)
+    setTimeout(() => {
+      if ( this.router.url.toLowerCase().includes("itemmanager") ) {
+        // If user within "/itemmanager", refresh page https://jira.trimble.tools/browse/HON-3417
+        window.location.reload();
+      }
+      else {
+        this.router.navigateByUrl("/itemmanager");
+      }
+    });
+  }
+
   openPopover() {
     this.popupVisible = true;
   }
