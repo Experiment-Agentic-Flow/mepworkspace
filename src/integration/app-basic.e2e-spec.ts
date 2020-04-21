@@ -18,12 +18,14 @@ describe('Element Selector Basic', async () => {
   const sleepTime = 500;
   const dataPlaceholder = 'data-dx_placeholder';
   const browserWaitHelper = new BrowserWaitHelper();
+  let requestResponse = null;
 
   beforeAll(async () => {
     page = new AppPage();
+    requestResponse = await page.getAccessToken();
   });
   beforeEach(async () => {
-    await page.navigateTo();
+    await page.navigateTo(requestResponse.body.access_token);
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
   });

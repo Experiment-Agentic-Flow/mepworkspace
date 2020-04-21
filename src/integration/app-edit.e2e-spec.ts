@@ -22,10 +22,12 @@ const stateDisabled = 'dx-state-disabled';
 const selectedItemClass = 'dx-list-item-selected';
 const textEditorInput = 'dx-texteditor-input';
 const defaultTime = 500;
+let requestResponse = null;
 
 describe('Element Selector Edit - fittings category', () => {
   beforeAll(async () => {
     page = new AppPage();
+    requestResponse = await page.getAccessToken();
     await browser.driver
       .manage()
       .window()
@@ -33,7 +35,11 @@ describe('Element Selector Edit - fittings category', () => {
   });
 
   beforeEach(async () => {
-    await page.navigateTo(undefined, fittingTrimbleId);
+    await page.navigateTo(
+      requestResponse.body.access_token,
+      undefined,
+      fittingTrimbleId
+    );
     await browser.waitForAngular();
     await browser.driver.sleep(defaultTime);
   });
