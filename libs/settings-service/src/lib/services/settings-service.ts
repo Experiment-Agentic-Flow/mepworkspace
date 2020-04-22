@@ -3,7 +3,7 @@ import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { SettingsServiceConfigService } from '../config/settings-service-configuration-service';
 import { SettingsServiceConfig } from '../config/settings-service-config';
-import { SettingsServiceDto } from '../models/settings-service-dto';
+import { SettingsServiceDto, CreateSettingsServiceDto } from '../models/settings-service-dto';
 
 @Injectable({
   providedIn: 'root'
@@ -27,7 +27,7 @@ export class SettingsService {
     return this.httpClient.get<SettingsServiceDto>(this.env.settingsServiceURI + `/userappdata`);
   }
 
-  saveUserAppData(data: SettingsServiceDto): Observable<SettingsServiceDto> {
+  saveUserAppData(data: CreateSettingsServiceDto | SettingsServiceDto): Observable<SettingsServiceDto> {
     return this.httpClient.post<SettingsServiceDto>(this.env.settingsServiceURI + '/userappdata', data);
   }
 }

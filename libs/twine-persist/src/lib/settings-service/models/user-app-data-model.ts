@@ -1,4 +1,4 @@
-import { SettingsServiceDto } from '@hcworkspace/settings-service';
+import { SettingsServiceDto, CreateSettingsServiceDto } from '@hcworkspace/settings-service';
 
 export class UserAppDataViewModel {
   id: string;
@@ -9,46 +9,24 @@ export class UserAppDataViewModel {
     vm.loadFromDto(dto);
     return vm;
   }
-  
-  toDto(): SettingsServiceDto {
-    let dto = new SettingsServiceDto();
 
-    dto.id = this.id;
-    dto.value = this.stringifyPayload();
+  toDto(): SettingsServiceDto | CreateSettingsServiceDto {
+    let dto: SettingsServiceDto | CreateSettingsServiceDto;
+    
+    if (this.id) {
+      dto = new SettingsServiceDto(this);
+    }
+    else {
+      dto = new CreateSettingsServiceDto(this);
+    }
 
-    return dto
+    return dto;
   }
 
   loadFromDto(dto: SettingsServiceDto) {
     this.id = dto.id;
-
-    if (dto.value && dto.value.trim().length > 0) {
-      this.parsePayload(dto.value);
-    }
+    this.value = dto.value;
   }
-
-  stringifyPayload(): string {
-    let payload = {};
-
-    Object.keys(this).forEach(key => {
-      if (this.payloadDoesNotMatch.indexOf(key) === -1) {
-        payload[key] = this[key];
-      }
-    });
-
-    return JSON.stringify(payload);
-  }
-
-  parsePayload(payload: string) {
-
-    let data = JSON.parse(payload);
-
-    Object.keys(data).forEach(key => {
-      this.value[key] = data[key];
-    })
-  }
-  private readonly payloadDoesNotMatch: string[] = ["payloadDoesNotMatch"];
-
 }
 export interface UserDataModelValue {
   estimateTakeoffItemsPickWindow: EstimateTakeOffItemsPickWindow;

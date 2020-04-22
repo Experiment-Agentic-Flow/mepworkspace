@@ -4,9 +4,6 @@ import { DataPersistence } from '@nrwl/nx';
 
 import { SettingsServicePartialState } from './settings-service.reducer';
 import {
-  LoadSettingsService,
-  SettingsServiceLoaded,
-  SettingsServiceLoadError,
   SettingsServiceActionTypes,
   UserAppSettingsLoaded,
   UserAppSettingsLoadError,

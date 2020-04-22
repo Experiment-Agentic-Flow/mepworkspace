@@ -11,7 +11,6 @@ export const SETTINGSSERVICE_FEATURE_KEY = 'settingsService';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity { }
 
 export interface SettingsServiceState {  
   error?: any; // last none error (if any)
@@ -23,13 +22,13 @@ export interface SettingsServicePartialState {
   readonly [SETTINGSSERVICE_FEATURE_KEY]: SettingsServiceState;
 }
 
-export const initialState: SettingsServiceState = {
+export const initialSettingServiceState: SettingsServiceState = {
   userAppDataLoaded: false,
   userAppSettings: new UserAppDataViewModel()
 };
 
 export function settingsServiceReducer(
-  state: SettingsServiceState = initialState,
+  state: SettingsServiceState = initialSettingServiceState,
   action: SettingsServiceAction
 ): SettingsServiceState {
   switch (action.type) {

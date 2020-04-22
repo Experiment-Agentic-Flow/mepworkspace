@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { SettingsServicePartialState } from './settings-service.reducer';
 import { settingsServiceQuery } from './settings-service.selectors';
 import { LoadUserAppSettings, SaveUserAppSettings } from './settings-service.actions';
-import { UserAppDataViewModel } from '../../settings-service/models/user-app-data-model';
+import { UserAppDataViewModel, EstimateTakeOffItemsPickWindow } from '../../settings-service/models/user-app-data-model';
 
 @Injectable()
 export class SettingsServiceFacade {
@@ -17,7 +17,19 @@ export class SettingsServiceFacade {
   loadAll() {
     this.store.dispatch(new LoadUserAppSettings());
   }
+
   saveUserAppSettings(data: UserAppDataViewModel) {
     this.store.dispatch(new SaveUserAppSettings(data));
+  }
+
+  saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
+    this.userAppData$.subscribe(userAppData => {
+      if (!userAppData.value) {
+        userAppData.value = { estimateTakeoffItemsPickWindow: undefined };
+      }
+
+      userAppData.value.estimateTakeoffItemsPickWindow = data;
+      this.saveUserAppSettings(userAppData);
+    })
   }
 }
