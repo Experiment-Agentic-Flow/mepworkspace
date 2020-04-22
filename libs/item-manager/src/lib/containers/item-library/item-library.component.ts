@@ -6,7 +6,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
@@ -82,7 +82,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
 
 
   ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLibrary);
+    this.itemManagerFacade.setSelectedArea({id:'', isItemList: false, type: AreaType.ItemLibrary });
   }
 
   ngOnDestroy() {

@@ -3,6 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemListComponent } from './item-list.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { of } from 'rxjs';
+import { RouterModule } from '@angular/router';
 
 describe('ItemListComponent', () => {
   let component: ItemListComponent;
@@ -19,6 +20,7 @@ describe('ItemListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [RouterModule.forRoot([])],
       declarations: [ItemListComponent],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub }

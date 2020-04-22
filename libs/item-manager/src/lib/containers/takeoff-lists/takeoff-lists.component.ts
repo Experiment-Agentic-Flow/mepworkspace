@@ -1,6 +1,6 @@
 import { Component, OnInit, AfterViewInit, EventEmitter } from '@angular/core';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 
 @Component({
   selector: 'mep-takeoff-lists',
@@ -14,7 +14,7 @@ export class TakeoffListsComponent implements OnInit, AfterViewInit {
   constructor(private itemManagerFacade: ItemManagerFacade) { }
 
   ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
+    this.itemManagerFacade.setSelectedArea({id:'', isItemList: false, type: AreaType.TakeoffLists } );
   }
 
   ngOnInit() {
