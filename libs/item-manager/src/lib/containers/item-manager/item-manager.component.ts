@@ -29,6 +29,7 @@ export class ItemManagerComponent implements OnInit {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   _activeFolderInfo$: any;
+  selectedItemId$ : Observable<string>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     this.navDataItems = [
@@ -45,6 +46,8 @@ export class ItemManagerComponent implements OnInit {
         childElements: []
       }
     ];
+
+    this.selectedItemId$ = itemManagerFacade.selectedItemId$;
   }
 
   ngOnInit() {
