@@ -80,11 +80,11 @@ describe('EstimateComponent', () => {
         return of(undefined);
       },
       clearSelectedWbsTypes() { },
+      clearSystemwbsesState() { },
       loadAllSystemWbses() { },
       selectWbsTypes() { },
       deleteWbsType() { },
-      updateWbsType() { },
-      clearWbsItemsState() { }
+      updateWbsType() { }
     };
 
     const costLibraryServiceStub = <any>{
