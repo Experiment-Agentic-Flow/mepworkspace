@@ -30,7 +30,7 @@ export class SystemwbsesEffects {
     run: (action: LoadSystemwbses, state: SystemwbsesPartialState) => {
       return this.wbsTypesService.getWbsTypes().pipe(
         map(data => {
-          return new SystemwbsesLoaded(data.filter(d => d.parentWorkBreakDownTypeId == null));
+          return new SystemwbsesLoaded(action.payload === 'parent' ? data.filter(d => d.parentWorkBreakDownTypeId == null) : data);
         })
       );
     },
@@ -55,7 +55,7 @@ export class SystemwbsesEffects {
   @Effect()
   updateWbsType$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.UpdateWbsType, {
     run: (action: UpdateWbsType) => {
-      return this.wbsTypesService.update<WbsTypeDto>(action.id, action.patch).pipe(mergeMap(data =>[new WbsTypeUpdated(data)])
+      return this.wbsTypesService.update<WbsTypeDto>(action.id, action.patch).pipe(mergeMap(data => [new WbsTypeUpdated(data)])
       );
     },
     onError: (action: UpdateWbsType, error) => {
@@ -82,7 +82,8 @@ export class SystemwbsesEffects {
       run: (action: DeleteWbsType) => {
         return this.wbsTypesService.delete(action.id).pipe(
           mapTo(new WbsTypeDeleted(action.id))
-      )},
+        )
+      },
       onError: (action: DeleteWbsType, error) => {
         return new WbsTypeDeleteError(error);
       }

@@ -1105,7 +1105,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       switchMap(result => {
           if(this.isUKLicense && result.catalog === Catalog.Luckins) {
             return this.isExistingTakeoff(result.fittingEntryId).pipe(
-              takeWhile(() => this.alive),
+              take(1),
               map(isExisting => ({ result, isExisting })));
           } else {
             this.picklistFacade.selectItemSize(sizeId, rowIndex);
@@ -1125,7 +1125,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   getPriceAndLaborForUkItem(id: string) {
     this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
-      takeWhile(() => this.alive)).subscribe(takeoff => {
+      take(1)).subscribe(takeoff => {
         if(!(takeoff === null)) {
           const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
           if(!(usedTakeoff === null)) {
@@ -1269,7 +1269,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       options.type = event.type;
       options.fittingEntryId = options.itemId = event.fittingEntryId;
       options.quantity = 0;
-      if (event.Catalog === Catalog.Custom) {
+      if (event.catalog === Catalog.Custom) {
         options.customItem = true;
       } else {
         options.customItem = false;
@@ -1288,7 +1288,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       if (this.autoAssignedSize !== 'sizeNotFound') {
         options.sizeId = this.autoAssignedSize;
-        if(!this.isUKLicense) {
+        if(this.isUKLicense) {
+          // fetch price for Luckins item when size changed
+          this.loadPriceBasedOnSize(this.autoAssignedSize, 0);
+        } else{
           this.picklistFacade.selectItemSize(this.autoAssignedSize, 0);
         }
       }
@@ -1360,13 +1363,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if(this.isEditing) {
       var targetRow = event.target.closest('.dx-data-row');
       var targetDropdown = event.target.closest('.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper');
+      var targetNgSelect = event.target.closest('.ticksheetItemSelect.ng-select, .ng-dropdown-panel.ticksheetItemSelect');
       // make sure click is not in row or in one of the dropdowns in editable row
       if(!(targetRow != null && targetRow.getAttribute('aria-rowindex') == (this.editIndex + 1))
-        && targetDropdown == null && !(event.target.id == "delete-selected-row") ) {
+        && targetDropdown == null && targetNgSelect == null && !(event.target.id == "delete-selected-row") ) {
           if(this.isGettingPricing){
             this.cancelEdit({cancelBubble: false});
           } else{
-          this.saveData();
+            this.saveData();
           }
 
       }

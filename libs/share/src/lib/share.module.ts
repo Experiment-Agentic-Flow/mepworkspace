@@ -9,17 +9,26 @@ import { ColorSelectorService } from './services/colorselector.service';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { NavigationBreadcrumbsComponent } from './components/navigation-breadcrumbs/navigation-breadcrumbs.component'
+import { GridViewComponent } from './components/grid-view/grid-view.component';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component'
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
  
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
+    TranslocoModule,
     DxButtonModule,
     DxPopupModule,
+    TranslocoLocaleModule.init(),
     FormsModule],
-  exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, NavigationSidebarComponent],
-  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, NavigationSidebarComponent],
+  exports: [
+    ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, 
+    NavigationBreadcrumbsComponent, NavigationSidebarComponent, GridViewComponent
+  ],
+  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, 
+    NavigationSidebarComponent, GridViewComponent],
   providers: [ColorSelectorService]
 
 })

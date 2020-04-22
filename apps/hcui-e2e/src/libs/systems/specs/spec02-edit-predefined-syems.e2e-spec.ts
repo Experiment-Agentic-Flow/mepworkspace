@@ -12,6 +12,7 @@ import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper
 import { PricedItemsGridColumns, PricedItemsPage } from "../../summary/pricedItems/pages/priced-items.page";
 import { GroupingDropDownList } from "../../summary/pricedItems/pages/grouping-drop-down-list.page";
 import { browser } from "protractor";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec02 - Systems - Edit Predefined System Tests', () => {
     const estimateName = generateUniqueName('EditPredefinedSystemTests');
@@ -20,13 +21,14 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
     const ticksheetPage = new TicksheetPage();
     const groupingDropDownList = new GroupingDropDownList();
     const pricedItemsPage = new PricedItemsPage();
+    const estimateSetupPage = new EstimateSetupPage();
     const drawingName = 'E1.1 - Trimble WCO';
 
     beforeAll(async (done) => {
         await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
-        await drawingsPage.clickSelectSystemButton();
+        await estimateSetupPage.clickSystemsLink();
         await addSystems(['Chilled Water (Return)']);
         done();
     })
@@ -42,11 +44,11 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
         await deleteItemListsForSelectedSystem(ItemLists.CarbonSteelStdWtButtWeld);
         await systemsPage.saveSelectedSystem();
 
-        expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toEqual([
+        expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toEqual(jasmine.arrayContaining([
             'Copper, Type L, 95/5 Solder',
             'Malleable Iron, Black, 150#, Thread',
             'Carbon Steel, Std Wt, Groove',
-        ]);
+        ]));
     })
 
     it('Test02 - ensure that deleted item list is not available for selection in takeoff', async () => {
@@ -63,12 +65,12 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
         await navigateToSystemsPage();
         await browser.sleep(2000);
         await addNewItemList('Chilled Water (Return)',ItemLists.PVCSCH80SolventCement);
-        expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toEqual([
+        expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toEqual(jasmine.arrayContaining([
             'Copper, Type L, 95/5 Solder',
             'Malleable Iron, Black, 150#, Thread',
             'Carbon Steel, Std Wt, Groove',
             'PVC, SCH 80, Solvent Cement'
-        ]);
+        ]));
     })
 
     it('Test04 - ensure that new item list is available for selection in takeoff', async () => {

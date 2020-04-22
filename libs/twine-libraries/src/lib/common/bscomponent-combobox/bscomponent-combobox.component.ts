@@ -140,7 +140,9 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
-        document.getElementById(this.id).focus();
+        let element = document.getElementById(this.id);
+
+        if (element) { element.focus(); }
       }
       return;
     }
@@ -204,6 +206,10 @@ export class BscomponentComboboxComponent extends BaseDropdown {
         this._selectedItem = { ...selectedItem };
       }
     }
+  }
+
+  restrictDropDownClose(event) {
+    event.stopPropagation();
   }
 
   private  _selectedSourceItem: any;

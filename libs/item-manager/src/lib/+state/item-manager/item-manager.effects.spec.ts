@@ -9,7 +9,7 @@ import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../../services/item-manager.service';
 import { StateService } from '@hcworkspace/persist';
-import { ItemManagerObject } from '../../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 
 describe('Item Manager Effects', () => {
 
@@ -27,7 +27,10 @@ describe('Item Manager Effects', () => {
       partList: [],
       parentFolders: null,
       isItemList: false,
-      parentId: null
+      parentId: null,
+      version: null,
+      origin: null,
+      discriminator: null
     }
 
     const initialState = {
@@ -35,7 +38,8 @@ describe('Item Manager Effects', () => {
       name: null,
       sortOrder: 0,
       parentFolders: null,
-      childFolders:[]
+      childFolders:[],
+      takeoffLists: []
     }
     const itemManagerService = {};
     const itemManagerFacade = {};
@@ -72,10 +76,10 @@ describe('Item Manager Effects', () => {
     subject.loadFolder$.subscribe(action => result = action);
 
     // Act
-    actions$.next(ItemManagerActions.loadFolder("test-folder-id"));
+    actions$.next(ItemManagerActions.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US));
 
     // Assert
-    expect(service.loadFolder).toHaveBeenCalledWith('test-folder-id');
+    expect(service.loadFolder).toHaveBeenCalledWith('test-folder-id', Origin.ItemManager, Discriminator.US);
     expect(result).toEqual(ItemManagerActions.loadFolderSuccess(mockFolder));
   });
 
@@ -109,7 +113,7 @@ describe('Item Manager Effects', () => {
     expect(result).toEqual(ItemManagerActions.saveFolderSuccess(mockItemList));
   });
 
-it('should make an API request to edit a folder', () => {
+  it('should make an API request to edit a folder', () => {
     const service: ItemManagerService = TestBed.get(ItemManagerService);
     service.editFolder = jasmine.createSpy('editFolder').and.returnValue(of(mockFolder));
 
@@ -139,4 +143,33 @@ it('should make an API request to edit a folder', () => {
     expect(result).toEqual(ItemManagerActions.editFolderSuccess(mockItemList));
   });
 
+  it('should make an API request to load a takeoffList', () => {
+    let mockTakeoffList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
+
+    // Act
+    actions$.next(ItemManagerActions.loadTakeoffLists());
+    let result;
+    subject.loadTakeoffLists$.subscribe(action => result = action);
+
+    // Assert
+    expect(service.loadTakeoffLists).toHaveBeenCalled();
+    expect(result).toEqual(ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffList));
+  });
+
+  it('should make an API request and fail to load a takeoffList', () => {
+    let mockTakeoffList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
+
+    // Act
+    actions$.next(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
+    let result;
+    subject.loadTakeoffLists$.subscribe(action => result = action);
+
+    // Assert
+    expect(result).toBeFalsy(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
+  });
 });
+

@@ -27,7 +27,7 @@ import { map, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TakeoffDataModel, TakeoffState, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffDataModel, TakeoffState, CanvasCommandRequest, COMMAND, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class TakeoffEffects {
@@ -46,12 +46,18 @@ export class TakeoffEffects {
           action.payload.secondaryPayload.quantity = quantityVar;
         }
       }
+
+      const target: TakeoffViewModel = state.takeoff.list.find(x => x.itemId === action.payload.itemId);
+
       //if no primaryPayload lets check to see if this is an edit from an existing ticksheet row
       if(!action.payload.primaryPayload) {
-        const target = state.takeoff.list.find(x =>x.itemId === action.payload.itemId);
         if(target && target.primaryPayload){
-          action.payload.primaryPayload =target.primaryPayload;
+          action.payload.primaryPayload = target.primaryPayload;
         }
+      }
+
+      if(action.payload.groupOrder == null && target) {
+        action.payload.groupOrder = target.groupOrder;
       }
 
       if (action.payload.secondaryPayload) {
@@ -60,6 +66,7 @@ export class TakeoffEffects {
 
       const objectToSave: TakeoffDataModel = {
         groupId: action.payload.groupId,
+        groupOrder: action.payload.groupOrder,
         itemId: action.payload.itemId,
         auditType: action.payload.auditType,
         primaryPayload: JSON.stringify(action.payload.primaryPayload),

@@ -51,6 +51,7 @@ export class SystemLevelTablePage {
   costTypeTable = element(by.id("table-name-cost"));
   bcrumb1 = element(by.id("bcrumb1"));
   onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
+  goButtonGainSite = element(by.className("apt-widget-icon-frame"));
 
   public async clickNewTableButton() {
     await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
@@ -194,7 +195,7 @@ export class SystemLevelTablePage {
       return wbsTableName === wbsName;
     }).click();
     await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSItemsPage.timeout);
-  };
+  }; 
 
   public async clickUnitsTable() {
     await this.unitsTableSubmenu.click();
@@ -323,14 +324,6 @@ export class SystemLevelTablePage {
 
   public async getConfirmDeleteWBSHierarchyDialogTitle(): Promise<string> {
     return await this.wbsDeleteConfModalTitle.getText();
-  };
-
-  public async getCantDeleteWBSModalTitle(): Promise<string> {
-    return await this.cantDeleteWBSModalTitle.getText();
-  };
-
-  public async getCantDeleteWBSModalDescription(): Promise<string> {
-    return await this.cantDeleteWBSModalDescription.getText();
   };
 
   public async getCantTakeWBSOfflineModalDescription(): Promise<string> {

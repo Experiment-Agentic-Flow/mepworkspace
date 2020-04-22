@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 import { TestHelper } from "../../../test/TestHelper"
 import { CustomCheckBoxComponent } from "./CustomCheckBoxComponent"
+import { Key } from '@grapecity/wijmo';
 
 describe(CustomCheckBoxComponent.name, () => {
     let comp: CustomCheckBoxComponent;
@@ -137,6 +138,76 @@ describe(CustomCheckBoxComponent.name, () => {
 
         comp.onMouseLeave();
         expect(comp.hovering ).toBeFalsy();
+    });
+
+    it("should be onKeyDown", () => {
+        comp.disabled = false;
+        const spy = spyOn(comp.onFocusEvent, 'next')
+    
+        comp.onKeyDown({ keyCode: Key.Enter } as KeyboardEvent);
+        fixture.detectChanges();
+        expect(comp.clicking).toBeTruthy();
+    });
+
+    it("should be onKeyDown1", () => {
+        comp.disabled = false;
+        const spy = spyOn(comp.onFocusEvent, 'next')
+    
+        comp.onKeyDown({ keyCode: Key.Space } as KeyboardEvent);
+        fixture.detectChanges();
+        expect(comp.clicking).toBeTruthy();
+    });
+
+    it("should be onKeyDown2", () => {
+        comp.disabled = true;
+        const spy = spyOn(comp.onFocusEvent, 'next')
+    
+        comp.onKeyDown({ keyCode: Key.Space } as KeyboardEvent);
+        fixture.detectChanges();
+        expect(comp.clicking).toBeFalsy();
+    });
+
+    it("should be onMouseEnter1", () => {
+        comp.disabled = true;
+        fixture.detectChanges();
+        comp.onMouseEnter();
+        expect(comp.hovering).toBeFalsy();
+
+        comp.onMouseLeave();
+        expect(comp.hovering ).toBeFalsy();
+    });
+
+    it("should be onKeyUp", () => {
+        comp.disabled = false;
+        const spy = spyOn(comp.onFocusEvent, 'next')
+    
+        comp.onKeyUp({ keyCode: Key.Enter } as KeyboardEvent);
+        comp.clicking = false;
+        fixture.detectChanges();
+        expect(comp.clicking).toBeFalsy();
+        
+    });
+
+    it("should be onKeyUp", () => {
+        comp.disabled = false;
+        const spy = spyOn(comp.onFocusEvent, 'next')
+    
+        comp.onKeyUp({ keyCode: Key.Space } as KeyboardEvent);
+        comp.clicking = false;
+        fixture.detectChanges();
+        expect(comp.clicking).toBeFalsy();
+        
+    });
+
+    it("should be onKeyUp", () => {
+        comp.disabled = false;
+        const spy = spyOn(comp.onFocusEvent, 'next')
+    
+        comp.onKeyUp({ keyCode: Key.F1 } as KeyboardEvent);
+        comp.clicking = false;
+        fixture.detectChanges();
+        expect(comp.clicking).toBeFalsy();
+        
     });
     
 });

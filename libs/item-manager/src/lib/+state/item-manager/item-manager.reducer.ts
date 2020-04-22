@@ -1,5 +1,13 @@
-import { ItemManagerObject } from './../../models/item-manager.model';
-import { ItemManagerActionsUnion, saveFolderSuccess, loadFolderSuccess, editFolderSuccess } from './item-manager.actions';
+import {ActiveArea} from '../../models/active-area';
+import {TakeoffList} from '../../models/takeoff-list.model';
+import {ItemManagerObject} from './../../models/item-manager.model';
+import {
+  editFolderSuccess,
+  ItemManagerActionsUnion,
+  loadFolderSuccess,
+  loadTakeoffListsSuccess,
+  saveFolderSuccess, setActiveArea, setSelectedItem
+} from './item-manager.actions';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -12,6 +20,9 @@ export interface ItemManagerState  //get response object
   isItemList: boolean;
   //partList: PartViewModel[];
   childFolders: ItemManagerObject[];
+  takeoffLists: TakeoffList[];
+  activeArea: ActiveArea;
+  selectedItemId: string;
 }
 
 export interface ItemManagerPartialState {
@@ -25,7 +36,10 @@ export const initialState: ItemManagerState = {
   parentFolders: [], //need id, name
   isItemList: false,
   // partList: PartViewModel[];
-  childFolders:[]
+  childFolders:[],
+  takeoffLists: [],
+  activeArea: null,
+  selectedItemId: null
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -54,6 +68,31 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         childFolders: [...state.childFolders.filter(f => f.id !== action.payload.id), action.payload]
+      };
+      break;
+    }
+
+    case loadTakeoffListsSuccess.type: {
+      state = {
+          ...state,
+          takeoffLists: [...action.payload]
+      };
+      break;
+    }
+
+    case setActiveArea.type: {
+      state = {
+        ...state,
+        activeArea: action.payload,
+        selectedItemId: null
+      };
+      break;
+    }
+
+    case setSelectedItem.type: {
+      state = {
+        ...state,
+        selectedItemId: action.payload
       };
       break;
     }
