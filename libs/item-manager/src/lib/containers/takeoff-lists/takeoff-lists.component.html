@@ -1,8 +1,9 @@
-<div class="takeoff-lists-view-container" *transloco="let t; read: 'itemManager'">
+<div class="takeoff-lists-view-container">
   <mep-item-list
+    id="takeoffLists"
     listStyle="card"
-    title="{{ t('takeoffLists')}}"
     displayName="name"
+    [title]="takeoffListsTitle"
     [items]="takeoffLists$ | async"
   >
     <ng-template #itemIcon>
@@ -13,9 +14,9 @@
 
 <dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"
     [closeOnOutsideClick]="true" class="itemManagerDxPopup" [showCloseButton]="true"
-    [visible]="modalParameters" (onHidden)="onModalHidden($event)"
+    [visible]="modalParameters" (onHidden)="onModalHidden($event)" 
 >
   <div *dxTemplate="let data of 'content'">
-    <mep-item-manager-modal [data]="modalParameters"></mep-item-manager-modal>
+    <mep-item-manager-modal id="modalPopup" [data]="modalParameters"></mep-item-manager-modal>
   </div>
 </dx-popup>
