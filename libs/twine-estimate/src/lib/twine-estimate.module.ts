@@ -25,11 +25,15 @@ import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { InsertColumnComponent } from './components/estimate/insert-column/insert-column.component';
 import { FieldListComponent } from './components/estimate/field-list/field-list.component';
+import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.guard';
+import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
+
+const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
 export const estimatingRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard] },
-  { path: 'create', component: CreateEstimateComponent, canActivate: [MepAuthGuard] },
-  { path: ':estimateId', component: EstimateComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
+  { path: 'create', component: CreateEstimateComponent, canActivate: [...authGuards] },
+  { path: ':estimateId', component: EstimateComponent, canActivate: [...authGuards] }
 ];
 
 @NgModule({

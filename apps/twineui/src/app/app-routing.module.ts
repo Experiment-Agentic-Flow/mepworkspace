@@ -11,18 +11,25 @@ import { WbsCreateComponent, WbsComponent } from '@hcworkspace/work-breakdown-st
 // For development experimentation.
 import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
 import { TwineFeatureGuard } from './services/twine-feature.guard';
+import { TeklaLicenseGuard, TeklaCustomerGuard, LicenseErrorsComponent } from '@hcworkspace/teklalicense';
+import { UnitComponent } from '@hcworkspace/units';
+
+const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
 const appRoutes: Routes = [
 
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: '', children: [...librariesRoutes], canActivate: [TwineFeatureGuard] },
+  { path: '', children: [...librariesRoutes] },
   { path: 'login', component: LoginComponent },
   { path: 'login/:code', component: LoginComponent },
-  { path: 'libraries', children: [
-    ...librariesRoutes,
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] },
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard, TwineFeatureGuard] }] },
+  {
+    path: 'libraries', children: [...librariesRoutes]
+  },
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
   { path: 'estimates', children: [...estimatingRoutes] },
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [...authGuards] },
+  { path: 'error', component: LicenseErrorsComponent }
   // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
   // { path: '**', redirectTo: 'libraries' },
 ];
