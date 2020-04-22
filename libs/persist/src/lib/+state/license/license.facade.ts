@@ -13,6 +13,7 @@ import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/
 })
 export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLoaded);
+  flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
   allLicense$ = this.store.select(licenseQuery.getAllLicense);
   selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
   licenseSelected$ = this.store.select(licenseQuery.licenseSelected);

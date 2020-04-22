@@ -154,6 +154,42 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
+    it('featureAppSettings$ should return true when current user has the TruEst_Application_Settings feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Application_Settings: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureAppSettings$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('flagsLoaded$ should return true when a FeatureFlagSuccess action was dipatched', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Application_Settings: true });
+        }
+        if (selector === licenseQuery.getFlagsLoaded) {
+          return of(true);
+        };
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.flagsLoaded$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
     /**
      * The initially generated facade::loadAll() returns empty array
      */
