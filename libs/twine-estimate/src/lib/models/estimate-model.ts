@@ -7,6 +7,7 @@ import { EstimateItemVM, EstimateItemCostVM } from "libs/twine-estimate/src/lib/
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { CostTypeTemplates, CostTypeTemplate } from "@hcworkspace/twine-libraries";
 import { WbsTypeDto } from "apps/twineui/src/app/dto/wbstype";
+import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/twine-persist";
 
 export class EstimateWbsItem extends WbsDto {
   constructor(init?: Partial<EstimateWbsItem>) {
@@ -221,7 +222,7 @@ export class EstimateItem {
     estimateItem.unit = vm.clItemUnit;
     estimateItem.takeoffQuantity = vm.itemTakeoffQuantity;
     estimateItem.createdDate = vm.createdDate;
-    estimateItem.costs = vm.costs.map(c => EstimateItemCost.fromEstimateItemCostVM(c));
+    estimateItem.costs = (vm.costs ? vm.costs.map(c => EstimateItemCost.fromEstimateItemCostVM(c)) : undefined);
     estimateItem.workBreakDownIds = vm.workBreakdownIds;
     return estimateItem;
   }
@@ -326,4 +327,25 @@ export class EstimateView {
 export class KnownCategory {
   static visibleColumns(): { title: string, icon: string } { return { title: 'Visible Columns', icon: 'ticons ticons-view_column' } };
   static wbsType(): { title: string, icon: string } { return { title: 'Work Breakdown Structures(WBS)', icon: 'ticons ticons-wbs_type' } };
+}
+
+export class AddEstimateItemUserAppData implements EstimateTakeOffItemsPickWindow {
+  constructor(init?: Partial<AddEstimateItemUserAppData>) {
+    if (init) {
+      Object.assign(this, init);
+    }
+  }
+  selectedCostCenterId: string;
+  selectedCostLibraryId: string;
+  selectedWbsTypeId: string;
+
+  get selectedCostLibraryIdWithCostCenter(): string{
+    let result = this.selectedCostLibraryId;
+
+    if(this.selectedCostCenterId){
+      result += '@' + this.selectedCostCenterId;
+    }
+
+    return result;
+  }
 }
