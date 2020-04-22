@@ -84,8 +84,7 @@ describe('EstimateComponent', () => {
       loadAllSystemWbses() { },
       selectWbsTypes() { },
       deleteWbsType() { },
-      updateWbsType() { },
-      clearWbsItemsState() { }
+      updateWbsType() { }
     };
 
     const costLibraryServiceStub = <any>{

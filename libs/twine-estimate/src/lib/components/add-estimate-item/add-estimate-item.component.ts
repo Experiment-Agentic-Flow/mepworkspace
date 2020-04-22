@@ -229,7 +229,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           allCostLibraryItems.items.forEach(item => {
             this.costLibraryItems.push(AddEstimateTakeOffItem.fromItemDto(item, this.selectedCostCenterId))
           });
-          if (this.wbsTypes.length === 0) {
+          if (this.wbsTypes == undefined || this.wbsTypes.length === 0) {
             this.selectedCostLibraryItems = this.costLibraryItems;
           }
         }
@@ -357,7 +357,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onKeyupSelectedItems(event: KeyboardEvent, item: AddEstimateTakeOffItem, index: number) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      if (this.selectedIndexes.length === 0)
+      if (this.selectedIndexes == undefined || this.selectedIndexes.length === 0)
         this.onRowSelection(item, event);
       this.addItemToTakeOff(this.selectedIndexes);
     }
