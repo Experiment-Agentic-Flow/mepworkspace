@@ -37,7 +37,7 @@ describe('Element Selector Advanced', async () => {
   const browserWaitHelper = new BrowserWaitHelper();
 
   let requestResponse = null;
-  beforeAll(async client => {
+  beforeAll(async () => {
     page = new AppPage();
     requestResponse = await page.getAccessToken();
   });
