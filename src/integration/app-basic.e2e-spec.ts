@@ -5,6 +5,8 @@
 import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 
+const { getAddHeaderUrl } = require('chrome-modheader');
+
 describe('Product Selector - valve category', () => {
   let page: AppPage;
   let index = 0;
@@ -19,6 +21,13 @@ describe('Product Selector - valve category', () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    await browser.driver.get(
+      getAddHeaderUrl(
+        'Authorization',
+        'Bearer' + requestResponse.body.access_token
+      )
+    );
     await browser.driver
       .manage()
       .window()
@@ -358,6 +367,13 @@ describe('Product Selector - pump category', () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    await browser.driver.get(
+      getAddHeaderUrl(
+        'Authorization',
+        'Bearer' + requestResponse.body.access_token
+      )
+    );
     await browser.driver
       .manage()
       .window()

@@ -2,6 +2,7 @@
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
 const { SpecReporter } = require('jasmine-spec-reporter');
+const { getExtension } = require('chrome-modheader');
 
 exports.config = {
   allScriptsTimeout: 11000,
@@ -9,7 +10,10 @@ exports.config = {
   specs: ['./src/**/*.e2e-spec.ts'],
   capabilities: {
     browserName: 'chrome',
-    args: ['--headless', '--disable-gpu']
+    args: ['--headless', '--disable-gpu'],
+    chromeOptions: {
+      extensions: [getExtension()]
+    }
   },
   directConnect: true,
   baseUrl: 'http://localhost:4200/',
