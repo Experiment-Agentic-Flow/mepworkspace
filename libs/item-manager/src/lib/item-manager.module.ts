@@ -9,8 +9,7 @@ import { ItemManagerEffects } from './+state/item-manager/item-manager.effects';
 import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ItemListComponent } from './components/item-list/item-list.component';
-import { ShareModule } from '@hcworkspace/share';
+import { ShareModule, ItemListComponent } from '@hcworkspace/share';
 import { DxPopupModule, DxTreeListModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'
@@ -22,6 +21,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { TakeoffListManagementGuard } from './services/takeoff-list.guard';
 import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
 import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
+import { ItemManagerListComponent } from './components/item-list/item-list.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -50,7 +50,7 @@ export const itemManagerRoutes: Routes = [
       {
         path: 'lists/:listId',
         pathMatch: 'full',
-        component: ItemListComponent
+        component: ItemManagerListComponent
       },
 
       {
@@ -76,7 +76,16 @@ export const itemManagerRoutes: Routes = [
     RouterModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent, ItemLibraryComponent, TakeoffListsComponent, TakeoffListComponent]
+  declarations: [
+    ItemManagerComponent, 
+    ContentPaneComponent,     
+    ItemManagerListComponent,
+    ItemManagerModalComponent, 
+    ItemLibraryComponent, 
+    TakeoffListsComponent, 
+    TakeoffListComponent
+  ]
+
 })
 export class ItemManagerModule {
 
