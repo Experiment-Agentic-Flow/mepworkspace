@@ -128,7 +128,7 @@ export class SystemlevelTablesComponent implements OnInit {
               lastModified: wbsType.lastModified ? wbsType.lastModified.toString() : "",
               action: 'newPage',
               isOnline: wbsType.isOnline,
-              route: `/libraries/wbs/${wbsType.rootWorkBreakDownTypeId}`,
+              route: `/wbs/${wbsType.rootWorkBreakDownTypeId}`,
               focused: false,
               translationNeeded: false
             });
@@ -251,7 +251,7 @@ export class SystemlevelTablesComponent implements OnInit {
     let item = new DropdownItem(this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'));
     item.action = () => {
       this.systemWbsesFacade.clearSelectedWbsTypes();
-      this.router.navigate([`/libraries/wbs/create`]);
+      this.router.navigate([`/wbs/create`]);
     };
     this.menuItems.push(item);
   }
