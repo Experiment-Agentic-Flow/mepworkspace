@@ -124,7 +124,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   async save() {
     // Try to commit the current cell edit before saving
     return this.dataGrid.instance.saveEditData().then(async () => {
-      if (this.isValid && !(await this.anyDeletedDrawingsInUse())) {
+      if (!this.dataGrid.instance.hasEditData() && !(await this.anyDeletedDrawingsInUse())) {
         this.onSave.emit(this.localPhysicalDrawings$.value);
         this.onClose.emit();
       }
