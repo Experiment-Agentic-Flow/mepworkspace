@@ -30,7 +30,8 @@ describe('Estimates Selectors', () => {
           currency: Currency.USD,
           mcaaLaborChosen: false,
           region: 'US',
-          status: draft
+          status: draft,
+          isFinalPricingLoaded: true
         });
 
     const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>
@@ -268,5 +269,17 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getCurrentLaborUnits(storeState);
       expect(result).toBe(LaborUnits.TrimbleLabor);
     })
+
+    it('getIsFinalPricingLoaded() should return the true for a specified estimate', () => {
+      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
+      const result = isFinalPricingLoaded('PRODUCT-AAA');
+      expect(result).toEqual(true);
+    });
+
+    it('getIsFinalPricingLoaded() should return false in case the estimate is not found', () => {
+      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
+      const result = isFinalPricingLoaded('estimateId');
+      expect(result).toEqual(false);
+    });
   });
 });

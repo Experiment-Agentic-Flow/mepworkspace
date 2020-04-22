@@ -97,16 +97,21 @@
 <dx-popup
   *ngIf="isPopupTransferVisible"
   [width]="394"
-  [height]="200"
+  [height]="'auto'"
   [visible]="isPopupTransferVisible"
   [showTitle]="false"
   [dragEnabled]="false"
   [closeOnOutsideClick]="false"
   (onContentReady)="onContentReady($event)"
+  [mepBusy] = "(estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id) === undefined  && isUKLicense"
 >
   <div class="title-popup">{{ 'estimates.contractManagementTransfer' | transloco }}</div>
   <div class="transfer-message">
     {{ 'estimates.contractManagementTransferMessage' | transloco }}
+  </div>
+  <div *ngIf ="!((estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id) && isUKLicense)" class="transfer-message">
+      {{log((estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id))}}
+    But first, please complete the Final Pricing section.
   </div>
   <div class="transfer-buttons">
     <div class="no-transfer-button">
@@ -125,6 +130,7 @@
         type="default"
         stylingMode="contained"
         (onClick)="transferWonEstimate()"
+        [disabled] ="!((estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id) && isUKLicense)"
       ></dx-button>
     </div>
   </div>
