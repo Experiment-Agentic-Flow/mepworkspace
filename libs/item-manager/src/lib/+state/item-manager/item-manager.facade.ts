@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import {ActiveArea} from '../../models/active-area';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject } from '../../models/item-manager.model';
+import { ActiveArea } from '../../models/active-area';
 
 @Injectable()
 export class ItemManagerFacade {
@@ -29,13 +29,17 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.editFolder(editFolder));
   }
 
+  loadItemList(listId, origin, region) {
+    this.store.dispatch(ItemManagerActions.loadItemList(listId, origin, region));
+  }
+
   loadTakeoffLists() {
    this.store.dispatch(ItemManagerActions.loadTakeoffLists());
   }
 
   setSelectedArea(area: ActiveArea) {
     this.store.dispatch(ItemManagerActions.setActiveArea(area));
-  } 
+  }
 
   setSelectedItem(itemId: string) {
     this.store.dispatch(ItemManagerActions.setSelectedItem(itemId));

@@ -1,13 +1,14 @@
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
 import { Component, OnInit, EventEmitter, Output } from '@angular/core';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
+import { ActiveArea } from '../../models/active-area';
 
 @Component({
   selector: 'mep-item-manager',
@@ -16,7 +17,7 @@ import { Observable } from 'rxjs';
 })
 export class ItemManagerComponent implements OnInit {
   alive = true;
-  activeElement: string;  
+  activeElement: string;
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -25,46 +26,52 @@ export class ItemManagerComponent implements OnInit {
   showAddNewButton = false;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
-  activeArea: ActiveArea;
+  activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
+  _activeFolderInfo$: any;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     this.navDataItems = [
       {
-        path: "/itemmanager",
+        path: '/itemmanager',
         name: this.translocoService.translate('sidebar.itemLibrary'),
-        area: ActiveArea.ItemLibrary,
+        area: AreaType.ItemLibrary,
         childElements: []
       },
       {
-        path: "takeofflists",
+        path: 'takeofflists',
         name: this.translocoService.translate('sidebar.takeoffLists'),
-        area: ActiveArea.TakeoffLists,
+        area: AreaType.TakeoffLists,
         childElements: []
       }
-    ]
+    ];
   }
 
   ngOnInit() {
-    this.itemManagerFacade.currentFolderInfo$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(ItemManagerObject => {
-        this.populateBreadcrumbs(ItemManagerObject);
-      });
+    this._activeFolderInfo$ = combineLatest([
+      this.itemManagerFacade.currentFolderInfo$,
+      this.itemManagerFacade.activeArea$
+    ]).subscribe(([currentFolder, activeArea]) => {
+      this.showAddNewButton = activeArea && activeArea.type !== AreaType.ItemLists;
+      this.populateBreadcrumbs(currentFolder, activeArea);
+    });
 
-    this.itemManagerFacade.activeArea$.pipe(
-      takeWhile(() => this.alive))
-      .subscribe((activeArea) => {
-        this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
-      });
+    // this.itemManagerFacade.currentFolderInfo$
+    //   .pipe(takeWhile(() => this.alive))
+    //   .subscribe(ItemManagerObject => {
+    //     this.populateBreadcrumbs(ItemManagerObject);
+    //   });
+
+    // this.itemManagerFacade.activeArea$.pipe(
+    //   takeWhile(() => this.alive))
+    //   .subscribe((activeArea) => {
+    //     this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
+    //   });
   }
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.pipe(
-      takeWhile(() => this.alive)
-    )
-    .subscribe((selectedItem) => {
+    componentReference.itemSelected.pipe(takeWhile(() => this.alive)).subscribe(selectedItem => {
       this.activeElement = selectedItem;
     });
   }
@@ -73,13 +80,23 @@ export class ItemManagerComponent implements OnInit {
     this.alive = false;
   }
 
-  populateBreadcrumbs(ItemManagerObject: ItemManagerObject) {
+  populateBreadcrumbs(itemManagerObject: ItemManagerObject, activeArea: ActiveArea) {
     let crumbs = [];
-    for (let i = ItemManagerObject.parentFolders.length - 1; i >= 0; i--) {
+    for (let i = itemManagerObject.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
-        name: ItemManagerObject.parentFolders[i].name,
-        path: (i == ItemManagerObject.parentFolders.length - 1) ? '/itemmanager/' : '/itemmanager/' + ItemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
-      })
+        name: itemManagerObject.parentFolders[i].name,
+        path:
+          i == itemManagerObject.parentFolders.length - 1
+            ? '/itemmanager/'
+            : '/itemmanager/' + itemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
+      });
+    }
+
+    if (activeArea && activeArea.isItemList) {
+      let child = itemManagerObject.childFolders.find(x => x.id === activeArea.id);
+      if (child) {
+        crumbs.push({ name: child.name, path: '' });
+      }
     }
 
     this.breadcrumbArray = crumbs;
@@ -94,11 +111,11 @@ export class ItemManagerComponent implements OnInit {
   }
 
   newFolderButtonClick() {
-    this.activeComponent.addItem("folder");
+    this.activeComponent.addItem('folder');
   }
 
   newItemListButtonClick() {
-    this.activeComponent.addItem("itemList");
+    this.activeComponent.addItem('itemList');
   }
 
   setSelectedNavSideBarItem($event) {

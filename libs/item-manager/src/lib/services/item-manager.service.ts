@@ -26,4 +26,9 @@ export class ItemManagerService {
     const url = `${this.config.itemManagerURI}/takeofflists`;
     return this.httpClient.get<ItemManagerObject>(url);
   }
+
+  loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
+    const url = `${this.config.itemManagerURI}/folder/${discriminator}/${origin}/${listId}`;
+    return this.httpClient.get<ItemManagerObject>(url);
+  }
 }
