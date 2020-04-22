@@ -2,22 +2,29 @@ import { Component, OnInit, AfterViewInit, EventEmitter, ViewChild } from '@angu
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
+import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { ActiveArea } from '../../models/active-area';
+import { Observable } from 'rxjs';
+import { TakeoffList } from '../../models/takeoff-list.model';
 
 @Component({
   selector: 'mep-takeoff-lists',
   templateUrl: './takeoff-lists.component.html',
   styleUrls: ['./takeoff-lists.component.scss']
 })
-export class TakeoffListsComponent implements  ItemManagerChildComponent {
-  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
 
+export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit {
+  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
+  takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
   modalParameters: any;
 
-  constructor(private translocoService: TranslocoService) {   
-
-  } 
+  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {   }
  
+  ngOnInit() {
+    this.itemManagerFacade.loadTakeoffLists();
+  }
+
   submitButtonIsEnabled(input: string) {
     if (!input) {
       return false;
@@ -63,5 +70,4 @@ export class TakeoffListsComponent implements  ItemManagerChildComponent {
   onModalHidden(event) {
     this.modalParameters.input = null;
   }
-
 }

@@ -543,7 +543,8 @@
     "backToEstimates": "Back to Estimates",
     "itemManager": "Item Manager",
     "createTakeoffList": "Create Takeoff List",
-    "takeoffListName": "Takeoff List Name"
+    "takeoffListName": "Takeoff List Name",
+    "takeoffLists": "Takeoff Lists"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
