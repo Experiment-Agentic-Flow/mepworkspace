@@ -40,7 +40,7 @@
       </button>
 
       <!-- Based on bs-dropdown's; changes must be in sync -->
-      <ul id="{{id}}List" class="dropdown-menu dropdown-list-ul" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
+      <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
         [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
 
         <div id="create-view" *ngIf="isCreateView" class="row align-items-center" style="height: 40px; border-bottom: 1px solid #D8D8D8;">
@@ -50,13 +50,13 @@
             View</div>
         </div>
 
-        <div id="available-views" class="row available-views pl-3 mt-2 mb-2">
+        <div id="available-views" class="row available-views pl-3 mt-2 mb-2" style="user-select: none" (click)="restrictDropDownClose($event)">
           <span style="font-weight: 600; cursor:default;">Available Views: </span>
           <span>{{visibleItems?.length}}</span>
         </div>
 
         <div id="views-dropdown-list" class=" dropdown-list-li">
-          <div id="system-views" class="row align-items-center" style="height: 30px; padding-left: 14px;cursor:default;"> 
+          <div id="system-views" class="row align-items-center" style="height: 30px; padding-left: 14px;cursor:default; user-select: none" (click)="restrictDropDownClose($event)">
             <div class="col-auto pr-2"><i class="ticons ticons-computer item-icon"></i></div>
             <div class="col">System Views</div>
           </div>
@@ -72,7 +72,7 @@
                 <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
                   <i [ngClass]="'ticons ticons-' + item.icon"></i>
                 </div>{{item.text}}
-                <div *ngIf="item?.text === selectedItem?.text" 
+                <div *ngIf="item?.text === selectedItem?.text"
                   class="item-icon">
                   <i class="ticons ticons-check"></i>
                 </div>
