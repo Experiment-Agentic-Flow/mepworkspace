@@ -77,12 +77,12 @@ export const itemManagerRoutes: Routes = [
   ],
   providers: [ItemManagerFacade, ItemManagerService],
   declarations: [
-    ItemManagerComponent, 
-    ContentPaneComponent,     
+    ItemManagerComponent,
+    ContentPaneComponent,
     ItemManagerListComponent,
-    ItemManagerModalComponent, 
-    ItemLibraryComponent, 
-    TakeoffListsComponent, 
+    ItemManagerModalComponent,
+    ItemLibraryComponent,
+    TakeoffListsComponent,
     TakeoffListComponent
   ]
 

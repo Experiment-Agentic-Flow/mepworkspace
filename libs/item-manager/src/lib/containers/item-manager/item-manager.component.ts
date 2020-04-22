@@ -1,8 +1,8 @@
 import { ActiveArea } from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit, EventEmitter, Output } from '@angular/core';
-import { takeWhile, map } from 'rxjs/operators';
+import {Component, OnInit, EventEmitter, Output, ViewChild} from '@angular/core';
+import {takeWhile, map, filter} from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
@@ -16,7 +16,7 @@ import { Observable } from 'rxjs';
 })
 export class ItemManagerComponent implements OnInit {
   alive = true;
-  activeElement: string;  
+  // activeElement: string;
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -28,6 +28,7 @@ export class ItemManagerComponent implements OnInit {
   navDataItems: NavigationElement[];
   activeArea: ActiveArea;
   activeComponent: ItemManagerChildComponent;
+  selectedItemId$: Observable<string>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     this.navDataItems = [
@@ -43,13 +44,19 @@ export class ItemManagerComponent implements OnInit {
         area: ActiveArea.TakeoffLists,
         childElements: []
       }
-    ]
-    
+    ];
+
+    this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
+
     this.showAddNewButtonNoDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
-      map((activeArea) => activeArea === ActiveArea.TakeoffLists));
+      filter(activeArea => activeArea !== null ||activeArea !== undefined),
+      map((activeArea) => activeArea === ActiveArea.TakeoffLists)
+    );
 
     this.showAddNewButtonWithDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
-      map((activeArea) => activeArea === ActiveArea.ItemLibrary));
+      filter(activeArea => activeArea !== null ||activeArea !== undefined),
+      map((activeArea) => activeArea === ActiveArea.ItemLibrary)
+    );
   }
 
   ngOnInit() {
@@ -58,17 +65,16 @@ export class ItemManagerComponent implements OnInit {
       .subscribe(ItemManagerObject => {
         this.populateBreadcrumbs(ItemManagerObject);
       });
-
   }
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.pipe(
-      takeWhile(() => this.alive)
-    )
-    .subscribe((selectedItem) => {
-      this.activeElement = selectedItem;
-    });
+    // componentReference.itemSelected.pipe(
+    //   takeWhile(() => this.alive)
+    // )
+    // .subscribe((selectedItem) => {
+    //   this.activeElement = selectedItem;
+    // });
   }
 
   ngOnDestroy() {
