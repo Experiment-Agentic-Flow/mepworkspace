@@ -1,22 +1,21 @@
-import { ActiveArea } from '../../models/active-area';
-import { ItemManagerObject } from './../../models/item-manager.model';
-import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import {Component, OnInit, EventEmitter, Output, ViewChild} from '@angular/core';
-import {takeWhile, map, filter} from 'rxjs/operators';
-import * as _ from 'lodash';
+import { AfterViewInit, ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
-import { Observable } from 'rxjs';
+import {fromEvent, Observable, of} from 'rxjs';
+import {filter, map, switchMap, takeWhile, tap} from 'rxjs/operators';
+import { ActiveArea } from '../../models/active-area';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
+import { ItemManagerObject } from './../../models/item-manager.model';
 
 @Component({
   selector: 'mep-item-manager',
   templateUrl: './item-manager.component.html',
-  styleUrls: ['./item-manager.component.scss']
+  styleUrls: ['./item-manager.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ItemManagerComponent implements OnInit {
+export class ItemManagerComponent implements OnInit, AfterViewInit {
   alive = true;
-  // activeElement: string;
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -49,12 +48,12 @@ export class ItemManagerComponent implements OnInit {
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
 
     this.showAddNewButtonNoDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
-      filter(activeArea => activeArea !== null ||activeArea !== undefined),
+      filter(activeArea => activeArea !== null),
       map((activeArea) => activeArea === ActiveArea.TakeoffLists)
     );
 
     this.showAddNewButtonWithDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
-      filter(activeArea => activeArea !== null ||activeArea !== undefined),
+      filter(activeArea => activeArea !== null),
       map((activeArea) => activeArea === ActiveArea.ItemLibrary)
     );
   }
@@ -67,14 +66,19 @@ export class ItemManagerComponent implements OnInit {
       });
   }
 
+  ngAfterViewInit(): void {
+    const navPane = document.querySelector('.nav-pane');
+    fromEvent(navPane, 'click')
+        .subscribe(event =>  {
+          // @ts-ignore
+          const hasClickedOnItem = event.target.className.includes('item-text item-text-card');
+          if (!hasClickedOnItem) {
+            this.itemManagerFacade.setSelectedItem(undefined);
+          }
+        });
+  }
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    // componentReference.itemSelected.pipe(
-    //   takeWhile(() => this.alive)
-    // )
-    // .subscribe((selectedItem) => {
-    //   this.activeElement = selectedItem;
-    // });
   }
 
   ngOnDestroy() {
@@ -107,10 +111,6 @@ export class ItemManagerComponent implements OnInit {
 
   newItemListButtonClick() {
     this.activeComponent.addItem("itemList");
-  }
-
-  setSelectedNavSideBarItem($event) {
-    this.itemManagerFacade.setSelectedArea($event);
   }
 
   addNewButtonClick() {

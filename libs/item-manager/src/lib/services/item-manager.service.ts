@@ -44,8 +44,14 @@ export class ItemManagerService {
     );
   }
 
-  saveTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {
-    return this.httpClient.post<TakeoffList>(`${this.config.itemManagerURI}/takeofflist`, takeoffList)
+  saveTakeoffList(takeoffList: string): Observable<TakeoffList> {
+    const mockTakeoffList : TakeoffList =  {
+      id: `${Math.floor(Math.random() * 1000)}`,
+      name: takeoffList
+    };
+    return of(mockTakeoffList);
+    // uncomment the below code when the api endpoint is ready
+    // return this.httpClient.post<TakeoffList>(`${this.config.itemManagerURI}/takeofflist`, takeoffList)
   }
 
   editTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {

@@ -9,7 +9,7 @@ import { ItemManagerEffects } from './+state/item-manager/item-manager.effects';
 import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ShareModule, ItemListComponent } from '@hcworkspace/share';
+import { ShareModule } from '@hcworkspace/share';
 import { DxPopupModule, DxTreeListModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'

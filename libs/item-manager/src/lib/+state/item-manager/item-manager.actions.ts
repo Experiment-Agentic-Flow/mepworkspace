@@ -63,32 +63,32 @@ export const loadTakeoffListsFailed = createAction(
 );
 
 export const addTakeoffList = createAction (
-    '[ItemManager] Add TakeoffList',
-    (payload: TakeoffList) => ({payload})
+    '[Item Manager] Add TakeoffList',
+    (payload: string) => ({payload})
 );
 
 export const addTakeoffListSuccess = createAction (
-    '[ItemManager] Add TakeoffList Success',
+    '[Item Manager] Add TakeoffList Success',
     (payload: TakeoffList) => ({payload})
 );
 
 export const addTakeoffListFailed = createAction (
-    '[ItemManager] Add TakeoffList Error',
+    '[Item Manager] Add TakeoffList Error',
     (payload: any) => ({payload})
 );
 
 export const editTakeoffList = createAction (
-    '[ItemManager] Edit TakeoffList',
+    '[Item Manager] Edit TakeoffList',
     (payload: TakeoffList) => ({payload})
 );
 
 export const editTakeoffListSuccess = createAction (
-    '[ItemManager] Edit TakeoffList Success',
+    '[Item Manager] Edit TakeoffList Success',
     (payload: TakeoffList) => ({payload})
 );
 
 export const editTakeoffListFailed = createAction (
-    '[ItemManager] Edit TakeoffList Error',
+    '[Item Manager] Edit TakeoffList Error',
     (payload: any) => ({payload})
 );
 

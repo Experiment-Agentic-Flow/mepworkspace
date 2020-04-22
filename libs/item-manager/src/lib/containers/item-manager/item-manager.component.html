@@ -2,13 +2,13 @@
 
   <div class="item-manager-action-bar">
 
-    <div class="dropdown" id="itemMgrAddNew" *ngIf="showAddNewButtonNoDropDown$ | async">
+    <ng-container class="dropdown" id="itemMgrAddNew" *ngIf="(showAddNewButtonNoDropDown$ | async)">
       <button class="btn btn-primary add-new-button" type="button" (click)="addNewButtonClick()" >
         {{ t('addNew') }}
       </button>
-    </div>
+    </ng-container>
 
-    <div class="dropdown" id="itemMgrAddNewDropDown" *ngIf="showAddNewButtonWithDropDown$ | async">
+    <ng-container class="dropdown" id="itemMgrAddNewDropDown" *ngIf="(showAddNewButtonWithDropDown$ | async) === true">
       <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
         {{ t('addNew') }}
       </button>
@@ -21,7 +21,8 @@
         <!-- <a class="dropdown-item" routerLink="/itemmanager">Library from Accubid</a> -->
         <!-- <a class="dropdown-item" routerLink="/itemmanager">Import from Excel</a> -->
       </div>
-    </div>
+    </ng-container>
+
     <div class="breadcrumbs">
       <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
     </div>
