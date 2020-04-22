@@ -12,6 +12,7 @@ import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 import { TicksheetPage } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/pages/ticksheet.page";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 
 describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsGroupingExtensionTests');
@@ -22,20 +23,20 @@ describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
     const drawingsPage = new DrawingsPage();
     const systemsPage = new SystemsPage();
     const ticksheetPage = new TicksheetPage();
+    const estimateSetupPage = new EstimateSetupPage();
     
     beforeAll(async (done) => {
         await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawing1);
         await drawingsPage.uploadSingleFile(drawing2);
-        await drawingsPage.clickSelectSystemButton();
+        await estimateSetupPage.clickSystemsLink();
         await addSystems(['Chilled Water (Return)','Heating Hot Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawing1, drawing2]);
         await navigateToTicksheetPage();
         await ticksheetPage.selectDrawing(drawing1);
         await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)','CS 90 LR Elbow STD','1',4.00);
-        await ticksheetPage.clickCancelTakeoffButton();
         await ticksheetPage.selectDrawing(drawing2);
         await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Return)','VIC 20 Te','2',4.00);
         await navigateToSummaryPage();
