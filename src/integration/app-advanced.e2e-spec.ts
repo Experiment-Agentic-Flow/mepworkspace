@@ -26,6 +26,8 @@ const labelText = 'label-text';
 
 const EC = protractor.ExpectedConditions;
 
+const { getAddHeaderUrl } = require('chrome-modheader');
+
 describe('Product Selector Advanced - valve category', async () => {
   let page: AppPage;
 
@@ -50,6 +52,13 @@ describe('Product Selector Advanced - valve category', async () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    await browser.driver.get(
+      getAddHeaderUrl(
+        'Authorization',
+        'Bearer' + requestResponse.body.access_token
+      )
+    );
     await browser.driver
       .manage()
       .window()
@@ -916,6 +925,13 @@ describe('Product Selector Advanced - pump category', async () => {
 
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    await browser.driver.get(
+      getAddHeaderUrl(
+        'Authorization',
+        'Bearer' + requestResponse.body.access_token
+      )
+    );
     await browser.driver
       .manage()
       .window()

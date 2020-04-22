@@ -20,9 +20,18 @@ const wrongTrimbleId = 'wrong_id';
 const classAttribute = 'class';
 const sleepTime = 500;
 
+const { getAddHeaderUrl } = require('chrome-modheader');
+
 describe('Product Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    await browser.driver.get(
+      getAddHeaderUrl(
+        'Authorization',
+        'Bearer' + requestResponse.body.access_token
+      )
+    );
     await browser.driver
       .manage()
       .window()
