@@ -194,12 +194,12 @@ describe('Item Manager Reducer', () => {
       it('should set the selected item into store', () => {
         const selectedId: string = '10001';
         const initialState : ItemManagerState = <any>{
-         id: ''
+          selectedItemId: undefined
         };
 
         const action = ItemManagerActions.setSelectedItem(selectedId);
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.id).toBe(selectedId);
+        expect(newState.selectedItemId).toBe(selectedId);
       });
     });
 

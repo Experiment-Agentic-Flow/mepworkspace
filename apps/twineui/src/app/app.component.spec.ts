@@ -19,7 +19,7 @@ import { Key } from '@grapecity/wijmo';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AppconfigFacade, CustomerFacade } from '@hcworkspace/twine-persist';
+import { AppconfigFacade, SettingsServiceFacade, CustomerFacade } from '@hcworkspace/twine-persist';
 import { Router } from "@angular/router";
 import { AppBusy } from './+state/app.actions';
 import { EffectsModule } from '@ngrx/effects';
@@ -66,6 +66,12 @@ const appConfigFacadeStub = {
 
   setNavMenuExpand() { return of(); }
 };
+
+const settingsServiceFacade = <any>{
+  loadAll: () => {
+
+  }
+}
 
 const customerFacadeStub = {
   get loaded$() {
@@ -145,6 +151,7 @@ describe('AppComponent', () => {
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
         { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub }
       ]
     }).compileComponents();

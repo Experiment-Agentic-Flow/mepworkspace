@@ -22,6 +22,7 @@ export interface ItemManagerState  //get response object
   childFolders: ItemManagerObject[];
   takeoffLists: TakeoffList[];
   activeArea: ActiveArea;
+  selectedItemId: string;
 }
 
 export interface ItemManagerPartialState {
@@ -37,7 +38,8 @@ export const initialState: ItemManagerState = {
   partList: [],
   childFolders:[],
   takeoffLists: [],
-  activeArea: null
+  activeArea: null,
+  selectedItemId: null
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -89,7 +91,8 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case setActiveArea.type: {
       state = {
         ...state,
-        activeArea: action.payload
+        activeArea: action.payload,
+        selectedItemId: null
       };
       break;
     }
@@ -97,7 +100,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case setSelectedItem.type: {
       state = {
         ...state,
-        id: action.payload
+        selectedItemId: action.payload
       };
       break;
     }

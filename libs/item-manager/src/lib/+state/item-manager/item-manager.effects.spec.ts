@@ -38,7 +38,8 @@ describe('Item Manager Effects', () => {
       name: null,
       sortOrder: 0,
       parentFolders: null,
-      childFolders:[]
+      childFolders:[],
+      takeoffLists: []
     }
     const itemManagerService = {};
     const itemManagerFacade = {};
@@ -112,7 +113,7 @@ describe('Item Manager Effects', () => {
     expect(result).toEqual(ItemManagerActions.saveFolderSuccess(mockItemList));
   });
 
-it('should make an API request to edit a folder', () => {
+  it('should make an API request to edit a folder', () => {
     const service: ItemManagerService = TestBed.get(ItemManagerService);
     service.editFolder = jasmine.createSpy('editFolder').and.returnValue(of(mockFolder));
 
@@ -200,5 +201,5 @@ it('should make an API request to edit a folder', () => {
     // Assert
     expect(result).toBeFalsy(ItemManagerActions.loadItemListError(mockItemList));
   });
-
 });
+
