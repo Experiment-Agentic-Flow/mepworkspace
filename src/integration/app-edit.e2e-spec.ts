@@ -27,7 +27,6 @@ const { getAddHeaderUrl } = require('chrome-modheader');
 describe('Element Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
-    page = new AppPage();
     const requestResponse = await page.getAccessToken();
     await browser.driver.get(
       getAddHeaderUrl(
