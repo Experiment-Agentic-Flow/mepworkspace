@@ -1,6 +1,6 @@
 <div class="takeoff-lists-view-container" *transloco="let t; read: 'itemManager'">
-  <mep-item-list
-    listStyle="card"
+  <mep-grid-view
+    gridStyle="card"
     title="{{ t('takeoffLists')}}"
     displayName="name"
     [items]="takeoffLists$ | async"
@@ -8,7 +8,7 @@
     <ng-template #itemIcon>
       <div class="list-icon"></div>
     </ng-template>
-  </mep-item-list>
+  </mep-grid-view>
 </div>
 
 <dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"

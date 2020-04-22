@@ -542,6 +542,8 @@
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
     "itemManager": "Item Manager",
+    "createTakeoffList": "Create Takeoff List",
+    "takeoffListName": "Takeoff List Name",
     "description": "Description",
     "material": "Material",
     "installType": "Install Type",

@@ -19,8 +19,10 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
   itemSelected: EventEmitter<any> = new EventEmitter();
   modalParameters: any;
 
-  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {   }
- 
+  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
+    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
+  }
+
   ngOnInit() {
     this.itemManagerFacade.loadTakeoffLists();
   }
@@ -38,7 +40,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
 
   addItem(itemType) {
     this.modalParameters = null;
-   
+
     this.modalParameters = {
       action: "create",
       type: itemType,
@@ -57,7 +59,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
   deleteItem(): void {
     throw new Error("Method not implemented.");
   }
-  
+
 
   modalCallback(data) {
     this.modal.instance.hide();
