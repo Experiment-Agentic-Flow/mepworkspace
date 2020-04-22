@@ -6,25 +6,13 @@ import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ActiveArea } from '../../models/active-area';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
-import { ItemListComponent } from '@hcworkspace/share';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 
-// @Component({
-//   selector: 'mep-item-list',
-//   template: ``
-// })
-// export class ItemListStubComponent {
-//   @Input() listStyle: string = 'card' || 'tile';
-//   @Input() iconClass: string; // any trimble icon suffix i.e ticons-folder = folder
-//   @Input() items: any[];
-//   @Input() selectedItem: any;
-//   @Input() title: string;
-//   @Input() displayName: string;
-//   @Output() selectedItemChanged = new EventEmitter();
-// }
+
 describe('TakeoffListsComponent', () => {
  
   beforeEach(async(() => {
@@ -55,7 +43,7 @@ describe('TakeoffListsComponent', () => {
       declarations: [ 
         TakeoffListsComponent, 
         ItemManagerModalComponent,
-        MockComponent(ItemListComponent)
+        MockComponent(GridViewComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
@@ -180,7 +168,7 @@ describe('TakeoffListsComponent', () => {
     fixture.detectChanges();
     fixture.whenStable();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
     expect(listComponent.title).toBeDefined();
   });
 
@@ -188,8 +176,8 @@ describe('TakeoffListsComponent', () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
-    expect(listComponent.listStyle).toEqual('card');
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
+    expect(listComponent.gridStyle).toEqual('card');
   });
 
   it('should provide a list of takeoff lists', async () => {
@@ -200,7 +188,7 @@ describe('TakeoffListsComponent', () => {
     fixture.detectChanges();
     fixture.whenStable();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
     expect(listComponent.items).toEqual([{ id: '1', name: 'list a'}]);
   });
@@ -213,7 +201,7 @@ describe('TakeoffListsComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
     expect(listComponent.displayName).toEqual('name');
   });
@@ -231,9 +219,7 @@ describe('TakeoffListsComponent', () => {
   it('should set the currently active area to be Takeoff Lists', () => {
     const itemManagerFacade = TestBed.get(ItemManagerFacade);
     
-    
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    const component = fixture.componentInstance;
+    TestBed.createComponent(TakeoffListsComponent);
     expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.TakeoffLists);
   });
 });

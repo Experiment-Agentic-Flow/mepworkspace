@@ -122,6 +122,7 @@ describe('ItemLibraryComponent', () => {
       saveFolder() { },
       editFolder() { },
       setSelectedArea() { },
+      setSelectedItem() {},
     };
 
     TestBed.configureTestingModule({

@@ -16,7 +16,6 @@ import { Observable } from 'rxjs';
 })
 export class ItemManagerComponent implements OnInit {
   alive = true;
-  activeElement: string;  
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -28,6 +27,7 @@ export class ItemManagerComponent implements OnInit {
   navDataItems: NavigationElement[];
   activeArea: ActiveArea;
   activeComponent: ItemManagerChildComponent;
+  selectedItemId$ : Observable<string>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     this.navDataItems = [
@@ -46,10 +46,10 @@ export class ItemManagerComponent implements OnInit {
     ]
     
     // The current version of angular does not not construct it's child components before starting the initial change detection cycle on the parent.
-    // The result of this means we cannot build up a source model that is modified by child components (via their constructor), without breaking the uni-directional flow.
-    // As of Angular 9 the parent and it's child components are constructed first, allowing child constructors to add to the model as we are doing and 
+    // The result of this means we cannot build up a model that is modified by child components (via their constructors), without it breaking the uni-directional flow.
+    // As of Angular 9 the parent along with it's child components are constructed first, allowing child constructors to add to the model as we are doing and 
     // importantly before any binding at the parent level has been evaluated.
-    // The delay works around this by allowing the change detection cycle to have completed before emitting values from the updated model.
+    // The delay added below works around this by allowing the change detection cycle to have completed before emitting values from the updated model and can be removed after upgrade.
     this.showAddNewButtonNoDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
       delay(5), // Can be removed once upgraded to v9.
       map((activeArea) => activeArea === ActiveArea.TakeoffLists),
@@ -57,6 +57,8 @@ export class ItemManagerComponent implements OnInit {
     this.showAddNewButtonWithDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
       delay(5), // Can be removed once upgraded to v9.
       map((activeArea) => activeArea === ActiveArea.ItemLibrary));
+
+    this.selectedItemId$ = itemManagerFacade.selectedItemId$;
   }
 
   ngOnInit() {
@@ -69,12 +71,6 @@ export class ItemManagerComponent implements OnInit {
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.pipe(
-      takeWhile(() => this.alive)
-    )
-    .subscribe((selectedItem) => {
-      this.activeElement = selectedItem;
-    });
   }
 
   ngOnDestroy() {
