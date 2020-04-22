@@ -50,7 +50,6 @@ describe('Element Selector Advanced', async () => {
 
   beforeEach(async () => {
     await page.navigateTo();
-
     await browser.waitForAngular();
     await browser.driver.sleep(defaultTime);
   });
