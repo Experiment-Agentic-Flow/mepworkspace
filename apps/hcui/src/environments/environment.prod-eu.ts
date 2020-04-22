@@ -16,11 +16,11 @@ export const environment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Feuhcui.trimbleplatform.com',
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
 
-  authenticationURI: 'https://services.trimbleplatform.ninja/authentications',
-  authenticationURIv2: 'https://services.trimbleplatform.ninja/authentications/v2',
-  licenseURI: 'https://services.trimbleplatform.ninja/licenses',
-  licenseURIv2: 'https://services.trimbleplatform.ninja/licenses/v2',
-  featureFlagURI: 'https://services.trimbleplatform.ninja/featureflags',
+  authenticationURI: 'https://services.trimbleplatform.com/authentications',
+  authenticationURIv2: 'https://services.trimbleplatform.com/authentications/v2',
+  licenseURI: 'https://services.trimbleplatform.com/licenses',
+  licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
+  featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
 
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
