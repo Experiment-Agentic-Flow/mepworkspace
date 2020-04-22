@@ -1,15 +1,16 @@
 <div class="takeoff-lists-view-container" >
-  <mep-item-list
+  <mep-grid-view
     id="takeoffLists"
-    listStyle="card"
+    gridStyle="card"
     displayName="name"
     [title]="takeoffListsTitle"
+    (selectedItemChanged)="selectTakeOffList($event)"
     [items]="takeoffLists$ | async"
   >
     <ng-template #itemIcon>
       <div class="list-icon"></div>
     </ng-template>
-  </mep-item-list>
+  </mep-grid-view>
 </div>
 
 <dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"
