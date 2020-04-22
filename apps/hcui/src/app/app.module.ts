@@ -82,6 +82,11 @@ import { EstimatesStateService } from './module-services/estimates-state.service
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 
+// WIP for Wijmo
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { WjInputModule } from '@grapecity/wijmo.angular2.input';
+import * as wijmo from '@grapecity/wijmo';
+
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
   providers: [
@@ -159,4 +164,8 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule {}
+export class AppModule {
+  constructor() {
+    wijmo.setLicenseKey("Trimble,localhost,315594328195337#B0kegFFTil6RxQnWyRlY5NXcx2EVuVWRlpVetZEZiNFM7FXdYFlTZNlWINEOhBXbolkdp3kb7U4SkxWO4YmbyY6buFUUtJFcUhlNDZmQlpWTUNGd4MHcycnWzNHe8g6ZwoGMs3EZ784cUtmZ5o7SSN4TWpUcPVzQ8BDdBRWW7d6YaVkUyhneNR7ZstiSzQWUNZkdN5UTYx4S6ETWDJUMOhlaK3iWTVzKYhlQLNDdK3Ee4N6KaJTRyt6Z4d5aa3UNIZ4VwRFS5onNZRzdTd6Q7ZzYp5ES7N5K98mcntSbDJzZHdjYVlmUkdzYDJ4UiojITJCLiI4NBBDMFdzNiojIIJCLxkDO6UzNwITN0IicfJye#4Xfd5nIzMEMCJiOiMkIsISZy36Qg2Wbql6ViojIOJyebpjIkJHUiwiI7AzNyATMgMTM4ADMyAjMiojI4J7QiwiI4N7boxWYj3GbiojIz5GRiwiIlxmYtlmcUJiOiEmTDJCLiczMzUTOxgjMzQTO5UTMzIiOiQWSiwSfiEjdwIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TP7VGT824ZHNFdaJVaHRzTjVmTXNkWlh7ZvR4ayIWZEVEUrJmdqtCawwUQ4ElUrQzSDlFa9pFez84YxRmRrIlWZFnbhlGdMh4SxhVYOFlVBhnYO5EamlHM63yU8JWM5p5cUFmdClnYuRfWtl");
+  }
+}
