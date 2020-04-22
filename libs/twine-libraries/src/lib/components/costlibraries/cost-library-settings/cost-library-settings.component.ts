@@ -292,18 +292,18 @@ export class CostLibrarySettingsComponent {
     // CC chip removal
     private centerToRemove: CostCenterVM;
 
-    private onRemoveCostCenter(center: CostCenterVM) {
+    onRemoveCostCenter(center: CostCenterVM) {
         if (this.centerName.hasError) {
             // Don't popup if rename has error
             return;
         }
-
+        
         this.sendModalChanged(true);
         this.centerToRemove = center;
         if (this.library.costCenters.length >= 2) {
             this.showRemoveCenterPopup();
             return;
-        }
+        }   
         this.showRemoveLastCenterPopup();
     }
 
@@ -369,7 +369,7 @@ export class CostLibrarySettingsComponent {
     // WBS chip removal
     private wbsTypeToRemove: WbsTypeVM;
 
-    private onRemoveWbsType(type: WbsTypeVM) {
+    onRemoveWbsType(type: WbsTypeVM) {
         this.sendModalChanged(true);
         this.wbsTypeToRemove = type;
 

@@ -271,7 +271,7 @@ describe('AddEstimateItemComponent', () => {
     wbsType.id = '1';
     wbsType.rootWorkBreakDownTypeId = '2';
     component.allWbsTypes.push(wbsType);
-
+    component.wbsTypes=[];
     component.estimateCostLibraryChanged('1@2');
     expect(component.selectedWbsTypeId).toBe('1');
     expect(selectWbsTypes).toHaveBeenCalledWith('2');
@@ -317,6 +317,8 @@ describe('AddEstimateItemComponent', () => {
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);
     expect(component.allWbsTypes.length).toBe(2);
+    component.wbsTypes=[];
+
     component.estimateCostLibraryChanged(costLibraries[1].id);
     fixture.detectChanges();
 
@@ -550,6 +552,7 @@ describe('AddEstimateItemComponent', () => {
 
     let costLibraryService = TestBed.get(CostLibraryService);
     spyOn(costLibraryService, 'getLibraryForSpreadsheet').and.returnValue(of(library));
+    component.wbsTypes=[];
     component.estimateCostLibraryChanged('1');
     expect(library.items.length).toBeGreaterThan(0);
   })
