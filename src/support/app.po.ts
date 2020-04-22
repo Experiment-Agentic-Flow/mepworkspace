@@ -311,7 +311,7 @@ export class AppPage {
     }
     return visibleArrayInDataGrid;
   }
-  // TODO :move in utils
+
   async getAccessToken() {
     return await this.request
       .post(
