@@ -1,5 +1,4 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './settings-service.reducer';
 import { SettingsServiceDto } from '@hcworkspace/settings-service';
 import { UserAppDataViewModel } from '../../settings-service/models/user-app-data-model';
 

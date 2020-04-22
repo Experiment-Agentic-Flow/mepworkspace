@@ -65,9 +65,9 @@ import {
   estimateItemsReducer,
   initialEstimateItemsState
 } from './+state/estimate-items/estimate-items.reducer';
-import * as fromSettingsService from './+state\settings-service/settings-service.reducer';
-import { SettingsServiceEffects } from './+state\settings-service/settings-service.effects';
-import { SettingsServiceFacade } from './+state\settings-service/settings-service.facade';
+import { SettingsServiceEffects } from './+state/settings-service/settings-service.effects';
+import { SettingsServiceFacade } from './+state/settings-service/settings-service.facade';
+import { SETTINGSSERVICE_FEATURE_KEY, settingsServiceReducer, initialSettingServiceState } from './+state/settings-service/settings-service.reducer';
 
 @NgModule({
   imports: [
@@ -98,7 +98,7 @@ import { SettingsServiceFacade } from './+state\settings-service/settings-servic
     StoreModule.forFeature(ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, {
       initialState: initialEstimateItemsState
     }),
-    StoreModule.forFeature(fromSettingsService.SETTINGSSERVICE_FEATURE_KEY, fromSettingsService.reducer),
+    StoreModule.forFeature(SETTINGSSERVICE_FEATURE_KEY, settingsServiceReducer),
     EffectsModule.forFeature([SettingsServiceEffects])
   ],
   providers: [
