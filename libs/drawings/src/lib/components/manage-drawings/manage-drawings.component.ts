@@ -16,7 +16,6 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
-  isValid = true;
 
   public dataSource$: Observable<PhysicalDrawing[]>;
   public showBusy$: BehaviorSubject<boolean>;
@@ -71,8 +70,6 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     else if (name === '') {
       e.isValid = false;
     }
-
-    this.isValid = e.isValid;
   }
 
   ngOnInit(): void {
