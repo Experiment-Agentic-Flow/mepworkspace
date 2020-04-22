@@ -13,13 +13,16 @@ import { TakeoffList } from '../../models/takeoff-list.model';
   styleUrls: ['./takeoff-lists.component.scss']
 })
 
-export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit {
+export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit{
   @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
   modalParameters: any;
 
-  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {   }
+  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {  
+    this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
+    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
+  }
  
   ngOnInit() {
     this.itemManagerFacade.loadTakeoffLists();
@@ -57,7 +60,6 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
   deleteItem(): void {
     throw new Error("Method not implemented.");
   }
-  
 
   modalCallback(data) {
     this.modal.instance.hide();
@@ -69,5 +71,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
 
   onModalHidden(event) {
     this.modalParameters.input = null;
+  }
+
+  get takeoffListsTitle() {
+    // Using the provided service over the transloco structural directive as the directive appears to be interfering with access to the view child. 
+    // The TestBed cannot find the list element when the directive is used. Possibly related to: https://github.com/ngneat/transloco/issues/92
+    return this.translocoService.translate("itemManager.takeoffLists")
   }
 }

@@ -1,8 +1,8 @@
 import { ActiveArea } from '../../models/active-area';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit, EventEmitter, Output } from '@angular/core';
-import { takeWhile, map } from 'rxjs/operators';
+import { Component, OnInit, EventEmitter, Output, AfterViewInit } from '@angular/core';
+import { takeWhile, map, tap, skip, delay } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
@@ -45,11 +45,18 @@ export class ItemManagerComponent implements OnInit {
       }
     ]
     
+    // The current version of angular does not not construct it's child components before starting the initial change detection cycle on the parent.
+    // The result of this means we cannot build up a source model that is modified by child components (via their constructor), without breaking the uni-directional flow.
+    // As of Angular 9 the parent and it's child components are constructed first, allowing child constructors to add to the model as we are doing and 
+    // importantly before any binding at the parent level has been evaluated.
+    // The delay works around this by allowing the change detection cycle to have completed before emitting values from the updated model. They can be removed once upgraded to v9.
     this.showAddNewButtonNoDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
-      map((activeArea) => activeArea === ActiveArea.TakeoffLists));
-
+      delay(5),
+      map((activeArea) => activeArea === ActiveArea.TakeoffLists),
+    );
     this.showAddNewButtonWithDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
-      map((activeArea) => activeArea === ActiveArea.ItemLibrary));
+      delay(5),
+      map((activeArea) => activeArea === ActiveArea.ItemLibrary || activeArea === ActiveArea.ItemLists));
   }
 
   ngOnInit() {
@@ -58,7 +65,6 @@ export class ItemManagerComponent implements OnInit {
       .subscribe(ItemManagerObject => {
         this.populateBreadcrumbs(ItemManagerObject);
       });
-
   }
 
   onActivate(componentReference) {
@@ -91,27 +97,11 @@ export class ItemManagerComponent implements OnInit {
     this.activeComponent.editItem();
   }
 
+  addNewClicked(addOption?: string) {
+    this.activeComponent.addItem(addOption);
+  }
+
   deleteButtonClick() {
     this.activeComponent.deleteItem();
-  }
-
-  newFolderButtonClick() {
-    this.activeComponent.addItem("folder");
-  }
-
-  newItemListButtonClick() {
-    this.activeComponent.addItem("itemList");
-  }
-
-  setSelectedNavSideBarItem($event) {
-    this.itemManagerFacade.setSelectedArea($event);
-  }
-
-  addNewButtonClick() {
-    this.activeComponent.addItem("");
-  }
-
-  activeAreaChanged(e){
-    this.itemManagerFacade.setSelectedArea(e);
   }
 }

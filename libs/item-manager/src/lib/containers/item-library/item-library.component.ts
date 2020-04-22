@@ -43,12 +43,11 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     private translocoService: TranslocoService,
     private router: Router,
     private regionService: MepFeatureApi,
-    private route: ActivatedRoute) {     
+    private route: ActivatedRoute) { 
+      this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLibrary);   
   }
 
   ngOnInit() {
-
-     // where am I?
      this.regionService.region$
       .pipe(takeWhile( () => this.alive))
       .subscribe(region => {

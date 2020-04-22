@@ -13,7 +13,9 @@ export class ItemManagerListComponent implements OnInit, AfterViewInit, ItemMana
   itemSelected: EventEmitter<any> = new EventEmitter();
 
   constructor(
-    private itemManagerFacade: ItemManagerFacade) { }
+    private itemManagerFacade: ItemManagerFacade) { 
+      itemManagerFacade.setSelectedArea(ActiveArea.ItemLists);
+    }
 
   editItem() {
     throw new Error("Method not implemented.");
