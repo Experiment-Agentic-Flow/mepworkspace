@@ -49,14 +49,14 @@ export class ItemManagerComponent implements OnInit {
     // The result of this means we cannot build up a source model that is modified by child components (via their constructor), without breaking the uni-directional flow.
     // As of Angular 9 the parent and it's child components are constructed first, allowing child constructors to add to the model as we are doing and 
     // importantly before any binding at the parent level has been evaluated.
-    // The delay works around this by allowing the change detection cycle to have completed before emitting values from the updated model. They can be removed once upgraded to v9.
+    // The delay works around this by allowing the change detection cycle to have completed before emitting values from the updated model.
     this.showAddNewButtonNoDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
-      delay(5),
+      delay(5), // Can be removed once upgraded to v9.
       map((activeArea) => activeArea === ActiveArea.TakeoffLists),
     );
     this.showAddNewButtonWithDropDown$ =  this.itemManagerFacade.activeArea$.pipe(
-      delay(5),
-      map((activeArea) => activeArea === ActiveArea.ItemLibrary || activeArea === ActiveArea.ItemLists));
+      delay(5), // Can be removed once upgraded to v9.
+      map((activeArea) => activeArea === ActiveArea.ItemLibrary));
   }
 
   ngOnInit() {

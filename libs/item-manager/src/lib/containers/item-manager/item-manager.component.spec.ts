@@ -14,7 +14,6 @@ import { ActiveArea } from '../../models/active-area';
 import { EventEmitter } from '@angular/core';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
-import { By } from '@angular/platform-browser';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -56,7 +55,7 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('Add New Button', () => {
-    it('should have a dropdown when the active area is Item Lists', fakeAsync(() => {
+    it('should be hidden when the active area is Item Lists', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLists);
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
@@ -66,8 +65,8 @@ describe('ItemManagerComponent', () => {
       tick(10);
       fixture.detectChanges();
 
-      const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
-      expect(addNewDropDown).not.toBeNull();
+      const addNewButton = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNew');
+      expect(addNewButton).toBeNull();
     }));
 
     it('should have a dropdown when the active area is Item Library ', fakeAsync(() => {
