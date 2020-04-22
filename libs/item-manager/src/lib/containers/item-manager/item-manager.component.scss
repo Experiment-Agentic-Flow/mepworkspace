@@ -1,5 +1,4 @@
-@import '../../../../../../trimbleStyles/font.scss';
-@import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../styles.scss';
 
 ::ng-deep .item-manager-navigation-bar .nav-settings .settings-icon-holder {
   height: 56px;
@@ -95,6 +94,7 @@
   margin-bottom: 112px;
   overflow-y: auto;
   flex: 10;
+  padding: 32px;
 }
 
 .breadcrumbs {

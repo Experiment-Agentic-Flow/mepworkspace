@@ -16,6 +16,7 @@ import { navigateToTicksheetPage, navigateToSummaryPage } from "../../common/uti
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { SystemsPage } from "../../systems/pages/systems.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec05 - Estimates with Trimble labor unit and MCAA authentication tests', () => {
   const indexPage = new HoneycombIndexPage();
@@ -29,6 +30,7 @@ describe('Spec05 - Estimates with Trimble labor unit and MCAA authentication tes
   const pricedItemsPage = new PricedItemsPage();
   const systemsPage = new SystemsPage();
   const drawingsPage = new DrawingsPage();
+  const estimateSetupPage = new EstimateSetupPage();
   const estimateName = generateUniqueName('EstimateWithTrimbleLabor');
   const drawingName = 'E1.1 - Trimble WCO';
   
@@ -42,7 +44,7 @@ describe('Spec05 - Estimates with Trimble labor unit and MCAA authentication tes
 
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
-    await drawingsPage.clickSelectSystemButton();
+    await estimateSetupPage.clickSystemsLink();
     await addSystems(['Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
