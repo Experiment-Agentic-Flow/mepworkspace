@@ -135,21 +135,17 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.onClose.emit();
   }
 
-  async deleteRow(data, event) {
-    event.stopPropagation();
-
-    // Commit any changes to the current row first
-    this.dataGrid.instance.saveEditData();
-
-    const rowIndex = data.row.rowIndex;
-    const drawing: PhysicalDrawing = this.localPhysicalDrawings$.value[rowIndex];
-    if (!await this.checkIfDrawingInUse(drawing, false)) {
-      const pd = this.localPhysicalDrawings$.value;
-      pd.splice(rowIndex, 1);
-      this.localPhysicalDrawings$.next([...pd]);
-
-      this.dataGrid.instance.deleteRow(rowIndex);
-      this.deletedDrawings.push(drawing);
+  async deleteRow(e: any, event) {
+    this.dataGrid.instance.saveEditData(); // Commit any changes to the current row first
+    
+    if (!await this.checkIfDrawingInUse(e.row.data, false)) {
+      const localDrawings = this.localPhysicalDrawings$.value;
+      const targetIndex = localDrawings.findIndex(drawing => drawing.id === e.row.data.id);
+      localDrawings.splice(targetIndex, 1);
+      this.localPhysicalDrawings$.next([...localDrawings]);
+      
+      this.dataGrid.instance.deleteRow(e.row.rowIndex);
+      this.deletedDrawings.push(e.row.data);
     }
   }
 

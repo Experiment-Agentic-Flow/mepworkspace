@@ -22,8 +22,8 @@ describe('Spec03 - Secondary navigation on estimates page', () => {
         expect(await browserIsElementVisible(secondaryNavigationPage.secondaryNavRow)).toBeFalsy();
     })
 
-    it('Test03 should not display drawings link on the estimates page', async () => {        
-        expect(await browserIsElementVisible(secondaryNavigationPage.drawingsLink)).toBeFalsy();
+    it('Test03 should not display estimate setup link on the estimates page', async () => {        
+        expect(await browserIsElementVisible(secondaryNavigationPage.estimateSetUpLink)).toBeFalsy();
     });
 
     it('Test04 should not display systems link on the estimates page', async () => {

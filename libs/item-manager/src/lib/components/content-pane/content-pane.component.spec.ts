@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from './content-pane.component';
 
 describe('ContentPaneComponent', () => {
@@ -9,7 +9,10 @@ describe('ContentPaneComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule],
-      declarations: [ ContentPaneComponent ]
+      declarations: [ ContentPaneComponent ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
+      ]
     })
     .compileComponents();
   }));
