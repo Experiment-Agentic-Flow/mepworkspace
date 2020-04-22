@@ -37,10 +37,14 @@ import {
   NewLuckinsTakeoffItemAdded,
   TransferWonEstimate,
   ReloadEstimate,
-  EstimateTransferError
+  EstimateTransferError,
+  LoadEstimateFinalPricing,
+  EstimateFinalPricingLoaded,
+  EstimateFinalPricingLoadError
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
+import { StateService } from '../../../application-services/state.service';
 
 @Injectable()
 export class EstimatesEffects {
@@ -250,11 +254,34 @@ export class EstimatesEffects {
     }
   });
 
+  @Effect()
+  isFinalPricingLoaded$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimateFinalPricing, {
+    run: (action: LoadEstimateFinalPricing, state: any) => {
+      const payload = action.payload;
+      return this.persistStateService.getFinalPricing(payload).pipe(
+        map(data => {
+          if(data && data.footerProjectTotal!=0){
+            return new EstimateFinalPricingLoaded(true, payload);
+          }
+          else{
+            return new EstimateFinalPricingLoaded(false, payload);
+          }
+        })
+      )
+    },
+    onError: (action: LoadEstimateFinalPricing, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadFinalPricingForEstimate');
+      return new EstimateFinalPricingLoadError(error);
+    }
+  });
+
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
     private estimatseFacade: EstimatesFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private persistStateService: StateService
     ) { }
 
   errorMessage = { customText: '', error: '' }

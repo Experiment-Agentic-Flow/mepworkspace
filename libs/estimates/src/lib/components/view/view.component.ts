@@ -42,6 +42,8 @@ export class ViewComponent implements OnInit, OnDestroy {
   alive = true;
   scheduledItemsFlag = false;
 
+  isFinalPricingLoaded: boolean = false;
+
   @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
 
@@ -57,7 +59,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   wonStatus: estimateStatus = 'Won';
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
-    private translocoService: TranslocoService, private stateService: StateService) {
+    private translocoService: TranslocoService, private stateService: StateService ) {
     this.translationEstimates = translocoService.translateObject('estimates');
     this.stateService.featureScheduleItems$.pipe(
       takeWhile( () => this.alive) ).subscribe( flagSet => {
@@ -172,6 +174,11 @@ export class ViewComponent implements OnInit, OnDestroy {
 
     //if status is Won and is UK license, show transfer popup
     if (event.item.statusKey === this.wonStatus && this.isUKLicense) {
+      this.estimatesFacade.loadEstimateFinalPricing(estimate.id);
+
+      // this.estimatesFacade.isFinalPricingLoaded$.pipe(timeout(1100)).subscribe((isFinalPricingLoaded) =>
+      //  { this.isFinalPricingLoaded = isFinalPricingLoaded (estimate.id); this.isPopupTransferVisible = true;});
+
       this.isPopupTransferVisible = true;
     }
 

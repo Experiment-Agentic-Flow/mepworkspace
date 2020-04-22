@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate, EstimateFinalPricingLoaded, EstimateFinalPricingLoadError } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
@@ -29,7 +29,8 @@ describe('Estimates Reducer', () => {
         currency: Currency.USD,
         mcaaLaborChosen: false,
         region: 'US',
-        status: draft
+        status: draft,
+        isFinalPricingLoaded: false
       });
   });
 
@@ -244,5 +245,37 @@ describe('Estimates Reducer', () => {
     const result = estimatesReducer(previousState, new ReloadEstimate(estimate));
 
     expect(result.estimateList).toEqual(previousState.estimateList);
+  });
+
+  it('should load final pricing on EstimateFinalPricingLoaded', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', isFinalPricingLoaded: false }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new EstimateFinalPricingLoaded(true, 'id1'));
+
+    expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+      {
+         id: 'id1', isFinalPricingLoaded: true
+      }
+    ]));
+  });
+
+  it('should set isFinalPricingLoaded with false on EstimateFinalPricingLoadError', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', isFinalPricingLoaded: undefined }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new EstimateFinalPricingLoadError('id1'));
+
+    expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+      {
+         id: 'id1', isFinalPricingLoaded: false
+      }
+    ]));
   });
 });
