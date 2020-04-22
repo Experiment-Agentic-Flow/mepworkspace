@@ -18,14 +18,20 @@ describe('Element Selector Basic', async () => {
   const sleepTime = 500;
   const dataPlaceholder = 'data-dx_placeholder';
   const browserWaitHelper = new BrowserWaitHelper();
-  let requestResponse = null;
+  const { getAddHeaderUrl } = require('chrome-modheader');
 
   beforeAll(async () => {
     page = new AppPage();
-    requestResponse = await page.getAccessToken();
+    const requestResponse = await page.getAccessToken();
+    await browser.driver.get(
+      getAddHeaderUrl(
+        'Authorization',
+        'Bearer' + requestResponse.body.access_token
+      )
+    );
   });
   beforeEach(async () => {
-    await page.navigateTo(requestResponse.body.access_token);
+    await page.navigateTo();
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
   });
