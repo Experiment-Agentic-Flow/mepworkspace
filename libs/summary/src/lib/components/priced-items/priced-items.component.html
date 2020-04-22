@@ -225,9 +225,9 @@
           <div
             *ngIf="cell.data['isMultipleVendorQuote'] && getGroupedColumns(cell.component).indexOf('sendQuoteModelSubject') > -1"
             class="multiquote-tooltip">
-            Multiple Quotes
+            {{ts('sendQuote.multipleQuotes')}}
             <div class="multiquote-tooltip-popup">
-              <strong>This item appears in multiple quotes:</strong>
+              <strong> {{ts('sendQuote.appearsInMultiQuotes') + ":"}}</strong>
               <div *ngFor="let quotedin of cell.data['vendorQuotes']" class="multiquote-popup-list">
                 &nbsp;&nbsp;{{quotedin.subject}}
               </div>
@@ -271,7 +271,7 @@
             [value]="isGroupSelected(cell) | async" (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
           </dx-check-box>
           &nbsp;
-          {{cell.text.length > 0 ? cell.text : "No vendor"}}
+          {{cell.text.length > 0 ? cell.text : ts('sendQuote.noVendor')}}
         </div>
 
         <div *dxTemplate="let cell of 'sendQuoteGroupedHeaderCell'"
@@ -280,7 +280,7 @@
             [value]="isGroupSelected(cell) | async" (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
           </dx-check-box>
           &nbsp;
-          {{ cell.text.length > 0 ? cell.text :"No quote request"}}
+          {{ cell.text.length > 0 ? cell.text : ts('sendQuote.noQuoteRequest')}}
         </div>
 
         <div *dxTemplate="let data of 'groupPicker'">
@@ -294,14 +294,14 @@
     <div class="footer" *transloco="let t; read:'summary.footer'">
       <button id="priced-items-grid-export-button" type="button" (click)="exportToExcel()"
         class="t-button outlined --small">
-        {{ (selectedPricedItems$ | async)?.length > 0 ? "Download Selected Items" : "Download BOM" }}
+        {{ (selectedPricedItems$ | async)?.length > 0 ? t('downloadSelectedItems') : t('downloadBom') }}
       </button>
 
       <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center" [selectedPricedItemsList]="selectedPricedItems"></mep-apply-discount>
 
       <button id="send-quote-button" class="t-button --small specialty-color" (click)="showSendGroupPanel()"
         *ngIf="(selectedPricedItems$ | async)?.length > 0">
-        Send for quote
+        {{ts('sendQuote.sendForQuote')}}
       </button>
 
       <div class="pricing-button">

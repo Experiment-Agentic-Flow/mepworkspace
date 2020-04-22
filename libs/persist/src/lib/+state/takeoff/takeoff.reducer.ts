@@ -245,6 +245,7 @@ function buildTakeoffData(data: TakeoffDataModel[]): TakeoffViewModel[] {
       }
       const tvm: TakeoffViewModel = {
         groupId: takeoff.groupId,
+        groupOrder: takeoff.groupOrder,
         itemId: takeoff.itemId,
         auditType: takeoff.auditType,
         primaryPayload: takeoffData,

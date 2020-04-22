@@ -1,4 +1,5 @@
-import { CommandExecuter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandExecuter";
+import { CommandExecuter } from "@hcworkspace/twine-libraries";
+import { ViewState } from "../view/ViewState";
 
 export class EstimateItemsCommandNames {
     static get HideColumn(): string { return "estimateItems.HideColumn"; }
@@ -7,17 +8,20 @@ export class EstimateItemsCommandNames {
     static get InsertColumnRight(): string { return "estimateItems.InsertColumnRight"; }
     static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
     static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
-    static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft";}
-    static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight";}
+    static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft"; }
+    static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight"; }
 }
 
 export class EstimateItemsExecuter extends CommandExecuter {
-    constructor(
-        private estimateComponent: any) {
+    constructor(private _viewState: ViewState) {
         super("estimateItems", EstimateItemsCommandNames);
     }
 
     public executeInsertColumnLeft(arg?: any): boolean {
+        if (typeof arg != "number")
+            arg = -1;
+
+        this._viewState.insertColumn(arg);
         return true;
     }
 
@@ -26,6 +30,10 @@ export class EstimateItemsExecuter extends CommandExecuter {
     }
 
     public executeInsertColumnRight(arg?: any): boolean {
+        if (typeof arg != "number")
+            arg = -1;
+
+        this._viewState.insertColumn(arg, 'right');
         return true;
     }
 
@@ -37,7 +45,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.hideColumn(arg);
+        this._viewState.hideColumn(arg);
         return true;
     }
 
@@ -49,7 +57,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.removeColumn(arg);
+        this._viewState.removeColumn(arg);
         return true;
     }
 
@@ -61,7 +69,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.sortColumn(arg);
+        this._viewState.sortColumn(arg);
         return true;
     }
 
@@ -73,7 +81,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.sortColumn(arg, false);
+        this._viewState.sortColumn(arg, false);
         return true;
     }
 
@@ -85,7 +93,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.unhideColumn(arg);
+        this._viewState.unhideColumn(arg);
         return true;
     }
 
@@ -97,7 +105,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.unhideColumn(arg, 'right');
+        this._viewState.unhideColumn(arg, 'right');
         return true;
     }
 

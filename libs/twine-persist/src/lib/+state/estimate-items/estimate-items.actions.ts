@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { EstimateItemDto } from 'apps/twineui/src/app/dto/estimate-item';
+import { EstimateItemDto } from '../../models/dto/estimate-item';
 
 export enum EstimateItemsActionTypes {
   SelectEstimateItems = '[EstimateItems] Select Estimate Items',

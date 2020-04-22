@@ -1,8 +1,7 @@
 <div class="item-manager" *transloco="let t; read: 'itemManager'">
 
   <div class="item-manager-action-bar">
-
-    <div class="dropdown" id="itemMgrAddNewDropDown"  *ngIf="folderIdFromRoute != null">
+    <div class="dropdown" id="itemMgrAddNewDropDown" *ngIf="showAddNewButton">
       <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown" (click)="addNewButtonClick()">
         {{ t('addNew') }}
       </button>
@@ -20,7 +19,7 @@
       <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
     </div>
 
-    <div class="button-container" *ngIf="folderIdFromRoute != null && activeElement">
+    <div class="button-container" *ngIf="selectedItemId$ | async">
       <button class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
       <button class="t-button delete-button" (click)="deleteButtonClick()">Delete</button>
     </div>
@@ -28,24 +27,10 @@
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar [navData]="navData"></mep-navigation-sidebar>
+      <mep-navigation-sidebar [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
-      <itemmanager-content-pane *ngIf="folderIdFromRoute != null" [folders]="folders" [itemLists]="itemLists" 
-        (onClickElement)="setActiveElement($event)" [activeElement]="activeElement" 
-        (setHasNewElement)="setHasNewElement($event)" [hasNewElement]="hasNewElement">
-      </itemmanager-content-pane>
-      <mep-item-list *ngIf="folderIdFromRoute == null"></mep-item-list>
+      <router-outlet (activate)="onActivate($event)"></router-outlet>
     </div>
   </div>
-
-  <dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="true" id="ItemManagerModal" [showCloseButton]="true"
-  [visible]="modalParameters" (onHidden)="onModalHidden($event)">
-
-  <div class="breakdown-popup-content" *dxTemplate="let data of 'content'">
-    <mep-itemmanagermodal [data]="modalParameters"></mep-itemmanagermodal>
-  </div>
-</dx-popup>
-  
 </div>

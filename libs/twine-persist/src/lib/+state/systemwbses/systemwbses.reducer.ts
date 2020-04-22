@@ -40,7 +40,7 @@ export interface WbsEntity {
   workBreakDownTypeId: string;
   lastModified: Date;
   lastModifiedBy: string;
-  cretaedBy: string;
+  createdBy: string;
   created: Date;
 }
 
@@ -172,6 +172,13 @@ export function systemwbsesReducer(
       state = {
         ...state,
         updated: undefined
+      }
+      break;
+    }
+
+    case SystemwbsesActionTypes.ClearSystemwbsesState: {
+      state = {
+        ...initialSystemWbsesState
       }
       break;
     }

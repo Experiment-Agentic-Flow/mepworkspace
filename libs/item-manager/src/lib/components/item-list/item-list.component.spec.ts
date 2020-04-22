@@ -1,25 +1,45 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ItemManagerListComponent } from './item-list.component';
+import { of } from 'rxjs';
+import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { FormsModule } from "@angular/forms";
 
-import { ItemListComponent } from './item-list.component';
+describe('ItemManagerListComponent', () => {
+  let component: ItemManagerListComponent;
+  let fixture: ComponentFixture<ItemManagerListComponent>;
 
-describe('ItemListComponent', () => {
-  let component: ItemListComponent;
-  let fixture: ComponentFixture<ItemListComponent>;
+  const itemManagerFacadeStub = <any>{
+    childFolders$: of([]),
+    currentFolderInfo$: of(),
+    loadFolder() { },
+    saveFolder() { },
+    editFolder() { },
+    setSelectedArea() { },
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ItemListComponent ]
+      imports: [WjGridModule, FormsModule],
+      declarations: [ItemManagerListComponent],
+      providers: [
+        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub }
+      ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ItemListComponent);
+    fixture = TestBed.createComponent(ItemManagerListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
+
   it('should create', () => {
+    const fixture = TestBed.createComponent(ItemManagerListComponent);
+    const component = fixture.componentInstance;
+
     expect(component).toBeTruthy();
   });
 });

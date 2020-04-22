@@ -1,9 +1,8 @@
-import { catchError, map } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
-import { Router } from '@angular/router';
-import { Observable, throwError, combineLatest } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { AuthFacade } from '../../+state/authenticate/auth.facade';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
@@ -15,7 +14,7 @@ export class HttpinterceptService implements HttpInterceptor {
   private token: string;
   private license: TrimbleLicense;
 
-  constructor(private router: Router, private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private logsFacade: LogsFacade) {
+  constructor(private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private logsFacade: LogsFacade) {
     this.authFacade.token$.pipe(
     ).subscribe(data => {
       this.token = data;
@@ -29,8 +28,13 @@ export class HttpinterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
+    let skipLicense = false;
+  
+    if (request.headers != null) {
+      skipLicense = request.headers.has("skipLicense");
+    }
 
-    if (this.license && this.token) {
+    if (this.license && this.token && !skipLicense) {
       finalRequest = request.clone({
         setHeaders: {
           'Authorization': this.token,

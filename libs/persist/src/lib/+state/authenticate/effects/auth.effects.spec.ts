@@ -127,14 +127,13 @@ describe('Auth Effects', () => {
             userFields.email = 'email';
             userFields.lastName ='name';
             userFields.subscriptionId = 'sku';
-            userFields.regionName ='UK';
+            userFields.RegionNameCustom ='UK';
 
 
             const accountFields = new GainsightAccount();
             accountFields.id = '123';
             accountFields.name = 'accname';
             accountFields.Program = 'sku';
-            accountFields.regionName = 'UK';
 
             const authEffects = TestBed.get(AuthEffects);
             authEffects.gainSight$.subscribe((x => { emissions.push }));

@@ -1,5 +1,5 @@
 import { EstimateItemsAction, EstimateItemsActionTypes } from './estimate-items.actions';
-import { EstimateError } from '../estimates/estimates.reducer';
+import { EstimateError } from '../../models/model';
 
 export const ESTIMATEITEMS_FEATURE_KEY = 'estimateItems';
 

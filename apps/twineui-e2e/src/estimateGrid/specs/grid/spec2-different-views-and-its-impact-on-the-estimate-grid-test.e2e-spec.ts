@@ -20,7 +20,6 @@ describe("Validate the difference between Takeoff View and All Details View", ()
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.addSampleCostLibraryItemsToEstimateGrid(1);
     await estimateGridPage.pushAddedItemsToTheTakeoffOrderList();
   });

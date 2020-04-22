@@ -13,7 +13,7 @@ import { EstimateItemsEffects } from './estimate-items.effects';
 import { EstimateItemService } from '../../estimate-items/services/estimate-items.service';
 import { hot, cold } from '@nrwl/nx/testing';
 import { SelectEstimateItems, EstimateItemsSelected, SelectEstimateItemsError, AddEstimateItem, EstimateItemAdded, AddEstimateItemError } from './estimate-items.actions';
-import { EstimateItemDto } from 'apps/twineui/src/app/dto/estimate-item';
+import { EstimateItemDto } from '../../models/dto/estimate-item';
 
 describe('EstimateItemsEffects', () => {
   let actions: Observable<any>;

@@ -1,6 +1,6 @@
-import { EstimateItemDto } from "apps/twineui/src/app/dto/estimate-item";
 import { estimateItemsQuery } from "./estimate-items.selectors";
-import { EstimateError } from "../estimates/estimates.reducer";
+import { EstimateItemDto } from "../../models/dto/estimate-item";
+import { EstimateError } from "../../models/model";
 
 describe('EstimateItems Selectors', () => {
   let storeState;
