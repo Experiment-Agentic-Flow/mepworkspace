@@ -17,6 +17,7 @@ import { navigateToTicksheetPage, navigateToSummaryPage, navigateToDrawingsPage 
 import { addTakeoffItem } from '../../ticksheet/utils/upload-takeoff-item-helper.util';
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
 // Failing due to drawing conversion bug. These tests cannot work reliably until the bug is fixed.
 describe('Spec13 - Delete drawing with takeoff tests', () => {
@@ -30,12 +31,13 @@ describe('Spec13 - Delete drawing with takeoff tests', () => {
     const removeDrawingPopUpPage = new RemoveDrawingPopUpPage();
     const systemsPage = new SystemsPage();
     const ticksheetPage = new TicksheetPage();
+    const secondaryNavigationPage = new SecondaryNavigationPage();
 
     beforeAll(async (done) => {
         await login();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
-        await drawingsPage.clickSelectSystemButton();
+        await secondaryNavigationPage.clickSystemsLink();
         await addSystems(['Chilled Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await browser.sleep(2000);

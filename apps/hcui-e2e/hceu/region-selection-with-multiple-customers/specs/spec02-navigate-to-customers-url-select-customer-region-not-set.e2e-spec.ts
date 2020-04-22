@@ -15,8 +15,8 @@ describe('Verify Region based on multiple customers', () => {
     await loginWithoutRegion(browser.params.login.customerName);
     await regionPage.selectRegion(Region.UK);
     await regionPage.clickContinueButton();
-    await browserWaitUntilVisibilityOf(estimatesPage.createEstimateButton,30000);
-    //await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'), 30000);
+    await browser.manage().timeouts().setScriptTimeout(150000);
+    await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'), 30000);
     await estimatesPage.navigate();
     done();
   });

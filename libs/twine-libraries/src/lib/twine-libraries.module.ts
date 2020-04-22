@@ -35,14 +35,16 @@ import { ModalUrlService } from './utils/modal-url-service';
 import { TwineFeatureGuard } from '../../../../apps/twineui/src/app/services/twine-feature.guard';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 
+const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
+
 export const librariesRoutes: Route[] = [
-  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
-  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
-  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
-  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard, TwineFeatureGuard, TeklaLicenseGuard, TeklaCustomerGuard] },
+  { path: '', component: LibrariesComponent, canActivate: [...authGuards] },
+  { path: 'cost', component: LibrariesComponent, canActivate: [...authGuards] },
+  { path: 'costs/create', component: CreateComponent, canActivate: [...authGuards] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [...authGuards] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate: [...authGuards] },
+  { path: 'units', component: LibrariesComponent, canActivate: [...authGuards] },
 ];
 
 @NgModule({
