@@ -28,6 +28,7 @@ describe('Verify Region Selection Screen US Functionalities', () => {
     await browser.get(browser.baseUrl + '/region');
   });
   it('Test03 Ensure ability to select region from combo box', async () => {
+    await browser.manage().timeouts().setScriptTimeout(150000);
     await regionPage.selectRegion(Region.US);
     await regionPage.clickContinueButton();
     expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimates');
@@ -39,6 +40,7 @@ describe('Verify Region Selection Screen US Functionalities', () => {
   it('Test05 Ensure user with region gets landed to estimate screen', async () => {
     await logout();
     await login();
+    await browser.manage().timeouts().setScriptTimeout(150000);
     expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimates');
   });
   it('Test06 Ensure estimate created with the region specific to the user', async () => {
