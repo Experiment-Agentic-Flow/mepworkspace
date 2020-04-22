@@ -22,7 +22,7 @@ export interface ItemManagerState  //get response object
   //partList: PartViewModel[];
   childFolders: ItemManagerObject[];
   takeoffLists: TakeoffList[];
-  activeArea: ActiveArea;
+  activeArea: ActiveArea | null;
   selectedItemId: string;
 }
 
@@ -101,7 +101,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case addTakeoffListSuccess.type: {
       state = {
         ...state,
-        takeoffLists: [...state.takeoffLists, action.payload]
+        takeoffLists: [...state.takeoffLists, action.payload],
       };
       break;
     }

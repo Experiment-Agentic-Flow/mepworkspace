@@ -1,3 +1,4 @@
+import {switchMap} from 'rxjs-compat/operator/switchMap';
 import { ItemManagerService } from './../../services/item-manager.service';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
@@ -5,7 +6,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import { map, catchError, concatMap } from 'rxjs/operators';
+import {map, catchError, concatMap, tap} from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
@@ -81,8 +82,8 @@ export class ItemManagerEffects {
 
   addTakeoffList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.addTakeoffList),
-      concatMap(action => {
-       return this.itemManagerService.saveTakeoffList(action.payload).pipe(
+      concatMap(takeoffListName => {
+        return this.itemManagerService.saveTakeoffList(takeoffListName.payload).pipe(
          map(takeoffList => {
            return ItemManagerActions.addTakeoffListSuccess(takeoffList);
          }),
@@ -91,7 +92,13 @@ export class ItemManagerEffects {
              ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
            );
          })
-       );
+        );
       })
   ));
+
+  handleTakeoffListSuccess$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.addTakeoffListSuccess),
+      map(action => ItemManagerActions.setSelectedItem(action.payload.id))
+  ));
+
 }

@@ -16,7 +16,7 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
   styleUrls: ['./item-library.component.scss']
 })
 export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
-  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
+  @ViewChild("ItemLibraryModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
 
@@ -43,7 +43,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     private translocoService: TranslocoService,
     private router: Router,
     private regionService: MepFeatureApi,
-    private route: ActivatedRoute) {     
+    private route: ActivatedRoute) {
   }
 
   ngOnInit() {
