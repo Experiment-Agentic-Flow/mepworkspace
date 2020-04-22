@@ -134,7 +134,7 @@ export class FieldListComponent implements OnInit {
     this.categorisedData = {};
     this.categories = [];
 
-    if (this.data.length > 0) {
+    if (this.data && this.data.length > 0) {
 
       this.data.forEach(d => {
         let category = (d.headerName || '').trim();
