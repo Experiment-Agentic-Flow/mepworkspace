@@ -1,7 +1,6 @@
 import { browser, by, ElementFinder, ElementArrayFinder } from "protractor";
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs, browserWaitUntilInvisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { AssignSchedulePanePage } from "./assign-schedule-items-pane.page";
-import { all } from "q";
 
 export enum ItemLists {
     CopperTypeL955Solder = "Copper, Type L, 95/5 Solder",
@@ -148,6 +147,13 @@ export class SystemsPage {
         })
     }
 
+    async isBeginTakeoffButtonEnabled(): Promise<void> {
+        await this.beginTakeoffButton.isEnabled().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
 
     async isRemoveThisSystemButtonClickable(): Promise<boolean> {
         return await this.removeThisSystemButton.isEnabled().then(() => {
