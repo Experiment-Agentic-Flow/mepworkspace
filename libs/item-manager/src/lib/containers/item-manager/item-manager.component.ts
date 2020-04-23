@@ -106,7 +106,7 @@ export class ItemManagerComponent implements OnInit {
 
   ngOnDestroy() {
     this.alive = false;
-    this._activeFolderInfo$.unsubscribe();
+    if(this._activeFolderInfo$) {this._activeFolderInfo$.unsubscribe();}
   }
 
   populateNavItems(itemManagerObject: ItemManagerObject, activeArea: ActiveArea) {

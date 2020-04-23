@@ -17,6 +17,7 @@ import { ActiveArea } from '../../models/active-area';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { ItemFilterComponent } from '../../components/item-filter/item-filter.component';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -24,6 +25,8 @@ describe('ItemManagerComponent', () => {
       childFolders$: of([]),
       currentFolderInfo$: of({}),
       activeArea$: of({}),
+      selectedItemFilter$: of({}),
+      selectedItemFilters$: of([]),
       loadFolder() {},
       saveFolder() {},
       editFolder() {}
@@ -36,6 +39,7 @@ describe('ItemManagerComponent', () => {
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
       declarations: [ ItemManagerComponent,
+        ItemFilterComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent
