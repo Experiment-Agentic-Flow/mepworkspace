@@ -8,16 +8,18 @@ import { SystemsPage } from "../pages/systems.page";
 import { browser } from "protractor";
 import { navigateToTicksheetPage, navigateToSystemsPage } from "../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('spec03- Remove system Tests', () => {
   const estimateName = generateUniqueName('RemoveNewSystemTests');
   const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
+  const estimateSetupPage = new EstimateSetupPage();
   
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-    await drawingsPage.clickSelectSystemButton();
+    await estimateSetupPage.clickSystemsLink();
     await addSystems(['Chilled Water (Return)']);
     done();
   })

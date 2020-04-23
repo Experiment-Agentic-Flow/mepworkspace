@@ -1,12 +1,13 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { ItemListComponent } from './item-list.component';
-import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
+import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { FormsModule } from "@angular/forms";
 
-describe('ItemListComponent', () => {
-  let component: ItemListComponent;
-  let fixture: ComponentFixture<ItemListComponent>;
+describe('ItemManagerListComponent', () => {
+  let component: ItemManagerListComponent;
+  let fixture: ComponentFixture<ItemManagerListComponent>;
 
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
@@ -19,7 +20,8 @@ describe('ItemListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ItemListComponent],
+      imports: [WjGridModule, FormsModule],
+      declarations: [ItemManagerListComponent],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub }
       ]
@@ -28,12 +30,14 @@ describe('ItemListComponent', () => {
   }));
 
   beforeEach(() => {
-
+    fixture = TestBed.createComponent(ItemManagerListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(ItemListComponent);
+    const fixture = TestBed.createComponent(ItemManagerListComponent);
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
