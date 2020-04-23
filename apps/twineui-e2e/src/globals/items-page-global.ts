@@ -12,4 +12,6 @@ export class ItemsPageGlobals {
   static unitsDropdownListItems = new Array();
   static unitsDropdownFilteredListItems = new Array();
   static costsTabFieldLabelTexts = new Array();
+  static addWBSSuggestions = new Array();
+  static addWBSSuggestionsForGivenSearchTerm = new Array();
 }

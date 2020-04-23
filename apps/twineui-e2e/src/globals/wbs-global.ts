@@ -10,6 +10,7 @@ export class WBSGlobals {
   static sortedWorkBreakdownsList = [];
   static parentWorkBreakdownsFromTheUI = [];
   static childrenWorkBreakdownsFromTheUI = [];
+  static wbsTypesUnderAWBSTable = [];
 
   // WBS Service
 
