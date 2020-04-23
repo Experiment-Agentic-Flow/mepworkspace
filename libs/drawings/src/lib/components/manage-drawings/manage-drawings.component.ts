@@ -16,7 +16,6 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
-  isValid = true;
 
   public dataSource$: Observable<PhysicalDrawing[]>;
   public showBusy$: BehaviorSubject<boolean>;
@@ -71,8 +70,6 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     else if (name === '') {
       e.isValid = false;
     }
-
-    this.isValid = e.isValid;
   }
 
   ngOnInit(): void {
@@ -124,7 +121,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   async save() {
     // Try to commit the current cell edit before saving
     return this.dataGrid.instance.saveEditData().then(async () => {
-      if (this.isValid && !(await this.anyDeletedDrawingsInUse())) {
+      if (!this.dataGrid.instance.hasEditData() && !(await this.anyDeletedDrawingsInUse())) {
         this.onSave.emit(this.localPhysicalDrawings$.value);
         this.onClose.emit();
       }
