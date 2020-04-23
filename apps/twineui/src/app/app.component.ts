@@ -8,7 +8,7 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, CustomerFacade } from '@hcworkspace/twine-persist';
+import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, SettingsServiceFacade, CustomerFacade } from '@hcworkspace/twine-persist';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
@@ -64,6 +64,7 @@ export class AppComponent implements OnInit {
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private appConfigFacade: AppconfigFacade,
+    private settingsServiceFacade: SettingsServiceFacade,
     private customerFacade: CustomerFacade
   ) {
 
@@ -110,8 +111,9 @@ export class AppComponent implements OnInit {
             name: 'Trimble - TWINE',
           });
       }
-    }
-    );
+
+      this.settingsServiceFacade.loadAll();
+    });
 
     this.showBusy$ = this.store.select(state => state.isBusy);
 
