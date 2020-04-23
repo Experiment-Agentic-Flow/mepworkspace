@@ -4,6 +4,8 @@ import { ItemManagerFacade } from './../../+state/item-manager/item-manager.faca
 import { Component, OnInit } from '@angular/core';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { Observable } from 'rxjs';
+
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
@@ -26,7 +28,7 @@ export class ItemManagerComponent implements OnInit {
   navDataItems: NavigationElement[];
   activeArea: ActiveArea;
   activeComponent: ItemManagerChildComponent;
-  selectedItemId$ : Observable<string>;
+  selectedItemId$: Observable<string>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     this.navDataItems = [
