@@ -60,7 +60,7 @@ export class AppComponent implements OnInit {
     private router: Router,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
+    @Inject(TwinePersistConfigService) private env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private appConfigFacade: AppconfigFacade,
@@ -77,7 +77,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    localStorage.clear();
+    this.removeApstrinic();
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
       filter(token => token != null && token.accessToken != null && token.accessToken.trim() != ""),
@@ -153,6 +153,10 @@ export class AppComponent implements OnInit {
   }
 
   ngAfterViewChecked() {
+    this.removeApstrinic();
+  }
+
+  private removeApstrinic() {
     if (!this.env.showAptrinsic) {
       let element = document.getElementById('apt-widget');
 
