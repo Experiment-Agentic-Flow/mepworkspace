@@ -1,7 +1,11 @@
+.takeoff-list {
+  height: calc(100% - 184px);
+}
+
 :host ::ng-deep .dx-treelist-headers {
   font-weight: bold;
   color: #363545;
-  background-color: #F9F9FB;
+  background-color: #f9f9fb;
 
   & .dx-treelist-text-content {
     margin-top: 6px;
@@ -12,12 +16,14 @@
   width: 0;
 }
 
-:host ::ng-deep .dx-treelist-rowsview .dx-row-focused.dx-data-row > td:not(.dx-focused), .dx-treelist-rowsview .dx-row-focused.dx-data-row > tr > td:not(.dx-focused) {
-  background-color: #FFFAE3;
+:host ::ng-deep .dx-treelist-rowsview .dx-row-focused.dx-data-row > td:not(.dx-focused),
+.dx-treelist-rowsview .dx-row-focused.dx-data-row > tr > td:not(.dx-focused) {
+  background-color: #fffae3;
   color: #363545;
 }
 
-:host ::ng-deep .dx-treelist-rowsview .dx-row-focused.dx-data-row > td, .dx-treelist-rowsview .dx-row-focused.dx-data-row > tr:last-child > td {
+:host ::ng-deep .dx-treelist-rowsview .dx-row-focused.dx-data-row > td,
+.dx-treelist-rowsview .dx-row-focused.dx-data-row > tr:last-child > td {
   border-bottom: 1px solid #ddd;
 }
 
@@ -25,10 +31,6 @@
   border-top: 0;
 }
 
-.takeoff-list{
-  height: calc(100% - 184px);
+:host ::ng-deep .dx-freespace-row {
+  height: 0px !important;
 }
-
-::ng-deep .dx-freespace-row {  
-  height: 0px !important;  
-}  
