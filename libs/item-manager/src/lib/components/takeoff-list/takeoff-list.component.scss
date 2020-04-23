@@ -24,3 +24,11 @@
 :host ::ng-deep .dx-treelist-headers + .dx-treelist-rowsview {
   border-top: 0;
 }
+
+.takeoff-list{
+  height: calc(100% - 184px);
+}
+
+::ng-deep .dx-freespace-row {  
+  height: 0px !important;  
+}  
