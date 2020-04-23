@@ -29,12 +29,12 @@ describe('Spec08 - Upload multi page file tests', () => {
     });
 
     it('Test02 ensure that auto created drawing names are correct', async ()=> {
-        expect(await drawingsPage.getAllDrawingNames()).toEqual([
+        expect(await drawingsPage.getAllDrawingNames()).toEqual(jasmine.arrayContaining([
             '4PagePDF Page 1',
             '4PagePDF Page 2',
             '4PagePDF Page 3',
             '4PagePDF Page 4'
-        ]);
+        ]));
     })
 
     it('Test03 ensure that uploaded files are saved in estimate', async ()=> {
@@ -44,11 +44,11 @@ describe('Spec08 - Upload multi page file tests', () => {
         await navigateToDrawingsPage();
 
         expect(await drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
-        expect(await drawingsPage.getAllDrawingNames()).toEqual([
+        expect(await drawingsPage.getAllDrawingNames()).toEqual(jasmine.arrayContaining([
             '4PagePDF Page 1',
             '4PagePDF Page 2',
             '4PagePDF Page 3',
             '4PagePDF Page 4'
-        ]);
+        ]));
     })
 })

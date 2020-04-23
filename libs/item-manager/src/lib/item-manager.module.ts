@@ -9,18 +9,19 @@ import { ItemManagerEffects } from './+state/item-manager/item-manager.effects';
 import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ItemListComponent } from './components/item-list/item-list.component';
 import { ShareModule } from '@hcworkspace/share';
 import { DxPopupModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
-import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
+import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { RouterModule, Routes } from '@angular/router';
 import { TakeoffListManagementGuard } from './services/takeoff-list.guard';
 import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
+import { ItemManagerListComponent } from './components/item-list/item-list.component';
+import { WjGridModule, WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -49,7 +50,7 @@ export const itemManagerRoutes: Routes = [
       {
         path: 'lists/:listId',
         pathMatch: 'full',
-        component: ItemListComponent
+        component: ItemManagerListComponent
       },
 
       {
@@ -71,10 +72,11 @@ export const itemManagerRoutes: Routes = [
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
     FormsModule,
-    RouterModule
+    RouterModule,
+    WjGridModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent, ItemLibraryComponent, TakeoffListsComponent]
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemManagerListComponent, ItemManagerModalComponent, ItemLibraryComponent, TakeoffListsComponent]
 })
 export class ItemManagerModule {
 

@@ -156,6 +156,7 @@
       "message": "Message",
       "cancel": "Cancel",
       "sendQuote": "Send Quote",
+      "noMessageError": "Please enter a message for your vendor",
       "vendorCompanyRequired": "Vendor company is required",
       "vendorEmailRequired": "Vendor email is required",
       "vendorEmailInvalid": "Vendor email must be a valid email address",
@@ -188,7 +189,8 @@
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
     "amp": "Account Management",
-    "contractManagement": "Contract Management"
+    "contractManagement": "Contract Management",
+    "itemManager": "Item Manager"
   },
   "systems": {
     "title": "Define your systems",
@@ -540,7 +542,8 @@
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
-    "itemManager": "Item Manager"
+    "itemManager": "Item Manager",
+    "takeoffLists": "Takeoff Lists"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
