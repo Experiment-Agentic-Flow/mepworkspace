@@ -228,6 +228,21 @@ describe('ItemManagerComponent', () => {
     });
   });
 
+  describe('addNewButtonClicked', () => {
+    it('should call resetItem on the activeComponent', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        resetItem() {}      
+      };
+
+      component.activeComponent.resetItem = jasmine.createSpy('resetItem');
+      component.addNewButtonClick();
+
+      expect(component.activeComponent.resetItem).toHaveBeenCalled();
+    });
+  });
+
   describe('newFolderButtonClick', () => {
     it('should call addItem on the activeComponent with the argument "folder"', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);

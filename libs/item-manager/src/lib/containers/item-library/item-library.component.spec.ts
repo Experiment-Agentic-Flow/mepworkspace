@@ -1333,4 +1333,21 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
+  describe('resetItem', () => {
+
+    it('should call resetActiveElement with true', () => {
+      const eventSub = <any>{
+        stopPropagation() { }
+      }
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+
+      component.resetActiveElement = jasmine.createSpy('resetActiveElement');
+
+      component.resetItem();
+
+      expect(component.resetActiveElement).toHaveBeenCalledWith(true);
+    });
+  });
+
 });
