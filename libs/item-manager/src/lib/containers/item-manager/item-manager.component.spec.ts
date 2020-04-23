@@ -15,6 +15,8 @@ import { EventEmitter } from '@angular/core';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
     const itemManagerFacadeStub = <any>{
@@ -31,7 +33,7 @@ describe('ItemManagerComponent', () => {
     }
 
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule],
+      imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
       declarations: [ ItemManagerComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
@@ -93,7 +95,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.showAddNewButton = false;
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
+      component.populateBreadcrumbs = () => {};
      
       fixture.detectChanges();
       expect(component.showAddNewButton).toEqual(true);
@@ -160,20 +162,6 @@ describe('ItemManagerComponent', () => {
       component.onActivate(childComponent);
 
       expect(component.activeComponent).toEqual(<any>childComponent);
-    });
-
-    it('should set the activeElement to the child Component itemSelected when the itemSelected is fired on the child component', () => {
-      const childComponent = {
-        itemSelected: new EventEmitter()
-      };
-     
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeElement = '';
-          
-      component.onActivate(childComponent);
-      childComponent.itemSelected.emit('new active element');
-      expect(component.activeElement).toEqual('new active element');
     });
   });
 

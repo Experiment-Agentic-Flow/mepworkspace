@@ -82,6 +82,10 @@ export class FilterComboBoxComponent {
         filter.checked = !filter.checked;
         this.ccbClicked = true;
 
+        if(!this.selectedOptionsToFilter){
+            this.selectedOptionsToFilter = [];
+        }
+
         if (filter.checked) {
             this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.filterSource.displayName });
         }
