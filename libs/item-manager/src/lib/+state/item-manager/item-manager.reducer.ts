@@ -1,13 +1,13 @@
-import {ActiveArea} from '../../models/active-area';
 import {TakeoffList} from '../../models/takeoff-list.model';
-import {ItemManagerObject} from './../../models/item-manager.model';
+import {ItemManagerObject, PartViewModel} from './../../models/item-manager.model';
 import {
   editFolderSuccess,
   ItemManagerActionsUnion,
   loadFolderSuccess,
   loadTakeoffListsSuccess,
-  saveFolderSuccess, setActiveArea, setSelectedItem
+  saveFolderSuccess, setActiveArea, setSelectedItem, loadItemListSuccess, setSelectedItemFilter
 } from './item-manager.actions';
+import { ActiveArea } from '../../models/active-area';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -18,7 +18,9 @@ export interface ItemManagerState  //get response object
   sortOrder: number;
   parentFolders: ItemManagerObject[]; //need id, name
   isItemList: boolean;
-  //partList: PartViewModel[];
+  partList: PartViewModel[];
+  partFilters: string[];
+  selectedFilter: string;
   childFolders: ItemManagerObject[];
   takeoffLists: TakeoffList[];
   activeArea: ActiveArea;
@@ -35,7 +37,9 @@ export const initialState: ItemManagerState = {
   sortOrder: 0,
   parentFolders: [], //need id, name
   isItemList: false,
-  // partList: PartViewModel[];
+  partList: [],
+  partFilters: [],
+  selectedFilter: null,
   childFolders:[],
   takeoffLists: [],
   activeArea: null,
@@ -51,7 +55,10 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         id: action.payload.id,
         name: action.payload.name,
         childFolders: [...action.payload.childFolders],
-        parentFolders: [...action.payload.parentFolders]
+        parentFolders: [...action.payload.parentFolders],
+        partFilters: [],
+        selectedFilter: null,
+        partList: []
       };
       break;
     }
@@ -68,6 +75,29 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         childFolders: [...state.childFolders.filter(f => f.id !== action.payload.id), action.payload]
+      };
+      break;
+    }
+
+    case loadItemListSuccess.type: {
+
+      //Mocky McMockFace
+      let mockFilters = ['Copper', 'Cast Iron', 'Carbon Steel'];
+      let selectedFilter = 'Copper';
+
+      state = {
+          ...state,
+          partFilters: mockFilters,
+          selectedFilter: selectedFilter,
+          partList: [...action.payload.partList]
+      };
+      break;
+    }
+
+    case setSelectedItemFilter.type: {
+      state = {
+        ...state,
+        selectedFilter: action.payload
       };
       break;
     }

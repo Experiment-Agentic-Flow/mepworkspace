@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ItemManagerObject, Origin } from '../../models/item-manager.model';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
@@ -7,7 +7,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
@@ -16,7 +16,7 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
   templateUrl: './item-library.component.html',
   styleUrls: ['./item-library.component.scss']
 })
-export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
+export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
   @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
@@ -85,7 +85,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
 
 
   ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLibrary);
+    this.itemManagerFacade.setSelectedArea({id:'', isItemList: false, type: AreaType.ItemLibrary });
   }
 
   ngOnDestroy() {

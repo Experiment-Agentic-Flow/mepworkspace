@@ -10,12 +10,14 @@ import { ItemManagerObject } from '../../models/item-manager.model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { FormsModule } from '@angular/forms';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { EventEmitter } from '@angular/core';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { ActiveArea } from '../../models/active-area';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { ItemFilterComponent } from '../../components/item-filter/item-filter.component';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -23,6 +25,8 @@ describe('ItemManagerComponent', () => {
       childFolders$: of([]),
       currentFolderInfo$: of({}),
       activeArea$: of({}),
+      selectedItemFilter$: of({}),
+      selectedItemFilters$: of([]),
       loadFolder() {},
       saveFolder() {},
       editFolder() {}
@@ -35,6 +39,7 @@ describe('ItemManagerComponent', () => {
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
       declarations: [ ItemManagerComponent,
+        ItemFilterComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent
@@ -54,7 +59,7 @@ describe('ItemManagerComponent', () => {
 
     expect(component).toBeTruthy();
   });
- 
+
   describe('ngOnInit', () => {
     it('should call populateBreadcrumbs passing in the currentFolderInfo from the itemManagerFacade', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
@@ -62,41 +67,55 @@ describe('ItemManagerComponent', () => {
         id: "mock",
         name: "Mock Folder",
       };
+      const mockActiveArea = <ActiveArea>{
+        id: "mock",
+        type:  AreaType.ItemLibrary,
+        isItemList: false
+      }
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-
+      itemManagerFacadeStub.activeArea$ = <any>of(mockActiveArea);
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
+      component.populateNavItems = jasmine.createSpy('populateBreadcrumbs');
 
       fixture.detectChanges();
-      
-      expect(component.populateBreadcrumbs).toHaveBeenCalledWith(mockFolderInfo);
+
+      expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo, mockActiveArea);
     });
 
     it('should set showAddNewButton to false if the active area is Area.ItemLists ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-     
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLists);
-     
+
+      const mockActiveArea = <ActiveArea>{
+        id: "mock",
+        type:  AreaType.ItemLists,
+        isItemList: true
+      }
+      itemManagerFacadeStub.activeArea$ = <any>of(mockActiveArea);
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.showAddNewButton = true;
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
-     
+      component.populateNavItems = jasmine.createSpy('populateBreadcrumbs');
+
       fixture.detectChanges();
       expect(component.showAddNewButton).toEqual(false);
     });
 
     it('should set showAddNewButton to true if the active area is NOT Area.ItemLists ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-     
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
-     
+      const mockActiveArea = <ActiveArea>{
+        id: "mock",
+        type:  AreaType.ItemLibrary,
+        isItemList: false
+      }
+      itemManagerFacadeStub.activeArea$ = <any>of(mockActiveArea);
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.showAddNewButton = false;
-      component.populateBreadcrumbs = () => {};
-     
+      component.populateNavItems = jasmine.createSpy('populateBreadcrumbs');
+
       fixture.detectChanges();
       expect(component.showAddNewButton).toEqual(true);
     });
@@ -105,7 +124,7 @@ describe('ItemManagerComponent', () => {
   it('populateBreadcrumbs should populate breadcrumbArray from parentFolders', () => {
     const fixture = TestBed.createComponent(ItemManagerComponent);
     const component = fixture.componentInstance;
-
+    const selectedArea: ActiveArea = {id: '', isItemList: false, type:  AreaType.TakeoffLists};
     const mockFolderInfo = <ItemManagerObject>{
       id: "mock",
       name: "Mock Folder",
@@ -128,9 +147,9 @@ describe('ItemManagerComponent', () => {
         }
       ]
     };
-    
+
     component.breadcrumbArray = [];
-    component.populateBreadcrumbs(mockFolderInfo);
+    component.populateNavItems(mockFolderInfo, selectedArea);
 
     expect(component.breadcrumbArray.length).toEqual(3);
 
@@ -157,11 +176,25 @@ describe('ItemManagerComponent', () => {
       };
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      
+
       component.activeComponent = null;
       component.onActivate(childComponent);
 
       expect(component.activeComponent).toEqual(<any>childComponent);
+    });
+
+    it('should set the activeElement to the child Component itemSelected when the itemSelected is fired on the child component', () => {
+      const childComponent = {
+        itemSelected: new EventEmitter()
+      };
+
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeElement = '';
+
+      component.onActivate(childComponent);
+      childComponent.itemSelected.emit('new active element');
+      expect(component.activeElement).toEqual('new active element');
     });
   });
 
@@ -170,7 +203,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        editItem() {}      
+        editItem() {}
       };
 
       component.activeComponent.editItem = jasmine.createSpy('editItem');
@@ -185,7 +218,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        deleteItem() {}      
+        deleteItem() {}
       };
 
       component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
@@ -202,7 +235,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        editItem() {}      
+        editItem() {}
       };
 
       component.activeComponent.addItem = jasmine.createSpy('addItem');
@@ -219,7 +252,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        editItem() {}      
+        editItem() {}
       };
 
       component.activeComponent.addItem = jasmine.createSpy('addItem');
