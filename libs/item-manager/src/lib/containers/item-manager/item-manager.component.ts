@@ -30,23 +30,27 @@ export class ItemManagerComponent implements OnInit {
   activeComponent: ItemManagerChildComponent;
   _activeFolderInfo$: any;
   selectedItemId$ : Observable<string>;
+  itemFilters : string[];
+  selectedFilter :string;
+  header: string = null;
+  _mockNavDataItems: NavigationElement[] = [
+    {
+      path: '/itemmanager',
+      name: this.translocoService.translate('sidebar.itemLibrary'),
+      area: AreaType.ItemLibrary,
+      childElements: []
+    },
+    {
+      path: 'takeofflists',
+      name: this.translocoService.translate('sidebar.takeoffLists'),
+      area: AreaType.TakeoffLists,
+      childElements: []
+    }
+  ];
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
-    this.navDataItems = [
-      {
-        path: '/itemmanager',
-        name: this.translocoService.translate('sidebar.itemLibrary'),
-        area: AreaType.ItemLibrary,
-        childElements: []
-      },
-      {
-        path: 'takeofflists',
-        name: this.translocoService.translate('sidebar.takeoffLists'),
-        area: AreaType.TakeoffLists,
-        childElements: []
-      }
-    ];
 
+    this.navDataItems = this._mockNavDataItems;
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
   }
 
@@ -56,8 +60,29 @@ export class ItemManagerComponent implements OnInit {
       this.itemManagerFacade.activeArea$
     ]).subscribe(([currentFolder, activeArea]) => {
       this.showAddNewButton = activeArea && activeArea.type !== AreaType.ItemLists;
-      this.populateBreadcrumbs(currentFolder, activeArea);
+      this.populateNavItems(currentFolder, activeArea);
     });
+
+    this.itemManagerFacade.selectedItemFilters$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(selectedItemFilters => {
+        if(selectedItemFilters && selectedItemFilters.length >0){
+          this.navDataItems = [];
+          this.itemFilters = selectedItemFilters;
+        }
+        else{
+          this.navDataItems = this._mockNavDataItems;
+          this.itemFilters = [];
+        }
+
+
+      });
+
+      this.itemManagerFacade.selectedItemFilter$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(selectedItemFilter => {
+        this.selectedFilter = selectedItemFilter;
+      });
 
     // this.itemManagerFacade.currentFolderInfo$
     //   .pipe(takeWhile(() => this.alive))
@@ -81,10 +106,12 @@ export class ItemManagerComponent implements OnInit {
 
   ngOnDestroy() {
     this.alive = false;
+    this._activeFolderInfo$.unsubscribe();
   }
 
-  populateBreadcrumbs(itemManagerObject: ItemManagerObject, activeArea: ActiveArea) {
+  populateNavItems(itemManagerObject: ItemManagerObject, activeArea: ActiveArea) {
     let crumbs = [];
+    this.header = null;
     for (let i = itemManagerObject.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
         name: itemManagerObject.parentFolders[i].name,
@@ -98,6 +125,7 @@ export class ItemManagerComponent implements OnInit {
     if (activeArea && activeArea.isItemList) {
       let child = itemManagerObject.childFolders.find(x => x.id === activeArea.id);
       if (child) {
+        this.header = child.name;
         crumbs.push({ name: child.name, path: '' });
       }
     }
@@ -119,6 +147,10 @@ export class ItemManagerComponent implements OnInit {
 
   newItemListButtonClick() {
     this.activeComponent.addItem('itemList');
+  }
+
+  setSelectedFilter($event) {
+    this.itemManagerFacade.setSelectedItemFilter($event);
   }
 
   setSelectedNavSideBarItem($event) {
