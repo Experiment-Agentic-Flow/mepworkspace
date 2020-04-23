@@ -9,7 +9,7 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
-  "statusLabel": "Status",
+  "statusLabel": "Status",  
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -547,7 +547,8 @@
     "installType": "Install Type",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
-    "takeoffLists": "Takeoff Lists"
+    "takeoffLists": "Takeoff Lists",
+    "startTypingToFilter": "Start typing to filter"
   },
   "sidebar": {
     "itemLibrary": "Item Library",

@@ -2,12 +2,13 @@
 
   <dx-tree-list
     #itemsListView
+    height="calc(100vh - 184px)"
     id="items"
     [dataSource]="items"
     keyExpr="id"
     [showRowLines]="true"
     focusedRowEnabled="true">
-    <dxo-sorting mode="none"></dxo-sorting>
+    <dxo-sorting mode="none"></dxo-sorting>    
     <dxo-row-dragging
       [onDragChange]="onDragChange"
       [onReorder]="onReorder"
@@ -21,4 +22,16 @@
     <dxi-column dataField="manufacturer" caption="{{t('manufacturer')}}" width="17%"></dxi-column>
   </dx-tree-list>
 
+  <div class="footer">
+    <div id="input_container">
+      <dx-text-box
+        valueChangeEvent="keyup"
+        class="searchAuditTextBoxFullScreen"
+        id="takeoffListFilterBox"
+        [placeholder]="t('startTypingToFilter')"
+        mode="search"
+      >
+      </dx-text-box>
+    </div>
+  </div>
 </div>
