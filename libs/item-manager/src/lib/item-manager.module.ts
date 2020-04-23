@@ -9,8 +9,8 @@ import { ItemManagerEffects } from './+state/item-manager/item-manager.effects';
 import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ShareModule, ItemListComponent } from '@hcworkspace/share';
-import { DxPopupModule, DxTreeListModule } from 'devextreme-angular';
+import { ShareModule } from '@hcworkspace/share';
+import { DxPopupModule, DxTreeListModule, DxTextBoxModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
@@ -73,7 +73,8 @@ export const itemManagerRoutes: Routes = [
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
     FormsModule,
-    RouterModule
+    RouterModule,
+    DxTextBoxModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
   declarations: [
