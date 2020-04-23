@@ -16,7 +16,7 @@
         <span title="{{item.itemName}}">{{item.itemName}}</span>
       </ng-template>
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">
-        <input type="text" maxlength="100" [(ngModel)]="cell.value" />
+        <input type="text" maxlength="100" class="txtInput" placeholder="Type to add item..." [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
@@ -82,4 +82,8 @@
       </ng-template>
     </wj-flex-grid-column>
   </wj-flex-grid>
+  <div class="grid-actions-pane">
+    I'm a bottom pane!
+  </div>
 </div>
+
