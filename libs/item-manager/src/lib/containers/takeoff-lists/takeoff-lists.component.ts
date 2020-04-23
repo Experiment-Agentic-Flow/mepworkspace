@@ -43,4 +43,8 @@ export class TakeoffListsComponent implements OnInit, ItemManagerChildComponent,
   public deleteItem(): void {
     //Todo
   }
+
+  public resetItem(): void {
+    //Todo
+  }
 }

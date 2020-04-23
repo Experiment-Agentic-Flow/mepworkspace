@@ -94,7 +94,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   handleWindowClick = (event) => {
-    if (!this.modal.visible) {
+    if (this.modal && !this.modal.visible) {
       this.isWindowClick = true;
       this.resetActiveElement();
     }
@@ -349,5 +349,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
 
   deleteItem() {
     this.isBenignClick = true;
+  }
+
+  resetItem() {
+    this.resetActiveElement(true);
   }
 }

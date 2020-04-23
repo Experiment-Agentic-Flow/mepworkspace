@@ -133,6 +133,10 @@ export class ItemManagerComponent implements OnInit {
     this.breadcrumbArray = crumbs;
   }
 
+  addNewButtonClick() {
+    this.activeComponent.resetItem();
+  }
+
   editButtonClick() {
     this.activeComponent.editItem();
   }
