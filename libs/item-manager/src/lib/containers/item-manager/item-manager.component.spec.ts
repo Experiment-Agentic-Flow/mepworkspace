@@ -15,6 +15,8 @@ import { EventEmitter } from '@angular/core';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
     const itemManagerFacadeStub = <any>{
@@ -32,8 +34,8 @@ describe('ItemManagerComponent', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule],
-      declarations: [ItemManagerComponent,
+      imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
+      declarations: [ ItemManagerComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent
