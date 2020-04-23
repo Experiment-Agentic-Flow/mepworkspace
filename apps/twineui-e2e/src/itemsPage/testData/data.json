@@ -29,11 +29,12 @@
   "buttonText": {
     "addItem": "ADD ITEM"
   },
-
   "errorString": {
     "duplicateItemCode": "Duplicate Item Codes are not permitted"
   },
   "inputText": {
+    "wbsTextInputValidSearchTerm": "FORMAT",
+    "wbsSingleCharSearchTerm": "U", 
     "unitsValidInput": "sq",
     "unitsInValidInput": "HHH"
   }

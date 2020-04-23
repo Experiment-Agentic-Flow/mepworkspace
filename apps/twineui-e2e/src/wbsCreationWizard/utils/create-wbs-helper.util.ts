@@ -34,4 +34,14 @@ export class CreateNewWBSUtil {
     });
   };
 
+  public async createRequiredNoOfWBSesAndEnableTableSharing(noOfWBSes: number, levelsToBeApplied: number, setsToBeDefined: number = 0, noOfChildsToBeAddedUnderAParent: number = 0) {
+    for (let i = 0; i < noOfWBSes; i++) {
+      await this.createNewWBS(levelsToBeApplied);
+      await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(setsToBeDefined, levelsToBeApplied, noOfChildsToBeAddedUnderAParent);
+      await wbsItemsPage.clickGearIcon();
+      await wbsItemsPage.clickTableSharingToggle();
+      await navigateToSLTFromWBSUtil.clickBreadcrumb();
+    };
+  };
+
 };
