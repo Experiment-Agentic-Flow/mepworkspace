@@ -49,6 +49,8 @@ export class DrawingListComponent implements OnInit {
       // Don't replace the currently editing drawing when the list of drawings is refreshed
       return this.currentlyEditingDrawing$.value && drawing.id === this.currentlyEditingDrawing$.value.id ? this.currentlyEditingDrawing$.value : new DrawingListModel(drawing)
     }) : [];
+    //!!!
+    // this.drawingModels = this.generateDummyDrawingModels();
 
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
@@ -142,7 +144,7 @@ export class DrawingListComponent implements OnInit {
     ).toPromise();
     this.showBusy$.next(false);
 
-    if(!canDeleteDrawing) {
+    if (!canDeleteDrawing) {
       alert(
         'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
         'Remove Drawing');
@@ -158,7 +160,36 @@ export class DrawingListComponent implements OnInit {
         showTitle: true
       }).show();
 
-      if(await confirmDelete) { this.drawingsFacade.deleteDrawing(drawing.id); }
+      if (await confirmDelete) { this.drawingsFacade.deleteDrawing(drawing.id); }
     }
+  }
+
+  generateDummyDrawingModels(): DrawingListModel[] {
+    const result: DrawingListModel[] = [];
+    for (let i = 1; i <= 25; i++) {
+      const dwg: Drawing = {
+        id: i.toString(),
+        userId: 'user-id1',
+        name: 'Drawing ' + i.toString(),
+        originalFileName: 'simple.pdf',
+        imagePath: 'simple.pdf',
+        thumbnailPath: 'simple.pdf',
+        estimateId: 'est-id1',
+        scaleId: 'scale-id1',
+        rotation: 0,
+        drawingStatus: 'Complete',
+        pageNumber: 1,
+        order: 1,
+        isConverting: false,
+        createdDate: '2020-04-23',
+        scale: undefined,
+        isDigitalDrawing: true,
+        isNoDrawing: false
+      }
+
+      const dwgListModel = new DrawingListModel(dwg);
+      result.push(dwgListModel);
+    }
+    return result;
   }
 }
