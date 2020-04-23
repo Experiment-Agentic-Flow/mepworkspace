@@ -49,3 +49,10 @@
 }
 
 
+.takeoff-list{
+  height: calc(100% - 184px);
+}
+
+::ng-deep .dx-freespace-row {  
+  height: 0px !important;  
+}  
