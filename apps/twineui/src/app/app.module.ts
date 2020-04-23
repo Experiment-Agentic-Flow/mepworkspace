@@ -57,6 +57,8 @@ import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
+import { SettingsServiceModule } from '@hcworkspace/settings-service';
+import { settingsServiceConfig } from './module-configs/settings-service-config';
 import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
 import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
 import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
@@ -116,6 +118,7 @@ const env = browserWindow['__environment'] || {}
     FeatureToggleModule,
     MepauthenticateModule.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
+    SettingsServiceModule.forRoot(settingsServiceConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,

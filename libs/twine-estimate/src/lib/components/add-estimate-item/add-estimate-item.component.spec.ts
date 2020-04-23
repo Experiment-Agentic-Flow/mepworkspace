@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, SettingsServiceFacade } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { ElementRef } from '@angular/core';
@@ -47,7 +47,8 @@ describe('AddEstimateItemComponent', () => {
       loadAllSystemWbses() { },
       selectWbsTypes() { },
       deleteWbsType() { },
-      updateWbsType() { }
+      updateWbsType() { },
+      clearWbsItemsState() { }
     };
 
     const costLibraryServiceStub = <any>{
@@ -65,6 +66,13 @@ describe('AddEstimateItemComponent', () => {
       loadAll() { },
       costLibrariesWithCostCenters: () => { }
     };
+
+    const settingsServiceFacade = <any>{
+      get userAppData$() {
+        return of({});
+      },
+      saveUserAppSettings: () => { }
+    }
 
     TestBed.configureTestingModule({
       imports: [
@@ -93,7 +101,8 @@ describe('AddEstimateItemComponent', () => {
         },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: TwinePersistConfigService, useValue: {} },
-        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub }
+        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
+        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
       ]
     }).compileComponents();
   }));
@@ -273,12 +282,12 @@ describe('AddEstimateItemComponent', () => {
     component.allWbsTypes.push(wbsType);
     component.wbsTypes=[];
     component.estimateCostLibraryChanged('1@2');
-    expect(component.selectedWbsTypeId).toBe('1');
+    expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
     expect(selectWbsTypes).toHaveBeenCalledWith('2');
 
     //estimateWbsChanged
     component.estimateWbsChanged(undefined);
-    expect(component.selectedWbsTypeId).toBe(undefined);
+    expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe(undefined);
     component.clear();
     component.initialize();
     // spyOn(document, 'getElementById').and.callFake(arg =>{
@@ -287,14 +296,14 @@ describe('AddEstimateItemComponent', () => {
     //   }
     // });
     // component.initialize();
-    component.selectedWbsTypeId = '1';
+    component.addEstimateItemUserAppData.selectedWbsTypeId = '1';
     component.estimateWbsChanged('1', true);
-    expect(component.selectedWbsTypeId).toBe('1');
+    expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
     fixture.detectChanges();
 
-    component.selectedWbsTypeId = '1';
+    component.addEstimateItemUserAppData.selectedWbsTypeId = '1';
     component.estimateWbsChanged('1', false);
-    expect(component.selectedWbsTypeId).toBe('1');
+    expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
   });
 
   it('should check ngOnInit - AllCostLibraries and AllSystemWbses', () => {
@@ -322,15 +331,15 @@ describe('AddEstimateItemComponent', () => {
     component.estimateCostLibraryChanged(costLibraries[1].id);
     fixture.detectChanges();
 
-    component.selectedCostLibraryId = '1';
+    component.addEstimateItemUserAppData.selectedCostLibraryId = '1';
     component.estimateCostLibraryChanged(costLibraries[0].id);
 
     component.costLibraries = costLibraries;
-    component.selectedCostLibraryId = '4';
+    component.addEstimateItemUserAppData.selectedCostLibraryId = '4';
     component.estimateCostLibraryChanged('3@5');
 
     component.costLibraries = costLibraries;
-    component.selectedCostLibraryId = '3';
+    component.addEstimateItemUserAppData.selectedCostLibraryId = '3';
     component.allWbsTypes = [];
     let wbsType = new WbsTypeDto();
     wbsType.id = '3';
