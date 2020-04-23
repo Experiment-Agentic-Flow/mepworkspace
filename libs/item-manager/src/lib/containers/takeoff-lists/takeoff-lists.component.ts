@@ -76,7 +76,19 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
     this.modalParameters.input = null;
   }
 
-  selectTakeOffList(takeoffList: TakeoffList) {
-    this.itemManagerFacade.setSelectedItem(takeoffList ? takeoffList.id : undefined);
+  selectTakeOffList(takeOffList: TakeoffList){
+    this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
+  }
+
+  public addItem(itemType): void {
+    //Todo
+  }
+
+  public editItem(): void {
+    //Todo
+  }
+
+  public deleteItem(): void {
+    //Todo
   }
 }

@@ -19,6 +19,6 @@
     [visible]="modalParameters" (onHidden)="onModalHidden($event)"
 >
   <div *dxTemplate="let data of 'content'">
-    <mep-item-manager-modal [data]="modalParameters"></mep-item-manager-modal>
+    <mep-item-manager-modal id="modalPopup" [data]="modalParameters"></mep-item-manager-modal>
   </div>
 </dx-popup>

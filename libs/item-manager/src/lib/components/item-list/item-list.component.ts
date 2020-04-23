@@ -1,6 +1,7 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, EventEmitter } from '@angular/core';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { ActiveArea } from '../../models/active-area';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import * as wjcCore from '@grapecity/wijmo';
 
 @Component({
@@ -8,8 +9,9 @@ import * as wjcCore from '@grapecity/wijmo';
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.scss']
 })
-export class ItemManagerListComponent implements OnInit, AfterViewInit {
+export class ItemManagerListComponent implements OnInit, AfterViewInit, ItemManagerChildComponent {
 
+  itemSelected: EventEmitter<any> = new EventEmitter();
   data = [];
 
   mockData = [
@@ -275,6 +277,7 @@ export class ItemManagerListComponent implements OnInit, AfterViewInit {
 
   constructor(private itemManagerFacade: ItemManagerFacade) {
 
+    itemManagerFacade.setSelectedArea(ActiveArea.ItemLists);
     this.collectionView = new wjcCore.CollectionView(this.mockData);
     this.collectionView.newItemCreator = function() {
       return {
@@ -297,10 +300,21 @@ export class ItemManagerListComponent implements OnInit, AfterViewInit {
     };
   }
 
+
+
+  editItem() {
+    throw new Error("Method not implemented.");
+  }
+  addItem(itemType: any) {
+    throw new Error("Method not implemented.");
+  }
+  deleteItem() {
+    throw new Error("Method not implemented.");
+  }
+
   ngAfterViewInit(): void {
     this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLists);
   }
-
   ngOnInit() {
   }
 }
