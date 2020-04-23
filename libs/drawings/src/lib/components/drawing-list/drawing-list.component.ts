@@ -1,13 +1,12 @@
-import { Component, Input, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
-import { confirm, custom, alert } from 'devextreme/ui/dialog';
+import { custom, alert } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
-import { ReplaySubject, Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
-import { tap, switchMap, delay, take } from 'rxjs/operators';
-import { FormGroup, FormControl, Validators, NgForm } from '@angular/forms';
+import { Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
+import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -29,8 +28,7 @@ export class DrawingListComponent implements OnInit {
   hasImageLoaded = false;
   allowReordering$: Observable<boolean>;
 
-  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {
-  }
+  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
 
   ngOnInit(): void {
     const isConverting$ = this.allDrawings$.pipe(
@@ -44,13 +42,10 @@ export class DrawingListComponent implements OnInit {
 
   @Input()
   set drawings(drawings: Drawing[]) {
-
     this.drawingModels = drawings ? drawings.map(drawing => {
       // Don't replace the currently editing drawing when the list of drawings is refreshed
       return this.currentlyEditingDrawing$.value && drawing.id === this.currentlyEditingDrawing$.value.id ? this.currentlyEditingDrawing$.value : new DrawingListModel(drawing)
     }) : [];
-    //!!!
-    // this.drawingModels = this.generateDummyDrawingModels();
 
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
@@ -106,7 +101,6 @@ export class DrawingListComponent implements OnInit {
   }
 
   itemReordered(e: { fromIndex: number, toIndex: number, itemData: DrawingListModel }) {
-
     // Get a reference point so we can determine where the drawing has moved in relation to the overall list of ordered drawings.
     const listDrawings: DrawingListModel[] = this.drawingsDataSource.items();
     const orderedDrawings = this.drawingModels.filter(x => !x.isConverting).sort((a: DrawingListModel, b: DrawingListModel) => a.order - b.order);
@@ -137,7 +131,6 @@ export class DrawingListComponent implements OnInit {
   }
 
   async deleteDrawing(drawing: DrawingListModel) {
-
     this.showBusy$.next(true);
     const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(
       take(1),
@@ -162,34 +155,5 @@ export class DrawingListComponent implements OnInit {
 
       if (await confirmDelete) { this.drawingsFacade.deleteDrawing(drawing.id); }
     }
-  }
-
-  generateDummyDrawingModels(): DrawingListModel[] {
-    const result: DrawingListModel[] = [];
-    for (let i = 1; i <= 25; i++) {
-      const dwg: Drawing = {
-        id: i.toString(),
-        userId: 'user-id1',
-        name: 'Drawing ' + i.toString(),
-        originalFileName: 'simple.pdf',
-        imagePath: 'simple.pdf',
-        thumbnailPath: 'simple.pdf',
-        estimateId: 'est-id1',
-        scaleId: 'scale-id1',
-        rotation: 0,
-        drawingStatus: 'Complete',
-        pageNumber: 1,
-        order: 1,
-        isConverting: false,
-        createdDate: '2020-04-23',
-        scale: undefined,
-        isDigitalDrawing: true,
-        isNoDrawing: false
-      }
-
-      const dwgListModel = new DrawingListModel(dwg);
-      result.push(dwgListModel);
-    }
-    return result;
   }
 }
