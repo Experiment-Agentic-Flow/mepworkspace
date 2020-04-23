@@ -80,7 +80,7 @@ export class AppComponent implements OnInit {
     localStorage.clear();
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
-      filter(token => token !== null),
+      filter(token => token != null && token.accessToken != null && token.accessToken.trim() != ""),
       withLatestFrom(this.authFacade.isLogRocketEnabled$),
       watch('LR setup')
     ).subscribe(([x, lr]) => {
