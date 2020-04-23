@@ -1,8 +1,8 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
-import {fromEvent, Observable, of} from 'rxjs';
-import {filter, map, switchMap, takeWhile, tap} from 'rxjs/operators';
+import { fromEvent, Observable } from 'rxjs';
+import { filter, map, takeWhile } from 'rxjs/operators';
 import { ActiveArea } from '../../models/active-area';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
@@ -77,6 +77,7 @@ export class ItemManagerComponent implements OnInit, AfterViewInit {
           }
         });
   }
+
   onActivate(componentReference) {
     this.activeComponent = componentReference;
   }
@@ -99,6 +100,10 @@ export class ItemManagerComponent implements OnInit, AfterViewInit {
 
   editButtonClick() {
     this.activeComponent.editItem();
+  }
+
+  addNewClicked(addOption?: string) {
+    this.activeComponent.addItem(addOption);
   }
 
   deleteButtonClick() {

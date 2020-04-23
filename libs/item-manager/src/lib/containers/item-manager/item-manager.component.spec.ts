@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
@@ -23,12 +23,13 @@ describe('ItemManagerComponent', () => {
       childFolders$: of([]),
       currentFolderInfo$: of({}),
       activeArea$: of({}),
-      loadFolder() {},
-      saveFolder() {},
-      editFolder() {}
+      loadFolder() { },
+      saveFolder() { },
+      editFolder() { },
+      setSelectedArea() { },
     };
 
-    const regionServiceStub = <any> {
+    const regionServiceStub = <any>{
       region$: of()
     }
 
@@ -42,7 +43,7 @@ describe('ItemManagerComponent', () => {
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-        { provide: MepFeatureApi, useFactory: () => regionServiceStub}
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
     .compileComponents();
@@ -55,59 +56,115 @@ describe('ItemManagerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('constructor', () => {
-    it('should set showAddNewButtonWithDropDown$ and showAddNewButtonNoDropDown$ to false if the active area is Area.ItemLists ', () => {
+  describe('Add New Button', () => {
+    it('should be hidden when the active area is Item Lists', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLists);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
       const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
-
-      const noDropEmissions = [];
-      component.showAddNewButtonNoDropDown$.subscribe(v => noDropEmissions.push(v));
-
-      const withDropEmissions = [];
-      component.showAddNewButtonNoDropDown$.subscribe(v => withDropEmissions.push(v));
 
       fixture.detectChanges();
-      expect(noDropEmissions).toEqual([false]);
-      expect(withDropEmissions).toEqual([false]);
-    });
+      tick(10);
+      fixture.detectChanges();
 
-    it('should set showAddNewButtonWithDropDown$ to true if the active area is Area.ItemLibrary ', () => {
+      const addNewButton = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNew');
+      expect(addNewButton).toBeNull();
+    }));
+
+    it('should have a dropdown when the active area is Item Library ', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-
       itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
-
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
       const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
-
-      const withDropEmissions = [];
-      component.showAddNewButtonWithDropDown$.subscribe(v => withDropEmissions.push(v));
 
       fixture.detectChanges();
-      expect(withDropEmissions).toEqual([true]);
-    });
+      tick(10);
+      fixture.detectChanges();
 
-    it('should set showAddNewButtonNoDropDown$ to true if the active area is Area.TakeoffLists', () => {
+      const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
+      expect(addNewDropDown).not.toBeNull();
+    }));
+
+    it('should NOT have a dropdown when the active area is Takeoff Lists', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-
       itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.TakeoffLists);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ addItem(){} }
+
+      fixture.detectChanges();
+      tick(10);
+      fixture.detectChanges();
+
+      const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
+      expect(addNewDropDown).toBeNull();
+    }));
+
+    it('should call addItem on the active component when clicked and the active area is Takeoff Lists', fakeAsync(async () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.TakeoffLists);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        addItem: jasmine.createSpy('addItem')
+      };
+
+      fixture.detectChanges();
+      tick(50);
+      fixture.detectChanges();
+
+      const addNewButton = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNew');
+      addNewButton.click();
+      fixture.detectChanges();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalled();
+    }));
+
+    it('should call addItem on the active component with the list option "folder"', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
-
-      const noDropEmissions = [];
-      component.showAddNewButtonNoDropDown$.subscribe(v => noDropEmissions.push(v));
+      component.activeComponent = <any>{
+        addItem: jasmine.createSpy('addItem')
+      };
 
       fixture.detectChanges();
-      expect(noDropEmissions).toEqual([true]);
-    });
+      tick(50);
+      fixture.detectChanges();
+
+      const addNewFolder = fixture.debugElement.nativeElement.querySelector('#addNewFolderOption');
+      addNewFolder.click();
+      fixture.detectChanges();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('folder');
+    }));
+
+    it('should call addItem on the active component with the list option "itemList"', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
+
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        addItem: jasmine.createSpy('addItem')
+      };
+
+      fixture.detectChanges();
+      tick(50);
+      fixture.detectChanges();
+
+      const addNewList = fixture.debugElement.nativeElement.querySelector('#addNewItemListOption');
+      addNewList.click();
+      fixture.detectChanges();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
+    }));
   });
 
   describe('ngOnInit', () => {

@@ -1,15 +1,17 @@
 import { async, TestBed } from '@angular/core/testing';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ActiveArea } from '../../models/active-area';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
-import { ItemListComponent } from '@hcworkspace/share';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+
 
 describe('TakeoffListsComponent', () => {
 
@@ -22,7 +24,7 @@ describe('TakeoffListsComponent', () => {
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return {}; },
-      translate(item){ return item},
+      translate(item) { return item},
       getActiveLang() { return "" },
       config: {
         availableLangs: ['en-GB', 'en-US'],
@@ -34,14 +36,14 @@ describe('TakeoffListsComponent', () => {
 
     TestBed.configureTestingModule({
       imports:[
-        TranslocoTestingModule, 
-        DxPopupModule, 
-        FormsModule 
+        DxPopupModule,
+        FormsModule,
+        TranslocoTestingModule
       ],
-      declarations: [ 
-        TakeoffListsComponent, 
+      declarations: [
+        TakeoffListsComponent,
         ItemManagerModalComponent,
-        MockComponent(ItemListComponent)
+        MockComponent(GridViewComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
@@ -53,7 +55,7 @@ describe('TakeoffListsComponent', () => {
   }));
 
   beforeEach(() => {
- 
+
   });
 
   it('should create', () => {
@@ -63,32 +65,30 @@ describe('TakeoffListsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('submitButtonIsEnabled', () => {
+  describe('Modal Submit Button', () => {
 
-    it('should return false if input is null or only empty/whitespace', () => {
+    it('should be disabled if there is no input or only empty/whitespace', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       var test1 = component.submitButtonIsEnabled(null);
       var test2 = component.submitButtonIsEnabled("");
-      var test3 = component.submitButtonIsEnabled("            ");
+      var test3 = component.submitButtonIsEnabled("  ");
 
       expect(test1).toEqual(false);
       expect(test2).toEqual(false);
       expect(test3).toEqual(false);
     });
 
-    it('should return true if input is not null or not only empty/whitespace', () => {
+    it('should be enabled when there is input and not only empty/whitespace', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-      var test1 = component.submitButtonIsEnabled("null");
-      var test2 = component.submitButtonIsEnabled("____");
-      var test3 = component.submitButtonIsEnabled(" name trim front");
-      var test4 = component.submitButtonIsEnabled("name trim end     ");
+      var test1 = component.submitButtonIsEnabled("____");
+      var test2 = component.submitButtonIsEnabled(" name trim front");
+      var test3 = component.submitButtonIsEnabled("name trim end     ");
 
       expect(test1).toEqual(true);
       expect(test2).toEqual(true);
       expect(test3).toEqual(true);
-      expect(test4).toEqual(true);
     });
   });
 
@@ -97,22 +97,22 @@ describe('TakeoffListsComponent', () => {
     it('should set the modal parameters', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-          
+
       component.addItem('');
 
       expect(component.modalParameters.action).toEqual("create");
       expect(component.modalParameters.type).toEqual("");
-      expect(component.modalParameters.title).toEqual("itemManager.createTakeoffList"); 
-      expect(component.modalParameters.label).toEqual("itemManager.takeoffListName"); 
-      expect(component.modalParameters.placeholder).toEqual("itemManager.takeoffListName");   
+      expect(component.modalParameters.title).toEqual("itemManager.createTakeoffList");
+      expect(component.modalParameters.label).toEqual("itemManager.takeoffListName");
+      expect(component.modalParameters.placeholder).toEqual("itemManager.takeoffListName");
       expect(component.modalParameters.cancel).toEqual("cancel");
       expect(component.modalParameters.submit).toEqual("itemManager.createTakeoffList");
       expect(component.modalParameters.sender).toEqual(component);
-       
+
     });
-   
+
   });
- 
+
   describe('modalCallback', () => {
     it('should call the modal instance hide method', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
@@ -122,7 +122,7 @@ describe('TakeoffListsComponent', () => {
           hide(){}
         }
       }
-      
+
       component.modal.instance.hide = jasmine.createSpy('hide');
 
       component.modalCallback({});
@@ -140,7 +140,7 @@ describe('TakeoffListsComponent', () => {
           hide(){}
         }
       }
-      
+
       component.modal.instance.hide = jasmine.createSpy('hide');
 
       component.modalHide({});
@@ -163,11 +163,12 @@ describe('TakeoffListsComponent', () => {
     });
   });
 
-  it('should display a title for the take off lists', () => {
+  it('should display a title for the take off lists', async () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
+    fixture.whenStable();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
     expect(listComponent.title).toBeDefined();
   });
 
@@ -175,30 +176,32 @@ describe('TakeoffListsComponent', () => {
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
-    expect(listComponent.listStyle).toEqual('card');
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
+    expect(listComponent.gridStyle).toEqual('card');
   });
 
-  it('should provide a list of takeoff lists', () => {
+  it('should provide a list of takeoff lists', async () => {
     const facadeStub = TestBed.get(ItemManagerFacade);
     facadeStub.takeoffLists$ = of([{ id: '1', name: 'list a'}]);
 
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
+    fixture.whenStable();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
     expect(listComponent.items).toEqual([{ id: '1', name: 'list a'}]);
   });
 
-  it('should display the name of takeoff list items', () => {
+  it('should display the name of takeoff list items', async () => {
     const facadeStub = TestBed.get(ItemManagerFacade);
     facadeStub.takeoffLists$ = of([{ id: '1', name: 'list a'}]);
 
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
+    await fixture.whenStable();
 
-    const listComponent = fixture.debugElement.query(By.directive(ItemListComponent)).injector.get(ItemListComponent);
+    const listComponent = fixture.debugElement.query(By.directive(GridViewComponent)).injector.get(GridViewComponent);
 
     expect(listComponent.displayName).toEqual('name');
   });
@@ -215,10 +218,8 @@ describe('TakeoffListsComponent', () => {
 
   it('should set the currently active area to be Takeoff Lists', () => {
     const itemManagerFacade = TestBed.get(ItemManagerFacade);
-    
-    
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    const component = fixture.componentInstance;
+
+    TestBed.createComponent(TakeoffListsComponent);
     expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.TakeoffLists);
   });
 });

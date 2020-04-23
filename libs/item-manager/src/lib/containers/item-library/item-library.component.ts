@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ItemManagerObject, Origin } from '../../models/item-manager.model';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,6 +20,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   @ViewChild("ItemLibraryModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
+  activeElement$ : Observable<string>;
 
   alive = true;
   activeElement: string;
@@ -44,11 +46,11 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     private router: Router,
     private regionService: MepFeatureApi,
     private route: ActivatedRoute) {
+    this.activeElement$ = this.itemManagerFacade.selectedItemId$;
+    this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLibrary);
   }
 
   ngOnInit() {
-
-     // where am I?
      this.regionService.region$
       .pipe(takeWhile( () => this.alive))
       .subscribe(region => {
@@ -75,7 +77,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
       else {
         this.itemManagerFacade.loadFolder("", Origin.ItemManager, this.region);
       }
-    })
+    });
 
     window.addEventListener("click", this.handleWindowClick)
   }
@@ -91,7 +93,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
       this.resetActiveElement();
     }
     event.stopPropagation();
-  }
+  };
 
   populateChildFolders(ItemManagerObject: ItemManagerObject) {
     this.childFolders = _.cloneDeep(ItemManagerObject.childFolders);
@@ -162,6 +164,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     }
 
     this.activeElement = id;
+    this.itemManagerFacade.setSelectedItem(id);
     this.itemSelected.emit(this.activeElement);
   }
 
@@ -170,6 +173,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
 
     if (force || !this.activeElementUpdated && !this.isBenignClick) {
       this.activeElement = undefined;
+      this.itemManagerFacade.setSelectedItem(undefined);
     }
     this.activeElementUpdated = false;
     this.isBenignClick = false;
