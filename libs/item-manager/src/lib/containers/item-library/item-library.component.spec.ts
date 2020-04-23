@@ -15,6 +15,7 @@ import { ItemSizeSelected } from '@hcworkspace/persist';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 
 describe('ItemLibraryComponent', () => {
 
@@ -122,10 +123,11 @@ describe('ItemLibraryComponent', () => {
       saveFolder() { },
       editFolder() { },
       setSelectedArea() { },
+      setSelectedItem() {},
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule],
+      imports: [TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
       declarations: [
         ItemLibraryComponent,
         ContentPaneComponent,
