@@ -11,7 +11,7 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'venkateshkumar_Selvarajan@trimble.com',
+        username: '',
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
@@ -130,11 +130,18 @@ exports.config = {
         // './src/**/specs/itemRow/spec15-item-duplicate-validations-test.e2e-spec.ts',
 
         /***************************** CL Settings Panel Row *****************************/
-        './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
-        './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
-        './src/**/specs/settingsPanel/spec3-cl-name-settings-panel-max-length-test.e2e-spec.ts',
-        './src/**/specs/settingsPanel/spec4-cl-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/settingsPanel/spec5-duplicate-cl-name-settings-panel-validations-test.e2e-spec.ts'
+        // './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec3-cl-name-settings-panel-max-length-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec4-cl-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec5-duplicate-cl-name-settings-panel-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec6-settings-panel-toggle-validations-test.e2e-spec.ts',
+        // './src/**/spec7-cost-center-modal-validation-test.e2e-spec.ts',
+        // './src/**/spec8-cost-center-modal-ok-buttons-test.e2e-spec.ts',
+        // './src/**/spec9-cost-center-remove-modal-validation-test.e2e-spec.ts',
+        // './src/**/spec10-cost-center-remove-modal-ok-button-validation-test.e2e-spec.ts',
+        // './src/**/spec11-wbs-remove-modal-validation-test.e2e-spec.ts',
+        // './src/**/spec12-wbs-remove-modal-ok-button-validation-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
         

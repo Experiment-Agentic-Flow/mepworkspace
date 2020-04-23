@@ -1,4 +1,4 @@
-import { element, by, protractor, browser } from "protractor";
+import { element, by, protractor, browser, promise } from "protractor";
 import { ItemsPageGlobals } from "../../globals/items-page-global";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
@@ -18,8 +18,22 @@ export class ItemsPage {
   gearPanelCLNameInput = element(by.id("name-"));
   gearPanelCLNameBar = element(by.id("name-Bar"));
   gearPanelError = element(by.className("speech-bubble speech-bubble-overlay"));
-  SharingToggle = element(by.id("toggleOnlineSwitch"));
   statusText = element(by.id("online-text"));
+  SharingToggle = element(by.id("toggleOnlineSwitch"));
+  ccStatusText = element(by.id("enabled-text"));
+  settingsPanelMultiPricingToggle = element.all(by.css("div[id='togglePricingSwitch']"));
+  confirmationBox = element(by.id("dialog-bs-confirm"));
+  confirmationBoxTitle = element(by.id("title-bs-confirm"));
+  confirmationBoxTextboxLabel = element(by.id("label-bs-confirm"));
+  confirmationBoxCancelButton = element(by.id("cancel-bs-confirmButton"));
+  confirmationBoxRemoveOkButton = element(by.id("ok-bs-confirmButton"));
+  confirmationBoxTextbox = element(by.id("logic-bs-confirm"));
+  settingsPanelCostCenterChips = element.all(by.className("chip-lite-label"));
+  costCenterChips = element.all(by.css("chip > div[id*='panelCostCenters-']"));
+  chipDeleteIcon = element.all(by.className("mat-icon notranslate twine icon-cancel mat-icon-no-color"));
+  noWBS = element(by.css("table[id*='exp-nowbstypes']"));
+
+
   addItemButton = element(by.id("add-itemButton"));
   addItemButtonText = element(by.css("button[id='add-itemButton'] > span"));
   itemCodeBar = element.all(by.css("div[id*='codeBar']"));
@@ -54,14 +68,13 @@ export class ItemsPage {
   wbsTab = element(by.css("div[class='tab-headers'] [id*='-tab2']"));
   wbsTabLabel = element.all(by.css("div[class='hierarchy-name']"));
   removeConfDialog = element(by.id("dialog-bs-confirm"));
-  costCenterChips = element.all(by.css("chip > div[id*='panelCostCenters-']"));
   costTypeTab = element(by.css("div[class='tab-headers'] [id*='-tab1']"));
   costFieldPlaceholder = element.all(by.css("div[class='nocost-text']")).get(0);
   wbsCombobox = element.all(by.className("wbs-cell"));
   wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
   wbsDropdownListItem = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
   wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='panelWbsTypes-']"));
-  
+
 
   public async getBreadCrumbCLNameText(): Promise<string> {
     return await this.bcrumbCLName.getText();
@@ -696,7 +709,7 @@ export class ItemsPage {
 
   public async getListOFAddedWBSesFromTheWBSContainer(): Promise<string[]> {
     const arr = await [];
-    await this.wbsChipText.each(async(chip) => {
+    await this.wbsChipText.each(async (chip) => {
       const text = await chip.getText();
       await arr.push(text);
     });
@@ -720,7 +733,7 @@ export class ItemsPage {
 
     else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
       return true;
-    } 
+    }
 
     else {
       return false;
@@ -798,6 +811,105 @@ export class ItemsPage {
     await this.clearCLNameGearPanel();
     await this.gearPanelCLNameInput.sendKeys(name);
     await this.getCostLibraryNameGearPanel();
+  };
+
+  public async getsettingsPanelCLSharingToggleStatus(): Promise<string> {
+    return await this.statusText.getText();
+  };
+
+  public async getCostCenterStatus(): Promise<string> {
+    return await this.ccStatusText.getText();
+  };
+
+  public async clickCostCenterToggle() {
+    await this.settingsPanelMultiPricingToggle.click();
+    await browser.sleep(2000);
+  };
+
+  public async isCostCenterConfModalDisplayed(): Promise<boolean> {
+    return await this.confirmationBox.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getConfirmCostCenterModalTitle(): Promise<string> {
+    return await this.confirmationBoxTitle.getText();
+  };
+
+  public async getConfirmCostCenterLabel(): Promise<string> {
+    return await this.confirmationBoxTextboxLabel.getText();
+  };
+
+  public async clickCostCenterModelCancelButton() {
+
+    try {
+
+      let result = await this.confirmationBox.isDisplayed();
+
+      if (result === true) {
+        await this.confirmationBoxCancelButton.click();
+      }
+
+    } catch (error) {
+
+    }
+    await browser.sleep(3000);
+  };
+
+  public async clickCostCenterModelOkButton() {
+    await this.confirmationBoxRemoveOkButton.click();
+    await browser.sleep(2000);
+  };
+
+
+  public async isOkButtonOnAddRemoveCostCenterModalEnabled(): Promise<boolean> {
+    let result = await this.confirmationBoxRemoveOkButton.getCssValue("background-color");
+
+    if (result === jsonCommon.colorCodeRgb.deleteConfirmModalOkButtonEnabled) {
+      return true;
+    }
+
+    else if (result === jsonCommon.colorCodeRgba.deleteConfirmModalOkButtonEnabled) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async getTypeCostCenterTextInputFieldValue(): Promise<string> {
+    return ItemsPageGlobals.costCenterChipText = await this.confirmationBoxTextbox.getAttribute('title');
+  };
+
+  public async getCostCenterChipText(indexNumber: number) {
+    return await this.settingsPanelCostCenterChips.get(indexNumber).getText();
+  };
+
+  public async clickChipRemoveIcon(indexNumber: number) {
+
+    try {
+
+      let result = await this.chipDeleteIcon.get(indexNumber).isDisplayed();
+
+      if (result === true) {
+        await this.chipDeleteIcon.get(indexNumber).click();
+      }
+
+    } catch (error) {
+
+    }
+    await browser.sleep(3000);
+  };
+
+  public async isNoWBSDisplayed(): Promise<boolean> {
+    return await this.noWBS.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
 }
