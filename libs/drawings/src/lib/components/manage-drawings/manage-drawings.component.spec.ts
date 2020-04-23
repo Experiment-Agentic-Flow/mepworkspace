@@ -124,7 +124,10 @@ describe('ManageDrawingComponent', () => {
     fixture.detectChanges();
 
     const saveButton = fixture.debugElement.query(By.css('[data-test="save-changes"]')).nativeElement;
-    const instance = { saveEditData: () => Promise.resolve({}) };
+    const instance = {
+      saveEditData: () => Promise.resolve({}),
+      hasEditData: () => { return false }
+    };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(['drawing1', 'drawing2']);
 
@@ -504,7 +507,8 @@ describe('ManageDrawingComponent', () => {
     const instance = {
       getDataSource: () => { },
       deleteRow() { },
-      saveEditData: () => Promise.resolve({})
+      saveEditData: () => Promise.resolve({}),
+      hasEditData: () => { return false }
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
@@ -520,34 +524,4 @@ describe('ManageDrawingComponent', () => {
     flush();
     expect(spy).toHaveBeenCalledTimes(2);
   }));
-
-  it('should ONLY save when there are no validation errors', async () => {
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = () => { }
-
-    const fixture = TestBed.createComponent(ManageDrawingsComponent);
-    fixture.detectChanges();
-
-    const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{
-      instance: {
-        saveEditData() { return Promise.resolve() }
-      }
-    };
-    subject.onSave = <any>{ emit: jasmine.createSpy('emit') }
-    fixture.detectChanges();
-
-    // Act
-    subject.isValid = false;
-    await subject.save();
-
-    subject.isValid = true;
-    await subject.save();
-
-    // Assert
-    expect(subject.onSave.emit).toHaveBeenCalledTimes(1);
-  });
-
 });
