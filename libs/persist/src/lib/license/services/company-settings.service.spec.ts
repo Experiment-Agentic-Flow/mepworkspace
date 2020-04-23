@@ -22,7 +22,7 @@ let licenseFacade: LicenseFacade = <any>{
   featureAppSettings$: EMPTY
 };
 
-fdescribe('CompanySettingsService', () => {
+describe('CompanySettingsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
@@ -148,7 +148,6 @@ fdescribe('CompanySettingsService', () => {
       };
 
       let results = [];
-      debugger;
       service.addCompanySettings(settings).subscribe(result => {
         results.push(result);
       });
