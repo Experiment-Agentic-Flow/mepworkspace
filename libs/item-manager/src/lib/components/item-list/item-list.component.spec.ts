@@ -16,10 +16,15 @@ describe('ItemManagerListComponent', () => {
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
     currentFolderInfo$: of(),
+    selectedItemFilter$: of({}),
+    selectedItemFilters$: of([]),
+    partList$: of([]),
+    activeArea$: of({}),
     loadFolder() { },
     saveFolder() { },
     editFolder() { },
     setSelectedArea() { },
+    loadItemList(listID) {}
   };
 
   beforeEach(async(() => {
