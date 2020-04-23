@@ -24,7 +24,7 @@ export class MepFeatureGuard implements CanActivate {
     // wait for session and region
     return combineLatest([this.appApi.sessionAcquired$, this.appApi.region$]).pipe(
       watch('session acquired for fetch feature flags', 60),
-      filter(([sessionAcquired, region]) => sessionAcquired && region != null),
+      filter(([sessionAcquired, region]) => sessionAcquired === true && region != null),
       switchMap(([, region]) => {
         //if region is set, fetch feature flags based on region
         if (region && region.length > 0) {
