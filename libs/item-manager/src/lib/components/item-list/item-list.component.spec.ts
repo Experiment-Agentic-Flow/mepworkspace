@@ -2,6 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { FormsModule } from "@angular/forms";
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -18,6 +20,7 @@ describe('ItemManagerListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [WjGridModule, FormsModule],
       declarations: [ItemManagerListComponent],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub }
