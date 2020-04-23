@@ -13,7 +13,7 @@
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
             <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
-              [hierarchy]="'costCenters'" [itemsSource]="costLibraries" [selectedValue]="selectedCostLibraryId"
+              [hierarchy]="'costCenters'" [itemsSource]="costLibraries" [selectedValue]="addEstimateItemUserAppData?.selectedCostLibraryIdWithCostCenter"
               [isHierarchyAvailable]="true" (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%"
               menuWidth="auto" menuHeight="auto" fontIcon="true" fontSize="12px" itemFontSize="12px"
               [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
@@ -21,7 +21,7 @@
           </div>
           <div class="col-auto dropdown">
             <bs-combo-box *ngIf="wbsTypes?.length > 0; else noWbs" [id]="'addEstimateItemWbsHierarchies'"
-              [inheritBackground]="true" [itemsSource]="wbsTypes" [selectedValue]="selectedWbsTypeId"
+              [inheritBackground]="true" [itemsSource]="wbsTypes" [selectedValue]="addEstimateItemUserAppData?.selectedWbsTypeId"
               (onItem)="estimateWbsChanged($event)" height="24px" width="100%" menuWidth="auto" menuHeight="auto"
               fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" itemFontSize="12px"
               iconSize="24px" isCssNoBorder="true">
