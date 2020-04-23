@@ -249,7 +249,7 @@ export class WbsRowComponent {
             //get child wbs items for this type
             let parentWbs = this.wbses[level - 1];
             let parentId = parentWbs.id;
-            if (parentId)
+            if (parentId && wbsType)
                 this.list = wbsType.wbses.filter(w => w.parent.id == parentId && this.wbsHasCompletePath(w));
         }
 
