@@ -15,25 +15,26 @@ import { EventEmitter } from '@angular/core';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of({}),
       activeArea$: of({}),
-      loadFolder() { },
-      saveFolder() { },
-      editFolder() { },
-      setSelectedArea() { },
+      loadFolder() {},
+      saveFolder() {},
+      editFolder() {}
     };
 
-    const regionServiceStub = <any>{
+    const regionServiceStub = <any> {
       region$: of()
     }
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule],
-      declarations: [ItemManagerComponent,
+      imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
+      declarations: [ ItemManagerComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent
@@ -41,10 +42,10 @@ describe('ItemManagerComponent', () => {
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-        { provide: MepFeatureApi, useFactory: () => regionServiceStub }
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub}
       ]
     })
-      .compileComponents();
+    .compileComponents();
   }));
 
   it('should create', () => {
@@ -189,20 +190,6 @@ describe('ItemManagerComponent', () => {
 
       expect(component.activeComponent).toEqual(<any>childComponent);
     });
-
-    it('should set the activeElement to the child Component itemSelected when the itemSelected is fired on the child component', () => {
-      const childComponent = {
-        itemSelected: new EventEmitter()
-      };
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeElement = '';
-
-      component.onActivate(childComponent);
-      childComponent.itemSelected.emit('new active element');
-      expect(component.activeElement).toEqual('new active element');
-    });
   });
 
   describe('editButtonClicked', () => {
@@ -234,8 +221,6 @@ describe('ItemManagerComponent', () => {
       expect(component.activeComponent.deleteItem).toHaveBeenCalled();
     });
   });
-
-  
 
   describe('newFolderButtonClick', () => {
     it('should call addItem on the activeComponent with the argument "folder"', () => {
@@ -288,7 +273,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       spyOn(itemManagerFacadeStub, 'setSelectedArea');
-      
+
       component.activeAreaChanged(ActiveArea.ItemLibrary);
 
       expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLibrary);

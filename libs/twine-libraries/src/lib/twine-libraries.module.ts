@@ -39,12 +39,12 @@ const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, 
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [...authGuards] },
-  { path: 'cost', component: LibrariesComponent, canActivate: [...authGuards] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [...authGuards] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [...authGuards] },
-  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate: [...authGuards] },
-  { path: 'units', component: LibrariesComponent, canActivate: [...authGuards] },
+  { path: 'cost', component: LibrariesComponent, canActivate:  [...authGuards] },
+  { path: 'costs/create', component: CreateComponent, canActivate:  [...authGuards] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate:  [...authGuards] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate:  [...authGuards] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate:  [...authGuards] },
+  { path: 'units', component: LibrariesComponent, canActivate:  [...authGuards] },
 ];
 
 @NgModule({

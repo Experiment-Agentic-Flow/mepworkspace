@@ -60,7 +60,14 @@ import { EstimatesFacade } from './+state/estimates/estimates.facade';
 import { EstimateItemsEffects } from './+state/estimate-items/estimate-items.effects';
 import { EstimateItemsFacade } from './+state/estimate-items/estimate-items.facade';
 import { ESTIMATES_FEATURE_KEY, estimatesReducer, initialEstimatesState } from './+state/estimates/estimates.reducer';
-import { ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, initialEstimateItemsState } from './+state/estimate-items/estimate-items.reducer';
+import {
+  ESTIMATEITEMS_FEATURE_KEY,
+  estimateItemsReducer,
+  initialEstimateItemsState
+} from './+state/estimate-items/estimate-items.reducer';
+import { SettingsServiceEffects } from './+state/settings-service/settings-service.effects';
+import { SettingsServiceFacade } from './+state/settings-service/settings-service.facade';
+import { SETTINGSSERVICE_FEATURE_KEY, settingsServiceReducer, initialSettingServiceState } from './+state/settings-service/settings-service.reducer';
 
 @NgModule({
   imports: [
@@ -88,7 +95,11 @@ import { ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, initialEstimateItemsSt
     EffectsModule.forFeature([EstimatesEffects]),
     StoreModule.forFeature(ESTIMATES_FEATURE_KEY, estimatesReducer, { initialState: initialEstimatesState }),
     EffectsModule.forFeature([EstimateItemsEffects]),
-    StoreModule.forFeature(ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, { initialState: initialEstimateItemsState })
+    StoreModule.forFeature(ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, {
+      initialState: initialEstimateItemsState
+    }),
+    StoreModule.forFeature(SETTINGSSERVICE_FEATURE_KEY, settingsServiceReducer),
+    EffectsModule.forFeature([SettingsServiceEffects])
   ],
   providers: [
     CostLibrariesFacade,
@@ -100,7 +111,8 @@ import { ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, initialEstimateItemsSt
     FeatureFacade,
     AppconfigFacade,
     EstimatesFacade,
-    EstimateItemsFacade
+    EstimateItemsFacade,
+    SettingsServiceFacade
   ]
 })
 export class TwinePersistModule {
