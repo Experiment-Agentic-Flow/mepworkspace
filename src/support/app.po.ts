@@ -248,13 +248,10 @@ export class AppPage {
   async getAccessToken() {
     return await this.request
       .post(
-        'https://identity.trimble.com/token?grant_type=password&username=test_oh@test.test&password=Trimble2018!&scope=openid'
+        `https://identity.trimble.com/token?grant_type=password&username=${browser.params.credentials.username}&password=${browser.params.credentials.password}&scope=openid`
       )
       .send('')
-      .set(
-        'Authorization',
-        `Basic NE80cnBVT2JfRFA0VFhpUGlNTGJNQUV3c0JjYTpMdUdGX0FRNERMZ0t4VDFuSlpKSUNEVGZlZW9h`
-      )
+      .set('Authorization', browser.params.credentials.authorizationToken)
       .set('Content-Type', 'application/x-www-form-urlencoded');
   }
 }
