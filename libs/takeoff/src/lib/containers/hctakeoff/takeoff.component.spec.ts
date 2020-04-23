@@ -321,7 +321,8 @@ describe('TakeoffComponent', () => {
   };
 
   takeoffStateServiceStub = <any>{
-    isUkLicense$: of(false)
+    isUkLicense$: of(false),
+    isEUContent$: of(false)
   };
 
   beforeEach(async(() => {

@@ -36,7 +36,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   currency: string;
-  isUkLicense: boolean;
+  isEUContent: boolean;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
   showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
@@ -88,13 +88,13 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     this.streamDrawingSelected();
     this.streamAuditTrail();
 
-    this.takeoffStateService.isUkLicense$.pipe(
+    this.takeoffStateService.isEUContent$.pipe(
       take(1)
-    ).subscribe(result => this.isUkLicense = result);
+    ).subscribe(result => this.isEUContent = result);
   }
 
   private streamDrawingSelected() {
-    
+
     combineLatest([
       this.drawingsFacade.selectedDrawing$,
       this.estimatesFacade.selectedPhysicalDrawing$,
@@ -167,7 +167,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         this.takeoffFacade.startRun(request.commandArgs, null);
         break;
       case COMMAND.updateRun:
-        this.takeoffFacade.updateRun(request.commandArgs, null, this.isUkLicense);
+        this.takeoffFacade.updateRun(request.commandArgs, null, this.isEUContent);
         break;
       case COMMAND.endRun:
         this.takeoffFacade.endNewRun(true, {

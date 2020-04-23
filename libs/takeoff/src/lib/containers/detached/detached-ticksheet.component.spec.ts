@@ -94,7 +94,7 @@ describe('DetachedTicksheetComponent', () => {
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
 
-  
+
   takeoffFacadeStub = <any>{
     loaded$: of([]),
     allTakeoff$: of([]),
@@ -131,7 +131,8 @@ describe('DetachedTicksheetComponent', () => {
   };
 
   takeoffStateServiceStub = <any>{
-    isUkLicense$: of(false)
+    isUkLicense$: of(false),
+    isEUContent$: of(false)
   };
 
   beforeEach(async(() => {
@@ -153,7 +154,7 @@ describe('DetachedTicksheetComponent', () => {
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule
       ],
-      declarations: [DetachedTicksheetComponent, 
+      declarations: [DetachedTicksheetComponent,
         MepDrawingSelectTestDoubleComponent,
         MepTicksheetTotalsTestDoubleComponent,
         MockComponent(TakeoffTicksheetComponent),
@@ -234,7 +235,7 @@ describe('DetachedTicksheetComponent', () => {
       estimatesFacade.selectedEstimateId$ = of('estimate-id');
 
       const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingFacade.selectedDrawing$ = of(null); 
+      drawingFacade.selectedDrawing$ = of(null);
 
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const subject = fixture.componentInstance;
