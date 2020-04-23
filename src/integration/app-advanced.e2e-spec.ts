@@ -6,7 +6,7 @@ import { AppPage } from '../support/app.po';
 import { browser, protractor, by, element } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-fdescribe('Element Selector Advanced', async () => {
+describe('Element Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
   const defaultTime = 1000;
