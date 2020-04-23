@@ -1,7 +1,6 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { ActiveArea } from '../../models/active-area';
 import { PartViewModel } from '../../models/item-manager.model';
 
 @Component({
