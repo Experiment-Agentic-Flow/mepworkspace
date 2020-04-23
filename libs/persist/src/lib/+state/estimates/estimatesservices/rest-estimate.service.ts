@@ -70,10 +70,10 @@ export class RestEstimateService {
   }
 
   getUniqueTakeoffForUkEstimate(estimateId: string): Observable<UniqueTakeoffs[]> {
-    return this.licenseFacade.isUkLicenseFlag$.pipe(
+    return this.licenseFacade.isEUContent$.pipe(
       take(1),
-      switchMap(isUkLicense => {
-        if(isUkLicense) {
+      switchMap(isEUContent => {
+        if(isEUContent) {
           if(this.useV2) {
             return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
           } else {

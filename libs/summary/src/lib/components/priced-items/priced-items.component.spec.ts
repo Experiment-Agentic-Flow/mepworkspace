@@ -100,6 +100,7 @@ describe('Priced items component', () => {
       sessionToken$: of({ name: "test", email: "test@test.test" }),
       currency$: of(),
       isUKLicense$: of(false),
+      isEUContent$: of(false),
       isLuckinsPriceUpdateSuccess$: of(true),
       isLuckinsPriceUpdateFailed$: of(),
       isLuckinsPriceUpdatePending$: of(),
@@ -612,12 +613,12 @@ describe('Priced items component', () => {
       expect(emissions).toEqual([false]);
     });
 
-    it('should return an observable that emits true if the price has changed and the isLuckinsPriceUpdateSuccess$ is true for UK license', () => {
+    it('should return an observable that emits true if the price has changed and the isLuckinsPriceUpdateSuccess$ is true for UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isLuckinsPriceUpdateSuccess$ = of(true);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.isUKLicense = true;
+      subject.isEUContent = true;
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
 
       const emissions = [];
@@ -625,12 +626,12 @@ describe('Priced items component', () => {
       expect(emissions).toEqual([true]);
     });
 
-    it('should return an observable that emits false if the price has changed and the isLuckinsPriceUpdateSuccess$ is false for UK license', () => {
+    it('should return an observable that emits false if the price has changed and the isLuckinsPriceUpdateSuccess$ is false for UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isLuckinsPriceUpdateSuccess$ = of(false);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.isUKLicense = true;
+      subject.isEUContent = true;
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
 
       const emissions = [];
@@ -1486,9 +1487,9 @@ describe('Priced items component', () => {
   });
 
   describe('applyPricingUpdate', () => {
-    it('should call stateService.applyPriceUpdateForLuckinsItems() when there is a UK license', () => {
+    it('should call stateService.applyPriceUpdateForLuckinsItems() when there is a UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isUKLicense$ = of(true);
+      stateService.isEUContent$ = of(true);
       const spyOnApplyPriceUpdate = spyOn(stateService, 'applyPriceUpdateForLuckinsItems');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1502,7 +1503,7 @@ describe('Priced items component', () => {
 
     it('should call summaryFacade.applyPricingUpdate when there is a US license', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isUKLicense$ = of(false);
+      stateService.isEUContent$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       const spyOnApplyPricingUpdate = spyOn(summaryFacade, 'applyPricingUpdate');
@@ -1517,9 +1518,9 @@ describe('Priced items component', () => {
     });
   });
 
-  it('should call luckinsCancelCheckForPriceUpdate on ngOnDestroy when there is a UK license', () => {
+  it('should call luckinsCancelCheckForPriceUpdate on ngOnDestroy when there is a UK/CH license', () => {
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUKLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     const spyOnCancelCheckForPriceUpdate = spyOn(stateService, 'luckinsCancelCheckForPriceUpdate');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1531,10 +1532,10 @@ describe('Priced items component', () => {
     expect(spyOnCancelCheckForPriceUpdate).toHaveBeenCalled();
   });
 
-  it('should call luckinsCheckForPriceUpdate when there is a UK license, summary is loaded and isLuckinsPriceUpdateUndefined is true', () => {
+  it('should call luckinsCheckForPriceUpdate when there is a UK/CH license, summary is loaded and isLuckinsPriceUpdateUndefined is true', () => {
     const stateService: StateService = TestBed.get(StateService);
     const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
-    stateService.isUKLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(true);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -1549,10 +1550,10 @@ describe('Priced items component', () => {
     expect(spyOnCheckForPriceUpdate).toHaveBeenCalled();
   });
 
-  it('should not call luckinsCheckForPriceUpdate when there is a UK license, summary is loaded and isLuckinsPriceUpdateUndefined is false', () => {
+  it('should not call luckinsCheckForPriceUpdate when there is a UK/CH license, summary is loaded and isLuckinsPriceUpdateUndefined is false', () => {
     const stateService: StateService = TestBed.get(StateService);
     const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
-    stateService.isUKLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(false);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -1567,10 +1568,10 @@ describe('Priced items component', () => {
     expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
   });
 
-  it('should not call luckinsCheckForPriceUpdate when there is a UK license, summary is not loaded and isLuckinsPriceUpdateUndefined is true', () => {
+  it('should not call luckinsCheckForPriceUpdate when there is a UK/CH license, summary is not loaded and isLuckinsPriceUpdateUndefined is true', () => {
     const stateService: StateService = TestBed.get(StateService);
     const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
-    stateService.isUKLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(true);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -1585,9 +1586,9 @@ describe('Priced items component', () => {
     expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
   });
 
-  it('should save and refresh summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is true', () => {
+  it('should save and refresh summary when there is a UK/CH license and isLuckinsPriceUpdateSuccess$ is true', () => {
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUKLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateSuccess$ = of(true);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -1602,9 +1603,9 @@ describe('Priced items component', () => {
     expect(spyOnSaveAndRefreshSummary).toHaveBeenCalled();
   });
 
-  it('should not save and refresh summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is false', () => {
+  it('should not save and refresh summary when there is a UK/CH license and isLuckinsPriceUpdateSuccess$ is false', () => {
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUKLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateSuccess$ = of(false);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -1619,9 +1620,9 @@ describe('Priced items component', () => {
     expect(spyOnSaveAndRefreshSummary).not.toHaveBeenCalled();
   });
 
-  it('should remove "material" option from groupPickerOptions when there is a UK license', () => {
+  it('should remove "material" option from groupPickerOptions when there is a UK/CH license', () => {
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUKLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1632,9 +1633,9 @@ describe('Priced items component', () => {
     expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(materialInfo));
   });
 
-  it('should keep "material" option in the groupPickerOptions when there is no UK license', () => {
+  it('should keep "material" option in the groupPickerOptions when there is no UK/CH license', () => {
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUKLicense$ = of(false);
+    stateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;

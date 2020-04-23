@@ -12,10 +12,10 @@ import { PersistConfig, TakeoffView, AuditTrailRecord, TakeoffViewModel, RunIncl
 })
 export class TakeoffService {
   private useV2: boolean = this.env.useTakeoffV2;
-  private isUkLicense: boolean;
+  private isEUContent: boolean;
 
   constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, licenseFacade: LicenseFacade) {
-    licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => this.isUkLicense = result);
+    licenseFacade.isEUContent$.pipe(take(1)).subscribe(result => this.isEUContent = result);
   }
 
   getAllTakeoffRecordsByDrawingId(drawingId): Observable<TakeoffView> {
@@ -95,7 +95,7 @@ export class TakeoffService {
       catalog: null
     };
 
-    if(this.isUkLicense) {
+    if(this.isEUContent) {
       // for UK items, run object is invalid if unitPrice is null or undefined
       auditTrail.unitPrice = null;
     }
