@@ -80,15 +80,4 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
     this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
   }
 
-  public addItem(itemType): void {
-    //Todo
-  }
-
-  public editItem(): void {
-    //Todo
-  }
-
-  public deleteItem(): void {
-    //Todo
-  }
 }
