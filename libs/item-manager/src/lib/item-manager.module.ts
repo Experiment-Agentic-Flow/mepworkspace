@@ -22,6 +22,7 @@ import { TakeoffListManagementGuard } from './services/takeoff-list.guard';
 import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
 import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
+import { WjGridModule, WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -74,7 +75,8 @@ export const itemManagerRoutes: Routes = [
     EffectsModule.forFeature([ItemManagerEffects]),
     FormsModule,
     RouterModule,
-    DxTextBoxModule
+    DxTextBoxModule,
+    WjGridModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
   declarations: [
