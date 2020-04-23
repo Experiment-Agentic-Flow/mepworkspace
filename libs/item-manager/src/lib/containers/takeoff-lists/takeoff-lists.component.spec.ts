@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { AreaType } from '../../models/area-type';
 import { By } from '@angular/platform-browser';
 import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
@@ -21,7 +22,7 @@ describe('TakeoffListsComponent', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [ TakeoffListsComponent, MockComponent(GridViewComponent) ],
-      providers: [ 
+      providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useValue: itemManagerFacade }
      ]
@@ -91,9 +92,9 @@ describe('TakeoffListsComponent', () => {
 
   it('should set the currently active area to be Takeoff Lists', () => {
     const itemManagerFacade = TestBed.get(ItemManagerFacade);
-    
+
     fixture = TestBed.createComponent(TakeoffListsComponent);
     component = fixture.componentInstance;
-    expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.TakeoffLists);
+    expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({id:'', isItemList: false, type: AreaType.TakeoffLists});
   });
 });
