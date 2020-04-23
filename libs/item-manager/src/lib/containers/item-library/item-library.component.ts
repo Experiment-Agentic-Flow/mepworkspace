@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ItemManagerObject, Origin } from '../../models/item-manager.model';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
@@ -16,7 +16,7 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
   templateUrl: './item-library.component.html',
   styleUrls: ['./item-library.component.scss']
 })
-export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
+export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
   @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();

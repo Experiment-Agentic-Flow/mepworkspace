@@ -13,6 +13,9 @@ export class ItemManagerFacade {
   childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
+  partList$ = this.store.pipe(select(itemManagerQuery.getPartList));
+  selectedItemFilters$ = this.store.pipe(select(itemManagerQuery.getPartFilters));
+  selectedItemFilter$ = this.store.pipe(select(itemManagerQuery.getSelectedPartFilter));
   takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
   activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
@@ -33,6 +36,10 @@ export class ItemManagerFacade {
 
   loadItemList(listId, origin, region) {
     this.store.dispatch(ItemManagerActions.loadItemList(listId, origin, region));
+  }
+
+  setSelectedItemFilter(filter: string) {
+    this.store.dispatch(ItemManagerActions.setSelectedItemFilter(filter));
   }
 
   loadTakeoffLists() {

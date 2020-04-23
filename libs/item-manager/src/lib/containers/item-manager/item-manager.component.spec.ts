@@ -72,11 +72,11 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.activeArea$ = <any>of(mockActiveArea);
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
+      component.populateNavItems = jasmine.createSpy('populateBreadcrumbs');
 
       fixture.detectChanges();
 
-      expect(component.populateBreadcrumbs).toHaveBeenCalledWith(mockFolderInfo, mockActiveArea);
+      expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo, mockActiveArea);
     });
 
     it('should set showAddNewButton to false if the active area is Area.ItemLists ', () => {
@@ -92,7 +92,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.showAddNewButton = true;
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
+      component.populateNavItems = jasmine.createSpy('populateBreadcrumbs');
 
       fixture.detectChanges();
       expect(component.showAddNewButton).toEqual(false);
@@ -110,7 +110,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.showAddNewButton = false;
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
+      component.populateNavItems = jasmine.createSpy('populateBreadcrumbs');
 
       fixture.detectChanges();
       expect(component.showAddNewButton).toEqual(true);
@@ -145,7 +145,7 @@ describe('ItemManagerComponent', () => {
     };
 
     component.breadcrumbArray = [];
-    component.populateBreadcrumbs(mockFolderInfo, selectedArea);
+    component.populateNavItems(mockFolderInfo, selectedArea);
 
     expect(component.breadcrumbArray.length).toEqual(3);
 

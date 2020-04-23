@@ -5,7 +5,7 @@ import {
   ItemManagerActionsUnion,
   loadFolderSuccess,
   loadTakeoffListsSuccess,
-  saveFolderSuccess, setActiveArea, setSelectedItem, loadItemListSuccess
+  saveFolderSuccess, setActiveArea, setSelectedItem, loadItemListSuccess, setSelectedItemFilter
 } from './item-manager.actions';
 import { ActiveArea } from '../../models/active-area';
 
@@ -19,6 +19,8 @@ export interface ItemManagerState  //get response object
   parentFolders: ItemManagerObject[]; //need id, name
   isItemList: boolean;
   partList: PartViewModel[];
+  partFilters: string[];
+  selectedFilter: string;
   childFolders: ItemManagerObject[];
   takeoffLists: TakeoffList[];
   activeArea: ActiveArea;
@@ -36,6 +38,8 @@ export const initialState: ItemManagerState = {
   parentFolders: [], //need id, name
   isItemList: false,
   partList: [],
+  partFilters: [],
+  selectedFilter: null,
   childFolders:[],
   takeoffLists: [],
   activeArea: null,
@@ -51,7 +55,10 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         id: action.payload.id,
         name: action.payload.name,
         childFolders: [...action.payload.childFolders],
-        parentFolders: [...action.payload.parentFolders]
+        parentFolders: [...action.payload.parentFolders],
+        partFilters: [],
+        selectedFilter: null,
+        partList: []
       };
       break;
     }
@@ -73,9 +80,24 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case loadItemListSuccess.type: {
+
+      //Mocky McMockFace
+      let mockFilters = ['Copper', 'Cast Iron', 'Carbon Steel'];
+      let selectedFilter = 'Copper';
+
       state = {
           ...state,
+          partFilters: mockFilters,
+          selectedFilter: selectedFilter,
           partList: [...action.payload.partList]
+      };
+      break;
+    }
+
+    case setSelectedItemFilter.type: {
+      state = {
+        ...state,
+        selectedFilter: action.payload
       };
       break;
     }
