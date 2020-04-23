@@ -378,6 +378,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   }
 
+  resetItem() {
+    
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
