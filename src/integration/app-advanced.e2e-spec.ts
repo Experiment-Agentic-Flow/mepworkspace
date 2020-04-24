@@ -35,9 +35,17 @@ describe('Element Selector Advanced', async () => {
   const dxListSelect = 'dx-list-select';
   const dxTexteditorInput = 'dx-texteditor-input';
   const browserWaitHelper = new BrowserWaitHelper();
+  const { getAddHeaderUrl } = require('chrome-modheader');
 
   beforeAll(async () => {
     page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    await browser.driver.get(
+      getAddHeaderUrl(
+        'Authorization',
+        'Bearer' + requestResponse.body.access_token
+      )
+    );
   });
 
   beforeEach(async () => {

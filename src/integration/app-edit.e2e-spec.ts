@@ -22,17 +22,25 @@ const stateDisabled = 'dx-state-disabled';
 const selectedItemClass = 'dx-list-item-selected';
 const textEditorInput = 'dx-texteditor-input';
 const defaultTime = 500;
+const { getAddHeaderUrl } = require('chrome-modheader');
 
 describe('Element Selector Edit', () => {
-  describe('Element Selector Edit - fittings category', () => {
-    beforeAll(async () => {
-      page = new AppPage();
-      await browser.driver
-        .manage()
-        .window()
-        .maximize();
-    });
+  beforeAll(async () => {
+    page = new AppPage();
+    const requestResponse = await page.getAccessToken();
+    await browser.driver.get(
+      getAddHeaderUrl(
+        'Authorization',
+        'Bearer' + requestResponse.body.access_token
+      )
+    );
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
+  });
 
+  describe('Element Selector Edit - fittings category', () => {
     beforeEach(async () => {
       await page.navigateTo(undefined, fittingTrimbleId);
       await browser.waitForAngular();
@@ -153,14 +161,6 @@ describe('Element Selector Edit', () => {
   });
 
   describe('Element Selector Edit - pipes category', () => {
-    beforeAll(async () => {
-      page = new AppPage();
-      await browser.driver
-        .manage()
-        .window()
-        .maximize();
-    });
-
     beforeEach(async () => {
       await page.navigateTo(pipeCategory, pipeTrimbleId);
       await browser.waitForAngular();
@@ -241,14 +241,6 @@ describe('Element Selector Edit', () => {
   });
 
   describe('Element Selector Edit - error handler', () => {
-    beforeAll(async () => {
-      page = new AppPage();
-      await browser.driver
-        .manage()
-        .window()
-        .maximize();
-    });
-
     using
       .cases(
         [fittingCategory, wrongTrimbleId],
