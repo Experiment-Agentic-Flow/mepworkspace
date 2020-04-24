@@ -51,12 +51,6 @@ import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
-    {
-      provide: HubConnection,
-      useValue: new HubConnectionBuilder()
-        .withUrl(environment.msdsApiUrl.concat('/hub/entities'))
-        .build()
-    },
     { provide: 'nsApiUrl', useValue: environment.nsApiUrl },
     httpLoader,
     {
