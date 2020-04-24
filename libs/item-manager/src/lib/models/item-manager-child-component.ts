@@ -6,5 +6,4 @@ export interface ItemManagerChildComponent {
   addItem(itemType): void;
   deleteItem(): void;
   itemSelected: EventEmitter<any>;
-
 }

@@ -1,0 +1,9 @@
+<div class="navigation-sidebar">
+  <ul class="nav-list">
+    <li class="nav-link" [ngClass]="{'active': filter === selectedFilter}" *ngFor="let filter of filterData">
+      <a  (click)="setActiveFilter(filter)" id={{filter}}>
+        {{filter}}
+      </a>
+    </li>
+  </ul>
+</div>

@@ -17,12 +17,14 @@
         <a class="dropdown-item" id="addNewFolderOption" (click)="addNewClicked('folder')">{{t('folder')}}</a>
         <a class="dropdown-item" id="addNewItemListOption" (click)="addNewClicked('itemList')">{{t('itemList')}}</a>
       </div>
-
       
     </div>
     
     <div class="breadcrumbs">
       <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
+    </div>
+    <div class="item-header">
+     {{selectedFilter}} {{header}}
     </div>
 
     <div class="button-container" *ngIf="selectedItemId$ | async">
@@ -33,7 +35,8 @@
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar [navData]="navDataItems"></mep-navigation-sidebar>
+      <mep-item-filter *ngIf="itemFilters" [filterData]="itemFilters" [selectedFilter]="selectedFilter" (filterSelected)="setSelectedFilter($event)"></mep-item-filter>
+      <mep-navigation-sidebar *ngIf="!itemFilters" *ngIf="navDataItems" [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
       <router-outlet (activate)="onActivate($event)"></router-outlet>
