@@ -1,7 +1,7 @@
 {
   "save": "Enregistrer",
   "cancel": "Annuler",
-  "nom": "Nom",
+  "name": "Nom",
   "edit": "Modifier",
   "remove": "Supprimer",
   "total": "Total",
@@ -9,10 +9,11 @@
   "labor": "Main d'œuvre",
   "start": "Lancer",
   "continue": "Continuer",
+  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Créer des estimations",
     "filterEstimates": "Filtrer les estimations",
-    "duplicate" : "Dupliquer",
+    "duplicate": "Dupliquer",
     "duplicateEstimate": "Dupliquer les estimations",
     "delete": "Supprimer",
     "edit": "Modifier",
@@ -23,6 +24,7 @@
     "idNumberJob": "Numéro d'identification du job (facultatif)",
     "idUsed": "Celui-ci est utilisé. Entrez un ID d'estimation unique.",
     "whatToCopy": "A copier",
+    "scheduleItems": "Schedule Items",
     "systems": "Systèmes",
     "closeoutInfo": "Informations de clôture",
     "laborUnits": "Unités de main d'œuvre",
@@ -55,7 +57,12 @@
     "createFirstEstimate": "Créer votre première estimation",
     "txtGuide": "Nous vous guiderons dans le processus de création de votre première estimation, du lancement à la clôture.",
     "txtDefine": "Tout d'abord, nous téléchargerons vos dessins et vous aiderons à définir les systèmes et les matériaux que vous utiliserez. Ensuite nous commencerons le lancement.",
-    "loggingOut": "Déconnexion..."
+    "loggingOut": "Déconnexion...",
+    "estimateIdRequired": "Estimate ID is required",
+    "noTransferButton": "Don't transfer",
+    "transferButton": "Transfer",
+    "contractManagementTransfer": "Contract Management transfer",
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
   },
   "menu": {
     "drawings": "Dessins",
@@ -64,6 +71,7 @@
     "summary": "Résumé",
     "closeout": "Clôture",
     "backToEstimates": "Retour aux estimations",
+    "itemManager": "Item Manager",
     "menu": "Menu",
     "estimateSetup": "Configuration de l'estimation",
     "scheduleItems": "Éléments du schéma"
@@ -80,6 +88,7 @@
     "laborGreater": "La main d'œuvre doit être une valeur correspondante à 0,0 ou plus",
     "laborNumber": "La main d'œuvre doit être un nombre",
     "laborARequiredValue": "La main d'œuvre est une valeur requise",
+    "template": "Hello,\n\nI would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.\n\nPlease contact me if you have any questions,\n\n{{name}}\n\n{{email}}",
     "warningBox": {
       "viewDetails": "Voir les détails",
       "hideDetails": "Cacher les détails",
@@ -94,7 +103,8 @@
     },
     "grouping": {
       "addGrouping": "Ajouter le regroupement...",
-      "clear": "Effacer"
+      "clear": "Effacer",
+      "cleargroupingQuote": "Clear quote grouping"
     },
     "grid": {
       "search": "Chercher...",
@@ -117,7 +127,9 @@
       "itemSelected": "Article(s) sélectionné(s)",
       "deselectAll": "tout désélectionner",
       "applyDiscount": "Appliquer le multiplicateur de réduction à",
-      "item": "article(s)"
+      "item": "article(s)",
+      "downloadSelectedItems": "Download Selected Items",
+      "downloadBom": "Download BOM"
     },
     "priceUpdate": {
       "pricingUpdate": "Mise à jour de la tarification",
@@ -126,6 +138,40 @@
       "updateAvailable": "Mise à jour disponible :",
       "upToDate": "Les prix sont mis à jour.",
       "updateFailed": "La mise à jour des prix a échoué."
+    },
+    "sendQuote": {
+      "quoteNameRequired": "Quote name is required",
+      "quoteNameExists": "There is already a quote with that name",
+      "estimatorName": "Estimator Name",
+      "estimatorNameRequired": "Estimator name is required",
+      "estimatorEmail": "Estimator Email",
+      "estimatorEmailRequired": "Estimator email is required",
+      "estimatorEmailInvalid": "Estimator email must be a valid email address",
+      "vendor": "Vendor",
+      "company": "Company",
+      "email": "Email",
+      "send": "Send",
+      "item": "item",
+      "items": "items",
+      "message": "Message",
+      "cancel": "Cancel",
+      "sendQuote": "Send Quote",
+      "noMessageError": "Please enter a message for your vendor",
+      "vendorCompanyRequired": "Vendor company is required",
+      "vendorEmailRequired": "Vendor email is required",
+      "vendorEmailInvalid": "Vendor email must be a valid email address",
+      "addAnotherVendor": "Add another vendor",
+      "selectedForQuote": "selected for quote",
+      "vendorQuote": "Vendor Quote",
+      "multipleQuotes": "Multiple Quotes",
+      "appearsInMultiQuotes": "This item appears in multiple quotes",
+      "noVendor": "No vendor",
+      "noQuoteRequest": "No quote request",
+      "sendForQuote": "Send for quote",
+      "additionalAttachments": "Additional Attachments",
+      "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
+      "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
   },
   "drawings": {
@@ -142,13 +188,15 @@
     "picklistManagement": "Gestion de la liste des éléments",
     "termsOfService": "Conditions du service",
     "signOut": "Se déconnecter",
-    "amp": "Gestion des comptes"
+    "amp": "Gestion des comptes",
+    "contractManagement": "Contract Management",
+    "itemManager": "Item Manager"
   },
   "systems": {
     "title": "Définir vos systèmes",
     "noSystemsPlaceholder": "Vous n'avez pas encore de système. <br/> Cliquez \"Ajouter un nouveau système\" pour ajouter une de vos estimations !",
     "description": "Les systèmes sont des catégories de main d'œuvre à effectuer dans le cadre d'un projet, tels que \"l'eau réfrigérée\" ou \"l'évacuation sanitaire\". Attribuez des matériaux à utiliser dans les systèmes, et les lancements seront codés par couleur en fonction du système de matériel sélectionné",
-    "addSystem":  "Ajouter le système",
+    "addSystem": "Ajouter le système",
     "addThisSystem": "Ajouter ce système",
     "addNewSystem": "Ajouter un nouveau système",
     "nextTakeOff": "Suivant : Commencer le lancement",
@@ -163,15 +211,16 @@
     "addCategory": "+ Ajouter les catégories",
     "picklist": "Liste d'élements",
     "category": "Catégories",
-    "picklistInUseValidation": "Ce matériau est utilisé. Entrez un matériau unique.",
     "systemInUseValidation": "Ce système est utilisé. Sélectionnez un système unique.",
+    "picklistInUseValidation": "Ce matériau est utilisé. Entrez un matériau unique.",
     "systemRequired": "Le système est requis",
     "picklistRequired": "Une liste de sélection est requise",
     "systemNameRequired": "Le nom du système est requis",
     "removeSystemTitle": "Supprimer un système",
     "removeSystemQuestion": "Êtes-vous sûr de vouloir supprimer ce système ? ",
     "saveChanges": "Enregistrer les changements",
-    "itemLists": "Listes des élements"
+    "itemLists": "Listes des élements",
+    "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
     "addScheduleItem": "Ajouter un élément de schéma",
@@ -199,7 +248,10 @@
     "descriptionPlaceholder": "Entrer une description",
     "itemTypePlaceholder": "Entrer un type d'élément",
     "loadError": "Les éléments de schémas peuvent ne pas être téléchargés",
-    "saveError": "Les éléments de schémas ne peuvent pas être enregistrés"
+    "saveError": "Les éléments de schémas ne peuvent pas être enregistrés",
+    "exportScheduleItems": "Export schedule items",
+    "enterOrTabToCreate": "Enter or tab to create",
+    "nextSystems": "Next: Systems"
   },
   "closeout": {
     "totalHours": "Heures totales",
@@ -291,7 +343,7 @@
       "geRequiredMessage": "Les frais généraux sont une valeur requise",
       "overheadMessage": "Les frais généraux doivent être un nombre compris entre 001 et 99.999"
     },
-    "rentalEquipmentTab":{
+    "rentalEquipmentTab": {
       "addRentalEquipment": "Ajouter le matériel de location",
       "descriptionPlaceholder": "Entrer une description",
       "descriptionRequired": "La description est une valeur requise",
@@ -326,8 +378,10 @@
     "noDrawing": "Aucun dessin",
     "startTakeoff": "Débuter le lancement",
     "endTakeoff": "Terminer le lancement",
+    "cancelTakeoff": "Done",
     "searchTakeoff": "Chercher le lancement...",
     "createNewSize": "Créer une nouvelle taille",
+    "enterSystem": "Select Item",
     "enterItem": "Entrer un élément",
     "searchAndCreateItem": "Chercher et créer un élément",
     "select": "Sélectionner...",
@@ -467,5 +521,41 @@
     "title": "Veuillez sélectionner votre zone",
     "description": "Cela a un impact sur la façon dont vous utiliserez TruEst.",
     "validationMessage": "Vous devez sélectionner une zone avant de commencer !"
+  },
+  "itemManager": {
+    "loadError": "Managed items could not be loaded",
+    "saveError": "Managed item could not be saved",
+    "editError": "Managed item could not be edited",
+    "addNew": "Add New",
+    "addNewFolder": "Add New Folder",
+    "addNewItemList": "Add New Item List",
+    "editFolder": "Edit Folder",
+    "editItemList": "Edit Item List",
+    "editFolderName": "Edit Folder Name",
+    "editItemListName": "Edit Item List Name",
+    "folder": "Folder",
+    "itemList": "Item List",
+    "folderName": "Folder Name",
+    "itemListName": "Item List Name",
+    "addFolder": "Add Folder",
+    "addItemList": "Add Item List",
+    "folders": "Folders",
+    "lists": "Lists",
+    "backToEstimates": "Back to Estimates",
+    "itemManager": "Item Manager",
+    "takeoffLists": "Takeoff Lists",
+    "createFolder": "Create Folder",
+    "createItemList": "Create Item List"
+  },
+  "sidebar": {
+    "itemLibrary": "Item Library",
+    "assemblyLibrary": "Assembly Library",
+    "takeoffLists": "Takeoff Lists"
+  },
+  "eula": {
+    "decline": "Decline",
+    "accept": "Accept",
+    "tosTitle": "Terms of Service",
+    "tosSubtitle": "You must agree to the terms of service to use this product."
   }
 }
