@@ -5,6 +5,7 @@ const defaultConfig = require('./protractor.conf');
 const { getExtension } = require('chrome-modheader');
 let devConfig = {
   capabilities: {
+    browserName: 'chrome',
     chromeOptions: {
       extensions: [getExtension()]
     }
