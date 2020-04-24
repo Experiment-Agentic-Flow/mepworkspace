@@ -29,6 +29,8 @@ switch (browserLang) {
   case 'fr-FR':
     browserLang = 'fr';
     break;
+  default:
+    browserLang = 'en-US';
 }
 
 const availableLangs = ['en-US', 'en-GB', 'de', 'fr'];
