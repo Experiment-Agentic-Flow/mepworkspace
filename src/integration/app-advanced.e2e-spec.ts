@@ -820,7 +820,7 @@ describe('Element Selector Advanced', async () => {
     await getSearchSelectBoxByID.click();
     await browser.driver.sleep(defaultTime);
 
-    await page.sendKeyEvent('F');
+    await page.sendKeyEvent('Elbow, 45°');
     await browser.driver.sleep(defaultTime);
 
     await page.sendKeyEvent(protractor.Key.ENTER);
@@ -829,7 +829,7 @@ describe('Element Selector Advanced', async () => {
       await page
         .getSelectablePropertiesById(0)
         .all(by.className(dxListItem))
-        .get(3)
+        .get(1)
         .getAttribute(classAttribute)
     ).toContain(selectedItemClass);
     const inputElement = await element
@@ -925,8 +925,8 @@ describe('Element Selector Advanced', async () => {
       .getSelectablePropertiesById(0)
       .all(by.className(dxListItem))
       .count();
-    expect(numberOfItemsBeforeSearch).toBe(4);
-    await page.sendKeyEvent('F');
+    expect(numberOfItemsBeforeSearch).toBeGreaterThan(1);
+    await page.sendKeyEvent('Elbow, 45°');
     await browser.driver.sleep(defaultTime);
 
     const numberOfItemsAfterSearch = await page
@@ -1177,7 +1177,7 @@ describe('Element Selector Advanced', async () => {
     const itemFromThirdPropertiesTableList = page.getItemFromPropertiesTableList(
       dxListItem,
       2,
-      7
+      13
     );
     await browserWaitHelper.waitForElementToBeClickable(
       itemFromThirdPropertiesTableList
@@ -1190,7 +1190,7 @@ describe('Element Selector Advanced', async () => {
       await page
         .getSelectablePropertiesById(0)
         .all(by.className(dxListItem))
-        .get(3)
+        .get(2)
         .getAttribute(classAttribute)
     ).toContain(stateDisabled);
 
@@ -1198,7 +1198,7 @@ describe('Element Selector Advanced', async () => {
       await page
         .getSelectablePropertiesById(1)
         .all(by.className(itemContent))
-        .get(7)
+        .get(13)
         .getAttribute(classAttribute)
     ).toContain(softselection);
   });
