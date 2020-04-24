@@ -17,7 +17,6 @@ import { ActiveArea } from '../../models/active-area';
 })
 export class ItemManagerComponent implements OnInit {
   alive = true;
-  activeElement: string;
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -48,37 +47,38 @@ export class ItemManagerComponent implements OnInit {
       childElements: []
     }
   ];
+  private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType}>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     // The current version of angular does not not construct it's child components before starting the initial change detection cycle on the parent.
     // The result of this means we cannot build up a model that is being updated by child components as it breaks the uni-directional flow off things.
-    // As of Angular 9 the parent along with it's child components are constructed first, allowing child components (via constructors) to add to the model,
+    // As of Angular 9 the parent along with it's child components are constructed first, allowing child components (via the constructor) to add to the model,
     // before any bindings at the parent level are evaluated.
     //
     // The delay added below works around this by allowing the change detection cycle to have completed before emitting values from the updated model 
     // and should be removed after upgrade.
-    const activeArea$ = this.itemManagerFacade.activeArea$.pipe(
+    this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
       filter(activeArea => !!activeArea), 
-      delay(5)  // This delay can be removed once upgraded to v9.
+      delay(5)  // This delay should be removed once upgraded to v9.
     );
-    this.showAddNewButtonNoDropDown$ =   activeArea$.pipe(
+    this.showAddNewButtonNoDropDown$ = this.activeArea$.pipe(
       map((activeArea) => activeArea.type === AreaType.TakeoffLists),
     );
-    this.showAddNewButtonWithDropDown$ = activeArea$.pipe(
+    this.showAddNewButtonWithDropDown$ = this.activeArea$.pipe(
       map((activeArea) => activeArea.type === AreaType.ItemLibrary));
 
     this.navDataItems = this._navDataItems;
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
-
-    this._activeFolderInfo$ = combineLatest([
-      this.itemManagerFacade.currentFolderInfo$,
-      activeArea$
-    ]).subscribe(([currentFolder, activeArea]) => {
-      this.populateNavItems(currentFolder, activeArea);
-    });
   }
 
   ngOnInit() {
+
+    this._activeFolderInfo$ = combineLatest([
+      this.itemManagerFacade.currentFolderInfo$,
+      this.activeArea$
+    ]).subscribe(([currentFolder, activeArea]) => {
+      this.populateNavItems(currentFolder, activeArea);
+    });
 
     this.itemManagerFacade.selectedItemFilters$
       .pipe(takeWhile(() => this.alive))
@@ -102,9 +102,6 @@ export class ItemManagerComponent implements OnInit {
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.pipe(takeWhile(() => this.alive)).subscribe(selectedItem => {
-      this.activeElement = selectedItem;
-    });
   }
 
   ngOnDestroy() {
@@ -141,6 +138,7 @@ export class ItemManagerComponent implements OnInit {
   }
 
   addNewClicked(addOption?: string) {
+    this.activeComponent.clearSelectedItem();
     this.activeComponent.addItem(addOption);
   }
 

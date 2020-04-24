@@ -270,8 +270,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   addItem(itemType) {
-    this.resetItem();
-    
     this.modalParameters = null;
     this.isBenignClick = true;
     if (itemType === "folder") {
@@ -353,7 +351,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     this.isBenignClick = true;
   }
 
-  resetItem() {
+  clearSelectedItem() {
     this.resetActiveElement(true);
   }
 }

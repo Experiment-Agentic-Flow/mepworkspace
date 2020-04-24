@@ -63,6 +63,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit{
     throw new Error("Method not implemented.");
   }
 
+  clearSelectedItem() { }
+
   modalCallback(data) {
     this.modal.instance.hide();
   }
