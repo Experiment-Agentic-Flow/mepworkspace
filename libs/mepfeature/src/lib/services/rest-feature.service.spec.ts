@@ -5,6 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfig } from '../config/MepFeatureConfig';
+import { MepFeatureApi } from '../publicapi/MepFeatureApi';
 
 const config: MepFeatureConfig = <any>{};
 
@@ -16,12 +17,17 @@ describe('RestFeatureService', () => {
       }
     };
 
+    const appApi: MepFeatureApi = <any>{
+      logout() {}
+    };
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         MepFeatureService,
         { provide: MepFeatureConfigService, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub }
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: MepFeatureApi, useFactory: () => appApi }
       ]
     });
   });
