@@ -1,5 +1,4 @@
-import { browser } from 'protractor';
-import { login, logout } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { UserSettingsPage } from '../../../src/libs/authenticate/pages/user-settings.page';
 import { HoneycombIndexPage } from '../../../src/app/pages/honeycomb-index.page';
 import { navigateToEstimatesPage, navigateToCustomerPage, navigateToEULAPage, navigateToRegionPage } from "../../../src/libs/common/utils/navigation-helper.util";
