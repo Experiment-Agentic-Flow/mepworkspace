@@ -69,7 +69,7 @@ describe('DupestimateComponent', () => {
 
   it('should emit on submit', () => {
     spyOn(component.duplicateComplete, 'emit');
-    component.model = new DuplicateEstimateViewModel('a');
+    component.model = new DuplicateEstimateViewModel('a', 'user');
     component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onFormSubmit({ preventDefault() { } });
@@ -79,7 +79,7 @@ describe('DupestimateComponent', () => {
 
   it('shouid emit on cancel', () => {
     spyOn(component.duplicateComplete, 'emit');
-    component.model = new DuplicateEstimateViewModel('a');
+    component.model = new DuplicateEstimateViewModel('a', 'user');
     component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onCancel();

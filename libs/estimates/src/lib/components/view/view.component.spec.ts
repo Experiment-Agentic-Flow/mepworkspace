@@ -207,7 +207,7 @@ describe('ViewComponent', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
-    const estimate = new DuplicateEstimateViewModel('bandit');
+    const estimate = new DuplicateEstimateViewModel('bandit', 'user');
     component.onEstimateDuplicate(estimate);
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isDuplicateEstimatePopupVisible$).toBeUndefined();
@@ -217,7 +217,7 @@ describe('ViewComponent', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(true);
     const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
-    const estimate = new DuplicateEstimateViewModel('bandit');
+    const estimate = new DuplicateEstimateViewModel('bandit', 'user');
     component.copyEstimate(estimate);
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isDuplicateEstimatePopupVisible$).toBeDefined();
