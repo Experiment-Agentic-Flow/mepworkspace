@@ -1,16 +1,22 @@
 @import '@grapecity/wijmo.styles/wijmo.css';
+@import '../../../../../../trimbleStyles/colors.scss';
 
 .item-grid-holder {
   height: 100%;
   width: 100%;
+  line-height: 0;
 }
 
 .grid-actions-pane {
+  border-top: 1px solid $col_gray_2;
   height: 40px;
+  line-height: initial;
+  display: flex;
 }
 
 ::ng-deep .wj-flexgrid {
-  height: 95%;
+  height: calc(100% - 41px);
+  line-height: initial;
 }
 
 ::ng-deep #item-list .wj-cell .count-length-display {
@@ -27,12 +33,12 @@
   }
 }
 
-.txtInput {
-border:none;
+.grid-text-input {
+  border:none;
 }
 
 ::ng-deep .wj-cells .wj-cell.wj-state-selected {
-  background: none;
+  background-color: white;
   color: #000;
 }
 

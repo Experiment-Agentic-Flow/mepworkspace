@@ -5,36 +5,33 @@
     [stickyHeaders]="true"
     [headersVisibility]="'Column'"
     [frozenColumns]="1"
-    [allowAddNew]="true"
-    [newRowAtTop] = "true"
-    [frozenRows]="1"
     id="item-list">
     <!-- [allowAddNew]=true
     [newRowAtTop]=true> -->
     <wj-flex-grid-column [header]="'Item name'" [binding]="'itemName'">
-      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">   
         <span title="{{item.itemName}}">{{item.itemName}}</span>
       </ng-template>
-      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">
-        <input type="text" maxlength="100" class="txtInput" placeholder="Type to add item..." [(ngModel)]="cell.value" />
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
-
+    
     <wj-flex-grid-column [header]="'Detailed Material'" [binding]="'detailedMaterial'">
-      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">   
         <span title="{{item.detailedMaterial}}">{{item.detailedMaterial}}</span>
       </ng-template>
-      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">
-        <input type="text" maxlength="100" [(ngModel)]="cell.value" />
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
     <wj-flex-grid-column [header]="'Item Type'" [binding]="'itemType'">
-      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">   
         <span title="{{item.itemType}}">{{item.itemType}}</span>
       </ng-template>
-      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">
-        <input type="text" maxlength="100" [(ngModel)]="cell.value" />
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
@@ -69,12 +66,12 @@
     </wj-flex-grid-column> -->
 
     <wj-flex-grid-column [header]="'Count/Length'" [binding]="'countLength'">
-      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">   
         <div class="count-length-display">
           <span>{{item.countLength}}</span> <i class="ticons ticons-arrow_drop_down"></i>
         </div>
       </ng-template>
-      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
         <select [(ngModel)]="cell.value">
           <option value="Count">Count</option>
           <option value="Length">Length</option>
@@ -86,4 +83,3 @@
     I'm a bottom pane!
   </div>
 </div>
-
