@@ -377,7 +377,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   }
 
-  resetItem() {
+  clearSelectedItem() {
 
   }
 

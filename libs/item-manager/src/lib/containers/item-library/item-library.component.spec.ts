@@ -16,6 +16,8 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { MockComponent } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 
 describe('ItemLibraryComponent', () => {
 
@@ -115,7 +117,6 @@ describe('ItemLibraryComponent', () => {
       langChanges$: of()
     };
 
-    const modalService = {};
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of(mockFolderInfo),
@@ -130,7 +131,7 @@ describe('ItemLibraryComponent', () => {
       imports: [TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
       declarations: [
         ItemLibraryComponent,
-        ContentPaneComponent,
+        MockComponent(ContentPaneComponent),
         ItemManagerListComponent,
         ItemManagerModalComponent
       ],
@@ -154,6 +155,14 @@ describe('ItemLibraryComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  it('should set the current active area to Item Library', () => {
+    const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+    itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
+    TestBed.createComponent(ItemLibraryComponent);
+
+    expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: '', isItemList: false, type: AreaType.ItemLibrary});
   });
 
   describe('ngOnInit', () => {
@@ -345,29 +354,6 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-  // describe('ngAfterViewInit', () => {
-  //   it('should call itemManagerFacade.setSelectedArea with ActiveArea.ItemLibrary', () => {
-  //     const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-  //     const mockFolderInfo = <any>{
-  //       id: "current folder test",
-  //       name: "Mock Folder",
-  //     };
-  //     itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-  //     itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
-
-  //     const fixture = TestBed.createComponent(ItemLibraryComponent);
-  //     const component = fixture.componentInstance;
-  //     component.populateChildFolders = jasmine.createSpy('populateChildFolders');
-  //     component.folders = [];
-  //     component.itemLists = [];
-
-  //     fixture.detectChanges();
-
-  //     expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({id:'', isItemList: false, type: AreaType.ItemLibrary });
-  //   });
-
-  // });
-
   describe('ngOnDestroy', () => {
     it('should set alive to false', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -458,7 +444,6 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-
   it('populateChildFolders should fill the folders and itemlists arrays', () => {
     const fixture = TestBed.createComponent(ItemLibraryComponent);
     const component = fixture.componentInstance;
@@ -517,7 +502,6 @@ describe('ItemLibraryComponent', () => {
       sortOrder: 3
     });
   });
-
 
   describe('setHasNewElement', () => {
     it('should set hasNewElement to false if parameter passed is false', () => {
@@ -603,9 +587,6 @@ describe('ItemLibraryComponent', () => {
     });
 
     describe('id passed in exists in the childfolders array', () => {
-
-
-
       describe('isclick is true', () => {
 
         it('should set the activeElementUpdated to true if activeElement not equal to passed in id', () => {
@@ -676,7 +657,6 @@ describe('ItemLibraryComponent', () => {
           expect(component.itemSelected.emit).not.toHaveBeenCalled();
         });
 
-
         it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
@@ -695,7 +675,7 @@ describe('ItemLibraryComponent', () => {
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-          expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(AreaType.ItemLists);
+          expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists});
           expect(routerSub.navigate).toHaveBeenCalledWith(['/itemmanager/lists', 'id1']);
         });
 
@@ -776,7 +756,6 @@ describe('ItemLibraryComponent', () => {
           expect(component.resetActiveElement).not.toHaveBeenCalled();
 
         });
-
       });
 
       describe('isclick is false', () => {
@@ -839,8 +818,6 @@ describe('ItemLibraryComponent', () => {
 
           expect(component.activeElementUpdated).toEqual(false);
         });
-
-
       });
 
     });
@@ -1318,8 +1295,6 @@ describe('ItemLibraryComponent', () => {
       expect(component.modalParameters.submit).toEqual("itemManager.editItemList");
       expect(component.modalParameters.sender).toEqual(component);
     });
-
-
   });
 
   describe('deleteItem', () => {
@@ -1335,21 +1310,18 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-  describe('resetItem', () => {
-
-    it('should call resetActiveElement with true', () => {
-      const eventSub = <any>{
-        stopPropagation() { }
-      }
+  describe('clearSelectedItem', () => {
+    it('should clear the currently selected item before', async () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
+      component.activeElement = 'selected-item';
+      fixture.detectChanges();
 
-      component.resetActiveElement = jasmine.createSpy('resetActiveElement');
-
-      component.resetItem();
-
-      expect(component.resetActiveElement).toHaveBeenCalledWith(true);
+      component.clearSelectedItem();
+      fixture.detectChanges();
+      
+      const contentComponent = fixture.debugElement.query(By.directive(ContentPaneComponent)).injector.get(ContentPaneComponent);
+      expect(contentComponent.activeElement).toBeUndefined();
     });
-  });
-
+  })
 });

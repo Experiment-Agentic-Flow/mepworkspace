@@ -36,7 +36,7 @@
   <div class="item-manager-content">
     <div class="nav-sidebar">
       <mep-item-filter *ngIf="itemFilters" [filterData]="itemFilters" [selectedFilter]="selectedFilter" (filterSelected)="setSelectedFilter($event)"></mep-item-filter>
-      <mep-navigation-sidebar *ngIf="navDataItems" *ngIf="navDataItems" [navData]="navDataItems"></mep-navigation-sidebar>
+      <mep-navigation-sidebar *ngIf="navDataItems" [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
       <router-outlet (activate)="onActivate($event)"></router-outlet>
