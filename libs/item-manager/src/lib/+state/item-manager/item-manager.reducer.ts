@@ -88,6 +88,10 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
 
       state = {
           ...state,
+          id: action.payload.id,
+          name: action.payload.name,
+          childFolders: [...action.payload.childFolders],
+          parentFolders: [...action.payload.parentFolders],
           partFilters: mockFilters,
           selectedFilter: selectedFilter,
           partList: [...action.payload.partList]
