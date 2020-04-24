@@ -9,9 +9,13 @@ export class MepFeatureApiService extends MepFeatureApi {
   sessionAcquired$: Observable<boolean>;
   region$: Observable<string>;
 
-  constructor(authFacade: AuthFacade, customerFacade: CustomerFacade) {
+  constructor(private authFacade: AuthFacade, customerFacade: CustomerFacade) {
     super();
     this.sessionAcquired$ = authFacade.sessionAcquired$;
     this.region$ = customerFacade.region$;
+  }
+
+  logout() {
+    this.authFacade.logout();
   }
 }
