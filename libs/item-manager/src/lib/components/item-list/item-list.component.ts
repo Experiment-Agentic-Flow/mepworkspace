@@ -326,9 +326,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   ngAfterViewInit(): void {
     let id = this.route.snapshot.paramMap.get('listId');
-    //this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists} );
+    this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists} );
     this.itemManagerFacade.loadItemList(id, Origin.ItemManager, this.region);
-
   }
 
   processFilter(filter) {
