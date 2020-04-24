@@ -43,6 +43,8 @@ export class CloseoutFinalPricingPage {
   generalExpensesAdjustmentsTextBox = browser.element.all(by.id('adjustment')).get(1);
   subcontractorsAdjustmentsTextBox = browser.element.all(by.id('adjustment')).get(2);
 
+  backToAllEstimatesButton = browser.element(by.id('closeoutNavEstimates'));
+
   async getMaterialSubTotal(): Promise<string> {
     return await this.materialSubTotal.getText();
   }
@@ -202,5 +204,10 @@ export class CloseoutFinalPricingPage {
         return false;
     })
   }
+
+  async clickOnBackToAllEstimatesButton(): Promise<void> {
+    await this.backToAllEstimatesButton.click();
+    await browserWaitUntilInvisibilityOf(this.estimateTotal, 120000);
+}
 
 }; 

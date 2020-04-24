@@ -1,6 +1,6 @@
 import { Component, OnInit, AfterViewInit, EventEmitter } from '@angular/core';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { Observable } from 'rxjs';
 import {ItemManagerChildComponent} from '../../models/item-manager-child-component';
 import { TakeoffList } from '../../models/takeoff-list.model';
@@ -21,7 +21,7 @@ export class TakeoffListsComponent implements OnInit, ItemManagerChildComponent,
   }
 
   ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
+    this.itemManagerFacade.setSelectedArea({id:'', isItemList: false, type: AreaType.TakeoffLists } );
   }
 
   ngOnInit() {
@@ -41,6 +41,10 @@ export class TakeoffListsComponent implements OnInit, ItemManagerChildComponent,
   }
 
   public deleteItem(): void {
+    //Todo
+  }
+
+  public resetItem(): void {
     //Todo
   }
 }

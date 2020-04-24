@@ -16,7 +16,7 @@ export class ItemManagerEffects {
   loadFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadFolder.type),
     concatMap( action => {
-      return this.itemManagerService.loadFolder(action.folderId, action.origin, action.disriminator).pipe(
+      return this.itemManagerService.loadFolder(action.folderId, action.origin, action.discriminator).pipe(
         map( retrievedFolder => {
           return ItemManagerActions.loadFolderSuccess(retrievedFolder);
         }),
@@ -62,6 +62,22 @@ export class ItemManagerEffects {
       );
     })
   ));
+
+  loadItemList$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadItemList.type),
+    concatMap( action => {
+      return this.itemManagerService.loadItemList(action.listId, action.origin, action.discriminator).pipe(
+        map( retrievedItemList => {
+          return ItemManagerActions.loadItemListSuccess(retrievedItemList);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.loadItemListError(this.translocoService.translateObject('itemManager.loadItemListError'))
+          );
+        })
+      )
+    })
+  ))
 
   loadTakeoffLists$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadTakeoffLists.type),

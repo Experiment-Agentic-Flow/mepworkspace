@@ -543,6 +543,7 @@
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
     "itemManager": "Item Manager",
+    "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists"
   },
   "sidebar": {

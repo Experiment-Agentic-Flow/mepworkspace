@@ -1,6 +1,6 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { openSearchWindow,createNewCustomItem, addCustomItemToTakeoff,addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
+import { createNewCustomItem, addCustomItemToTakeoff,addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
@@ -9,11 +9,9 @@ import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/create
 import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
-import { browser } from 'protractor';
 
 describe('Verify Adding Custom Item to Takeoff', () => {
   const estimateName = generateUniqueName('Custom Item e2e');
-  const secondaryNavigationPage = new SecondaryNavigationPage();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
   const tickSheetPage = new TicksheetPage();
