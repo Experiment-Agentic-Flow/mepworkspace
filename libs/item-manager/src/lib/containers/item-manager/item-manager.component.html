@@ -2,7 +2,7 @@
 
   <div class="item-manager-action-bar">
     <div class="dropdown" id="itemMgrAddNewDropDown" *ngIf="showAddNewButton">
-      <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
+      <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown" (click)="addNewButtonClick()">
         {{ t('addNew') }}
       </button>
 
@@ -18,6 +18,9 @@
     <div class="breadcrumbs">
       <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
     </div>
+    <div class="item-header">
+     {{selectedFilter}} {{header}}
+    </div>
 
     <div class="button-container" *ngIf="selectedItemId$ | async">
       <button class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
@@ -27,7 +30,8 @@
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar [navData]="navDataItems"></mep-navigation-sidebar>
+      <mep-item-filter *ngIf="itemFilters" [filterData]="itemFilters" [selectedFilter]="selectedFilter" (filterSelected)="setSelectedFilter($event)"></mep-item-filter>
+      <mep-navigation-sidebar *ngIf="navDataItems" [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
       <router-outlet (activate)="onActivate($event)"></router-outlet>

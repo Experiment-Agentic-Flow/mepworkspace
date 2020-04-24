@@ -7,8 +7,8 @@ export const environment = {
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://euhcui.trimbleplatform.com/login',
   clientIdQ: '&client_id=',
-  consumerKey: 'wATHJypmW7Z3jN7Ac8v4icrOdhUa',
-  productId: 'c5e23f86-b817-475c-9933-2eae8d836b68',
+  consumerKey: 'usiJoNbIc8_CnT7S98KyIvd5Fska',
+  productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
   logoutUrl:
     'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Feuhcui.trimbleplatform.com%3A%2Flogin',
 
@@ -46,8 +46,8 @@ export const environment = {
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   ipServiceURI: 'https://api.ipify.org?format=json',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
-  contractManagementAppURI: 'https://test.mep-jasper.com',
-  contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+  contractManagementAppURI: 'https://contractmanagement.trimble.com',
+  contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
 
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
