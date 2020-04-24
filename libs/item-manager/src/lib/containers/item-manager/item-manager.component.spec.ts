@@ -5,17 +5,19 @@ import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerComponent } from './item-manager.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { DxPopupModule } from 'devextreme-angular';
-import { of, ReplaySubject } from 'rxjs';
+import { of } from 'rxjs';
 import { ItemManagerObject } from '../../models/item-manager.model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { FormsModule } from '@angular/forms';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { EventEmitter } from '@angular/core';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { ActiveArea } from '../../models/active-area';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { ItemFilterComponent } from '../../components/item-filter/item-filter.component';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -27,6 +29,8 @@ describe('ItemManagerComponent', () => {
       saveFolder() { },
       editFolder() { },
       setSelectedArea() { },
+      selectedItemFilter$: of({}),
+      selectedItemFilters$: of([]),
     };
 
     const regionServiceStub = <any>{
@@ -36,6 +40,7 @@ describe('ItemManagerComponent', () => {
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
       declarations: [ ItemManagerComponent,
+        ItemFilterComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent
@@ -59,7 +64,7 @@ describe('ItemManagerComponent', () => {
   describe('Add New Button', () => {
     it('should be hidden when the active area is Item Lists', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLists);
+      itemManagerFacadeStub.activeArea$ = <any>of({id: '', isItemList: false, type:  AreaType.ItemLists});
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
       const fixture = TestBed.createComponent(ItemManagerComponent);
       
@@ -73,7 +78,7 @@ describe('ItemManagerComponent', () => {
 
     it('should have a dropdown when the active area is Item Library ', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
+      itemManagerFacadeStub.activeArea$ = <any>of({id: '', isItemList: false, type:  AreaType.ItemLibrary});
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
       const fixture = TestBed.createComponent(ItemManagerComponent);
       
@@ -87,7 +92,7 @@ describe('ItemManagerComponent', () => {
 
     it('should NOT have a dropdown when the active area is Takeoff Lists', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.TakeoffLists);
+      itemManagerFacadeStub.activeArea$ = <any>of({id: '', isItemList: false, type:  AreaType.TakeoffLists});
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -103,7 +108,7 @@ describe('ItemManagerComponent', () => {
 
     it('should call addItem on the active component when clicked and the active area is Takeoff Lists', fakeAsync(async () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.TakeoffLists);
+      itemManagerFacadeStub.activeArea$ = <any>of({id: '', isItemList: false, type:  AreaType.TakeoffLists});
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
@@ -124,7 +129,7 @@ describe('ItemManagerComponent', () => {
 
     it('should call addItem on the active component with the list option "folder"', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
+      itemManagerFacadeStub.activeArea$ = <any>of({id: '', isItemList: false, type:  AreaType.ItemLibrary});
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -146,7 +151,7 @@ describe('ItemManagerComponent', () => {
 
     it('should call addItem on the active component with the list option "itemList"', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of(ActiveArea.ItemLibrary);
+      itemManagerFacadeStub.activeArea$ = <any>of({id: '', isItemList: false, type:  AreaType.ItemLibrary});
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: []});
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -178,17 +183,17 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.populateBreadcrumbs = jasmine.createSpy('populateBreadcrumbs');
+      component.populateNavItems = jasmine.createSpy('populateNavItems');
 
       fixture.detectChanges();
 
-      expect(component.populateBreadcrumbs).toHaveBeenCalledWith(mockFolderInfo);
+      expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo);
     });
 
     it('populateBreadcrumbs should populate breadcrumbArray from parentFolders', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
+      const selectedArea: ActiveArea = {id: '', isItemList: false, type:  AreaType.TakeoffLists};
       const mockFolderInfo = <ItemManagerObject>{
         id: "mock",
         name: "Mock Folder",
@@ -211,26 +216,13 @@ describe('ItemManagerComponent', () => {
           }
         ]
       };
-
+  
       component.breadcrumbArray = [];
-      component.populateBreadcrumbs(mockFolderInfo);
-
-      expect(component.breadcrumbArray.length).toEqual(3);
-
-      expect(component.breadcrumbArray[2]).toEqual({
-        path: "/itemmanager/mock",
-        name: "Mock Folder"
-      });
-
-      expect(component.breadcrumbArray[1]).toEqual({
-        path: "/itemmanager/mock parent",
-        name: "Mock Parent"
-      });
-
-      expect(component.breadcrumbArray[0]).toEqual({
-        path: "/itemmanager/",
-        name: "Mock Root"
-      });
+      component.populateNavItems(mockFolderInfo, selectedArea);
+  
+        fixture.detectChanges();
+  
+        expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo);
     });
   });
 
@@ -246,6 +238,20 @@ describe('ItemManagerComponent', () => {
       component.onActivate(childComponent);
 
       expect(component.activeComponent).toEqual(<any>childComponent);
+    });
+
+    it('should set the activeElement to the child Component itemSelected when the itemSelected is fired on the child component', () => {
+      const childComponent = {
+        itemSelected: new EventEmitter()
+      };
+
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeElement = '';
+
+      component.onActivate(childComponent);
+      childComponent.itemSelected.emit('new active element');
+      expect(component.activeElement).toEqual('new active element');
     });
   });
 

@@ -56,6 +56,7 @@ export class TakeoffEffects {
         }
       }
 
+      //target does not exist with annotations (circle, arrow on canvase are annotations vs a length or count canvas takeoff)
       if(action.payload.groupOrder == null && target) {
         action.payload.groupOrder = target.groupOrder;
       }

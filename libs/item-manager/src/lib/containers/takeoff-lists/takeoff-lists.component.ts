@@ -3,7 +3,7 @@ import { ItemManagerChildComponent } from '../../models/item-manager-child-compo
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { Observable } from 'rxjs';
 import { TakeoffList } from '../../models/takeoff-list.model';
 
@@ -21,7 +21,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit{
   modalParameters: any;
 
   constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {  
-    this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
+    this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
     this.selectedTakeOffListId$ = this.itemManagerFacade.selectedItemId$;
   }
