@@ -23,6 +23,7 @@ import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.
 import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { ItemFilterComponent } from './components/item-filter/item-filter.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -85,7 +86,8 @@ export const itemManagerRoutes: Routes = [
     ItemManagerModalComponent,
     ItemLibraryComponent,
     TakeoffListsComponent,
-    TakeoffListComponent
+    TakeoffListComponent,
+    ItemFilterComponent
   ]
 })
 export class ItemManagerModule {

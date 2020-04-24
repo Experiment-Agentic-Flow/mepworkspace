@@ -43,4 +43,9 @@ export class ItemManagerService {
       catchError(()=> of(this.mockTakeoffListData)),
     );
   }
+
+  loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
+    const url = `${this.config.itemManagerURI}/${discriminator}/${origin}/${listId}`;
+    return this.httpClient.get<ItemManagerObject>(url);
+  }
 }

@@ -5,8 +5,12 @@
   width: 100%;
 }
 
+.grid-actions-pane {
+  height: 40px;
+}
+
 ::ng-deep .wj-flexgrid {
-  height: 100%;
+  height: 95%;
 }
 
 ::ng-deep #item-list .wj-cell .count-length-display {
@@ -22,3 +26,13 @@
     font-size: 24px;
   }
 }
+
+.txtInput {
+border:none;
+}
+
+::ng-deep .wj-cells .wj-cell.wj-state-selected {
+  background: none;
+  color: #000;
+}
+
