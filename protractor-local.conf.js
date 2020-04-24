@@ -6,6 +6,7 @@ const { getExtension } = require('chrome-modheader');
 let devConfig = {
   capabilities: {
     chromeOptions: {
+      browserName: 'chrome',
       extensions: [getExtension()]
     }
   },
