@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 
 import { ManufacturersResolveService } from './manufacturers-resolve.service';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService, ItemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -27,7 +27,8 @@ describe('ManufacturersResolveService', () => {
       { provide: Store, useFactory: () => storeStub },
       { provide: LogsFacade, useFactory: () => logsFacade},
       {provide: PersistConfigService, useValue: {}},
-      { provide: MepFeatureConfigService, useValue: {}}
+       { provide: MepFeatureConfigService, useValue: {} },
+       { provide: ItemService, useValue: {} }
     ]
   });
   manufacturersResolveService = TestBed.get(ManufacturersResolveService);
