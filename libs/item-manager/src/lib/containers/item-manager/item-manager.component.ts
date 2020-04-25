@@ -1,8 +1,8 @@
 import { AreaType } from '../../models/area-type';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit, EventEmitter, Output } from '@angular/core';
-import { takeWhile, map } from 'rxjs/operators';
+import { Component, OnInit } from '@angular/core';
+import { takeWhile, map, delay, skip, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
@@ -17,13 +17,13 @@ import { ActiveArea } from '../../models/active-area';
 })
 export class ItemManagerComponent implements OnInit {
   alive = true;
-  activeElement: string;
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  showAddNewButton = false;
+  showAddNewButtonNoDropDown$: Observable<boolean>;
+  showAddNewButtonWithDropDown$: Observable<boolean>;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
   activeArea: AreaType;
@@ -33,7 +33,7 @@ export class ItemManagerComponent implements OnInit {
   itemFilters : string[];
   selectedFilter :string;
   header: string = null;
-  _mockNavDataItems: NavigationElement[] = [
+  _navDataItems: NavigationElement[] = [
     {
       path: '/itemmanager',
       name: this.translocoService.translate('sidebar.itemLibrary'),
@@ -47,35 +47,50 @@ export class ItemManagerComponent implements OnInit {
       childElements: []
     }
   ];
+  private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType}>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
+    // The current version of angular does not not construct it's child components before starting the initial change detection cycle on the parent.
+    // The result of this means we cannot build up a model that is being updated by child components as it breaks the uni-directional flow off things.
+    // As of Angular 9 the parent along with it's child components are constructed first, allowing child components (via the constructor) to add to the model,
+    // before any bindings at the parent level are evaluated.
+    //
+    // The delay added below works around this by allowing the change detection cycle to have completed before emitting values from the updated model 
+    // and should be removed after upgrade.
+    this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
+      filter(activeArea => !!activeArea), 
+      delay(5)  // This delay should be removed once upgraded to v9.
+    );
+    this.showAddNewButtonNoDropDown$ = this.activeArea$.pipe(
+      map((activeArea) => activeArea.type === AreaType.TakeoffLists),
+    );
+    this.showAddNewButtonWithDropDown$ = this.activeArea$.pipe(
+      map((activeArea) => activeArea.type === AreaType.ItemLibrary));
 
-    this.navDataItems = this._mockNavDataItems;
+    this.navDataItems = this._navDataItems;
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
   }
 
   ngOnInit() {
+
     this._activeFolderInfo$ = combineLatest([
       this.itemManagerFacade.currentFolderInfo$,
-      this.itemManagerFacade.activeArea$
+      this.activeArea$
     ]).subscribe(([currentFolder, activeArea]) => {
-      this.showAddNewButton = activeArea && activeArea.type !== AreaType.ItemLists;
       this.populateNavItems(currentFolder, activeArea);
     });
 
     this.itemManagerFacade.selectedItemFilters$
       .pipe(takeWhile(() => this.alive))
       .subscribe(selectedItemFilters => {
-        if(selectedItemFilters && selectedItemFilters.length >0){
+        if(selectedItemFilters && selectedItemFilters.length > 0) {
           this.navDataItems = [];
           this.itemFilters = selectedItemFilters;
         }
-        else{
-          this.navDataItems = this._mockNavDataItems;
+        else {
+          this.navDataItems = this._navDataItems;
           this.itemFilters = [];
         }
-
-
       });
 
       this.itemManagerFacade.selectedItemFilter$
@@ -83,25 +98,10 @@ export class ItemManagerComponent implements OnInit {
       .subscribe(selectedItemFilter => {
         this.selectedFilter = selectedItemFilter;
       });
-
-    // this.itemManagerFacade.currentFolderInfo$
-    //   .pipe(takeWhile(() => this.alive))
-    //   .subscribe(ItemManagerObject => {
-    //     this.populateBreadcrumbs(ItemManagerObject);
-    //   });
-
-    // this.itemManagerFacade.activeArea$.pipe(
-    //   takeWhile(() => this.alive))
-    //   .subscribe((activeArea) => {
-    //     this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
-    //   });
   }
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.pipe(takeWhile(() => this.alive)).subscribe(selectedItem => {
-      this.activeElement = selectedItem;
-    });
   }
 
   ngOnDestroy() {
@@ -133,31 +133,20 @@ export class ItemManagerComponent implements OnInit {
     this.breadcrumbArray = crumbs;
   }
 
-  addNewButtonClick() {
-    this.activeComponent.resetItem();
-  }
-
   editButtonClick() {
     this.activeComponent.editItem();
   }
 
-  deleteButtonClick() {
-    this.activeComponent.deleteItem();
-  }
-
-  newFolderButtonClick() {
-    this.activeComponent.addItem('folder');
-  }
-
-  newItemListButtonClick() {
-    this.activeComponent.addItem('itemList');
+  addNewClicked(addOption?: string) {
+    this.activeComponent.clearSelectedItem();
+    this.activeComponent.addItem(addOption);
   }
 
   setSelectedFilter($event) {
     this.itemManagerFacade.setSelectedItemFilter($event);
   }
 
-  setSelectedNavSideBarItem($event) {
-    this.itemManagerFacade.setSelectedArea($event);
+  deleteButtonClick() {
+    this.activeComponent.deleteItem();
   }
 }

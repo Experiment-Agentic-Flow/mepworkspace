@@ -543,6 +543,8 @@
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
     "itemManager": "Item Manager",
+    "createTakeoffList": "Create Takeoff List",
+    "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists"
   },
