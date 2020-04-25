@@ -59,7 +59,7 @@ export class MepFeatureService {
       retryWhen(error => error.pipe(
         flatMap(error => {
           if (error === this.noFlagLoadedError) {
-            return of(error).pipe(delay(250));
+            return of(error).pipe(delay(2000));
           }
           return throwError(error);
         }),
