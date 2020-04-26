@@ -397,11 +397,11 @@ export class EstimateGridPage {
   };
 
   public async getParentWorkBreakdownsOfASelectedWBSHeader(wbsName, ParentWBSTypeIndex): Promise<string[]> {
-    await wbsItemsPage.getParentWorkBreakDownsUnderAWBSHeader(wbsName, ParentWBSTypeIndex);
+    await wbsItemsPage.getWorkBreakDownsThatBelongsToASpecificWBSTypeUnderAWBSHeader(wbsName, ParentWBSTypeIndex);
     EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane = await [];
 
-    for(let i = 0; i < WBSGlobals.parentWorkBreakdowns.length; i++) {
-      const text = await WBSGlobals.parentWorkBreakdowns[i].join(' - ');
+    for(let i = 0; i < WBSGlobals.workBreakdownsOfSpecificWBSType.length; i++) {
+      const text = await WBSGlobals.workBreakdownsOfSpecificWBSType[i].join(' - ');
       await text.replace(",", " - ");
       await EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane.push(text);
     }

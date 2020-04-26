@@ -5,12 +5,16 @@ export class WBSGlobals {
   static wbsLevelNames = new Array();
   static wbsItemCode = "";
   static wbsDescription = "";
-  static parentWorkBreakdowns = [];
+  static workBreakdownsOfSpecificWBSType = [];
   static childWorkBreakdowns = [];
   static sortedWorkBreakdownsList = [];
   static parentWorkBreakdownsFromTheUI = [];
   static childrenWorkBreakdownsFromTheUI = [];
   static wbsTypesUnderAWBSTable = [];
+  static parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType = [];
+  static wbsTypeDropdownSuggestionsBackend = [];
+  static parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType = "";
+  static wbsHierarchy = [];
 
   // WBS Service
 
