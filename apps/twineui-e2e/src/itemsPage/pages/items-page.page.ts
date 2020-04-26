@@ -813,10 +813,11 @@ export class ItemsPage {
     await browser.sleep(2000);
   };
 
-  public async clickAWBSChip(wbsName:string) {
+  public async clickAWBSChip(wbsName: string) {
     const wbs = await wbsName;
     const wbsChip = element(by.xpath("//div[contains(@id,'panelWbsTypes-')][@title='" + wbs + "']"));
     await wbsChip.click();
+    await this.bcrumbCLName.click();
     await browser.sleep(1000);
   };
 
@@ -835,11 +836,11 @@ export class ItemsPage {
     const wbsChip = element(by.xpath("//div[contains(@id,'panelWbsTypes-')][@title='" + newWBS + "']"));
     let result = await wbsChip.getCssValue("background-color");
 
-    if (result === jsonCommon.colorCodeRgb.selectedChipBgColor) {
+    if (result === jsonItems.colorCodeRgb.chipSelected) {
       return true;
     }
 
-    else if (result === jsonCommon.colorCodeRgba.selectedChipBgColor) {
+    else if (result === jsonItems.colorCodeRgba.chipSelected) {
       return true;
     }
 
@@ -996,7 +997,38 @@ export class ItemsPage {
       }
     };
     return await WBSGlobals.parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType;
-  }
+  };
+
+  public async getAllTheSiblingsOfSelectedWBSTypeDropdownOption(wbsName: string, totalNoOfLevelsApplied: number, wbsTypeIndex: number, code: string, name: string): Promise<string[]> {
+    await this.getParentWorkbreakdownIdOfAGivenWBSCodeOfSpecificWBSTypeUnderAWBSHeader(wbsName, wbsTypeIndex, code, name);
+    const arr1 = await [];
+    const arr2 = await [];
+    let id;
+    ItemsPageGlobals.selectedWBSTypeDropdownOptionSiblings = await [];
+
+    for (let i = 0; i < WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses.length; i++) {
+      if (WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].parentWorkBreakDownId === WBSGlobals.parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType) {
+        id = await WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].id
+        for (let j = wbsTypeIndex + 1; j <= totalNoOfLevelsApplied; j++) {
+          for (let k = 0; k < WBSGlobals.wbsTypesHierarchy[j].wbses.length; k++) {
+            if (id === WBSGlobals.wbsTypesHierarchy[j].wbses[k].parentWorkBreakDownId) {
+              if (j = totalNoOfLevelsApplied) {
+                await arr1.push(WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].code);
+                await arr2.push(WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].name);
+              }
+              id = await WBSGlobals.wbsTypesHierarchy[j].wbses[k].id;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    for (let i = 0; i < arr1.length; i++) {
+      await ItemsPageGlobals.selectedWBSTypeDropdownOptionSiblings.push([arr1[i], arr2[i]]);
+    };
+    return await ItemsPageGlobals.selectedWBSTypeDropdownOptionSiblings;
+  };
 
   public async getWBSHierarchyForAGivenCodeInverted(wbsName: string, totalNoOfLevelsApplied: number, leastLevelWBSTypeDropdownOptionIndex: number): Promise<string[]> {
     const leastLevelWBSDropdownSuggestions = await this.getWBSTypeDropDownSuggestions(wbsName, totalNoOfLevelsApplied - 1);
@@ -1026,8 +1058,8 @@ export class ItemsPage {
     }
 
     await arr3.splice(0, 0, leastLevelWBSDropdownSuggestions[0][leastLevelWBSTypeDropdownOptionIndex - 1]);
-    WBSGlobals.wbsHierarchy = await arr3.reverse();
-    return await WBSGlobals.wbsHierarchy
+    ItemsPageGlobals.wbsHierarchy = await arr3.reverse();
+    return await ItemsPageGlobals.wbsHierarchy
   };
 
   public async attributeACLItemToWBS(wbsName: string, totalNoofLevelsApplied: number, leastLevelWBSTypeDropdownOptionIndex: number) {
@@ -1044,7 +1076,7 @@ export class ItemsPage {
 
     for (let h = 1; h <= (totalNoOfLevelsApplied - wbsTypeIndex); h++) {
 
-      WBSGlobals.wbsTypeDropdownSuggestionsBackend = await [];
+      ItemsPageGlobals.wbsTypeDropdownSuggestionsBackend = await [];
       const arr1 = await [];
       const arr2 = await [];
       const arr3 = await [];
@@ -1064,12 +1096,12 @@ export class ItemsPage {
       }
 
       for (let k = 0; k < arr1.length; k++) {
-        await WBSGlobals.wbsTypeDropdownSuggestionsBackend.push([arr1[k], arr2[k]]);
+        await ItemsPageGlobals.wbsTypeDropdownSuggestionsBackend.push([arr1[k], arr2[k]]);
       }
 
       WBSGlobals.parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType = await arr3;
     }
-    return await WBSGlobals.wbsTypeDropdownSuggestionsBackend;
+    return await ItemsPageGlobals.wbsTypeDropdownSuggestionsBackend;
   };
 
   public async getSelectedWBSHierarchyFromTheWBSTab(wbsName: string): Promise<string[]> {
@@ -1092,16 +1124,16 @@ export class ItemsPage {
         await arr3.push(text);
       }
     })
-      if ((arr1.length === 0) && (arr2.length === 0)) {
-        return await arr3;
-      }
-      else {
-        for (let i = 0; i < arr1.length; i++) {
-          await resultantArr.push([arr1[i], arr2[i]]);
-        };
-        return await resultantArr;
-      }
-  }
+    if ((arr1.length === 0) && (arr2.length === 0)) {
+      return await arr3;
+    }
+    else {
+      for (let i = 0; i < arr1.length; i++) {
+        await resultantArr.push([arr1[i], arr2[i]]);
+      };
+      return await resultantArr;
+    }
+  };
 
   public async resetWBSTypeDropdown(wbsName: string, wbsTypeDropdownIndex: number) {
     await this.clickWBSTypeDropdown(wbsName, wbsTypeDropdownIndex);
@@ -1112,5 +1144,5 @@ export class ItemsPage {
     let arr = await [];
     arr = await this.getSelectedWBSHierarchyFromTheWBSTab(wbsName);
     return await arr.every(x => x === '');
-  }
+  };
 }

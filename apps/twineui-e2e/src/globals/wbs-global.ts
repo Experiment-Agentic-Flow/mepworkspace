@@ -11,14 +11,12 @@ export class WBSGlobals {
   static parentWorkBreakdownsFromTheUI = [];
   static childrenWorkBreakdownsFromTheUI = [];
   static wbsTypesUnderAWBSTable = [];
-  static parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType = [];
-  static wbsTypeDropdownSuggestionsBackend = [];
-  static parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType = "";
-  static wbsHierarchy = [];
 
   // WBS Service
 
   static wbsTypesHeaders = [];
   static wbsTypesHierarchy = [];
+  static parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType = "";
+  static parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType = [];
 
 }
