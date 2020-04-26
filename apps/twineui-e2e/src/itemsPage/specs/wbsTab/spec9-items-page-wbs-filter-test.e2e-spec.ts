@@ -10,6 +10,7 @@ import { WBSGlobals } from "../../../globals/wbs-global";
 import { async } from "q";
 import { browser } from "protractor";
 import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
 
 const deleteAllLibrariesUtil  = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
@@ -59,7 +60,19 @@ describe("WBS chip filter", () => {
   });
 
   it("Test05 - Turning the WBS filter on should populate the previous valid selection in the respective WBS type dropdowns in the WBS tab", async () => {
-    expect(await itemsPage.getSelectedWBSHierarchyFromTheWBSTab(WBSGlobals.wbsName)).toEqual(await WBSGlobals.wbsHierarchy);
+    expect(await itemsPage.getSelectedWBSHierarchyFromTheWBSTab(WBSGlobals.wbsName)).toEqual(await ItemsPageGlobals.wbsHierarchy);
+  });
+
+  it("Test06 - Once a WBS filter is turned off the WBS tab of the newly added CL item should not contain that particular WBS info", async () => {
+    await itemsPage.clickAWBSChip(WBSGlobals.wbsName);
+    await itemsPage.addItem(0);
+    await itemsPage.clickWBSTab();
+    expect(await itemsPage.isNoWBSInfoAvailableWatermarkDisplayedInWBSTab()).toBe(true);
+  });
+
+  it("Test07 - Make sure that the changes are saved upon turning off a WBS filter", async () => {
+    await browser.refresh();
+    expect(await itemsPage.isNewlyAddedWBSInDeselectedState(WBSGlobals.wbsName)).toBe(true);
   });
 
 });

@@ -27,8 +27,9 @@ export class CreateNewWBSUtil {
         for (let i = wbsTablesCount; i < 3; i++) {
           await this.createNewWBS(levelsToBeApplied);
           await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(setsToBeDefined, levelsToBeApplied, noOfChildsToBeAddedUnderAParent);
+          await wbsItemsPage.clickGearIcon();
+          await wbsItemsPage.clickTableSharingToggle();
           await navigateToSLTFromWBSUtil.clickBreadcrumb();
-          await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
         };
       }
     });

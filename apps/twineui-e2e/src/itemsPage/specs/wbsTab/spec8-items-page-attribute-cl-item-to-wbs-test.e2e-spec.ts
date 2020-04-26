@@ -10,6 +10,7 @@ import { WBSGlobals } from "../../../globals/wbs-global";
 import { async } from "q";
 import { browser } from "protractor";
 import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
 
 const deleteAllLibrariesUtil  = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
@@ -42,7 +43,7 @@ describe("Attribute CL item to a WBS", () => {
 
   it("Test01 - The user should be able to attribute a CL item to a WBS by selecting an option from the least level dropdown", async () => {
     await itemsPage.attributeACLItemToWBS(WBSGlobals.wbsName, 3, 1);
-    expect(await itemsPage.getSelectedWBSHierarchyFromTheWBSTab(WBSGlobals.wbsName)).toEqual(await WBSGlobals.wbsHierarchy);
+    expect(await itemsPage.getSelectedWBSHierarchyFromTheWBSTab(WBSGlobals.wbsName)).toEqual(await ItemsPageGlobals.wbsHierarchy);
   });
 
   it("Test02 - Make sure that the changes are saved upon attributing a CL item to a WBS", async () => {
@@ -50,12 +51,12 @@ describe("Attribute CL item to a WBS", () => {
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.clickExpandCollapseIcon(0);
     await itemsPage.clickWBSTab();
-    expect(await itemsPage.getSelectedWBSHierarchyFromTheWBSTab(WBSGlobals.wbsName)).toEqual(await WBSGlobals.wbsHierarchy);
+    expect(await itemsPage.getSelectedWBSHierarchyFromTheWBSTab(WBSGlobals.wbsName)).toEqual(await ItemsPageGlobals.wbsHierarchy);
   });
 
   it("Test03 - The user should be able to attribute the same CL item to two or more different WBSes", async () => {
     await itemsPage.attributeACLItemToWBS(jsonSystemLevelTableData.sampleData.wbses[0], 3, 2);
-    expect(await itemsPage.getSelectedWBSHierarchyFromTheWBSTab(jsonSystemLevelTableData.sampleData.wbses[0])).toEqual(await WBSGlobals.wbsHierarchy);
+    expect(await itemsPage.getSelectedWBSHierarchyFromTheWBSTab(jsonSystemLevelTableData.sampleData.wbses[0])).toEqual(await ItemsPageGlobals.wbsHierarchy);
   });
 
   it("Test04 - The user should be able to reset the WBS type dropdowns by selecting the unassigned option", async () => {
