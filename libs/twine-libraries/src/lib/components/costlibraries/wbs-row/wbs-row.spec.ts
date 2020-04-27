@@ -20,7 +20,7 @@ import { WbsHierarchyVM } from 'apps/twineui/src/app/viewModel/wbshierarchy';
 import { CostLibraryItemService } from '@hcworkspace/twine-persist';
 import { cold } from 'jasmine-marbles';
 
-describe(WbsRowComponent.name, () => {
+xdescribe(WbsRowComponent.name, () => {
   const itemServiceStub = <any>{
     update(id, patch) {
       return of([]);
