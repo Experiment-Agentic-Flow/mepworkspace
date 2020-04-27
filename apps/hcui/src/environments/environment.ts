@@ -35,7 +35,6 @@ export const environment = {
     loggerURI: "",
 
     //local
-    //drawingScalesURI: "http://localhost:49795/canvasutilities",
     //closeoutURI: "http://localhost:49792/closeouts",
     //authenicationURI : "http://localhost:5000/authentications",
     //licenseURI : "http://localhost:5000/licenses",
@@ -50,6 +49,7 @@ export const environment = {
     //summaryURI : "http://localhost:44074/summaries/summary",
     //summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
     //drawingsURI: "http://localhost:49791/drawings",
+    //drawingScalesURI: "http://localhost:49795/canvasutilities",
     //scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
     // itemManagerURI: "http://localhost:5025/inventories/folder",
