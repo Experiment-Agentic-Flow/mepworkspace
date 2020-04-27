@@ -58,6 +58,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         parentFolders: [...action.payload.parentFolders],
         partFilters: [],
         selectedFilter: null,
+        activeArea: null,
         partList: []
       };
       break;

@@ -5,7 +5,6 @@ import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.u
 import { EstimatesPage } from "../../../src/libs/estimates/pages/estimates.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
-import { browser } from 'protractor';
 
 describe('Verify Estimate Status for UK specific user', () => {
   const estimateName = generateUniqueName('UK Estimate Status');
@@ -80,12 +79,13 @@ describe('Verify Estimate Status for UK specific user', () => {
     expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Lost");
   });
 
+  /* Temporarily commenting this case as we do not have a proper Contract Management environment to transfer
   it('Test 010 Ensure UK user clicking Transfer transfers Estimate to Contract Management', async () => {
     await estimatesPage.clickEstimateStatusOptions(estimateName);
     await estimatesPage.setEstimateStatusOptions("Won");
     await estimatesPage.clickEstimateTransferButton();
     expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Won");
-  });
+  });*/
 
   afterAll(async (done) => {
     await deleteEstimate(estimateName);

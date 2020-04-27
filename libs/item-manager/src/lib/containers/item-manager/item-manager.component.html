@@ -1,20 +1,25 @@
 <div class="item-manager" *transloco="let t; read: 'itemManager'">
 
   <div class="item-manager-action-bar">
-    <div class="dropdown" id="itemMgrAddNewDropDown" *ngIf="showAddNewButton">
-      <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown" (click)="addNewButtonClick()">
+
+    <div *ngIf="showAddNewButtonNoDropDown$ | async">
+      <button  id="itemMgrAddNew" class="btn btn-primary add-new-button" type="button" (click)="addNewClicked()" >
+        {{ t('addNew') }}
+      </button>
+    </div>
+
+    <div class="dropdown" id="itemMgrAddNew" *ngIf="showAddNewButtonWithDropDown$ | async">
+      <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
         {{ t('addNew') }}
       </button>
 
-      <div class="dropdown-menu">
-        <a class="dropdown-item" (click)="newFolderButtonClick()">{{t('folder')}}</a>
-        <a class="dropdown-item" (click)="newItemListButtonClick()">{{t('itemList')}}</a>
-        <!-- leaving this for eventual accubid/import menu items -->
-        <!-- <div class="dropdown-divider"></div> -->
-        <!-- <a class="dropdown-item" routerLink="/itemmanager">Library from Accubid</a> -->
-        <!-- <a class="dropdown-item" routerLink="/itemmanager">Import from Excel</a> -->
+      <div class="dropdown-menu" id="itemMgrAddNewDropDown">
+        <a class="dropdown-item" id="addNewFolderOption" (click)="addNewClicked('folder')">{{t('folder')}}</a>
+        <a class="dropdown-item" id="addNewItemListOption" (click)="addNewClicked('itemList')">{{t('itemList')}}</a>
       </div>
+      
     </div>
+    
     <div class="breadcrumbs">
       <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
     </div>
