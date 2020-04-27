@@ -15,8 +15,8 @@ import { WbsType } from '../data/WbsType';
 import { WbsItem } from '../data/WbsItem';
 //OTM import { SpreadsheetHubConfiguration, SpreadsheetUserManager } from './SpreadsheetHubProxy';
 import { HttpClient } from '@angular/common/http';
-import { UpdateToEstimate } from '../services/UpdateToEstimate';
-import { AddItemToEstimate } from '../services/AddItemToEstimate';
+import { UpdateToEstimate } from './UpdateToEstimate';
+import { AddItemToEstimate } from './AddItemToEstimate';
 
 interface IEstimateLoader {
     saveEstimateField(fieldName: string, value: any);

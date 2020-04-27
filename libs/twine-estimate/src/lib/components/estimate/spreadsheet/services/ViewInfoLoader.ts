@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 //OTM import { ViewInfoDto } from "common/dto/ViewInfo";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
-import { TwineException } from "../services/TwineException";
+import { TwineException } from "./TwineException";
 import { ViewInfo, ViewInfoType } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 

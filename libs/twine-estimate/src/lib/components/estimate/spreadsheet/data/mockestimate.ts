@@ -1,5 +1,5 @@
 import { CostTypeFlags } from 'apps/twineui/src/app/viewModel/cost';
-import { WbsTypeFlags } from '../data/WbsTypeFlags';
+import { WbsTypeFlags } from './WbsTypeFlags';
 import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
 // Data from winest - a table 
 

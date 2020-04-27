@@ -7,7 +7,7 @@ import { FieldInfo, FieldValueRec } from '../field/FieldInfo'
 import { EstimateFieldsLoader } from './EstimateFieldsLoader'
 import { RepositoryById } from '../util/RepositoryById'
 import { TemplateFieldInfo } from '../field/TemplateFieldInfo';
-import { TypeId } from '../data/TypeId';
+import { TypeId } from './TypeId';
 
 //type CostLibrary = Estimate;
 

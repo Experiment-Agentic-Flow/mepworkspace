@@ -1,5 +1,5 @@
 import { EstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
-import { EstimateItem as EstimateItem} from "../../components/estimate/pre-mep/spreadsheet/data/EstimateItem";
+import { EstimateItem as EstimateItem} from "../../components/estimate/spreadsheet/data/EstimateItem";
 
 
 // this is just a utility class with static methods.  Ideally this will move to to twine-persist

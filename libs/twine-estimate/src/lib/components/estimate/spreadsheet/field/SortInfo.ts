@@ -1,4 +1,4 @@
-import { FieldInfoBase } from '../field/FieldInfo'
+import { FieldInfoBase } from './FieldInfo'
 
 export enum SortCompareMode {
     Normal = 0,

@@ -1,6 +1,6 @@
 import { ViewSortInfo } from './ViewInfo'
 import { SortInfo } from '../field/SortInfo'
-import { ViewRow } from '../view/ViewRow'
+import { ViewRow } from './ViewRow'
 import { FieldInfo, FieldValueGetter } from '../field/FieldInfo'
 import { DataType } from '../field/DataType';
 

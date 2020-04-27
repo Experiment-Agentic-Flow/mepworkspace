@@ -5,7 +5,7 @@ import { CellType, HitTestInfo } from "@grapecity/wijmo.grid";
 import { Key } from '@grapecity/wijmo';
 import { UiCommand, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
 
-import { FlexGridUpdatableWrapper } from '../pre-mep/spreadsheet/view/FlexGridUpdatableWrapper';
+import { FlexGridUpdatableWrapper } from '../spreadsheet/view/FlexGridUpdatableWrapper';
 
 
 export class EstimateItemsCommandNames {

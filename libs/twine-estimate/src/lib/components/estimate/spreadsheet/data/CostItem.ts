@@ -8,7 +8,7 @@ import { ViewRecGroupType } from '../view/ViewRec';
 import { FieldInfo } from '../field/FieldInfo'
 import { EstimateFieldsLoader } from './EstimateFieldsLoader'
 import { TemplateFieldInfo } from '../field/TemplateFieldInfo';
-import { TypeId } from '../data/TypeId';
+import { TypeId } from './TypeId';
 import { Undefined } from '../util/undefined';
 
 export enum AdjustmentMethod {

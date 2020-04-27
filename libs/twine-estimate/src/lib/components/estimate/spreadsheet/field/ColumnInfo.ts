@@ -1,4 +1,4 @@
-import { FieldInfo } from '../field/FieldInfo'
+import { FieldInfo } from './FieldInfo'
 
 export interface ColumnInfo extends FieldInfo {
     label: string;
