@@ -287,46 +287,47 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
 
-    // this.collectionView = new wjcCore.CollectionView(this.mockData);
-    // this.collectionView.newItemCreator = function() {
-    //   return {
-    //     id: "",
-    //     itemName: "",
-    //     detailedMaterial: "",
-    //     itemType: "",
-    //     jointType: "",
-    //     size: "No Size",
-    //     manufacturer: "",
-    //     price: 0,
-    //     multiplier: 1.000,
-    //     netPrice: 0,
-    //     trimbleLabor: 0,
-    //     mcaaLabor: 0,
-    //     customLabor: 0.000,
-    //     takeoffList: "",
-    //     countLength: "Count"
-    //   }
-    // };
+    this.collectionView = new wjcCore.CollectionView(this.mockData);
+    this.collectionView.newItemCreator = function() {
+      return {
+        id: "",
+        itemName: "",
+        detailedMaterial: "",
+        itemType: "",
+        jointType: "",
+        size: "No Size",
+        manufacturer: "",
+        price: 0,
+        multiplier: 1.000,
+        netPrice: 0,
+        trimbleLabor: 0,
+        mcaaLabor: 0,
+        customLabor: 0.000,
+        takeoffList: "",
+        countLength: "Count"
+      }
+    };
 
-    this.itemManagerFacade.selectedItemFilter$.subscribe(filter => {
-      this.processFilter(filter);
-    })
+    // Commenting this filtering out instead of deleting in case we need something similar for the end implementation
+    // this.itemManagerFacade.selectedItemFilter$.subscribe(filter=>{
+    //   this.processFilter(filter);
+    // })
 
-    this.itemManagerFacade.partList$.subscribe(data => {
-      this._partList = data;
-      console.log(this._partList);
-    })
+    // this.itemManagerFacade.partList$.subscribe(data=>{
+    //   this._partList = data;
+    //   console.log(this._partList);
+    // })
     this.regionService.region$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(region => {
-        this.region = region;
-      });
-    this.listId = this.route.snapshot.paramMap.get('listId');
-    this.itemManagerFacade.setSelectedArea({ id: this.listId, isItemList: true, type: AreaType.ItemLists });
+    .pipe(takeWhile( () => this.alive))
+    .subscribe(region => {
+    this.region = region;
+    });
   }
 
   ngAfterViewInit(): void {
-    this.itemManagerFacade.loadItemList(this.listId, Origin.ItemManager, this.region);
+    let id = this.route.snapshot.paramMap.get('listId');
+    this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists} );
+    this.itemManagerFacade.loadItemList(id, Origin.ItemManager, this.region);
   }
 
   processFilter(filter) {
