@@ -315,7 +315,7 @@ export class AppPage {
   async getAccessToken() {
     return await this.request
       .post(
-        `https://identity.trimble.com/token?grant_type=password&username=${browser.params.credentials.username}&password=${browser.params.credentials.password}&scope=openid`
+        `${browser.params.credentials.url}token?grant_type=password&username=${browser.params.credentials.username}&password=${browser.params.credentials.password}&scope=openid`
       )
       .send('')
       .set('Authorization', browser.params.credentials.authorizationToken)
