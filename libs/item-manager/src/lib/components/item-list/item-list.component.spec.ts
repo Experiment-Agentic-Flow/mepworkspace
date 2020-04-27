@@ -1,39 +1,53 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { ItemListComponent } from './item-list.component';
-import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
+import { RouterModule } from '@angular/router';
+import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { FormsModule } from "@angular/forms";
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
-describe('ItemListComponent', () => {
-  let component: ItemListComponent;
-  let fixture: ComponentFixture<ItemListComponent>;
-
+describe('ItemManagerListComponent', () => {
+  let component: ItemManagerListComponent;
+  let fixture: ComponentFixture<ItemManagerListComponent>;
+  const regionServiceStub = <any> {
+    region$: of()
+  }
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
     currentFolderInfo$: of(),
+    selectedItemFilter$: of({}),
+    selectedItemFilters$: of([]),
+    partList$: of([]),
+    activeArea$: of({}),
     loadFolder() { },
     saveFolder() { },
     editFolder() { },
     setSelectedArea() { },
+    loadItemList(listID) {}
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ItemListComponent],
+      imports: [WjGridModule, FormsModule, RouterModule.forRoot([])],
+      declarations: [ItemManagerListComponent],
       providers: [
-        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub }
+        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub}
       ]
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-
+    fixture = TestBed.createComponent(ItemManagerListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(ItemListComponent);
+    const fixture = TestBed.createComponent(ItemManagerListComponent);
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();

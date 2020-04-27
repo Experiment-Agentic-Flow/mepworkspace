@@ -8,7 +8,7 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, CustomerFacade } from '@hcworkspace/twine-persist';
+import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, SettingsServiceFacade, CustomerFacade } from '@hcworkspace/twine-persist';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
@@ -60,10 +60,11 @@ export class AppComponent implements OnInit {
     private router: Router,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
+    @Inject(TwinePersistConfigService) private env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private appConfigFacade: AppconfigFacade,
+    private settingsServiceFacade: SettingsServiceFacade,
     private customerFacade: CustomerFacade
   ) {
 
@@ -76,10 +77,10 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    localStorage.clear();
+    this.removeApstrinic();
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
-      filter(token => token !== null),
+      filter(token => token != null && token.accessToken != null && token.accessToken.trim() != ""),
       withLatestFrom(this.authFacade.isLogRocketEnabled$),
       watch('LR setup')
     ).subscribe(([x, lr]) => {
@@ -110,8 +111,9 @@ export class AppComponent implements OnInit {
             name: 'Trimble - TWINE',
           });
       }
-    }
-    );
+
+      this.settingsServiceFacade.loadAll();
+    });
 
     this.showBusy$ = this.store.select(state => state.isBusy);
 
@@ -151,6 +153,10 @@ export class AppComponent implements OnInit {
   }
 
   ngAfterViewChecked() {
+    this.removeApstrinic();
+  }
+
+  private removeApstrinic() {
     if (!this.env.showAptrinsic) {
       let element = document.getElementById('apt-widget');
 

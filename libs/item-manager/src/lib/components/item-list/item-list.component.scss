@@ -1,0 +1,38 @@
+@import '@grapecity/wijmo.styles/wijmo.css';
+
+.item-grid-holder {
+  height: 100%;
+  width: 100%;
+}
+
+.grid-actions-pane {
+  height: 40px;
+}
+
+::ng-deep .wj-flexgrid {
+  height: 95%;
+}
+
+::ng-deep #item-list .wj-cell .count-length-display {
+  display: flex;
+  width: 100%;
+
+  & span {
+    margin: auto 0;
+  }
+
+  & i {
+    margin-left: auto;
+    font-size: 24px;
+  }
+}
+
+.txtInput {
+border:none;
+}
+
+::ng-deep .wj-cells .wj-cell.wj-state-selected {
+  background: none;
+  color: #000;
+}
+

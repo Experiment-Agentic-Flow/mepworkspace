@@ -105,9 +105,7 @@ export class CreateEstimatePopUpPage {
 
     async saveEstimate(): Promise<void> {
         await this.saveEstimateButton.click();
-        await browser.wait(ExpectedConditions.or(
-            ExpectedConditions.urlIs(browser.baseUrl + '/drawings'),
-            ExpectedConditions.urlIs(browser.baseUrl + '/estimate-setup/drawings')), 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 120000);
     }
 
     async saveEstimateAfterEdit(estimateName: string): Promise<void> {

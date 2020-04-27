@@ -3,6 +3,7 @@ export interface IFeatureToggle {
   IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
+  TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
@@ -16,6 +17,7 @@ export class FeatureToggleData implements IFeatureToggle {
   BreakdownFactor: boolean;
   TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
+  TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
@@ -29,6 +31,7 @@ export const initialFeatureData: FeatureToggleData = {
   BreakdownFactor: false,
   TruestEventLog: false,
   TruEst_UKLicense: false,
+  TruEst_SwissLicense: false,
   TruEst_MCAA_Labor: false,
   TruEst_Schedule_Items: false,
   TruEst_Takeoff_FullPricing: false,
