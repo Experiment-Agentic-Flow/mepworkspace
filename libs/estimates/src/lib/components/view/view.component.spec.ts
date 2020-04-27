@@ -73,7 +73,8 @@ describe('ViewComponent', () => {
       deleteEstimate() { },
       saveEstimates() { },
       transferWonEstimate() { },
-      reloadEstimate() { }
+      reloadEstimate() { },
+      loadEstimateFinalPricing() {}
     };
 
     const scheduleItemsFacadeStub = <any>{
@@ -302,7 +303,8 @@ describe('ViewComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
     const index = 1;
 
@@ -372,9 +374,12 @@ describe('ViewComponent', () => {
     expect(spyOnEditEstimate).not.toHaveBeenCalled();
   });
 
-  it('should show pop-up transfer window when there is a UK license and Won status', () => {
+  it('should show pop-up transfer window and check the final pricing when there is a UK license and Won status', () => {
     const stateService: StateService = TestBed.get(StateService);
     spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
+
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const loadEstimateFinalPricingSpy = spyOn(estimateFacade, 'loadEstimateFinalPricing');
 
     const status: estimateStatus = 'Won';
     const estimate: Estimate = <any>{ status: 'Draft' };
@@ -385,10 +390,12 @@ describe('ViewComponent', () => {
     component.onStatusChanged(<any>{ item: { statusKey: status }}, estimate);
 
     expect(component.isPopupTransferVisible).toEqual(true);
+    expect(loadEstimateFinalPricingSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should not show pop-up transfer window when there is Won status but no UK license', () => {
     const stateService: StateService = TestBed.get(StateService);
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
     spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(false));
 
     const status: estimateStatus = 'Won';
@@ -400,6 +407,7 @@ describe('ViewComponent', () => {
     component.onStatusChanged(<any>{ item: { statusKey: status }}, estimate);
 
     expect(component.isPopupTransferVisible).toEqual(false);
+    expect(spyOn(estimateFacade, 'loadEstimateFinalPricing')).not.toHaveBeenCalled();
   });
 
   it('should not show pop-up transfer window when there is a UK license but no Won status', () => {

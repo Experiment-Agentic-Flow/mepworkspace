@@ -39,8 +39,7 @@ import {
   ReloadEstimate,
   EstimateTransferError,
   LoadEstimateFinalPricing,
-  EstimateFinalPricingLoaded,
-  EstimateFinalPricingLoadError
+  EstimateFinalPricingLoaded
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -255,24 +254,23 @@ export class EstimatesEffects {
   });
 
   @Effect()
-  isFinalPricingLoaded$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimateFinalPricing, {
-    run: (action: LoadEstimateFinalPricing, state: any) => {
-      const payload = action.payload;
-      return this.persistStateService.getFinalPricing(payload).pipe(
+  loadEstimateFinalPricing$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimateFinalPricing, {
+    run: (action: LoadEstimateFinalPricing) => {
+      return this.persistStateService.getFinalPricing(action.payload).pipe(
         map(data => {
-          if(data && data.footerProjectTotal!=0){
-            return new EstimateFinalPricingLoaded(true, payload);
+          if(data && data.footerProjectTotal > 0) {
+            return new EstimateFinalPricingLoaded(true, action.payload);
           }
-          else{
-            return new EstimateFinalPricingLoaded(false, payload);
+          else {
+            return new EstimateFinalPricingLoaded(false, action.payload);
           }
         })
       )
     },
     onError: (action: LoadEstimateFinalPricing, error) => {
       console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadFinalPricingForEstimate');
-      return new EstimateFinalPricingLoadError(error);
+      this.apiErrorRaise(error, 'LoadEstimateFinalPricing failed for estimate id ' + action.payload);
+      return new ApiErrorEstimates(error);
     }
   });
 

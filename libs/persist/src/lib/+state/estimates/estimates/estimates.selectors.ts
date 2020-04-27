@@ -147,7 +147,7 @@ const getIsFinalPricingLoaded = createSelector(
   getAllEstimates,
   (estimates: Estimate[]) => (id:string) => {
     const estimate = estimates.find(estimate => estimate.id === id);
-    return estimate ? estimate.isFinalPricingLoaded : false;
+    return estimate && estimate.isFinalPricingLoaded != undefined ? estimate.isFinalPricingLoaded : undefined;
   }
 );
 

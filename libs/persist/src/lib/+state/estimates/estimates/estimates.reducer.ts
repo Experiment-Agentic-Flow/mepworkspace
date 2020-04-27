@@ -247,19 +247,6 @@ export function estimatesReducer(
       state.estimateList.splice(index, 1, estimate);
       break;
     }
-
-    case EstimatesActionTypes.EstimateFinalPricingLoadError: {
-      state = {
-        ...state,
-        estimateList: [...state.estimateList]
-      };
-
-      const index = state.estimateList.findIndex(estimate => estimate.id === action.payload);
-      const estimate = state.estimateList[index];
-      estimate.isFinalPricingLoaded = false;
-      state.estimateList.splice(index, 1, estimate);
-      break;
-    }
   }
   return state;
 }

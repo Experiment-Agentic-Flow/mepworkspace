@@ -103,15 +103,14 @@
   [dragEnabled]="false"
   [closeOnOutsideClick]="false"
   (onContentReady)="onContentReady($event)"
-  [mepBusy] = "(estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id) === undefined  && isUKLicense"
+  [mepBusy] = "(estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id) === undefined" mepBusySize="medium" mepBusyPosition="centre"
 >
   <div class="title-popup">{{ 'estimates.contractManagementTransfer' | transloco }}</div>
   <div class="transfer-message">
     {{ 'estimates.contractManagementTransferMessage' | transloco }}
   </div>
-  <div *ngIf ="!((estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id) && isUKLicense)" class="transfer-message">
-      {{log((estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id))}}
-    But first, please complete the Final Pricing section.
+  <div *ngIf ="!(estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id)" class="transfer-message">
+    {{ 'estimates.finalPricingNotification1' | transloco }} <a id="closeout-link" [routerLink]="['../closeout']">{{ 'estimates.finalPricingNotification2' | transloco }}</a>
   </div>
   <div class="transfer-buttons">
     <div class="no-transfer-button">
@@ -130,7 +129,7 @@
         type="default"
         stylingMode="contained"
         (onClick)="transferWonEstimate()"
-        [disabled] ="!((estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id) && isUKLicense)"
+        [disabled] ="!(estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id)"
       ></dx-button>
     </div>
   </div>
