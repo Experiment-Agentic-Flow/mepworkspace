@@ -156,6 +156,7 @@
       "message": "Message",
       "cancel": "Cancel",
       "sendQuote": "Send Quote",
+      "noMessageError": "Please enter a message for your vendor",
       "vendorCompanyRequired": "Vendor company is required",
       "vendorEmailRequired": "Vendor email is required",
       "vendorEmailInvalid": "Vendor email must be a valid email address",
@@ -166,7 +167,11 @@
       "appearsInMultiQuotes": "This item appears in multiple quotes",
       "noVendor": "No vendor",
       "noQuoteRequest": "No quote request",
-      "sendForQuote": "Send for quote"
+      "sendForQuote": "Send for quote",
+      "additionalAttachments" : "Additional Attachments",
+      "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
+      "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
   },
   "drawings": {
@@ -184,7 +189,8 @@
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
     "amp": "Account Management",
-    "contractManagement": "Contract Management"
+    "contractManagement": "Contract Management",
+    "itemManager": "Item Manager"
   },
   "systems": {
     "title": "Define your systems",
@@ -536,7 +542,10 @@
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
-    "itemManager": "Item Manager"
+    "createTakeoffList": "Create Takeoff List",
+    "takeoffListName": "Takeoff List Name",
+    "itemManager": "Item Manager",
+    "takeoffLists": "Takeoff Lists"
   },
   "sidebar": {
     "itemLibrary": "Item Library",

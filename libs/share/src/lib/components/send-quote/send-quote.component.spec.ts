@@ -215,8 +215,8 @@ describe('SendQuoteComponent', () => {
   it('translateTemplate should not set sender properties if isTranslationNeeded is false', () => {
     component.isTranslationNeeded = false;
     component.translateTemplate();
-    expect(component.sender.name).toBeFalsy;
-    expect(component.sender.email).toBeFalsy;
+    expect(component.sender.name).toBeFalsy();
+    expect(component.sender.email).toBeFalsy();
   });
 
   it('replaceAll should replace lowercase values with uppercase values', () => {
@@ -269,6 +269,24 @@ describe('SendQuoteComponent', () => {
     
     component.textAreaKeyUp(keyEvent);
     expect(focusSpy).not.toHaveBeenCalled();
+  });
+
+  it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is true', () => {
+    component.isQuoteMessageInvalid = true;
+    let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+    const functionSpy = spyOn(component, "isTextAreaEmpty");
+
+    component.textAreaKeyUp(keyEvent);
+    expect(functionSpy).toHaveBeenCalled();
+  });
+
+  it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is false', () => {
+    component.isQuoteMessageInvalid = false;
+    let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+    const functionSpy = spyOn(component, "isTextAreaEmpty");
+
+    component.textAreaKeyUp(keyEvent);
+    expect(functionSpy).not.toHaveBeenCalled();
   });
 
   it('addVendor should add a new empty vendor to the list of vendors', () => {
@@ -343,6 +361,8 @@ describe('SendQuoteComponent', () => {
       value: {}
     };
 
+    component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
+
     let result = component.submitForm(testForm);
     expect(result).toBeFalsy();
   });
@@ -353,9 +373,36 @@ describe('SendQuoteComponent', () => {
       value: {}
     };
 
+    component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
+    component.totalFileSizeMB = 0;
+
     let result = component.submitForm(testForm);
     expect(result).toBeTruthy();
   }); 
+
+  it('submitForm should block submission with false if isTextAreaEmpty returns true', () => {
+    const testForm = <NgForm>{
+      valid: false,
+      value: {}
+    };
+
+    component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(true);
+
+    let result = component.submitForm(testForm);
+    expect(result).toBeFalsy();
+  });
+
+  it('submitForm should allow submission with false if isTextAreaEmpty returns false', () => {
+    const testForm = <NgForm>{
+      valid: true,
+      value: {}
+    };
+
+    component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
+
+    let result = component.submitForm(testForm);
+    expect(result).toBeTruthy();
+  });
 
   it('indexTracker should return the index (first argument)', () => {
     var test1 = component.indexTracker(4, 'avnzvne');
@@ -373,12 +420,41 @@ describe('SendQuoteComponent', () => {
       srcElement: {
         files: [ {}, {}, {} ]
       }
+    };
+
+    let mockEl = {
+      nativeElement: {
+        value: null
+      }
     }
+
+    component.additionalAttachmentUpload = mockEl;
 
     spyOn(component, 'processFileForModel');
     component.uploadedFilesChange(mockEvent);
 
     expect(component.processFileForModel).toHaveBeenCalledTimes(3);
+  });
+
+  it('uploadedFilesChange should null the additionalAttachmentUpload element\'s value so change event fires on reupload of same file', () => {
+    let mockEvent = {
+      srcElement: {
+        files: [ {}, {}, {} ]
+      }
+    };
+
+    let mockEl = {
+      nativeElement: {
+        value: "RANDOM VALUEEEE"
+      }
+    }
+
+    component.additionalAttachmentUpload = mockEl;
+
+    spyOn(component, 'processFileForModel');
+    component.uploadedFilesChange(mockEvent);
+
+    expect(component.additionalAttachmentUpload.nativeElement.value).toBeNull();
   });
 
   it('processFileForModel should call convertToBase64 for each *new* file', async () => {
@@ -426,5 +502,80 @@ describe('SendQuoteComponent', () => {
     
     component.deleteAttachment(0);
     expect(component.sendQuoteModel.attachments[0]).toEqual({fileName: "mockFile3", fileData: "TestStringData" });
+  });
+
+  it('checkFileSizeLimit should return value called', () => {
+    var testFile = new File([], 'test.txt');
+    spyOn(component, 'convertToMB').and.callThrough();
+
+    var toTest = component.checkFileSizeLimit(testFile);
+
+    expect(toTest).toEqual(0);
+  });
+
+  it('convertToMB should convert a number representing bytes to MB ((bytes/1024)/1024)', () => {
+    var oneMB = 1 * 1024 * 1024;
+    var testOneMB = component.convertToMB(oneMB);
+    expect(testOneMB).toEqual(1);
+
+    var testTwo = 42.4242 * 1024 * 1024;
+    var testTwoVal = component.convertToMB(testTwo);
+    expect(testTwoVal).toEqual(42.4242);
+
+    var testThree = .002 * 1024 * 1024;
+    var testThreeVal = component.convertToMB(testThree);
+    expect(testThreeVal).toEqual(.002);
+
+    var testFour = 234.567 * 1024 * 1024;
+    var testFourVal = component.convertToMB(testFour);
+    expect(testFourVal).toEqual(234.567);
+  });
+
+  it('updateTotalFileSize should add up size of all attached files and call convertToMB with that number, update totalFileSizeMB', () => {
+    var testFile1 = new File([], 'test1.txt');
+    Object.defineProperty(testFile1, 'size', {value: .42 * 1024 * 1024, writable: false}); // Manually set size to .42 MB ('read only' property) so we can know what to expect
+
+    var testFile2 = new File([], 'test2.txt');
+    Object.defineProperty(testFile2, 'size', {value: 2 * 1024 * 1024, writable: false}); // Manually set size to 2 MB so we can know what to expect
+
+    component.attachedFiles = [];
+    component.attachedFiles.push(testFile1);
+    component.attachedFiles.push(testFile2);
+
+
+    spyOn(component, 'convertToMB').and.callThrough();
+    var testVal = component.updateTotalFileSize();
+
+    expect(component.convertToMB).toHaveBeenCalledWith(2.42 * 1024 * 1024);
+    expect(testVal).toEqual(2.42 * 1024 * 1024);
+    expect(component.totalFileSizeMB).toEqual(2.42);
+  });
+
+  it('allFilesUnderLimit should return true if all files are under 10MB in size, false otherwise', () => {
+    // Empty test case 
+    component.attachedFiles = [];
+    expect(component.allFilesUnderLimit()).toBeTruthy();
+
+    // Size < 10MB, should still be true
+    var testFile1 = new File([], 'test1.txt');
+    Object.defineProperty(testFile1, 'size', {value: 9.99 * 1024 * 1024, writable: false}); // Manually set size to 9.99 ('read only' property) so we can know what to expect
+    component.attachedFiles.push(testFile1);
+    expect(component.allFilesUnderLimit()).toBeTruthy();
+
+    // Size == 10MB, should still be true
+    var testFile2 = new File([], 'test2.txt');
+    Object.defineProperty(testFile2, 'size', {value: 10 * 1024 * 1024, writable: false}); // Manually set size to 10.01 ('read only' property) so we can know what to expect
+    component.attachedFiles.push(testFile2);
+    expect(component.allFilesUnderLimit()).toBeTruthy();
+
+    // Size > 10MB, should be false
+    var testFile3 = new File([], 'test3.txt');
+    Object.defineProperty(testFile3, 'size', {value: 10.01 * 1024 * 1024, writable: false}); // Manually set size to 10.01 ('read only' property) so we can know what to expect
+    component.attachedFiles.push(testFile3);
+    expect(component.allFilesUnderLimit()).toBeFalsy();
+
+    // Empty test case reset
+    component.attachedFiles = [];
+    expect(component.allFilesUnderLimit()).toBeTruthy();
   });
 });
