@@ -53,6 +53,9 @@ export class MepFeatureService {
         if (data == null || data.length === 0) {
           console.log(this.noFlagLoadedError);
           return throwError(this.noFlagLoadedError);
+        } else if (data.indexOf('TruEst_App') === -1) {
+          console.log('Feature flags are not fetched properly');
+          return throwError(this.noFlagLoadedError);
         }
         return of(data);
       }),
