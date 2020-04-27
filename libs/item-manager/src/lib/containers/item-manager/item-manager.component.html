@@ -24,7 +24,7 @@
       <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
     </div>
     <div class="item-header">
-     {{selectedFilter}} {{header}}
+      {{selectedFilter}} {{header == selectedFilter ? "" : header}}
     </div>
 
     <div class="button-container" *ngIf="selectedItemId$ | async">
