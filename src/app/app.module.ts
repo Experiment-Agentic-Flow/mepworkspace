@@ -52,6 +52,7 @@ import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
     { provide: 'nsApiUrl', useValue: environment.nsApiUrl },
+    { provide: 'hubConnectionBuilder', useValue: new HubConnectionBuilder() },
     httpLoader,
     {
       provide: TRANSLOCO_CONFIG,
