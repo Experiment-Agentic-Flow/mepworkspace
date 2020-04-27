@@ -109,7 +109,7 @@ export class ItemManagerComponent implements OnInit {
 
   populateNavItems(itemManagerObject: ItemManagerObject, activeArea: ActiveArea) {
     let crumbs = [];
-    this.header = null;
+    this.header = itemManagerObject.isItemList ? itemManagerObject.name : "";
     for (let i = itemManagerObject.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
         name: itemManagerObject.parentFolders[i].name,
@@ -123,7 +123,7 @@ export class ItemManagerComponent implements OnInit {
     if (activeArea && activeArea.isItemList) {
       let child = itemManagerObject.childFolders.find(x => x.id === activeArea.id);
       if (child) {
-        this.header = child.name;
+        //this.header = child.name;
         crumbs.push({ name: child.name, path: '' });
       }
     }
