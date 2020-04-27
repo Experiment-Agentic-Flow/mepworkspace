@@ -86,7 +86,7 @@ describe('RestFeatureService', () => {
 
       const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable/' + group);
 
-      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag'];
+      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag', 'TruEst_App'];
       testRequest.flush(expectedFeatureFlags);
 
       expect(featureFlags).toEqual(expectedFeatureFlags);
