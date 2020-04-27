@@ -5,6 +5,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 
 import { TakeoffListComponent } from './takeoff-list.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { AreaType } from '../../models/area-type';
 
 describe('TakeoffListComponent', () => {
 
@@ -85,5 +86,13 @@ describe('TakeoffListComponent', () => {
     component.onReorder(e);
 
     expect(component.items[0].id).toEqual('2');
+  });
+
+  it('should set the current active area to Takeoff List', () => {
+    const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+    itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
+    TestBed.createComponent(TakeoffListComponent);
+
+    expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: '', isItemList: false, type: AreaType.TakeoffList});
   });
 });
