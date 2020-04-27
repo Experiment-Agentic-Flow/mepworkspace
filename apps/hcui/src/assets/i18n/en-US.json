@@ -548,6 +548,8 @@
     "installType": "Install Type",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
+    "createTakeoffList": "Create Takeoff List",
+    "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists"
   },
