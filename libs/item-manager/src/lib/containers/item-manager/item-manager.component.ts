@@ -74,7 +74,6 @@ export class ItemManagerComponent implements OnInit {
       this.itemManagerFacade.currentFolderInfo$,
       this.activeArea$
     ]).subscribe(([currentFolder, activeArea]) => {
-      this.showAddNewButton = (activeArea && activeArea.type !== AreaType.ItemLists) || false;
       this.populateNavItems(currentFolder, activeArea);
     });
 
