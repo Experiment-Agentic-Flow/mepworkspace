@@ -1,8 +1,8 @@
 import { FlexGridUpdatableWrapper } from "./FlexGridUpdatableWrapper";
 import { DataType } from '../field/DataType';
-import { ViewState } from '../view/ViewState';
+import { ViewState } from './ViewState';
 import { Column as WijmoColumn, FlexGrid, Row as WijmoRow } from '@grapecity/wijmo.grid'
-import { ViewColumnInfo } from "../view/ViewInfo";
+import { ViewColumnInfo } from "./ViewInfo";
 
 describe('FlexGridUpdatableWrapper', () => {
     let flexGridUpdatableWrapper: FlexGridUpdatableWrapper;

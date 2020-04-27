@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import '../common/extensions/ObjectExtensions';
+import './extensions/ObjectExtensions';
 
 export class WindowWrapper {
 

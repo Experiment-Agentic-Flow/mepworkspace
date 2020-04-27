@@ -20,7 +20,7 @@ import { UpdateToEstimate } from '../services/UpdateToEstimate';
 import { AddItemToEstimate } from '../services/AddItemToEstimate';
 import { TwineException } from "../services/TwineException";
 import { RepositoryById } from '../util/RepositoryById';
-import { TypeId } from '../data/TypeId';
+import { TypeId } from './TypeId';
 //import { Guid } from 'guid-typescript';
 import { Undefined } from '../util/undefined';
 import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";

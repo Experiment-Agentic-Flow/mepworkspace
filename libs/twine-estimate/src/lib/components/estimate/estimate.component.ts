@@ -12,7 +12,7 @@ import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 import { ViewState } from "./view/ViewState";
-import { ViewRow } from "./pre-mep/spreadsheet/view/ViewRow";
+import { ViewRow } from "./spreadsheet/view/ViewRow";
 
 //import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
@@ -22,27 +22,27 @@ import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservic
 import { BsComponentModalComponent, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
-import { EstimateItem } from "./pre-mep/spreadsheet/data/EstimateItem";
-import { CostType } from "./pre-mep/spreadsheet/data/CostType";
-import { WbsType } from "./pre-mep/spreadsheet/data/WbsType";
-import { WbsItem } from "./pre-mep/spreadsheet/data/WbsItem";
-import { Estimate } from "./pre-mep/spreadsheet/data/Estimate";
-import { EstimateLoader } from "./pre-mep/spreadsheet/services/EstimateLoader";
-import { EstimateFieldsLoader } from "./pre-mep/spreadsheet/data/EstimateFieldsLoader";
-import { EstimateFieldInfoTemplates } from "./pre-mep/spreadsheet/data/EstimateFieldInfoTemplates";
-import { ViewState as ViewStatePreMep } from "./pre-mep/spreadsheet/view/ViewState";
+import { EstimateItem } from "./spreadsheet/data/EstimateItem";
+import { CostType } from "./spreadsheet/data/CostType";
+import { WbsType } from "./spreadsheet/data/WbsType";
+import { WbsItem } from "./spreadsheet/data/WbsItem";
+import { Estimate } from "./spreadsheet/data/Estimate";
+import { EstimateLoader } from "./spreadsheet/services/EstimateLoader";
+import { EstimateFieldsLoader } from "./spreadsheet/data/EstimateFieldsLoader";
+import { EstimateFieldInfoTemplates } from "./spreadsheet/data/EstimateFieldInfoTemplates";
+import { ViewState as ViewStatePreMep } from "./spreadsheet/view/ViewState";
 
-import { EstimateDataSource, EstimateDataSourceParts  } from "./pre-mep/spreadsheet/data/EstimateDataSource";
+import { EstimateDataSource, EstimateDataSourceParts  } from "./spreadsheet/data/EstimateDataSource";
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
-import { EstimateItemGroupRow } from "./pre-mep/spreadsheet/data/EstimateItem";
-import { FlexGridUpdatableWrapper } from "./pre-mep/spreadsheet/view/FlexGridUpdatableWrapper";
-import { DataType } from "./pre-mep/spreadsheet/field/DataType";
+import { EstimateItemGroupRow } from "./spreadsheet/data/EstimateItem";
+import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
+import { DataType } from "./spreadsheet/field/DataType";
 import { EstimateItemColumn } from "../../models/estimate-model";
-import { DefaultTwineViews } from "./pre-mep/spreadsheet/view/DefaultTwineViews";
-import { ViewInfoType, ViewInfoKeys } from "./pre-mep/spreadsheet/view/ViewInfo";
-import { ViewInfoLoader } from "./pre-mep/spreadsheet/services/ViewInfoLoader";
+import { DefaultTwineViews } from "./spreadsheet/view/DefaultTwineViews";
+import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
+import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 
 // = Old TWINE's PageComponent

@@ -1,5 +1,5 @@
-import { FieldInfo } from '../field/FieldInfo'
-import { DataType } from '../field/DataType';
+import { FieldInfo } from './FieldInfo'
+import { DataType } from './DataType';
 
 export class TemplateFieldInfo extends FieldInfo {
     templateTableTypeId: string;

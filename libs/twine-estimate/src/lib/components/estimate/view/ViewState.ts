@@ -1,16 +1,16 @@
 import { Injectable } from "@angular/core";
 //import { FlexGridUpdatableWrapper } from "./FlexGridUpdatableWrapper";
 import { EstimateItemColumn, EstimateView, /*Views, */EstimateItemColumnFooter, EstimateItemColumnFooterValue, /*EstimateItem, */ /*EstimateCostType,*/ InsertEstimateItemColumn, /*EstimateWbsType,*/ KnownCategory, EstimateWbsItem } from "../../../models/estimate-model";
-import { EstimateItem as EstimateItem } from "../../estimate/pre-mep/spreadsheet/data/EstimateItem";
+import { EstimateItem as EstimateItem } from "../spreadsheet/data/EstimateItem";
 import { ContextMenuCommand, EstimateItemsCommandNames } from "./TwineContextMenu";
 import * as wijmo from '@grapecity/wijmo';
 import { Subject } from "rxjs";
 
-import { ViewState as ViewStatePreMep } from "../pre-mep/spreadsheet/view/ViewState";
-import { FieldInfo } from "../pre-mep/spreadsheet/field/FieldInfo";
-import { DataType } from "../pre-mep/spreadsheet/field/DataType";
-import { DefaultTwineViews } from "../pre-mep/spreadsheet/view/DefaultTwineViews";
-import { FlexGridUpdatableWrapper } from "../pre-mep/spreadsheet/view/FlexGridUpdatableWrapper";
+import { ViewState as ViewStatePreMep } from "../spreadsheet/view/ViewState";
+import { FieldInfo } from "../spreadsheet/field/FieldInfo";
+import { DataType } from "../spreadsheet/field/DataType";
+import { DefaultTwineViews } from "../spreadsheet/view/DefaultTwineViews";
+import { FlexGridUpdatableWrapper } from "../spreadsheet/view/FlexGridUpdatableWrapper";
 
 @Injectable({ providedIn: "root" })
 export class ViewState {

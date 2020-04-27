@@ -14,7 +14,7 @@ import { ConditionCriteria } from '../field/ConditionInfo';
 import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
-import { FieldUtils } from '../field//FieldUtils';
+import { FieldUtils } from '../field/FieldUtils';
 import { DataType } from '../field/DataType';
 import { ViewInfo, ViewSortInfo, ViewConditionInfo, GroupMode} from "../view/ViewInfo";
 

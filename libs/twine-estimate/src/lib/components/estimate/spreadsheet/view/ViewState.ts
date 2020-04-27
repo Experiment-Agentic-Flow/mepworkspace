@@ -8,7 +8,7 @@ import { FieldPath } from '../field/FieldPath'
 import { FormatGridValue } from "../pipes/FormatGridValuePipe";
 import { GroupMode, ViewColumnInfo, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo, ViewInfoType } from "./ViewInfo";
 import { ColumnInfo } from "../field/ColumnInfo";
-import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from '../view/ViewRec'
+import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './ViewRec'
 import { ViewUtils } from "./ViewUtils";
 import { ViewRecManager } from "./ViewRecManager";
 import { DefaultViewRecManager } from "./DefaultViewRecManager";
@@ -17,7 +17,7 @@ import { ViewRecParent } from "./ViewRec";
 //OTM import { Logger } from "common/logging/Logger";
 //OTM import { MessageService } from "common/messaging/MessageService";
 //OTM import { StatusBarMessages, ViewStateMessages } from "../Messages";
-import { FlexGridUpdatableWrapper } from "../view/FlexGridUpdatableWrapper";
+import { FlexGridUpdatableWrapper } from "./FlexGridUpdatableWrapper";
 import { WindowProvider } from "../common/WindowProvider";
 import { Observable, Subject } from "rxjs";
 import { ViewInfoLoader } from "../services/ViewInfoLoader"
@@ -27,7 +27,7 @@ import { ViewRow } from "./ViewRow"
 
 //import { EstimateWbsItem as EstimateWbsItemBP, EstimateItem as EstimateItemBP, EstimateCostType as EstimateCostTypeBP, EstimateWbsType as EstimateWbsTypeBP } from "libs/twine-estimate/src/lib/models/estimate-model";
 //import { Transition } from "../../../transition";
-import { DefaultTwineViews } from ".//DefaultTwineViews";
+import { DefaultTwineViews } from "./DefaultTwineViews";
 import { ViewStateCellEdit } from './ViewStateCellEdit';
 import { ViewStateColumns } from './ViewStateColumns';
 import { ViewStateRows } from './ViewStateRows';

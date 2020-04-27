@@ -1,7 +1,7 @@
 import { ViewConditionInfo, ViewInfo } from "./ViewInfo";
 import { ColumnInfo } from "../field/ColumnInfo";
 import { ViewTable } from "./ViewTable"
-import { ViewRec  } from '../view/ViewRec'
+import { ViewRec  } from './ViewRec'
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {

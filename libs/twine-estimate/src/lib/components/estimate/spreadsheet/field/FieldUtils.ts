@@ -1,6 +1,6 @@
 import { FieldInfoBase, FieldValueGetter } from "./FieldInfo"
 import { FieldPath } from "./FieldPath"
-import { SortCompare, SortCompareMode } from '../field/SortInfo'
+import { SortCompare, SortCompareMode } from './SortInfo'
 
 import { DataType } from "./DataType"
 import { LocaleFormats } from '../util/Region'
