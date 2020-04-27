@@ -3,7 +3,7 @@
 
 const defaultConfig = require('./protractor.conf');
 const { getExtension } = require('chrome-modheader');
-let devConfig = {
+let localConfig = {
   capabilities: {
     browserName: 'chrome',
     chromeOptions: {
@@ -14,8 +14,9 @@ let devConfig = {
     credentials: {
       username: 'test_oh@test.test',
       password: 'Trimble2018!',
-      authorizationToken: `Basic NE80cnBVT2JfRFA0VFhpUGlNTGJNQUV3c0JjYTpMdUdGX0FRNERMZ0t4VDFuSlpKSUNEVGZlZW9h`
+      authorizationToken: `Basic NE80cnBVT2JfRFA0VFhpUGlNTGJNQUV3c0JjYTpMdUdGX0FRNERMZ0t4VDFuSlpKSUNEVGZlZW9h`,
+      url: 'https://identity.trimble.com/'
     }
   }
 };
-exports.config = Object.assign(defaultConfig.config, devConfig);
+exports.config = Object.assign(defaultConfig.config, localConfig);
