@@ -276,10 +276,16 @@ describe('Estimates Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('getIsFinalPricingLoaded() should return false in case the estimate is not found', () => {
+    it('getIsFinalPricingLoaded() should return undefined in case the estimate is not found', () => {
       const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
       const result = isFinalPricingLoaded('estimateId');
-      expect(result).toEqual(false);
+      expect(result).toEqual(undefined);
+    });
+
+    it('getIsFinalPricingLoaded() should return undefined in case the isFinalPricingLoaded is undefined', () => {
+      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
+      const result = isFinalPricingLoaded('estimateId');
+      expect(result).toEqual(undefined);
     });
   });
 });

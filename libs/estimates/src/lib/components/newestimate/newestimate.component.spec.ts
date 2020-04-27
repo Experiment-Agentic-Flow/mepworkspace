@@ -103,7 +103,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -145,7 +146,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -194,8 +196,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
-
+      status: draft,
+      isFinalPricingLoaded: false
     };
     const allEstimates = [est];
 
@@ -242,7 +244,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -295,7 +298,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
