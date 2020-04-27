@@ -2,7 +2,6 @@ import { browser, ExpectedConditions } from 'protractor'
 import { loginWithoutRegion, logout, selectCustomer } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { RegionPage, Region } from "../../region-selection/pages/region.page";
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
-import { browserWaitUntilVisibilityOf } from '../../../src/libs/common/utils/browser-wait-helper.util';
 
 describe('Verify Region based on multiple customers', () => {
   const regionPage = new RegionPage();
