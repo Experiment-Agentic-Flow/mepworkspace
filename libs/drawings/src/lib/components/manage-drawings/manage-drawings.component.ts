@@ -134,13 +134,13 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
   async deleteRow(e: any, event) {
     this.dataGrid.instance.saveEditData(); // Commit any changes to the current row first
-    
+
     if (!await this.checkIfDrawingInUse(e.row.data, false)) {
       const localDrawings = this.localPhysicalDrawings$.value;
       const targetIndex = localDrawings.findIndex(drawing => drawing.id === e.row.data.id);
       localDrawings.splice(targetIndex, 1);
       this.localPhysicalDrawings$.next([...localDrawings]);
-      
+
       this.dataGrid.instance.deleteRow(e.row.rowIndex);
       this.deletedDrawings.push(e.row.data);
     }
