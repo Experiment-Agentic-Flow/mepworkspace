@@ -47,11 +47,10 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     private regionService: MepFeatureApi,
     private route: ActivatedRoute) {
     this.activeElement$ = this.itemManagerFacade.selectedItemId$;
+    this.itemManagerFacade.setSelectedArea({id:'', isItemList: false, type: AreaType.ItemLibrary });
   }
 
   ngOnInit() {
-
-     // where am I?
      this.regionService.region$
       .pipe(takeWhile( () => this.alive))
       .subscribe(region => {
@@ -85,7 +84,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
 
 
   ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea({id:'', isItemList: false, type: AreaType.ItemLibrary });
+    
   }
 
   ngOnDestroy() {
@@ -156,6 +155,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         }
         if (this.getActiveElementType() === "itemList") {
           this.resetActiveElement(true);
+          this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists });
           this.router.navigate(['/itemmanager/lists', id]);
           return;
         }
@@ -351,7 +351,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     this.isBenignClick = true;
   }
 
-  resetItem() {
+  clearSelectedItem() {
     this.resetActiveElement(true);
   }
 }
