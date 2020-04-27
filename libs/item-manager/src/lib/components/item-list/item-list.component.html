@@ -72,10 +72,11 @@
         </div>
       </ng-template>
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <select [(ngModel)]="cell.value">
+        <select [(ngModel)]="cell.value" class="wj-grid-select">
           <option value="Count">Count</option>
           <option value="Length">Length</option>
         </select>
+        <i class="ticons ticons-arrow_drop_down"></i>
       </ng-template>
     </wj-flex-grid-column>
   </wj-flex-grid>
