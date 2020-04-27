@@ -130,6 +130,13 @@ export class ItemManagerComponent implements OnInit {
       }
     }
 
+    //This is placeholder data until the breadcrumb code is done
+    if (activeArea && activeArea.type === AreaType.TakeoffList) {
+      crumbs = [
+        { name: "Takeoff lists", path: '' }, 
+        { name: "PVC, DWH, SCH 40, Solvent Cement", path: '' }];
+    }
+
     this.breadcrumbArray = crumbs;
   }
 
