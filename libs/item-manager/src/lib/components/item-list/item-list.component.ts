@@ -17,8 +17,8 @@ import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
 })
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
 
-  data = [];
   itemSelected: EventEmitter<any> = new EventEmitter();
+  data = [];
 
   mockData = [
     {
@@ -281,8 +281,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   _partList = [];
   collectionView: wjcCore.CollectionView;
   region: string;
-
   _filter: string;
+  listId: string;
   @ViewChild('itemList', { read: ElementRef, static: true }) itemList: WjFlexGrid;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
@@ -308,33 +308,32 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     //   }
     // };
 
-    this.itemManagerFacade.selectedItemFilter$.subscribe(filter=>{
+    this.itemManagerFacade.selectedItemFilter$.subscribe(filter => {
       this.processFilter(filter);
     })
 
-    this.itemManagerFacade.partList$.subscribe(data=>{
+    this.itemManagerFacade.partList$.subscribe(data => {
       this._partList = data;
       console.log(this._partList);
     })
     this.regionService.region$
-    .pipe(takeWhile( () => this.alive))
-    .subscribe(region => {
-    this.region = region;
-  });
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(region => {
+        this.region = region;
+      });
+    this.listId = this.route.snapshot.paramMap.get('listId');
+    this.itemManagerFacade.setSelectedArea({ id: this.listId, isItemList: true, type: AreaType.ItemLists });
   }
 
   ngAfterViewInit(): void {
-    let id = this.route.snapshot.paramMap.get('listId');
-    this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists} );
-    this.itemManagerFacade.loadItemList(id, Origin.ItemManager, this.region);
-
+    this.itemManagerFacade.loadItemList(this.listId, Origin.ItemManager, this.region);
   }
 
-  processFilter(filter){
+  processFilter(filter) {
     this._filter = filter;
     // QUICK AND DIRTY AND NOT MEANT FOR PRODUCTION
 
-    let newMockData = this.mockData.filter(item=>
+    let newMockData = this.mockData.filter(item =>
       item.detailedMaterial.includes(filter)
     )
 
@@ -378,8 +377,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   }
 
-  resetItem() {
-    
+  clearSelectedItem() {
+
   }
 
   ngOnDestroy() {
