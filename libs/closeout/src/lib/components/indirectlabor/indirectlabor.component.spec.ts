@@ -222,6 +222,28 @@ describe('IndirectlaborComponent', () => {
     expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
     expect(localItemForTest.total).toEqual(10);
   });
+  
+  it('should update existing item hourly cost totals when new data is received so that server side calculations are reflected', async ()=> {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const localItemForTest = { id: '1', hourlyCost: 0 } // local value
+    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
+      updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
+    });
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{id: '1', hourlyCost: 10 }]};
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Act
+    subject.payloadModel = { indirectLaborCrewItemList: [{id: '1', hourlyCost: 10 }] } // server value
+
+    // Assert
+    expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
+    expect(localItemForTest.hourlyCost).toEqual(10);
+  });
+
 
   it('should NOT update item totals when setting the payload for the first time', ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
