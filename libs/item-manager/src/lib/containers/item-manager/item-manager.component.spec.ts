@@ -193,7 +193,14 @@ describe('ItemManagerComponent', () => {
       expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo, { id: '', isItemList: false, type: AreaType.ItemLibrary });
     }));
 
-    it('populateBreadcrumbs should populate breadcrumbArray from parentFolders', () => {
+  
+  });
+
+ 
+  
+  
+  describe('populateNavItems', () => {
+    it('should populate breadcrumbArray from parentFolders', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.TakeoffLists };
@@ -219,27 +226,48 @@ describe('ItemManagerComponent', () => {
           }
         ]
       };
-
+  
       component.breadcrumbArray = [];
       component.populateNavItems(mockFolderInfo, selectedArea);
-
+  
       expect(component.breadcrumbArray.length).toEqual(3);
-
+  
       expect(component.breadcrumbArray[2]).toEqual({
         path: "/itemmanager/mock",
         name: "Mock Folder"
       });
-
+  
       expect(component.breadcrumbArray[1]).toEqual({
         path: "/itemmanager/mock parent",
         name: "Mock Parent"
       });
-
+  
       expect(component.breadcrumbArray[0]).toEqual({
         path: "/itemmanager/",
         name: "Mock Root"
       });
-    });
+    }); 
+
+    it('should populate breadcrumbArray with mock data if areatype is takeofflist', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.TakeoffList };
+      const mockFolderInfo = <ItemManagerObject>{
+        id: "mock",
+        name: "Mock Folder",
+        childFolders: [],
+        parentFolders: []
+      };
+  
+      component.breadcrumbArray = [];
+      component.populateNavItems(mockFolderInfo, selectedArea);
+  
+     
+      expect(component.breadcrumbArray).toEqual([
+        { name: "Takeoff lists", path: '' }, 
+        { name: "PVC, DWH, SCH 40, Solvent Cement", path: '' }
+      ]);
+    }); 
   });
 
   describe('onActivate', () => {
