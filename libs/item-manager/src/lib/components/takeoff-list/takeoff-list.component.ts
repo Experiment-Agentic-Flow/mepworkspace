@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { PartViewModel } from '../../models/item-manager.model';
+import { AreaType } from '../../models/area-type';
 
 @Component({
   selector: 'mep-takeoff-list',
@@ -13,11 +14,12 @@ export class TakeoffListComponent implements OnInit {
   constructor(private itemManagerFacade: ItemManagerFacade) {
     this.items = this.getItems();
     this.onReorder = this.onReorder.bind(this);
+    this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffList });
   }
 
   //!!!TODO: Call selector to get items instead...
   getItems(): PartViewModel[] {
-    const items = [
+    const items: PartViewModel[] = [
       {
         id: '1',
         name: 'PVC Sch40 DWV Pipe 20ft',
@@ -27,11 +29,13 @@ export class TakeoffListComponent implements OnInit {
         size: '2"',
         manufacturer: 'Nibco',
         trimbleLabor: 0.638,
-        mCAALabor: 0.851,
+        mcaaLabor: 0.851,
         quantityType: 'lengthBased',
         context: '',
         catalog: '',
-        estimateId: 'EST001'
+        estimateId: 'EST001',
+        costs: [],
+        version: ''
       },
       {
         id: '2',
@@ -42,11 +46,13 @@ export class TakeoffListComponent implements OnInit {
         size: '2"',
         manufacturer: 'Cello',
         trimbleLabor: 0.638,
-        mCAALabor: 0.851,
+        mcaaLabor: 0.851,
         quantityType: 'countBased',
         context: '',
         catalog: '',
-        estimateId: 'EST001'
+        estimateId: 'EST001',
+        costs: [],
+        version: ''
       },
       {
         id: '3',
@@ -57,20 +63,21 @@ export class TakeoffListComponent implements OnInit {
         size: '2"',
         manufacturer: 'Nibco',
         trimbleLabor: 0.638,
-        mCAALabor: 0.851,
+        mcaaLabor: 0.851,
         quantityType: 'countBased',
         context: '',
         catalog: '',
-        estimateId: 'EST001'
-      },
-     
+        estimateId: 'EST001',
+        costs: [],
+        version: ''
+      }
     ];
 
     // for (let i = 4; i <= 60; i++) {
     //   items.push(<any>{ id: i.toString(), material: 'Mat ' + i, name: i.toString() });
     // }
 
-    return items;
+    return <PartViewModel[]>items;
   }
 
   ngOnInit() {
