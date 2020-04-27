@@ -548,8 +548,11 @@
     "installType": "Install Type",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
-    "takeoffLists": "Takeoff Lists",
-    "startTypingToFilter": "Start typing to filter"
+    "startTypingToFilter": "Start typing to filter",
+    "createTakeoffList": "Create Takeoff List",
+    "takeoffListName": "Takeoff List Name",
+    "loadItemListError": "loadItemListError",
+    "takeoffLists": "Takeoff Lists"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
