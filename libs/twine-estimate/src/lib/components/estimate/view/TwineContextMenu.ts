@@ -1,9 +1,12 @@
 ﻿import { format } from "@grapecity/wijmo";
 import { Menu } from "@grapecity/wijmo.input";
 import { CellType, HitTestInfo } from "@grapecity/wijmo.grid";
-import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
+//import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
 import { Key } from '@grapecity/wijmo';
 import { UiCommand, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
+
+import { FlexGridUpdatableWrapper } from '../pre-mep/spreadsheet/view/FlexGridUpdatableWrapper';
+
 
 export class EstimateItemsCommandNames {
     static get InsertColumnLeft(): string { return "estimateItems.InsertColumnLeft"; }

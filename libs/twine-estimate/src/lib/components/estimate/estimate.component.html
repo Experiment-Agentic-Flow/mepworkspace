@@ -37,21 +37,26 @@
 
         <!-- Estimate grid -->
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
-        <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
+        <!-- <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
           (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="true">
-          <wj-flex-grid-column *ngFor="let column of _viewState.estimateColumns; let i = index;"
-            [visible]="!column.hidden" [isReadOnly]="column.readonly" [binding]="column?.binding"
-            [maxLength]="column?.maxLength" [header]="column.headerName" [allowSorting]="column.allowSorting"
+          [autoRowHeights]="true"> -->
+
+        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)" [autoRowHeights]="false"
+          [allowDelete]="true" [autoRowHeights]="true" [selectionMode]="selectionMode"
+          (deletingRow)="onDeletingRow()" (deletedRow)="onDeletedRow($event)">
+
+          <wj-flex-grid-column *ngFor="let column of estimateColumns; let i = index;"
+            [visible]="!column.hidden" [isReadOnly]="column.readonly"
+            [maxLength]="column?.maxLength" [header]="column.headerName" [allowSorting]="false"
             [allowDragging]="column.allowDragging" [width]="column.width" [maxWidth]="column.maxWidth"
-            [inputType]="column?.inputType">
+            [wordWrap]="false">
 
             <!-- Column headers -->
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
               <div class="row align-items-center" [id]="'header' + column.binding"
                 (mouseenter)="onMouseEnterColumnHeader(column.binding)"
                 (mouseleave)="onMouseLeaveColumnHeader(column.binding)">
-                <div *ngIf="i>0 && _viewState.estimateColumns[i-1]?.hidden" [id]="column.binding + 'unhideleft'"
+                <div *ngIf="i>0 && estimateColumns[i-1]?.hidden" [id]="column.binding + 'unhideleft'"
                   [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)"
                   (mouseenter)="column.allowSorting=false">
@@ -63,7 +68,7 @@
                   'text-align': column?.headerTextAlign, 
                   'cursor': (column?.disabledColumn ? 'pointer' : 'default'), 
                   'padding-left': (column?.headerTextAlign === 'left' ? '7px' : '0px'),
-                  'width': 'calc(100% - ' + (26 + (_viewState.currentSort[column.binding]!=undefined ? 10 : 0) + ((i > 0 && (_viewState.estimateColumns[i-1]?.hidden || _viewState.estimateColumns[i+1]?.hidden)) ? 8 : 0) + 'px')}">
+                  'width': 'calc(100% - ' + (26 + (_viewState.currentSort[column.binding]!=undefined ? 10 : 0) + ((i > 0 && (estimateColumns[i-1]?.hidden || estimateColumns[i+1]?.hidden)) ? 8 : 0) + 'px')}">
                   {{ column?.headerName }}
                 </div>
                 <div class="col-auto" *ngIf="_viewState.currentSort[column.binding]!=undefined" style="width: 10px;">
@@ -75,7 +80,7 @@
                   <mat-icon *ngIf="isHovering(column.binding)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
-                <div [id]="column.binding + 'unhideright'" *ngIf="i>0 && _viewState.estimateColumns[i+1]?.hidden"
+                <div [id]="column.binding + 'unhideright'" *ngIf="i>0 && estimateColumns[i+1]?.hidden"
                   (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;"
                   (mouseenter)="column.allowSorting=false">
@@ -89,7 +94,8 @@
               <div class="row" [id]="'cell' + column.binding">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
                   [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
-                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : (item['id'] !== ''? item[column.binding] : '') }}
+                  <!-- {{ column.binding==='SerialNo' ? cell.row.index + 1 : (item['id'] !== ''? item[column.binding] : '') }} -->
+                  {{getFormattedGridText(cell.row, column)}}
                 </div>
               </div>
             </ng-template>
@@ -126,8 +132,8 @@
             </div>
           </ng-template>
           <!-- Grid row headers -->
-          <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'">
-            <div style="background: white;"></div>
+          <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != null">
+            <div style.width="40px" (click)="toggleCollapseExpand(cell.row)" style="font-weight: bold">{{getRowHeaderText(cell.row)}}</div>
           </ng-template>
 
         </wj-flex-grid>
