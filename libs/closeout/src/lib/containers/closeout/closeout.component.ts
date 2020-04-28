@@ -298,7 +298,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   onDataChange(e) {
     this.aptriniscHandleDataChange(e);
-    this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
+    this.closeoutFacade.updateTotals(this.finalPricingPayloadModel);
   }
 
   onFocusInAction(e: any) {

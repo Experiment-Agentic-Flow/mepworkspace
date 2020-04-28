@@ -63,13 +63,14 @@ import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-struc
 import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
 import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
 import { UnitsModule } from '@hcworkspace/units';
+import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
 
 @NgModule({
   // declarations: [AppComponent, ParentnavComponent, TwineLocComponent],   // removed ParentNavComponent as a) not used and b) failing unit tests
-  declarations: [AppComponent, TwineLocComponent],
+  declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepAuthApi, useExisting: MepAuthApiService },

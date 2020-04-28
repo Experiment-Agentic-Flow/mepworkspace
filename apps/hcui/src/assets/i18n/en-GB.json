@@ -551,7 +551,8 @@
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
     "takeoffLists": "Takeoff Lists",
-    "startTypingToFilter": "Start typing to filter"
+    "startTypingToFilter": "Start typing to filter",
+    "loadItemListError": "loadItemListError"
   },
   "sidebar": {
     "itemLibrary": "Item Library",

@@ -31,7 +31,8 @@ const getCurrentFolderInfo = createSelector(
       id: state.id,
       name: state.name,
       childFolders: state.childFolders,
-      parentFolders: state.parentFolders
+      parentFolders: state.parentFolders,
+      isItemList: state.isItemList
     }
   }
 );
