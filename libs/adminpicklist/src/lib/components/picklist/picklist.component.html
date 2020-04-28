@@ -4,11 +4,16 @@
       <div class="container my-5">
         <div class="card mx-auto">
           <div class="card-body">
+            <div class="dx-field">
+              <div class="dx-field-label">Select discriminator to filter and publish</div>
+              <dx-select-box class="discriminatorSelectBox" [items]="discriminators" (onValueChanged)="filterDataSource($event)">
+              </dx-select-box>
+            </div>
             <div class="btn-group buttons">
               <dx-button #revertNUD (onClick)="onDiscarWIP()" text="Revert Changes" id="btnRevertNUD"
-                hint="Revert to Published" icon="fa fa-undo-alt"></dx-button>
+                hint="Revert to Published" icon="fa fa-undo-alt" disabled="true"></dx-button>
               <dx-button #publishNUD (onClick)="onPublishNUD()" text="Publish to users" id="btnPublishNUD"
-                hint="Publish to Tenant" icon="fa fa-cloud-upload-alt"></dx-button>
+                hint="Publish to Tenant" icon="fa fa-cloud-upload-alt" disabled="true"></dx-button>
               <dx-button #newSystemButton (onClick)="onCreateSystem()" text="New System" type="default"
                 id="btnAddSystem" hint="Add new system" icon="fa fa-plus-square">
               </dx-button>

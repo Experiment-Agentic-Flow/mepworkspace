@@ -1,5 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { CloseoutFacade, SubContractor } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { SubContractor } from '@hcworkspace/data-models/estimate-models';
 import { SubquotelistComponent } from './subquotelist.component';
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
@@ -11,7 +12,7 @@ class SubContractorMock implements SubContractor{
   markup: number;
   overhead: number;
   calculated: boolean;
-  subContractors: import("../../../../../persist/src").SubContractor[];
+  subContractors: SubContractor[];
   total: number;
   deleted: boolean;
   using:boolean;

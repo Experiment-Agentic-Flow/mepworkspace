@@ -1,7 +1,8 @@
 import { TestBed } from "@angular/core/testing";
 import { DrawingsStateService } from "./drawings-state.service";
-import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade, TakeoffView, TakeoffDataModel } from "@hcworkspace/persist";
+import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade } from "@hcworkspace/persist";
 import { of } from "rxjs";
+import { TakeoffView, TakeoffDataModel } from "@hcworkspace/data-models/estimate-models";
 
 describe('DrawingStateService', () => {
   beforeEach(() => {

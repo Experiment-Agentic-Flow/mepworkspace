@@ -25,7 +25,6 @@ export class TwineHttpInterceptService implements HttpInterceptor {
     return next.handle(finalRequest).pipe(
 
       catchError(err => {
-
         let errorMessage = '';
         if (err.error instanceof ErrorEvent) {
           // client-side error
@@ -35,7 +34,7 @@ export class TwineHttpInterceptService implements HttpInterceptor {
           errorMessage = `Error Code: ${err.status}\nMessage: ${err.message}`;
         }
 
-        this.logsFacade.saveLog(err.message, 'error');
+        this.logsFacade.saveLog(errorMessage, 'error');
 
         if (err instanceof HttpErrorResponse && err.status === 401) {
           this.router.navigate(['login']);

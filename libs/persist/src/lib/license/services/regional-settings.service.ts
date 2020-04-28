@@ -1,10 +1,11 @@
-import { Region } from '../../+state/license/customer.reducer';
-import { UKSettings, USSettings, CASettings } from '../models/company-settings.model';
+
+import { UKSettings, USSettings, CASettings } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 import { StateService } from '../../application-services/state.service';
 import { Observable, of, combineLatest } from 'rxjs';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -20,14 +21,15 @@ export class RegionalSettingsService {
         ).pipe(
           filter(([customer]) => customer != null),
           switchMap(([customer]) => {
-            return this.persistStateService.createLuckinsCustomer(customer.accountName).pipe(
-              map((identifier: string) => {
-                const ukSettings: UKSettings = {
-                  luckinsIdentifier: identifier
-                };
-                return ukSettings;
-              })
-            )
+           return combineLatest([this.persistStateService.createLuckinsCustomer(customer.accountName),this.persistStateService.createContractManagementDb()]).
+           pipe(map(([identifier, isLinked]) => {
+            this.validateSettings(identifier, isLinked);
+            const ukSettings: UKSettings = {
+              luckinsIdentifier: identifier,
+              contractManagementEnabled: isLinked
+            };
+            return ukSettings;
+           }))
           })
         );
       }
@@ -40,6 +42,15 @@ export class RegionalSettingsService {
       default: {
         return of(new USSettings());
       }
+    }
+  }
+
+  private validateSettings(identifier: string, isLinked: boolean) {
+    if (identifier == null) {
+      throw new Error("Luckins identifier is invalid!");
+    }
+    if (isLinked == null) {
+      throw new Error("Contract management database creation failed!");
     }
   }
 }

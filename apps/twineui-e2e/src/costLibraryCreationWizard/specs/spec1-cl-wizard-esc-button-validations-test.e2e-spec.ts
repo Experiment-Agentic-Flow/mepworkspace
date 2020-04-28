@@ -27,13 +27,12 @@ describe("Cost library creation wizard - Esc key validations", () => {
     expect(await costLibraryCardsPage.isAddCostLibraryButtonDisplayed()).toBe(true);
   });
 
-  it("Test02 - Pressing the Esc key through keyboard should close the creation wizard", async () => {
+  it("Test02 - Pressing the Esc key through keyboard should close the Cost library creation wizard", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ESCAPE);
     expect(await costLibraryCardsPage.isAddCostLibraryButtonDisplayed()).toBe(true);
   });
 
-  it("Test03 - Verify the esc button text", async () => {
+  it("Test03 - Verify the Esc button text", async () => {
     expect(await costLibraryCreationPage.getEscButtonText()).toBe(jsonCLCreationData.buttonText.esc);
   });
-
 });

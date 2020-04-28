@@ -371,13 +371,3 @@ export class UnitOfMeasureToFrom {
     return false;
   }
 }
-
-@Pipe({
-  name: 'nonDeleted'
-})
-export class NonDeletedPipe implements PipeTransform {
-  transform(items: any[]): any[] {
-    if (!items) return [];
-    return items.filter(item => item.unit.isDeleted !== true);
-  }
-}

@@ -209,7 +209,7 @@ describe('Navigation service', () => {
       expect(emissions[0]).toEqual([
         { text: "Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link' },
         { text: "Schedule Items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' },
-        { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
+        { id: "estimateSetupSystems", text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
       ]);
     });
 

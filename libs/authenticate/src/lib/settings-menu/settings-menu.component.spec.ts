@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsMenuComponent } from './settings-menu.component';
 import { of, BehaviorSubject } from 'rxjs';
-import { AuthFacade, CustomerFacade, LicenseFacade, AuthState, SessionToken } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Routes, Router } from '@angular/router';
@@ -12,8 +12,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AuthConfig } from '../config/auth.config';
+import { AuthState, SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -70,6 +71,7 @@ describe('SettingsMenuComponent', () => {
       ],
       declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent), MCAAAuthenticationStubComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: AuthConfig, useValue: {} },

@@ -1,6 +1,6 @@
-import { initialState, authreducer, AuthState } from "./auth.reducer";
+import { authreducer } from "./auth.reducer";
 import { SetToken, ClearToken, SessionAcquired, ClearSession, FailedMcaaAuthentication } from "../actions/actions";
-import { SessionToken } from "@hcworkspace/mepauthenticate";
+import { SessionToken, AuthState, authInitialState } from "@hcworkspace/data-models/estimate-models";
 
 describe('auth reducer', () => {
 
@@ -33,12 +33,12 @@ describe('auth reducer', () => {
                 const action = {} as any;
                 const newState = authreducer(undefined, action);
 
-                expect(newState).toEqual(initialState);
+                expect(newState).toEqual(authInitialState);
             });
         });
 
         it('should set the authenticated flag true', () => {
-            const initial = initialState;
+            const initial = authInitialState;
             const setToken = new SetToken(new fakeToken());
 
             const result = authreducer(initial, setToken);
@@ -46,7 +46,7 @@ describe('auth reducer', () => {
         });
 
         it('should set the mcaaAuthDetails in state to undefined and invalid to true when the FailedMcaaAuthentication action is called', () => {
-            const initial = initialState;
+            const initial = authInitialState;
             const failedMccaAuthenticationAction = new FailedMcaaAuthentication();
 
             const result = authreducer(initial, failedMccaAuthenticationAction);
@@ -66,7 +66,7 @@ describe('auth reducer', () => {
             const clearToken = new ClearToken();
 
             const result = authreducer(fake, clearToken);
-            expect(result).toEqual(initialState);
+            expect(result).toEqual(authInitialState);
         });
 
         it('should acquire token', () => {

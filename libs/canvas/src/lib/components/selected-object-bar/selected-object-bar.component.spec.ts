@@ -8,9 +8,7 @@ import { EditTakeoffComponent } from '../edit-object/edit-takeoff/edit-takeoff.c
 import { EditTextComponent } from '../edit-object/edit-text/edit-text.component';
 import { FormsModule } from '@angular/forms';
 import { DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
-import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '../../interfaces/canvasObjects';
-import { CANVAS_INPUT } from '../../models/canvasCommand';
-
+import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, CANVAS_INPUT } from '@hcworkspace/data-models/estimate-models';
 
 describe('SelectedObjectComponent', () => {
   let component: SelectedObjectBarComponent;

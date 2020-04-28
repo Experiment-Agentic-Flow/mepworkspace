@@ -104,6 +104,7 @@ export class UnloadPricing implements Action {
   constructor() {}
 }
 
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -120,7 +121,7 @@ export type ContentDataAction =
   | CancelLoadItemDetails
   | FetchPriceForLuckinsItems
   | PriceForLuckinsItemsLoaded
-  | UnloadPricing;
+  | UnloadPricing
 
 export const fromContentDataActions = {
   LoadContentData,

@@ -1,9 +1,6 @@
 import { Action } from '@ngrx/store';
 import { SystemSetupViewModel, PickListSetupViewModel } from './picklists.reducer';
-import {  CustomSizeData } from '../../item/models/picklist.model';
-import { PricingViewModel } from '../../item/models/pricingview-model';
-import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
-import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
+import { PricingViewModel, CustomSizeData, TakeoffPartView, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
 
 export enum PicklistsActionTypes {
   LoadPicklists = '[Picklists] Load Picklists',
@@ -32,7 +29,7 @@ export enum PicklistsActionTypes {
   CreateNewItemError = "[Picklists] CreateNewItemError",
   CreateNewBDItem = "[Picklists]  CreateNewBDItem",
   ItemSizeSelected = '[Picklists]  ItemSizeSelected',
-  InitializeSize = '[Picklists]  InitializeSize',
+  ResetSelectedSize = '[Picklists]  ResetSelectedSize',
   SelectedItemPriceLoaded = '[Picklists]  SelectedItemPriceLoaded',
   SelectedItemPriceLoadedError = '[Picklists]  SelectedItemPriceLoadedError',
   UnloadPricing = '[Picklists]  UnloadPricing',
@@ -42,7 +39,7 @@ export enum PicklistsActionTypes {
   CustomSizeError = "[Picklists] CustomSizeError",
   SetItemSizeList = "[Picklists] SetItemSizeList",
   CreateNewJobItem = "[Picklists] CreateNewJobItem",
-  StartSpinnerForGettingPricing = "[Picklists] StartSpinnerForGettingPricing"
+  StartGettingPricing = "[Picklists] StartGettingPricing"
 }
 
 //Begin load systems and picklists
@@ -180,9 +177,9 @@ export class ItemSizeSelected implements Action {
   constructor(public size: string, public key: number) { }
 }
 
-export class InitializeSize implements Action {
-  readonly type = PicklistsActionTypes.InitializeSize;
-  constructor(public size: string) { }
+export class ResetSelectedSize implements Action {
+  readonly type = PicklistsActionTypes.ResetSelectedSize;
+  constructor() { }
 }
 
 export class SelectedItemPriceLoaded implements Action {
@@ -218,15 +215,17 @@ export class CustomSizeError implements Action {
   constructor(public payload: any) {}
 }
 
+export class StartGettingPricing implements Action {
+  readonly type = PicklistsActionTypes.StartGettingPricing;
+  constructor() {}
+}
+
 export class SetItemSizeList implements Action {
   readonly type = PicklistsActionTypes.SetItemSizeList;
   constructor(public payload: string) {}
 }
 
-export class StartSpinnerForGettingPricing implements Action {
-  readonly type = PicklistsActionTypes.StartSpinnerForGettingPricing;
-  constructor() {}
-}
+
 
 export type PicklistsAction =
   LoadPicklists
@@ -252,7 +251,7 @@ export type PicklistsAction =
   | CreateNewItemError
   | CreateNewBDItem
   | ItemSizeSelected
-  | InitializeSize
+  | ResetSelectedSize
   | SelectedItemPriceLoaded
   | SelectedItemPriceLoadedError
   | UnloadPricing
@@ -261,8 +260,8 @@ export type PicklistsAction =
   | CustomSizeAdded
   | CreateNewJobItem
   | CustomSizeError
-  | SetItemSizeList
-  | StartSpinnerForGettingPricing;
+  | StartGettingPricing
+  | SetItemSizeList;
 
 export const fromPicklistsActionsTypes = {
   LoadPicklists,
@@ -288,7 +287,7 @@ export const fromPicklistsActionsTypes = {
   CreateNewItemError,
   CreateNewBDItem,
   ItemSizeSelected,
-  InitializeSize,
+  ResetSelectedSize: ResetSelectedSize,
   SelectedItemPriceLoaded,
   SelectedItemPriceLoadedError,
   UnloadPricing,
@@ -297,7 +296,7 @@ export const fromPicklistsActionsTypes = {
   CustomSizeAdded,
   CreateNewJobItem,
   CustomSizeError,
-  SetItemSizeList,
-  StartSpinnerForGettingPricing
+  StartGettingPricing: StartGettingPricing,
+  SetItemSizeList
 
 }

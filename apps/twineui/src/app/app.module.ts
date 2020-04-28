@@ -16,7 +16,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { TwinePersistModule } from '@hcworkspace/twine-persist';
+import { TwinePersistModule, initialStateLicense, licenseReducer, initialStateCust, customerReducer, LicenseEffects, CustomerEffects } from '@hcworkspace/twine-persist';
 import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
 import { TwineEstimateModule } from '@hcworkspace/twine-estimate';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
@@ -30,13 +30,11 @@ import { TwineCommonModule } from "@hcworkspace/twine-libraries";
 import { TwineLocComponent } from './TwineLocComponent';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
-import { TwineCommonDirectivesModule } from 'libs/twine-libraries/src/lib/common/directives/twine-common-directives.module';
-import { TwineCommonSimpleControlsModule } from 'libs/twine-libraries/src/lib/common/simple-controls/twine-common-simple-controls.module';
 import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
-import { MepauthenticateModule, MepAuthConfig } from '@hcworkspace/mepauthenticate';
+import { MepauthenticateModule, MepAuthApi } from '@hcworkspace/mepauthenticate';
 
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
@@ -51,6 +49,17 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { WjInputModule } from '@grapecity/wijmo.angular2.input';
+
+import * as wijmo from '@grapecity/wijmo';
+import { environment } from '../environments/environment'
+import { MepAuthApiService } from './module-services/MepAuthApi.service';
+import { authConfig } from './module-configs/authConfig';
+import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
+import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
+import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
+import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -60,6 +69,8 @@ const env = browserWindow['__environment'] || {}
   declarations: [AppComponent, TwineLocComponent],
   providers: [
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepAuthApi, useExisting: MepAuthApiService },
+    { provide: TeklaLicenseApi, useExisting: TeklaLicenseApiService },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: TwineHttpInterceptService,
@@ -77,16 +88,22 @@ const env = browserWindow['__environment'] || {}
     HttpClientModule,
     DxPopoverModule,
     NxModule.forRoot(),
-    AuthenticateModule.forRoot(<AuthConfig>{}),
+    AuthenticateModule.forRoot(authConfig),
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),
     TwineLibrariesModule,
     TwineEstimateModule,
+    WorkBreakdownStructuresModule,
+    TeklalicenseModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
+    StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
+    EffectsModule.forFeature([LicenseEffects]),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+    EffectsModule.forFeature([CustomerEffects]),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
@@ -95,11 +112,13 @@ const env = browserWindow['__environment'] || {}
     TwineCommonModule,
     UiCommonModule,
     FeatureToggleModule,
-    MepauthenticateModule.forRoot(<MepAuthConfig>{}),
+    MepauthenticateModule.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    WjGridModule
+    WjGridModule,
+    WjInputModule,
+    GainsightModule.forRoot({} as GainsightConfig)
   ],
   bootstrap: [AppComponent]
 })
@@ -126,5 +145,9 @@ export class AppModule {
         break;
     }
     service.setActiveLang(cultureLanguage);
+
+    if (environment.useWijmo && environment.wijmoLIC && environment.wijmoLIC.trim() !== '') {
+      wijmo.setLicenseKey(environment.wijmoLIC);
+    }
   }
 }

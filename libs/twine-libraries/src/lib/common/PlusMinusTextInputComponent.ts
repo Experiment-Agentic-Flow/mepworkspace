@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef, ElementRef } from "@angular/core"
-import { Key } from "wijmo/wijmo"
+import { Key } from "@grapecity/wijmo"
 import { TextInputComponent } from "../common/textinput/TextInputComponent"
 import { ErrorMessagesComponent } from "../common/errormessages/ErrorMessagesComponent";
 

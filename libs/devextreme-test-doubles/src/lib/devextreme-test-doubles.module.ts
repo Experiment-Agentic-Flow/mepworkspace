@@ -31,6 +31,7 @@ import { DxMenuTestDoubleComponent } from './doubles/dx-menu.test-double';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { DxoSearchEditorOptionTestDoubleComponent } from './doubles/dxo-search-editor-options';
 import { DxScrollViewTestDoubleComponent } from './doubles/dx-scroll-view.test-double';
+import { DxDropDownButtonTestDoubleComponent } from './doubles/dx-dropdown-box.test-double';
 
 
 const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent, DxoPositionTestDoubleComponent,
@@ -47,7 +48,7 @@ const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleCompon
   DxValidatorTestDoubleComponent, DxValidationSummaryTestDoubleComponent, DxValidationGroupTestDoubleComponent,
   DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxNumberBoxTestDoubleComponent, DxLookupTestDoubleComponent, DxPopoverTestDoubleComponent,
   DxoSortingTestDoubleComponent,DxDropDownBoxComponent, DxoSearchEditorOptionTestDoubleComponent, DxoStateStoringTestDoubleComponent, DxiSortByGroupSummaryInfoTestDoubleComponent,
-  DxScrollViewTestDoubleComponent
+  DxScrollViewTestDoubleComponent, DxDropDownButtonTestDoubleComponent
 ];
 
 @NgModule({

@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
-import { MeasurementSystem, Estimate } from './models/estimate';
+import { MeasurementSystem, Estimate } from '@hcworkspace/data-models/estimate-models';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>('estimates');
@@ -84,13 +84,21 @@ const getCurrency = createSelector(
   }
 );
 
+const getLuckinsTakeoffItems = createSelector(
+  getEstimatesState,
+  getLoaded,
+  (state: EstimatesState, isLoaded) => {
+    return isLoaded ? state.uniqueLuckinsTakeoffItems : [];
+  }
+);
+
 const getSelectedPhysicalDrawingId = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedPhysicalDrawingId
 );
 
 const getSelectedPhysicalDrawing = createSelector(
-  getSelectedEstimatePhysicalDrawings, 
+  getSelectedEstimatePhysicalDrawings,
   getSelectedPhysicalDrawingId, (physicalDrawings, selectedPhysicalDrawingId) => {
   if (physicalDrawings){
     //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
@@ -118,6 +126,23 @@ const getEstimateSetupNavigationUrl = createSelector(
   }
 );
 
+const getCurrentStatus = createSelector(
+  getAllEstimates,
+  (estimates: Estimate[]) => (id:string) => {
+    const estimate = estimates.find(estimate => estimate.id === id);
+    return estimate ? estimate.status : '';
+  }
+);
+
+const getCurrentLaborUnits = createSelector(
+  getAllEstimates,
+  getSelectedId,
+  (estimates, id) => {
+    const target = estimates.find(pkp => pkp['id'] === id);
+    return target ? target.laborUnits : undefined;
+  }
+);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -133,5 +158,8 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawingId,
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
-  getEstimateSetupNavigationUrl
+  getEstimateSetupNavigationUrl,
+  getLuckinsTakeoffItems,
+  getCurrentStatus,
+  getCurrentLaborUnits
 };

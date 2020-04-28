@@ -1,7 +1,7 @@
 import { License, TrimbleLicense } from '@hcworkspace/meplicense';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
-import { FeatureToggleData } from '../../models/featureToggle-model';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
  
 
 export const LICENSE_FEATURE_KEY = 'license';

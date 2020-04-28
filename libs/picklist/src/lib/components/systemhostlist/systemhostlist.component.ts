@@ -1,6 +1,8 @@
-import { SystemSetupViewModel, ItemService, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
+import { SystemSetupViewModel, ItemService, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -20,8 +22,9 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   selected: SystemSetupViewModel;
   context: ContextSetting = ContextSetting.Estimate;
   anySystemUpdating = false;
+  alive = true;
   @Input() inAddMode = false;
-  
+
   constructor(private itemService: ItemService) {
   }
 
@@ -63,13 +66,18 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     setTimeout(()=> this.anySystemUpdating = false); 
   }
 
-  onCancelChanged(event, i: number) {
-    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).subscribe(data => {
+  onCancelChanged(synchronizeTrackPicklists: (boolean) => void, i: number) {
+    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId)
+    .pipe(takeWhile(() => this.alive))
+    .subscribe(data => {
       const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);
 
       this.systemsForEstimate[i].name = viewData.name;
       this.systemsForEstimate[i].color = viewData.color
       this.systemsForEstimate[i].pickLists = viewData.pickLists;
+
+      // Keep trackPicklists in sync with systemForEstimate.pickLists
+      synchronizeTrackPicklists(false);
     });
     this.systemsForEstimate.forEach(x => {
       x.update = false;
@@ -80,6 +88,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   onDeleteSystem(id: string) {
     this.deleteSystemForEstimate.emit(id);
+    this.anySystemUpdating = false;
   }
 
   isValid = (systemName: string, id: string) => {
@@ -99,6 +108,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
   
   ngOnDestroy() {
+    this.alive = false;
   }
 }
 

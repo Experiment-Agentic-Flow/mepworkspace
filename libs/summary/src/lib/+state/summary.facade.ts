@@ -1,17 +1,13 @@
-import { ItemDetailsComponent } from './../../../../content-data/src/lib/components/item-details/item-details.component';
-import { ReplaySubject } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote } from './summary.actions';
-import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote, SaveAndRefreshPage } from './summary.actions';
 import { MantaEmailRequestModel } from '@hcworkspace/share';
-import { VendorQuoteView } from '../models/priced-item.model';
 @Injectable()
 export class SummaryFacade {
 
- 
+
   summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
@@ -40,7 +36,7 @@ export class SummaryFacade {
     this.store.dispatch(new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier }));
   }
 
-  updatePricedItemNetPrice(ids: string[], netPrice : number) {
+  updatePricedItemNetPrice(ids: string[], netPrice: number) {
     this.store.dispatch(new UpdatePricedItemNetPrice({ ids, netPrice }));
   }
 
@@ -51,7 +47,7 @@ export class SummaryFacade {
   updatePricedItemVendor(ids: string[], vendor: string) {
     this.store.dispatch(new UpdatePricedItemVendor({ ids, vendor }));
   }
-  
+
   updateSelectedPricedItems(ids: string[]) {
     this.store.dispatch(new UpdateSelectedPricedItems({ ids }));
   }
@@ -63,6 +59,9 @@ export class SummaryFacade {
   sendQuoteRequest(sendQuoteModel: MantaEmailRequestModel) {
     this.store.dispatch(new RequestVendorQuote(sendQuoteModel));
   }
-  
+
+  saveAndRefreshPage() {
+    this.store.dispatch(new SaveAndRefreshPage());
+  }
 
 }

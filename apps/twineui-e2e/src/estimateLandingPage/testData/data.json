@@ -6,7 +6,8 @@
 
   "confirmDeleteCL": {
     "title": "Confirm Delete Estimate",
-    "description": "TODO: Deleting the selected estimate will result in blah blah blah. This operation cannot be undone.",
+    "description1": "Deleting ",
+    "description2": " will remove it permanently.",
     "typeDeleteLabel": "Type \"delete\" to confirm"
   },
 

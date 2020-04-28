@@ -5,6 +5,7 @@ import { ScheduleItem } from "../models/schedule-item.model";
 import { ScheduleItemsConfig } from "../config/schedule-items.config";
 import { ScheduleItemType } from "../models/schedule-item-type.model";
 import { PickListViewModel } from "../models/picklist.model";
+import { tap, mapTo } from "rxjs/operators";
 
 @Injectable()
 export class ScheduleItemsService {
@@ -29,12 +30,8 @@ export class ScheduleItemsService {
     return this.httpClient.post<ScheduleItem>(this.config.scheduleItemsURI + '/addscheduleitem', scheduleItem);
   }
 
-  saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
-    const updatedScheduleItem = { ...scheduleItem };
-    if (updatedScheduleItem.id.indexOf('cust_') === -1) {
-      updatedScheduleItem.id = 'cust_' + scheduleItem.id;
-    }
-    return this.httpClient.put<ScheduleItem>(this.config.scheduleItemsURI + '/editscheduleitem', updatedScheduleItem);
+  saveScheduleItem(scheduleItem: ScheduleItem): Observable<boolean> {
+    return this.httpClient.put<boolean>(this.config.scheduleItemsURI + '/editscheduleitem', scheduleItem);
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<ScheduleItemType> {
@@ -42,9 +39,6 @@ export class ScheduleItemsService {
   }
 
   deleteScheduleItem(scheduleItemId: string): Observable<boolean> {
-    if (scheduleItemId.indexOf('cust_') === -1) {
-      scheduleItemId = 'cust_' + scheduleItemId;
-    }
     return this.httpClient.delete<boolean>(this.config.scheduleItemsURI + '/deletescheduleitem/' + scheduleItemId);
   }
 }

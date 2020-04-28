@@ -21,7 +21,6 @@ export class AssignScheduleComponent implements OnInit {
   alive = true;
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, private picklistFacade: PicklistsFacade) { 
-    //this.unassignedScheduleItems$ = this.scheduleItemsFacade.unassignedScheduleItems$;
     this.scheduleItemsFacade.unassignedScheduleItems$
     .pipe(takeWhile(() => this.alive))
     .subscribe(x => {

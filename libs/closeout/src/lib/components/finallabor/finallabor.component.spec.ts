@@ -4,7 +4,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component, Input } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LaborPricingModel } from '@hcworkspace/persist';
+import { LaborPricingModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('FinallaborComponent', () => {
   let component: FinallaborComponent;

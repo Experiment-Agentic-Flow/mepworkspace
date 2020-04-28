@@ -1,23 +1,19 @@
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
-import { DomSanitizer } from '@angular/platform-browser';
-import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 
 import { TestHelper } from '../../../../test/TestHelper';
-import { WizardSvgIconCollection } from 'apps/twineui/src/assets/images/WizardSvgIconCollection';
-
 import { TwineCommonModule } from '../../../common/twine-common.module';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 import { WbsRowComponent } from './wbs-row';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { LibraryDataVM } from 'apps/twineui/src/app/viewModel/librarydata';
 import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { Key } from '@grapecity/wijmo';
 
-// TODO: Fix it
-xdescribe(WbsRowComponent.name, () => {
+describe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
@@ -53,6 +49,7 @@ xdescribe(WbsRowComponent.name, () => {
     wt.code = 'abc';
     wt.name = 'abc';
     comp.wbsType = wt;
+    wt.wbses = [];
     //comp.library.systemWbsTypes.push(wt);
 
     //comp.library.systemWbses = [];
@@ -61,6 +58,7 @@ xdescribe(WbsRowComponent.name, () => {
     wbs1.code = '007';
     wbs1.name = 'James Bond';
     wbs1.wbsType = wt;
+    wt.wbses.push(wbs1);
     //comp.library.systemWbses.push(wbs1);
 
     let wbs2 = new WbsVM();
@@ -68,10 +66,11 @@ xdescribe(WbsRowComponent.name, () => {
     wbs2.code = '00Trump';
     wbs2.name = 'Agent Orange';
     wbs2.wbsType = wt;
+    wt.wbses.push(wbs2);
     //comp.library.systemWbses.push(wbs2);
 
     comp.item = new ItemVM();
-    comp.item.wbses = { abc: wbs1 };
+    comp.item.wbses = { 'abc': wbs1 };
 
     //let wbses = comp.wbses; //force creation of the internal (private) structures
 
@@ -134,5 +133,27 @@ xdescribe(WbsRowComponent.name, () => {
     expect(!comp.item.wbses['abc'] || !comp.item.wbses['abc'].id).toBeTruthy();
   });
 
+  it('should filter wbs on typing',()=>{
+    const helper = new TestHelper(fixture.debugElement);
+    let id='1';
+    comp.initDropDown(null, '1');
+    comp.filterWbs(id);
+    fixture.detectChanges();
+
+    let wbsinput = document.getElementById(`wbs${id}`);
+    expect(wbsinput).toBeTruthy();
+    helper.mustHaveIds([`droplist${id}`]);
+  });
+
+  // it('Should move along the list on key up and down',()=>{
+    
+  //   let dropdown = document.getElementById('droplist' + '2');
+  //   const helper = new TestHelper(fixture.debugElement);
+  //   let event = { keyCode:Key.Up, target: new EventTarget } as KeyboardEvent;
+
+  //   comp.onkeydown(event);
+  //   fixture.detectChanges();
+  //   expect().
+  // })
   // TODO: More? Hierarchical?
 });

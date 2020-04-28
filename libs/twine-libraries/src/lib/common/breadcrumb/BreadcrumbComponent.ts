@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 //import { StringPair } from "./StringPair"
 
 @Component({

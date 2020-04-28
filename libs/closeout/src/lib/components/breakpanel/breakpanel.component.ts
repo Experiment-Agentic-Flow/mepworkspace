@@ -1,10 +1,9 @@
 import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
-import { BreakdownType, CloseoutFacade, BreakdownPayloadModel } from '@hcworkspace/persist';
-import {
-  DxFormComponent
-} from 'devextreme-angular';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators'
 import * as _ from 'lodash';
+import { BreakdownType } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-breakpanel',
   templateUrl: './breakpanel.component.html',

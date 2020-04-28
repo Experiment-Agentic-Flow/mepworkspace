@@ -27,7 +27,7 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             sizeId: '1',
             quantity: 189,
             unitPrice: 6.54,
-            unitLabor: 0.046,
+            unitLabor: 0.053,
             discountMultiplier: 1.000,
             netPrice: 6.54
         },
@@ -43,7 +43,7 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             sizeId: '1',
             quantity: 193,
             unitPrice: 6.54,
-            unitLabor: 0.046,
+            unitLabor: 0.053,
             discountMultiplier: 1.000,
             netPrice: 6.54
         },
@@ -55,13 +55,13 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             manufacturerName: 'WeldBend',
             vendor : '',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 34,
-            unitPrice: 2999.99,
+            unitPrice: 17.80,
             discountMultiplier: 1.000,
-            unitLabor: 1.027,
-            netPrice: 2999.99
+            unitLabor: 1.185,
+            netPrice: 17.80
         },
         {
             id: '3',
@@ -71,13 +71,13 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             manufacturerName: 'WeldBend',
             vendor : '',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 129,
-            unitPrice: 2999.99,
-            unitLabor: 1.027,
+            unitPrice: 17.80,
+            unitLabor: 1.185,
             discountMultiplier: 1.000,
-            netPrice: 2999.99
+            netPrice: 17.80
         },
         {
             id: '4',
@@ -87,13 +87,13 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             manufacturerName: 'WeldBend',
             vendor : '',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '4',
             quantity: 129,
-            unitPrice: 4589.99,
-            unitLabor: 2.333,
+            unitPrice: 60.65,
+            unitLabor: 3.630,
             discountMultiplier: 1.000,
-            netPrice: 4589.99
+            netPrice: 60.65
         },
         {
             id: '5',

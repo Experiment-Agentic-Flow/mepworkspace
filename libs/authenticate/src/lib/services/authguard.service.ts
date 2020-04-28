@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import { Store, select } from '@ngrx/store';
-import { AuthState } from '@hcworkspace/persist';
 import { take, map } from 'rxjs/operators';
+import { AuthState } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
   providedIn: 'root'
 })

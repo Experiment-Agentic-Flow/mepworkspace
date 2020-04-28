@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/twine-persist')
+      dir: join(__dirname, '../../coverage/libs/twine-persist'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 85,
+          branches: 85,
+          functions: 85,
+          lines: 85,
+        }
+      }
     }
   });
 };

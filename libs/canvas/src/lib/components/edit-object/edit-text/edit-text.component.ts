@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { TextProperties } from '../../../interfaces/canvasObjects';
-
+import { TextProperties } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-edit-text',

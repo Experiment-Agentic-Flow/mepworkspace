@@ -11,13 +11,13 @@ import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
 import { CustomerLoaded, CustomerSelected, LoadCompanySettings, BuildCompanySettings } from './customer.actions';
-import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
+import { initialStateCust, customerReducer } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
-import { CompanySettings, UKSettings } from '../../license/models/company-settings.model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
+import { CustomerState, Customer, CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
 
 interface TestSchema {
   customer: CustomerState;
@@ -29,7 +29,7 @@ describe('CustomerFacade', () => {
     accountName: 'foo',
     expiration: null,
     licenseState: 123,
-    sku: 'sku',
+    sku: 'SUB-TRIMMET-BR-12M',
     uuid: 'uuid'
   };
 
@@ -37,7 +37,8 @@ describe('CustomerFacade', () => {
     region: 'US',
     tenant: 'accountID',
     regionSettings: <UKSettings> {
-      luckinsIdentifier: "1234"
+      luckinsIdentifier: "1234",
+      contractManagementEnabled: true
     }
   };
 
@@ -63,7 +64,9 @@ describe('CustomerFacade', () => {
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {},
+    buildSettings(): any {
+      return of(<any>{});
+    },
   };
 
   const logsFacadeStub: LogsFacade = <any>{
@@ -266,6 +269,25 @@ describe('CustomerFacade', () => {
 
       expect(emits[0]).not.toBeNull();
       expect(emits[0]).toEqual(settings.region);
+    });
+
+    it('sku$ should return the sku provided by selector from store', () => {
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === customerQuery.getSku) {
+          return of(customer.sku);
+        }
+        return EMPTY;
+      });
+
+      facade = new CustomerFacade(store);
+
+      const emits = [];
+      facade.sku$.subscribe(sku => {
+        emits.push(sku);
+      });
+
+      expect(emits[0]).not.toBeNull();
+      expect(emits[0]).toEqual(customer.sku);
     });
   });
 });

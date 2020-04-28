@@ -1,6 +1,5 @@
-import { Customer } from './customer.reducer';
+import { Customer , UKSettings} from '@hcworkspace/data-models/estimate-models';
 import { customerQuery } from './customer.selectors';
-import { UKSettings } from '../../license/models/company-settings.model';
 
 describe('Customer Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -16,7 +15,7 @@ describe('Customer Selectors', () => {
       accountName: accountName || `name-${accountId}`,
       expiration: '',
       licenseState: 1,
-      sku: '',
+      sku: 'SUB-TRUEST-12M',
       uuid: ''
     });
 
@@ -35,7 +34,8 @@ describe('Customer Selectors', () => {
           region: 'UK',
           tenant: '123',
           regionSettings: <UKSettings>{
-            luckinsIdentifier: "1222312313"
+            luckinsIdentifier: "1222312313",
+            contractManagementEnabled: true
           }
         },
         isCompanySettingsPending: false
@@ -92,7 +92,7 @@ describe('Customer Selectors', () => {
       expect(result).not.toBeNull();
       expect(result.region).toBe('UK');
       expect(result.tenant).toBe('123');
-      expect(result.regionSettings).toEqual(<UKSettings>{ luckinsIdentifier: "1222312313" });
+      expect(result.regionSettings).toEqual(<UKSettings>{ luckinsIdentifier: "1222312313", contractManagementEnabled: true });
     });
 
     it('getCompanySettings() should return null company settings when customer is not loaded', () => {
@@ -112,6 +112,13 @@ describe('Customer Selectors', () => {
 
       expect(result).not.toBeNull();
       expect(result).toBe('UK');
+    });
+
+    it('getSku() should return the sku from the customer state', () => {
+      const result = customerQuery.getSku(storeState);
+
+      expect(result).not.toBeNull();
+      expect(result).toBe('SUB-TRUEST-12M');
     });
   });
 });

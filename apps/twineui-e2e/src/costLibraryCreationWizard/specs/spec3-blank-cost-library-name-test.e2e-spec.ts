@@ -29,7 +29,7 @@ describe("Blank Cost Library name validations", () => {
     expect(await costLibraryCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test03 - The user should be allowed to access other components in the page when there is an error in the cost library name field ", async () => {
+  it("Test03 - The user should be allowed to access other components in the page when there is an error in the CL name field", async () => {
     await costLibraryCreationPage.selectDeselectAWBSChip(0);
     expect(await costLibraryCreationPage.isSelectedWBSChipBlueInColor(0)).toBe(true);
   })

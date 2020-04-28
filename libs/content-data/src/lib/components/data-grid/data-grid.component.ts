@@ -126,6 +126,7 @@ export class DataGridComponent implements OnInit {
     if (event.data.tsiItemCode) {
       this.contentDataService.showDetailsSpinner(true);
       this.contentDataService.showItemDetails(false);
+      this.contentDataService.showNoItemDetails(false);
     }
   }
 

@@ -5,6 +5,7 @@ import { DeleteAllEstimatesUtil } from "../../estimateLandingPage/utils/delete-a
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { async } from "q";
 import { browser, protractor } from "protractor";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const estimateLandingPage = new EstimateLandingPage();
 const estimateCreationPage = new EstimateCreationPage();
@@ -49,8 +50,9 @@ describe("Blank Estimate name validations", () => {
   });
 
   it("Test05 - The user should be allowed to access other components in the page when there is an error in the estimate name field", async () => {
-    await estimateCreationPage.enterProjectSize(jsonCommon.textInput.inputNumeric);
-    expect(await estimateCreationPage.getProjectSize()).toBe(jsonCommon.textInput.inputNumeric);
+    const numericInput = await generateUniqueName(4, "numeric");
+    await estimateCreationPage.enterProjectSize(numericInput)
+    expect(await estimateCreationPage.getProjectSize()).toBe(numericInput);
   });
 
   it("Test06 - Make sure that the required field error is still retained with the Estimate name field", async () => {

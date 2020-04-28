@@ -20,17 +20,17 @@ describe("WBS chips validations", () => {
     await costLibraryCreationPage.clickEscButton();
   });
 
-  it("Test01 - The user should be able to select a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
+  it("Test01 - The user should be able to select a chip by clicking on it and the respective chip should change to display its selected state", async () => {
     await costLibraryCreationPage.selectDeselectAWBSChip(0);
     expect(await costLibraryCreationPage.isSelectedWBSChipBlueInColor(0)).toBe(true);
   });
 
-  it("Test02 - The user should be able to deselect a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
+  it("Test02 - The user should be able to deselect a chip by clicking on it and the respective chip should change to display its selected state", async () => {
     await costLibraryCreationPage.selectDeselectAWBSChip(0);
     expect(await costLibraryCreationPage.isDeselectedWBSChipGreyInColor(0)).toBe(true);
   });
 
-  it("Test03 - The user should be able to select all the available WBS chips by clicking on each one of those", async () => {
+  it("Test03 - The user should be able to select all the available WBS chips by clicking on each one of them", async () => {
     expect(await costLibraryCreationPage.eachAndEveryWBSChipShouldBeSelectable()).toBe(true);
   });
 

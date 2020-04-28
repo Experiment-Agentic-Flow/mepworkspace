@@ -2,13 +2,14 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { PersistConfigService, PickListViewModel, MeasurementSystem, SystemOrder, Hardware } from '@hcworkspace/persist';
+import { PersistConfigService, ItemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { MeasurementSystem, PickListViewModel, SystemOrder, Hardware } from '@hcworkspace/data-models/estimate-models';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -28,6 +29,12 @@ describe('ManagePartsComponent', () => {
       saveLog(op, msg) {}
     }
 
+    const pickListItemServiceStub= <any> {
+      onPicklistNameUnique: of(true),
+      onPicklistToUpdate: of({id: '1'}),
+      onPicklistToDelete: of({})
+    }
+      
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
@@ -39,7 +46,8 @@ describe('ManagePartsComponent', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
-        { provide: MepFeatureConfigService, useValue: {}}
+        { provide: MepFeatureConfigService, useValue: {} },
+        { provide: ItemService, useFactory: () => pickListItemServiceStub }
       ]
     }).compileComponents();
   }));
@@ -120,6 +128,10 @@ describe('ManagePartsComponent', () => {
 
   it('should emit on delete', () => {
     spyOn(subject.deleteSelectedPicklist, 'emit');
+    this.system = { id: 1 };
+    subject.selectedPicklist =<any> {
+      systemOrder: [{ id: 1 }]
+    };
     subject.deletePicklist();
     fixture.detectChanges();
     expect(subject.deleteSelectedPicklist.emit).toHaveBeenCalled();
@@ -140,6 +152,9 @@ describe('ManagePartsComponent', () => {
 
   it('should emit on validate picklist not taken', () => {
     spyOn(subject.picklistNameUniqueEmit, 'emit');
+    subject.selectedPicklist =<any> {
+      parts: [<any>{}]
+    };
     subject.validateCallBackPicklistNotTaken({ value: 'foo' });
     fixture.detectChanges();
     expect(subject.picklistNameUniqueEmit.emit).toHaveBeenCalled();
@@ -189,11 +204,12 @@ describe('ManagePartsComponent', () => {
 
 
   it('should call data source on item reorder', () => {
-
     const parts: Hardware[] = [
       { id: 'a', fittingDetail: null, fittingMetaData: null, createdDate: null}
     ];
-
+    subject.selectedPicklist =<any> {
+      parts: [<any>{}]
+    };
     spyOn(subject, 'reorderPartsArray').and.callFake( ( {}, parts) => { return parts;} )
     const spy = spyOn(subject, 'setDataSource').and.callFake( () => {});
     subject.itemReordered( {fromIndex: 0, toIndex: 0});

@@ -1,4 +1,4 @@
-.buttons { display:block; text-align: right; }
+.buttons { display:block; text-align: right; padding: inherit; }
 .buttons .btn { float: none; }
 
 
@@ -23,25 +23,34 @@
     margin-left: 16px;
     margin-bottom: 16px;
   }
-  
+
   .dx-searchbox.part-search .dx-icon-search {
     right: 0;
   }
-  
+
   .dx-searchbox.system-search .dx-icon-search::before {
     color: black;
   }
-  
+
   .dx-searchbox.system-search .dx-texteditor-input,
   .dx-searchbox.systemt-search .dx-placeholder:before {
     padding-left: 8px;
   }
-  
+
   .dx-searchbox.part-search input{
     padding-right: 8px;
     border-radius: 0px;
   }
-  
+
   .dx-searchbox.system-search:not(.dx-texteditor-empty) div.dx-icon-search {
     display: none;
   }
+
+.discriminatorSelectBox {
+  width: 50%;
+  float: left;
+}
+::ng-deep .card-body .dx-field .dx-field-label {
+  width: 50%;
+  float: left;
+}

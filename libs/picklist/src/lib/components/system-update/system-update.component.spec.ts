@@ -1,13 +1,14 @@
 import * as dialog from 'devextreme/ui/dialog';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
-import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
+import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { of } from 'rxjs';
+import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -76,6 +77,11 @@ const scheduleItemsFacade: ScheduleItemsFacade = <any> {
 describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
+  let mockAptrinsic: AptrinsicService;
+
+  mockAptrinsic = <any> {
+    aptrinsicTrack(event, params) {}
+  };
 
   beforeEach(async(() => {
 
@@ -91,6 +97,7 @@ describe('SystemUpdateComponent', () => {
       ],
       providers: [
         {provide: ScheduleItemsFacade, useValue: scheduleItemsFacade },
+        {provide: AptrinsicService, useFactory: () => mockAptrinsic},
         {
           provide: DomSanitizer, useValue: {
             sanitize: () => 'safeString',
@@ -202,6 +209,23 @@ describe('SystemUpdateComponent', () => {
     fixture.detectChanges();
     expect(component.systemForEstimate.pickLists.length).toEqual(expected);
   });
+
+  it('synchronizeTrackPicklists should set trackPicklists to the current set of picklists', () => {
+    const expected = 2;
+    const newPicklist = {...component.systemForEstimate[0], id: '456'};
+    component.systemForEstimate.pickLists.push(newPicklist);
+    component.synchronizeTrackPicklists(false);
+    fixture.detectChanges();
+    expect(component.systemForEstimate.pickLists.length).toEqual(expected)
+  })
+
+  it('synchronizeTrackPicklists should set isCancelInProgress to false if called with false', () => {
+    const expected = false;
+    component.isCancelInProgress = true;
+    component.synchronizeTrackPicklists(false);
+    fixture.detectChanges();
+    expect(component.isCancelInProgress).toEqual(expected)
+  })
 
   describe('onSaveSystem ', () => {
     

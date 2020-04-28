@@ -41,12 +41,14 @@ export class EstimateCreationPage {
   public async clickCreateButton() {
     await browserWaitUntilVisibilityOf(this.escButton, EstimateCreationPage.timeout);
     await this.createButton.click();
+    // await estimateGridPage.clickWijimoLicenseCloseButton();
   };
 
   public async clearEstimateName() {
     await this.estimateName.click();
+    await this.getEstimateName();
 
-    for (let i = 256; i > 0; i--) {
+    for (let i = EstimateCreationGlobals.estimateName.length; i > 0; i--) {
       await this.estimateName.sendKeys(protractor.Key.BACK_SPACE);
       await this.estimateName.sendKeys(protractor.Key.DELETE);
     };
@@ -55,7 +57,7 @@ export class EstimateCreationPage {
   public async clearProjectSize() {
     await this.projectSize.click();
 
-    for (let i = 256; i > 0; i--) {
+    for (let i = 20; i > 0; i--) {
       await this.projectSize.sendKeys(protractor.Key.BACK_SPACE);
       await this.projectSize.sendKeys(protractor.Key.DELETE);
     };
@@ -91,13 +93,13 @@ export class EstimateCreationPage {
     }
   };
 
-  public async enterEstimateName(name: string = generateUniqueName()) {
+  public async enterEstimateName(name: string = generateUniqueName(4)) {
     await this.clearEstimateName();
     await this.estimateName.sendKeys(name);
     await this.getEstimateName();
   };
 
-  public async enterProjectSize(name: string = generateUniqueName()) {
+  public async enterProjectSize(name: string = generateUniqueName(4)) {
     await this.clearProjectSize();
     await this.projectSize.sendKeys(name);
     await this.getProjectSize();
@@ -214,7 +216,7 @@ export class EstimateCreationPage {
 
   public async clearTheUnitsField() {
     await this.clickUnitsCombobox();
-    await browser.sleep(2000);
+    // await browser.sleep(2000);
 
     for (let i = 16; i > 0; i--) {
       await this.unitsComboBox.sendKeys(protractor.Key.BACK_SPACE);

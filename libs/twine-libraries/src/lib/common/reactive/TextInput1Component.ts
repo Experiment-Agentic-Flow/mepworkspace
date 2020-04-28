@@ -1,7 +1,7 @@
 // Experiment
 import { Component, Input, Output, EventEmitter, ContentChild } from '@angular/core'
 import { FormControl, FormGroup, ValidatorFn, ValidationErrors } from '@angular/forms'
-import { Key } from "wijmo/wijmo"
+import { Key } from "@grapecity/wijmo"
 import { InputRefDirective } from './InputRefDirective'
 
 // Reactive input for text/number using content projection

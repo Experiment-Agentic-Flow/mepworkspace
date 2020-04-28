@@ -3,7 +3,7 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { BreakpanelComponent } from './breakpanel.component';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 
 
@@ -26,6 +26,7 @@ describe('BreakpanelComponent', () => {
       declarations: [ BreakpanelComponent ],
         imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
           { provide: CloseoutFacade, useFactory: () => closeoutFacade }
         ]
     })

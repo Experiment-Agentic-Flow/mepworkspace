@@ -12,12 +12,13 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
-import { LoadCostLibraries, CostLibrariesLoaded, CostLibrariesLoadError, CreateCostLibrary, CostLibraryCreated, CostLibraryCreateError, GetLibraryForSpreadsheet, GotLibraryForSpreadsheet, GetLibraryForSpreadsheetError, DeleteCostLibrary, CostLibraryUpdated, UpdateCostLibrary, CostLibraryUpdateError, CostLibraryDeleted, CostLibraryDeleteError } from './costlibraries.actions';
+import { LoadCostLibraries, CostLibrariesLoaded, CostLibrariesLoadError, CreateCostLibrary, CostLibraryCreated, CostLibraryCreateError, GetLibraryForSpreadsheet, GotLibraryForSpreadsheet, GetLibraryForSpreadsheetError, DeleteCostLibrary, CostLibraryUpdated, UpdateCostLibrary, CostLibraryUpdateError, CostLibraryDeleted, CostLibraryDeleteError, LoadCostLibrariesWithCostCenters } from './costlibraries.actions';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { CostLibrary } from './costlibraries.reducer';
-import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
-import { CrudService, JsonPatch } from '../../CrudService';
+import { JsonPatch } from '../../CrudService';
+
+import { CostLibraryDto } from '../../costlibraries/models/costlibrary';
+
 
 describe(CostLibrariesEffects.name, () => {
   let actions: Observable<any>;
@@ -70,7 +71,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('createCostlibraries$', () => {
     beforeEach(() => {
       const serviceStub: CostLibraryService = <any>{
-        createCostLibrary(costLibrary: CostLibrary) { }
+        createCostLibrary() { }
       }
 
       TestBed.configureTestingModule({
@@ -110,7 +111,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('getLibraryForSpreadsheet$', () => {
     beforeEach(() => {
       const serviceStub: CostLibraryService = <any>{
-        getLibraryForSpreadsheet(id: string) { }
+        getLibraryForSpreadsheet() { }
       }
 
       TestBed.configureTestingModule({
@@ -212,8 +213,48 @@ describe(CostLibrariesEffects.name, () => {
       const response = cold("#", null, 'Error')
       spyOn(serviceStub, 'delete').and.returnValue(response);
 
-      actions = hot('-a-|', { a:new DeleteCostLibrary(id) });
+      actions = hot('-a-|', { a: new DeleteCostLibrary(id) });
       expect(effects.deleteCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryDeleteError('Error') }));
+    });
+  });
+
+  describe('loadCostlibrariesWithCostCenters$', () => {
+    beforeEach(() => {
+      const serviceStub: CostLibraryService = <any>{
+        getCostLibrariesWithCostCenters() {
+        }
+      }
+
+      TestBed.configureTestingModule({
+        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
+        providers: [CostLibrariesEffects, DataPersistence, provideMockActions(() => actions), { provide: CostLibraryService, useFactory: () => serviceStub }]
+      });
+
+      effects = TestBed.get(CostLibrariesEffects);
+    });
+
+    it('should emit actions for load cost library with cost centers, with the payload of the cost libraries with cost centers', () => {
+
+      const serviceStub = TestBed.get(CostLibraryService);
+
+      const data = [{ 'id': 1 }];
+
+      spyOn(serviceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(data));
+
+      actions = hot('-a', { a: new LoadCostLibrariesWithCostCenters() });
+
+      expect(effects.loadCostlibrariesWithCostCenters$).toBeObservable(hot('-a', { a: new CostLibrariesLoaded(<any>data) }));
+    });
+
+    it('should emit an error action when there has been error creating an cost library', () => {
+      const serviceStub = TestBed.get(CostLibraryService);
+
+      const costLibraryResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'getCostLibrariesWithCostCenters').and.returnValue(costLibraryResponse);
+
+      actions = hot('-a', { a: new LoadCostLibrariesWithCostCenters() });
+
+      expect(effects.loadCostlibrariesWithCostCenters$).toBeObservable(hot('-a', { a: new CostLibrariesLoadError('error') }));
     });
   });
 });

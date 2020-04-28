@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
 import { ShareModule } from '@hcworkspace/share'
-import { SubContractor } from '@hcworkspace/persist';
+import { SubContractor } from '@hcworkspace/data-models/estimate-models';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 

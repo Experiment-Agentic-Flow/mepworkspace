@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges } from '@angular/core';
-import { StyleProperties } from '../../../interfaces/canvasObjects';
-
+import { StyleProperties } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-edit-style',

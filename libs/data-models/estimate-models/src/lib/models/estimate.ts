@@ -1,0 +1,89 @@
+import { Region } from "./settings-models/company-settings.model";
+import { PhysicalDrawing } from "./physical-drawing.model";
+import { Currency } from "@hcworkspace/utils-common";
+
+export enum MeasurementSystem {
+  UsScale = "US customary units (feet, inches)",
+  MetricScale = "Metric (centimeters, meters)"
+}
+
+export enum LaborUnits {
+  MCAALabor = "MCAA Labor",
+  TrimbleLabor = "Trimble Labor",
+  UKLabour = "UK Labour"
+}
+
+export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
+export type statusRecord = Record<estimateStatus,string>;
+export const draft: estimateStatus = 'Draft';
+
+export interface Estimate {
+  id: string; //uniqueid
+  name: string;
+  isDeleted: boolean;
+  projectId: string;
+  estimateid: string;   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+  estimatorName: string;
+  dueDate: Date;
+  createdDate: Date;
+  firstDrawingThumbUri?: string;
+  firstDrawingRotation?: number;
+  measurementSystem: MeasurementSystem;
+  laborUnits: LaborUnits;
+  priceUpdateAvailable: Boolean;
+  datePriceUpdateAvailable: Date;
+  physicalDrawings: PhysicalDrawing[];
+  currency: Currency;
+  mcaaLaborChosen: boolean;
+  region: Region;
+  status: estimateStatus;
+}
+
+// this model is used to bind the data to the edit and create estimate form
+export class EstimateViewModel implements Estimate {
+  constructor(user: string) {
+    this.name = '';
+    this.estimatorName = user;
+    this.laborUnits = LaborUnits.TrimbleLabor;
+  }
+
+  id: string;
+  name: string;
+  isDeleted: boolean;
+  projectId: string;
+  estimateid: string;
+  estimatorName: string;
+  dueDate: Date;
+  createdDate: Date;
+  firstDrawingThumbUri?: string;
+  measurementSystem: MeasurementSystem;
+  laborUnits: LaborUnits;
+  datePriceUpdateAvailable: Date;
+  priceUpdateAvailable: Boolean;
+  physicalDrawings: PhysicalDrawing[] = [];
+  currency: Currency;
+  mcaaLaborChosen = false;
+  region: Region;
+  status: estimateStatus;
+}
+
+export class DuplicateEstimateViewModel {
+  originalId: string;
+  name: string; // name of the new estimate
+  scheduleItems: boolean;
+  systems: boolean;
+  closeout: boolean;
+  laborColumn: boolean;
+  duplicate: boolean;
+  scheduleItemsFlagSet: boolean;
+  isMCaaAuthenticated: boolean;
+
+  constructor(id: string) {
+    this.originalId = id;
+    this.name = '';
+    this.scheduleItems = true;
+    this.systems = true;
+    this.closeout = true;
+    this.laborColumn = true;
+  }
+};

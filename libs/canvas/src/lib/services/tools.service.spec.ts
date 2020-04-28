@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 
 import { LogsFacade } from '@hcworkspace/logger';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ToolsService', () => {
   const logsFacade: LogsFacade = <any> {
@@ -23,6 +23,7 @@ describe('ToolsService', () => {
       imports:[TranslocoTestingModule],
       providers: [
         ToolsService,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }

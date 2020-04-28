@@ -1,20 +1,20 @@
 <div *transloco="let tl; read: 'units.rowExpanded'" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;">
   <div class="card pl-4 pr-2 pt-2 pb-2 mw-100" [style.border-left]="'5px solid #009AD9'">
     <div class="row">
-      <div class="col pb-2" style="font-weight: 600;">
+      <div id="converting-units-title" class="col pb-2" style="font-weight: 600;">
         {{tl('convertingUnitsTitle')}}
       </div>
     </div>
     <div class="row">
-      <div class="col pb-2" style="font-weight: 200;">
+      <div id="converting-units-description" class="col pb-2" style="font-weight: 200;">
         {{tl('convertingUnitsDescription')}}
       </div>
     </div>
     <div class="row">
       <div class="col pb-2">
-        <div class="total-hierarchy">{{tl('conversionUnitLable')}}</div>
+        <div id="conversion-units-table" class="total-hierarchy">{{tl('conversionUnitLable')}}</div>
         <div class="row">
-          <div class="col col-3" style="height: 37px;">
+          <div id="default-conversion-unit" class="col col-3" style="height: 37px;">
             <bs-combo-box #comboBoxDefault [id]="'default-conversion-unit' + unit?.unit?.id" [fontSize]="'14px'"
               fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
               [itemsSource]="defaultConversionUnits"
@@ -27,45 +27,45 @@
       </div>
     </div>
     <div class="row">
-      <div class="col pb-2" style="font-weight: 600;">
+      <div id="conversion-factors-title" class="col pb-2" style="font-weight: 600;">
         {{tl('conversionFactorsTitle')}}
       </div>
     </div>
     <div class="row">
-      <div class="col pb-2" style="font-weight: 200;">
+      <div id="conversion-factors-description" class="col pb-2" style="font-weight: 200;">
         {{tl('conversionFactorsDescription')}}
       </div>
     </div>
     <div class="row col-8">
-      <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
-        <text-input #textConvertFrom [id]="'textConvertFrom' + unit?.unit?.id" [textInput]="unit?.sourceValueLogic"
+      <div id="convert-from-number" class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
+        <text-input #textConvertFrom [id]="'textConvertFrom' + unit?.unit?.id" [textInput]="unit?.sourceValueLogic" [title]="unit?.sourceValueLogic?.value" 
           [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}" [isBubbleErrorToolTip]="true"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col">
-        <div class="total-hierarchy">{{tl('convertFrom')}}</div>
+        <div id="convert-from-text" class="total-hierarchy">{{tl('convertFrom')}}</div>
         <div class="row">
-          <div class="col" style="height: 37px;padding-right: 24px;">
+          <div id="convert-from" class="col" style="height: 37px;padding-right: 24px;">
             <text-input #textConvertDisable [id]="'textConvertDisable' + unit?.unit?.id"
-              [textInput]="unit?.sourceUnitLogic" [isCssMedium]="true" [disabled]="true"
+              [textInput]="unit?.sourceUnitLogic" [title]="unit?.sourceUnitLogic.value"  [isCssMedium]="true" [disabled]="true"
               placeHolder="{{ 'units.unitPlaceHolder' | transloco }}" [restoreFocusOnError]="false">
             </text-input>
           </div>
         </div>
       </div>
-      <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
-        <text-input #textConvertTo [id]="'textConvertTo' + unit?.unit?.id" [textInput]="unit?.targetValueLogic"
+      <div id="convert-to-number" class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
+        <text-input #textConvertTo [id]="'textConvertTo' + unit?.unit?.id" [textInput]="unit?.targetValueLogic" [title]="unit?.targetValueLogic?.value"
           [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}"  [isBubbleErrorToolTip]="true"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col">
-        <div class="total-hierarchy">{{tl('convertTo')}}</div>
+        <div id="convert-to-text" class="total-hierarchy">{{tl('convertTo')}}</div>
         <div class="row">
-          <div class="col" style="height: 37px;padding-right: 24px;">
+          <div id="convert-to-dropdown" class="col" style="height: 37px;padding-right: 24px;">
             <bs-combo-box #comboBoxTargetUnits [id]="'convert-to' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true"
               [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
               [itemsSource]="targetUnits" [selectedValue]="targetUnits?.length > 0 ? unit?.targetUnitID : undefined"

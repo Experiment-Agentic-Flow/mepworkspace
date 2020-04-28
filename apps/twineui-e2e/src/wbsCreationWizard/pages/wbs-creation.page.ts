@@ -5,6 +5,7 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { protractor } from "protractor/built/ptor";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { waitForExpectedConditionsUsingAndOperator, waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
+import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
 
 const wbsItemsPage = new WBSItemsPage();
 
@@ -37,11 +38,12 @@ export class WBSCreationPage {
   };
 
   public async clickCreateButton() {
-    await this.createButton.click();
+    await pageScrollBottom();
+    await browser.actions().mouseMove(this.createButton).click().perform();
     await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSCreationPage.timeout);
   };
 
-  public async enterNewWBSName(newName: string = generateUniqueName()) {
+  public async enterNewWBSName(newName: string = generateUniqueName(4)) {
     await this.clearTheWBSName();
     await this.wbsName.sendKeys(newName);
   };
@@ -50,7 +52,7 @@ export class WBSCreationPage {
     return WBSGlobals.wbsName = await this.wbsName.getAttribute("title");
   };
 
-  public async editWBSName(newName: string = generateUniqueName()) {
+  public async editWBSName(newName: string = generateUniqueName(4)) {
     await this.enterNewWBSName(newName);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await this.getWBSName();

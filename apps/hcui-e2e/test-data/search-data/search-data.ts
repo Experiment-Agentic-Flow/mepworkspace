@@ -20,7 +20,7 @@ export const searchData = {
     }
   },
   "defaultTextMessages": {
-      "defaultGridText": "Use keywords to search TruEst's item database",
+      "defaultGridText": "Use keywords to search the LUCKINSlive database",
       "noResultsText": "No results found",
       "errorOccurredText": "An error occurred with your search, please try again.",
       "defaultDetailsPaneText": "Please select an item to show more details"
@@ -31,8 +31,14 @@ export const searchData = {
       "system": "Hot water - Uk",
       "picklistitem": "Hot water picklist - UK-Hot water - Uk",
       "picklist": "Hot water picklist - UK",
+      "abdManufacturer":"Ansell Lighting",
+      "bendManufacturer":"Metsec Cable Management",
       "bendDescription": "Ansell ACONLED/FBEND Flexi Bend 200mm",
+      "abdSz":"50W",
+      "bendSz":"50x12mm",
       "bendSize": "200mm",
+      "adbQuantity":1,
+      "bendQuantity": 5,
       "quantity": 5,
       "expectedSummaryMaterial": "£18.50"
     }

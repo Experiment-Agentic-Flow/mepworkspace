@@ -402,7 +402,7 @@ describe('Schedule Item Effects', () => {
         const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
         const stateService: StateService = TestBed.get(StateService);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
-        scheduleItemsService.saveScheduleItem = () => of(<any>{ id: 'scheduleitem-id' });
+        scheduleItemsService.saveScheduleItem = () => of(true);
 
         const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
         const emits = [];

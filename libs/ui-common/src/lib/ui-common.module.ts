@@ -16,8 +16,7 @@ export const uiCommonRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init()],
-  declarations: [TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent
-  ],
+  declarations: [TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent],
   exports:[TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent]
 })
 export class UiCommonModule {}

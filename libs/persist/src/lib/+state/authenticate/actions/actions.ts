@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { SessionToken, McaaAuthDetails } from '@hcworkspace/mepauthenticate';
+import { SessionToken, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
 
 export enum AuthActionTypes {
   LOG_OUT = '[Auth] Logout',

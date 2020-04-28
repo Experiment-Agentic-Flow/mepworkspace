@@ -5,12 +5,13 @@ import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { clickButton, ngSelectValue } from 'libs/test-helpers';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('GroupingComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }],
       imports: [FormsModule, NgSelectModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [GroupingComponent]
     })

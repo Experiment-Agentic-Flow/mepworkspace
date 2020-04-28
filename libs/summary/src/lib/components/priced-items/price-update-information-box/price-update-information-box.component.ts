@@ -1,3 +1,4 @@
+import { combineLatest } from 'rxjs';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryFacade } from '../../../+state/summary.facade';
@@ -7,27 +8,52 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 @Component({
   selector: 'mep-price-update-information-box',
   templateUrl: './price-update-information-box.component.html',
-  styleUrls: ['./price-update-information-box.component.scss'],
+  styleUrls: ['./price-update-information-box.component.scss']
 })
 export class PriceUpdateInformationBoxComponent {
-
   @Output() updatePricesClicked = new EventEmitter<boolean>();
 
-  priceUpdateDate$ = this.applicationStateService.datePriceUpdateAvailable$;
+  constructor(private summaryFacade: SummaryFacade, private applicationStateService: StateService) {}
 
-  isPriceUpdateAvailable$ = this.applicationStateService.isPriceUpdateAvailable$.pipe(filter(Boolean));    
+  priceUpdateDate$ = combineLatest([
+    this.applicationStateService.datePriceUpdateAvailable$,
+    this.applicationStateService.luckinsDatePriceUpdateAvailable$,
+    this.applicationStateService.isUKLicense$
+  ]).pipe(
+    map(([bdsDatePriceUpdateAvailable, luckinsDatePriceUpdateAvailable, isUKLicense]) => {
+      if (isUKLicense) {
+        return luckinsDatePriceUpdateAvailable;
+      } else {
+        return bdsDatePriceUpdateAvailable;
+      }
+    })
+  );
 
-  priceUpdateSuccess$ = this.summaryFacade.priceUpdateStatus$.pipe(
+  isPriceUpdateAvailable$ = combineLatest([
+    this.applicationStateService.isPriceUpdateAvailable$,
+    this.applicationStateService.isLuckinsPriceUpdateAvailable$,
+    this.applicationStateService.isUKLicense$
+  ]).pipe(
+    map(([isBdsPriceUpdateAvailable, isLuckinsPriceUpdateAvailable, isUKLicense]) => {
+      if (isUKLicense) {
+        return isLuckinsPriceUpdateAvailable;
+      } else {
+        return isBdsPriceUpdateAvailable;
+      }
+    })
+  );
+
+  bdsPriceUpdateSuccess$ = this.summaryFacade.priceUpdateStatus$.pipe(
     filter(status => status !== PriceUpdateStatus.Undefined),
     map(status => status === PriceUpdateStatus.Success)
   );
 
-  priceUpdateFailure$ = this.summaryFacade.priceUpdateStatus$.pipe(
+  bdsPriceUpdateFailure$ = this.summaryFacade.priceUpdateStatus$.pipe(
     filter(status => status !== PriceUpdateStatus.Undefined),
     map(status => status === PriceUpdateStatus.Failed)
   );
 
-  constructor(private summaryFacade: SummaryFacade, private applicationStateService: StateService) {
+  luckinsPriceUpdateSuccess$ = this.applicationStateService.isLuckinsPriceUpdateSuccess$;
 
-  }
+  luckinsPriceUpdateFailure$ = this.applicationStateService.isLuckinsPriceUpdateFailed$;
 }

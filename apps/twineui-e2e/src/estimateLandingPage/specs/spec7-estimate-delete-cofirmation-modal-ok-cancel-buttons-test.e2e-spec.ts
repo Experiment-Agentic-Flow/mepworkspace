@@ -9,6 +9,7 @@ import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util
 import { async } from "q";
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonEstimateItemsData = require('../testData/data.json');
 
 const estimateLandingPage = new EstimateLandingPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
@@ -22,6 +23,7 @@ describe("Estimate Confirm Delete modal Button validations", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
+    await leftNavigationPage.selectEstimatesFromLeftNav();
   });
 
   beforeEach(async () => {
@@ -70,4 +72,9 @@ describe("Estimate Confirm Delete modal Button validations", () => {
     expect(await estimateLandingPage.getListOfEstimates()).not.toContain(EstimateCreationGlobals.estimateName);
   });
 
+  it("Test08 - Snackbar should be displayed upon deleting an existing Estimate", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    expect(await estimateLandingPage.getSnackBarText()).toBe(jsonEstimateItemsData.snackbarText.delete);
+  });
 });

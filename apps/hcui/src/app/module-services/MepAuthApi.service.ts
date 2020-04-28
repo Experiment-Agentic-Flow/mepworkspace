@@ -1,7 +1,8 @@
 import { Injectable } from "@angular/core";
 import { Observable } from 'rxjs';
+import { MepAuthApi } from "@hcworkspace/mepauthenticate";
+import { McaaAuthDetails, SessionToken } from "@hcworkspace/data-models/estimate-models";
 import { AuthFacade } from "@hcworkspace/persist";
-import { MepAuthApi, SessionToken, McaaAuthDetails } from "@hcworkspace/mepauthenticate";
 
 @Injectable({ providedIn: 'root' })
 export class MepAuthApiService extends MepAuthApi {
@@ -23,4 +24,7 @@ export class MepAuthApiService extends MepAuthApi {
     this.authFacade.authenticateMcaaToken(mcaaAuthDetails, authenticationCheck);
   }
 
+  logout() {
+    this.authFacade.logout();
+  }
 }

@@ -60,8 +60,8 @@ export class OrchestrationEffects {
   @Effect({ dispatch: false })
   licenseLoadError$ = this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseLoadError),
-    tap(() => this.router.navigate(['licenseError']))
-  )
+    tap(() => this.router.navigate(['login']))
+  );
 
   @Effect({ dispatch: false })
   customerLoadError$ = this.actions$.pipe(

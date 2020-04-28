@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { TakeoffState } from './takeoff.reducer';
+import { TakeoffState } from '@hcworkspace/data-models/estimate-models';
 
 // Lookup the 'Takeoff' feature state managed by NgRx
 const getTakeoffState = createFeatureSelector<TakeoffState>('takeoff');

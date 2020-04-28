@@ -1,7 +1,8 @@
 import { Injectable } from "@angular/core";
 import { Observable } from 'rxjs';
-import { LicenseFacade, CustomerFacade, Customer, AuthFacade } from "@hcworkspace/persist";
+import { LicenseFacade, CustomerFacade, AuthFacade } from "@hcworkspace/persist";
 import { MepLicenseApi } from "@hcworkspace/meplicense";
+import { Customer} from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class MepLicenseApiService extends MepLicenseApi {

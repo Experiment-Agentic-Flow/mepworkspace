@@ -40,7 +40,7 @@ export class DrawingsService {
     return createDocument$.pipe(
       switchMapTo(this.auth.userId$),
       switchMap(beginConvert),
-      switchMapTo(interval(1000).pipe(
+      switchMapTo(interval(2000).pipe(
         concatMapTo(query$),
         filter((data) => data.completed !== null || data.failed === true)
       )),

@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SubContractor, SubContractorGroup } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { SubContractor } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-subquote',

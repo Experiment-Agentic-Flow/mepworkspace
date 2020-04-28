@@ -4,7 +4,8 @@ import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
-import { GlobalFactors, CloseoutFacade, NewGlobalFactorsViewModel, UpdatablePropertyNamesGlobalFactors, BreakdownPayloadModel } from '@hcworkspace/persist';
+import { CloseoutFacade, UpdatablePropertyNamesGlobalFactors } from '@hcworkspace/persist';
+import { GlobalFactors, BreakdownPayloadModel, NewGlobalFactorsViewModel } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-breakglobal',
   templateUrl: './breakglobal.component.html',

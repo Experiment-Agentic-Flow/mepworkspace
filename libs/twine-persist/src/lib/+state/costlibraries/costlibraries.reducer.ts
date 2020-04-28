@@ -1,4 +1,5 @@
 import { CostLibrariesAction, CostLibrariesActionTypes } from './costlibraries.actions';
+import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
 
 export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 
@@ -19,6 +20,7 @@ export interface CostLibrary {
   name: string;
   isOnline: boolean;
   WorkBreakDownTypeIds?: string[];
+  costCenters?: CostCenterDto[];
 }
 
 /* tslint:disable:no-empty-interface */

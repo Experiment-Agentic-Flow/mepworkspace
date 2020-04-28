@@ -1,4 +1,4 @@
-import { SystemwbsesLoaded, WbsTypeDeleted, ClearWbsTypeError, ClearSelectedWbsTypes, ClearDeletedWbsType, WbsTypeUpdated, WbsTypeCreateError, WbsTypesSelected, WbsTypeDeleteError, WbsTypeUpdateError, ClearWbsTypeUpdateError } from './systemwbses.actions';
+import { SystemwbsesLoaded, WbsTypeDeleted, ClearWbsTypeError, ClearSelectedWbsTypes, ClearDeletedWbsType, WbsTypeUpdated, WbsTypeCreateError, WbsTypesSelected, WbsTypeDeleteError, WbsTypeUpdateError, ClearWbsTypeUpdateError, ClearUpdatedWbsType } from './systemwbses.actions';
 import { SystemwbsesState, WbsTypeEntity, initialSystemWbsesState, systemwbsesReducer, WbsEntities } from './systemwbses.reducer';
 import { wbsItemsReducer } from '@hcworkspace/twine-persist';
 
@@ -148,6 +148,21 @@ describe('Systemwbses Reducer', () => {
       const result: SystemwbsesState = systemwbsesReducer(initialSystemWbsesState, action);
 
       expect(result.deletedWbsTypeId).toBe(undefined);
+    });
+
+    it('should clear the updated wbs types', () => {
+      const systemWbses = [createSystemwbses('PRODUCT-AAA', 'wbsItem 1'), createSystemwbses('PRODUCT-zzz', 'wbsItem 2')];
+      const action = new SystemwbsesLoaded(systemWbses);
+      const loadResult: SystemwbsesState = systemwbsesReducer(initialSystemWbsesState, action);
+      let wbsType = systemWbses.find(i => i.id === 'PRODUCT-AAA')
+
+      const updatedAction = new WbsTypeUpdated(wbsType);
+      const updatedResult: SystemwbsesState = systemwbsesReducer(loadResult, updatedAction);
+      expect(updatedResult.updated.id).toBe(wbsType.id);
+
+      const clearUpdatedAction = new ClearUpdatedWbsType();
+      const clearUpdatedResult: SystemwbsesState = systemwbsesReducer(updatedResult, clearUpdatedAction);
+      expect(clearUpdatedResult.updated).toBeUndefined();
     });
   });
 });

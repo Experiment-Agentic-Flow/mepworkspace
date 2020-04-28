@@ -19,6 +19,7 @@ export interface MantaEmailRequest
         id: string;//guid estimateid
         estimateId: string; //end user defined value
         dueDate: Date;
+        //attachedFiles: File[];
     }
 
     export class MantaEmailRequestModel implements MantaEmailRequest {
@@ -37,6 +38,7 @@ export interface MantaEmailRequest
         id: string;
         estimateId: string;
         dueDate: Date;
+        //attachedFiles: File[];
     }
 
 export interface AttachedFile

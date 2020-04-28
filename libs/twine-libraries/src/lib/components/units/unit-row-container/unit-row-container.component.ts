@@ -8,7 +8,7 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { TranslocoService } from '@ngneat/transloco';
@@ -65,16 +65,17 @@ export class UnitRowContainerComponent implements OnInit {
     if (values) {
       this.unitSystems = values;
 
-      this.localUnitSystems = this.unitSystems
-        .map(us => {
-          let item = new BsBaseItem(us.localizedSystemName);
-          item.key = us.id;
-          item.visible = true;
-          item.disabled = false;
-          return item;
-        });
+      this.localUnitSystems = this.unitSystems.map(us => {
+        let item = new BsBaseItem(us.localizedSystemName);
+        item.key = us.id;
+        item.visible = true;
+        item.disabled = false;
+        return item;
+      });
 
-      this.unitSystems.sort((us1, us2) => us2.systemName.toLocaleLowerCase().localeCompare(us1.systemName.toLocaleLowerCase()));
+      this.unitSystems.sort((us1, us2) =>
+        us2.systemName.toLocaleLowerCase().localeCompare(us1.systemName.toLocaleLowerCase())
+      );
 
       let us = this.unitSystems.find(us => us.systemName.toLocaleLowerCase() === 'none');
 
@@ -123,16 +124,19 @@ export class UnitRowContainerComponent implements OnInit {
   unitRowPageY: number;
   private unsubscribe = new Subject<void>();
 
-  constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService, private translation: TranslocoService) { }
+  constructor(
+    private unitsFacade: UnitsFacade,
+    private readonly _snackbarService: SnackbarService,
+    private translation: TranslocoService
+  ) { }
 
   ngOnInit() {
-    this.translation.langChanges$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.loadMoreMenu();
-      });
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.loadMoreMenu();
+    });
 
-    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMoreMenu();
@@ -166,8 +170,8 @@ export class UnitRowContainerComponent implements OnInit {
 
       if (this.unit.isExpanded) {
         this.allUnits.forEach(unit => {
-          unit.isExpanded = (unit.unit.id === this.unit.unit.id);
-        })
+          unit.isExpanded = unit.unit.id === this.unit.unit.id;
+        });
 
         setTimeout(() => {
           let divUnitRow = this.unit.divUnitRow;
@@ -228,7 +232,6 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     if (!unit.unit.isBaseUnit && !unit.isAssociatedWithOtherUnit) {
-
       if (unit.unitLogic.hasChanges) {
         patch.replace('unit', unit.unitText);
       }
@@ -283,7 +286,6 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     this.unit.unitLogic.errorCode = '';
-    return true;
   }
 
   validateUnitBlur(): boolean {
@@ -309,6 +311,16 @@ export class UnitRowContainerComponent implements OnInit {
       return false;
     }
 
+    if (EditingUnitRow.splitAlias(this.unit.aliases).indexOf(this.unit.unitText) > -1) {
+      this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
+      return false;
+    }
+    else {
+      if (this.unit.aliasesLogic.errorCode === 'unitAliasAlreadyExists') {
+        this.unit.aliasesLogic.errorCode = '';
+      }
+    }
+
     let units = this.allUnits.find(
       i =>
         !i.unit.isDeleted &&
@@ -323,7 +335,6 @@ export class UnitRowContainerComponent implements OnInit {
 
       return false;
     }
-
     return true;
   }
 
@@ -357,9 +368,7 @@ export class UnitRowContainerComponent implements OnInit {
 
       let aliases = EditingUnitRow.joinAlias(aliasesList, ', ');
 
-      if (this.unit.aliasesLogic.value !== aliases) {
-        this.unit.aliasesLogic.setValueDirect(aliases);
-      }
+      this.unit.aliasesLogic.setValueDirect(aliases);
 
       if (this.unit.aliasesLogic.hasError) {
         return false;
@@ -368,9 +377,10 @@ export class UnitRowContainerComponent implements OnInit {
       let units = this.allUnits.filter(
         i =>
           !i.unit.isDeleted &&
-          i.unit.id !== this.unit.unit.id &&
+          // i.unit.id !== this.unit.unit.id &&
           EditingUnitRow.splitAlias(this.unit.aliases).indexOf(i.unitText) > -1
       );
+
       if (units && units.length > 0) {
         this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
         this.unit.aliasesLogic.errorArgs = {
@@ -394,7 +404,7 @@ export class UnitRowContainerComponent implements OnInit {
               unit.aliases.split(',').indexOf(alias) > -1
           )
         ) {
-          this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
+          this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyDefinedInAnotherAlias';
           return;
         }
       });
@@ -431,7 +441,11 @@ export class UnitRowContainerComponent implements OnInit {
   }
 
   get isDisabled(): boolean {
-    if (this.unit.pendingDelete || (this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo)) {
+    if (
+      this.unit.pendingDelete ||
+      (this._snackbarService.entry != undefined &&
+        this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo)
+    ) {
       return true;
     }
 
@@ -463,7 +477,10 @@ export class UnitRowContainerComponent implements OnInit {
       this.loadDefaultTargetUnits();
 
       setTimeout(() => {
-        this.unit.defaultConversionUnitID = ((this.defaultConversionUnits && this.defaultConversionUnits.length > 0) ? this.defaultConversionUnits[0].id : undefined);
+        this.unit.defaultConversionUnitID =
+          this.defaultConversionUnits && this.defaultConversionUnits.length > 0
+            ? this.defaultConversionUnits[0].id
+            : undefined;
         this.unit.targetUnitID = this.targetUnits[0].id;
         this.saveChanges();
       }, 0);
@@ -480,7 +497,10 @@ export class UnitRowContainerComponent implements OnInit {
         this.loadDefaultConversionUnits();
 
         setTimeout(() => {
-          this.unit.defaultConversionUnitID = ((this.defaultConversionUnits && this.defaultConversionUnits.length > 0) ? this.defaultConversionUnits[0].id : undefined);
+          this.unit.defaultConversionUnitID =
+            this.defaultConversionUnits && this.defaultConversionUnits.length > 0
+              ? this.defaultConversionUnits[0].id
+              : undefined;
           this.saveChanges();
         }, 0);
       }, 0);
@@ -539,7 +559,9 @@ export class UnitRowContainerComponent implements OnInit {
 
   loadDefaultConversionUnits() {
     if (this.unit.unitSystemId !== this.noneUnitSystemId) {
-      this.defaultConversionUnits = this.targetUnits.filter(au => !au.isDeleted && au.unitSystemId !== this.unit.unitSystemId);
+      this.defaultConversionUnits = this.targetUnits.filter(
+        au => !au.isDeleted && au.unitSystemId !== this.unit.unitSystemId
+      );
     } else {
       this.defaultConversionUnits = [];
     }
@@ -548,7 +570,9 @@ export class UnitRowContainerComponent implements OnInit {
   loadDefaultTargetUnits() {
     if (this.allUnits && this.allUnits.length > 0 && this.unit) {
       this.targetUnits = this.allUnits
-        .filter(au => !au.unit.isDeleted && au.unit.id !== this.unit.unit.id && au.unit.unitTypeId === this.unit.unitTypeId)
+        .filter(
+          au => !au.unit.isDeleted && au.unit.id !== this.unit.unit.id && au.unit.unitTypeId === this.unit.unitTypeId
+        )
         .map(u => u.unit);
       this.loadDefaultConversionUnits();
     }
@@ -560,7 +584,7 @@ export class UnitRowContainerComponent implements OnInit {
 
       if (this.unitRowPageX && this.unitRowPageX && focusNeeded) {
         setTimeout(() => {
-          let element = (document.elementFromPoint(this.unitRowPageX, this.unitRowPageY) as HTMLElement);
+          let element = document.elementFromPoint(this.unitRowPageX, this.unitRowPageY) as HTMLElement;
 
           if (element) {
             element.click();
@@ -569,10 +593,9 @@ export class UnitRowContainerComponent implements OnInit {
 
           this.unitRowPageX = undefined;
           this.unitRowPageY = undefined;
-        }, 0)
+        }, 0);
       }
-    }
-    else {
+    } else {
       let unit = this.allUnits.find(unit => unit.unitHasError);
 
       if (unit) {
@@ -586,7 +609,11 @@ export class UnitRowContainerComponent implements OnInit {
       this.unit.lastFocusElement = event.relatedTarget as HTMLElement;
     }
 
-    let isCurrentRowElement: boolean = (event.relatedTarget != null && this.unitRowContainer != null && this.unitRowContainer.nativeElement != null && this.unitRowContainer.nativeElement.contains(event.relatedTarget as HTMLElement))
+    let isCurrentRowElement: boolean =
+      event.relatedTarget != null &&
+      this.unitRowContainer != null &&
+      this.unitRowContainer.nativeElement != null &&
+      this.unitRowContainer.nativeElement.contains(event.relatedTarget as HTMLElement);
 
     if (!this.unit.unitHasError) {
       this.unit.isRowSelected = isCurrentRowElement;
@@ -629,7 +656,10 @@ export class UnitRowContainerComponent implements OnInit {
       this.unit.isAssociatedWithOtherUnit = this.allUnits.any(unit => {
         let utf = new UnitOfMeasureToFrom();
         utf.fromDefinition(unit.unit.definition, undefined);
-        return !unit.unit.isDeleted && (unit.defaultConversionUnitID === this.unit.unit.id || utf.toCode === this.unit.unit.unit);
+        return (
+          !unit.unit.isDeleted &&
+          (unit.defaultConversionUnitID === this.unit.unit.id || utf.toCode === this.unit.unit.unit)
+        );
       });
     }
   }

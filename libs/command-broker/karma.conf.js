@@ -10,7 +10,13 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/command-broker')
+      dir: join(__dirname, '../../coverage/libs/command-broker'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          functions: 75,
+        }
+      }
     }
   });
 };

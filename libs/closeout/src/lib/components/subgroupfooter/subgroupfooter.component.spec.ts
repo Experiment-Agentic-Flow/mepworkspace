@@ -1,12 +1,13 @@
  import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgroupfooterComponent } from './subgroupfooter.component';
-import { SubContractorGroup, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { SubContractorGroup } from '@hcworkspace/data-models/estimate-models';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('SubgroupfooterComponent', () => {
@@ -42,6 +43,7 @@ describe('SubgroupfooterComponent', () => {
       imports:[ DevextremeTestDoublesModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ SubgroupfooterComponent ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     })

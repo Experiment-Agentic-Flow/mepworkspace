@@ -1,6 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Customer } from './customer.reducer';
-import { CompanySettings } from '../../license/models/company-settings.model';
+import { Customer, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',

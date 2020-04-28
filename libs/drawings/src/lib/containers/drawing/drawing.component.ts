@@ -6,7 +6,8 @@ import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
 import { Drawing } from '../../models/drawing-model';
-import { ClearToken, AuthState, LicenseFacade } from '@hcworkspace/persist';
+import { ClearToken, LicenseFacade } from '@hcworkspace/persist';
+import { AuthState } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-drawing',

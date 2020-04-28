@@ -1,11 +1,12 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, NewLaborBlendedModel, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-blendedrate',
@@ -91,6 +92,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
           this.dataGrid.instance.columnOption("burden", "visible", false);
           this.dataGrid.instance.columnOption("fringe", "visible", false);
           this.dataGrid.instance.columnOption("total", "visible", false);
+          this.dataGrid.instance.columnOption("cost", "alignment", 'left');
         }
     });
   }

@@ -1,13 +1,13 @@
-import { AuthFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { Component, Renderer2, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
 import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 import { NavigationService } from './services/navigation.service';
 import * as LogRocket from 'logrocket';
-import { watch } from 'rxjs-watcher';
+import { ProductSetupService } from './services/product-setup.service';
 
 @Component({
   selector: 'mep-root',
@@ -15,7 +15,9 @@ import { watch } from 'rxjs-watcher';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent implements OnInit, OnDestroy {
-  hideMenu = false;
+  isMenuHidden = false;
+  isLogoHidden = true;
+  itemManager = false;
   showTopNav = false;
   showVerticalMenu = false;
   clickedInside = false;
@@ -24,20 +26,50 @@ export class AppComponent implements OnInit, OnDestroy {
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
   userName: string;
   userEmail: string;
+  headerIcon$: Observable<string>;
+
   constructor(private authFacade: AuthFacade,
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
-    public navigationService: NavigationService
+    public navigationService: NavigationService,
+    private customerFacade: CustomerFacade,
+    private productSetup: ProductSetupService
   ) {
     this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(() => { 
-        this.showVerticalMenu = false; 
-      }); 
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(event => event instanceof NavigationEnd)
+      )
+      .subscribe((navEvent: NavigationEnd) => {
+        this.showVerticalMenu = false;
+        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
+          this.isLogoHidden = true;
+        } else {
+          this.isLogoHidden = false;
+        }
+      });
+    
 
-    this.menuItems$ = navigationService.menuItems$;   
-    this.hideMenu = this.isMenuHidden(this.router.url);
+    this.router.events
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(event => event instanceof NavigationStart),
+        map((event: NavigationStart) => event),
+        withLatestFrom(customerFacade.sku$)
+      )
+      .subscribe(([navEvent, sku]) => {
+        this.itemManager = navEvent.url.startsWith('/itemmanager');
+        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
+          this.productSetup.setGenericPage();
+        } else {
+          const product = this.productSetup.getProduct(sku);
+          this.productSetup.setFavicon(product);
+        }
+      });
+
+    this.menuItems$ = navigationService.menuItems$;
+    this.isMenuHidden = this.hideMenu(this.router.url);
   }
 
   ngOnInit() {
@@ -88,10 +120,17 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
+
+    this.headerIcon$ = this.customerFacade.sku$.pipe(
+      map(sku => {
+        const product = this.productSetup.getProduct(sku);
+        return this.productSetup.getHeaderIcon(product, this.isMenuHidden);
+      })
+    );
   }
 
   onCurrentRouteChanged(route) {
-    this.hideMenu =  this.isMenuHidden(route);
+    this.isMenuHidden = this.hideMenu(route);
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
   }
@@ -108,8 +147,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  isMenuHidden(route: string){
-    //show menu only on takeoff and ticksheet pages
+  hideMenu(route: string) {
+    // Show menu only on takeoff and ticksheet pages
     return !(route === '/takeoff' || route === '/ticksheet');
   }
 }

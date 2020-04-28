@@ -4,7 +4,7 @@ import { MepAuthConfig } from '../config/MepAuthConfig';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, map } from 'rxjs/operators';
 import { throwError, Observable, of } from 'rxjs';
-import { SessionToken } from '../models/sessionToken.model';
+import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -65,6 +65,4 @@ export class MepCredentialService {
       return of(true);
     };
   }
-
-
 }

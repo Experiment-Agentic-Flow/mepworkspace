@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalmasterComponent } from './finalmaster.component';
-import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/data-models/estimate-models';
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/gainsight';

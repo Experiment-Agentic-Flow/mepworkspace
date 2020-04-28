@@ -6,7 +6,7 @@ import { SummaryFacade } from '../../../+state/summary.facade';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 // tslint:disable-next-line: component-selector
@@ -25,6 +25,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [ MissingInformationWarningBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: SummaryFacade, useValue: {  } }
       ]
     })

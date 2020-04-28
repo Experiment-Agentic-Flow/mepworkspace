@@ -17,7 +17,7 @@
     <!-- Others are based on this; changes must be in sync -->
     <!-- dropdown-item and href are required for up/down nav; href w/ # messes up routing, so use javascript:void(0) -->
     <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
-        <li *ngFor="let item of visibleItems">
+        <li id="{{item}}-dropdown-item" *ngFor="let item of visibleItems">
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
                 <!-- Prefer url to others -->

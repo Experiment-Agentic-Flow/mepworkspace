@@ -27,9 +27,11 @@ export class ItemVM {
     get isNewRow() {
         return this.code == undefined;
     }
+    // Newly added (true right after receiving ID)
+    isNewlyAdded = false;
 
     pendingDelete = false;
-
+    
     static fromDto(
         dto: ItemDto,
         systemWbsTypes: WbsTypeVM[],

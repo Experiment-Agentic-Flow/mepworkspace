@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/devextreme-test-doubles')
+      dir: join(__dirname, '../../coverage/libs/devextreme-test-doubles'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 0,
+          functions: 0,
+          statements: 0,
+          lines: 0
+        }
+      }
     }
   });
 };

@@ -1,6 +1,6 @@
 import { TextInputLogicMode } from "./textinput/TextInputLogic";
 import { TextInputLogic } from "./textinput/TextInputLogic";
-import { DataType } from 'wijmo/wijmo';
+import { DataType } from '@grapecity/wijmo';
 import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { SearchProvider, UnitSearchProvider, SuggestionSelection } from "./autoComplete/SearchProviders"

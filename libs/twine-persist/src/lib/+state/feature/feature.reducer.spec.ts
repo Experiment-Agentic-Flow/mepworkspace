@@ -1,36 +1,29 @@
-// import { FeatureLoaded } from './feature.actions';
-// import { FeatureState, Entity, featureInitialState, reducer } from './feature.reducer';
+import { FeatureState, featureInitialState, featureReducer } from './feature.reducer';
+import { FeatureFlagSuccess } from './feature.actions';
+import { FeatureToggleData } from '../../feature/models/FeatureToggleData';
 
-// describe('Feature Reducer', () => {
-//   const getFeatureId = it => it['id'];
-//   let createFeature;
+describe('Feature Reducer', () => {
+  describe('valid Feature actions ', () => {
+    it('should return set the list of known Feature', () => {
+      const featureData = new FeatureToggleData();
+      const action = new FeatureFlagSuccess(featureData);
+      const result: FeatureState = featureReducer(featureInitialState, action);
 
-//   beforeEach(() => {
-//     createFeature = (id: string, name = ''): Entity => ({
-//       id,
-//       name: name || `name-${id}`
-//     });
-//   });
+      expect(result.flagsLoaded).toBe(true);
+      expect(result.featureData).toBe(featureData);
 
-//   describe('valid Feature actions ', () => {
-//     it('should return set the list of known Feature', () => {
-//       const features = [createFeature('PRODUCT-AAA'), createFeature('PRODUCT-zzz')];
-//       const action = new FeatureLoaded(features);
-//       const result: FeatureState = reducer(featureInitialState, action);
-//       const selId: string = getFeatureId(result.list[1]);
+      const identicalResult: FeatureState = featureReducer(result, action);
+      expect(identicalResult.flagsLoaded).toBe(true);
+      expect(identicalResult.featureData).toBe(featureData);
+    });
+  });
 
-//       expect(result.flagsLoaded).toBe(true);
-//       expect(result.list.length).toBe(2);
-//       expect(selId).toBe('PRODUCT-zzz');
-//     });
-//   });
+  describe('unknown action', () => {
+    it('should return the previous state', () => {
+      const action = {} as any;
+      const result = featureReducer(undefined, action);
 
-//   describe('unknown action', () => {
-//     it('should return the previous state', () => {
-//       const action = {} as any;
-//       const result = reducer(featureInitialState, action);
-
-//       expect(result).toBe(featureInitialState);
-//     });
-//   });
-// });
+      expect(result).toBe(featureInitialState);
+    });
+  });
+});

@@ -6,13 +6,11 @@ import { EditTakeoffComponent } from './edit-takeoff/edit-takeoff.component';
 import { DxColorBoxModule, DxTextBoxModule, DxSelectBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-
-
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '../../interfaces/canvasObjects';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 
 
@@ -87,6 +85,7 @@ describe('EditObjectComponent', () => {
       ],
       imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule, TranslocoTestingModule],
       providers:[
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade}
       ]

@@ -6,16 +6,18 @@ export interface IGainsightUser{
     signUpDate: number;
     plan: string;
     subscriptionId: string;
+    RegionNameCustom: string;
 }
 
 export class GainsightUser implements IGainsightUser {
-    id: string;    
+    id: string;
     email: string;
     firstName: string;
     lastName: string;
     signUpDate: number;
     plan: string;
     subscriptionId: string;
+    RegionNameCustom: string;
 }
 
 export interface IGainsightAccount{
@@ -25,7 +27,7 @@ export interface IGainsightAccount{
 }
 
 export class GainsightAccount implements IGainsightAccount {
-    id: string;    
+    id: string;
     name: string;
     Program: string;
 }

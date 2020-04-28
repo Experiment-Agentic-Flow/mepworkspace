@@ -1,4 +1,3 @@
-import { GeneralExpensePayloadModel } from './models/generalExpense';
 import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
@@ -18,12 +17,11 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   UpdateDrawingsBreakdownsModel,
   EquipmentLoadError,
   ApiErrorCloseout} from './closeout.actions';
-import { EquipmentPayloadModel } from './models/equipment';
-import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
-import { ContractPayloadModel, SubContractorGroup, SubContractor } from './models/subContractors'
-import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from './models/finalPricing';
-import { BreakdownPayloadModel, GlobalFactors, Breakdown } from './models/breakdown';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
+  SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, 
+  RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, BreakdownPayloadModel, GlobalFactors, Breakdown } from '@hcworkspace/data-models/estimate-models';
+
 
 @Injectable({
   providedIn: 'root'

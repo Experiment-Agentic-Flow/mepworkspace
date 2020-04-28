@@ -3,9 +3,9 @@ import { EstimateLandingPage } from "../pages/estimate-landing-page.page";
 import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
-import { NavigateToAnEstimateUtil } from "../utils/navigation-helper.util";
 import { UserProfilePage } from "../../userProfile/pages/user-profile.page";
 import { UserProfileGlobals } from "../../globals/user-profile-global";
+import { NavigateToAnEstimateUtil } from "../utils/navigation-helper.util";
 
 const jsonEstimatesLandingPageData = require('../testData/data.json');
 
@@ -23,6 +23,7 @@ describe("Newly created Estimate Validations", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
+    await leftNavigationPage.selectEstimatesFromLeftNav();
   });
 
   beforeEach(async () => {
@@ -42,7 +43,7 @@ describe("Newly created Estimate Validations", () => {
 
   it("Test02 - Verify the more menu content of an estimate", async () => {
     expect(await estimateLandingPage.getMoreMenuOptions(0)).toEqual(jsonEstimatesLandingPageData.moreMenu.delete);
-  });
+  }); 
 
   it("Test03 - Clicking on an estimate should take the user to respective estimate grid", async () => {
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);

@@ -8,7 +8,7 @@ import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { ItemDto, ItemFieldNames } from "apps/twineui/src/app/dto/item";
 
-import { DataType } from 'wijmo/wijmo'
+import { DataType } from '@grapecity/wijmo'
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
@@ -174,12 +174,11 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     const costTypes: CostType[] = [];
                     if (this.itemRow.collections.systemCostTypes) {
                         this.itemRow.collections.systemCostTypes.forEach(ct => {
-                            if (!ct.isDeleted)
-                            {
+                            if (!ct.isDeleted) {
                                 costTypes.push(ct);
                             } else {
-                                // Include deleted CT in CT combo if it's used by item's library
-                                if (this.item.library.itemUsesCostTypeByCode(ct.code)) {
+                                // Include deleted CT in the CT combo if it's used by the item (and not just its lib)
+                                if (!this.item.isNewRow && !this.item.isNewlyAdded && this.item.costs[ct.code] !== undefined) {
                                     costTypes.push(ct);
                                 }
                             }

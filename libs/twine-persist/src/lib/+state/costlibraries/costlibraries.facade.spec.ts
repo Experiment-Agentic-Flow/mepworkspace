@@ -9,7 +9,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
 import { CostLibrariesFacade } from './costlibraries.facade';
-import { CostLibrariesLoaded, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary } from './costlibraries.actions';
+import { CostLibrariesLoaded, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary, LoadCostLibrariesWithCostCenters } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
@@ -56,6 +56,8 @@ describe(CostLibrariesFacade.name, () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
+    // Build server complains: TypeError: Cannot read property 'length' of null
+    // BP team: Please fix it
     it('loadAll() should return empty list', async done => {
       try {
         let list = await readFirst(facade.allCostlibraries$);
@@ -68,6 +70,7 @@ describe(CostLibrariesFacade.name, () => {
         list = await readFirst(facade.allCostlibraries$);
 
         expect(list.length).toBe(0);
+        expect(facade.loaded$).toBeTruthy();
 
         done();
       } catch (err) {
@@ -175,6 +178,19 @@ describe(CostLibrariesFacade.name, () => {
 
         facade.updateCostLibrary('2', patch);
         expect(dispatchSpy).toHaveBeenCalledWith(new UpdateCostLibrary('2', patch));
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('costLibrariesWithCostCenters should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.costLibrariesWithCostCenters();
+        expect(dispatchSpy).toHaveBeenCalledWith(new LoadCostLibrariesWithCostCenters());
         done();
       } catch (err) {
         done.fail(err);

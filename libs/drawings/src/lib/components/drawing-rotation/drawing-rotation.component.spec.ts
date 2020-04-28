@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('DrawingRotationComponent', () => {
   let component: DrawingRotationComponent;
@@ -39,7 +39,10 @@ describe('DrawingRotationComponent', () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [ DrawingRotationComponent, DxTemplateStubDirective ],
-      providers: [        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}
+      ]
     })
     .compileComponents();
   }));

@@ -7,9 +7,10 @@ import { MockComponent } from 'ng-mocks';
 import { ManagePicklistComponent } from '../manage-picklist/manage-picklist.component';
 import { ManagePartsComponent } from '../manage-parts/manage-parts.component';
 import { Directive, Input } from '@angular/core';
-import { ItemService, PersistConfigService, PickListViewModel, ContextSetting } from '@hcworkspace/persist';
+import { ItemService, PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
+import { PickListViewModel, ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 describe('PicklistPartsComponent', () => {
 
@@ -25,7 +26,7 @@ describe('PicklistPartsComponent', () => {
   beforeEach(async(() => {
 
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
-    itemStub = <ItemService> {
+    itemStub = <any> {
       saveSeedSystems(e) {},
       publishPicklists(e) {},
       saveSeedPicklists(e) {},

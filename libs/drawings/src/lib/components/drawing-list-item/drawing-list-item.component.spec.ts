@@ -7,7 +7,7 @@ import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/form
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -45,6 +45,7 @@ describe('DrawingListItemComponent', () => {
         UniqueDrawingNameValidatorStubDirective
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
       ]
     })

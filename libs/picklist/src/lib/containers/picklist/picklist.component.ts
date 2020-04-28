@@ -1,10 +1,9 @@
-import { PicklistsFacade, PickListSetupViewModel, PickListViewModel } from '@hcworkspace/persist';
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { DxButtonComponent } from 'devextreme-angular';
+import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
-import { takeWhile, map, tap, filter, switchMapTo, switchMap, distinctUntilChanged, skip, mapTo } from 'rxjs/operators';
+import { takeWhile, map, distinctUntilChanged, mapTo } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { Observable, BehaviorSubject,merge } from 'rxjs';
+import { Observable, merge } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { Router } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
@@ -28,25 +27,23 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   selectedScheduleItems: PickListSetupViewModel[];
 
-  private isModifyingSystem$ = new BehaviorSubject(false);
-
-  
   constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService,
     private scheduleItemsFacade: ScheduleItemsFacade) {
+
     this.nextLocation$ = navService.menuItems$.pipe(
-      map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
+      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
     );
-    
+
     const hasFinishedDeleting$ = this.picklistFacade.allPicklists$.pipe(
       distinctUntilChanged((previous, latest) => latest.length === previous.length),
       mapTo(true)
     )
-    
+
     const hasFinishedCreating$ = this.creating$.pipe(
-      distinctUntilChanged(), 
+      distinctUntilChanged(),
       map(creating => !creating),
     );
-    const hasUserCancelled$ = this.isModifyingSystem$.pipe(   
+    const hasUserCancelled$ = this.picklistFacade.isModifyingSystem$.pipe(
       map(modifying => !modifying)
     );
 
@@ -76,21 +73,21 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   addSystem() {
     this.newSystemAddVisible = true;
-    this.isModifyingSystem$.next(true);
+    this.picklistFacade.setIsModifyingSystem(true);
   }
 
   onCancelNewSystem() {
     this.newSystemAddVisible = false;
-    this.isModifyingSystem$.next(false);
+    this.picklistFacade.setIsModifyingSystem(false);
   }
 
   onDeleteNewSystemForEstimate(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
-    this.isModifyingSystem$.next(true);
+    this.picklistFacade.setIsModifyingSystem(true);
     this.onSaveSystem(system);
   }
 
-  
+
   onSaveNewSystem(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
     this.onSaveSystem(system);
@@ -140,7 +137,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSystemForEstimate(id: string) {
-    this.isModifyingSystem$.next(true);
+    this.picklistFacade.setIsModifyingSystem(true);
     const deleteSystemIndex = this.systemSetupViewModelsForEstimateCopy.findIndex(x => x.id === id);
     this.systemSetupViewModelsForEstimateCopy[deleteSystemIndex].delete = true;
     this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimateCopy);
@@ -150,7 +147,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     if (this.newSystemAddVisible) {
       this.systemSetupViewModelsForEstimateCopy.forEach(x => x.update = false);
     }
-    this.isModifyingSystem$.next(isUpdate);
+    this.picklistFacade.setIsModifyingSystem(isUpdate);
   }
 
   onMoveScheduleItems(indexOfSystem: number) {
@@ -160,9 +157,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   removeDroppedScheduleItems() {
-    let droppedItems = this.selectedScheduleItems;
 
-    
+
   }
 
   ngOnDestroy() {

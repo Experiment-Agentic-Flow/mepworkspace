@@ -10,7 +10,14 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/adminpicklist')
+      dir: join(__dirname, '../../coverage/libs/adminpicklist'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          branches: 40,
+          functions: 70,
+        }
+      }
     }
   });
 };
