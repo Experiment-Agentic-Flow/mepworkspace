@@ -22,7 +22,7 @@ export abstract class  MepLicenseApi {
   abstract selectCurrentCustomer(customer: Customer);
   abstract requestTrial();
   abstract loadAll();
-  //abstract fetchFeatureFlags();
+  abstract fetchInitialFeatureFlags();
   abstract getSession();
   abstract validate();
   abstract checkout(customerSku: string);

@@ -3,7 +3,6 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, filter, first } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 @Component({
   selector: 'mep-mep-customer',
@@ -16,7 +15,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   customers$ = this.appApi.allCustomer$;
   selectedCustomer$ = this.appApi.selectedCustomer$;
 
-  constructor(private appApi : MepLicenseApi, private mepFeatureAPI: MepFeatureApi) {
+  constructor(private appApi : MepLicenseApi) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
     this.appApi.allCustomer$.pipe(
@@ -29,8 +28,6 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
         this.customers = data;
       }
     );
-
-    this.loadFlagsNotRegionDependent();
   }
 
   onValueChanged(e) {
@@ -49,15 +46,8 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
       }
     });
   }
+
   ngOnDestroy() {
     this.alive = false;
-  }
-
-  private loadFlagsNotRegionDependent() {
-    this.appApi.featureFlagsLoaded$.subscribe(loaded => {
-      if (!loaded) {
-        this.mepFeatureAPI.fetchFeatureFlags();
-      }
-    });
   }
 }

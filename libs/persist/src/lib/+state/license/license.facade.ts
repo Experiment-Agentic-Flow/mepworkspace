@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags, FeatureFlagSuccess } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, FeatureFlagSuccess } from './license.actions';
 import { map } from 'rxjs/operators';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
@@ -71,7 +71,7 @@ export class LicenseFacade {
     this.store.dispatch(new RequestTrial());
   }
 
-  fetchFeatureFlags() {
-    this.store.dispatch(new RequestFeatureFlags());
+  fetchInitialFeatureFlags() {
+    this.store.dispatch(new RequestInitialFeatureFlags());
   }
 }
