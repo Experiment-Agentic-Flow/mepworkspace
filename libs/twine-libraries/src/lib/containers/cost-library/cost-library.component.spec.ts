@@ -964,4 +964,9 @@ describe(CostLibraryComponent.name, () => {
     component.removeCostCenter('1');
     expect(spy).toHaveBeenCalled();
   });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+  
 });
