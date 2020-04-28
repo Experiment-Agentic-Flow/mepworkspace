@@ -46,25 +46,25 @@
 
     <wj-flex-grid-column [header]="'Price'" [binding]="'price'" format="F2" [isReadOnly]="true">
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <input class="grid-text-input" type="number" [(ngModel)]="cell.value" />
+        <input class="grid-text-input" type="number" step=".01" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
     <wj-flex-grid-column [header]="'Multiplier'" [binding]="'multiplier'" format="F3">
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <input class="grid-text-input" type="number" [(ngModel)]="cell.value" />
+        <input class="grid-text-input" type="number" step=".001" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
     <wj-flex-grid-column [header]="'Net Price'" [binding]="'netPrice'" format="F2" [width]="80">
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <input class="grid-text-input" type="number" [(ngModel)]="cell.value" />
+        <input class="grid-text-input" type="number" step=".01" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
     <wj-flex-grid-column [width]="80" [wordWrap]="true" [header]="'Trimble Labor'" [binding]="'trimbleLabor'" format="F3">
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <input class="grid-text-input" type="number" [(ngModel)]="cell.value" />
+        <input class="grid-text-input" type="number" step=".001" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
@@ -73,7 +73,7 @@
 
     <wj-flex-grid-column [width]="80" [wordWrap]="true" [header]="'Custom Labor'" [binding]="'customLabor'" format="F3">
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <input class="grid-text-input" type="number" [(ngModel)]="cell.value" />
+        <input class="grid-text-input" type="number" step=".001" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
