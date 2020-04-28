@@ -13,7 +13,7 @@
         <span title="{{item.itemName}}">{{item.itemName}}</span>
       </ng-template>
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <input type="text" maxlength="100" [(ngModel)]="cell.value" />
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
     
@@ -22,7 +22,7 @@
         <span title="{{item.detailedMaterial}}">{{item.detailedMaterial}}</span>
       </ng-template>
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <input type="text" maxlength="100" [(ngModel)]="cell.value" />
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
@@ -31,7 +31,7 @@
         <span title="{{item.itemType}}">{{item.itemType}}</span>
       </ng-template>
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <input type="text" maxlength="100" [(ngModel)]="cell.value" />
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
       </ng-template>
     </wj-flex-grid-column>
 
@@ -72,11 +72,15 @@
         </div>
       </ng-template>
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
-        <select [(ngModel)]="cell.value">
+        <select [(ngModel)]="cell.value" class="wj-grid-select">
           <option value="Count">Count</option>
           <option value="Length">Length</option>
         </select>
+        <i class="ticons ticons-arrow_drop_down"></i>
       </ng-template>
     </wj-flex-grid-column>
   </wj-flex-grid>
+  <div class="grid-actions-pane">
+    I'm a bottom pane!
+  </div>
 </div>

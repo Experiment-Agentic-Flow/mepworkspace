@@ -5,15 +5,15 @@ export const environment = {
   production: true,
   showToasts: true,
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
-  redirectUrl: 'https://euhcui.trimbleplatform.com/login',
+  redirectUrl: 'https://metrics.trimble.com/login',
   clientIdQ: '&client_id=',
-  consumerKey: 'wATHJypmW7Z3jN7Ac8v4icrOdhUa',
-  productId: 'c5e23f86-b817-475c-9933-2eae8d836b68',
+  consumerKey: 'usiJoNbIc8_CnT7S98KyIvd5Fska',
+  productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
   logoutUrl:
-    'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Feuhcui.trimbleplatform.com%3A%2Flogin',
+    'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fmetrics.trimble.com%3A%2Flogin',
 
   trimbleEcom:
-    'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Feuhcui.trimbleplatform.com',
+    'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
 
   authenticationURI: 'https://services.trimbleplatform.com/authentications',
@@ -47,8 +47,8 @@ export const environment = {
   ipServiceURI: 'https://api.ipify.org?format=json',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
   applicationSettingsURI: "https://euservices.trimbleplatform.ninja/applicationsettings",
-  contractManagementAppURI: 'https://test.mep-jasper.com',
-  contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+  contractManagementAppURI: 'https://contractmanagement.trimble.com',
+  contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
 
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
