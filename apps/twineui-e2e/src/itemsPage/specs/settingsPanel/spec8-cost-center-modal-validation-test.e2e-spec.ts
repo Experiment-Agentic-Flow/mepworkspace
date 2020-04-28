@@ -10,6 +10,7 @@ import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 import { CostLibraryCardsPage } from "../../../costLibraryCards/pages/cost-library-cards.page";
 import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
+import { async } from "q";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const createNewWBSUtil = new CreateNewWBSUtil();
@@ -23,7 +24,7 @@ const navigateToCLUtil = new NavigateToCLUtil();
 const jsonCommon = require('../../../common/testData/data.json');
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-describe("Gear panel toggle validations", () => {
+describe("Cost Center or Location modal validation", () => {
 
 
   beforeAll(async () => {
@@ -36,36 +37,41 @@ describe("Gear panel toggle validations", () => {
   });
 
   afterAll(async () => {
+    await itemsPage.clickConfirmationModalCancelButton();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - By default, Cost library sharing toggle should be in offline state", async () => {
-    expect(itemsPage.getsettingsPanelCLSharingToggleStatus()).toBe(jsonItems.settingsPanel.costLibrarySharingToggleOffline);
+  it("Test01 - Multi-dimensional pricing toggle should be in the disabled state when there are no cost centers", async () => {
+    expect(await itemsPage.isMultiDimensionalPricingToggleDisabled()).toBe(true);
   });
 
-  it("Test02 - Clicking on Cost library sharing toggle should enable the toggle", async () => {
-    await itemsPage.clickTableSharingToggle();
-    expect(itemsPage.getsettingsPanelCLSharingToggleStatus()).toBe(jsonItems.settingsPanel.costLibrarySharingToggleOnline);
+  it("Test02 - Multi-Dimensional Pricing Enabled modal should be disabled when the user tries to enable the multi dimensional pricing toggle", async () => {
+    await itemsPage.clickMultiPricingToggle();
+    expect(await itemsPage.isConfirmationModalDisplayed()).toBe(true);
   });
 
-  it("Test03 - Verify whether change in status is reflected on the cost library tile in libraries page", async () => {
-    await leftNavigationPage.selectCostLibrariesFromLeftNav();
-    await browser.sleep(2000);
-    expect(await costLibraryCardsPage.isStatusOfANewlyCreatedCLOnline()).toBe(true);
+  it("Test03 - Verify the title of Multi-Dimensional Pricing Enabled modal", async () => {
+    expect(await itemsPage.getConfirmationModalTitle()).toBe(jsonItems.settingsPanel.multiDimensionalPricingConfModalTitle);
   });
 
-  it("Test04 -  Clicking on Cost library sharing toggle should disable the toggle", async () => {
-    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
-    await itemsPage.clickGearIcon();
-    await itemsPage.clickTableSharingToggle();
-    await browser.sleep(2000);
-    expect(itemsPage.getsettingsPanelCLSharingToggleStatus()).toBe(jsonItems.settingsPanel.costLibrarySharingToggleOffline);
+  it("Test04 - Verify the label of Multi-Dimensional Pricing Enabled modal text input label", async () => {
+    expect(await itemsPage.getConfirmationModalTextInputLabel()).toBe(jsonItems.settingsPanel.multiPricingConfModalTextInputLabel);
   });
 
-  it("Test05 - Verify whether change in status is reflected on the cost library tile in libraries page", async () => {
-    await leftNavigationPage.selectCostLibrariesFromLeftNav();
-    await browser.sleep(3000);
-    expect(await costLibraryCardsPage.isStatusOfANewlyCreatedCLOnline()).toBe(false);
+  it("Test05 - Ok button on the Multi-Dimensional Pricing Enabled modal should be in the disabled state by default", async () => {
+    expect(await itemsPage.isOkRemoveButtonOnConfirmationModalEnabled()).toBe(false);
+  });
+
+  it("Test06 - The default cursor should be in the text input area of Multi-Dimensional Pricing Enabled modal", async () => {
+    expect(await itemsPage.isConfirmationModalTextInputBorderBottomBlue()).toBe(true);
+  });
+
+  it("Test07 - Verify the description part 1 of Multi-Dimensional Pricing Enabled modal", async () => {
+    expect(await itemsPage.getConfirmationModalDescription(0)).toBe(jsonItems.settingsPanel.multiDimensionalPricingConfModalDesc1);
+  });
+
+  it("Test08 - Verify the description part 2 of Multi-Dimensional Pricing Enabled modal", async () => {
+    expect(await itemsPage.getConfirmationModalDescription(0)).toBe(jsonItems.settingsPanel.multiDimensionalPricingConfModalDesc2);
   });
 
 });

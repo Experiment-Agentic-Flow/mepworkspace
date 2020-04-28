@@ -11,6 +11,7 @@ import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/d
 import { CostLibraryCardsPage } from "../../../costLibraryCards/pages/cost-library-cards.page";
 import { CLCardsGlobals } from "../../../globals/cost-library-cards-global";
 import { ItemsPageGlobals } from "../../../globals/items-page-global";
+import { async } from "q";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const createNewWBSUtil = new CreateNewWBSUtil();
@@ -19,11 +20,13 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const costLibraryCardsPage = new CostLibraryCardsPage();
+
 const jsonCLCreationData = require('../../../costLibraryCreationWizard/testData/data.json');
 const jsonCommon = require('../../../common/testData/data.json');
 
-describe("Gear panel COST LIBRARIES name duplicate validations", () => {
+const clName = generateUniqueName(4);
 
+describe("Gear panel duplicate CL name check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -41,7 +44,7 @@ describe("Gear panel COST LIBRARIES name duplicate validations", () => {
   });
 
   it("Test01 - Make sure that the duplicate CL name error message is not displayed until the user tabs out of the name field", async () => {
-    await itemsPage.enterCostLibrarynameGearPanel(CLCardsGlobals.existingCLName);
+    await itemsPage.editCostLibraryNameGearPanel(CLCardsGlobals.existingCLName);
     expect(await itemsPage.isCLNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 
@@ -56,7 +59,7 @@ describe("Gear panel COST LIBRARIES name duplicate validations", () => {
   });
 
   it("Test04 - CL name should be case insensitive", async () => {
-    await itemsPage.enterCostLibrarynameGearPanel(CLCardsGlobals.existingCLName.toLocaleUpperCase());
+    await itemsPage.editCostLibraryNameGearPanel(CLCardsGlobals.existingCLName.toLocaleUpperCase());
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await itemsPage.isCLNameFieldBorderBottomRedGearPanel()).toBe(true);
   });
@@ -67,15 +70,15 @@ describe("Gear panel COST LIBRARIES name duplicate validations", () => {
   });
 
   it("Test06 - Duplicate error message should disappear upon entering a valid name", async () => {
-    await itemsPage.enterCostLibrarynameGearPanel(generateUniqueName(4));
+    await itemsPage.editCostLibraryNameGearPanel(clName);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await itemsPage.isCLNameFieldBorderBottomWhiteGearPanel()).toBe(true);
   });
 
-  it("Test07 - Make sure that the changes made to the cost library name via settings panel gets reflected in breadcrumb and cost library tile", async () => {
-    await itemsPage.getCostLibraryNameGearPanel();
-    await browser.sleep(1000);
-    expect(await itemsPage.getBreadCrumbCLNameText()).toBe(ItemsPageGlobals.costLibraryName.toLocaleUpperCase());
+  it("Test07 - Navigating away from the items page when there is an error in the CL name field should restore the previous valid entry as the CL name", async () => {
+    await itemsPage.editCostLibraryNameGearPanel(CLCardsGlobals.existingCLName);
+    await itemsPage.clickBreadCrumb();
+    expect(await costLibraryCardsPage.getNewlyCreatedCLNameFromLibrariesLandingPage()).toBe(clName);
   });
 
 });

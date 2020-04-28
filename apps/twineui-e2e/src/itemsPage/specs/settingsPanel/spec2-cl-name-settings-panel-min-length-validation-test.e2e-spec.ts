@@ -15,9 +15,10 @@ const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+
 const jsonCommon = require('../../../common/testData/data.json');
 
-describe("Gear panel COST LIBRARIES name minimum length validations", () => {
+describe("Gear panel CL name min length check", () => {
 
 
   beforeAll(async () => {
@@ -34,8 +35,8 @@ describe("Gear panel COST LIBRARIES name minimum length validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - On entering single character, Error message for minimum length has to be displayed in the CL name field", async () => {
-    await itemsPage.enterCostLibrarynameGearPanel(generateUniqueName(1));
+  it("Test01 - Min length error has to displayed under the CL name field when the user enters single character input and tabs out of CL name field", async () => {
+    await itemsPage.editCostLibraryNameGearPanel(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await itemsPage.isCLNameFieldBorderBottomRedGearPanel()).toBe(true);
   });

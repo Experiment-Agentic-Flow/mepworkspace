@@ -1,6 +1,5 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
-import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
@@ -25,7 +24,7 @@ const navigateToCLUtil = new NavigateToCLUtil();
 const jsonCommon = require('../../../common/testData/data.json');
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-describe("Gear panel cost center modal Ok Button validation", () => {
+describe("Gear panel cost library sharing toggle validations", () => {
 
 
   beforeAll(async () => {
@@ -35,25 +34,36 @@ describe("Gear panel cost center modal Ok Button validation", () => {
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
     await createNewLibraryUtil.createNewLibraryWithUserDefinedWBS();
     await itemsPage.clickGearIcon();
-    await itemsPage.clickCostCenterToggle();
   });
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Ok button on the add cost center should only be enabled upon entering valid input", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
-    await expect(itemsPage.isOkButtonOnAddRemoveCostCenterModalEnabled()).toBe(true);
+  it("Test01 - By default, Cost library sharing toggle should be in the disabled state", async () => {
+    expect(itemsPage.isCLSharingToggleDisabled()).toBe(true);
   });
 
-  it("Test02 - Leading and trailing spaces should be trimmed from type delete text input field", async () => {
-    await itemsPage.getTypeCostCenterTextInputFieldValue();
-    await expect(ItemsPageGlobals.costCenterChipText).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+  it("Test02 - Clicking the cost library sharing toggle should enable library sharing", async () => {
+    await itemsPage.clickTableSharingToggle();
+    expect(itemsPage.isCLSharingToggleEnabled()).toBe(true);
   });
 
-  it("Test03 - Pressing the ok button after typing valid input should displayed new cost center chip in the settings panel", async () => {
-    await itemsPage.clickCostCenterModelOkButton();
-    await expect(itemsPage.getCostCenterChipText(1)).toBe(ItemsPageGlobals.costCenterChipText);
+  it("Test03 - Making a cost library online in the settings panel should also get reflected in the cost library tile", async () => {
+    await itemsPage.clickBreadCrumb();
+    expect(await costLibraryCardsPage.isStatusOfANewlyCreatedCLOnline()).toBe(true);
   });
+
+  it("Test04 - Clicking the cost library sharing toggle should disable library sharing", async () => {
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await itemsPage.clickGearIcon();
+    await itemsPage.clickTableSharingToggle();
+    expect(itemsPage.isCLSharingToggleDisabled()).toBe(true);
+  });
+
+  it("Test05 - Making a cost library online in the settings panel should also get reflected in the cost library tile", async () => {
+    await itemsPage.clickBreadCrumb();
+    expect(await costLibraryCardsPage.isStatusOfANewlyCreatedCLOnline()).toBe(false);
+  });
+
 });
