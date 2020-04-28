@@ -1,15 +1,23 @@
 @import '../../../../../../trimbleStyles/font.scss';
 @import '../../../../../../trimbleStyles/colors.scss';
 
+
+.navigation-sidebar {
+  height: 100%;
+  width: 100%;
+  overflow-x: auto;
+}
+
 .nav-list {
   list-style-type: none;
   padding:0;
   margin:0;
+  white-space: nowrap;
 }
 
 .nav-link {
   height: 40px;
-  width: 174px;
+  min-width: 174px;
   color: $col_trimble_gray;
   font-family: $primary-font;
   font-size: 14px;
@@ -17,7 +25,9 @@
 
   & a {
     height:19px;
-    color: $col_trimble_gray;
+    color: $col_trimble_gray;text-overflow: ellipsis;
+    display: block;
+    overflow: hidden;
   }
 }
 

@@ -50,16 +50,13 @@ export class ItemManagerComponent implements OnInit {
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType}>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
-    // The current version of angular does not not construct it's child components before starting the initial change detection cycle on the parent.
-    // The result of this means we cannot build up a model that is being updated by child components as it breaks the uni-directional flow off things.
-    // As of Angular 9 the parent along with it's child components are constructed first, allowing child components (via the constructor) to add to the model,
-    // before any bindings at the parent level are evaluated.
+    // The use of the the transloco structural directive is causing components the parent OnInit to be called before the child components are constructed 
+    // which is not the default angular initalisation process where all child components are constructed before the parent OnInit is called.
     //
-    // The delay added below works around this by allowing the change detection cycle to have completed before emitting values from the updated model 
-    // and should be removed after upgrade.
+    // The delay added below works around this by allowing the parent onit to have completed first.
     this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
       filter(activeArea => !!activeArea), 
-      delay(5)  // This delay should be removed once upgraded to v9.
+      delay(5)
     );
     this.showAddNewButtonNoDropDown$ = this.activeArea$.pipe(
       map((activeArea) => activeArea.type === AreaType.TakeoffLists),
@@ -111,7 +108,7 @@ export class ItemManagerComponent implements OnInit {
 
   populateNavItems(itemManagerObject: ItemManagerObject, activeArea: ActiveArea) {
     let crumbs = [];
-    this.header = null;
+    this.header = itemManagerObject.isItemList ? itemManagerObject.name : "";
     for (let i = itemManagerObject.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
         name: itemManagerObject.parentFolders[i].name,
@@ -125,7 +122,7 @@ export class ItemManagerComponent implements OnInit {
     if (activeArea && activeArea.isItemList) {
       let child = itemManagerObject.childFolders.find(x => x.id === activeArea.id);
       if (child) {
-        this.header = child.name;
+        //this.header = child.name;
         crumbs.push({ name: child.name, path: '' });
       }
     }
