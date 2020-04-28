@@ -11,6 +11,7 @@ import { CostTypeDto  } from 'apps/twineui/src/app/dto/costtype';
 import { FieldPath } from "../field/FieldPath";
 import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
 import { DxToastComponent } from 'devextreme-angular'
+import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
 
 // This is just an idea of how to direct recalc and generate field display names
 // NOTE: IsDefaultCost is for when we are pushing grand total changes into the costItem totals and we need a default place
@@ -32,11 +33,11 @@ import { DxToastComponent } from 'devextreme-angular'
 export class CostTypeBase extends EstimatingEntity {
     public name: string;
     public code: string;
-    public costTypeFlags: CostTypeFlags; // TODO not sure about this
-    public conversionFlags: number;
-    public quantityAdjustmentMethod: number;
+    public conversionFlags: number; // need to rename to costTypeFlags
     
+    public quantityAdjustmentMethod: number;
     public costAdjustmentMethod: number;
+    
     public displayNameConversion: string;
     public displayNameConversionAdjusted: string;
     public displayNameQuantity: string;
@@ -87,11 +88,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
             if (template && template.iconName)
                 this.iconName = template.iconName
         }
-
-        //this.iconName = "common:filter" // TODO change this so it comes from DB
-
-        //if (this.order == 0)
-        //    this.order = this.id;
     }
 
     // static promoteJSONRec(record: object, estimate: Estimate | undefined): CostType {
@@ -129,8 +125,12 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
 
         defaultRec.name = "";
         defaultRec.code = "";
-        defaultRec.costTypeFlags = 0;
+        defaultRec.conversionFlags = 0;
 
+        defaultRec.quantityAdjustmentMethod = 0;
+        defaultRec.costAdjustmentMethod = 0;
+
+        defaultRec.iconName = "";
         defaultRec.order = 0;
 
         defaultRec.displayNameConversion = "";
@@ -177,7 +177,7 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
             if (this[key] != undefined)
                 dto[key] = this[key];
             else if (!sparse)
-                dto[key] = defaultCostType;
+                dto[key] = defaultCostType[key];
         });
             
         return dto;
@@ -192,7 +192,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
             else if (!sparse)
                 this[key] = defaultCostType[key];
         });
-
     }
 
 
@@ -208,13 +207,14 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     //     return noCode;
     // }
 
-    // get flags(): number {
-    //     return this.costTypeFlags as number;
-    // }
+    // transitional until we fix some names
+    get costTypeFlags() {
+         return this.conversionFlags;
+    }
 
-    // set flags(value: number) {
-    //     this.costTypeFlags = value as CostTypeFlags;
-    // }
+    set costTypeFlags(value: number) {
+         this.conversionFlags = value;
+    }
 
     get typeDisplayName(): string {
         return CostType.typeDisplayName;
@@ -245,6 +245,26 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     public removeCostItem(costType: CostType, costItem: CostItem): void {
     }
 
+    // still trying to avoid this
+    get isLaborCostType(): boolean {
+        return this.iconName == CostTypeVM.iconNames.Labor; 
+    }
+
+    get isEquipmentCostType(): boolean {
+        return this.iconName == CostTypeVM.iconNames.Equipment; 
+    }
+
+    get isMaterialCostType(): boolean {
+        return this.iconName == CostTypeVM.iconNames.Material;
+    }
+
+    get isSubcontractorCostType(): boolean {
+         return this.iconName == CostTypeVM.iconNames.Subcontractor; 
+     }
+
+    get isOtherCostType(): boolean {
+        return this.iconName == CostTypeVM.iconNames.Other;
+    }
 
     // public getDefaultDescriptionOrName(): { fieldName: string, value: string } | undefined {
     //     let name = "(new Cost Type item)";// TODO: nomenclature

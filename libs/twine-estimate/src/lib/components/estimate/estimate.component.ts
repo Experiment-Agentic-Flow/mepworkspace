@@ -196,7 +196,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
       //this._viewState.costTypes = allCostTypes.map(costType => EstimateCostType.fromDto(costType));
-      this.transition.setCostTypes(allCostTypes);
+
+        // TODO: why does this fire when allCostTypes is []?
+
+        if (allCostTypes && allCostTypes.length)
+            this.transition.setCostTypes(allCostTypes);
 
     });
 
@@ -218,12 +222,20 @@ export class EstimateComponent implements OnInit, OnDestroy {
     
     this.systemWbsFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystemWbses => {
       //this._viewState.wbsTypes = allSystemWbses.map(wt => new EstimateWbsType(wt));
-        this.transition.setWbsTypes(allSystemWbses);
+ 
+        // TODO: why does this fire when allSystemWbses is []?
+ 
+        if (allSystemWbses && allSystemWbses.length)
+            this.transition.setWbsTypes(allSystemWbses);
     });
 
     this.wbsItemsFacade.allWbsItems$.pipe(takeUntil(this.unsubscribe)).subscribe(allWbsItems => {
       //this._viewState.wbsItems = allWbsItems.map(w => new EstimateWbsItem(w));
-        this.transition.setWbsItems(allWbsItems);
+       
+        // TODO: why does this fire when allWbsItems is []?
+
+        if (allWbsItems && allWbsItems.length)
+            this.transition.setWbsItems(allWbsItems);
     });
 
     this.costtypefacade.loadAllCostTypes();
@@ -413,7 +425,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         });
     
       if (estimateItems.length) {
-          this.transition.addEstimateItems(estimateItems);
+          this.transition.addEstimateItems(this.estimate, estimateItems);
       }
   }
 
@@ -483,6 +495,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         
   }
 
+    public filterClicked() {
+        this.viewStatePreMep.filterClicked();
+  }
   // Copy/paste rows
   copiedItemIds: string[] = [];
 

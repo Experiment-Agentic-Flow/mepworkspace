@@ -16,7 +16,7 @@ import { Estimate } from "./Estimate"
 
 export class WbsLinkBase extends EstimatingEntity {
     itemId: string;
-    wbsId: string;
+    wbsItemId: string;
 }
 
 export class WbsLink extends WbsLinkBase {
@@ -24,10 +24,10 @@ export class WbsLink extends WbsLinkBase {
     static typeDisplayName = "Wbs Link"; // nomenclature
     //static serverRoute = "estimating/estimatewbstoitemlinks";
 
-    constructor(estimateId: string, itemId: string, wbsId: string) {
-        super(estimateId, WbsLink.typeId, wbsId);
+    constructor(estimateId: string, itemId: string, wbsItemId: string) {
+        super(estimateId, WbsLink.typeId, wbsItemId);
         this.itemId = itemId;
-        //this.wbsId = wbsId;
+        this.wbsItemId = wbsItemId;
 
     }
 

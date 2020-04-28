@@ -31,7 +31,7 @@ import { DefaultTwineViews } from "./DefaultTwineViews";
 import { ViewStateCellEdit } from './ViewStateCellEdit';
 import { ViewStateColumns } from './ViewStateColumns';
 import { ViewStateRows } from './ViewStateRows';
-
+import { TestPlace } from "../data/testplace";
 
 // way to link a grid, viewInfo, and ViewTable
 @Injectable({ providedIn: "root" })
@@ -99,6 +99,11 @@ export class ViewState {
         this.refreshGrid();
     }
 
+     // temp
+    public filterClicked() {
+        TestPlace.testMe();
+    } 
+
     get viewRecFieldInfos(): FieldInfo[] {
         return this._viewRecFieldInfos;
     }
@@ -109,9 +114,6 @@ export class ViewState {
         if (this._viewInfo.type == ViewInfoType.TrimbleSupplied) {
             this.columnsChanged(false);
         }
-
-        let dtv = new DefaultTwineViews(this.viewRecFieldInfos);
-        this._viewInfoLoader.defaultTwineViews = dtv;
     }
 
     public setSelection(rowIndex: number, colIndex: number)
@@ -294,7 +296,6 @@ export class ViewState {
     public setViewInfoByNameAndType(name: string, type: ViewInfoType = ViewInfoType.TrimbleSupplied) {
         try {
             let viewinfo = this._viewInfoLoader.getByNameAndType(name, type);
-            let dtv = new DefaultTwineViews(this.viewRecFieldInfos);
 
             if (viewinfo)
                 this.setViewInfo(viewinfo);
@@ -474,6 +475,14 @@ export class ViewState {
 //     }
 
 
+    public gridDataHasChanged(): void {
+        let viewRecs = this.viewRecManager.getViewRecs();
+
+        this._viewTable.setViewRecs(
+            this.viewRecManager.viewRecTypeId,
+            viewRecs,
+            this.viewRecManager.viewGroupRecFactory);
+    }
 
     // ========================================================
     //
@@ -481,7 +490,7 @@ export class ViewState {
     //
 
 
-    public refreshGrid() {
+    public refreshGrid(whenDone?: (rows: ViewRow[]) => void) {
         
         // we must be have been called before all work has been done setting up the grid
         if (!this._grid)
@@ -492,6 +501,8 @@ export class ViewState {
 
             this.viewTableRowsChanged().then((rows: ViewRow[]) => {
                 this.dumpRowStatsToConsole(rows);
+                if (whenDone)
+                    whenDone(rows);
             });
         }
         catch (error) {

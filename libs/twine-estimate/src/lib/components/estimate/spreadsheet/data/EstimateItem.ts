@@ -389,12 +389,18 @@ export class EstimateItem extends EstimateItemBase {
         return EstimateItem.nameof("costItemsByCode");
     }
 
-    static composeCostItemFieldName(costItem: CostItem, costCenter: CostCenter | undefined, fieldName: string): string {
-        if (costItem && costItem.costType) {
-            let key = costItem.costType.code;
+    static composeCostItemFieldName(costItemOrType: CostItem | CostType, fieldName: string, costCenter?: CostCenter): string {
+        let costType: CostType;
+        if (costItemOrType instanceof CostItem)
+            costType = costItemOrType.costType;
+        else 
+            costType = costItemOrType;
+        
+        if (costType) {
+            let key = costType.code;
             // DVRBCB
-            // if (costCenter)
-            //     key += "@" + costCenter.name;
+            if (costCenter)
+                 key += "@" + costCenter.name;
 
             return EstimateItem.getCostItemsByCodeFieldName() + "." + key + "." + fieldName;
         }
@@ -402,9 +408,16 @@ export class EstimateItem extends EstimateItemBase {
         return "";
     }
 
-    static composeWbsItemFieldName(wbsItem: WbsItem, fieldName: string) {
-        if (wbsItem && wbsItem.wbsType)
-            return EstimateItem.getWbsItemsByCodeFieldName() + "." + wbsItem.wbsType.code + "." + fieldName;
+    static composeWbsItemFieldName(wbsItemOrType: WbsItem | WbsType, fieldName: string) {
+        let wbsType: WbsType;
+        if (wbsItemOrType["wbsType"])// instanceof WbsItem)
+            wbsType = wbsItemOrType["wbsType"];
+        else 
+            wbsType = wbsItemOrType as WbsType;
+        
+     
+        if (wbsType)
+            return EstimateItem.getWbsItemsByCodeFieldName() + "." + wbsType.code + "." + fieldName;
 
         return "";
     }
