@@ -28,9 +28,9 @@ export class ItemManagerComponent implements OnInit {
   navDataItems: NavigationElement[];
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
-  selectedItemId$: Observable<string>;
   _activeFolderInfo$: any;
-  itemFilters: string[];
+  selectedItemId$: Observable<string>;
+  itemFilters: string[] = [];
   selectedFilter: string;
   header: string = null;
   _navDataItems: NavigationElement[] = [
@@ -55,7 +55,7 @@ export class ItemManagerComponent implements OnInit {
     //
     // The delay added below works around this by allowing the parent onit to have completed first.
     this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
-      filter(activeArea => !!activeArea), 
+      filter(activeArea => !!activeArea),
       delay(5)
     );
     this.showAddNewButtonNoDropDown$ = this.activeArea$.pipe(
@@ -121,7 +121,6 @@ export class ItemManagerComponent implements OnInit {
     if (activeArea && activeArea.isItemList) {
       let child = itemManagerObject.childFolders.find(x => x.id === activeArea.id);
       if (child) {
-        //this.header = child.name;
         crumbs.push({ name: child.name, path: '' });
       }
     }

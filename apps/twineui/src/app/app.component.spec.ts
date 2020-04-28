@@ -40,14 +40,14 @@ interface TestSchema {
 }
 
 const featureToggleData: any = {
-  Twine_Estimate: true
+  Twine_Estimate: true,
+  Twine_CostLib:true
 };
 
-const menuItems: any = [
-  { text: 'en.libraries.costLibraries.title', link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' }
-];
+const menuItems: any = [];
 const featureMenuItems: any = [
-  { text: 'en.estimates.title', link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' }
+  { text: 'en.estimates.title', link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' },
+  { text: 'en.libraries.costLibraries.title', link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_CostLib', id: 'left-nav-menu-item-cost-library' }
 ];
 const featureFacadeStub = {
   get featureFlagData$() {
