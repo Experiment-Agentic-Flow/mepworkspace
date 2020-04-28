@@ -11,8 +11,11 @@
   "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
+  "settings": "Settings",
+  "filterIcon": "Filter",
+  "somethingWentWrong": "Something Went Wrong",
   "add": "ADD",
-  "app": {
+    "app": {
     "signOut": "Sign Out",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel"
@@ -249,7 +252,8 @@
     "mustBeginWithNonNumberAlias": "Alias must begin with a non-number",
     "unitAlreadyExists": "Duplicate Units not permitted",
     "unitAliasMaxCharacter": "Alias exceeds the maximum supported character (15) limit",
-    "unitAliasAlreadyExists": "Alias is already defined in another unit",
+    "unitAliasAlreadyExists": "Alias is already defined as a unit",
+    "unitAliasAlreadyDefinedInAnotherAlias": "Alias is already defined in another unit",
     "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "No matches found",
@@ -258,8 +262,6 @@
   "costLibrary": {
     "title": "Cost Libraries",
     "addButton": "ADD ITEM",
-    "settings": "Settings",
-    "filter": "Filter",
     "noMatchesFound": "No Matches Found",
     "panelTitleWbs": "WORK BREAKDOWN STRUCTURES",
     "addButtonTitleWbs": "+ Add WBS",
@@ -385,7 +387,8 @@
         "attributes": "Attributes ({{count}})",
         "addAttribute": "Add Attribute",
         "noItemsSelected": "No items selected yet!",
-        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items"
+        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
+        "noItemsAvailable": "No items available!"
       },
       "addItems": "Add Items"
     },
@@ -402,6 +405,9 @@
       "estimateName": "Estimate Name",
       "projectSize": "Project Size",
       "untitled": "Estimate"
+    },
+    "takeOffItem":{
+      "placeHolder": "Provide a brief description..."
     }
   }
 }

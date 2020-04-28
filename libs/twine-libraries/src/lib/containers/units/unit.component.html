@@ -47,7 +47,7 @@
       <div class="col-auto" style="width:40px;"></div>
     </div>
     <div class="contanier" style="height: calc(100vh - 270px); overflow-y:auto;" *ngIf="unitsLoaded">
-      <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let unit of allUnits | nonDeleted" #divUnitRow>
+      <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let unit of allUnits | nonDeleted:'unit.isDeleted'" #divUnitRow>
         <div class="col">
           <hcworkspace-unit-row-container [unit]="unit" [allUnits]="allUnits" [unitTypes]="unitTypes"
             [unitSystems]="unitSystems" [divUnitRow]="divUnitRow" (onNewRowDelete)="onNewRowDelete($event)">

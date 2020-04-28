@@ -353,4 +353,12 @@ describe(ChipWbsBoxComponent.name, () => {
     fixture.detectChanges();
     expect(component.items).toBeTruthy();
   });
+  it('On Error Editing Chip',()=>{
+    let error="";
+    let errorCode="chipNameMaxLength";
+    const spy = spyOn(component.onErrorValidator, 'emit').and.callThrough();
+    component.errorEditingChip({'code':errorCode,'args':error});
+    expect(spy).toHaveBeenCalled();
+
+  })
 });

@@ -1,7 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewContractPayloadModel } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
+import { NewContractPayloadModel, SubContractorGroup, ContractPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-subaddgroup',

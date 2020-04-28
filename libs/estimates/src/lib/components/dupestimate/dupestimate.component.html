@@ -16,6 +16,7 @@
     <div *transloco="let t; read:'estimates'">
     <dxi-item dataField="estimateid" cssClass="form-row" [label]="{text: t('estimateID')}"
       [editorOptions]="{ placeholder: t('idNumberJob') }">
+      <dxi-validation-rule *ngIf="isUkLicense" type="required" message="{{'estimates.estimateIdRequired' | transloco}}"></dxi-validation-rule>
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken"
         message="{{t('idUsed')}}">
       </dxi-validation-rule>
@@ -27,13 +28,13 @@
             [editorOptions]="{ text: t('scheduleItems') }">
             <dxo-label [visible]="false"></dxo-label>
           </dxi-item>
-    
-    
+
+
           <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
             [editorOptions]="{ text: t('systems') }">
             <dxo-label [visible]="false"></dxo-label>
           </dxi-item>
-    
+
           <dxi-item itemType="simple" dataField="closeout" editorType="dxCheckBox" cssClass="form-row"
             [editorOptions]="{ text: t('closeoutInfo') }">
             <dxo-label [visible]="false"></dxo-label>
@@ -43,7 +44,7 @@
             <dxo-label [visible]="false"></dxo-label>
           </dxi-item>
         </dxi-item>
-      </div> 
+      </div>
 
 
       <div *featureToggleWhenDisabled="'TruEst_Schedule_Items'" >
@@ -52,7 +53,7 @@
             [editorOptions]="{ text: t('systems') }">
             <dxo-label [visible]="false"></dxo-label>
           </dxi-item>
-    
+
           <dxi-item itemType="simple" dataField="closeout" editorType="dxCheckBox" cssClass="form-row"
             [editorOptions]="{ text: t('closeoutInfo') }">
             <dxo-label [visible]="false"></dxo-label>
@@ -62,7 +63,7 @@
             <dxo-label [visible]="false"></dxo-label>
           </dxi-item>
         </dxi-item>
-      </div> 
+      </div>
 
     </div>
       <dxi-item name="laborDisabledLabel" #mcaaExpiredWarning data-test="mcaa-expired-warning" id="mcaaExpiredWarning" [visible]="disableLabor$ | async">

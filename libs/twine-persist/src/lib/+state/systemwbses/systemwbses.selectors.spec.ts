@@ -42,89 +42,87 @@ describe('Systemwbses Selectors', () => {
     };
   });
 
-  describe('Systemwbses Selectors', () => {
-    it('getAllSystemwbses() should return the list of Systemwbses', () => {
-      // For some reason, results=[[], [], []], hence wrong selId
-      let results = systemwbsesQuery.getAllSystemwbses(storeState);
-      const selId = getSystemwbsesId(results[0]);
+  it('getAllSystemwbses() should return the list of Systemwbses', () => {
+    // For some reason, results=[[], [], []], hence wrong selId
+    let results = systemwbsesQuery.getAllSystemwbses(storeState);
+    const selId = getSystemwbsesId(results[0]);
 
-      expect(results.length).toBe(1);
-      expect(selId).toBe('PRODUCT-AAA');
+    expect(results.length).toBe(1);
+    expect(selId).toBe('PRODUCT-AAA');
 
-      storeState = {
-        systemwbses: {
-          ...storeState.systemwbses,
-          loaded: false
-        }
+    storeState = {
+      systemwbses: {
+        ...storeState.systemwbses,
+        loaded: false
       }
+    }
 
-      results = systemwbsesQuery.getAllSystemwbses(storeState);
-      expect(results.length).toBe(0);
-    });
+    results = systemwbsesQuery.getAllSystemwbses(storeState);
+    expect(results.length).toBe(0);
+  });
 
-    it("getLoaded() should return the current 'loaded' status", () => {
-      const result = systemwbsesQuery.getLoaded(storeState);
-      expect(result).toBe(true);
-    });
+  it("getLoaded() should return the current 'loaded' status", () => {
+    const result = systemwbsesQuery.getLoaded(storeState);
+    expect(result).toBe(true);
+  });
 
-    it("getError() should return the current 'error' storeState", () => {
-      const result = systemwbsesQuery.getError(storeState);
+  it("getError() should return the current 'error' storeState", () => {
+    const result = systemwbsesQuery.getError(storeState);
 
-      expect(result).toBe(ERROR_MSG);
-    });
+    expect(result).toBe(ERROR_MSG);
+  });
 
-    it("getUpdated() should return the current 'updated' storeState", () => {
-      let result = systemwbsesQuery.getUpdated(storeState);
-      expect(result).toBeUndefined();
-      storeState = {
-        systemwbses: {
-          ...storeState.systemwbses,
-          updated: storeState.systemwbses.wbsTypeList[0]
-        }
+  it("getUpdated() should return the current 'updated' storeState", () => {
+    let result = systemwbsesQuery.getUpdated(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      systemwbses: {
+        ...storeState.systemwbses,
+        updated: storeState.systemwbses.wbsTypeList[0]
       }
-      result = systemwbsesQuery.getUpdated(storeState);
-      expect(result.id).toBe('PRODUCT-AAA');
-    });
+    }
+    result = systemwbsesQuery.getUpdated(storeState);
+    expect(result.id).toBe('PRODUCT-AAA');
+  });
 
-    it("getDeletedWbsType() should return the current 'deletedWbsTypeId' storeState", () => {
-      let result = systemwbsesQuery.getDeletedWbsType(storeState);
-      expect(result).toBeUndefined();
-      storeState = {
-        systemwbses: {
-          ...storeState.systemwbses,
-          deletedWbsTypeId: storeState.systemwbses.wbsTypeList[0].id
-        }
+  it("getDeletedWbsType() should return the current 'deletedWbsTypeId' storeState", () => {
+    let result = systemwbsesQuery.getDeletedWbsType(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      systemwbses: {
+        ...storeState.systemwbses,
+        deletedWbsTypeId: storeState.systemwbses.wbsTypeList[0].id
       }
-      result = systemwbsesQuery.getDeletedWbsType(storeState);
-      expect(result).toBe('PRODUCT-AAA');
-    });
+    }
+    result = systemwbsesQuery.getDeletedWbsType(storeState);
+    expect(result).toBe('PRODUCT-AAA');
+  });
 
-    it("getSelectedWbsTypes() should return the current 'selectedWbsTypes' storeState", () => {
-      let result = systemwbsesQuery.getSelectedWbsTypes(storeState);
-      expect(result).toBeUndefined();
-      let wbsType: WbsTypeDto = new WbsTypeDto();
-      storeState = {
-        systemwbses: {
-          ...storeState.systemwbses,
-          selectedWbsTypes: [wbsType]
-        }
+  it("getSelectedWbsTypes() should return the current 'selectedWbsTypes' storeState", () => {
+    let result = systemwbsesQuery.getSelectedWbsTypes(storeState);
+    expect(result).toBeUndefined();
+    let wbsType: WbsTypeDto = new WbsTypeDto();
+    storeState = {
+      systemwbses: {
+        ...storeState.systemwbses,
+        selectedWbsTypes: [wbsType]
       }
-      result = systemwbsesQuery.getSelectedWbsTypes(storeState);
-      expect(result[0]).toBe(wbsType);
-    });
+    }
+    result = systemwbsesQuery.getSelectedWbsTypes(storeState);
+    expect(result[0]).toBe(wbsType);
+  });
 
-    it("getUpdateError() should return the current 'updateError' storeState", () => {
-      let result = systemwbsesQuery.getUpdateError(storeState);
-      expect(result).toBeUndefined();
-      let wbsType: WbsTypeDto = new WbsTypeDto();
-      storeState = {
-        systemwbses: {
-          ...storeState.systemwbses,
-          updateError: 'Error'
-        }
+  it("getUpdateError() should return the current 'updateError' storeState", () => {
+    let result = systemwbsesQuery.getUpdateError(storeState);
+    expect(result).toBeUndefined();
+    let wbsType: WbsTypeDto = new WbsTypeDto();
+    storeState = {
+      systemwbses: {
+        ...storeState.systemwbses,
+        updateError: 'Error'
       }
-      result = systemwbsesQuery.getUpdateError(storeState);
-      expect(result).toBe('Error');
-    });
+    }
+    result = systemwbsesQuery.getUpdateError(storeState);
+    expect(result).toBe('Error');
   });
 });

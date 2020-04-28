@@ -12,7 +12,7 @@ export async function loginIfUserIsNotAlreadyLoggedIn(): Promise<void> {
     await browser.sleep(3000);
   } 
   catch {
-    await logInPage.logIn().catch(() => { });
+    await logInPage.logIn().catch((err) => { });
   };
 
 };

@@ -1,5 +1,5 @@
 import { UpdatableGrid } from './UpdatableGrid'
-import { CellRangeEventArgs, Column, FlexGrid, Row } from 'wijmo/wijmo.grid'
+import { CellRangeEventArgs, Column, FlexGrid, Row } from '@grapecity/wijmo.grid'
 
 // TODO: Happy copying from Old TWINE + UT
 export class FlexGridUpdatableWrapper implements UpdatableGrid {
@@ -16,11 +16,11 @@ export class FlexGridUpdatableWrapper implements UpdatableGrid {
     //  (grid: FlexGrid, args: CellRangeEventArgs) => this.handleSelfSelectionChanged(grid, args));
   }
 
-  /*get grid() {
+  get grid() {
     return this._flexGrid;
   }
 
-  get columns(): Array<Column> {
+  /*get columns(): Array<Column> {
     return this._columns;
   }*/
 

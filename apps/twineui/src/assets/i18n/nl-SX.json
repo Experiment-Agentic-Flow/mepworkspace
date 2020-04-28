@@ -11,6 +11,9 @@
   "duplicate": "Dupliceren",
   "undo": "ONGEDAAN MAKEN",
   "retry": "OPNIEUW",
+  "settings": "Instellingen",
+  "filterIcon": "Filter",
+  "somethingWentWrong": "nl - Something Went Wrong",
   "add": "NL - ADD",
   "app": {
     "signOut": "Afmelden",
@@ -249,7 +252,8 @@
     "mustBeginWithNonNumberAlias": "Alias moet met een niet-getal beginnen",
     "unitAlreadyExists": "Dubbele eenheden niet toegestaan",
     "unitAliasMaxCharacter": "Alias overschrijdt de maximum limiet voor ondersteunde tekens (15)",
-    "unitAliasAlreadyExists": "Alias is al in een andere eenheid gedefinieerd",
+    "unitAliasAlreadyExists": "alias is al gedefinieerd als een eenheid",
+    "unitAliasAlreadyDefinedInAnotherAlias": "Alias ​​is al gedefinieerd in een andere eenheid",
     "unitAliasAlreadyExistsinUnit": "Eenheid is al gedefinieerd als een alias voor eenheid {{assetType}}",
     "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
     "noMatchesFound": "Geen overeenkomsten gevonden",
@@ -258,8 +262,6 @@
   "costLibrary": {
     "title": "Kostenbibliotheken",
     "addButton": "ITEM TOEVOEGEN",
-    "settings": "Instellingen",
-    "filter": "Filter",
     "noMatchesFound": "Geen overeenkomsten gevonden",
     "panelTitleWbs": "WERKVERDELINGSSTRUCTUREN (WBS)",
     "addButtonTitleWbs": "+ WBS toevoegen",
@@ -385,7 +387,8 @@
         "attributes": "nl - Attributes ({{count}})",
         "addAttribute": "nl - Add Attribute",
         "noItemsSelected": "nl - No items selected yet!",
-        "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items"
+        "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items",
+        "noItemsAvailable": "nl - No items available!"
       },
       "addItems": "nl - Add Items"
     },
@@ -402,6 +405,9 @@
       "estimateName": "nl - Estimate Name",
       "projectSize": "nl - Project Size",
       "untitled": "nl - Estimate"
+    },
+    "takeOffItem":{
+      "placeHolder": "nl - Provide a brief description..."
     }
   }
 }

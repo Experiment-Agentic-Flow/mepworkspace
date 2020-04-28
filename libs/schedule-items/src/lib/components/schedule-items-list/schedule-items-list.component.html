@@ -3,17 +3,15 @@
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid [showRowLines]="true" [showBorders]="true" (onExporting)="onExporting($event)"
       [allowColumnResizing]="true" [columnMinWidth]="40" noDataText="{{ t('noItems') }}"
       (onRowPrepared)="onRowPrepared($event)"
+      (onCellPrepared)="onCellPrepared($event)"
       (onEditingStart)="onEditingStart($event)">
 
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-      <dxo-editing mode="cell" 
-        [allowUpdating]="true"
-        [allowDeleting]="false">
+      <dxo-editing mode="cell" [allowUpdating]="true" [allowDeleting]="false">
         <dxo-texts confirmDeleteMessage=""></dxo-texts>
       </dxo-editing>
 
-      
       <!-- Column Definitions -->
       <dxi-column dataField="symbol" headerCellTemplate="symbolHeader" cellTemplate="defaultCell"
         [cssClass]="'editable-cell'" [width]="150"
@@ -64,7 +62,7 @@
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
         [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="40" [minWidth]="40">
         <div *dxTemplate="let data of 'trashTemplate'">
-          <div class="grid-icons">
+          <div class="grid-icons delete-cell">
             <i class="ticons ticons-trash_outline" id="delete-item-{{data.rowIndex}}" title="{{ t('deleteItem') }}"
               (click)="deleteRow(data, $event)">
             </i>
@@ -91,7 +89,6 @@
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>
-
     </dx-data-grid>
   </div>
 </div>

@@ -5,7 +5,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { SummaryFacade } from '../../+state/summary.facade';
 import { cold } from 'jasmine-marbles';
 import { Directive, Input, HostListener, Component } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { PricedItem } from '../../models/priced-item.model';
 
@@ -48,6 +48,7 @@ describe('ApplyDiscountComponent', () => {
       declarations: [ApplyDiscountComponent, RouterLinkTestDoubleDirective, FinallaborcalculatorMockComponent],
       imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         ApplyDiscountComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         RouterLinkTestDoubleDirective

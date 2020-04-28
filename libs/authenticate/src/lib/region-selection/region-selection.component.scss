@@ -13,6 +13,16 @@
     background-color: #005F9E;
     width: 150px;
   }
+  .card {
+    max-width: 470px!important;
+  }
+}
+.p-25{
+  padding: 25px;
+}
+.p-6{
+  padding-right: 6px;
+  padding-left: 6px;
 }
 #region ::ng-deep .region-form .dx-button-mode-contained.dx-button-default {
   background-color: #005F9E;

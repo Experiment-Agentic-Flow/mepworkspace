@@ -2,13 +2,13 @@ import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of, EMPTY } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
+import { PersistConfig, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;
@@ -30,7 +30,7 @@ describe('RestEstimateService', () => {
         RestEstimateService,
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useFactory: () => config },
-        { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) }
+        { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY, isUkLicenseFlag$: of() }) }
       ]
     });
 
@@ -150,5 +150,128 @@ describe('RestEstimateService', () => {
 
       expect(test$).toBeObservable(cold('---a|', { a: { estimateId: 'estimate-id', thumbnailPath: null, rotation: null } }));
     }));
+  });
+
+  describe('getAllUniqueTakeoffs()', () => {
+    it('should return an observable that emits the result with takeoffURI_V2', () => {
+      config.useTakeoffV2 = true;
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      config.takeoffV2_URI = 'https://dev-takeoffTestV2';
+      const estimateId = '1234';
+
+      const takeoffList = [];
+      service.getUniqueTakeoffForUkEstimate(estimateId).subscribe(result => {
+        takeoffList.push(result);
+      });
+
+      const modelToReturn = <UniqueTakeoffs>{
+       fittingEntryId: '2233',
+       unitLabor: 0,
+       unitPrice: 2
+      };
+
+      const testRequest = httpTestingController.expectOne(config.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+      testRequest.flush(modelToReturn);
+
+      expect(takeoffList.length).toEqual(1);
+      expect(takeoffList[0]).toEqual(modelToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+    });
+
+    it('should return an observable that emits the result with takeoffURI v1', () => {
+      config.useTakeoffV2 = false;
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      config.takeoffURI = 'https://dev-takeoffTest';
+      const estimateId = '1234';
+
+      const takeoffList = [];
+      service.getUniqueTakeoffForUkEstimate(estimateId).subscribe(result => {
+        takeoffList.push(result);
+      });
+
+      const modelToReturn = <UniqueTakeoffs>{
+       fittingEntryId: '2233',
+       unitLabor: 0,
+       unitPrice: 2
+      };
+
+      const testRequest = httpTestingController.expectOne(config.takeoffURI + '/takeoff/getuniquetakeoff/' + estimateId);
+      testRequest.flush(modelToReturn);
+
+      expect(takeoffList.length).toEqual(1);
+      expect(takeoffList[0]).toEqual(modelToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.takeoffURI + '/takeoff/getuniquetakeoff/' + estimateId);
+    });
+
+    it('should call httpClient get with correct URL.', () => {
+      config.useTakeoffV2 = true;
+
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      config.takeoffV2_URI = 'https://dev-takeoffTestV2';
+
+      const estimateId = '1234';
+
+      service.getUniqueTakeoffForUkEstimate(estimateId).subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+    });
+  });
+
+  describe('transferEstimateToContractManagement()', () => {
+    it('should call transferEstimateToContractManagement() and httpClient post with correct URL.', () => {
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+
+      config.contractManagementURI = 'https://contractManagement';
+
+      const result = service.transferEstimateToContractManagement(estimateId);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: RestEstimateService = TestBed.get(RestEstimateService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+
+      config.contractManagementURI = 'https://contractManagement';
+
+      let transferStatus: boolean;
+
+      service.transferEstimateToContractManagement(estimateId).subscribe(result => transferStatus = result);
+
+      const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+
+      const expected = <any>{ status: true };
+
+      testRequest.flush(expected);
+      expect(transferStatus).toEqual(expected);
+    });
   });
 });

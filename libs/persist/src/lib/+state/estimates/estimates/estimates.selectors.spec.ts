@@ -1,5 +1,6 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate, PhysicalDrawing, Currency, draft } from './models/estimate';
+import { Currency } from '@hcworkspace/utils-common';
+import { MeasurementSystem, Estimate, PhysicalDrawing, draft, UniqueTakeoffs, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -22,15 +23,22 @@ describe('Estimates Selectors', () => {
           name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
           projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
           dueDate: dueDate, createdDate: null,
-          laborUnits: null,
+          laborUnits: LaborUnits.TrimbleLabor,
           priceUpdateAvailable: null,
           datePriceUpdateAvailable: null,
           physicalDrawings: physicalDrawings,
           currency: Currency.USD,
-          mcaaLaborChosen: false,         
+          mcaaLaborChosen: false,
           region: 'US',
           status: draft
         });
+
+    const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>
+      <any>{
+        fittingEntryId: fittingEntryId,
+        unitPrice: price,
+        unitLabor: labor
+    };
 
     storeState = {
       estimates: {
@@ -51,7 +59,13 @@ describe('Estimates Selectors', () => {
         estimatesNavigationList: {
           estimate1: 'estimate1-id',
           estimate2: 'estimate2-id'
-        }
+        },
+        uniqueLuckinsTakeoffItems: [
+          createTakeoff('123', 1, 2),
+          createTakeoff('456', 5, 0)
+        ],
+        successOnEstimateTransfer: true,
+        errorOnEstimateTransfer: false
       }
     };
   });
@@ -97,6 +111,22 @@ describe('Estimates Selectors', () => {
         expect(result).toEqual({ });
       });
 
+      it('getLuckinsTakeoffItems() should return list of unique takeoff items for UK estimates across all drawings', () => {
+        const results = estimatesQuery.getLuckinsTakeoffItems(storeState);
+
+        expect(results.length).toEqual(2);
+      });
+
+      it('getLuckinsTakeoffItems() should return an empty list if the estimate is not loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false
+          }
+        };
+
+        const result = estimatesQuery.getLuckinsTakeoffItems(updatedState);
+        expect(result).toEqual([]);
+      });
     });
 
 
@@ -221,5 +251,22 @@ describe('Estimates Selectors', () => {
 
       expect(results).toBe(Currency.USD);
     });
+
+    it('getCurrentStatus() should return the currentStatus', () => {
+      const currentStatus = estimatesQuery.getCurrentStatus(storeState);
+      const result = currentStatus('PRODUCT-AAA');
+      expect(result).toEqual(draft);
+    });
+
+    it('getCurrentStatus() should return empty string in case the estimate is not found', () => {
+      const currentStatus = estimatesQuery.getCurrentStatus(storeState);
+      const result = currentStatus('id112');
+      expect(result).toEqual('');
+    });
+
+    it('getCurrentLaborUnits should return labor units', () => {
+      const result = estimatesQuery.getCurrentLaborUnits(storeState);
+      expect(result).toBe(LaborUnits.TrimbleLabor);
+    })
   });
 });

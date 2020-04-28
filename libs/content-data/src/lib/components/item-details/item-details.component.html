@@ -1,142 +1,145 @@
 <dx-box height="100%">
   <dxi-item [ratio]="1">
     <div class="details" [mepBusy]="showDetailsSpinner$ | async" mepBusySize="small">
-      <p><span *ngIf="!((showDetailsSpinner$ | async) || (isItemDetailsVisible$ | async))">Please select an item to show more details</span></p>
-      <div *ngIf="isItemDetailsVisible$ | async">
-        <div>
+      <p id="info-details">
+        <span *ngIf="!((showDetailsSpinner$ | async) || (isItemDetailsVisible$ | async))">Please select an item to show more details</span>
+        <span *ngIf="(showNoItemDetails$ | async)">No additional details available</span>
+      </p>
+      <div *ngIf="(isItemDetailsVisible$ | async) && !(showNoItemDetails$ | async)">
+        <div class="item-details">
           <p><strong>General info</strong></p>
           <h5>
-            Install Type: <strong>{{ selectedItemDetails?.installType }}</strong>
+            Install Type: <strong title="{{selectedItemDetails?.installType}}">{{ selectedItemDetails?.installType }}</strong>
           </h5>
           <h5>
-            TSI Item Code: <strong>{{ selectedItemDetails?.tsiItemCode }}</strong>
+            TSI Item Code: <strong title="{{selectedItemDetails?.tsiItemCode}}">{{ selectedItemDetails?.tsiItemCode }}</strong>
           </h5>
           <h5>
-            Material Schedule: <strong>{{ selectedItemDetails?.materialSchedule }}</strong>
+            Material Schedule: <strong title="{{selectedItemDetails?.materialSchedule}}">{{ selectedItemDetails?.materialSchedule }}</strong>
           </h5>
           <h5>
-            FittingUnits Name: <strong>{{ selectedItemDetails?.fittingUnitsName }}</strong>
+            Fitting Units Name: <strong title="{{selectedItemDetails?.fittingUnitsName}}">{{ selectedItemDetails?.fittingUnitsName }}</strong>
           </h5>
           <h5>
-            Component Group: <strong>{{ selectedItemDetails?.componentGroup }}</strong>
+            Component Group: <strong title="{{selectedItemDetails?.componentGroup}}">{{ selectedItemDetails?.componentGroup }}</strong>
           </h5>
           <h5>
-            Manufacturer Name: <strong>{{ selectedItemDetails?.manufacturerName }}</strong>
+            Manufacturer Name: <strong title="{{selectedItemDetails?.manufacturerName}}">{{ selectedItemDetails?.manufacturerName }}</strong>
           </h5>
           <h5>
-            Material Name: <strong>{{ selectedItemDetails?.materialName }}</strong>
+            Material Name: <strong title="{{selectedItemDetails?.materialName}}">{{ selectedItemDetails?.materialName }}</strong>
           </h5>
           <br />
           <div *ngFor="let size of selectedItemDetails?.sizes">
-            <h5><strong>Sizes:</strong></h5>
+            <h5><strong style="float:left">Sizes:</strong></h5><br/>
             <h5>
-              Weight Imperial: <strong>{{ size?.weightImperial }}</strong>
+              Weight Imperial: <strong title="{{size?.weightImperial}}">{{ size?.weightImperial }}</strong>
             </h5>
             <h5>
-              Nominal Size: <strong>{{ size?.nominalSize }}</strong>
+              Nominal Size: <strong title="{{size?.nominalSize}}">{{ size?.nominalSize }}</strong>
             </h5>
             <h5>
-              Nominal SizeDN: <strong>{{ size?.nominalSizeDN }}</strong>
+              Nominal SizeDN: <strong title="{{size?.nominalSizeDN}}">{{ size?.nominalSizeDN }}</strong>
             </h5>
             <h5>
-              Order Number: <strong>{{ size?.orderNumber }}</strong>
+              Order Number: <strong title="{{size?.orderNumber}}">{{ size?.orderNumber }}</strong>
             </h5>
             <h5>
-              Weight Metric: <strong>{{ size?.weightMetric }}</strong>
+              Weight Metric: <strong title="{{size?.weightMetric}}">{{ size?.weightMetric }}</strong>
             </h5>
             <h5>
-              DecimalSizes: <strong>{{ size?.decimalSizes }}</strong>
+              Decimal Sizes: <strong title="{{size?.decimalSizes}}">{{ size?.decimalSizes }}</strong>
             </h5>
             <h5>
-              SizeID: <strong>{{ size?.sizeID }}</strong>
+              SizeID: <strong title="{{size?.sizeID}}">{{ size?.sizeID }}</strong>
             </h5>
             <h5>
-              LaborID: <strong>{{ size?.stdLaborID }}</strong>
+              LaborID: <strong title="{{size?.stdLaborID}}">{{ size?.stdLaborID }}</strong>
             </h5>
             <h5>
-              LaborHours: <strong>{{ size?.stdLaborHours }}</strong>
+              Labor Hours: <strong title="{{size?.stdLaborHours}}">{{ size?.stdLaborHours }}</strong>
             </h5>
             <div *ngFor="let decimalS of size?.decSizes">
               <h5>Decimal sizes:</h5>
               <h5>
-                WidthOrDiameter: <strong>{{ decimalS?.widthOrDiameter }}</strong>
+                Width Or Diameter: <strong title="{{decimalS?.widthOrDiameter}}">{{ decimalS?.widthOrDiameter }}</strong>
               </h5>
               <h5>
-                DepthOrZero: <strong>{{ decimalS?.depthOrZero }}</strong>
+                Depth Or Zero: <strong title="{{decimalS?.depthOrZero}}">{{ decimalS?.depthOrZero }}</strong>
               </h5>
             </div>
           </div>
           <br />
           <h5>
-            SizesString: <strong>{{ selectedItemDetails?.sizesString }}</strong>
+            Sizes String: <strong title="{{selectedItemDetails?.sizesString}}">{{ selectedItemDetails?.sizesString }}</strong>
           </h5>
           <h5>
-            SubProductName: <strong>{{ selectedItemDetails?.subProductName }}</strong>
+            SubProductName: <strong title="{{selectedItemDetails?.subProductName}}">{{ selectedItemDetails?.subProductName }}</strong>
           </h5>
         </div>
         <br />
-        <div>
+        <div class="item-details">
           <p><strong>Basic details</strong></p>
           <h5>
-            Description: <strong>{{ selectedItemDetails?.basicDetails?.luckinsLiveDescription }}</strong>
+            Description: <strong title="{{selectedItemDetails?.basicDetails?.luckinsLiveDescription}}">{{ selectedItemDetails?.basicDetails?.luckinsLiveDescription }}</strong>
           </h5>
           <h5>
-            Product: <strong>{{ selectedItemDetails?.basicDetails?.product }}</strong>
+            Product: <strong title="{{selectedItemDetails?.basicDetails?.product}}">{{ selectedItemDetails?.basicDetails?.product }}</strong>
           </h5>
           <h5>
-            ShortDescription:<strong>{{ selectedItemDetails?.basicDetails?.shortDescription }}</strong>
+            Short Description:<strong title="{{selectedItemDetails?.basicDetails?.shortDescription}}">{{ selectedItemDetails?.basicDetails?.shortDescription }}</strong>
           </h5>
           <h5>
-            Status: <strong>{{ selectedItemDetails?.basicDetails?.status }}</strong>
+            Status: <strong title="{{selectedItemDetails?.basicDetails?.status}}">{{ selectedItemDetails?.basicDetails?.status }}</strong>
           </h5>
           <h5>
-            Sortkey: <strong>{{ selectedItemDetails?.basicDetails?.sortkey }}</strong>
+            Sortkey: <strong title="{{selectedItemDetails?.basicDetails?.sortkey}}">{{ selectedItemDetails?.basicDetails?.sortkey }}</strong>
           </h5>
           <h5>
-            Supplier DiscountCode: <strong>{{ selectedItemDetails?.basicDetails?.supplierDiscountCode }}</strong>
+            Supplier Discount Code: <strong title="{{selectedItemDetails?.basicDetails?.supplierDiscountCode}}">{{ selectedItemDetails?.basicDetails?.supplierDiscountCode }}</strong>
           </h5>
           <h5>
-            Brand Name: <strong>{{ selectedItemDetails?.basicDetails?.brandName }}</strong>
+            Brand Name: <strong title="{{selectedItemDetails?.basicDetails?.brandName}}">{{ selectedItemDetails?.basicDetails?.brandName }}</strong>
           </h5>
           <h5>
-            Dimensions: <strong>{{ selectedItemDetails?.basicDetails?.dimensions }}</strong>
+            Dimensions: <strong title="{{selectedItemDetails?.basicDetails?.dimensions}}">{{ selectedItemDetails?.basicDetails?.dimensions }}</strong>
           </h5>
           <h5>
-            Installation Time: <strong>{{ selectedItemDetails?.basicDetails?.installationTime }}</strong>
+            Installation Time: <strong title="{{selectedItemDetails?.basicDetails?.installationTime}}">{{ selectedItemDetails?.basicDetails?.installationTime }}</strong>
           </h5>
           <h5>
-            Other Desc: <strong>{{ selectedItemDetails?.basicDetails?.otherDesc }}</strong>
+            Other Desc: <strong title="{{selectedItemDetails?.basicDetails?.otherDesc}}">{{ selectedItemDetails?.basicDetails?.otherDesc }}</strong>
           </h5>
         </div>
         <br />
-        <div>
+        <div class="item-details">
           <p><strong>Supplier details</strong></p>
           <h5>
-            Supplier Name: <strong>{{ selectedItemDetails?.supplierDetails?.supplierName }}</strong>
+            Supplier Name: <strong title="{{selectedItemDetails?.supplierDetails?.supplierName}}">{{ selectedItemDetails?.supplierDetails?.supplierName }}</strong>
           </h5>
           <h5>
-            Postcode: <strong>{{ selectedItemDetails?.supplierDetails?.postcode }}</strong>
+            Postcode: <strong title="{{selectedItemDetails?.supplierDetails?.postcode}}">{{ selectedItemDetails?.supplierDetails?.postcode }}</strong>
           </h5>
           <img [src]="selectedItemDetails?.supplierDetails?.thumbnailURL" />
           <h5>
-            Address Line: <strong>{{ selectedItemDetails?.supplierDetails?.addressLineList }}</strong>
+            Address Line: <strong  title="{{selectedItemDetails?.supplierDetails?.addressLineList}}">{{ selectedItemDetails?.supplierDetails?.addressLineList }}</strong>
           </h5>
           <br />
           <div *ngFor="let contact of selectedItemDetails?.supplierDetails?.contactDetailsList">
             <h5>
-              Contact Class: <strong>{{ contact.contactClass }}</strong>
+              Contact Class: <strong title="{{contact.contactClass}}">{{ contact.contactClass }}</strong>
             </h5>
             <h5>
-              Contact Class Specified: <strong>{{ contact.contactClassSpecified }}</strong>
+              Contact Class Specified: <strong title="{{contact.contactClassSpecified}}">{{ contact.contactClassSpecified }}</strong>
             </h5>
             <h5>
-              Contact Type: <strong>{{ contact.contactType }}</strong>
+              Contact Type: <strong title="{{contact.contactType}}">{{ contact.contactType }}</strong>
             </h5>
             <h5>
-              Contact Type Specified: <strong>{{ contact.contactTypeSpecified }}</strong>
+              Contact Type Specified: <strong title="{{contact.contactTypeSpecified}}">{{ contact.contactTypeSpecified }}</strong>
             </h5>
             <h5>
-              Value: <strong>{{ contact.value }}</strong>
+              Value: <strong title="{{contact.value}}">{{ contact.value }}</strong>
             </h5>
             <br />
           </div>
@@ -146,25 +149,25 @@
         <p><strong>Attributes</strong></p>
         <div *ngFor="let attrRoot of selectedItemDetails?.attributes">
           <h5>
-            <strong style="float:left">{{ attrRoot.text }}</strong>
+            <strong style="float:left" title="{{attrRoot.text}}">{{ attrRoot.text }}</strong>
           </h5>
           <br />
           <div *ngFor="let atrTemplates of attrRoot.nodes">
             <h5>
-              <strong style="float:left">{{ atrTemplates.text }}</strong>
+              <strong style="float:left" title="{{atrTemplates.text}}">{{ atrTemplates.text }}</strong>
             </h5>
             <br />
             <div *ngFor="let atrClass of atrTemplates.nodes">
               <ul>
                 <li>
                   <h5>
-                    <strong style="float:left">{{ atrClass.text }}</strong>
+                    <strong style="float:left" title="{{atrClass.text}}">{{ atrClass.text }}</strong>
                   </h5>
                   <br />
                   <div *ngFor="let atrLabel of atrClass.nodes">
                     <ul>
                       <li>
-                        <h5>{{ atrLabel.text }}</h5>
+                        <h5 title="{{atrLabel.text}}">{{ atrLabel.text }}</h5>
                       </li>
                     </ul>
                   </div>

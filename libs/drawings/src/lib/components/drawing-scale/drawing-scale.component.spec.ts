@@ -9,7 +9,7 @@ import { PersistConfigService, EstimatesFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
@@ -85,6 +85,7 @@ describe('DrawingScaleComponent', () => {
       declarations: [ DrawingScaleComponent ],
       imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => storeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub},

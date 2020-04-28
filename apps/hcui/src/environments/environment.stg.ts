@@ -1,3 +1,5 @@
+import { Product } from "@hcworkspace/data-models/estimate-models";
+
 export const environment = {
     isUnitTestEnvironment : false,
     production : true,
@@ -37,13 +39,22 @@ export const environment = {
     authenticationURIv2 : "https://stg-services.trimbleplatform.ninja/authentications/v2",
     featureFlagURI : "https://stg-services.trimbleplatform.ninja/featureflags",
 
-    productSKU : "SUB-TRUEST-12M",
-    trialproductSKU : "SOF-TRUEST-TRIAL",
+    productSKUs: [
+      <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+    ],
+    trialproductSKUs: [
+      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
+    ],
 
     luckinsURI : "https://stg-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json",
     companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
-    useTakeoffV2: true
+    useTakeoffV2: true,
+    contractManagementAppURI: "https://test.mep-jasper.com",
+    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+    itemManagerURI: "https://stg-services.trimbleplatform.ninja/inventories/folder"
 };

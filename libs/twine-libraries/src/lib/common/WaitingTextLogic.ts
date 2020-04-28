@@ -1,6 +1,6 @@
 export class WaitingTextLogic {
     public waiting: boolean;
-    private _dotDotDot: string;
+    public _dotDotDot: string;
     private _intervalId: NodeJS.Timer;
     private _messageBase: string;
     public message: string;

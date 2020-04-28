@@ -1,0 +1,97 @@
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import {ActiveArea} from '../../models/active-area';
+import { ItemManagerFacade } from './item-manager.facade';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import * as ItemManagerActions from './item-manager.actions';
+import { ItemManagerState, ItemManagerPartialState, initialState, itemManagerReducer } from './item-manager.reducer';
+import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
+
+interface TestSchema {
+  itemManager: ItemManagerState;
+}
+
+describe('ItemManagerFacade', () => {
+  let storeStub: MockStore<ItemManagerPartialState>;
+  let mockFolder: ItemManagerObject;
+
+  beforeEach(() => {
+    mockFolder = {
+      id: null,
+      name: null,
+      sortOrder: 0,
+      childFolders:[],
+      partList: [],
+      parentFolders: null,
+      isItemList: false,
+      parentId: null,
+      version: null, 
+      origin: null,
+      discriminator: null
+
+    }
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideMockStore()
+      ]
+    });
+    storeStub = TestBed.get(Store);
+  });
+
+  describe('loadFolder', () => {
+    it('should dispatch an action to load a folder', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US));
+    });
+  });
+
+  describe('saveFolder', () => {
+    it('should dispatch an action to save a folder', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.saveFolder(mockFolder);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.saveFolder(mockFolder));
+    });
+  });
+
+  describe('editFolder', () => {
+    it('should dispatch an action to edit a folder', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.editFolder(mockFolder);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editFolder(mockFolder));
+    });
+  });
+
+  describe('loadTakeoffLists', () => {
+    it('should dispatch an action to get takeoff lists', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.loadTakeoffLists();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadTakeoffLists());
+    })
+  });
+
+  describe('Selected Area', () => {
+    it('should dispatch an action to set selected area', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const mockSelectedArea = ActiveArea.ItemLibrary;
+      subject.setSelectedArea(mockSelectedArea);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setActiveArea(ActiveArea.ItemLibrary));
+    });
+  });
+
+  describe('Selected Item', () => {
+    it('should dispatch an action to set selected item', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const mockSelectedId = '10001';
+      subject.setSelectedItem(mockSelectedId);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setSelectedItem('10001'));
+    });
+  });
+});

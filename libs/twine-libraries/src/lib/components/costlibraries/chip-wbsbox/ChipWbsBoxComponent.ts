@@ -10,7 +10,7 @@ import {
   ViewChildren,
   QueryList
 } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem, ChipComponent } from '../chip/ChipComponent';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';

@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
-import { Key } from "wijmo/wijmo";
+import { Key } from "@grapecity/wijmo";
 
 // Custom checkbox that works with Edge, which can't render heavy check mark (U+2714)
 // Its hover and focus states should be like those of icon button

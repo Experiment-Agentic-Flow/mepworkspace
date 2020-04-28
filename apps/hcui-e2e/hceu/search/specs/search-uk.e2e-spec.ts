@@ -8,6 +8,8 @@ import { TicksheetPage } from '../../../src/libs/ticksheet/pages/ticksheet.page'
 import { searchData } from "../../../test-data/search-data/search-data";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
+import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
+import { browser } from 'protractor';
 
 describe('Verify UK Luckins Search E2E', () => {
   const estimatesPage = new EstimatesPage();
@@ -15,12 +17,13 @@ describe('Verify UK Luckins Search E2E', () => {
   const searchPage = new SearchPage();
   const ticksheetPage = new TicksheetPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
+  const drawingsPage = new DrawingsPage();
 
   beforeAll(async (done) => {
     await login();
     await estimatesPage.navigate();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired );
-    await secondaryNavigationPage.clickSystemsLink();
+    await drawingsPage.clickSelectSystemButton();
     await addSystemAndNavigateToTakeOff();
     await openSearchWindow();
     done();
@@ -60,7 +63,7 @@ describe('Verify UK Luckins Search E2E', () => {
   });
 
   it('Test 006 Verify Add Item to Picklist via Search Window', async () => {
-    await searchPage.addItemToPicklist(searchData.searchInputData.bend);
+    await searchPage.addItemToPicklist(searchData.searchInputData.bendDescription);
     expect(await searchPage.verifyItemInPicklist()).toBe(true);
     await ticksheetPage.clickCancelEditTakeoffButton();
   });

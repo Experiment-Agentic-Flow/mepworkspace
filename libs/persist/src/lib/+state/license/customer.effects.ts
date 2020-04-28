@@ -1,9 +1,7 @@
-import { mergeMap, tap } from 'rxjs/operators';
-import { CompanySettings } from './../../license/models/company-settings.model';
+import { mergeMap, tap, catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { CustomerState, Region } from './customer.reducer';
 import { map, switchMap } from 'rxjs/operators';
 
 import {
@@ -25,6 +23,8 @@ import { CompanySettingsService } from '../../license/services/company-settings.
 import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
+import { throwError, Observable } from 'rxjs';
+import { CustomerState, CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class CustomerEffects {
@@ -114,7 +114,8 @@ export class CustomerEffects {
         map(settings => {
           action.payload.regionSettings = settings;
           return new AddCompanySettings(action.payload);
-        })
+        }),
+        catchError(error => this.handleError('Building the Company settings', error))
       )
     )
   );
@@ -131,6 +132,11 @@ export class CustomerEffects {
       }
     })
   );
+
+  private handleError(operation, error): Observable<any> {
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+    return throwError(error);
+  }
 
   constructor(
     private actions$: Actions,

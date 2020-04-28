@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { WbsItemsPartialState } from './wbs-items.reducer';
 import { wbsItemsQuery } from './wbs-items.selectors';
-import { LoadWbsItems, CreateWbsItem, WbsItemDelete, WbsItemEdit, ClearUpdatedWbsItem, ClearCreatedWbsItem } from './wbs-items.actions';
+import { LoadWbsItems, CreateWbsItem, WbsItemDelete, WbsItemEdit, ClearUpdatedWbsItem, ClearCreatedWbsItem, ClearWbsItemsState } from './wbs-items.actions';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { JsonPatch } from '../../CrudService';
 
@@ -41,5 +41,9 @@ export class WbsItemsFacade {
 
   clearUpdatedWbsItem(){
     this.store.dispatch(new ClearUpdatedWbsItem());
+  }
+
+  clearWbsItemsState(){
+    this.store.dispatch(new ClearWbsItemsState());
   }
 }

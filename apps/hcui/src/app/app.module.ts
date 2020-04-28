@@ -19,7 +19,6 @@ import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
-import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -65,6 +64,8 @@ import { EstimateSetupComponent } from './estimate-setup/estimate-setup.componen
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
+import { LuckinsStateService } from './module-services/luckins-state.service';
 import { ShareStateService } from './module-services/share-state.service';
 import { scheduleItemConfig } from './module-configs/schedule-items.config';
 import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
@@ -72,6 +73,14 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { CustomerStateService } from './module-services/customer-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffStateService } from './module-services/takeoff-state.service';
+import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
+import { ItemManagerModule } from '@hcworkspace/item-manager';
+import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/estimates';
+import { EstimatesStateService } from './module-services/estimates-state.service';
+import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
+import { itemManagerConfig } from './module-configs/item-manager.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -81,12 +90,19 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: PersistStateServiceInterface, useExisting: PersistStateService },
     { provide: CustomerStateServiceInterface, useExisting: CustomerStateService },
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
+    { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
+    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
+    {
+      provide: ScheduleItemsNavigationService,
+      useExisting: NavigationService
+    },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -108,7 +124,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
-    TicksheetModule,
+    ItemManagerModule.forRoot(itemManagerConfig),
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),
@@ -132,6 +148,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     MeplicenseModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
+    EstimateModelsModule,
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release

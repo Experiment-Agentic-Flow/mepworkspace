@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { SystemViewModel, PickListViewModel, ItemService } from '@hcworkspace/persist';
+import { ItemService } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
+import { SystemViewModel, PickListViewModel,  } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-picklist-update',

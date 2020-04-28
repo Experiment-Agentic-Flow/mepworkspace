@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from "@angular/router/testing"
 import { TestHelper } from "../../../test/TestHelper"
-import { Key } from "wijmo/wijmo"
+import { Key } from "@grapecity/wijmo"
 
 import { BsConfirmModalComponent, ConfirmModalData } from "./bs-confirm-modal.component";
 import { PrimaryButtonComponent } from "../buttons/PrimaryButtonComponent";

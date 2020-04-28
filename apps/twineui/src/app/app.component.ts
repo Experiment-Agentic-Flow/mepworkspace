@@ -1,16 +1,14 @@
-import { Component, Renderer2, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Storage, AppState } from './+state/app.reducer';
+import { AppState, ClearToken } from './+state/app.reducer';
 import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
-import { environment } from '../environments/environment';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade } from '@hcworkspace/twine-persist';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, CustomerFacade } from '@hcworkspace/twine-persist';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
@@ -28,6 +26,11 @@ export class AppComponent implements OnInit {
   featureMenuItems: any[] = [];
   showBusy$: Observable<boolean>;
   featureFlagData$ = this.featureFacade.featureFlagData$;
+  featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
+  authSessionAcquired$ = this.authFacade.sessionAcquired$;
+  customerLoaded$ = this.customerFacade.loaded$;
+  customerError$ = this.customerFacade.error$;
+  isSignOut = false;
 
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
@@ -40,10 +43,10 @@ export class AppComponent implements OnInit {
   private unsubscribe = new Subject<void>();
 
   clickMenuExpandCollapse() {
-    //toggle menu width
     this.appConfigFacade.setNavMenuExpand(!this.isMenuExpanded);
   }
 
+  //toggle menu width
   navMenuWidth() {
     if (this.isMenuExpanded)
       this.menuWidth = this.menuWidths[0];
@@ -55,13 +58,13 @@ export class AppComponent implements OnInit {
     private authFacade: AuthFacade,
     private readonly credentialsService: CredentialService,
     private router: Router,
-    private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
     @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private appConfigFacade: AppconfigFacade
+    private appConfigFacade: AppconfigFacade,
+    private customerFacade: CustomerFacade
   ) {
 
     this.router.events
@@ -73,7 +76,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-
+    localStorage.clear();
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
       filter(token => token !== null),
@@ -112,17 +115,7 @@ export class AppComponent implements OnInit {
 
     this.showBusy$ = this.store.select(state => state.isBusy);
 
-    this.renderer.listen('window', 'storage', event => {
-      this.store.dispatch(new Storage(event.key));
-    });
-
-    this.menuItems = [
-      //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
-      //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
-      //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: '' },
-      //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
-    ];
+    this.menuItems = [];
 
     this.menuData = [
       { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
@@ -141,7 +134,7 @@ export class AppComponent implements OnInit {
         this.loadMenuItems();
       });
 
-    //TODO: Fix it once feature flag ready
+    // //TODO: Fix it once feature flag ready
     // this.featureFacade.featureFlagData$
     // .pipe(takeUntil(this.unsubscribe))
     // .subscribe(data => {
@@ -152,11 +145,19 @@ export class AppComponent implements OnInit {
     // });
 
     this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
-      if (isMenuExpand != null) {
-        this.isMenuExpanded = isMenuExpand;
-        this.navMenuWidth();
-      }
+      this.isMenuExpanded = isMenuExpand;
+      this.navMenuWidth();
     });
+  }
+
+  ngAfterViewChecked() {
+    if (!this.env.showAptrinsic) {
+      let element = document.getElementById('apt-widget');
+
+      if (element) {
+        element.remove();
+      }
+    }
   }
 
   ngOnDestroy() {
@@ -166,28 +167,21 @@ export class AppComponent implements OnInit {
   }
 
   loadMenuItems() {
+    this.menuItems = [
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
+    ];
 
-    if (this.env.env === 'dev') {
-      this.menuItems = [
-        //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
-        //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
-        { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, id: 'left-nav-menu-item-estimate' },
-        { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
-        //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
-      ];
-    } else {
-      this.menuItems = [
-        { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
-      ];
-    }
+    this.featureMenuItems = [
+      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' }
+    ];
   }
 
-  private addEstimateToFeatureMenu() {
-    if (!this.featureMenuItems.any(fmi => fmi.link === '/estimates')) {
-      // TODO: Use a unique estimate icon
-      this.featureMenuItems.push({ text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' });
-    }
-  }
+  // private addEstimateToFeatureMenu() {
+  //   if (!this.featureMenuItems.any(fmi => fmi.link === '/estimates')) {
+  //     // TODO: Use a unique estimate icon
+  //     this.featureMenuItems.push({ text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' });
+  //   }
+  // }
 
   clickMenu(menuText) {
     let match = this.menuItems.firstOrDefault(mi => mi.text == menuText);
@@ -228,6 +222,9 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
+    localStorage.clear();
+    this.store.dispatch(new ClearToken());
+    this.isSignOut = true;
     this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
   }
 

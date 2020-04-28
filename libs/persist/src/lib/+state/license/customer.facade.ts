@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { CustomerState, Customer } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
 import {
   LoadCustomer,
@@ -11,8 +10,8 @@ import {
   LoadCompanySettings,
   BuildCompanySettings
 } from './customer.actions';
-import { CompanySettings } from '../../license/models/company-settings.model';
 import { take } from 'rxjs/operators';
+import { Customer, CustomerState, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -29,6 +28,7 @@ export class CustomerFacade {
   companySettings$ = this.store.select(customerQuery.getCompanySettings);
   isCompanySettingsPending$ = this.store.select(customerQuery.getCompanySettingsPending);
   region$ = this.store.select(customerQuery.getRegion);
+  sku$ = this.store.select(customerQuery.getSku);
 
   constructor(private store: Store<{ customer: CustomerState }>) {}
 

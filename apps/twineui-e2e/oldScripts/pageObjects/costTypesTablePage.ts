@@ -26,7 +26,7 @@ export class CostTypeTable {
     costCategoryField = element.all(by.css("text-input > div"));
     costCategoryInputField = element.all(by.css("input[placeholder='Enter a cost category name...']"));
     costTypeDropDown = element.all(by.css("button[class='dropdown-toggle bs-combo comboClass bs-combo-border']"));
-    dateModified = element.all(by.css("div[ng-reflect-klass='centerVertical col-3 pr-2']"));
+    dateModified = element.all(by.css("div[class='centerVertical col-2 pr-2 date-modified']"));
     costTypeDropDownField = element.all(by.css("span[class='selected-text']"));
     costTypeDropDownList = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show']"));
     costTypeDropDownListItemsRow1 = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > hcworkspace-costtype-row  > div > div > div:nth-child(3) > div > bs-combo-box > div > ul > li"));

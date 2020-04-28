@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, distinctUntilChanged } from 'rxjs/operators';
+import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, distinctUntilChanged, delay } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { DataPersistence } from '@nrwl/nx';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -124,7 +124,7 @@ export class ScheduleItemsEffects {
     withLatestFrom(this.stateService.selectedEstimateId$),
     concatMap(([action, estimateId]) => {
       return this.scheduleItemsService.saveScheduleItem({ ...action.payload, estimateId: estimateId }).pipe(
-        map(savedScheduleItem => ScheduleItemActions.saveScheduleItemSuccess(savedScheduleItem.id)),
+        mapTo(ScheduleItemActions.saveScheduleItemSuccess(action.payload.id)),
         catchError(_ => {
           return of(
             ScheduleItemActions.saveScheduleItemUndo(action.payload.id),
@@ -205,5 +205,4 @@ export class ScheduleItemsEffects {
 
     return race(complete$, failed$).pipe(take(1));
   }
-
 }

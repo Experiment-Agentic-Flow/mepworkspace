@@ -1,4 +1,5 @@
 @import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../trimbleStyles/font.scss';
 
 #priced-items-container-wrapper {
     padding: 112px 15px 88px 15px;
@@ -145,4 +146,30 @@
 #send-quote-button {
     align-self: center;
     margin-left: 12px;
+}
+
+::ng-deep #summary-toast-success .dx-overlay-content.dx-toast-success.dx-toast-content.dx-resizable {
+    background-color: $col_green_dark;
+    opacity: 0.9 !important;
+    border-radius: 4px;
+    width: 160px !important;
+    padding: 16px 8px;
+    position: fixed;
+    transform: none !important;
+    bottom: 88px;
+    right: 14px;
+    top: unset !important;
+    left: unset !important;
+
+    & .dx-toast-message {
+        font-family: $primary_font;
+        font-size: 12px;
+        font-weight: 100;
+        padding-left: 8px;
+    }
+
+    & .dx-toast-icon {
+        height: 16px;
+        width: 16px;
+    }
 }

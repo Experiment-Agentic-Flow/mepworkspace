@@ -4,12 +4,17 @@ import { TestScheduler } from "rxjs/testing";
 import { SummaryConfig } from "@hcworkspace/summary";
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary } from "../models/takeoff-summary.model";
+import { LogsFacade } from "@hcworkspace/logger";
 
 const scheduler = new TestScheduler((actual, expected) => {
   // asserting the two objects are equal
   // e.g. using chai.
   expect(actual).toEqual(expected);
 });
+
+let logsFacadeStub: LogsFacade = <any>{
+  saveLog() {}
+};
 
 describe('Summary Services', () => {
   beforeEach(() => {
@@ -19,7 +24,8 @@ describe('Summary Services', () => {
       ],
       providers: [
         SummaryService,
-        { provide: SummaryConfig, useValue: {  } }
+        { provide: SummaryConfig, useValue: {  } },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub }
       ]
     });
   });

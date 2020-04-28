@@ -12,7 +12,7 @@ const jsonSystemLevelTableData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
 export class SystemLevelTablePage {
-  static timeout = 30000;
+  static timeout = 120000;
 
   sectionHeader = element(by.id("system-level-tables"));
   newTablebutton = element(by.id("system-new-tableButton"));
@@ -47,7 +47,11 @@ export class SystemLevelTablePage {
   wbsStatusText = element.all(by.className("ticons ticons status-text"));
   wbsStatusIndicator = element.all(by.css("div[id='status-indicator'][class*='line-indicator']"));
   wbsTableRows = element.all(by.xpath("//div[@class='row system-table-row']"));
+  systemLevelTableMenus = element.all(by.id("name + x.type"));
+  costTypeTable = element(by.id("table-name-cost"));
+  bcrumb1 = element(by.id("bcrumb1"));
   onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
+  goButtonGainSite = element(by.className("apt-widget-icon-frame"));
 
   public async clickNewTableButton() {
     await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
@@ -62,14 +66,18 @@ export class SystemLevelTablePage {
     await browser.sleep(3000);
   };
 
-  public async expandCostTypes() {
+  public async expandCostTypes(): Promise<void> {
+    await browser.actions().mouseMove(this.expandCollapseIcon);
     await this.expandCollapseIcon.first().click();
-    await browserWaitUntilVisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
+    await browser.sleep(2000);
+   // await browserWaitUntilVisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
   };
 
   public async collapseCostTypes() {
+    await browser.sleep(3000);
+   // await browserWaitUntilInvisibilityOf(this.expandCollapseIcon.first(), SystemLevelTablePage.timeout);
     await this.expandCollapseIcon.first().click();
-    await browserWaitUntilInvisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
+   // await browserWaitUntilInvisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
   };
 
   public async expandWBS() {
@@ -178,6 +186,7 @@ export class SystemLevelTablePage {
 
   public async clickCostTypeTable() {
     await this.costTypeTableSubmenu.click();
+    await browser.sleep(7000);
   };
 
   public async clickAWBSTable(wbsName: string) {
@@ -186,10 +195,11 @@ export class SystemLevelTablePage {
       return wbsTableName === wbsName;
     }).click();
     await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSItemsPage.timeout);
-  };
+  }; 
 
   public async clickUnitsTable() {
     await this.unitsTableSubmenu.click();
+    await browser.sleep(7000);
   };
 
   public async clickWBSMoreButton(indexNumber: number) {
@@ -314,14 +324,6 @@ export class SystemLevelTablePage {
 
   public async getConfirmDeleteWBSHierarchyDialogTitle(): Promise<string> {
     return await this.wbsDeleteConfModalTitle.getText();
-  };
-
-  public async getCantDeleteWBSModalTitle(): Promise<string> {
-    return await this.cantDeleteWBSModalTitle.getText();
-  };
-
-  public async getCantDeleteWBSModalDescription(): Promise<string> {
-    return await this.cantDeleteWBSModalDescription.getText();
   };
 
   public async getCantTakeWBSOfflineModalDescription(): Promise<string> {

@@ -1,11 +1,8 @@
 import { Action } from '@ngrx/store';
-import { LaborPayloadModel } from './models/labor';
-import { EquipmentPayloadModel } from './models/equipment';
-import { GeneralExpensePayloadModel } from './models/generalExpense';
-import { ContractPayloadModel, SubContractorGroup, SubContractor} from './models/subContractors';
-import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
-import { BreakdownPayloadModel, Breakdown, GlobalFactors } from './models/breakdown';
 import { LaborSection } from './closeout.reducer';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, SubContractorGroup, 
+  SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, 
+  GeneralExpensePricingModel, SubContractorsPricingModel, BreakdownPayloadModel, GlobalFactors, Breakdown, FinalPricingAdjustmentResponse } from '@hcworkspace/data-models/estimate-models';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -46,7 +43,6 @@ export enum CloseoutActionTypes {
   UpdateRentalEquipmentPricingModel = '[Closeout] Update Final Pricing Rental Equipment',
   UpdateGeneralExpensePricingModel = '[Closeout] Update Final Pricing General Expense',
   UpdateSubContractorsPricingModel = '[Closeout] Update Final Pricing Subcontractors',
-
   LoadBreakdown = '[Closeout] Load Breakdown',
   BreakdownLoaded = '[Closeout] Breakdown Loaded',
   BreakdownLoadError = '[Closeout] Breakdown Load Error',
@@ -56,12 +52,14 @@ export enum CloseoutActionTypes {
   UpdateGlobalFactorsModel = '[Closeout] Update Globla Factors Breakdown',
   UpdateSystemsBreakdownsModel = '[Closeout] Update Systems Breakdown',
   UpdateDrawingsBreakdownsModel = '[Closeout] Update Drawings Breakdown',
-
   CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
   CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError",
   StartLabor = "[Closeout] StartLabor",
   LaborStarted = "[Closeout]  LaborStarted",
-  LaborStartedError = "[Closeout] LaborStartedError"
+  LaborStartedError = "[Closeout] LaborStartedError",
+  RentalEquipmentUpdated = "[Closeout] RentalEquipmentUpdated",
+  GeneralExpenseUpdated = "[Closeout] GeneralExpenseUpdated",
+  SubContractorUpdated = "[Closeout] SubContrctorUpdated"
 }
 
 
@@ -252,6 +250,21 @@ export class CreateFinalPricingPayloadModelSaved implements Action {
   constructor(public payload: FinalPricingPayloadModel) { }
 }
 
+export class RentalEquipmentUpdated implements Action {
+  readonly type = CloseoutActionTypes.RentalEquipmentUpdated;
+  constructor(public payload: FinalPricingAdjustmentResponse) { }
+}
+
+export class GeneralExpenseUpdated implements Action {
+  readonly type = CloseoutActionTypes.GeneralExpenseUpdated;
+  constructor(public payload: FinalPricingAdjustmentResponse) { }
+}
+
+export class SubContractorUpdated implements Action {
+  readonly type = CloseoutActionTypes.SubContractorUpdated;
+  constructor(public payload: FinalPricingAdjustmentResponse) { }
+}
+
 export class UpdateMaterialPricingModel implements Action {
   readonly type = CloseoutActionTypes.UpdateMaterialPricingModel;
   constructor(public payload: MaterialPricingModel) {}
@@ -385,6 +398,9 @@ export type CloseoutAction =
   UpdateRentalEquipmentPricingModel |
   UpdateGeneralExpensePricingModel |
   UpdateSubContractorsPricingModel |
+  RentalEquipmentUpdated |
+  GeneralExpenseUpdated |
+  SubContractorUpdated |
 
 
   LoadBreakdown |
@@ -453,6 +469,10 @@ export const fromCloseoutActions = {
   UpdateRentalEquipmentPricingModel,
   UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel,
+  RentalEquipmentUpdated,
+  GeneralExpenseUpdated,
+  SubContractorUpdated,
+
 
   LoadBreakdown,
   BreakdownLoaded,

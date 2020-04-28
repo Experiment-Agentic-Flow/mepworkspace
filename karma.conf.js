@@ -24,8 +24,18 @@ module.exports = () => {
     },
     coverageIstanbulReporter: {
       dir: join(__dirname, '../../coverage'),
-      reports: ['html', 'lcovonly'],
-      fixWebpackSourcePaths: true
+      reports: ['html', 'lcovonly', 'text-summary'],
+      fixWebpackSourcePaths: true,
+      skipFilesWithNoCoverage: true,
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 80,
+          branches: 80,
+          functions: 80,
+          lines: 80,
+        }
+      }
     },
     reporters: ['progress', 'kjhtml', 'verbose'],
     port: 9877,
@@ -39,6 +49,7 @@ module.exports = () => {
         flags: ['--no-sandbox']
       }
     },
+    //exclude: ["/**/*.module.ts"],
     browserNoActivityTimeout: 100000,
     failOnEmptyTestSuite: false,
     singleRun: false

@@ -2,8 +2,8 @@ import { TestBed, inject } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AuthguardService } from './authguard.service';
 import { Store } from '@ngrx/store';
-import { AuthState } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { AuthState } from '@hcworkspace/data-models/estimate-models';
 
 describe('AuthguardService', () => {
 

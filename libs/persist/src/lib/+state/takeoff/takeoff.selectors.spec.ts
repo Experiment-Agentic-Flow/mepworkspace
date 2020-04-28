@@ -1,5 +1,4 @@
 import { takeoffQuery } from './takeoff.selectors';
-import { TakeoffState } from './takeoff.reducer';
 
 describe('Takeoff Selectors', () => {
   const ERROR_MSG = 'No Error Available';

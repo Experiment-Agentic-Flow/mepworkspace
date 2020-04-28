@@ -82,7 +82,6 @@ export class MepEmsLicenseGuard implements CanActivate {
   }
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    //this.appApi.clearSession();
     return this.waitForCustomerClaim();
   }
 

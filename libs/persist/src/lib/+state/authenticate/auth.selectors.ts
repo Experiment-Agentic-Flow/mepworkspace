@@ -1,6 +1,5 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { AuthState, initialState } from "./reducers/auth.reducer";
-import { SessionToken } from "@hcworkspace/mepauthenticate";
+import { AuthState, authInitialState, SessionToken } from "@hcworkspace/data-models/estimate-models";
 
 const getAuthState = createFeatureSelector<AuthState>('auth');
 
@@ -16,8 +15,8 @@ const getSessionToken = createSelector(
 
 const getMcaaAuthDetails = createSelector(
     getAuthState,
-    (state: AuthState) => state ? (state.mcaaAuthDetails ? state.mcaaAuthDetails : initialState.mcaaAuthDetails ) : null
- );
+    (state: AuthState) => state ? (state.mcaaAuthDetails ? state.mcaaAuthDetails : authInitialState.mcaaAuthDetails) : null
+);
 
 const getUserId = createSelector(
     getSessionToken,
@@ -31,17 +30,17 @@ const sessionAcquired = createSelector(
 
 const getAccessToken = createSelector(
     getSessionToken,
-    (token: SessionToken) => token ? token.accessToken: undefined
+    (token: SessionToken) => token ? token.accessToken : undefined
 )
 
 const isTrimbleAdmin = createSelector(
     getSessionToken,
-    (token: SessionToken) => token  && token.roles.findIndex( x => x === 'theron-admin') !== -1 ? true : false
+    (token: SessionToken) => token && token.roles.findIndex(x => x === 'theron-admin') !== -1 ? true : false
 )
 
 const isLogRocketEnabled = createSelector(
     getSessionToken,
-    (token: SessionToken) => token  && token.roles.findIndex( x => x === 'BannedFromLogRocket') !== -1 ? false : true
+    (token: SessionToken) => token && token.roles.findIndex(x => x === 'BannedFromLogRocket') !== -1 ? false : true
 )
 
 const expiration = createSelector(
@@ -58,7 +57,7 @@ const validAuthentication = createSelector(
         }
         const now = new Date();
         if (expires < now) {
-            console.log('token has expired per: expires date: '+ expires + '< now date ' + now);    // remove
+            console.log('Token has expired. Expires date ' + expires + '< now date ' + now);
             return false;
         }
         else {

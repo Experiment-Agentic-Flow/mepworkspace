@@ -95,7 +95,7 @@ export class TextInputErrorComponent {
       const bubbleErrorTooltip = (this.bubbleErrorTooltipElement.nativeElement as HTMLElement);
 
       if (bubbleErrorTooltip) {
-        return Math.ceil(bubbleErrorTooltip.clientWidth) / 2;
+        return Math.ceil(bubbleErrorTooltip.clientWidth / 2);
       }
     }
     return 95;

@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SubContractorGroup, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { SubContractorGroup } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-subgroupfooter',

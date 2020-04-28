@@ -22,7 +22,7 @@ describe("Minus spinner control validations", () => {
     await wbsCreationPage.clickEscButton();
   });
 
-  it("Test01 - User should be able to decrement the WBS hierarchy levels by clicking on the minus spinner @smoke", async () => {
+  it("Test01 - User should be able to decrement the WBS hierarchy levels by clicking on the minus spinner", async () => {
     await wbsCreationPage.decrementWBSHierarchyLevels();
     await wbsCreationPage.getExistingWBSLevelNamesList();
     expect(WBSGlobals.wbsLevelNames.length).toEqual(1);
@@ -34,7 +34,7 @@ describe("Minus spinner control validations", () => {
     expect(await WBSGlobals.wbsHierarchyLevels).toEqual(1);
   });
 
-  it("Test03 - There should be at least one WBS type text input field when the user tries to decrement the WBS hierarchy levels to a value which is less than 1", async () => {
+  it("Test03 - Previous applicable value has to be restored as the spinner value when the user tries to decrement the WBS hierarchy levels to a value which is less than 1", async () => {
     await wbsCreationPage.getExistingWBSLevelNamesList();
     expect(WBSGlobals.wbsLevelNames.length).toEqual(1);
   });

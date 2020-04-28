@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
-import { EstimateTakeOffItem } from '../../add-estimate-item';
-import { Key } from 'wijmo/wijmo';
+import { AddEstimateTakeOffItem } from '../../../../models/estimate-model';
 
 @Component({
   selector: 'hcworkspace-estimate-cl-item-row',
@@ -11,7 +10,7 @@ export class EstimateClItemRowComponent implements OnInit {
   @Input() isSelected: boolean;
   @Output() selectedItem = new EventEmitter<any>();
 
-  @Input() item: EstimateTakeOffItem;
+  @Input() item: AddEstimateTakeOffItem;
 
   @ViewChild('estimateCLItem', { static: false })
   set setCLItem(value: ElementRef) {

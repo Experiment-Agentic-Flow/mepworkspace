@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, combineLatest, Subscription } from 'rxjs';
 import { map, tap, mapTo, distinctUntilChanged } from 'rxjs/operators';
-import { select } from '@ngrx/store';
 
 interface Column {
   name: string,

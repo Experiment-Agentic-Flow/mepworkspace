@@ -1,4 +1,4 @@
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ParentnavComponent } from './parentnav.component';
@@ -29,6 +29,7 @@ describe('ParentnavComponent', () => {
       ],
       declarations: [ ParentnavComponent, FakeComponent ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store, useFactory: () => ({ select() {}  }) }
       ]
     })

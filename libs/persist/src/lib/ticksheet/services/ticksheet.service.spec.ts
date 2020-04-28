@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TicksheetService } from './ticksheet.service';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService, LicenseFacade, EstimatesFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { GridColumn } from '@hcworkspace/content-data';
 import { NxModule } from '@nrwl/nx';
@@ -15,8 +15,11 @@ describe('TicksheetService', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [TicksheetService, 
         { provide: PersistConfigService, useValue: {} }, 
-        { provide: MepFeatureConfigService, useValue: {}},
-        { provide: LogsFacade }]
+        { provide: MepFeatureConfigService, useValue: {} },
+        { provide: LicenseFacade, useValue: {} },
+        { provide: EstimatesFacade, useValue: {} },
+        { provide: LogsFacade },
+      ]
     })
   );
 

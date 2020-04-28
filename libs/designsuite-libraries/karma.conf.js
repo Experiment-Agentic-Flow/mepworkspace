@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/designsuite-libraries')
+      dir: join(__dirname, '../../coverage/libs/designsuite-libraries'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 75,
+          branches: 0,
+          functions: 28,
+          lines: 73,
+        }
+      }
     }
   });
 };

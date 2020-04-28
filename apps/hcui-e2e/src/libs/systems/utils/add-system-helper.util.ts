@@ -1,4 +1,5 @@
 import { SystemsPage, ItemLists } from "../pages/systems.page";
+import { AssignSchedulePanePage } from "../pages/assign-schedule-items-pane.page";
 
 export async function addSystems(systemNames: string[], itemListsToAdd: string[] = ['']): Promise<void> {
   const systemsPage = new SystemsPage();
@@ -15,7 +16,7 @@ export async function addSystem(systemName: string, itemListsToAdd: ItemLists[] 
   await systemsPage.selectSystem(systemName);
   await systemsPage.clickCreateNewSystemButton();
   if (itemListsToAdd.length > 0) {
-    for(let itemListsIndex = 0; itemListsIndex <= itemListsToAdd.length-1; itemListsIndex++){
+    for (let itemListsIndex = 0; itemListsIndex <= itemListsToAdd.length - 1; itemListsIndex++) {
       await systemsPage.clickAddItemListButton();
       await systemsPage.clickItemListDropDownBoxForCustomSystem();
       await systemsPage.selectItemList(itemListsToAdd[itemListsIndex]);
@@ -73,6 +74,23 @@ export async function removeSystem(systemName: string): Promise<void> {
   await systemsPage.selectSystemForEditing(systemName);
   await systemsPage.clickRemoveSystemButton();
   await systemsPage.clickRemoveButtonOnRemoveSystemPopUpDialogue(systemName);
+}
+
+export async function deleteScheuleListAssignedToASytem(systemName: string, scheduleList: string): Promise<void> {
+  const systemsPage = new SystemsPage();
+
+  const scheduleItemNumber = await systemsPage.getScheduleItemNumberInAssignedSystem(systemName, scheduleList);
+  await systemsPage.selectSystemForEditing(systemName);
+  await systemsPage.deleteScheduleList(scheduleItemNumber);
+  await systemsPage.saveSelectedSystem();
+}
+
+export async function assignSheduleListToSystem(systemName: string, scheduleList: string, allItemsSelected: boolean = false): Promise<void> {
+  const assignSchedulePanePage = new AssignSchedulePanePage();
+  const systemsPage = new SystemsPage();
+
+  await assignSchedulePanePage.selectScheduleItem(scheduleList);
+  await systemsPage.clickSystemToAddScheduleItem(systemName, allItemsSelected);
 }
 
 

@@ -4,11 +4,18 @@ import { HttpService } from '../../summary/pricedItems/utils/http.service';
 export type Region = 'UK' | 'US' | 'CA';
 interface CustomerInfo {
   selectedId: string,
-  list: { accountId: string, accountName: string }[]
+  list: { accountId: string, accountName: string }[],
+  companySettings:{
+    regionSettings:{luckinsIdentifier:string,contractManagementEnabled:boolean}
+  }
 }
 
 interface Estimates {
   estimateList: { name: string, region: string }[]
+}
+
+interface Licenses {
+  featureData: { TruEst_UKLicense: string, TruEst_MCAA_Labor: string }[]
 }
 
 export class CompanySettings {
@@ -63,5 +70,29 @@ export async function getEstimateRegion(estimateName: string): Promise<string> {
     return estimate.name === estimateName;
   })
   return requiredEstimate.region;
+}
+
+export async function getLicenseInfo(): Promise<Licenses> {
+  const licenses = await <string><any>browser.executeScript('return window.localStorage.getItem(\'license\');');
+  const licensesModel = <Licenses>JSON.parse(licenses);
+  return licensesModel;
+}
+
+export async function getUKLicenseFlag(): Promise<boolean> {
+  const licensesInfo = await this.getLicenseInfo();
+  const requiredFlag = licensesInfo.featureData;
+  return requiredFlag.TruEst_UKLicense;
+}
+
+export async function getMcaaLicenseFlag(): Promise<boolean> {
+  const licensesInfo = await this.getLicenseInfo();
+  const requiredFlag = licensesInfo.featureData;
+  return requiredFlag.TruEst_MCAA_Labor;
+}
+
+export async function getContractManagementEnabledFlag(): Promise<boolean> {
+  const customersInfo = await this.getCustomersInfo();
+  const requiredFlag = customersInfo.companySettings.regionSettings.contractManagementEnabled;
+  return requiredFlag;
 }
 

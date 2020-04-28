@@ -12,7 +12,7 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 //import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { Subject, Observable, Subscription } from "rxjs";
-import { Key } from "wijmo/wijmo";
+import { Key } from "@grapecity/wijmo";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
@@ -147,7 +147,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     unsubscribeUpdated() {
-        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in
         if (this._updatedSubscription) {
             this._updatedSubscription.unsubscribe();
             this._updatedSubscription = undefined;
@@ -176,9 +176,10 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         return this.item ? `irc${this.item.id}${(this.itemRow && this.isExpanded) ? 'exp' : ''}` : "none";
     }
 
-    get wbsKeys() {
-        return this.item && this.item.wbses ? Object.keys(this.item.wbses) : [];
-    }
+    // Uncomment it if needed.
+    // get wbsKeys() {
+    //     return this.item && this.item.wbses ? Object.keys(this.item.wbses) : [];
+    // }
 
     get wbsTypes() {
         //console.log(this.library ? "got library" : "no library");
@@ -245,13 +246,13 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     onResize() {
-        // TODO: Throttle resize events 
+        // TODO: Throttle resize events
         if (this.isExpanded)
             setTimeout(() => this.setTabsHeights(), 250);
     }
 
     get allCostsCentersAreUnselected(): boolean {
-        // Do we have any cost centers?  
+        // Do we have any cost centers?
         if (this.itemRow.collections.costCenters && this.itemRow.collections.costCenters.length > 0) {
             // yes, are no cost item rows being displayed?
             if (this.itemRow.costItems.length == 0) {
@@ -334,35 +335,36 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         }
     }
 
+    // Uncomment it if needed
     //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
-    refreshLibrary(old: LibraryDataVM): LibraryDataVM {
-        let lib = new LibraryDataVM();
+    // refreshLibrary(old: LibraryDataVM): LibraryDataVM {
+    //     let lib = new LibraryDataVM();
 
-        //duplicate the library
-        for (const key in old) {
-            if (old.hasOwnProperty(key)) {
-                lib[key] = old[key];
-            }
-        }
+    //     //duplicate the library
+    //     for (const key in old) {
+    //         if (old.hasOwnProperty(key)) {
+    //             lib[key] = old[key];
+    //         }
+    //     }
 
-        //duplicate the items list
-        lib.items = [];
-        for (const key in old.items) {
-            if (old.items.hasOwnProperty(key)) {
-                //duplicate the item
-                let olditem = old.items[key];
-                let item = new ItemVM();
-                for (const key2 in olditem) {
-                    if (olditem.hasOwnProperty(key2)) {
-                        item[key2] = olditem[key2];
-                    }
-                }
-                lib.items[key] = item;
-            }
-        }
+    //     //duplicate the items list
+    //     lib.items = [];
+    //     for (const key in old.items) {
+    //         if (old.items.hasOwnProperty(key)) {
+    //             //duplicate the item
+    //             let olditem = old.items[key];
+    //             let item = new ItemVM();
+    //             for (const key2 in olditem) {
+    //                 if (olditem.hasOwnProperty(key2)) {
+    //                     item[key2] = olditem[key2];
+    //                 }
+    //             }
+    //             lib.items[key] = item;
+    //         }
+    //     }
 
-        return lib;
-    }
+    //     return lib;
+    // }
 
     /*
     saveChange(item: Item, field: string) {
@@ -375,10 +377,10 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
                     after = " ";
                 after = after.replace(/&lt;/g, "<");
                 after = after.replace(/&gt;/g, ">");
-                
+
                 let values = {id: this.item.id};
                 values[field] = after;
-                
+
                 //this.changedItemField.emit(values);
 
                 //save to db
@@ -393,7 +395,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
                     //this.library = this.refreshLibrary(this.library);
                     //this.item = this.library.items.find(i => i.id == this.item.id);
-                    
+
                     //test revert the value
                     //this.item[field] = before;
                 },
@@ -422,9 +424,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
                     fieldNamesOfChanges.forEach(fieldName => {
                         const before = item[fieldName];
                         const after = changes[fieldName];
-    
+
                         console.log("changed " + fieldName + " from \"" + before + "\" to \"" + after + "\"");
-                        
+
                         // update the item with the successful change
                         item[fieldName] = after;
                     });
@@ -441,7 +443,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     moreClicked(key: string) {
         if (key == MoreKeys.Duplicate) {
             // Don't disable menu since duplicate is similar to add and not destructive
-            this.itemDuplicated.emit({ itemRow: this.itemRow, item: this.item });
+            if (this.itemRow && !this.itemRow.hasErrors) {
+                this.itemDuplicated.emit({ itemRow: this.itemRow, item: this.item });
+            }
         } else if (key == MoreKeys.Delete) {
             this.item.pendingDelete = true;
             this.menuItems[0].disabled = this.menuItems[1].disabled = true;
@@ -469,6 +473,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
     itemWasCreated() {
         this.menuItems[0].visible = true;
+        this.item.isNewlyAdded = true;
     }
 
     // looks like we will be gwtting rid of this and use the service at the source of the change instaed
@@ -488,28 +493,29 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     // delete(itemRow.item.costs[costType.code]);
 
     //  // TODO save the change to persist
-    //  alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+    //  alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`);
     //  this.applyCostItemsChange(itemRow);
 
     //  this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
     //}
 
-    private applyCostItemsChange(itemRow: ItemRow) {
-        // const costCenters = itemRow.collections.costCenters;
-        // //const costItems = [];
-        // //Object.keys(itemRow.item.costs).forEach(key => {
-        // //    costItems.push(itemRow.item.costs[key]);
-        // //});
+    // Uncomment if needed
+    // private applyCostItemsChange(itemRow: ItemRow) {
+    //     // const costCenters = itemRow.collections.costCenters;
+    //     // //const costItems = [];
+    //     // //Object.keys(itemRow.item.costs).forEach(key => {
+    //     // //    costItems.push(itemRow.item.costs[key]);
+    //     // //});
 
-        // // TODO: this is a temp  solution
-        // if (costCenters && costCenters.length) {
-        //     itemRow.collections.costCenters.forEach( cc => {
-        //         itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
-        //     });
-        // }
+    //     // // TODO: this is a temp  solution
+    //     // if (costCenters && costCenters.length) {
+    //     //     itemRow.collections.costCenters.forEach( cc => {
+    //     //         itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
+    //     //     });
+    //     // }
 
-        this.itemRow.loadItemRowCostItems();//costItems);
-    }
+    //     this.itemRow.loadItemRowCostItems();//costItems);
+    // }
 
     itemFieldChanged(itemRow: ItemRow, change: object) {
         //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
@@ -534,16 +540,17 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         }
     }
 
-    wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
-        itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
-        // just one idea of how to pass this info back
-        const wbsesFieldName = nameof<Item>("wbses");
-        const values = {};
-        const assign = {};
-        assign[wbsItem.wbsType.code] = wbsItem;
-        values[wbsesFieldName] = assign;
-        this.fieldChanged.emit({ itemRow: itemRow, item: itemRow.item, values: values });
-    }
+    // Uncomment if needed
+    // wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
+    //     itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
+    //     // just one idea of how to pass this info back
+    //     const wbsesFieldName = nameof<Item>("wbses");
+    //     const values = {};
+    //     const assign = {};
+    //     assign[wbsItem.wbsType.code] = wbsItem;
+    //     values[wbsesFieldName] = assign;
+    //     this.fieldChanged.emit({ itemRow: itemRow, item: itemRow.item, values: values });
+    // }
 
     onMouseEnter() {
         if (!this.isExpanded)

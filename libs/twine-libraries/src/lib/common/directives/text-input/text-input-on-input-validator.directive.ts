@@ -28,7 +28,7 @@ export class TextInputOnInputValidatorDirective extends  TextInputValidatorBase 
    */
   @Input("text-input-on-input-validator") 
   set validator(value: (value: string) => string | undefined) {
-    this.validator = value;
+    this._validator = value;
   }
 
   @HostListener("input") onInput() {

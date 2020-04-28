@@ -9,6 +9,7 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
+  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -20,7 +21,7 @@
     "jobNameIsRequired": "Job name is required",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
-    "idNumberJob": "ID number for job (optional)",
+    "idNumberJob": "ID number for job",
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
     "scheduleItems": "Schedule Items",
@@ -56,7 +57,12 @@
     "createFirstEstimate": "Create your first estimate",
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
     "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
-    "loggingOut": "Logging Out..."
+    "loggingOut": "Logging Out...",
+    "estimateIdRequired": "Estimate ID is required",
+    "noTransferButton": "Don't transfer",
+    "transferButton": "Transfer",
+    "contractManagementTransfer": "Contract Management transfer",
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
   },
   "menu": {
     "drawings": "Drawings",
@@ -65,6 +71,7 @@
     "summary": "Summary",
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
+    "itemManager": "Item Manager",
     "menu": "Menu",
     "estimateSetup": "Estimate Setup",
     "scheduleItems": "Schedule Items"
@@ -81,6 +88,7 @@
     "laborGreater": "Labour must be a value of 0.0 or greater",
     "laborNumber": "Labour must be a number",
     "laborARequiredValue": "Labour is a required value",
+    "template": "Hello,\n\nI would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.\n\nPlease contact me if you have any questions,\n\n{{name}}\n\n{{email}}",
     "warningBox": {
       "viewDetails": "View Details",
       "hideDetails": "Hide Details",
@@ -119,7 +127,9 @@
       "itemSelected": "item(s) selected",
       "deselectAll": "deselect all",
       "applyDiscount": "Apply discount multiplier to",
-      "item": "item(s)"
+      "item": "item(s)",
+      "downloadSelectedItems": "Download Selected Items",
+      "downloadBom": "Download BOM"
     },
     "priceUpdate": {
       "pricingUpdate": "Pricing Update",
@@ -128,6 +138,39 @@
       "updateAvailable": "Update Available:",
       "upToDate": "Prices are up to date.",
       "updateFailed": "Pricing update has failed."
+    },
+    "sendQuote": {
+      "quoteNameRequired": "Quote name is required",
+      "quoteNameExists": "There is already a quote with that name",
+      "estimatorName": "Estimator Name",
+      "estimatorNameRequired": "Estimator name is required",
+      "estimatorEmail": "Estimator Email",
+      "estimatorEmailRequired": "Estimator email is required",
+      "estimatorEmailInvalid": "Estimator email must be a valid email address",
+      "vendor": "Vendor",
+      "company": "Company",
+      "email": "Email",
+      "send": "Send",
+      "item": "item",
+      "items": "items",
+      "message": "Message",
+      "cancel": "Cancel",
+      "sendQuote": "Send Quote",
+      "vendorCompanyRequired": "Vendor company is required",
+      "vendorEmailRequired": "Vendor email is required",
+      "vendorEmailInvalid": "Vendor email must be a valid email address",
+      "addAnotherVendor": "Add another vendor",
+      "selectedForQuote": "selected for quote",
+      "vendorQuote": "Vendor Quote",
+      "multipleQuotes": "Multiple Quotes",
+      "appearsInMultiQuotes": "This item appears in multiple quotes",
+      "noVendor": "No vendor",
+      "noQuoteRequest": "No quote request",
+      "sendForQuote": "Send for quote",
+      "additionalAttachments" : "Additional Attachments",
+      "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
+      "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
   },
   "drawings": {
@@ -144,7 +187,8 @@
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
-    "amp": "Account Management"
+    "amp": "Account Management",
+    "contractManagement": "Contract Management"
   },
   "systems": {
     "title": "Define your systems",
@@ -204,7 +248,8 @@
     "loadError": "Schedule items could not be loaded",
     "saveError": "Schedule item could not be saved",
     "exportScheduleItems": "Export schedule items",
-    "enterOrTabToCreate": "Enter or tab to create"
+    "enterOrTabToCreate": "Enter or tab to create",
+    "nextSystems": "Next: Systems"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -235,7 +280,7 @@
       "factoredHours": "Factored Hours",
       "review": "Review",
       "useToAverageCrewRate": "Use this table to enter your average crew rate per man hour.",
-      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. TruEst will calculate your average rate per man hour based on this crew mix.",
+      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. This shall be used to calculate your average rate per man hour based on this crew mix.",
       "rateTable": "Rate table",
       "averageCrewRate": "Average crew rate",
       "calculatedCrewRate": "Calculated crew rate",
@@ -472,7 +517,40 @@
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",
-    "description": "This impacts the way that you will be using TruEst.",
+    "description": "This setting ensures that items specific to your region are available for your estimates.",
     "validationMessage": "You need to select a region before starting!"
+  },
+  "itemManager": {
+    "loadError": "Managed items could not be loaded",
+    "saveError": "Managed item could not be saved",
+    "editError": "Managed item could not be edited",
+    "addNew": "Add New",
+    "addNewFolder": "Add New Folder",
+    "addNewItemList": "Add New Item List",
+    "editFolder": "Edit Folder",
+    "editItemList": "Edit Item List",
+    "editFolderName": "Edit Folder Name",
+    "editItemListName": "Edit Item List Name",
+    "folder": "Folder",
+    "itemList": "Item List",
+    "folderName": "Folder Name",
+    "itemListName": "Item List Name",
+    "addFolder": "Add Folder",
+    "addItemList": "Add Item List",
+    "folders": "Folders",
+    "lists": "Lists",
+    "backToEstimates": "Back to Estimates",
+    "itemManager": "Item Manager"
+  },
+  "sidebar": {
+    "itemLibrary": "Item Library",
+    "assemblyLibrary": "Assembly Library",
+    "takeoffLists": "Takeoff Lists"
+  },
+  "eula": {
+    "decline": "Decline",
+    "accept": "Accept",
+    "tosTitle": "Terms of Service",
+    "tosSubtitle": "You must agree to the terms of service to use this product."
   }
 }

@@ -1,9 +1,11 @@
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
+import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/data-models/estimate-models';
+import { watch } from 'rxjs-watcher';
 
 
 @Component({
@@ -37,7 +39,10 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   index: number;
   
   ngOnInit() {
-    this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
+    this.closeoutFacade.finalPricing$.pipe(
+      takeWhile(() => this.alive),
+      watch('final pricing', 500)
+      ).subscribe(x=>{
         //making copy so component values are immutable and redux takes care of state change
         //without the if, page gets f12 errors
         if(x){

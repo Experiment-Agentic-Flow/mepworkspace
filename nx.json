@@ -21,12 +21,9 @@
       "tags": []
     },
     "takeoff": {
-      "tags": []
+      "tags": ["scope:shared", "type:feature"]
     },
     "drawings": {
-      "tags": []
-    },
-    "ticksheet": {
       "tags": []
     },
     "persist": {
@@ -120,6 +117,24 @@
       "tags": []
     },
     "designsuite-libraries": {
+      "tags": []
+    },
+    "estimate-models": {
+      "tags": []
+    },
+    "item-manager": {
+      "tags": []
+    },
+    "symbol-points": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "livecountcustomelements": {
+      "tags": ["custom-elements"]
+    },
+    "work-breakdown-structures": {
+      "tags": []
+    },
+    "teklalicense": {
       "tags": []
     }
   }

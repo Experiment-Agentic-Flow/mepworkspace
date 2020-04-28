@@ -38,42 +38,47 @@ export class ToastService {
     }
   }
 
-  info(msg: string) {
+  info(msg: string, id: string = 'toastInfo', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'info';
-    this.messageOptions.elementAttr.id = 'toastInfo';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
     notify(this.messageOptions);
     console.log(msg);
   }
 
-  error(msg: string) {
+  error(msg: string, id: string = 'toastInfo', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'error';
-    this.messageOptions.elementAttr.id = 'toastError';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
     notify(this.messageOptions);
     console.error(msg);
   }
 
-  success(msg: string) {
+  success(msg: string, id: string = 'toastSuccess', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'success';
-    this.messageOptions.elementAttr.id = 'toastSuccess';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
     notify(this.messageOptions);
     console.log(msg);
   }
 
-  warning(msg: string) {
+  warning(msg: string, id: string = 'toastWarning', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'warning';
-    this.messageOptions.elementAttr.id = 'toastWarning';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
     notify(this.messageOptions);
     console.warn(msg);
   }
 
-  custom(msg: string) {
+  custom(msg: string, id: string = 'toastCustom', duration: number = 2000) {
     this.messageOptions.message = msg;
     this.messageOptions.type = 'custom';
-    this.messageOptions.elementAttr.id = 'toastCustom';
+    this.messageOptions.elementAttr.id = id;
+    this.messageOptions.displayTime = duration;
     notify(this.messageOptions);
     console.warn(msg);
   }

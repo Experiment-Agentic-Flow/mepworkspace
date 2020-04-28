@@ -1,26 +1,45 @@
 import { browser, by, ExpectedConditions, protractor } from 'protractor';
-import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable } from '../../../libs/common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilUrlContains } from '../../../libs/common/utils/browser-wait-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export class SecondaryNavigationPage {
+    truestLogo = browser.element(by.id('logo'));
     estimateLink = browser.element(by.id('btnBackEstimates'));
-    drawingsLink = browser.element(by.css('[data-test="drawings-link"]'));
-    systemsLink = browser.element(by.css('[data-test="systems-link"]'));
-    takeoffLink = browser.element(by.css('[data-test="takeoff-link"]'));
-    summaryLink = browser.element(by.css('[data-test="summary-link"]'));
-    closeoutLink = browser.element(by.css('[data-test="closeout-link"]'));
+    drawingsLink = browser.element(by.id('Drawings'));
+    scheduleItemsLink = browser.element(by.id('Schedule Items'));
+    systemsLink = browser.element(by.id('Systems'));
+    takeoffLink = browser.element(by.id('takeoff-link'));
+    summaryLink = browser.element(by.id('summary-link'));
+    closeoutLink = browser.element(by.id('closeout-link'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
-    estimateSetUpLink = browser.element(by.id('Estimate Setup'));
+    //estimateSetUpLink = browser.element(by.id('Estimate Setup')); This is now changed as below
+    estimateSetUpLink = browser.element(by.id('estimate-setup-link'));
     navigationLinkTexts = browser.element.all(by.css('.btn-link'));
 
-    async isEstimateSetUpLinkDisplayed() {
+    async isTruEstLogoDisplayed(): Promise<boolean> {
+        return await this.truestLogo.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async getBrowserTitle(): Promise<string> {
+        return await browser.getTitle();
+    }
+
+    async isEstimateSetUpLinkDisplayed(): Promise<boolean> {
         return await this.estimateSetUpLink.isDisplayed().then(() => {
             return true;
         }, () => {
             return false;
         })
+    }
 
+    async clickEstimateSetupLink(): Promise<void> {
+        await this.estimateSetUpLink.click();
+        await browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/', 120000);
     }
 
     async clickSummaryLink() {
@@ -35,13 +54,15 @@ export class SecondaryNavigationPage {
     }
 
     async clickDrawingsLink() {
+        await this.clickEstimateSetupLink();
         await this.drawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + 'estimate-setup/drawings', 120000);
     }
 
     async clickSystemsLink() {
+        await this.clickEstimateSetupLink();
         await this.systemsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/systems', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + 'estimate-setup/systems', 120000);
     }
 
     async clickTakeoffLink() {
@@ -57,7 +78,7 @@ export class SecondaryNavigationPage {
         await browserWaitUntilUrlIs(browser.baseUrl + '/closeout', 120000);
     }
 
-    async getNavigationLinkTexts():Promise<any>{
+    async getNavigationLinkTexts(): Promise<any> {
         return await this.navigationLinkTexts.getText();
     }
 }

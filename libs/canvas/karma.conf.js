@@ -10,7 +10,14 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/canvas')
+      dir: join(__dirname, '../../coverage/libs/canvas'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          branches: 43,
+          functions: 70,
+        }
+      }
     }
   });
 };

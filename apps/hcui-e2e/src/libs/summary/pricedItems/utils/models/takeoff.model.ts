@@ -1,3 +1,5 @@
+import { LaborUnits } from "@hcworkspace/data-models/estimate-models";
+
 export interface AuditView {
   id: string;
   itemId: string;
@@ -49,5 +51,6 @@ export class Takeoff {
   picklistName?: string;
   drawingName?: string;
   changedNetPrice?: number;
-  changedDiscountMultiplier?: number
+  changedDiscountMultiplier?: number;
+  laborUnits: LaborUnits;
 }

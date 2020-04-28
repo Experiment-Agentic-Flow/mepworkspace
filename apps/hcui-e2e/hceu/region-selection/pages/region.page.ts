@@ -12,6 +12,7 @@ export class RegionPage {
   regionDropDown = browser.element(by.css('[role="combobox"]'));
   continueButton = browser.element(by.id("btnSelectRegion"));
   regionPlaceholder = browser.element(by.css(".dx-placeholder"));
+  regionDescriptionTextMessage = browser.element(by.css("#region h5"));
   getAllRegionOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
 
   async selectRegion(region: Region): Promise<void> {
@@ -34,6 +35,10 @@ export class RegionPage {
 
   async clickContinueButton(): Promise<void> {
     await this.continueButton.click();
+  }
+
+  async getRegionDescriptionTextMessage(): Promise<string> {
+    return await this.regionDescriptionTextMessage.getText();
   }
 
   async getRegionPlaceHolderText(): Promise<string> {

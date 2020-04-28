@@ -1,4 +1,4 @@
-import { DataType } from 'wijmo/wijmo';
+import { DataType } from '@grapecity/wijmo';
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 
@@ -74,5 +74,9 @@ export class FieldUtils {
             key += costTypeCode;
         
         return key;
-    }    
+    }
+    
+    static splitCostKey(key: string) {
+        return key.split("@");
+    }
 }

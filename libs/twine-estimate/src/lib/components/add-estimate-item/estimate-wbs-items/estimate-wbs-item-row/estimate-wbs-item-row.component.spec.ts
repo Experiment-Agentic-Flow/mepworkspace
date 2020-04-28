@@ -1,14 +1,12 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsItemRowComponent } from './estimate-wbs-item-row.component';
-import { Key } from 'wijmo/wijmo';
-import { WbsDto } from '../../../../../../../../apps/twineui/src/app/dto/wbs';
-import { EstimateWbsItem } from '../../add-estimate-item';
+import { Key } from '@grapecity/wijmo';
+import { AddEstimateWbsItem } from '../../../../models/estimate-model';
 
 describe('EstimateWbsItemRowComponent', () => {
   let component: EstimateWbsItemRowComponent;
   let fixture: ComponentFixture<EstimateWbsItemRowComponent>;
-  let wbs = new EstimateWbsItem();
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -19,8 +17,13 @@ describe('EstimateWbsItemRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateWbsItemRowComponent);
     component = fixture.componentInstance;
+    component.wbs = new AddEstimateWbsItem();
+    component.wbs.code = "2000";
+    component.wbs.name = "Concrete Materials";
+    fixture.detectChanges();    
+    component.setWbs = undefined;
     fixture.detectChanges();
-    component.wbs = new EstimateWbsItem();
+    component.setWbs = new AddEstimateWbsItem();
   });
 
   it('should create', () => {
@@ -43,6 +46,10 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   it('should validate onKeyUp Expand or collapse', () => {
+    component.onKeyupExpandOrCollapse({ keyCode: Key.Up } as KeyboardEvent);
+    component.onExpandOrCollapseClick();
+    fixture.detectChanges();
+
     component.onKeyupExpandOrCollapse({ keyCode: Key.Enter } as KeyboardEvent);
     component.onExpandOrCollapseClick();
     expect(component.onExpandOrCollapseClick).toBeTruthy();
@@ -55,17 +62,36 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   it('should validate onKeyUp Expand or collapse 1', () => {
+    component.wbs = new AddEstimateWbsItem();
+    component.wbs.workBreakDownTypeId = '12345';
+    component.leafWbsHierarchyId = '1234';
+    component.rowClicked();
+    expect(component.wbs.workBreakDownTypeId).not.toEqual(component.leafWbsHierarchyId);
+    fixture.detectChanges();
+
+    component.wbs = new AddEstimateWbsItem();
+    component.wbs.workBreakDownTypeId = '1234';
+    component.leafWbsHierarchyId = '1234';
+    component.rowClicked();
+    AddEstimateWbsItem.wbsItem.next(component.wbs);
+    expect(component.wbs.workBreakDownTypeId).toEqual(component.leafWbsHierarchyId);
+
+    const spy= spyOn(component, 'rowClicked');
+    component.onKeyupRowClicked({ keyCode: Key.Up } as KeyboardEvent);
+    expect(spy).not.toHaveBeenCalled();
+
     component.onKeyupRowClicked({ keyCode: Key.Enter } as KeyboardEvent);
-    // component.rowClicked();
+    expect(spy).toHaveBeenCalled();
     fixture.detectChanges();
 
     component.onKeyupRowClicked({ keyCode: Key.Space } as KeyboardEvent);
-    // component.rowClicked();
+    expect(spy).toHaveBeenCalled();
     fixture.detectChanges();
   });
 
   it('should check background color', () => {
-    let wbs = new EstimateWbsItem();
+    let wbs = new AddEstimateWbsItem();
+    wbs.isSelected = true;
     wbs.levelNo = 1;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#E0E0E0');
@@ -87,5 +113,20 @@ describe('EstimateWbsItemRowComponent', () => {
     wbs.levelNo = 7;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#FBFAFA');
+  });
+
+  it('should check getRowBackroundColor', () => {
+    component.focused = true;
+    component.hovered = false;
+    component.getRowBackroundColor();
+    expect(component.focused).toBeTruthy()
+
+    component.wbs = new AddEstimateWbsItem();
+    component.wbs.isSelected = true;
+    component.wbs.levelNo = 1;
+    component.focused = false;
+    component.hovered = false;
+    component.getRowBackroundColor();
+    expect(component.hovered).toBeFalsy();
   });
 });

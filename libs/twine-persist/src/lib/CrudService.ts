@@ -7,16 +7,8 @@ export class CrudService {
   // serviceUri: Value like "http://localhost:49792" to be injected from config svc, for given type (and its related ones like item to library)
   // area: E.g. libraries. Must match of controller's
   constructor(serviceUri: string, area: string, protected client: HttpClient) {
-    // TODO: Remove when no longer offline
-    if (serviceUri.startsWith("api")) {
-      // Existing stuff w/o using persist
-      this.apiUri = serviceUri;
-    }
-    else {
-      // TODO: Move costlibraries to micro services in case they have different URI
-      this.apiUri = `${serviceUri}/${area}`;
-    }
-    //console.log(`CrudService: apiUri=${this.apiUri}`);
+    // TODO: Move costlibraries to micro services in case they have different URI
+    this.apiUri = `${serviceUri}/${area}`;
   }
 
   // TODO: (ED - 061619)  The generic type parameter really should be on the class, not the method.
@@ -49,9 +41,10 @@ export class CrudService {
     return this.getRequest<T>(`${id}/restore`);
   }
 
-  duplicate<T>(id: string): Observable<T> {
-    return this.getRequest<T>(`${id}/duplicate`);
-  }
+  // We can uncomment when this need
+  // duplicate<T>(id: string): Observable<T> {
+  //   return this.getRequest<T>(`${id}/duplicate`);
+  // }
 
   // CRUD impl. (asynchrounous)
   protected getRequest<T>(requestTarget: string): Observable<T> {

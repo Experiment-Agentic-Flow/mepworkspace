@@ -48,11 +48,11 @@ describe("Blank WBS name validations", () => {
     expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(7);
   });
 
-  it("Test06 - Make sure that the required field error is still retained with the WBS name field", async () => {
+  it("Test06 - Make sure that the required field error is still retained with the WBS name field even after accessing some other components in the page", async () => {
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test07 - Create button should remain to be in disabled state", async () => {
+  it("Test07 - Create button should remain to be in disabled state until the user clears the mandatory field error message", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 

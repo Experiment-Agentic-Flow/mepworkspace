@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SubContractorsPricingModel } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
+import { SubContractorsPricingModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-finalsubcontractor',

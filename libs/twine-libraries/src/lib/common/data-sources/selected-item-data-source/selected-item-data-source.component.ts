@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from "@angular/core";
-import { format } from "wijmo/wijmo";
+import { format } from "@grapecity/wijmo";
 
 /**
  * Represents a data source that maintains a current selected item.

@@ -31,7 +31,7 @@ describe("WBS Levels - Duplicate check", () => {
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(3)).toBe(true);
   });
 
-  it("Test02 - Verify the number of duplicate WBS level errors", async () => {
+  it("Test02 - Verify the number of duplicate WBS level errors - Case 4", async () => {
     expect(await wbsCreationPage.getWBSLevelNameDuplicateErrorsCount()).toEqual(2);
   });
 
@@ -45,7 +45,7 @@ describe("WBS Levels - Duplicate check", () => {
     expect(await wbsCreationPage.getWBSLevelNameValue(0)).toBe(jsonWBSCreationData.expectedText.defaultWBSLevelNames[0]);
   });
 
-  it("Test05 - Verify the number of duplicate WBS level errors", async () => {
+  it("Test05 - Verify the number of duplicate WBS level errors - Case 5", async () => {
     expect(await wbsCreationPage.getWBSLevelNameDuplicateErrorsCount()).toEqual(1);
   });
 
@@ -53,7 +53,7 @@ describe("WBS Levels - Duplicate check", () => {
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(3)).toBe(true);
   });
 
-  it("Test07 - Create button should remain to be in the disabled state", async () => {
+  it("Test07 - Create button should remain to be in the disabled state even when user clears one of the duplicate WBS level name error", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
@@ -67,11 +67,11 @@ describe("WBS Levels - Duplicate check", () => {
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(1)).toBe(true);
   });
 
-  it("Test10 - Verify the number of duplicate WBS level errors", async () => {
+  it("Test10 - Verify the number of duplicate WBS level errors - Case 6", async () => {
     expect(await wbsCreationPage.getWBSLevelNameDuplicateErrorsCount()).toEqual(1);
   });
 
-  it("Test11 - Create button should remain to be in the disabled state", async () => {
+  it("Test11 - Create button should remain to be in the disabled state when the user enters case insensitive values for the duplicated WBS level name", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 

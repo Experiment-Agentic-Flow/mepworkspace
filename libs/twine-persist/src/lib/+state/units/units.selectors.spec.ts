@@ -49,87 +49,85 @@ describe('Units Selectors', () => {
     };
   });
 
-  describe('Units Selectors', () => {
-    it('getAllUnits() should return the list of Units', () => {
-      let results = unitsQuery.getAllUnits(storeState);
-      const selId = getUnitsId(results[1]);
+  it('getAllUnits() should return the list of Units', () => {
+    let results = unitsQuery.getAllUnits(storeState);
+    const selId = getUnitsId(results[1]);
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+    expect(results.length).toBe(3);
+    expect(selId).toBe('PRODUCT-BBB');
 
-      storeState = {
-        units: {
-          ...storeState.units,
-          loaded: false
-        }
+    storeState = {
+      units: {
+        ...storeState.units,
+        loaded: false
       }
-      results = unitsQuery.getAllUnits(storeState);
+    }
+    results = unitsQuery.getAllUnits(storeState);
 
-      expect(results.length).toBe(0);
-    });
+    expect(results.length).toBe(0);
+  });
 
-    it("getLoaded() should return the current 'loaded' status", () => {
-      const result = unitsQuery.getLoaded(storeState);
+  it("getLoaded() should return the current 'loaded' status", () => {
+    const result = unitsQuery.getLoaded(storeState);
 
-      expect(result).toBe(true);
-    });
+    expect(result).toBe(true);
+  });
 
-    it("getUnitsError() should return the current 'error' storeState", () => {
-      const result = unitsQuery.getUnitsError(storeState);
+  it("getUnitsError() should return the current 'error' storeState", () => {
+    const result = unitsQuery.getUnitsError(storeState);
 
-      expect(result).toBe(ERROR_MSG);
-    });
+    expect(result).toBe(ERROR_MSG);
+  });
 
-    it("getDeletedUnit() should return the current 'deletedUnitId' storeState", () => {
-      let result = unitsQuery.getDeletedUnit(storeState);
-      expect(result).toBeUndefined();
-      storeState = {
-        units: {
-          ...storeState.units,
-          deletedUnitId: '2'
-        }
+  it("getDeletedUnit() should return the current 'deletedUnitId' storeState", () => {
+    let result = unitsQuery.getDeletedUnit(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      units: {
+        ...storeState.units,
+        deletedUnitId: '2'
       }
-      result = unitsQuery.getDeletedUnit(storeState);
-      expect(result).toBe('2');
-    });
+    }
+    result = unitsQuery.getDeletedUnit(storeState);
+    expect(result).toBe('2');
+  });
 
-    it("getRestoredUnit() should return the current 'restoreUnitId' storeState", () => {
-      let result = unitsQuery.getRestoredUnit(storeState);
-      expect(result).toBeUndefined();
-      storeState = {
-        units: {
-          ...storeState.units,
-          restoredUnitId: '2'
-        }
+  it("getRestoredUnit() should return the current 'restoreUnitId' storeState", () => {
+    let result = unitsQuery.getRestoredUnit(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      units: {
+        ...storeState.units,
+        restoredUnitId: '2'
       }
-      result = unitsQuery.getRestoredUnit(storeState);
-      expect(result).toBe('2');
-    });
+    }
+    result = unitsQuery.getRestoredUnit(storeState);
+    expect(result).toBe('2');
+  });
 
-    it("getCreatedId() should return the current 'createdId' storeState", () => {
-      let result = unitsQuery.getCreatedId(storeState);
-      expect(result).toBeUndefined();
-      storeState = {
-        units: {
-          ...storeState.units,
-          createdId: storeState.units.list[1].id
-        }
+  it("getCreatedId() should return the current 'createdId' storeState", () => {
+    let result = unitsQuery.getCreatedId(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      units: {
+        ...storeState.units,
+        createdId: storeState.units.list[1].id
       }
-      result = unitsQuery.getCreatedId(storeState);
-      expect(result).toBe('PRODUCT-BBB');
-    });
+    }
+    result = unitsQuery.getCreatedId(storeState);
+    expect(result).toBe('PRODUCT-BBB');
+  });
 
-    it("getCreated() should return the current 'created' storeState", () => {
-      let result = unitsQuery.getCreated(storeState);
-      expect(result).toBeUndefined();
-      storeState = {
-        units: {
-          ...storeState.units,
-          created: storeState.units.list[0]
-        }
+  it("getCreated() should return the current 'created' storeState", () => {
+    let result = unitsQuery.getCreated(storeState);
+    expect(result).toBeUndefined();
+    storeState = {
+      units: {
+        ...storeState.units,
+        created: storeState.units.list[0]
       }
-      result = unitsQuery.getCreated(storeState);
-      expect(result.id).toBe('1');
-    });
+    }
+    result = unitsQuery.getCreated(storeState);
+    expect(result.id).toBe('1');
   });
 });

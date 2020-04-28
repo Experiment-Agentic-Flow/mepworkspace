@@ -1,7 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
-
 import { SettingsService } from './settings.service';
-import { KEY_BINDING_ACTION } from '@hcworkspace/canvas';
+import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 
 describe('SettingsService', () => {

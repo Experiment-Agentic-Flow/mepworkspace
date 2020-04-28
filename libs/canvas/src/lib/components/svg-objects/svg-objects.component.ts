@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CanvasCommand, COMMAND } from '../../models/canvasCommand';
 import { ToolsService } from '../../services/tools.service';
+import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 
 @Component({

@@ -1,40 +1,42 @@
 import { browser, by, protractor, ElementFinder, ExpectedConditions } from 'protractor';
 import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
-import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
-import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
-import { ProjectMembersComponent } from 'apps/oldtwine/src/app/estimating/ProjectMembersComponent';
 
 export class EstimatesPage {
     static pageUrl = browser.baseUrl + '/estimates';
 
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
     createEstimateButton = browser.element(by.id('estimate-create-button'));
-    estimateFilterBox = browser.element(by.id('estimate-filter-box'));
-    estimateFilterInput = this.estimateFilterBox.element(by.className('dx-texteditor-input'));
-    dropDownMenuLink = browser.element(by.id('dropdownMenuLink'));
-    dropDownMenuPopup = browser.element(by.css('[aria-labelledby="dropdownMenuLink"]'));
-    deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
+    private estimateFilterBox = browser.element(by.id('estimate-filter-box'));
+    private estimateFilterInput = this.estimateFilterBox.element(by.className('dx-texteditor-input'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
     selectedEstimateName = browser.element(by.id('estimate-name-header')).element(by.css('[data-test="selected-estimate-name"]'));
     labourUnitsDropDown = browser.element(by.css(".dx-selectbox"));
     measurementUnitsRadioButtons = browser.element(by.css(".dx-radiogroup"));
+    estimateStatus = browser.element(by.id("edit-status"));
+    estimateStatusDraft = browser.element.all(by.css(".custom-status")).get(0);
+    estimateStatusPending = browser.element.all(by.css(".custom-status")).get(1);
+    estimateStatusLost = browser.element.all(by.css(".custom-status")).get(2);
+    estimateStatusWon = browser.element.all(by.css(".custom-status")).get(3);
+    estimateTransferButton = browser.element(by.css(".transfer-button"));
+    estimateDontTransferButton = browser.element(by.css(".no-transfer-button"));
+    estimateTransferPopUpMessage = browser.element(by.css(".transfer-message"));
+    estimateTransferPopUpTitle = browser.element(by.css(".title-popup"));
 
     getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]')) };
     getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
     getEstimateMenuLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink')) }
     getDeleteEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]')) }
     getEditEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('editEstimateKebabMenu')) }
+    getDuplicateEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('copyEstimateKebabMenu')) }
     getImageElementDisplayedOnEstimateCard(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('img')) }
+    getEstimateStatusLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[aria-label="spindown"]')) }
+    getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.dx-button-text')).getText() }
 
-    async navigate(): Promise<void> {
-        await browser.get(EstimatesPage.pageUrl);
-        await this.hasPageLoaded();
-    }
-
-    async hasPageLoaded() {
+    private async hasPageLoaded() {
         const ec = browser.ExpectedConditions;
         await browser.wait(ec.or(
             ec.visibilityOf(this.createYourFirstEstimateButton),
@@ -42,12 +44,66 @@ export class EstimatesPage {
         ), 20000)
     }
 
+    async navigate(): Promise<void> {
+        await browser.get(EstimatesPage.pageUrl);
+        await this.hasPageLoaded();
+    }    
+
     async isSelectedEstimateNameDisplayed(): Promise<boolean> {
         return this.selectedEstimateName.isDisplayed().then(() => {
             return true;
         }, () => {
             return false;
         })
+    }
+
+    async isEstimateStatusDisplayed(): Promise<boolean> {
+        return this.estimateStatus.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isEstimateTransferPopUpDisplayed(): Promise<boolean> {
+        return this.estimateTransferPopUpMessage.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async clickEstimateTransferButton(): Promise<void> {
+        await browserWaitUntilVisibilityOf(this.estimateTransferPopUpTitle, 1000);
+        await this.estimateTransferButton.click();
+    }
+
+    async clickEstimateDontTransferButton(): Promise<void> {
+        await browserWaitUntilVisibilityOf(this.estimateTransferPopUpTitle, 1000);
+        await this.estimateDontTransferButton.click();
+    }
+
+    async clickEstimateStatusOptions(estimateName): Promise<void> {
+        await this.getEstimateStatusLinkElement(estimateName).click();
+    }
+
+    async setEstimateStatusOptions(estimateStatus): Promise<void> {
+        switch(estimateStatus){
+            case 'Submitted':
+                await this.estimateStatusPending.click();
+            break;
+            case 'Pending':
+                await this.estimateStatusPending.click();
+            break;
+            case 'Lost':
+                await this.estimateStatusLost.click();
+            break;
+            case 'Won':
+                await this.estimateStatusWon.click();
+            break;
+            default:
+                await this.estimateStatusDraft.click();
+        }
     }
 
     async isConstructionHelmetDisplayed(estimateName): Promise<boolean> {
@@ -58,6 +114,14 @@ export class EstimatesPage {
 
     async getImageUrlOnEstimateCard(estimateName): Promise<string> {
         return await this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src');
+    }
+
+    private async isEstimateCardDisplayed(estimateCard: ElementFinder): Promise<boolean> {
+        return await estimateCard.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        });
     }
 
     async getDisplayedEstimateNames(): Promise<string[]> {
@@ -73,14 +137,6 @@ export class EstimatesPage {
         return displayedEstimatesNames;
     }
 
-    async isEstimateCardDisplayed(estimateCard: ElementFinder): Promise<boolean> {
-        return await estimateCard.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false;
-        });
-    }
-
     async getDisplayedEstimateCount(): Promise<number> {
         const displayedEstimates = await this.getDisplayedEstimateNames();
         return displayedEstimates.length;
@@ -92,6 +148,10 @@ export class EstimatesPage {
 
     async clickEditEstimate(estimateName): Promise<void> {
         await this.getEditEstimateButtonElement(estimateName).click();
+    }
+
+    async clickDuplicateEstimate(estimateName): Promise<void> {
+        await this.getDuplicateEstimateButtonElement(estimateName).click();
     }
 
     async inputTextInEstimateSearchBox(searchText, sendEnterKey: boolean = false): Promise<void> {
@@ -150,5 +210,16 @@ export class EstimatesPage {
         }, () => {
             return false;
         })
+    }
+
+    async isEstimateDisplayed(estimateName): Promise<boolean> {
+        const estimates = [];
+        const allEstimateNames = await this.getAllEstimateNameElements();
+        const noOfEstimates = allEstimateNames.length;
+        for (let estimateNamesIndex = 0; estimateNamesIndex < noOfEstimates; estimateNamesIndex++) {
+            const estName = await this.getAllEstimateNameElements().get(estimateNamesIndex).getText();
+            estimates.push(estName);
+        }
+        return estimates.includes(estimateName) === true ? true : false;
     }
 }

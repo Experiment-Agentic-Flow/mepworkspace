@@ -50,9 +50,10 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
           }
         }
 
-        if (physicalDrawings.length > 0) {
-          return physicalDrawings[0].id
-        }
+        //if physical drawing has been selected they may have takeoff on "no drawing"
+        // if (physicalDrawings.length > 0) {
+        //   return physicalDrawings[0].id
+        // }
 
         return estimateId;
       }));

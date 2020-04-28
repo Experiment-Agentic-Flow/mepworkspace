@@ -23,11 +23,13 @@ export enum SystemwbsesActionTypes {
   DeleteWbsType = '[Wbs] Delete WbsType',
   WbsTypeDeleted = '[Wbs] WbsType Deleted',
   WbsTypeDeleteError = '[Wbs] WbsType Delete Error',
-  ClearUpdatedWbsType = '[Wbs] Clear Updated WbsType'
+  ClearUpdatedWbsType = '[Wbs] Clear Updated WbsType',
+  ClearSystemwbsesState = '[SystemWbses] Clear Systemwbses State'
 }
 
 export class LoadSystemwbses implements Action {
   readonly type = SystemwbsesActionTypes.LoadSystemwbses;
+  constructor(public payload: string = 'parent') {}
 }
 
 export class SystemwbsesLoadError implements Action {
@@ -112,6 +114,10 @@ export class ClearWbsTypeUpdateError implements Action {
   readonly type = SystemwbsesActionTypes.ClearWbsTypeUpdateError;
 }
 
+export class ClearSystemwbsesState implements Action {
+  readonly type = SystemwbsesActionTypes.ClearSystemwbsesState;
+}
+
 export type SystemwbsesAction =
   | LoadSystemwbses
   | SystemwbsesLoaded
@@ -130,7 +136,8 @@ export type SystemwbsesAction =
   | ClearWbsTypeError
   | ClearDeletedWbsType
   | ClearUpdatedWbsType
-  | ClearWbsTypeUpdateError;
+  | ClearWbsTypeUpdateError
+  | ClearSystemwbsesState;
 
 
 export const fromSystemwbsesActions = {
@@ -151,5 +158,6 @@ export const fromSystemwbsesActions = {
   ClearWbsTypeError,
   ClearDeletedWbsType,
   ClearUpdatedWbsType,
-  ClearWbsTypeUpdateError
+  ClearWbsTypeUpdateError,
+  ClearSystemwbsesState
 };

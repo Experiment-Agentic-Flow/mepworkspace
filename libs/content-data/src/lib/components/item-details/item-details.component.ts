@@ -1,8 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-item-details',
@@ -14,11 +13,13 @@ export class ItemDetailsComponent implements OnInit {
 
   showDetailsSpinner$: Observable<boolean>;
   isItemDetailsVisible$: Observable<boolean>;
+  showNoItemDetails$: Observable<boolean>;
 
   constructor(private contentDataService: ContentDataService) {}
 
   ngOnInit() {
     this.isItemDetailsVisible$ = this.contentDataService.showItemDetails$;
     this.showDetailsSpinner$ = this.contentDataService.showDetailsSpinner$;
+    this.showNoItemDetails$ = this.contentDataService.showNoItemDetails$;
   }
 }

@@ -1,4 +1,5 @@
-import { DateTime } from "wijmo/wijmo";
+import { DateTime } from "@grapecity/wijmo";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 
 export interface CostLibraryDto {
   id: string;
@@ -7,6 +8,7 @@ export interface CostLibraryDto {
   lastModified?: DateTime;
   isDefault? : boolean;
   workBreakdownTypeIds?: string[];
+  costCenters?: CostCenterDto[];
 }
 
 export interface CostLibraryCreateDto extends CostLibraryDto {

@@ -1,11 +1,11 @@
 import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
-import { LicenseFacade, CloseoutFacade, EquipmentViewModel } from '@hcworkspace/persist';
-import { EquipmentPayloadModel, RateType } from '@hcworkspace/persist';
+import { LicenseFacade, CloseoutFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
+import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-equipmenttab',

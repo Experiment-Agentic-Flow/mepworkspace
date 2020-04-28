@@ -46,6 +46,7 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [MepAuthGuard]}
@@ -74,7 +75,8 @@ export const closeoutRoutes: Route[] = [
     RouterModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    EstimateModelsModule
   ],
   declarations: [
     CloseoutComponent,

@@ -1,5 +1,5 @@
 export class SortTableGlobals {
-  static defaultOrder = new Array();
-  static retrievedOrderAscending = new Array();
-  static retrievedOrderDescending = new Array();
+  static listOfItemsInAColumn = new Array();
+  static listItemsSortedInAscOrder = new Array();
+  static listItemsSortedInDesOrder = new Array();
 };

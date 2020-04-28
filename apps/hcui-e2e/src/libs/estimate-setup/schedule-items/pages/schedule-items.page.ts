@@ -14,8 +14,8 @@ export class ScheduleItemsPage {
   allDataRows = this.scheduleItemsTable.all(by.css('tr[class^="dx-row dx-data-row "]'));
   itemTypeDropDownList = browser.element(by.css('div[class^="dx-overlay-content dx-popup-normal"]')).element(by.css('div[class="dx-popup-content"]')).element(by.css('div[role="listbox"]')).element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]'));
   allItemsInItemTypeDropDownList = this.itemTypeDropDownList.all(by.css('div[class^="dx-item dx-list-item"]'));
-  getDeleteButtonForRow(rowNumber: number): ElementFinder { return browser.element(by.id("delete-item-" + rowNumber)); }
 
+  getDeleteButtonForRow(rowNumber: number): ElementFinder { return browser.element(by.id("delete-item-" + rowNumber)); }
   getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRows.get(rowNumber); }
   getAllColumnsInARow(rowNumber: number): ElementArrayFinder { return this.getRequiredRow(rowNumber).all(by.tagName('td')); }
   getGridInputBox(rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
@@ -180,5 +180,27 @@ export class ScheduleItemsPage {
 
   async clickDeleteButton(rowNumber: number): Promise<void> {
     await this.getDeleteButtonForRow(rowNumber).click();
+  }
+
+  async deleteScheduleItem(itemName: string): Promise<void> {
+    let rowNumber: number = 0;
+
+    const noOfRows = await this.allDataRows.count();
+    for(let i=0; i<=noOfRows-1; i++){
+      const columnIndex = await this.getColumnIndex(ScheduleItemsGridColumns.Symbol);
+      const scheuleItemName = await this.allDataRows.get(i).all(by.tagName('td')).get(columnIndex).getText();
+      if(scheuleItemName.includes(itemName)){
+        rowNumber = i;
+      }
+    }
+    await this.clickDeleteButton(rowNumber);
+  }
+
+  async isDeleteButtonEnabled(rowNumber: number): Promise<boolean> {
+    return this.getDeleteButtonForRow(rowNumber).isEnabled().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
   }
 }

@@ -2,9 +2,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { takeWhile } from 'rxjs/operators';
-import { CredentialService, AuthState, SetToken, AuthFacade } from '@hcworkspace/persist';
+import { CredentialService, SetToken, AuthFacade } from '@hcworkspace/persist';
 import { CookieService } from 'ngx-cookie-service';
-import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
+import { AuthState } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-login',

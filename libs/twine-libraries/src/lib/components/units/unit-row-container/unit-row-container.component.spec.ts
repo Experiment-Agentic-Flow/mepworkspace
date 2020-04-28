@@ -14,12 +14,12 @@ import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('UnitsRowContainerComponent', () => {
@@ -72,7 +72,7 @@ describe('UnitsRowContainerComponent', () => {
   let unit = new UnitDto();
   unit.id = '1';
   unit.unit = 'm';
-  unit.abbreviations = 'm';
+  unit.abbreviations = 'meter';
   unit.name = 'm'
   unit.unitTypeId = '1';
   unit.unitSystemId = '1';
@@ -82,7 +82,7 @@ describe('UnitsRowContainerComponent', () => {
   unit.id = '2';
   unit.unit = 'cm';
   unit.name = 'cm';
-  unit.abbreviations = 'cm';
+  unit.abbreviations = 'centi meter';
   unit.unitTypeId = '1';
   unit.unitSystemId = '2';
   unit.definition = '1*m/100';
@@ -152,7 +152,9 @@ describe('UnitsRowContainerComponent', () => {
         StoreModule.forRoot({})
       ],
       declarations: [UnitRowContainerComponent, UnitRowExpandedComponent],
-      providers: [SnackbarService, { provide: Store },
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        SnackbarService, { provide: Store },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub }]
     }).compileComponents();
   }));
@@ -198,7 +200,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should check possible value of component property', () => {
     expect(component.toolTipUnitName).toBe('m');
-    expect(component.toolTipAliasName).toBe('m');
+    expect(component.toolTipAliasName).toBe('meter');
     expect(component.borderBottom).toBeNull();
     component.setUnit = allUnits[1];
     expect(component.toolTipName).toBe('cm');
@@ -362,7 +364,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should validate unit key', () => {
     let valid = component.unit.unitLogic.validateKey();
-    expect(valid).toBeTruthy();
+    expect(valid).toBeFalsy();
 
     component.unit.unitLogic.setInitialValue('a1234567891234567');
     valid = component.unit.unitLogic.validateKey();
@@ -382,7 +384,7 @@ describe('UnitsRowContainerComponent', () => {
     let valid = component.unit.unitLogic.validateBlur();
     expect(valid).toBeTruthy();
 
-    component.allUnits[1].unitLogic.errorCode = 'errorCode';
+    component.allUnits[1].unitLogic.errorCode = 'errorcode';
     valid = component.unit.unitLogic.validateBlur();
     expect(valid).toBeFalsy();
 
@@ -401,6 +403,16 @@ describe('UnitsRowContainerComponent', () => {
     component.unit.unitLogic.validateBlur();
     expect(component.unit.unitLogic.errorCode).toBe('unitAliasAlreadyExistsinUnit');
     expect(component.unit.unitLogic.errorArgs).toEqual({ assetType: 'cm' });
+
+    component.unit.unitLogic.setInitialValue('m');
+    component.unit.aliasesLogic.setInitialValue('m');
+    component.unit.unitLogic.validateBlur();
+    expect(component.unit.aliasesLogic.errorCode).toBe('unitAliasAlreadyExists');
+
+    component.unit.unitLogic.setInitialValue('m');
+    component.unit.aliasesLogic.setInitialValue('meter');
+    component.unit.unitLogic.validateBlur();
+    expect(component.unit.aliasesLogic.errorCode).toBe('');
   });
 
   it('should validate aliases key', () => {
@@ -420,7 +432,7 @@ describe('UnitsRowContainerComponent', () => {
     let valid = component.unit.aliasesLogic.validateBlur();
     expect(valid).toBeTruthy();
 
-    component.allUnits[1].aliasesLogic.errorCode = 'errorCode';
+    component.allUnits[1].aliasesLogic.errorCode = 'errorcode';
     valid = component.unit.aliasesLogic.validateBlur();
     expect(valid).toBeFalsy();
 
@@ -443,7 +455,7 @@ describe('UnitsRowContainerComponent', () => {
     component.allUnits[1].aliasesLogic.setInitialValue('cm1');
     component.unit.aliasesLogic.setInitialValue('cm1     ');
     component.unit.aliasesLogic.validateBlur();
-    expect(component.unit.aliasesLogic.errorCode).toBe('unitAliasAlreadyExists');
+    expect(component.unit.aliasesLogic.errorCode).toBe('unitAliasAlreadyDefinedInAnotherAlias');
 
     component.unit.aliasesLogic.setInitialValue('cm   ');
     component.unit.aliasesLogic.validateBlur();
@@ -475,16 +487,12 @@ describe('UnitsRowContainerComponent', () => {
     expect(valid).toBeTruthy();
   });
 
-  it('should check row focus', () => {
-    component.onUnitRowMouseDown({ pageX: 10, pageY: 10 } as MouseEvent);
-    component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent, true);
-    expect(component.unit.isRowSelected).toBeTruthy();
-
+  it('should check row focus 1', () => {
     component.onUnitRowMouseDown({ pageX: 20, pageY: 20 } as MouseEvent);
     component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     expect(component.unitRowPageX).toBe(20);
     expect(component.unitRowPageY).toBe(20);
-
+    
     component.allUnits[1].unitLogic.errorCode = 'errorCode';
     spyOn(component.allUnits[1], 'setFocusOnErrorElement');
     component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
@@ -498,8 +506,14 @@ describe('UnitsRowContainerComponent', () => {
     expect(component.unit.isRowSelected).toBeFalsy();
   });
 
-  // TODO: fix this
-  xit('should check row focusout', () => {
+  it('should check row focus 2', () => {
+    component.onUnitRowMouseDown({ pageX: 10, pageY: 10 } as MouseEvent);
+    spyOn(document, 'elementFromPoint').withArgs(component.unitRowPageX, component.unitRowPageY).and.returnValue(undefined);
+    component.onUnitRowFocus({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent, true);
+    expect(component.unit.isRowSelected).toBeTruthy();
+  })
+
+  it('should check row focusout', () => {
     component.unit.unit.id = undefined;
     component.unit.isCreateSave = true;
     let unitRowContainer = spyOn(component.unitRowContainer.nativeElement, 'contains');

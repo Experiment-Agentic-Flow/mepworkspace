@@ -9,7 +9,7 @@ export class EstimateLandingPage {
   static timeout = 30000;
 
   pageTitle = element(by.css("div[id='title-header-text'] span"));
-  createEstimateButton = element(by.id("add-estimateButton"));
+  createEstimateButton = element(by.id("add-estimate"));
   columnHeaders = element.all(by.className("column-header-cell centerVertical"));
   estimateList = element.all(by.id("estimate-row"));
   estimateMoreButton = element.all(by.id("Button"));
@@ -17,6 +17,7 @@ export class EstimateLandingPage {
   estDeleteConfModalDeleteButton = element(by.id("ok-bs-confirmButton"));
   estDeleteConfModalCancelButton = element(by.id("cancel-bs-confirmButton"));
   estSnackbar = element(by.id("snackbar-text"));
+  estSnackbarUndo = element(by.id("snackbar-btn-txt"));
   estNames = element.all(by.id("estimate-name"));
   estOwner = element.all(by.id("estimate-owner"));
   estLastModified = element.all(by.id("last-modified-estimate"));
@@ -26,6 +27,7 @@ export class EstimateLandingPage {
   estTypeDeleteLabel = element(by.id("label-bs-confirm"));
   estTypeDeleteTextInput = element(by.id("logic-bs-confirm"));
   estTypeDeleteTextInputBar = element(by.id("name-text-bs-confirm"));
+  loadingSpinner = element(by.className("spinner-container"));
 
   public async clickEstimateMoreButton(indexNumber: number) {
 
@@ -177,20 +179,20 @@ export class EstimateLandingPage {
     await browser.sleep(4000);
   };
 
+  public async clickOnTheColHeader(indexNumber: number) {
+    await this.columnHeaders.get(indexNumber).click();
+  }
+
   public async sortEstimatesListBasedOnEstimateName(sortOrder?: string) {
-    await sortTableUtil.sortTable(this.estNames, this.columnHeaders.get(0), sortOrder);
+    await sortTableUtil.sortTheTable(this.estNames, sortOrder);
   };
 
   public async sortEstimatesListBasedOnOwnerName(sortOrder?: string) {
-    await sortTableUtil.sortTable(this.estOwner, this.columnHeaders.get(1), sortOrder);
+    await sortTableUtil.sortTheTable(this.estOwner, sortOrder);
   };
 
   public async sortEstimatesListBasedOnLastModified(sortOrder?: string) {
-    await sortTableUtil.sortTable(this.estLastModified, this.columnHeaders.get(2), sortOrder);
-  };
-
-  public async getLastModifiedListDefaultOrder() {
-    await sortTableUtil.getDefaultOrder(this.estLastModified);
+    await sortTableUtil.sortTheTable(this.estLastModified, sortOrder);
   };
 
   public async isCreateEstimateButtonDisplayed(): Promise<boolean> {
@@ -200,5 +202,14 @@ export class EstimateLandingPage {
       return false;
     });
   };
+
+  public async getSnackBarText() {
+    return await this.estSnackbar.getText();
+  };
+
+  public async clickUndo() {
+    await this.estSnackbarUndo.click();
+    await browser.sleep(3000);
+  }
 
 };

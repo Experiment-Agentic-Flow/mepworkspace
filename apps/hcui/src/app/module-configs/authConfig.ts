@@ -4,5 +4,6 @@ import { environment } from "../../environments/environment";
 export const authConfig: AuthConfig =
 {
   mcaaWebLemURI: environment.mcaaWebLemURI,
-  ampURI: environment.ampURI
+  ampURI: environment.ampURI,
+  contractManagementAppURI: environment.contractManagementAppURI
 }

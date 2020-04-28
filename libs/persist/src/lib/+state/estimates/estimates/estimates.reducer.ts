@@ -1,6 +1,6 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { Estimate } from './models/estimate';
 import {ROUTER_NAVIGATED, RouterNavigatedAction} from '@ngrx/router-store';
+import { Estimate, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -24,6 +24,7 @@ export interface EstimatesState {
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: {[estimateId: string] : string};
+  uniqueLuckinsTakeoffItems: UniqueTakeoffs[];
 }
 
 export const initialStateEst: EstimatesState = {
@@ -33,7 +34,8 @@ export const initialStateEst: EstimatesState = {
   selectedEstimateLoaded: false,
   estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
-  estimatesNavigationList: {}
+  estimatesNavigationList: {},
+  uniqueLuckinsTakeoffItems: []
 };
 
 export function estimatesReducer(
@@ -47,7 +49,7 @@ export function estimatesReducer(
         state = {
           ...state,
           estimatesNavigationList: {
-            ...state.estimatesNavigationList, 
+            ...state.estimatesNavigationList,
             [state.selectedId]: action.payload.routerState.url
           }
         }
@@ -57,7 +59,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
-        loaded: false,
+        loaded: false
       };
       break;
     };
@@ -96,7 +98,8 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: [...state.estimateList, action.payload],
-        selectedId: action.payload.id
+        selectedId: action.payload.id,
+        selectedPhysicalDrawingId: null
       };
       break;
     };
@@ -104,7 +107,8 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
-        selectedId: action.id
+        selectedId: action.id,
+        selectedPhysicalDrawingId: null
       };
       break;
     };
@@ -149,7 +153,7 @@ export function estimatesReducer(
       };
       break;
     };
-    
+
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
@@ -202,6 +206,34 @@ export function estimatesReducer(
       state.estimateList.splice(index, 1, action.payload);
       break;
     };
+
+    case EstimatesActionTypes.UniqueLuckinsTakeoffItemsLoaded: {
+      state = {
+        ...state,
+        uniqueLuckinsTakeoffItems: [...action.uniqueLuckinsTakeoffItems]
+      };
+      break;
+    };
+
+    case EstimatesActionTypes.NewLuckinsTakeoffItemAdded: {
+      state = {
+        ...state,
+        uniqueLuckinsTakeoffItems: [...state.uniqueLuckinsTakeoffItems, action.takeoffItem]
+      };
+      break;
+    };
+    case EstimatesActionTypes.ReloadEstimate: {
+      const index = state.estimateList.map(item => item.id).indexOf(action.estimate.id);
+      state = {
+        ...state,
+        estimateList: [
+          ...state.estimateList.slice(0, index),
+          Object.assign({}, action.estimate),
+          ...state.estimateList.slice(index + 1)
+        ]
+      };
+      break;
+    }
   }
   return state;
 }
