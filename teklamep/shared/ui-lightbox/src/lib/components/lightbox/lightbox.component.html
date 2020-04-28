@@ -1,0 +1,3 @@
+<div *ngFor="let image of albums; let i=index">
+    <img class="product-image"  [src]="image.thumb" (click)="open(i)" />
+  </div>
