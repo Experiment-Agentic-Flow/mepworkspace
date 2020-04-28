@@ -25,7 +25,7 @@ const navigateToCLUtil = new NavigateToCLUtil();
 const jsonCommon = require('../../../common/testData/data.json');
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-describe("Gear panel WBS modal remove button validation", () => {
+describe("Confirm Remove Cost Center modal remove button validation", () => {
 
 
   beforeAll(async () => {
@@ -34,52 +34,52 @@ describe("Gear panel WBS modal remove button validation", () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
     await createNewLibraryUtil.createNewLibraryWithUserDefinedWBS();
-    await itemsPage.addItem(0);
     await itemsPage.clickGearIcon();
-    await itemsPage.clickChipRemoveIcon(0);
+    await itemsPage.clickMultiPricingToggle();
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4));
+    await itemsPage.getTypeCostCenterOrLocationTextConfModal();
+    await itemsPage.clickConfirmationModalOkRemoveButton();
+    await itemsPage.clickCCChipRemoveIcon(0);
   });
 
   afterEach(async () => {
-    await itemsPage.clickCostCenterModelCancelButton();
-    await itemsPage.clickChipRemoveIcon(0);
+    await itemsPage.clickConfirmationModalCancelButton();
+    await itemsPage.clickCCChipRemoveIcon(0);
   });
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Ok button on the remove WBS should not be enabled upon typing something other than 'remove'", async () => {
+  it("Test01 - Remove button on the remove cost center modal should not be enabled upon typing something other than 'remove'", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
-    await expect(itemsPage.isOkButtonOnAddRemoveCostCenterModalEnabled()).toBe(false);
+    expect(await itemsPage.isOkRemoveButtonOnConfirmationModalEnabled()).toBe(false);
   });
 
-  it("Test02 - Ok button on the remove WBS should not be enabled upon entering a empty string", async () => {
+  it("Test02 - Remove button on the remove cost center should not be enabled upon entering a empty string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys("     ");
-    await expect(itemsPage.isOkButtonOnAddRemoveCostCenterModalEnabled()).toBe(false);
+    expect(await itemsPage.isOkRemoveButtonOnConfirmationModalEnabled()).toBe(false);
   });
 
-  it("Test03 - Ok button on the remove WBS should only be enabled upon entering 'remove'", async () => {
+  it("Test03 - Remove button on the remove cost center should only be enabled upon entering 'remove'", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.remove, protractor.Key.TAB);
-    await expect(itemsPage.isOkButtonOnAddRemoveCostCenterModalEnabled()).toBe(true);
+    expect(await itemsPage.isOkRemoveButtonOnConfirmationModalEnabled()).toBe(true);
   });
 
   it("Test04 - Type remove text input field should be case insensitive", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.remove.toString().toUpperCase(), protractor.Key.TAB);
-    await expect(itemsPage.isOkButtonOnAddRemoveCostCenterModalEnabled()).toBe(true);
+    expect(await itemsPage.isOkRemoveButtonOnConfirmationModalEnabled()).toBe(true);
   });
 
   it("Test05 - Leading and trailing spaces should be trimmed from type remove text input field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.removeWithLeadingTrailingSpace, protractor.Key.TAB);
-    await itemsPage.getTypeCostCenterTextInputFieldValue();
-    await expect(ItemsPageGlobals.costCenterChipText).toBe(jsonCommon.textInput.remove);
+    expect(await itemsPage.getTypeRemoveTextConfModal()).toBe(jsonCommon.textInput.remove);
   });
 
-  it("Test06 - Clicking the Ok button after typing 'remove' into the type remove text input field should remove the wbs", async () => {
+  it("Test06 - Clicking the Ok button after typing 'remove' into the type remove text input field should remove the respective cost center", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.remove);
-    await itemsPage.clickCostCenterModelOkButton();
-    await browser.sleep(3000);
-    await itemsPage.clickWbsTab();
-    await expect(itemsPage.isNoWBSDisplayed()).toBe(true);
+    await itemsPage.clickConfirmationModalOkRemoveButton();
+    expect(await itemsPage.isMultiDimensionalPricingToggleDisabled()).toBe(true);
   });
 
 });

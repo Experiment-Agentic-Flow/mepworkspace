@@ -15,9 +15,10 @@ const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+
 const jsonCommon = require('../../../common/testData/data.json');
 
-describe("Gear panel COST LIBRARIES name allowed characters validations", () => {
+describe("Gear panel CL name allowed characters check", () => {
 
 
   beforeAll(async () => {
@@ -35,20 +36,20 @@ describe("Gear panel COST LIBRARIES name allowed characters validations", () => 
   });
 
   it("Test01 - Leading and trailing spaces should be trimmed from the CL name field", async () => {
-    await itemsPage.enterCostLibrarynameGearPanel(jsonCommon.textInput.leadingTrailingSpace);
+    await itemsPage.editCostLibraryNameGearPanel(jsonCommon.textInput.leadingTrailingSpace);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await itemsPage.getCLNameGearPanel()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
   it("Test02 - CL name field should accept alphanumeric characters", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ARROW_RIGHT);
-    await itemsPage.enterCostLibrarynameGearPanel(generateUniqueName(35, "alphanumeric"));
+    await itemsPage.editCostLibraryNameGearPanel(generateUniqueName(35, "alphanumericCharacters"));
     expect(await itemsPage.isCLNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 
   it("Test03 - CL name field should accept all the special characters", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ARROW_RIGHT);
-    await itemsPage.enterCostLibrarynameGearPanel(jsonCommon.textInput.specialCharacters);
+    await itemsPage.editCostLibraryNameGearPanel(jsonCommon.textInput.specialCharacters);
     expect(await itemsPage.isCLNameFieldBorderBottomBlueGearPanel()).toBe(true);
   });
 

@@ -6,16 +6,16 @@ import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navi
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
 import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-helper.util";
-// "apps/twineui-e2e/src/wbsCreationWizard/utils/create-wbs-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+
 const jsonCommon = require('../../../common/testData/data.json');
 
-describe("Gear panel COST LIBRARIES name blank field validations", () => {
+describe("Gear panel blank CL name field validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -44,13 +44,13 @@ describe("Gear panel COST LIBRARIES name blank field validations", () => {
     expect(await itemsPage.getCLNameGearPanel()).toBe(CLCreationGlobals.costLibraryName);
   });
 
-  it("Test03 - The user should not allowed to tab out of the gear panel CL field by leaving it blank", async () => {
+  it("Test03 - The user should not allowed to tab out of the CL name field by leaving it blank", async () => {
     await itemsPage.clearCLNameGearPanel();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await itemsPage.isCLNameFieldBorderBottomRedGearPanel()).toBe(true);
   });
 
-  it("Test04 - Verify the required field error string under the CL name field in the gear panel", async () => {
+  it("Test04 - Verify the required field error string displayed under the CL name field in the gear panel", async () => {
     await itemsPage.clearCLNameGearPanel();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));

@@ -13,5 +13,5 @@ export class ItemsPageGlobals {
   static unitsDropdownFilteredListItems = new Array();
   static costsTabFieldLabelTexts = new Array();
   static costLibraryName = "";
-  static costCenterChipText = "";
+  static costCenterOrLocationTextConfModal = "";
 }

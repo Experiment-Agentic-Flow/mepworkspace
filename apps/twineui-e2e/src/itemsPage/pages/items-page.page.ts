@@ -19,21 +19,25 @@ export class ItemsPage {
   gearPanelCLNameBar = element(by.id("name-Bar"));
   gearPanelError = element(by.className("speech-bubble speech-bubble-overlay"));
   statusText = element(by.id("online-text"));
-  SharingToggle = element(by.id("toggleOnlineSwitch"));
-  ccStatusText = element(by.id("enabled-text"));
-  settingsPanelMultiPricingToggle = element.all(by.css("div[id='togglePricingSwitch']"));
-  confirmationBox = element(by.id("dialog-bs-confirm"));
-  confirmationBoxTitle = element(by.id("title-bs-confirm"));
-  confirmationBoxTextboxLabel = element(by.id("label-bs-confirm"));
-  confirmationBoxCancelButton = element(by.id("cancel-bs-confirmButton"));
-  confirmationBoxRemoveOkButton = element(by.id("ok-bs-confirmButton"));
-  confirmationBoxTextbox = element(by.id("logic-bs-confirm"));
-  settingsPanelCostCenterChips = element.all(by.className("chip-lite-label"));
+  multiPricingStatusText = element(by.id("enabled-text"));
+  sharingToggle = element(by.id("toggleOnlineSwitch"));
+  multiPricingToggle = element(by.id("togglePricingSwitch"));
+  confirmationModal = element(by.id("dialog-bs-confirm"));
+  confirmationModalTitle = element(by.id("title-bs-confirm"));
+  confirmationModalDescription = element.all(by.xpath("//div[@id='paragraphs-bs-confirm']//child::div"));
+  confirmationModalTextInputLabel = element(by.id("label-bs-confirm"));
+  confirmationModalTextInputBorderBottom = element(by.id("name-text-bs-confirm"));
+  confirmationModalCancelButton = element(by.id("cancel-bs-confirmButton"));
+  confirmationModalRemoveOkButton = element(by.id("ok-bs-confirmButton"));
+  confirmationModalTextbox = element(by.id("logic-bs-confirm"));
+  settingsPanelWBSChips = element.all(by.xpath("//div[contains(@id,'-wbsType-label')]"));
+  settingsPanelCostCenterChips = element.all(by.xpath("//div[contains(@id,'-costCenter-label')]"));
+  costCenterChipDeleteIcon = element.all(by.xpath("//mat-icon[contains(@id,'-costCenter-icon')]"));
+  wbsChipDeleteIcon = element.all(by.xpath("//mat-icon[contains(@id,'-wbsType-icon')]"));
   costCenterChips = element.all(by.css("chip > div[id*='panelCostCenters-']"));
   chipDeleteIcon = element.all(by.className("mat-icon notranslate twine icon-cancel mat-icon-no-color"));
-  noWBS = element(by.css("table[id*='exp-nowbstypes']"));
-
-
+  noWBSInfoAvailable = element(by.css("table[id*='exp-nowbs']"));
+  pencilIconGearPanel = element(by.id("edit-btn"));
   addItemButton = element(by.id("add-itemButton"));
   addItemButtonText = element(by.css("button[id='add-itemButton'] > span"));
   itemCodeBar = element.all(by.css("div[id*='codeBar']"));
@@ -781,7 +785,7 @@ export class ItemsPage {
   };
 
   public async clickTableSharingToggle() {
-    await this.SharingToggle.click();
+    await this.sharingToggle.click();
     await browser.sleep(2000);
   };
 
@@ -807,49 +811,101 @@ export class ItemsPage {
     return ItemsPageGlobals.costLibraryName = await this.gearPanelCLNameInput.getAttribute('title');
   };
 
-  public async enterCostLibrarynameGearPanel(name: string = generateUniqueName(4)) {
+  public async editCostLibraryNameGearPanel(name: string = generateUniqueName(4)) {
     await this.clearCLNameGearPanel();
     await this.gearPanelCLNameInput.sendKeys(name);
     await this.getCostLibraryNameGearPanel();
   };
 
-  public async getsettingsPanelCLSharingToggleStatus(): Promise<string> {
-    return await this.statusText.getText();
+  public async clickPencilIconGearPanel() {
+    await this.pencilIconGearPanel.click();
   };
 
-  public async getCostCenterStatus(): Promise<string> {
-    return await this.ccStatusText.getText();
+  public async isCLSharingToggleEnabled(): Promise<boolean> {
+    const result1 = await this.sharingToggle.getAttribute("class");
+    const result2 = await this.statusText.getText();
+
+    if ((result1 === "ticons ticons-toggle_on") && (result2 === jsonItems.settingsPanel.costLibrarySharingToggleOnline)) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
   };
 
-  public async clickCostCenterToggle() {
-    await this.settingsPanelMultiPricingToggle.click();
+  public async isCLSharingToggleDisabled(): Promise<boolean> {
+    const result1 = await this.sharingToggle.getAttribute("class");
+    const result2 = await this.statusText.getText();
+
+    if ((result1 === "ticons ticons-toggle_off") && (result2 === jsonItems.settingsPanel.costLibrarySharingToggleOffline)) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isMultiDimensionalPricingToggleEnabled(): Promise<boolean> {
+    const result1 = await this.multiPricingToggle.getAttribute("class");
+    const result2 = await this.multiPricingStatusText.getText();
+
+    if ((result1 === "ticons ticons-toggle_on") && (result2 === jsonItems.settingsPanel.multiDimensionalPricingToggleEnable)) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isMultiDimensionalPricingToggleDisabled(): Promise<boolean> {
+    const result1 = await this.multiPricingToggle.getAttribute("class");
+    const result2 = await this.multiPricingStatusText.getText();
+
+    if ((result1 === "ticons ticons-toggle_off") && (result2 === jsonItems.settingsPanel.multiDimensionalPricingToggleDisable)) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async clickMultiPricingToggle() {
+    await this.multiPricingToggle.click();
     await browser.sleep(2000);
   };
 
-  public async isCostCenterConfModalDisplayed(): Promise<boolean> {
-    return await this.confirmationBox.isDisplayed().then(() => {
+  public async isConfirmationModalDisplayed(): Promise<boolean> {
+    return await this.confirmationModal.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     });
   };
 
-  public async getConfirmCostCenterModalTitle(): Promise<string> {
-    return await this.confirmationBoxTitle.getText();
+  public async getConfirmationModalTitle(): Promise<string> {
+    return await this.confirmationModalTitle.getText();
   };
 
-  public async getConfirmCostCenterLabel(): Promise<string> {
-    return await this.confirmationBoxTextboxLabel.getText();
+  public async getConfirmationModalDescription(indexNumber: number): Promise<string> {
+    return await this.confirmationModalDescription.get(indexNumber).getText();
   };
 
-  public async clickCostCenterModelCancelButton() {
+  public async getConfirmationModalTextInputLabel(): Promise<string> {
+    return await this.confirmationModalTextInputLabel.getText();
+  };
+
+  public async clickConfirmationModalCancelButton() {
 
     try {
 
-      let result = await this.confirmationBox.isDisplayed();
+      let result = await this.confirmationModal.isDisplayed();
 
       if (result === true) {
-        await this.confirmationBoxCancelButton.click();
+        await this.confirmationModalCancelButton.click();
       }
 
     } catch (error) {
@@ -858,14 +914,14 @@ export class ItemsPage {
     await browser.sleep(3000);
   };
 
-  public async clickCostCenterModelOkButton() {
-    await this.confirmationBoxRemoveOkButton.click();
+  public async clickConfirmationModalOkRemoveButton() {
+    await this.confirmationModalRemoveOkButton.click();
     await browser.sleep(2000);
   };
 
 
-  public async isOkButtonOnAddRemoveCostCenterModalEnabled(): Promise<boolean> {
-    let result = await this.confirmationBoxRemoveOkButton.getCssValue("background-color");
+  public async isOkRemoveButtonOnConfirmationModalEnabled(): Promise<boolean> {
+    let result = await this.confirmationModalRemoveOkButton.getCssValue("background-color");
 
     if (result === jsonCommon.colorCodeRgb.deleteConfirmModalOkButtonEnabled) {
       return true;
@@ -880,22 +936,42 @@ export class ItemsPage {
     };
   };
 
-  public async getTypeCostCenterTextInputFieldValue(): Promise<string> {
-    return ItemsPageGlobals.costCenterChipText = await this.confirmationBoxTextbox.getAttribute('title');
+  public async isConfirmationModalTextInputBorderBottomBlue(): Promise<boolean> {
+    const result = await this.confirmationModalTextInputBorderBottom.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
   };
 
-  public async getCostCenterChipText(indexNumber: number) {
+  public async getTypeCostCenterOrLocationTextConfModal(): Promise<string> {
+    return ItemsPageGlobals.costCenterOrLocationTextConfModal = await this.confirmationModalTextbox.getAttribute('title');
+  };
+
+  public async getTypeRemoveTextConfModal(): Promise<string> {
+    return await this.confirmationModalTextbox.getAttribute("title");
+  };
+
+  public async getCostCenterChipTextGearPanel(indexNumber: number) {
     return await this.settingsPanelCostCenterChips.get(indexNumber).getText();
   };
 
-  public async clickChipRemoveIcon(indexNumber: number) {
+  public async clickCCChipRemoveIcon(indexNumber: number) {
 
     try {
 
-      let result = await this.chipDeleteIcon.get(indexNumber).isDisplayed();
+      let result = await this.costCenterChipDeleteIcon.get(indexNumber).isDisplayed();
 
       if (result === true) {
-        await this.chipDeleteIcon.get(indexNumber).click();
+        await this.costCenterChipDeleteIcon.get(indexNumber).click();
       }
 
     } catch (error) {
@@ -904,8 +980,24 @@ export class ItemsPage {
     await browser.sleep(3000);
   };
 
-  public async isNoWBSDisplayed(): Promise<boolean> {
-    return await this.noWBS.isDisplayed().then(() => {
+  public async clickWBSChipRemoveIcon(indexNumber: number) {
+
+    try {
+
+      let result = await this.wbsChipDeleteIcon.get(indexNumber).isDisplayed();
+
+      if (result === true) {
+        await this.wbsChipDeleteIcon.get(indexNumber).click();
+      }
+
+    } catch (error) {
+
+    }
+    await browser.sleep(3000);
+  };
+
+  public async isNoWBSInfoAvailableWatermarkDisplayedInWBSTab(): Promise<boolean> {
+    return await this.noWBSInfoAvailable.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;

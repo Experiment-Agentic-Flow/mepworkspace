@@ -24,7 +24,7 @@ const navigateToCLUtil = new NavigateToCLUtil();
 const jsonCommon = require('../../../common/testData/data.json');
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-describe("Gear panel remove cost center modal validation", () => {
+describe("Confirm Remove WBS modal validation", () => {
 
 
   beforeAll(async () => {
@@ -34,32 +34,37 @@ describe("Gear panel remove cost center modal validation", () => {
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
     await createNewLibraryUtil.createNewLibraryWithUserDefinedWBS();
     await itemsPage.clickGearIcon();
-    await itemsPage.clickCostCenterToggle();
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4));
-    await itemsPage.getTypeCostCenterTextInputFieldValue();
-    await itemsPage.clickCostCenterModelOkButton();
+    await itemsPage.clickWBSChipRemoveIcon(0);
   });
 
   afterAll(async () => {
-    await itemsPage.clickCostCenterModelCancelButton();
+    await itemsPage.clickConfirmationModalCancelButton();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Clicking on \"x\" icon on a cost center chip should throw a confirmation box", async () => {
-    await itemsPage.clickChipRemoveIcon(1);
-    await expect(itemsPage.isCostCenterConfModalDisplayed()).toBe(true);
+  it("Test01 - Clicking on \"x\" icon on a WBS chip should display remove confirmation modal", async () => {
+    await itemsPage.clickWBSChipRemoveIcon(0);
+    expect(await itemsPage.isConfirmationModalDisplayed()).toBe(true);
   });
 
-  it("Test02 - Verify the title of Remove Cost Center dialog box", async () => {
-    await expect(await itemsPage.getConfirmCostCenterModalTitle()).toBe(jsonItems.settingsPanel.costCenterRemoveHeader);
+  it("Test02 - Verify the title of Confirm Remove WBS modal", async () => {
+    expect(await itemsPage.getConfirmationModalTitle()).toBe(jsonItems.settingsPanel.wbsRemoveConfTitle);
   });
 
-  it("Test03 - Verify the Label of Remove Cost Center dialog box", async () => {
-    await expect(await itemsPage.getConfirmCostCenterLabel()).toBe(jsonItems.settingsPanel.RemoveLabel);
+  it("Test03 - Verify the description of Confirm Remove WBS modal", async () => {
+    expect(await itemsPage.getConfirmationModalDescription(0)).toBe(jsonItems.settingsPanel.wbsRemoveConfDescription);
   });
 
-  it("Test04 - Ok button on the Remove cost center dialog box should be in the disabled state by default", async () => {
-    expect(await itemsPage.isOkButtonOnAddRemoveCostCenterModalEnabled()).toBe(false);
+  it("Test04 - Verify the label of Confirm Remove WBS modal text input label", async () => {
+    expect(await itemsPage.getConfirmationModalTextInputLabel()).toBe(jsonItems.settingsPanel.removeLabel);
+  });
+
+  it("Test05 - Ok button on the Confirm Remove WBS modal should be in the disabled state by default", async () => {
+    expect(await itemsPage.isOkRemoveButtonOnConfirmationModalEnabled()).toBe(false);
+  });
+
+  it("Test06 - The default cursor should be in the text input area of Confirm Remove WBS modal", async () => {
+    expect(await itemsPage.isConfirmationModalTextInputBorderBottomBlue()).toBe(true);
   });
 
 });
