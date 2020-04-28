@@ -1,5 +1,5 @@
 .takeoff-list {
-  height: calc(100% - 184px);
+  height: calc(100% - 72px);
 }
 
 :host ::ng-deep .dx-treelist-headers {
@@ -50,10 +50,6 @@
     }
 }
 
-
-.takeoff-list{
-  height: calc(100% - 184px);
-}
 
 :host ::ng-deep .dx-freespace-row {
   height: 0px !important;
