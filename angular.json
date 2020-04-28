@@ -108,7 +108,7 @@
               "fileReplacements": [
                 {
                   "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.prod.html"
+                  "with": "apps/hcui/src/index.prod-eu.html"
                 },
                 {
                   "replace": "apps/hcui/src/environments/environment.ts",

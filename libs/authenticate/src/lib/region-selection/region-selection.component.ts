@@ -30,6 +30,7 @@ export class RegionSelectionComponent implements OnInit {
   buttonText: string;
   selectBoxPlaceholder: string;
   isRegionSaved: boolean = false;
+  showBusy: boolean = false;
   constructor(
     private customerStateService: StateService,
     private router: Router,
@@ -57,6 +58,7 @@ export class RegionSelectionComponent implements OnInit {
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
+    this.showBusy = true;
     if (this.companySettingsModel.region) {
       this.customerStateService.addCompanySettings(this.companySettingsModel);
     }
