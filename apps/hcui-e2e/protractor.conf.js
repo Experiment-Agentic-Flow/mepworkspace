@@ -15,7 +15,6 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/spec0-reset-region-settings-test.e2e-spec.ts'
   ],
 
   suites: {

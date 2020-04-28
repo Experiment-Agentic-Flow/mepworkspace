@@ -1,7 +1,6 @@
 import { browser, by, ElementFinder } from "protractor";
 
 export class CreateTakeoffListPage {
-  createTakeoffListInputBox = browser.element(by.id('itemMgrInput'));
   cancelButton = browser.element(by.id('modalCancel'));
   createTakeoffListButton = browser.element(by.id('modalSubmit'));
   takeoffListNameInputBox = browser.element(by.id('itemMgrInput'));
