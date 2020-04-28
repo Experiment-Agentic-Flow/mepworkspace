@@ -118,15 +118,17 @@ export class ViewState {
   private setUpGridRow(estimate: EstimateItem) {
     let result = {};
 
-    for (let i = 1; i < this.estimateColumns.length; i++) {
-      let column = this.estimateColumns[i];
-      result[column.binding] = this.valueBinder(estimate, column);
+    if (this.estimateColumns && this.estimateColumns.length > 1) {
+      for (let i = 1; i < this.estimateColumns.length; i++) {
+        let column = this.estimateColumns[i];
+        result[column.binding] = this.valueBinder(estimate, column);
+      }
+
+      result['createdDate'] = estimate.createdDate;
+      // id is required to tell blank rows from real ones
+      result['id'] = estimate.id;
     }
-
-    result['createdDate'] = estimate.createdDate;
-    // id is required to tell blank rows from real ones
-    result['id'] = estimate.id;
-
+    
     return result;
   }
 

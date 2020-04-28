@@ -35,7 +35,7 @@ describe('Spec11 -Continue without drawings tests', () => {
 
     it('Test03 ensure that when "continue without drawings" link is clicked, it displays Systems page', async () => {
         await drawingsPage.clickContinueWithoutDrawingLink();
-        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl +'/systems');
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl +'/estimate-setup/scheduleitems');
     });
 
     it('Test04 ensure that "continue without drawings" link is not displayed when a drawing is uploaded', async () => {

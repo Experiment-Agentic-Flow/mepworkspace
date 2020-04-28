@@ -16,7 +16,6 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
-  isValid = true;
 
   public dataSource$: Observable<PhysicalDrawing[]>;
   public showBusy$: BehaviorSubject<boolean>;
@@ -71,8 +70,6 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     else if (name === '') {
       e.isValid = false;
     }
-
-    this.isValid = e.isValid;
   }
 
   ngOnInit(): void {
@@ -124,7 +121,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   async save() {
     // Try to commit the current cell edit before saving
     return this.dataGrid.instance.saveEditData().then(async () => {
-      if (this.isValid && !(await this.anyDeletedDrawingsInUse())) {
+      if (!this.dataGrid.instance.hasEditData() && !(await this.anyDeletedDrawingsInUse())) {
         this.onSave.emit(this.localPhysicalDrawings$.value);
         this.onClose.emit();
       }
@@ -135,21 +132,17 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.onClose.emit();
   }
 
-  async deleteRow(data, event) {
-    event.stopPropagation();
+  async deleteRow(e: any, event) {
+    this.dataGrid.instance.saveEditData(); // Commit any changes to the current row first
 
-    // Commit any changes to the current row first
-    this.dataGrid.instance.saveEditData();
+    if (!await this.checkIfDrawingInUse(e.row.data, false)) {
+      const localDrawings = this.localPhysicalDrawings$.value;
+      const targetIndex = localDrawings.findIndex(drawing => drawing.id === e.row.data.id);
+      localDrawings.splice(targetIndex, 1);
+      this.localPhysicalDrawings$.next([...localDrawings]);
 
-    const rowIndex = data.row.rowIndex;
-    const drawing: PhysicalDrawing = this.localPhysicalDrawings$.value[rowIndex];
-    if (!await this.checkIfDrawingInUse(drawing, false)) {
-      const pd = this.localPhysicalDrawings$.value;
-      pd.splice(rowIndex, 1);
-      this.localPhysicalDrawings$.next([...pd]);
-
-      this.dataGrid.instance.deleteRow(rowIndex);
-      this.deletedDrawings.push(drawing);
+      this.dataGrid.instance.deleteRow(e.row.rowIndex);
+      this.deletedDrawings.push(e.row.data);
     }
   }
 
