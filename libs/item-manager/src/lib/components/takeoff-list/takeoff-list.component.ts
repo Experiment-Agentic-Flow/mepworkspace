@@ -73,9 +73,9 @@ export class TakeoffListComponent implements OnInit {
       }
     ];
 
-    // for (let i = 4; i <= 60; i++) {
-    //   items.push(<any>{ id: i.toString(), material: 'Mat ' + i, name: i.toString() });
-    // }
+    for (let i = 4; i <= 60; i++) {
+      items.push(<any>{ id: i.toString(), material: 'Mat ' + i, name: i.toString() });
+    }
 
     return <PartViewModel[]>items;
   }
