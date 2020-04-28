@@ -1,7 +1,7 @@
 // Protractor configuration file, see link for more information
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
-const defaultConfig = require('./protractor.conf');
+const defaultConfig = require('./protractor.conf.js');
 const { getExtension } = require('chrome-modheader');
 let prodConfig = {
   capabilities: {
