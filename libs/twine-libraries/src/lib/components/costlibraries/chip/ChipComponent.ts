@@ -124,11 +124,12 @@ export class InputChipItem extends ChipItem {
   constructor(id: string, text: string, config: BaseChipConfig) {
     super(id, text, config);
     //In future it may be required
-    this.textInput.validatorKey = () => this.validateNameKey();
     // this.textInput.validatorBlur = () => this.validateNameBlur();
     this.textInput.value = this.text;
     // Other will show my error
     this.textInput.showError = false;
+
+    this.textInput.validatorKey = () => this.validateNameKey();
   }
 
   validateNameBlur(): boolean {

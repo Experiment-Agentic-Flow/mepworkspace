@@ -1,3 +1,6 @@
+export * from './lib/+state/settings-service/settings-service.facade';
+export * from './lib/+state/settings-service/settings-service.reducer';
+export * from './lib/+state/settings-service/settings-service.selectors';
 export * from './lib/+state/appconfig/appconfig.facade';
 export * from './lib/+state/appconfig/appconfig.reducer';
 export * from './lib/+state/appconfig/appconfig.selectors';
@@ -35,6 +38,8 @@ export * from './lib/models/model';
 export * from './lib/costlibraries/services/costlibrary.service';
 export * from './lib/costlibraries/services/costlibraryitem.service'
 export * from './lib/config/services/twine-persist-config.service';
+export * from './lib/settings-service/models/user-app-data-model';
+export * from './lib/+state/costlibraries/costlibraries.actions';
 export * from './lib/CrudService';
 export * from './lib/+state/license/customer.facade';
 export * from './lib/+state/license/customer.reducer';
@@ -44,3 +49,5 @@ export * from './lib/+state/license/license.facade';
 export * from './lib/+state/license/license.reducer';
 export * from './lib/+state/license/license.selectors';
 export * from './lib/+state/license/license.effects';
+
+export * from './lib/+state/systemwbses/systemwbses.actions';

@@ -11,6 +11,7 @@ import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 
 describe('Spec02 - Grouped Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsGridTests');
@@ -19,12 +20,13 @@ describe('Spec02 - Grouped Priced Items - Grid Tests', () => {
     const drawingName = 'E1.1 - Trimble WCO.pdf';
     const pricedItemsPage = new PricedItemsPage();
     const groupingDropDownList = new GroupingDropDownList();
+    const estimateSetupPage = new EstimateSetupPage();
  
     beforeAll(async (done) => {
         await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
-        await drawingsPage.clickSelectSystemButton();
+        await estimateSetupPage.clickSystemsLink();
         await addSystems(['Chilled Water (Return)'])
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
