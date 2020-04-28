@@ -1,0 +1,61 @@
+@import '../../../../../styles/colors.scss';
+@import '../../../../../styles/mixins.scss';
+
+.breadcrumb-container,
+.breadcrumb {
+  width: 100%;
+  height: 40px;
+  background-color: $col_gray_half;
+  margin-bottom: 30px;
+}
+
+.breadcrumb > li a,
+.breadcrumb > li i,
+.breadcrumb > li em,
+.breadcrumb > li span {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 13px;
+  color: $col_red_light;
+  font-weight: normal;
+  font-style: normal;
+}
+
+.breadcrumb > li a:hover {
+  color: $col_red_hover_link;
+  text-decoration: underline;
+}
+
+.breadcrumb > li span.current-page {
+  color: $col_trimble_gray;
+}
+
+.breadcrumb {
+  @include border-radius(0);
+  margin-bottom: 0;
+  padding-left: 0;
+  padding-top: 6px;
+}
+
+.breadcrumb li,
+.breadcrumb div {
+  display: inline-block;
+}
+
+.angle-right {
+  font-size: 11px;
+  padding: 0px 10px;
+}
+
+.breadcrumb > .active,
+.breadcrumb > li + li:before,
+.angle-right {
+  color: $base-icon-grey;
+}
+
+.ml-a {
+  margin-left: auto;
+}
+
+.breadcrumb li:first-child > fa.angle-right {
+  display: none;
+}

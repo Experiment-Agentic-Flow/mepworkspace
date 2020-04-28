@@ -1,0 +1,25 @@
+.main-container {
+  font-size: 12px;
+  font-family: 'Segoe UI';
+  box-sizing: border-box;
+  height: 100%;
+  padding-left: 17px;
+  padding-right: 17px;
+  padding-top: 17px;
+  margin: 0;
+  background-color: $col_gray_light;
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-container {
+  padding-bottom: 17px;
+}
+
+.dx-widget, .dx-menu-base, .dx-popup-normal {
+  font-size: 12px;
+  font-family: 'Segoe UI';
+
+  transition: none !important;
+}
+

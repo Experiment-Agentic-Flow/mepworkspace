@@ -1,0 +1,9 @@
+{
+  "bundlerOptions": {
+      "entryFile": "./libs/shared/issue-ui/src/theme.scss",
+      "rootDir": "./libs/shared/issue-ui",
+      "outFile": "./dist/libs/issue-ui/theme.scss",
+      "ignoreImports": ["~@angular/.*"],
+      "logLevel": "info"
+  }
+}
