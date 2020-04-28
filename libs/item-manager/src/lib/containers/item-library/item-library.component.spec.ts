@@ -10,12 +10,14 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { ItemLibraryComponent } from './item-library.component';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { ItemSizeSelected } from '@hcworkspace/persist';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { MockComponent } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 
 describe('ItemLibraryComponent', () => {
 
@@ -115,7 +117,6 @@ describe('ItemLibraryComponent', () => {
       langChanges$: of()
     };
 
-    const modalService = {};
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of(mockFolderInfo),
@@ -130,7 +131,7 @@ describe('ItemLibraryComponent', () => {
       imports: [TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
       declarations: [
         ItemLibraryComponent,
-        ContentPaneComponent,
+        MockComponent(ContentPaneComponent),
         ItemManagerListComponent,
         ItemManagerModalComponent
       ],
@@ -154,6 +155,14 @@ describe('ItemLibraryComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  it('should set the current active area to Item Library', () => {
+    const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+    itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
+    TestBed.createComponent(ItemLibraryComponent);
+
+    expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: '', isItemList: false, type: AreaType.ItemLibrary});
   });
 
   describe('ngOnInit', () => {
@@ -345,29 +354,6 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should call itemManagerFacade.setSelectedArea with ActiveArea.ItemLibrary', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const mockFolderInfo = <any>{
-        id: "current folder test",
-        name: "Mock Folder",
-      };
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-      itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
-
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.populateChildFolders = jasmine.createSpy('populateChildFolders');
-      component.folders = [];
-      component.itemLists = [];
-
-      fixture.detectChanges();
-
-      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLibrary);
-    });
-
-  });
-
   describe('ngOnDestroy', () => {
     it('should set alive to false', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -458,7 +444,6 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-
   it('populateChildFolders should fill the folders and itemlists arrays', () => {
     const fixture = TestBed.createComponent(ItemLibraryComponent);
     const component = fixture.componentInstance;
@@ -517,7 +502,6 @@ describe('ItemLibraryComponent', () => {
       sortOrder: 3
     });
   });
-
 
   describe('setHasNewElement', () => {
     it('should set hasNewElement to false if parameter passed is false', () => {
@@ -603,9 +587,6 @@ describe('ItemLibraryComponent', () => {
     });
 
     describe('id passed in exists in the childfolders array', () => {
-
-
-
       describe('isclick is true', () => {
 
         it('should set the activeElementUpdated to true if activeElement not equal to passed in id', () => {
@@ -676,15 +657,15 @@ describe('ItemLibraryComponent', () => {
           expect(component.itemSelected.emit).not.toHaveBeenCalled();
         });
 
-
-        it('should call resetActiveElement with true and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
+        it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
           const routerSub = <Router>TestBed.get(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
 
           component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue("itemList")
+          spyOn(component, 'getActiveElementType').and.returnValue("itemList");
+          spyOn(itemManagerFacade, 'setSelectedArea');
           component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
           component.childFolders = <any>[
@@ -694,6 +675,7 @@ describe('ItemLibraryComponent', () => {
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).toHaveBeenCalledWith(true);
+          expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists});
           expect(routerSub.navigate).toHaveBeenCalledWith(['/itemmanager/lists', 'id1']);
         });
 
@@ -774,7 +756,6 @@ describe('ItemLibraryComponent', () => {
           expect(component.resetActiveElement).not.toHaveBeenCalled();
 
         });
-
       });
 
       describe('isclick is false', () => {
@@ -837,8 +818,6 @@ describe('ItemLibraryComponent', () => {
 
           expect(component.activeElementUpdated).toEqual(false);
         });
-
-
       });
 
     });
@@ -1093,7 +1072,7 @@ describe('ItemLibraryComponent', () => {
           partList: [],
           parentFolders: [],
           childFolders: [],
-          version: null, 
+          version: null,
           origin: null,
           discriminator: null
         },
@@ -1106,7 +1085,7 @@ describe('ItemLibraryComponent', () => {
           partList: [],
           parentFolders: [],
           childFolders: [],
-          version: null, 
+          version: null,
           origin: null,
           discriminator: null
         }
@@ -1217,42 +1196,42 @@ describe('ItemLibraryComponent', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
-     
+
       component.addItem('folder');
 
       expect(component.isBenignClick).toEqual(true);
     });
 
-    it('should the modal parameters for a folder if itemType passed in is "folder', () => {
+    it('should set the modal parameters for a folder if itemType passed in is "folder', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
-     
+
       component.addItem('folder');
 
       expect(component.modalParameters.action).toEqual("create");
       expect(component.modalParameters.type).toEqual("folder");
-      expect(component.modalParameters.title).toEqual("itemManager.addNewFolder"); 
-      expect(component.modalParameters.label).toEqual("itemManager.folderName"); 
-      expect(component.modalParameters.placeholder).toEqual("itemManager.folderName");   
+      expect(component.modalParameters.title).toEqual("itemManager.addNewFolder");
+      expect(component.modalParameters.label).toEqual("itemManager.folderName");
+      expect(component.modalParameters.placeholder).toEqual("itemManager.folderName");
       expect(component.modalParameters.cancel).toEqual("cancel");
       expect(component.modalParameters.submit).toEqual("itemManager.addFolder");
       expect(component.modalParameters.sender).toEqual(component);
-       
+
     });
 
-    it('the modal parameters for an itemList if itemType passed in is "itemList', () => {
+    it('should set the modal parameters for an itemList if itemType passed in is "itemList', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
-     
+
       component.addItem('itemList');
 
       expect(component.modalParameters.action).toEqual("create");
       expect(component.modalParameters.type).toEqual("itemList");
-      expect(component.modalParameters.title).toEqual("itemManager.addNewItemList"); 
-      expect(component.modalParameters.label).toEqual("itemManager.itemListName"); 
-      expect(component.modalParameters.placeholder).toEqual("itemManager.itemListName");   
+      expect(component.modalParameters.title).toEqual("itemManager.addNewItemList");
+      expect(component.modalParameters.label).toEqual("itemManager.itemListName");
+      expect(component.modalParameters.placeholder).toEqual("itemManager.itemListName");
       expect(component.modalParameters.cancel).toEqual("cancel");
       expect(component.modalParameters.submit).toEqual("itemManager.addItemList");
       expect(component.modalParameters.sender).toEqual(component);
@@ -1264,7 +1243,7 @@ describe('ItemLibraryComponent', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
-     
+
       component.editItem();
 
       expect(component.isBenignClick).toEqual(true);
@@ -1272,10 +1251,10 @@ describe('ItemLibraryComponent', () => {
 
     it('should set the modal parameter input to the active elementName', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;     
+      const component = fixture.componentInstance;
       spyOn(component, 'getActiveElementName').and.returnValue("7896441");
       spyOn(component, 'getActiveElementType').and.returnValue("folder");
-     
+
       component.editItem();
 
       expect(component.modalParameters.input).toEqual('7896441');
@@ -1286,18 +1265,18 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component, 'getActiveElementName').and.returnValue("7896441");
       spyOn(component, 'getActiveElementType').and.returnValue("folder");
-     
+
       component.editItem();
 
       expect(component.modalParameters.action).toEqual("edit");
       expect(component.modalParameters.type).toEqual("folder");
-      expect(component.modalParameters.title).toEqual("itemManager.editFolderName"); 
-      expect(component.modalParameters.label).toEqual("itemManager.folderName");      
+      expect(component.modalParameters.title).toEqual("itemManager.editFolderName");
+      expect(component.modalParameters.label).toEqual("itemManager.folderName");
       expect(component.modalParameters.cancel).toEqual("cancel");
       expect(component.modalParameters.submit).toEqual("itemManager.editFolder");
       expect(component.modalParameters.sender).toEqual(component);
-       
-     
+
+
     });
 
     it('the modal parameters for editing an itemList if the active itemType is "itemList"', () => {
@@ -1305,19 +1284,17 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       spyOn(component, 'getActiveElementName').and.returnValue("7896441");
       spyOn(component, 'getActiveElementType').and.returnValue("itemList");
-     
+
       component.editItem();
 
       expect(component.modalParameters.action).toEqual("edit");
       expect(component.modalParameters.type).toEqual("itemList");
-      expect(component.modalParameters.title).toEqual("itemManager.editItemListName"); 
-      expect(component.modalParameters.label).toEqual("itemManager.itemListName");      
+      expect(component.modalParameters.title).toEqual("itemManager.editItemListName");
+      expect(component.modalParameters.label).toEqual("itemManager.itemListName");
       expect(component.modalParameters.cancel).toEqual("cancel");
       expect(component.modalParameters.submit).toEqual("itemManager.editItemList");
       expect(component.modalParameters.sender).toEqual(component);
     });
-
-
   });
 
   describe('deleteItem', () => {
@@ -1326,11 +1303,25 @@ describe('ItemLibraryComponent', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.isBenignClick = false;
-     
+
       component.deleteItem();
 
       expect(component.isBenignClick).toEqual(true);
     });
   });
 
+  describe('clearSelectedItem', () => {
+    it('should clear the currently selected item before', async () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.activeElement = 'selected-item';
+      fixture.detectChanges();
+
+      component.clearSelectedItem();
+      fixture.detectChanges();
+      
+      const contentComponent = fixture.debugElement.query(By.directive(ContentPaneComponent)).injector.get(ContentPaneComponent);
+      expect(contentComponent.activeElement).toBeUndefined();
+    });
+  })
 });
