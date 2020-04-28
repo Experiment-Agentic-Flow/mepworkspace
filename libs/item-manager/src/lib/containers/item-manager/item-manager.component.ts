@@ -29,9 +29,9 @@ export class ItemManagerComponent implements OnInit {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   _activeFolderInfo$: any;
-  selectedItemId$ : Observable<string>;
-  itemFilters : string[];
-  selectedFilter :string;
+  selectedItemId$: Observable<string>;
+  itemFilters: string[] = [];
+  selectedFilter: string;
   header: string = null;
   _navDataItems: NavigationElement[] = [
     {
@@ -47,7 +47,7 @@ export class ItemManagerComponent implements OnInit {
       childElements: []
     }
   ];
-  private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType}>;
+  private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     // The use of the the transloco structural directive is causing components the parent OnInit to be called before the child components are constructed 
@@ -55,7 +55,7 @@ export class ItemManagerComponent implements OnInit {
     //
     // The delay added below works around this by allowing the parent onit to have completed first.
     this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
-      filter(activeArea => !!activeArea), 
+      filter(activeArea => !!activeArea),
       delay(5)
     );
     this.showAddNewButtonNoDropDown$ = this.activeArea$.pipe(
@@ -69,7 +69,6 @@ export class ItemManagerComponent implements OnInit {
   }
 
   ngOnInit() {
-
     this._activeFolderInfo$ = combineLatest([
       this.itemManagerFacade.currentFolderInfo$,
       this.activeArea$
@@ -80,7 +79,7 @@ export class ItemManagerComponent implements OnInit {
     this.itemManagerFacade.selectedItemFilters$
       .pipe(takeWhile(() => this.alive))
       .subscribe(selectedItemFilters => {
-        if(selectedItemFilters && selectedItemFilters.length > 0) {
+        if (selectedItemFilters && selectedItemFilters.length > 0) {
           this.navDataItems = [];
           this.itemFilters = selectedItemFilters;
         }
@@ -90,7 +89,7 @@ export class ItemManagerComponent implements OnInit {
         }
       });
 
-      this.itemManagerFacade.selectedItemFilter$
+    this.itemManagerFacade.selectedItemFilter$
       .pipe(takeWhile(() => this.alive))
       .subscribe(selectedItemFilter => {
         this.selectedFilter = selectedItemFilter;
@@ -103,7 +102,7 @@ export class ItemManagerComponent implements OnInit {
 
   ngOnDestroy() {
     this.alive = false;
-    if(this._activeFolderInfo$) {this._activeFolderInfo$.unsubscribe();}
+    if (this._activeFolderInfo$) { this._activeFolderInfo$.unsubscribe(); }
   }
 
   populateNavItems(itemManagerObject: ItemManagerObject, activeArea: ActiveArea) {
@@ -122,7 +121,6 @@ export class ItemManagerComponent implements OnInit {
     if (activeArea && activeArea.isItemList) {
       let child = itemManagerObject.childFolders.find(x => x.id === activeArea.id);
       if (child) {
-        //this.header = child.name;
         crumbs.push({ name: child.name, path: '' });
       }
     }
