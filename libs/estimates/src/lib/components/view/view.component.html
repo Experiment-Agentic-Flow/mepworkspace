@@ -110,7 +110,7 @@
     {{ 'estimates.contractManagementTransferMessage' | transloco }}
   </div>
   <div *ngIf ="!(estimatesFacade.isFinalPricingLoaded$ | async) (estimateViewModel.id)" class="transfer-message">
-    {{ 'estimates.finalPricingNotification1' | transloco }} <a id="closeout-link" [routerLink]="['../closeout']">{{ 'estimates.finalPricingNotification2' | transloco }}</a>
+    {{ 'estimates.finalPricingNotification1' | transloco }} <a id="closeout-link" (click)="onFinalPricingClick(estimateViewModel.id)">{{ 'estimates.finalPricingNotification2' | transloco }}</a>
   </div>
   <div class="transfer-buttons">
     <div class="no-transfer-button">

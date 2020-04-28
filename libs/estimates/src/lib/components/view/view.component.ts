@@ -1,14 +1,14 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
-import { takeWhile, take } from 'rxjs/operators';
+import { takeWhile, take, filter } from 'rxjs/operators';
 import { Estimate, EstimateViewModel, DuplicateEstimateViewModel, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 
@@ -57,12 +57,13 @@ export class ViewComponent implements OnInit, OnDestroy {
   wonStatus: estimateStatus = 'Won';
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
-    private translocoService: TranslocoService, private stateService: StateService ) {
+    private translocoService: TranslocoService, private stateService: StateService, private router: Router ) {
     this.translationEstimates = translocoService.translateObject('estimates');
     this.stateService.featureScheduleItems$.pipe(
       takeWhile( () => this.alive) ).subscribe( flagSet => {
         this.scheduledItemsFlag = flagSet;
       })
+
   }
 
   ngOnInit() {
@@ -191,6 +192,12 @@ export class ViewComponent implements OnInit, OnDestroy {
   setPreviousStatus() {
     this.isPopupTransferVisible = false;
     this.estimatesFacade.reloadEstimate(this.estimateViewModel);
+  }
+
+  onFinalPricingClick(id: string){
+    this.isPopupTransferVisible = false;
+    this.estimatesFacade.selectEstimate(id);
+    this.router.navigateByUrl('/closeout');
   }
 
   //called when the dx-popup is shown

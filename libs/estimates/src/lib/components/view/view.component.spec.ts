@@ -18,6 +18,7 @@ import { Currency } from '@hcworkspace/utils-common';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { DuplicateEstimateViewModel, EstimateViewModel, Estimate, draft, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
+import { Router } from '@angular/router';
 
 
 @Component({ selector: 'mep-newestimate', template: '' })
@@ -455,5 +456,25 @@ describe('ViewComponent', () => {
     component.setPreviousStatus();
 
     expect(spyOnReloadEstimate).toHaveBeenCalledWith(component.estimateViewModel);
+  });
+
+  it('onFinalPricingClick() should call estimateFacade.selectEstimate and navigate to /closeout', () => {
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const selectEstimateSpy = spyOn(estimateFacade, 'selectEstimate');
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigateByUrl');
+
+    fixture = TestBed.createComponent(ViewComponent);
+    component = fixture.componentInstance;
+    component.estimateViewModel = <any>{
+      id: '15555',
+      status: 'Won'
+    };
+    fixture.detectChanges();
+
+    component.onFinalPricingClick(component.estimateViewModel.id);
+
+    expect(selectEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel.id);
+    expect(routerSpy).toHaveBeenCalledWith("/closeout");
   });
 });
