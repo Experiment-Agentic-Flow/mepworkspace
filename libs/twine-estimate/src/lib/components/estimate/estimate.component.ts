@@ -58,7 +58,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   public transition: Transition;
 
   estimateviews: EstimateView[] = [
-    // new EstimateView(Views.TakeOffView, 'Item Takeoff'),
+    // new EstimateView(Views.TakeOffView, 'Takeoff'),
     // new EstimateView(Views.LaborView, 'Labor'),
     // new EstimateView(Views.AllDetailsView, 'Unit Prices'),
   ];
@@ -81,7 +81,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private costtypefacade: CosttypesFacade,
     public _viewState: ViewState,
     public viewStatePreMep: ViewStatePreMep,
-    public viewInfoLoader: ViewInfoLoader,    
+    public viewInfoLoader: ViewInfoLoader,
     public  estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter,
     private _commandInfo: CommandInfo,
@@ -93,9 +93,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.commandExecuter = new EstimateItemsExecuter(this._viewState);
     this._viewState.showInsertColumnModal = this.showInsertColumnModal.bind(this);
-      
 
-    this._viewState.viewStatePreMep = this.viewStatePreMep;  
+
+    this._viewState.viewStatePreMep = this.viewStatePreMep;
 
     this.transition = new Transition(this._viewState, this.viewStatePreMep, this.estimateLoader, this.viewInfoLoader)
 
@@ -109,17 +109,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
   initialize()
   {
     let viewInfos = this.viewInfoLoader.getViewInfoList();
-    
+
     // temp code - load all the twine views for the combobox
     viewInfos.forEach(vi => {
       let viewId = this.viewIdSep + vi.name;
       if (vi.type)
-         viewId = vi.type.toString() + this.viewIdSep + vi.name; 
-      
+         viewId = vi.type.toString() + this.viewIdSep + vi.name;
+
       let estimateview = new EstimateView(viewId, vi.name);
       if (vi.key == ViewInfoKeys.ItemTakeoff)
           this.selectedEstimateView = viewId;
-      
+
       this.estimateviews.push(estimateview);
     });
 
@@ -127,14 +127,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.selectedEstimateView)
       this.changeView(this.selectedEstimateView);
     else
-      this._viewState.refreshColumns();    
+      this._viewState.refreshColumns();
   }
 
   ngOnInit() {
     this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(mepEstimateServiceEstimateDto => {
       if (mepEstimateServiceEstimateDto) {
         this.estimate = new Estimate(mepEstimateServiceEstimateDto.id, mepEstimateServiceEstimateDto.name);
-        this.transition.estimate = this.estimate;  
+        this.transition.estimate = this.estimate;
       }
     });
 
@@ -155,7 +155,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
                 else
                   estimateItems.push(estimateItem);
               });
-            
+
               if (numInvalidItems)
                 alert("This estimate is invalid because it contains items from an earlier format.  The format has changed!  You should probably delete this estimate and create it again.  Sorry!");
 
@@ -163,7 +163,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         }
       }
     });
-      
+
 
     this.estimatesFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
       if (error) {
@@ -211,7 +211,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //     }
     //   }
     // });
-    
+
       //   this.wbsItemsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
       // if (error) {
       //   if (error.type) {
@@ -219,19 +219,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
       //   }
       // }
       //   });
-    
+
     this.systemWbsFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystemWbses => {
       //this._viewState.wbsTypes = allSystemWbses.map(wt => new EstimateWbsType(wt));
- 
+
         // TODO: why does this fire when allSystemWbses is []?
- 
+
         if (allSystemWbses && allSystemWbses.length)
             this.transition.setWbsTypes(allSystemWbses);
     });
 
     this.wbsItemsFacade.allWbsItems$.pipe(takeUntil(this.unsubscribe)).subscribe(allWbsItems => {
       //this._viewState.wbsItems = allWbsItems.map(w => new EstimateWbsItem(w));
-       
+
         // TODO: why does this fire when allWbsItems is []?
 
         if (allWbsItems && allWbsItems.length)
@@ -414,7 +414,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // convert the items to real estimateitems and process that
     let estimateId = this.estimate.id;
     let estimateItems = addEstimateTakeOffItems.map(i => i.toEstimateItem(estimateId));
- 
+
     // persist the items
     estimateItems.forEach(estimateItem => {
         let dto = new TakeoffServiceEstimateItemDto();
@@ -423,7 +423,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
             dto.groupId = this.estimate.id;
             this.estimateItemsFacade.addEstimateItem(dto);
         });
-    
+
       if (estimateItems.length) {
           this.transition.addEstimateItems(this.estimate, estimateItems);
       }
@@ -452,7 +452,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       //console.log('requested estimateColumns, # of columns is:' + (columns ? columns.length.toString() : "undefined"));
       return columns;
   }
-  
+
   getFormattedGridText(row: { dataItem: object }, column: { binding: string, dataType: DataType, format: string }) {
       let text = "";
       try {
@@ -471,7 +471,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       } catch {
           alert("getFormattedGridText")
       }
-      
+
       return text;
   }
 
@@ -482,17 +482,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
         text += row.isCollapsed ? "  +    " : "  -    ";
       else
         text += "       " ;
-        
+
       text += (row.index + 1).toString();
     }
     return text;
-  } 
-  
+  }
+
   public toggleCollapseExpand(row: GroupRow | Row) {
-    
+
     if (row instanceof GroupRow)
         row.isCollapsed = !row.isCollapsed;
-        
+
   }
 
     public filterClicked() {
@@ -563,7 +563,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.flexGrid.selectedRanges.forEach(range => {
       if (range.topRow != range.bottomRow) {
         for (let i = range.topRow; i <= range.bottomRow; i++) {
-          rows.push(this.flexGrid.rows[i]);  
+          rows.push(this.flexGrid.rows[i]);
         }
       } else if (range.columnSpan == this.flexGrid.columns.length) {
         rows.push(this.flexGrid.rows[range.topRow]);
