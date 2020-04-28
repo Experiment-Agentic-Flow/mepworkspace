@@ -44,7 +44,7 @@
     <wj-flex-grid-column [header]="'Manufacturer'" [binding]="'manufacturer'">
     </wj-flex-grid-column>
 
-    <wj-flex-grid-column [header]="'Price'" [binding]="'price'" format="F2">
+    <wj-flex-grid-column [header]="'Price'" [binding]="'price'" format="F2" [isReadOnly]="true">
       <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
         <input class="grid-text-input" type="number" [(ngModel)]="cell.value" />
       </ng-template>
