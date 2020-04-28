@@ -3,7 +3,7 @@
     "addItemButtonFocused": "rgb(23,125,182)",
     "listItemOnHoverState": "rgb(226,226,231)",
     "chipSelected": "rgb(0, 154, 217)",
-    "chipUnselected": "rgb(234, 234, 239)",
+    "chipDeselected": "rgb(234, 234, 239)",
     "blackBorderBottom": "rgb(54, 53, 69)",
     "disabledField": "rgb(157, 157, 166)"
   },
@@ -11,7 +11,7 @@
     "addItemButtonFocused": "rgb(23, 125, 182, 1)",
     "listItemOnHoverState": "rgba(226, 226, 231, 1)",
     "chipSelected": "rgba(0, 154, 217, 1)",
-    "chipUnselected": "rgba(234, 234, 239, 1)",
+    "chipDeselected": "rgba(234, 234, 239, 1)",
     "blackBorderBottom": "rgba(54, 53, 69, 1)",
     "disabledField": "rgb(157, 157, 166, 1)"
   },
@@ -33,8 +33,13 @@
     "duplicateItemCode": "Duplicate Item Codes are not permitted"
   },
   "inputText": {
+    "wbsTextInputValidSearchTerm": "FORMAT",
+    "wbsSingleCharSearchTerm": "U", 
     "unitsValidInput": "sq",
     "unitsInValidInput": "HHH"
+  },
+  "wbsTypeDropdown": {
+    "reset": "(Unassigned)"
   },
   "settingsPanel": {
     "costLibrarySharingToggleOnline": "Online",

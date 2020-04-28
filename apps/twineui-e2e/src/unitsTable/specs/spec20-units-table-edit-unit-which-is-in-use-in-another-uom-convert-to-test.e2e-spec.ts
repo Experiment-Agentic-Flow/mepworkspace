@@ -13,14 +13,14 @@ const leftNavigationPage = new LeftNavigationPage();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
-describe("Edit unit which is being used as a default conversion unit in another UOM", () => {
+describe("Edit unit which is being used as a Convert To unit in another UOM", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.expandUnits();
     await systemLevelTablePage.clickUnitsTable();
-    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[2], jsonUnitsTableData.expectedText.system[1]);
-    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[2], jsonUnitsTableData.expectedText.system[0]);
+    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[1], jsonUnitsTableData.expectedText.system[1]);
+    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[1], jsonUnitsTableData.expectedText.system[0]);
     await unitsTablePage.getUnitRowsCount();
     await unitsTablePage.getUnitText(UnitsTableGlobals.unitRowsCount - 2);
     await unitsTablePage.selectConvertToUnit(UnitsTableGlobals.unit);
@@ -29,7 +29,7 @@ describe("Edit unit which is being used as a default conversion unit in another 
   afterEach(async () => {
     await unitsTablePage.getUnitText(UnitsTableGlobals.unitRowsCount - 2);
     await unitsTablePage.expandAUnitRow(UnitsTableGlobals.unitRowsCount - 1);
-    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[2]);
+    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[1]);
     await unitsTablePage.selectConvertToUnit(UnitsTableGlobals.unit);
   });
 
@@ -44,7 +44,7 @@ describe("Edit unit which is being used as a default conversion unit in another 
   });
 
   it("Test02 - Upon changing the dependant unit's type the user should be allowed to edit the primary unit", async () => {
-    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[1]);
+    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[2]);
     const unit = await generateUniqueName(4);
     await unitsTablePage.clickExpandCollapseIcon(UnitsTableGlobals.unitRowsCount - 2);
     await unitsTablePage.editUnitField(UnitsTableGlobals.unitRowsCount - 2, unit);

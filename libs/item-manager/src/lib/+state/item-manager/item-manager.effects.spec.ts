@@ -171,5 +171,35 @@ describe('Item Manager Effects', () => {
     // Assert
     expect(result).toBeFalsy(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
   });
+
+
+  it('should make an API request to load an itemList', () => {
+    let mockItemList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadItemList = jasmine.createSpy('loadItemList').and.returnValue(of(mockItemList));
+
+    // Act
+    actions$.next(ItemManagerActions.loadItemList("test-itemList-id", Origin.ItemManager, Discriminator.US));
+    let result;
+    subject.loadItemList$.subscribe(action => result = action);
+
+    // Assert
+    expect(service.loadItemList).toHaveBeenCalled();
+    expect(result).toEqual(ItemManagerActions.loadItemListSuccess(mockItemList));
+  });
+
+  it('should make an API request and fail to load an itemList', () => {
+    let mockItemList = Object.assign({}, mockFolder);
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadItemList = jasmine.createSpy('loadItemList').and.returnValue(of(mockItemList));
+
+    // Act
+    actions$.next(ItemManagerActions.loadItemListError(mockItemList));
+    let result;
+    subject.loadTakeoffLists$.subscribe(action => result = action);
+
+    // Assert
+    expect(result).toBeFalsy(ItemManagerActions.loadItemListError(mockItemList));
+  });
 });
 
