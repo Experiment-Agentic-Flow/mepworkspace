@@ -12,21 +12,42 @@ describe('ViewInfo', () => {
 
     });
 
-    it('jsonAble', () => {
+    it('toDto', () => {
 
         viewInfo = new ViewInfo("test", "test", "test", undefined, [], [vs1, vs2], [vc1, vc2]);
 
-        let json = viewInfo.jsonAble();
-        expect(json).toBeTruthy();
+        let dto = viewInfo.toDto();
+        expect(dto).toBeTruthy();
       
-        json = vs1.jsonAble();
-        expect(json).toBeTruthy();
+        dto = vs1.toDto();
+        expect(dto).toBeTruthy();
 
-        json = vc1.jsonAble();
-        expect(json).toBeTruthy();
+        dto = vc1.toDto();
+        expect(dto).toBeTruthy();
 
     });
 
+    it('fromDto', () => {
+
+        viewInfo = new ViewInfo("test", "test", "test", undefined, [], [vs1], [vc1, vc2]);
+        viewInfo.readOnly = true;
+        viewInfo.createdBy = "Dan";
+
+        let dto: any = viewInfo.toDto();
+        let viewInfoFrom = new ViewInfo();
+        
+        viewInfoFrom.fromDto(dto);
+
+        expect(dto.name).toBe(viewInfoFrom.name);
+        expect(dto.createdBy).toBe(viewInfoFrom.createdBy);
+        expect(dto.readOnly).toBe(viewInfoFrom.readOnly);
+        expect(dto.columns.length).toBe(viewInfoFrom.columns.length);
+        expect(dto.sorts.length).toBe(viewInfoFrom.sorts.length);
+        expect(dto.conditions.length).toBe(viewInfoFrom.conditions.length);
+
+        // TODO and so on
+    });
+    
     it('sortsMatch', () => {
         let match: boolean;
       

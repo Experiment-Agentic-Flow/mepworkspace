@@ -202,7 +202,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             if (fieldName == EstimateItem.nameof("total"))
                 include = true;
             else if (fieldName.startsWith(costItemsDot)) {
-                include = this.isTotalizeQuantityCostItemFieldName(fieldName) || this.isTotalsCostItemFieldName(fieldName);
+                //DVRBCB include = this.isTotalizeQuantityCostItemFieldName(fieldName) || this.isTotalsCostItemFieldName(fieldName);
             }
 
             if (include)
@@ -213,14 +213,15 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return this._estimateItemTotalsFieldNames;
     }
 
-    private isTotalizeQuantityCostItemFieldName(fieldName: string) {
-        const ctfn = this.getCostTypeAndFieldName(fieldName);
+    // DVRBCB
+    // private isTotalizeQuantityCostItemFieldName(fieldName: string) {
+    //     const ctfn = this.getCostTypeAndFieldName(fieldName);
 
-        if (ctfn && ctfn.costType && (ctfn.costType.costTypeFlags & CostTypeFlags.QuantityIsTotalizable) && ctfn.fieldName == CostItem.nameof("quantity"))
-            return true;
+    //     if (ctfn && ctfn.costType && (ctfn.costType.costTypeFlags & CostTypeFlags.QuantityIsTotalizable) && ctfn.fieldName == CostItem.nameof("quantity"))
+    //         return true;
 
-        return false;
-    }
+    //     return false;
+    // }
 
     private isTotalsCostItemFieldName(fieldName: string) {
         const costItemsDot = EstimateItem.getCostItemsByCodeFieldName() + ".";
@@ -247,29 +248,29 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             (id: string, recTypeId: string) => this.gridGroupRowFactory(id, recTypeId));
     }
     */
+    // DVRBCB
+    // public getCostTypeAndFieldName(fieldName: string): CostTypeAndFieldName | undefined {
+    //     const costItemsPropName = EstimateItem.getCostItemsByCodeFieldName();
 
-    public getCostTypeAndFieldName(fieldName: string): CostTypeAndFieldName | undefined {
-        const costItemsPropName = EstimateItem.getCostItemsByCodeFieldName();
+    //     let parts = fieldName.split(".");
 
-        let parts = fieldName.split(".");
+    //     if (parts.length < 3)
+    //         return undefined;
 
-        if (parts.length < 3)
-            return undefined;
+    //     if (parts[0] != costItemsPropName)
+    //         return undefined;
 
-        if (parts[0] != costItemsPropName)
-            return undefined;
+    //     let costType: CostType | undefined = undefined;
+    //     if (this) {
+    //         let costTypeCode = parts[1];
+    //         costType = this.getCostTypeByCode(costTypeCode);
+    //     }
 
-        let costType: CostType | undefined = undefined;
-        if (this) {
-            let costTypeCode = parts[1];
-            costType = this.getCostTypeByCode(costTypeCode);
-        }
+    //     if (costType == undefined)
+    //         return undefined;
 
-        if (costType == undefined)
-            return undefined;
-
-        return new CostTypeAndFieldName(costType, parts[2]);
-    }
+    //     return new CostTypeAndFieldName(costType, parts[2]);
+    // }
 
 
     // Do any final sorting out of stuff after the estimate has completed loading
@@ -439,35 +440,39 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     // if that was not the case and fixes had to be made 
     ensureKeyWbsType(): boolean {
         let wbsTypeMakeDefault: WbsType | undefined;
-        //let wbsTypes = this.wbsTypes.getAll();
+        let wbsTypes = this.wbsTypes.getAll();
         let count = 0;
         let first: WbsType | undefined;
 
-        this.wbsTypes.forEach(wbsType => {
+        wbsTypes.forEach(wbsType => {
             if (wbsType.isKeyType) {
                 ++count;
                 if (first == undefined)
                     first = wbsType;
-            } else if (wbsType.code.startsWith("MasterFormat")) { // TODO this is just a temp hack
-                wbsTypeMakeDefault = wbsType;
             }
         });
-
-        if (count == 0 && wbsTypeMakeDefault) {
-            wbsTypeMakeDefault.isKeyType = true;
-            return true;
-        }
-
+      
         if (count == 1)
             return true;
 
         if (count > 1) {
-            this.wbsTypes.forEach(wbsType => { if (wbsType != first) wbsType.isKeyType = false; });
+            wbsTypes.forEach(wbsType => { if (wbsType != first) wbsType.isKeyType = false; });
             return false;
         }
+      
+        // pick the bottom level of the first hierarchy found
+        wbsTypes.forEach(wbsType => {
+            if (!wbsTypeMakeDefault) {
+                let hasChildWbsType = wbsTypes.firstOrDefault(wt => wt.parentWbsType == wbsType);
 
-        if (first)
-            first.isKeyType = true;
+                if (!hasChildWbsType && wbsType.parentWbsType)
+                    wbsTypeMakeDefault = wbsType;
+            }
+        });
+
+      
+        if (wbsTypeMakeDefault)
+            wbsTypeMakeDefault.isKeyType = true;
 
         return false;
     }
@@ -500,9 +505,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
             let estimateItem = lastEstimateItem;
 
-            if (lastWbsItem == undefined || wbsLink.wbsId != lastWbsItem.id) {
+            if (lastWbsItem == undefined || wbsLink.wbsItemId != lastWbsItem.id) {
                 //let foundWbsItem = wbsItemsOpt ? wbsItemsOpt[this.idToKey(wbsLink.wbsId)] : this.getWbsItemById(wbsLink.wbsId);
-                let foundWbsItem = this.wbsItems.getById(wbsLink.wbsId);
+                let foundWbsItem = this.wbsItems.getById(wbsLink.wbsItemId);
                 if (foundWbsItem)
                     lastWbsItem = foundWbsItem;
                 else

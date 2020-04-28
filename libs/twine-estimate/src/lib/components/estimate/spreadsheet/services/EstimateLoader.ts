@@ -80,28 +80,29 @@ export class EstimateLoader implements IEstimateLoader {
     public lastLoadedEstimateId: string = "";
 
     constructor(
-        public simpleLoader: SimpleEstimateLoader,
-        private _http: HttpClient,
-        private _viewState: ViewState,
+        //public simpleLoader: SimpleEstimateLoader,
+        //private _http: HttpClient,
+        //private _viewState: ViewState,
         //OTM private _multiUserManager: SpreadsheetUserManager,
         public addItemToEstimate: AddItemToEstimate,
         public updateToEstimate: UpdateToEstimate,
         public location: Location) {
 
-        this.simpleLoader.actualLoader = this;
+        //if (this.simpleLoader)
+         //   this.simpleLoader.actualLoader = this;
     }
 
-    get estimate$(): Observable<Estimate> {
-        return this.simpleLoader.estimate$;
-    }
+    // get estimate$(): Observable<Estimate> {
+    //     return this.simpleLoader.estimate$;
+    // }
 
-    get userInfo$(): Observable<Object> {
-        return this._userInfoObservable;
-    }
+    // get userInfo$(): Observable<Object> {
+    //     return this._userInfoObservable;
+    // }
 
-    get readOnly(): boolean {
-        return this.simpleLoader.readOnly;
-    }
+    // get readOnly(): boolean {
+    //     return this.simpleLoader.readOnly;
+    // }
 
     ensureIsArray(value: any): any {
         if (Array.isArray(value))

@@ -4,21 +4,35 @@ import { EstimateItem } from '../data/EstimateItem';
 import { CostItem } from '../data/CostItem';
 import { CostType } from '../data/CostType';
 import { WbsItem } from '../data/WbsItem';
-import { WbsType } from '../data/WbsType';
+import { WbsTypeLike as WbsType } from '../data/WbsLike';
 import { FieldPath } from '../field/FieldPath';
 import { FieldInfo } from '../field/FieldInfo';
 import { DataType } from '../field/DataType';
 
 export class DefaultTwineViews {
     private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
+    private laborCostType: CostType;
+    private matCostType: CostType;
+    private equipCostType: CostType;
+    private subsCostType: CostType;
+    private otherCostType: CostType;
+    private namedViews: { name: string, creator: () => ViewInfo }[] = [];
 
-    constructor(public masterEstimateItemFieldList: FieldInfo[], public wbsCostCode?: string) {
+    constructor(public masterEstimateItemFieldList: FieldInfo[], public costTypes: CostType[], public keyWbsType?: WbsType) {
         if (this.masterEstimateItemFieldList) {
             //console.log(`\tDisplay Name\tInternal Field Name\tWidth\talign\tFormat\t`);
             this.masterEstimateItemFieldList.forEach(fieldInfo => {
                 //console.log(`\t${fieldInfo.fieldDisplayName}\t${fieldInfo.fieldName}\t${fieldInfo.width}\t${fieldInfo.align}\t${fieldInfo.format}\t`);
             });
         }
+
+        this.laborCostType = costTypes.firstOrDefault(ct => ct.isLaborCostType);
+        this.matCostType = costTypes.firstOrDefault(ct => ct.isMaterialCostType);
+        this.equipCostType = costTypes.firstOrDefault(ct => ct.isEquipmentCostType);
+        this.subsCostType = costTypes.firstOrDefault(ct => ct.isSubcontractorCostType);
+        this.otherCostType = costTypes.firstOrDefault(ct => ct.isOtherCostType);
+
+        this.initialize()
     }
 
     private findField(fieldName: string): FieldInfo {
@@ -37,7 +51,7 @@ export class DefaultTwineViews {
         fieldNames.forEach(fieldName => {
             let fieldInfo = this.findField(fieldName);
             if (fieldInfo) {
-                let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.dataType, fieldInfo.fieldDisplayName, fieldInfo.width, fieldInfo.align, fieldInfo.format);
+                let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
                 columns.push(column);
             }
         });
@@ -110,13 +124,13 @@ export class DefaultTwineViews {
 
 
     // create the labor view 
-    public createLaborView(laborCostTypeOrCode: CostType | string, minorWbsTypeOrCode: WbsType | string): ViewInfo {
+    public createLaborView(): ViewInfo {
         let viewName = "Labor"
-        let costTypeCode: string = (laborCostTypeOrCode instanceof CostType) ? laborCostTypeOrCode.code : laborCostTypeOrCode;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+        let costTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
         
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -130,7 +144,7 @@ export class DefaultTwineViews {
         ];
 
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
 
@@ -155,13 +169,13 @@ export class DefaultTwineViews {
     }
 
     // create the equipment view 
-    public createEquipmentView(equipCostTypeOrCode: CostType | string, minorWbsTypeOrCode: WbsType | string): ViewInfo {
+    public createEquipmentView(): ViewInfo {
         let viewName = "Equipment";
-        let costTypeCode: string = (equipCostTypeOrCode instanceof CostType) ? equipCostTypeOrCode.code : equipCostTypeOrCode;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+        let costTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
  
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -175,7 +189,7 @@ export class DefaultTwineViews {
         ];
       
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
 
@@ -201,13 +215,13 @@ export class DefaultTwineViews {
     }
 
     // create the Material view 
-    public createMaterialView(materialCostType: CostType | string, minorWbsTypeOrCode: WbsType | string): ViewInfo {
+    public createMaterialView(): ViewInfo {
         let viewName = "Material"
-        let costTypeCode: string = (materialCostType instanceof CostType) ? materialCostType.code : materialCostType;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+        let costTypeCode: string = this.matCostType ? this.matCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
          
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -222,7 +236,7 @@ export class DefaultTwineViews {
         ];
 
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
           
@@ -247,13 +261,13 @@ export class DefaultTwineViews {
     }
 
     // create the Subcontractor view 
-    public createSubcontractorView(subcontractorCostTypeOrCode: CostType | string, minorWbsTypeOrCode: WbsType | string): ViewInfo {
+    public createSubcontractorView(): ViewInfo {
         let viewName = "Subcontractor"
-        let costTypeCode: string = (subcontractorCostTypeOrCode instanceof CostType) ? subcontractorCostTypeOrCode.code : subcontractorCostTypeOrCode;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+        let costTypeCode: string = this.subsCostType ? this.subsCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
         
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -266,7 +280,7 @@ export class DefaultTwineViews {
         ];
 
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
 
@@ -291,13 +305,13 @@ export class DefaultTwineViews {
 
 
     // create the Other view 
-    public createOtherView(otherCostTypeOrCode: CostType | string, minorWbsTypeOrCode: WbsType | string): ViewInfo {
+    public createOtherView(): ViewInfo {
         let viewName = "Other"
-        let costTypeCode: string = (otherCostTypeOrCode instanceof CostType) ? otherCostTypeOrCode.code : otherCostTypeOrCode;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+        let costTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
         
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -308,7 +322,7 @@ export class DefaultTwineViews {
         ];
 
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
 
@@ -331,17 +345,17 @@ export class DefaultTwineViews {
     }
   
     // create the Unit Prices view 
-    public createUnitPricesView(laborCostTypeOrCode: CostType | string, equipCostTypeOrCode: CostType | string, materialCostType: CostType | string, subcontractorCostTypeOrCode: CostType | string, otherCostTypeOrCode: CostType | string, minorWbsTypeOrCode: WbsType | string): ViewInfo {
+    public createUnitPricesView(): ViewInfo {
         let viewName = "Unit Prices"
-        let laborCostTypeCode: string = (laborCostTypeOrCode instanceof CostType) ? laborCostTypeOrCode.code : laborCostTypeOrCode;
-        let equipmentCostTypeCode: string = (equipCostTypeOrCode instanceof CostType) ? equipCostTypeOrCode.code : equipCostTypeOrCode;
-        let materialCostTypeCode: string = (materialCostType instanceof CostType) ? materialCostType.code : materialCostType;
-        let subcontractorCostTypeCode: string = (subcontractorCostTypeOrCode instanceof CostType) ? subcontractorCostTypeOrCode.code : subcontractorCostTypeOrCode;
-        let otherCostTypeCode: string = (otherCostTypeOrCode instanceof CostType) ? otherCostTypeOrCode.code : otherCostTypeOrCode;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+        let laborCostTypeCode: string =this.laborCostType ? this.laborCostType.code : "";
+        let equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
+        let materialCostTypeCode: string =this.matCostType ? this.matCostType.code : "";
+        let subcontractorCostTypeCode: string = this.subsCostType ? this.subsCostType.code : "";
+        let otherCostTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
         
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -361,7 +375,7 @@ export class DefaultTwineViews {
         ];
 
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
 
@@ -382,17 +396,17 @@ export class DefaultTwineViews {
     }
 
     // create the Unit Prices view 
-    public createTakeoffView(laborCostTypeOrCode: CostType | string, equipCostTypeOrCode: CostType | string, materialCostType: CostType | string, subcontractorCostTypeOrCode: CostType | string, otherCostTypeOrCode: CostType | string, minorWbsTypeOrCode: WbsType | string): ViewInfo {
+    public createTakeoffView(): ViewInfo {
         let viewName = "Item Takeoff"
-        let laborCostTypeCode: string = (laborCostTypeOrCode instanceof CostType) ? laborCostTypeOrCode.code : laborCostTypeOrCode;
-        let equipmentCostTypeCode: string = (equipCostTypeOrCode instanceof CostType) ? equipCostTypeOrCode.code : equipCostTypeOrCode;
-        let materialCostTypeCode: string = (materialCostType instanceof CostType) ? materialCostType.code : materialCostType;
-        let subcontractorCostTypeCode: string = (subcontractorCostTypeOrCode instanceof CostType) ? subcontractorCostTypeOrCode.code : subcontractorCostTypeOrCode;
-        let otherCostTypeCode: string = (otherCostTypeOrCode instanceof CostType) ? otherCostTypeOrCode.code : otherCostTypeOrCode;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+        let laborCostTypeCode: string =this.laborCostType ? this.laborCostType.code : "";
+        let equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
+        let materialCostTypeCode: string =this.matCostType ? this.matCostType.code : "";
+        let subcontractorCostTypeCode: string = this.subsCostType ? this.subsCostType.code : "";
+        let otherCostTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
         
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -430,7 +444,7 @@ export class DefaultTwineViews {
         ];
 
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
 
@@ -453,24 +467,18 @@ export class DefaultTwineViews {
     }
 
     // create the Incomplete Items view
-    public createIncompleteItemsView(
-        laborCostTypeOrCode: CostType | string,
-        equipCostTypeOrCode: CostType | string,
-        materialCostType: CostType | string,
-        subcontractorCostTypeOrCode: CostType | string,
-        otherCostTypeOrCode: CostType | string,
-        minorWbsTypeOrCode: WbsType | string): ViewInfo {
+    public createIncompleteItemsView(): ViewInfo {
         
         let viewName = "Incomplete Items"
-        let laborCostTypeCode: string = (laborCostTypeOrCode instanceof CostType) ? laborCostTypeOrCode.code : laborCostTypeOrCode;
-        let equipmentCostTypeCode: string = (equipCostTypeOrCode instanceof CostType) ? equipCostTypeOrCode.code : equipCostTypeOrCode;
-        let materialCostTypeCode: string = (materialCostType instanceof CostType) ? materialCostType.code : materialCostType;
-        let subcontractorCostTypeCode: string = (subcontractorCostTypeOrCode instanceof CostType) ? subcontractorCostTypeOrCode.code : subcontractorCostTypeOrCode;
-        let otherCostTypeCode: string = (otherCostTypeOrCode instanceof CostType) ? otherCostTypeOrCode.code : otherCostTypeOrCode;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+        let laborCostTypeCode: string =this.laborCostType ? this.laborCostType.code : "";
+        let equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
+        let materialCostTypeCode: string =this.matCostType ? this.matCostType.code : "";
+        let subcontractorCostTypeCode: string = this.subsCostType ? this.subsCostType.code : "";
+        let otherCostTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
         
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -485,7 +493,7 @@ export class DefaultTwineViews {
         ];
 
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
 
@@ -507,23 +515,17 @@ export class DefaultTwineViews {
     }
 
     // create the Incomplete Items view 
-    public createTotalsByMinorSectionView(
-        laborCostTypeOrCode: CostType | string,
-        equipCostTypeOrCode: CostType | string,
-        materialCostType: CostType | string,
-        subcontractorCostTypeOrCode: CostType | string,
-        otherCostTypeOrCode: CostType | string,
-        minorWbsTypeOrCode: WbsType | string): ViewInfo {
-        let viewName = "Totals By Minor Section"
-        let laborCostTypeCode: string = (laborCostTypeOrCode instanceof CostType) ? laborCostTypeOrCode.code : laborCostTypeOrCode;
-        let equipmentCostTypeCode: string = (equipCostTypeOrCode instanceof CostType) ? equipCostTypeOrCode.code : equipCostTypeOrCode;
-        let materialCostTypeCode: string = (materialCostType instanceof CostType) ? materialCostType.code : materialCostType;
-        let subcontractorCostTypeCode: string = (subcontractorCostTypeOrCode instanceof CostType) ? subcontractorCostTypeOrCode.code : subcontractorCostTypeOrCode;
-        let otherCostTypeCode: string = (otherCostTypeOrCode instanceof CostType) ? otherCostTypeOrCode.code : otherCostTypeOrCode;
-        let minorWbsTypeCode: string = (minorWbsTypeOrCode instanceof WbsType) ? minorWbsTypeOrCode.code : minorWbsTypeOrCode;
+    public createTotalsByHierachyView(): ViewInfo {
+        let viewName = "Totals By Hierarchy"
+        let laborCostTypeCode: string =this.laborCostType ? this.laborCostType.code : "";
+        let equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
+        let materialCostTypeCode: string =this.matCostType ? this.matCostType.code : "";
+        let subcontractorCostTypeCode: string = this.subsCostType ? this.subsCostType.code : "";
+        let otherCostTypeCode: string = this.otherCostType ? this.otherCostType.code : "";
+        let keyWbsTypeCode: string = this.keyWbsType ? this.keyWbsType.code : ""; 
         
         let columnFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code"),
             FieldPath.nameof<EstimateItem>("description"),
             FieldPath.nameof<EstimateItem>("takeoffQuantity"),
@@ -538,7 +540,7 @@ export class DefaultTwineViews {
         ];
 
         let sortFieldNames = [
-            this.makeWbsFieldName(minorWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+            this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
             FieldPath.nameof<EstimateItem>("code")
         ];
 
@@ -548,7 +550,7 @@ export class DefaultTwineViews {
 
         let columns = this.createColumns(columnFieldNames);
 
-        let groupSort = this.createWbsSortWithHeadingTotals(minorWbsTypeCode);
+        let groupSort = this.createWbsSortWithHeadingTotals(keyWbsTypeCode);
         let extraSorts = this.createSorts(sortFieldNames);
         let conditions = [];
 
@@ -565,43 +567,57 @@ export class DefaultTwineViews {
     }
     
     // temp hack;
-    getViewByName(name: string) {
-        switch (name) {
-            case "Labor":
-                return this.createLaborView("Labor", "MasterFormat_3");
-
-            case "Material":
-                return this.createMaterialView("Material", "MasterFormat_3");
-
-            case "Equipment":
-                return this.createEquipmentView("Equipment", "MasterFormat_3");
-
-            case "Subcontractor":
-                return this.createSubcontractorView("Subcontractor", "MasterFormat_3");
-
-            case "Other":
-                return this.createOtherView("Other", "MasterFormat_3");
-
-            case "Incomplete Items":
-                return this.createIncompleteItemsView("Labor", "Equipment", "Material", "Subcontractor", "Other", "MasterFormat_3");
-
-            case "Unit Prices":
-                return this.createUnitPricesView("Labor", "Equipment", "Material", "Subcontractor", "Other", "MasterFormat_3");
-
-            case "Item Takeoff":
-                return this.createTakeoffView("Labor", "Equipment", "Material", "Subcontractor", "Other", "MasterFormat_3");
-            
-            case "Totals By Minor Section":
-                return this.createTotalsByMinorSectionView("Labor", "Equipment", "Material", "Subcontractor", "Other", "MasterFormat_3");
-        }
-    
+    getViewByName(name: string):ViewInfo {
+ 
+        let entry = this.namedViews.firstOrDefault(e => e.name == name);
+        if (entry && entry.creator)
+            return entry.creator();
+        
         return undefined;
     }
 
+    // temp hack;
     getViewNames(): string[] {
-        let names = ["Labor", "Material", "Equipment", "Subcontractor", "Other", "Incomplete Items", "Unit Prices", "Item Takeoff", "Totals By Minor Section"];
-    
-        return names;
+ 
+        return this.namedViews.map(e => e.name);
+    }    
+
+    private initialize() {
+        let view = this.createLaborView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createLaborView() } });
+
+        view = this.createMaterialView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createMaterialView() } });
+
+        view = this.createEquipmentView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createEquipmentView() } });
+
+        view = this.createSubcontractorView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createSubcontractorView() } });
+
+        view = this.createOtherView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createOtherView() } });
+
+        view = this.createIncompleteItemsView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createIncompleteItemsView() } });
+        
+        view = this.createUnitPricesView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createUnitPricesView() } });
+        
+        view = this.createTakeoffView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createTakeoffView() } });
+        
+        view = this.createTotalsByHierachyView();
+        if (view)
+            this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
     }
     
 

@@ -4,113 +4,136 @@ import { ViewSortInfo, ViewConditionInfo,  GroupMode } from './ViewInfo';
 import { FieldInfo } from '../field/FieldInfo';
 import { EstimateFieldsLoader } from '../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
+import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { ConditionCriteria } from '../field/ConditionInfo';
 import { DataType } from '../field/DataType';
 import { TestBed } from '@angular/core/testing';
+import { Estimate } from "../data/Estimate";
+import { EstimateItem } from "../data/EstimateItem";
+import { WbsTypeLike as WbsType } from '../data/WbsLike';
+import { CostType } from '../data/CostType';
+import { CostItem } from '../data/CostItem';
+import { EstimateDataSource } from '../data/EstimateDataSource';
 
 describe('DefaultTwineViews', () => {
-  let defaultTwineViews: DefaultTwineViews;
-  let allFields: FieldInfo[];
-  let mockCostTypes: CostType[];
-  let mockWbsTypes: WbsType[];
- 
-  beforeEach(() => {
-    let wbsType = new WbsType();
-    wbsType.id = "@1";
-    wbsType.code = "MasterFormat_3";
-    wbsType.name = "MasterFormat 3";
+    let defaultTwineViews: DefaultTwineViews;
+    let allFields: FieldInfo[];
+    let keyWbsType: WbsType;
+    let wbsTypes: WbsType[];
+    let costTypes: CostType[];
+    let estimate: Estimate;
+    let laborCostType: CostType;
+    let matCostType: CostType;
+    let equipCostType: CostType;
+    let subsCostType: CostType;
+    let otherCostType: CostType;
     
-    mockWbsTypes = [wbsType];
-    mockCostTypes = CostTypeTemplates.getMockCostTypes();
-    allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, mockCostTypes, mockWbsTypes);   
-  });
+    beforeEach(() => {
+        estimate = new Estimate("@test", "test estimate");
+        EstimateDataSource.buildMockEstimate(estimate);
 
-  it('should be created', () => {
-    const defaultTwineViews = new DefaultTwineViews(allFields);
-    expect(defaultTwineViews).toBeTruthy();
-  });
-
-  it('should have fields', () => {
-    const defaultTwineViews = new DefaultTwineViews(allFields);
-    expect(allFields.length).toBeGreaterThan(2);
-  });
-
-
-  it('should create labor view', () => {
-    const defaultTwineViews = new DefaultTwineViews([]);
+        wbsTypes = estimate.wbsTypes.getAll();
+        
+        costTypes = estimate.costTypes.getAll();
+        keyWbsType = estimate.wbsTypes.getAll()[0];
+      
+        allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, costTypes, wbsTypes);
     
-    let lv = defaultTwineViews.createLaborView("Labor", "MasterFormat_3");
+        laborCostType = costTypes.firstOrDefault(ct => ct.isLaborCostType);
+        matCostType = costTypes.firstOrDefault(ct => ct.isMaterialCostType);
+        equipCostType = costTypes.firstOrDefault(ct => ct.isEquipmentCostType);
+        subsCostType = costTypes.firstOrDefault(ct => ct.isSubcontractorCostType);
+        otherCostType = costTypes.firstOrDefault(ct => ct.isOtherCostType);
+
+        defaultTwineViews = new DefaultTwineViews(allFields, costTypes, keyWbsType);
+    });
+
+    it('should be created', () => {
+        expect(defaultTwineViews).toBeTruthy();
+    });
+
+    it('should have fields', () => {
+
+        expect(allFields.length).toBeGreaterThan(2);
+    });
+
+
+    it('should create labor view', () => {
+
+        let costType = laborCostType;
+        let columnNames: string[] = [
+            EstimateItem.composeWbsItemFieldName(keyWbsType, CostItem.nameof("code")),
+            EstimateItem.nameof("code"),
+            EstimateItem.nameof("description"),
+            EstimateItem.nameof("takeoffQuantity"),
+            EstimateItem.nameof("takeoffUnit"),
+
+            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("conversion")),
+            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("quantity")),
+            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("rate")),
+            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("unitCost")),
+            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("total")),
+        ];
+        
+        let lv = defaultTwineViews.createLaborView();
     
-    expect(lv).toBeTruthy();
+        expect(lv).toBeTruthy();
+
+        for (let ix = 0; ix < columnNames.length; ++ix) {
+            let name = columnNames[ix];
+            let nameInView = lv.columns[ix].fieldName;
+            expect(nameInView == name).toBeTruthy();
+        }
+
+        // TODO: and so on
    
-  });
+    });
 
-//  it('should check if labor view has conversion column', () => {
-//     const defaultTwineViews = new DefaultTwineViews([]);
+    it('should create Other view', () => {
     
-//     let lv = defaultTwineViews.createLaborView("Labor", "MasterFormat_3");
+        let view = defaultTwineViews.createOtherView();
     
-//     let column = lv.columns.firstOrDefault(c => c.fieldName.indexOf("conversion") >= 0);
-     
-//     //expect(column).toBeTruthy();
-    
-//   });
-
-   it('should create Other view', () => {
-    const defaultTwineViews = new DefaultTwineViews([]);
-    
-    let view = defaultTwineViews.createOtherView("Other", "MasterFormat_3");
-    
-    expect(view).toBeTruthy();
+        expect(view).toBeTruthy();
    
-  });
+    });
 
     it('should create mat view', () => {
-    const defaultTwineViews = new DefaultTwineViews([]);
+        let view = defaultTwineViews.createMaterialView();
     
-    let view = defaultTwineViews.createMaterialView("Material", "MasterFormat_3");
-    
-    expect(view).toBeTruthy();
+        expect(view).toBeTruthy();
    
-  });
+    });
 
     it('should create equip view', () => {
-    const defaultTwineViews = new DefaultTwineViews([]);
+        let view = defaultTwineViews.createEquipmentView();
     
-    let view = defaultTwineViews.createEquipmentView("Equipment", "MasterFormat_3");
-    
-    expect(view).toBeTruthy();
+        expect(view).toBeTruthy();
    
-  });
+    });
 
-     it('should create Unit Prices view', () => {
-    const defaultTwineViews = new DefaultTwineViews([]);
+    it('should create Unit Prices view', () => {
     
-    let view = defaultTwineViews.createUnitPricesView("Labor", "Equipment", "Material", "Subcontractor", "Other", "MasterFormat_3");
+        let view = defaultTwineViews.createUnitPricesView();
     
-    expect(view).toBeTruthy();
+        expect(view).toBeTruthy();
    
-     });
+    });
   
-  it('should create takeoff  view', () => {
-    const defaultTwineViews = new DefaultTwineViews([]);
+    it('should create takeoff  view', () => {
+
+        let view = defaultTwineViews.createTakeoffView();
     
-    let view = defaultTwineViews.createTakeoffView("Labor", "Equipment", "Material", "Subcontractor", "Other", "MasterFormat_3");
-    
-    expect(view).toBeTruthy();
+        expect(view).toBeTruthy();
    
-  });
+    });
   
-  it('should create Incomplete view', () => {
-    const defaultTwineViews = new DefaultTwineViews([]);
+    it('should create Incomplete view', () => {
     
-    let lv = defaultTwineViews.createIncompleteItemsView("Labor", "Equipment", "Material", "Subcontractor", "Other", "MasterFormat_3");
+        let lv = defaultTwineViews.createIncompleteItemsView();
     
-    expect(lv).toBeTruthy();
+        expect(lv).toBeTruthy();
    
-  }); 
+    });
   
 });

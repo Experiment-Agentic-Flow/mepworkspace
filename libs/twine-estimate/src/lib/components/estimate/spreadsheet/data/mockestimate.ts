@@ -1,6 +1,6 @@
 import { CostTypeFlags } from 'apps/twineui/src/app/viewModel/cost';
 import { WbsTypeFlags } from './WbsTypeFlags';
-import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
+
 // Data from winest - a table 
 
   export class MockEstimate {
@@ -1438,16 +1438,6 @@ import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
         return json;
     }
 
-
-
-    static getCostTypes1() {
-        var json =
-            [
-                ...CostTypeTemplates.getMockCostTypes()
-            ];
-    
-        return json;
-    }
 
     static getWbsLinks1() {
         var json =

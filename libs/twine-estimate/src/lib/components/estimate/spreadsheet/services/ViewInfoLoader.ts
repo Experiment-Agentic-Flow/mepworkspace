@@ -27,7 +27,7 @@ export class ViewInfoLoader {
         this._viewInfoList = [];
 
         // this should be replaced once we have live costtypes and wbses
-        this._defaultTwineViews = new DefaultTwineViews([]);        
+        this._defaultTwineViews = new DefaultTwineViews([], []);        
     }
 
     set defaultTwineViews(value: DefaultTwineViews) {

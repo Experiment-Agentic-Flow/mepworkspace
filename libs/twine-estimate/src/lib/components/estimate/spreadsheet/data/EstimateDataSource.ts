@@ -17,7 +17,7 @@ import { MockEstimate } from './mockestimate'
 import { TwineException } from '../services/TwineException'
 //import { HttpClient } from '@angular/common/http'
 import { Undefined } from '../util/undefined';
-
+import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
 
 export class EstimateDataSourceParts {
     estimateItems: Array<EstimateItem>;
@@ -151,21 +151,11 @@ export class EstimateDataSource {
 
     static getCostTypesMockEstimate(estimateId: string): Array<CostType> {
         
-        let costTypes = new Array<CostType>();
-
-        const jsonCostTypes = MockEstimate.getCostTypes1();
-        for (let i = 0; i < jsonCostTypes.length; i++) {
-            let jsonCostType = jsonCostTypes[i];
-            let costType = new CostType(estimateId,
-                jsonCostType.id.toString(),
-                jsonCostType.name,
-                jsonCostType.code);
-            
-            costType.fromDto(jsonCostType);
-            costTypes.push(costType);
-        }
-
-        return costTypes;
+        return CostTypeTemplates.getMockCostTypes().map(ct => {
+            let costType = new CostType("", "", "", "");
+            costType.fromDto(ct);
+            return costType;
+        });
     }
 
     static getCostItemsMockEstimate(estimateId: string): Array<CostItem> {
@@ -347,7 +337,7 @@ export class EstimateDataSource {
                     EstimateDataSource.connectCostCentersDictionary(estimate, item, costCenterDictionary);
                 }
 
-                if (item[wbsItemIdsPropertyName]) {
+                if (! (parts.wbsLinks && parts.wbsLinks.length) && item[wbsItemIdsPropertyName]) {
                     // Remove and delete the dictionary
                     let wbsItemIdsDictionary = item[wbsItemIdsPropertyName];
 
@@ -387,7 +377,8 @@ export class EstimateDataSource {
             console.log("wired up costItems and costTypes in " + secondsPassed + " seconds.");
             timeStart2 = timeEnd;
 
-            estimate.connectWbsItemsToEstimateItems(parts.wbsLinks);
+            if (parts.wbsLinks && parts.wbsLinks.length)
+                estimate.connectWbsItemsToEstimateItems(parts.wbsLinks);
 
             timeEnd = Date.now();
             secondsPassed = ((timeEnd - timeStart) / 1000);
