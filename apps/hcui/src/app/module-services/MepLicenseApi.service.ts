@@ -60,9 +60,9 @@ constructor(private licenseFacade: LicenseFacade, private customerFacade: Custom
     this.customerFacade.loadAll();
   }
 
-  // fetchFeatureFlags(){
-  //   this.licenseFacade.fetchFeatureFlags();
-  // }
+  fetchInitialFeatureFlags(){
+    this.licenseFacade.fetchInitialFeatureFlags();
+  }
 
   getSession(){
     this.authFacade.getSession();
