@@ -6,7 +6,7 @@ import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 
-describe('MepEmsLicenseGuard', () => {
+fdescribe('MepEmsLicenseGuard', () => {
   let gguard: MepEmsLicenseGuard;
 
   class RouterStub {
@@ -45,15 +45,15 @@ describe('MepEmsLicenseGuard', () => {
     get featureFlagsAcquired$() {return;},
     getSession() {},
     get sessionAcquired$() {return;},
-    clearSession() {}
-
+    clearSession() {},
+    fetchInitialFeatureFlags() {}
   }
 
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [MepEmsLicenseGuard,
-        { provide: MepLicenseApi, useFactory: () => appApi }, 
+        { provide: MepLicenseApi, useFactory: () => appApi },
         { provide: Router, useClass: RouterStub }
       ]
     });
@@ -64,20 +64,22 @@ describe('MepEmsLicenseGuard', () => {
     expect(guard).toBeTruthy();
   }));
 
-  
-  it('should wait for session', async () => {
-    const testFacade = TestBed.get(MepLicenseApi);
 
-    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('ek', {e: false, k: true}) );
-   
+  it('should wait for session', async () => {
+    const mepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApiSpy = spyOn(mepLicenseApi, "fetchInitialFeatureFlags");
+
+    spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(hot('ek', {e: false, k: true}) );
+
     const expected$ = hot('-d', { d: true });
 
     expect(gguard.waitForSession()).toBeObservable(expected$);
+    expect(mepLicenseApiSpy).toHaveBeenCalledTimes(1);
   } );
 
   it('should wait for checkout', async() => {
     const testFacade = TestBed.get(MepLicenseApi);
-    
+
     spyOnProperty(testFacade, 'licenseCheckedOut$').and.returnValue( hot('k', {e: false, k: true}) );
     spyOn(testFacade, 'getSession').and.callFake( () => {});
 
@@ -141,7 +143,7 @@ describe('MepEmsLicenseGuard', () => {
 
     const expected$ = hot('d', { d: true });
     spyOn(gguard, 'waitForCustomerClaim').and.returnValue(expected$);
-    
+
     expect(gguard.canActivate() ).toBeObservable(expected$);
   })
 
