@@ -318,7 +318,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
 
-    // load the takeoff list per estimate only for UK users
+    // load the takeoff list per estimate only for EU (UK/CH) users
     if(this.isEUContent) {
       this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
         result => {

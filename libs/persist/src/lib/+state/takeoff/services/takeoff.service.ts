@@ -96,7 +96,7 @@ export class TakeoffService {
     };
 
     if(this.isEUContent) {
-      // for UK items, run object is invalid if unitPrice is null or undefined
+      // for EU items, run object is invalid if unitPrice is null or undefined
       auditTrail.unitPrice = null;
     }
 
