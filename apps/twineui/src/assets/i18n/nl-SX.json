@@ -408,6 +408,11 @@
     },
     "takeOffItem":{
       "placeHolder": "nl - Provide a brief description..."
+    },
+    "views": {
+      "views": "nl - Views",
+      "totalViews": "nl - Total Views",
+      "userDefinedViews": "nl - User-Defined Views"
     }
   }
 }
