@@ -24,9 +24,9 @@ export enum LicenseActionTypes {
   RequestTrial = "[License] RequestTrial",
   TrialRequestSuccess = "[License] TrialRequestSuccess",
   TrialRequestError = "[License] TrialRequestError",
-  RequestInitialFeatureFlags = "[License] Request Initial FeatureFlags",
+  RequestInitialFeatureFlags = "[License] Request Initial Feature Flags",
   FeatureFlagSuccess = "[License] FeatureFlagSuccess",
-  InitialFeatureFlagSuccess = "[License] Initial FeatureFlags Success",
+  InitialFeatureFlagSuccess = "[License] Initial Feature Flags Success",
   FeatureFlagError = "[License] FeatureFlagError"
 }
 

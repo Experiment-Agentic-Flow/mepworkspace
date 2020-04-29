@@ -13,7 +13,7 @@ import { LicenseEffects } from './license.effects';
 import { LicenseFacade } from './license.facade';
 
 import { License } from '@hcworkspace/meplicense';
-import { LicenseLoaded } from './license.actions';
+import { LicenseLoaded, RequestInitialFeatureFlags } from './license.actions';
 import {
   LicenseState,
   initialStateLicense,
@@ -249,6 +249,17 @@ describe('LicenseFacade', () => {
       } catch (err) {
         done.fail(err);
       }
+    });
+
+    it('fetchInitialFeatureFlags() should dispatch a RequestInitialFeatureFlags action', () => {
+      facade = TestBed.get(LicenseFacade);
+      store = TestBed.get(Store);
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.fetchInitialFeatureFlags();
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(RequestInitialFeatureFlags));
     });
   });
 });
