@@ -2,12 +2,11 @@ import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { ActivatedRoute, Params } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade } from "@hcworkspace/twine-persist";
-import { EstimateDto as MepEstimateServiceEstimateDto } from "@hcworkspace/twine-persist";
 import { EstimateItemDto as TakeoffServiceEstimateItemDto} from "@hcworkspace/twine-persist";
 import { takeUntil } from "rxjs/operators";
 import { Subject } from "rxjs";
 //import { EstimateItemVM } from "../../models/viewmodel/estimate-item";
-import { FlexGrid, Row, GroupRow, CellEditEndingEventArgs, CellRangeEventArgs, CellRange, SelectionMode } from "@grapecity/wijmo.grid";
+import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
@@ -25,24 +24,14 @@ import { BsComponentModalComponent, CommandRouter, CommandInfo } from "@hcworksp
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
-import { CostType } from "./spreadsheet/data/CostType";
-import { WbsType } from "./spreadsheet/data/WbsType";
-import { WbsItem } from "./spreadsheet/data/WbsItem";
 import { Estimate } from "./spreadsheet/data/Estimate";
 import { EstimateLoader } from "./spreadsheet/services/EstimateLoader";
-import { EstimateFieldsLoader } from "./spreadsheet/data/EstimateFieldsLoader";
-import { EstimateFieldInfoTemplates } from "./spreadsheet/data/EstimateFieldInfoTemplates";
 import { ViewState as ViewStatePreMep } from "./spreadsheet/view/ViewState";
 
-import { EstimateDataSource, EstimateDataSourceParts  } from "./spreadsheet/data/EstimateDataSource";
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
-import { EstimateItemGroupRow } from "./spreadsheet/data/EstimateItem";
+import { EstimateDataSource  } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
 import { EstimateItemColumn } from "../../models/estimate-model";
-import { DefaultTwineViews } from "./spreadsheet/view/DefaultTwineViews";
 import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
@@ -388,7 +377,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //   this.estimateItemsFacade.addEstimateItem(estimateItem.toTakeOffVM(this.estimate.id).toDto());
     // });
 
-    flex.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
+    flex.draggedColumn.addHandler(() => {
       this._viewState.draggedColumn();
     })
 

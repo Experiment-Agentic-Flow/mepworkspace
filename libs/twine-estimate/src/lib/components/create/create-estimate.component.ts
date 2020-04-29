@@ -58,7 +58,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.unitLogic.value = 'sqft';
 
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
-      if (estimates) {
+      if (estimates && !this.creating) {
         this.estimates = estimates;
 
         let temp: string;
@@ -109,7 +109,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
 
     this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimateId => {
       if (estimateId) {
-        this.creating = false;
         this.router.navigate([`/estimates/${estimateId}`]);
       }
     })
