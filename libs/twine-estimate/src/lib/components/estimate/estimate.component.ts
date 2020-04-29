@@ -595,7 +595,7 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
   pasteRows() {
     if (this.flexGrid && this.clipboard.rowItemIds.length) {
-      console.log("Pasting rows", this.clipboard.rememberRowItemIds.length)
+      console.log("Pasting rows", this.clipboard.rowItemIds.length)
       let estimateItems: EstimateItem[] = [];
 
       this.clipboard.rowItemIds.forEach(id => {
