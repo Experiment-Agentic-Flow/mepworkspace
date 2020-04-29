@@ -121,10 +121,10 @@ describe('ScheduleItemsService', () => {
   
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-      //devnote: id and itemTypeId are params
-      subject.deleteScheduleItem('scheduleitem-id', '123').subscribe();
   
-      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/scheduleitem-id/123');
+      subject.deleteScheduleItem('scheduleitem-id').subscribe();
+  
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/scheduleitem-id');
       expect(req.request.method).toEqual('DELETE');
     });
   });
