@@ -6,15 +6,20 @@ import { TestHelper, MockMatIconComponent } from "../../../test/TestHelper"
 import { BscomponentComboboxComponent } from './bscomponent-combobox.component';
 import { TextInputErrorComponent } from "../textinput/TextInputErrorComponent";
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-describe('BscomponentComboboxComponent', () => {
+fdescribe('BscomponentComboboxComponent', () => {
   let component: BscomponentComboboxComponent;
   let fixture: ComponentFixture<BscomponentComboboxComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule],
-      declarations: [ BscomponentComboboxComponent, TextInputErrorComponent, ErrorMessagesComponent ]
+      imports: [RouterTestingModule, MatIconModule, TranslocoLocaleModule.init(), TranslocoTestingModule],
+      declarations: [ BscomponentComboboxComponent, TextInputErrorComponent, ErrorMessagesComponent ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
+      ]
     })
     .overrideModule(MatIconModule, {
       remove: {
