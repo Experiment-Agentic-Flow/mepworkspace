@@ -7,8 +7,15 @@ import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../application-services/state.service';
+import { Directive, Input } from '@angular/core';
 
 describe('RegionSelectionComponent', () => {
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  };
+
   let component: RegionSelectionComponent;
   let fixture: ComponentFixture<RegionSelectionComponent>;
   let customerStateServiceStub: StateService;
@@ -42,7 +49,7 @@ describe('RegionSelectionComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [RegionSelectionComponent],
+      declarations: [RegionSelectionComponent, BusyStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: StateService, useValue: customerStateServiceStub },
