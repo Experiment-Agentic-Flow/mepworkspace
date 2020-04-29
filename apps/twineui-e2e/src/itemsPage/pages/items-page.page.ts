@@ -27,8 +27,8 @@ export class ItemsPage {
   gearPanelError = element(by.className("speech-bubble speech-bubble-overlay"));
   statusText = element(by.id("online-text"));
   multiPricingStatusText = element(by.id("enabled-text"));
-  sharingToggle = element(by.id("toggleOnlineSwitch"));
-  multiPricingToggle = element(by.id("togglePricingSwitch"));
+  sharingToggle = element(by.css("[id='toggleOnlineSwitch'] > i"));
+  multiPricingToggle = element(by.css("[id='togglePricingSwitch'] > i"));
   confirmationModal = element(by.id("dialog-bs-confirm"));
   confirmationModalTitle = element(by.id("title-bs-confirm"));
   confirmationModalDescription = element.all(by.xpath("//div[@id='paragraphs-bs-confirm']//child::div"));
@@ -45,6 +45,9 @@ export class ItemsPage {
   chipDeleteIcon = element.all(by.className("mat-icon notranslate twine icon-cancel mat-icon-no-color"));
   noWBSInfoAvailable = element(by.css("table[id*='exp-nowbs']"));
   pencilIconGearPanel = element(by.id("edit-btn"));
+  unableToDisableMultiPricingTitle = element(by.id("title-bs-simple"));
+  unableToDisableMultiPricingDescription = element.all(by.xpath("//div[@id='paragraphs-bs-simple']//child::div"));
+  unableToDisableMultiPricingOkButton = element(by.id("ok-bs-simpleButton"));
   addItemButton = element(by.id("add-itemButton"));
   addItemButtonText = element(by.css("button[id='add-itemButton'] > span"));
   itemCodeBar = element.all(by.css("div[id*='codeBar']"));
@@ -85,7 +88,6 @@ export class ItemsPage {
   wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
   wbsDropdownListItems = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
   wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='panelWbsTypes-']"));
-  noWBSInfoAvailable = element(by.css("table[id*='exp-nowbs']"));
   addWBSButton = element(by.id("panelWbsTypesAddButton"));
   addWBSTextInput = element(by.id("panelWbsTypes-editor"));
   addWBSTextInputBorderBottom = element(by.xpath("//simple-text-input-with-auto-suggest-options[@id='panelWbsTypes-editor']//parent::div"))
@@ -93,6 +95,12 @@ export class ItemsPage {
   addWBSSuggestionOptions = element.all(by.css("li[id*='panelWbsTypes-editor-input-suggestions-option-']"));
   expandCollapseWBSContainer = element(by.id("panelWbsTypes-expando-expandoRowButton"));
   wbsChipsWBSContainer = element.all(by.css("div[id*='panelWbsTypes-'][class='chip-text useEllipses']"));
+
+  addCostCenter = element(by.id("panelCostCentersAddButton"));
+  costCenterEditBar = element(by.id("center-editorBar"));
+  costCenterEditBarTextInput = element(by.id("center-editor"));
+  costCenterError = element(by.id("center-editorError")); 
+
 
 
   public async getBreadCrumbCLNameText(): Promise<string> {
@@ -687,6 +695,7 @@ export class ItemsPage {
 
   public async clickGearIcon() {
     await this.gearIcon.click();
+    await browser.sleep(1000);
   };
 
   public async removeCCOrWBS(costCenterOrWBSName: string) {
@@ -1286,6 +1295,9 @@ export class ItemsPage {
     const result1 = await this.sharingToggle.getAttribute("class");
     const result2 = await this.statusText.getText();
 
+    await console.log("result1 = " + result1);
+    await console.log("result2 = " + result2)
+
     if ((result1 === "ticons ticons-toggle_off") && (result2 === jsonItems.settingsPanel.costLibrarySharingToggleOffline)) {
       return true;
     }
@@ -1443,4 +1455,66 @@ export class ItemsPage {
     }
     await browser.sleep(3000);
   };
+
+  public async getunableToDisableMultiPricingTitle(): Promise<string> {
+    return await this.unableToDisableMultiPricingTitle.getText();
+  };
+
+  public async getunableToDisableMultiPricingDescription(indexNumber: number): Promise<string> {
+    return await this.unableToDisableMultiPricingDescription.get(indexNumber).getText();
+  };
+
+  public async clickunableToDisableMultiPricingOkButton() {
+    await this.unableToDisableMultiPricingOkButton.click();
+    await browser.sleep(2000);
+  };
+
+  public async addCostCenterInContainer() {
+    await this.addCostCenter.click();
+    await browser.sleep(1000);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.ENTER);
+    await browser.sleep(1500);
+  }
+
+  public async doubleClickCostCenterChip(indexNumber: number) {
+    await browser.actions().doubleClick(this.settingsPanelCostCenterChips.get(indexNumber)).perform();
+    await browser.sleep(6000);
+  }
+
+  public async isCCEditBarBlueInColor(): Promise<boolean> {
+    let result = await this.costCenterEditBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isCCEditBarRedInColor(): Promise<boolean> {
+    let result = await this.costCenterEditBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async getCostCenterErrorString(): Promise<string> {
+    return await this.costCenterError.getText();
+  };
+
 }
