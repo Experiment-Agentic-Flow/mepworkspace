@@ -1,20 +1,28 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { browser, protractor } from "protractor";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { ItemsPage } from "../pages/items-page.page";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { browserWaitUntilVisibilityOf } from "../../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
-const jsonCommon = require('../../common/testData/data.json');
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+
+const jsonCommon = require('../../../common/testData/data.json');
 
 describe("Item code allowed characters validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await browserWaitUntilVisibilityOf(itemsPage.bcrumbCLName, 70000);
     await itemsPage.clickAddItemButton();
   });
@@ -30,7 +38,7 @@ describe("Item code allowed characters validations", () => {
   });
 
   it("Test02 - Item code field should accept alphanumeric characters ", async () => {
-    await itemsPage.editItemCode(0, jsonCommon.textInput.inputAlphanumeric);
+    await itemsPage.editItemCode(0, generateUniqueName(30, "alphanumericCharacters"));
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
   });
 

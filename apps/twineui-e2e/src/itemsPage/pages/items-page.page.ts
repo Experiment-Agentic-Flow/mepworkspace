@@ -4,6 +4,14 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
+import { async } from "q";
+import { WBSService } from "../../wbsTable/util/wbs-service-helper.util";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
+import { AngularWaitBarrier } from "blocking-proxy/built/lib/angular_wait_barrier";
+
+const wbsService = new WBSService();
+const wbsItemsPage = new WBSItemsPage();
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonItems = require('../../itemsPage/testData/data.json');
@@ -53,8 +61,16 @@ export class ItemsPage {
   costFieldPlaceholder = element.all(by.css("div[class='nocost-text']")).get(0);
   wbsCombobox = element.all(by.className("wbs-cell"));
   wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
-  wbsDropdownListItem = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
-  
+  wbsDropdownListItems = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
+  wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='panelWbsTypes-']"));
+  noWBSInfoAvailable = element(by.css("table[id*='exp-nowbs']"));
+  addWBSButton = element(by.id("panelWbsTypesAddButton"));
+  addWBSTextInput = element(by.id("panelWbsTypes-editor"));
+  addWBSTextInputBorderBottom = element(by.xpath("//simple-text-input-with-auto-suggest-options[@id='panelWbsTypes-editor']//parent::div"))
+  addWBSSuggestionBox = element(by.id("panelWbsTypes-editor-input-suggestions"));
+  addWBSSuggestionOptions = element.all(by.css("li[id*='panelWbsTypes-editor-input-suggestions-option-']"));
+  expandCollapseWBSContainer = element(by.id("panelWbsTypes-expando-expandoRowButton"));
+  wbsChipsWBSContainer = element.all(by.css("div[id*='panelWbsTypes-'][class='chip-text useEllipses']"));
 
   public async getBreadCrumbCLNameText(): Promise<string> {
     return await this.bcrumbCLName.getText();
@@ -287,6 +303,22 @@ export class ItemsPage {
     }
   };
 
+  public async isWBSChipSelected(indexNumber: number): Promise<boolean> {
+    const result = await this.wbsChips.get(indexNumber).getCssValue("background-color");
+
+    if (result === jsonItems.colorCodeRgb.chipSelected) {
+      return true;
+    }
+
+    else if (result === jsonItems.colorCodeRgba.chipSelected) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
 
   public async isDescriptionForBothItemsSame(indexNumber1: number, indexNumber2: number): Promise<boolean> {
     const result1 = await this.itemDescriptionInputText.get(indexNumber1).getAttribute("title");
@@ -467,13 +499,18 @@ export class ItemsPage {
     await this.costCenterChips.get(indexNumber).click();
   };
 
+  public async selectDeselectWBSChip(indexNumber: number) {
+    await this.wbsChips.get(indexNumber).click();
+  };
+
   public async clickSnackBarUndoButton() {
     await browserWaitUntilVisibilityOf(this.snackbarUndoButton, ItemsPage.timeout);
     await this.snackbarUndoButton.click();
   };
 
-  public async clickWbsTab() {
+  public async clickWBSTab() {
     await this.wbsTab.click();
+    await browser.sleep(2000);
   };
 
   public async clickCostsTab() {
@@ -544,8 +581,7 @@ export class ItemsPage {
   };
 
   public async getWbsTabLabelTexts(): Promise<string[]> {
-    await this.clickWbsTab();
-    await browser.sleep(2000);
+    await this.clickWBSTab();
     ItemsPageGlobals.wbsTabFieldLabeltexts = await new Array();
     await this.wbsTabLabel.each(async (fieldLabel) => {
       await browser.actions().mouseMove(fieldLabel).perform();
@@ -563,7 +599,7 @@ export class ItemsPage {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await browserWaitUntilVisibilityOf(this.snackbar, ItemsPage.timeout);
     await waitForTextToBePresentInElement(this.snackbar, jsonItems.snackbar.add);
-    await browser.sleep(7000);
+    await browser.sleep(5000);
   };
 
   public async assignUnAssignAllCostCategories(): Promise<any> {
@@ -654,17 +690,459 @@ export class ItemsPage {
     }).click();
   };
 
-  public async clickWBSDropdown(indexNumber: number) {
-    await this.wbsCombobox.get(indexNumber).click();
+  public async clickWBSTypeDropdown(wbsName: string, indexNumber: number) {
+    const wbs = await wbsName;
+    const wbsTypeDropdown = element.all(by.xpath("//div[contains(@id,'hierwbsType')]//child::div[@class='hierarchy-name'][contains(text(),'" + wbs + "')]//ancestor::div[contains(@id,'hierwbsType')]//child::div[@class='wbs-cell']"));
+    await wbsTypeDropdown.get(indexNumber).click();
   };
 
-  public async associateOrDissociateACLItemToAWBS(dropdownIndex: number, listItemIndex: number): Promise<any> {
-    await this.clickWbsTab();
-    await browserWaitUntilVisibilityOf(this.wbsCombobox.get(dropdownIndex), ItemsPage.timeout);
-    await this.clickWBSDropdown(dropdownIndex);
-    await browserWaitUntilVisibilityOf(this.wbsDropdownList.get(dropdownIndex), ItemsPage.timeout);
-    await this.wbsDropdownListItem.get(listItemIndex).click();
+  public async getListOFAddedWBSesFromTheWBSContainer(): Promise<string[]> {
+    const arr = await [];
+    await this.wbsChipText.each(async (chip) => {
+      const text = await chip.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async getWBSTypeDropdownLabelsOfGivenWBSTable(wbsName): Promise<string[]> {
+    const arr = await [];
+    const wbs = await wbsName;
+    const wbsTypeDropdownLabels = element.all(by.xpath("//div[@class='hierarchy-name'][contains(text(), '" + wbs + "')]//ancestor::div[@class='wbs-row']//child::div[@class='wbs-type-name']"));
+    await wbsTypeDropdownLabels.each(async (type) => {
+      const text = await type.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async getSelectedWBSTypeDropdownValuesOfGivenWBSTable(wbsName): Promise<string[]> {
+    const arr = await [];
+    const wbs = await wbsName;
+    const selectedWBSTypeDropdownValues = element.all(by.xpath("//div[@class='hierarchy-name'][contains(text(), '" + wbs + "')]//ancestor::div[@class='wbs-row']//child::div[@class='wbs-cell']"));
+    await selectedWBSTypeDropdownValues.each(async (dropdown) => {
+      const text = await dropdown.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async isCLItemAssignedToTheGivenWBSTable(wbsName): Promise<boolean> {
+    let arr = await [];
+    arr = await this.getSelectedWBSTypeDropdownValuesOfGivenWBSTable(wbsName);
+    return await arr.every(x => x !== '');
+  };
+
+  public async isNoWBSInfoAvailableWatermarkDisplayedInWBSTab(): Promise<boolean> {
+    return await this.noWBSInfoAvailable.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async clickAddWBSButton() {
+    await this.addWBSButton.click();
+  };
+
+  public async addMultipleWBSesToACostLibrary(noOfWBSesToBeAdded: number) {
+    await this.clickAddWBSButton();
+    await this.getAddWBSSuggestions();
+
+    for (let i = 0; i < noOfWBSesToBeAdded; i++) {
+
+      if (i > 0) {
+        await this.clickAddWBSButton();
+      }
+
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
+      const selectedWBS = await ItemsPageGlobals.addWBSSuggestions[i];
+      await waitForTextToBePresentInElement(this.wbsChipsWBSContainer.get(i), selectedWBS);
+    }
+  };
+
+  public async isAddWBSTextInputDisplayed(): Promise<boolean> {
+    return await this.addWBSTextInput.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getAddWBSSuggestions(): Promise<string[]> {
+    ItemsPageGlobals.addWBSSuggestions = await [];
+    await this.addWBSSuggestionOptions.each(async (option) => {
+      const text = await option.getText();
+      await ItemsPageGlobals.addWBSSuggestions.push(text.toLocaleUpperCase());
+    })
+    return await ItemsPageGlobals.addWBSSuggestions;
+  };
+
+  public async clickAddWBSTextInput() {
+    await this.addWBSTextInput.click();
+  };
+
+  public async getAddWBSTextInputValue(): Promise<string> {
+    return await this.addWBSTextInput.getText();
+  };
+
+  public async clearAddWBSTextInput() {
+    await this.clickAddWBSTextInput();
+    await browser.sleep(1000);
+
+    const text = await this.getAddWBSTextInputValue();
+
+    for (let i = text.length; i > 0; i--) {
+      await this.unitsComboBox.sendKeys(protractor.Key.BACK_SPACE);
+      await this.unitsComboBox.sendKeys(protractor.Key.DELETE);
+    }
+  };
+
+  public async getAddWBSSuggestionsForGivenSearchTerm(searchTerm: string): Promise<string[]> {
+    ItemsPageGlobals.addWBSSuggestionsForGivenSearchTerm = await [];
+    await this.getAddWBSSuggestions();
+    ItemsPageGlobals.addWBSSuggestionsForGivenSearchTerm = await ItemsPageGlobals.addWBSSuggestions.filter(x => x.toString().includes(searchTerm));
+    return await ItemsPageGlobals.addWBSSuggestionsForGivenSearchTerm;
+  };
+
+  public async addWBSToACostLibrary(wbsToBeAdded: string) {
+    await this.addWBSSuggestionOptions.filter(async (option) => {
+      const suggestion = await option.getText();
+      return suggestion === wbsToBeAdded;
+    }).click();
     await browser.sleep(2000);
   };
 
+  public async clickAWBSChip(wbsName: string) {
+    const wbs = await wbsName;
+    const wbsChip = element(by.xpath("//div[contains(@id,'panelWbsTypes-')][@title='" + wbs + "']"));
+    await wbsChip.click();
+    await this.bcrumbCLName.click();
+    await browser.sleep(1000);
+  };
+
+  public async isSelectedWBSAddedToACL(wbsSelected: string): Promise<boolean> {
+    const selectedWBS = await wbsSelected;
+    const wbsChip = element(by.xpath("//div[contains(@id,'panelWbsTypes-')][@title='" + selectedWBS + "']"));
+    return await wbsChip.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isNewlyAddedWBSInSelectedState(newlyAddedWBS: string): Promise<boolean> {
+    const newWBS = await newlyAddedWBS;
+    const wbsChip = element(by.xpath("//div[contains(@id,'panelWbsTypes-')][@title='" + newWBS + "']"));
+    let result = await wbsChip.getCssValue("background-color");
+
+    if (result === jsonItems.colorCodeRgb.chipSelected) {
+      return true;
+    }
+
+    else if (result === jsonItems.colorCodeRgba.chipSelected) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isNewlyAddedWBSInDeselectedState(newlyAddedWBS: string): Promise<boolean> {
+    const newWBS = await newlyAddedWBS;
+    const wbsChip = element(by.xpath("//div[contains(@id,'panelWbsTypes-')][@title='" + newWBS + "']"));
+    let result = await wbsChip.getCssValue("background-color");
+
+    if (result === jsonItems.colorCodeRgb.chipDeselected) {
+      return true;
+    }
+
+    else if (result === jsonItems.colorCodeRgba.chipDeselected) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isNewlyAddedWBSDisplayedInTheGearPanel(newlyAddedWBS: string) {
+    const newWBS = await newlyAddedWBS;
+    const wbsChip = element(by.xpath("//div[contains(@id,'-wbsType-label')][@title='" + newWBS + "']"));
+    return await wbsChip.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getWBSTypesUnderAWBSTableBackend(wbsHeaderName: string) {
+    await wbsService.getWBSHierarchy(wbsHeaderName);
+
+    WBSGlobals.wbsTypesUnderAWBSTable = await [];
+
+    for (let i = 1; i < WBSGlobals.wbsTypesHierarchy.length; i++) {
+      await WBSGlobals.wbsTypesUnderAWBSTable.push(WBSGlobals.wbsTypesHierarchy[i].name);
+    };
+
+    return await WBSGlobals.wbsTypesUnderAWBSTable;
+  };
+
+  public async compareUserDefinedWBSTypeDropdownLabelsAgainstExpected(userDefinedWBS: string): Promise<boolean> {
+    const userDefinedWBSTypeDropdownLabels = await this.getWBSTypeDropdownLabelsOfGivenWBSTable(userDefinedWBS);
+
+    if (JSON.stringify(userDefinedWBSTypeDropdownLabels) === JSON.stringify(WBSGlobals.wbsLevelNames)) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async compareDefaultWBSTypeDropdownLabelsAgainstExpected(defaultWBS: string): Promise<boolean> {
+    const defaultWBSTypeDropdownLabels = await this.getWBSTypeDropdownLabelsOfGivenWBSTable(defaultWBS);
+    await this.getWBSTypesUnderAWBSTableBackend(defaultWBS);
+
+    if (JSON.stringify(defaultWBSTypeDropdownLabels) === JSON.stringify(WBSGlobals.wbsTypesUnderAWBSTable)) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isWBSTabUpdatedWithTheNewlyAddedWBSTypeDropdownLabels(userDefinedWBS: string, defaultWBS: string): Promise<boolean> {
+    let arr: boolean[] = [];
+    const result1 = await this.compareUserDefinedWBSTypeDropdownLabelsAgainstExpected(userDefinedWBS);
+    const result2 = await this.compareDefaultWBSTypeDropdownLabelsAgainstExpected(defaultWBS);
+    arr = await [result1, result2];
+    return await arr.every(result => result);
+  };
+
+  public async clickWBSContainerExpandCollapseIcon() {
+    await this.expandCollapseWBSContainer.click();
+  };
+
+  public async isWBSContainerExpanded(): Promise<boolean> {
+    const result = await this.expandCollapseWBSContainer.getAttribute("class");
+
+    if (result === "ticons expando-row-btn ticons-unfold_less") {
+      return true;
+    }
+
+    else {
+      return true;
+    }
+  };
+
+  public async isWBSContainerCollapsed(): Promise<boolean> {
+    const result = await this.expandCollapseWBSContainer.getAttribute("class");
+
+    if (result === "ticons expando-row-btn ticons-unfold_more") {
+      return true;
+    }
+
+    else {
+      return true;
+    }
+  };
+
+  public async getWBSTypeDropDownSuggestions(wbsName: string, wbsTypeDropdownIndex: number): Promise<string[]> {
+    const arr1 = await [];
+    const arr2 = await [];
+    let str;
+    const resultantArr = await [];
+
+    await this.clickWBSTypeDropdown(wbsName, wbsTypeDropdownIndex);
+    await this.wbsCombobox.get(wbsTypeDropdownIndex).click();
+    await this.wbsDropdownListItems.each(async (item) => {
+      const text = await item.getText();
+      if (text !== '(Unassigned)') {
+        const results = await text.split(/ (.*)/);
+        await arr1.push(results[0]);
+        await arr2.push(results[1]);
+      }
+      else {
+        str = await text;
+      }
+    });
+    for (let i = 0; i < arr1.length; i++) {
+      await resultantArr.push([arr1[i], arr2[i]]);
+    };
+    return await [resultantArr, str];
+  };
+
+  public async getParentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSTypeUnderAWBSHeader(wbsName: string, wbsTypeIndex: number): Promise<string[]> {
+    const arr = await [];
+    WBSGlobals.parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType = await [];
+    await wbsService.getWBSHierarchy(wbsName);
+
+    for (let i = 0; i < WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses.length; i++) {
+      await arr.push(WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].parentWorkBreakDownId);
+    };
+    WBSGlobals.parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType = await arr.filter((a, b) => arr.indexOf(a) === b);
+    return await WBSGlobals.parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType;
+  };
+
+  public async getParentWorkbreakdownIdOfAGivenWBSCodeOfSpecificWBSTypeUnderAWBSHeader(wbsName: string, wbsTypeIndex: number, code: string, name: string): Promise<string> {
+    WBSGlobals.parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType = "";
+    await wbsService.getWBSHierarchy(wbsName);
+
+    for (let i = 0; i < WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses.length; i++) {
+      if ((WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].code === code) && (WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].name === name)) {
+        WBSGlobals.parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType = await WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].parentWorkBreakDownId;
+      }
+    };
+    return await WBSGlobals.parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType;
+  };
+
+  public async getAllTheSiblingsOfSelectedWBSTypeDropdownOption(wbsName: string, totalNoOfLevelsApplied: number, wbsTypeIndex: number, code: string, name: string): Promise<string[]> {
+    await this.getParentWorkbreakdownIdOfAGivenWBSCodeOfSpecificWBSTypeUnderAWBSHeader(wbsName, wbsTypeIndex, code, name);
+    const arr1 = await [];
+    const arr2 = await [];
+    let id;
+    ItemsPageGlobals.selectedWBSTypeDropdownOptionSiblings = await [];
+
+    for (let i = 0; i < WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses.length; i++) {
+      if (WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].parentWorkBreakDownId === WBSGlobals.parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType) {
+        id = await WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].id
+        for (let j = wbsTypeIndex + 1; j <= totalNoOfLevelsApplied; j++) {
+          for (let k = 0; k < WBSGlobals.wbsTypesHierarchy[j].wbses.length; k++) {
+            if (id === WBSGlobals.wbsTypesHierarchy[j].wbses[k].parentWorkBreakDownId) {
+              if (j = totalNoOfLevelsApplied) {
+                await arr1.push(WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].code);
+                await arr2.push(WBSGlobals.wbsTypesHierarchy[wbsTypeIndex].wbses[i].name);
+              }
+              id = await WBSGlobals.wbsTypesHierarchy[j].wbses[k].id;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    for (let i = 0; i < arr1.length; i++) {
+      await ItemsPageGlobals.selectedWBSTypeDropdownOptionSiblings.push([arr1[i], arr2[i]]);
+    };
+    return await ItemsPageGlobals.selectedWBSTypeDropdownOptionSiblings;
+  };
+
+  public async getWBSHierarchyForAGivenCodeInverted(wbsName: string, totalNoOfLevelsApplied: number, leastLevelWBSTypeDropdownOptionIndex: number): Promise<string[]> {
+    const leastLevelWBSDropdownSuggestions = await this.getWBSTypeDropDownSuggestions(wbsName, totalNoOfLevelsApplied - 1);
+    let code = await leastLevelWBSDropdownSuggestions[0][leastLevelWBSTypeDropdownOptionIndex - 1][0];
+    let name = await leastLevelWBSDropdownSuggestions[0][leastLevelWBSTypeDropdownOptionIndex - 1][1];
+    await this.getParentWorkbreakdownIdOfAGivenWBSCodeOfSpecificWBSTypeUnderAWBSHeader(wbsName, totalNoOfLevelsApplied, code, name);
+    const arr1 = await [];
+    const arr2 = await [];
+    const arr3 = await [];
+
+    for (let i = 1; i <= (totalNoOfLevelsApplied - 1); i++) {
+
+      for (let j = 0; j < WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - i].wbses.length; j++) {
+
+        if (WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - i].wbses[j].id === WBSGlobals.parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType) {
+          await arr1.push(WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - i].wbses[j].code);
+          await arr2.push(WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - i].wbses[j].name);
+          WBSGlobals.parentWorkbreakdownIdOfAGivenWBSCodeDescOfSpecificWBSType = await WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - i].wbses[j].parentWorkBreakDownId;
+        }
+
+      }
+
+    }
+
+    for (let k = 0; k < arr1.length; k++) {
+      await arr3.push([arr1[k], arr2[k]]);
+    }
+
+    await arr3.splice(0, 0, leastLevelWBSDropdownSuggestions[0][leastLevelWBSTypeDropdownOptionIndex - 1]);
+    ItemsPageGlobals.wbsHierarchy = await arr3.reverse();
+    return await ItemsPageGlobals.wbsHierarchy
+  };
+
+  public async attributeACLItemToWBS(wbsName: string, totalNoofLevelsApplied: number, leastLevelWBSTypeDropdownOptionIndex: number) {
+    await this.getWBSHierarchyForAGivenCodeInverted(wbsName, totalNoofLevelsApplied, leastLevelWBSTypeDropdownOptionIndex);
+    for (let i = 0; i < leastLevelWBSTypeDropdownOptionIndex; i++) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN);
+    }
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await browser.sleep(3000);
+  };
+
+  public async getExpectedWBSTypeDropdownSuggestions(wbsName: string, totalNoOfLevelsApplied: number, wbsTypeIndex: number): Promise<string[]> {
+    await this.getParentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSTypeUnderAWBSHeader(wbsName, totalNoOfLevelsApplied);
+
+    for (let h = 1; h <= (totalNoOfLevelsApplied - wbsTypeIndex); h++) {
+
+      ItemsPageGlobals.wbsTypeDropdownSuggestionsBackend = await [];
+      const arr1 = await [];
+      const arr2 = await [];
+      const arr3 = await [];
+
+      for (let i = 0; i < WBSGlobals.parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType.length; i++) {
+
+        for (let j = 0; j < WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - h].wbses.length; j++) {
+
+          if (WBSGlobals.parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType[i] === WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - h].wbses[j].id) {
+            await arr1.push(WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - h].wbses[j].code);
+            await arr2.push(WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - h].wbses[j].name);
+            await arr3.push(WBSGlobals.wbsTypesHierarchy[totalNoOfLevelsApplied - h].wbses[j].parentWorkBreakDownId);
+          }
+
+        }
+
+      }
+
+      for (let k = 0; k < arr1.length; k++) {
+        await ItemsPageGlobals.wbsTypeDropdownSuggestionsBackend.push([arr1[k], arr2[k]]);
+      }
+
+      WBSGlobals.parentWorkBreakdownIdsOfWBSesThatBelongsToASpecificWBSType = await arr3;
+    }
+    return await ItemsPageGlobals.wbsTypeDropdownSuggestionsBackend;
+  };
+
+  public async getSelectedWBSHierarchyFromTheWBSTab(wbsName: string): Promise<string[]> {
+    await browser.sleep(3000);
+    const arr1 = await [];
+    const arr2 = await [];
+    const arr3 = await [];
+    const resultantArr = await [];
+    const wbs = await wbsName;
+    const wbsTypeComboboxes = element.all(by.xpath("//div[contains(@id,'hierwbsType')]//child::div[@class='hierarchy-name'][contains(text(),'" + wbs + "')]//ancestor::div[contains(@id,'hierwbsType')]//child::div[@class='wbs-cell']"));
+
+    await wbsTypeComboboxes.each(async (item) => {
+      const text = await item.getText();
+      if (text !== '') {
+        const results = await text.split(/ (.*)/);
+        await arr1.push(results[0]);
+        await arr2.push(results[1]);
+      }
+      else {
+        await arr3.push(text);
+      }
+    })
+    if ((arr1.length === 0) && (arr2.length === 0)) {
+      return await arr3;
+    }
+    else {
+      for (let i = 0; i < arr1.length; i++) {
+        await resultantArr.push([arr1[i], arr2[i]]);
+      };
+      return await resultantArr;
+    }
+  };
+
+  public async resetWBSTypeDropdown(wbsName: string, wbsTypeDropdownIndex: number) {
+    await this.clickWBSTypeDropdown(wbsName, wbsTypeDropdownIndex);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_UP, protractor.Key.ENTER);
+  };
+
+  public async isAWBSTypeDropdownUnassigned(wbsName: string): Promise<boolean> {
+    let arr = await [];
+    arr = await this.getSelectedWBSHierarchyFromTheWBSTab(wbsName);
+    return await arr.every(x => x === '');
+  };
 }
