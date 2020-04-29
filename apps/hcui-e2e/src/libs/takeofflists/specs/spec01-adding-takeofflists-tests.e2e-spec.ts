@@ -12,10 +12,8 @@ describe('Spec01 - Adding takeofflists tests', () => {
     done();
   })
 
-  fit('Test01 - ensure that takeofflists can be added successfully', async () => {
-    for(let i=0; i<=34; i++){
-      await createTakeoffList('TEST'+i);
-    }
+  it('Test01 - ensure that takeofflists can be added successfully', async () => {
+      await createTakeoffList('TEST');
     
     expect(await takeofflistsPage.isTakeoffListDisplayed(TakeoffLists.TEST)).toBeTruthy();
   });
