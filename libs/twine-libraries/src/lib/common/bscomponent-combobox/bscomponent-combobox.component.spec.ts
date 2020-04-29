@@ -2,14 +2,15 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../../test/TestHelper"
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key } from '@grapecity/wijmo';
 
 import { BscomponentComboboxComponent } from './bscomponent-combobox.component';
 import { TextInputErrorComponent } from "../textinput/TextInputErrorComponent";
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-fdescribe('BscomponentComboboxComponent', () => {
+describe('BscomponentComboboxComponent', () => {
   let component: BscomponentComboboxComponent;
   let fixture: ComponentFixture<BscomponentComboboxComponent>;
 
@@ -42,5 +43,28 @@ fdescribe('BscomponentComboboxComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should able to expand and collapse the header view', () => {
+    component.isExpanded = false;
+    component.toggleExpandView();
+    expect(component.isExpanded).toBe(true);
+    component.toggleExpandView();
+    expect(component.isExpanded).toBe(false);
+  });
+
+  it('should check onkeypress expand or collapse', () => {
+    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeypressExpandOrCollapse(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeypressExpandOrCollapse(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(event.stopPropagation).not.toHaveBeenCalled();
   });
 });
