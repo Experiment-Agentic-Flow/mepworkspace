@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel, DrawingView, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, DuplicateEstimateViewModel, DrawingView, UniqueTakeoffs, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 
 
 export enum EstimatesActionTypes {
@@ -42,6 +42,7 @@ export enum EstimatesActionTypes {
   TransferWonEstimate = "[Estimates] TransferWonEstimate",
   EstimateTransferError = "[Estimates] EstimateTransferError",
   ReloadEstimate = "[Estimates] ReloadEstimate",
+  EditEstimateStatus = "[Estimates] EditEstimateStatus",
   LoadEstimateFinalPricing = '[Estimates] Load Estimate Final Pricing',
   EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded'
 }
@@ -208,17 +209,22 @@ export class NewLuckinsTakeoffItemAdded implements Action {
 
 export class TransferWonEstimate implements Action {
   readonly type = EstimatesActionTypes.TransferWonEstimate;
-  constructor(public estimateId: string) {}
+  constructor(public estimate: Estimate, public previousStatus: estimateStatus) {}
 }
 
 export class EstimateTransferError implements Action {
   readonly type = EstimatesActionTypes.EstimateTransferError;
-  constructor(public payload: any, public estimateId: string) {}
+  constructor(public payload: any, public estimate: Estimate) {}
 }
 
 export class ReloadEstimate implements Action {
   readonly type = EstimatesActionTypes.ReloadEstimate;
   constructor(public estimate: Estimate) {}
+}
+
+export class EditEstimateStatus implements Action {
+  readonly type = EstimatesActionTypes.EditEstimateStatus;
+  constructor(public payload: Estimate) { }
 }
 
 export class LoadEstimateFinalPricing implements Action {
@@ -265,9 +271,9 @@ export type EstimatesAction =
   | TransferWonEstimate
   | EstimateTransferError
   | ReloadEstimate
+  | EditEstimateStatus
   | LoadEstimateFinalPricing
-  | EstimateFinalPricingLoaded
-  ;
+  | EstimateFinalPricingLoaded;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -303,6 +309,7 @@ export const fromEstimatesActions = {
   TransferWonEstimate,
   EstimateTransferError,
   ReloadEstimate,
+  EditEstimateStatus,
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded
 };

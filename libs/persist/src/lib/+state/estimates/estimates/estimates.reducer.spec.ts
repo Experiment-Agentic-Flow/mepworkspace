@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate, EstimateFinalPricingLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
@@ -245,6 +245,26 @@ describe('Estimates Reducer', () => {
     const result = estimatesReducer(previousState, new ReloadEstimate(estimate));
 
     expect(result.estimateList).toEqual(previousState.estimateList);
+  });
+
+  it('should set estimateLaborChangeSaving to false on EditEstimateError', () => {
+     const previousState = <any>{
+      estimateLaborChangeSaving: true
+    };
+
+    const result = estimatesReducer(previousState, new EditEstimateError('error'));
+
+    expect(result.estimateLaborChangeSaving).toEqual(false);
+  });
+
+  it('should set estimateLaborChangeSaving to false on EstimateLaborUpdated', () => {
+     const previousState = <any>{
+      estimateLaborChangeSaving: true
+    };
+
+    const result = estimatesReducer(previousState, new EstimateLaborUpdated());
+
+    expect(result.estimateLaborChangeSaving).toEqual(false);
   });
 
   it('should load final pricing on EstimateFinalPricingLoaded', () => {
