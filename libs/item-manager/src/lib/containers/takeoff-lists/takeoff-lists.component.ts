@@ -18,13 +18,13 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
   @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
-  selectedTakeOffListId$: Observable<string>;
+  selectedItemId$: Observable<string>;
   modalParameters: any;
 
   constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
     this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
-    this.selectedTakeOffListId$ = this.itemManagerFacade.selectedItemId$;
+    this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
   }
 
   ngOnInit() {
@@ -83,7 +83,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
     return this.translocoService.translate("itemManager.takeoffLists")
   }
 
-  selectTakeOffList(takeOffList: TakeoffList){
+  selectTakeOffList(takeOffList: TakeoffList) {
     this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
   }
 
