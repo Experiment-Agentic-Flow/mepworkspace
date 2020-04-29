@@ -2,14 +2,14 @@
 
   <div class="item-manager-action-bar">
 
-    <ng-container class="dropdown" id="itemMgrAddNew" *ngIf="(showAddNewButtonNoDropDown$ | async)">
-      <button class="btn btn-primary add-new-button" type="button" (click)="addNewButtonClick()" >
+    <ng-container class="dropdown"  *ngIf="(showAddNewButtonNoDropDown$ | async)">
+      <button class="btn btn-primary add-new-button" id="itemMgrAddNew" type="button" (click)="addNewButtonClick()" >
         {{ t('addNew') }}
       </button>
     </ng-container>
 
-    <ng-container class="dropdown" id="itemMgrAddNewDropDown" *ngIf="(showAddNewButtonWithDropDown$ | async) === true">
-      <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
+    <ng-container class="dropdown" *ngIf="(showAddNewButtonWithDropDown$ | async) === true">
+      <button class="btn btn-primary add-new-button" id="itemMgrAddNewDropDown" type="button" data-toggle="dropdown">
         {{ t('addNew') }}
       </button>
 
