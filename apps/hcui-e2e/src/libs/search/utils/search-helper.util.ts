@@ -66,3 +66,14 @@ export async function addCustomItemToTakeoff(dataArray):Promise<void>{
   await navigateToSummaryPage();
   await navigateToTicksheetPage();
 }
+
+export async function addLuckinsItemToTakeoff(pickListContent: string[],itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void>{
+  const ticksheetPage = new TicksheetPage();
+    for(let i=0;i<pickListContent.length;i++){
+    await ticksheetPage.clickStartTakeoffButton();
+    await ticksheetPage.selectTakeoffListItem(pickListContent[i]);
+    await ticksheetPage.selectExistingItem(itemsContent[i]);
+    await ticksheetPage.selectSize(itemSizeContent[i]);
+    await ticksheetPage.enterQuantity(itemQuanContent[i]);
+    }
+}
