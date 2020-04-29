@@ -19,7 +19,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { LicenseFacade } from './license.facade';
 import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
 
@@ -31,17 +30,7 @@ const logsFacade: LogsFacade = <any>{
 
 const mepFeatureServiceStub: MepFeatureService = <any>{
   requestFeatureFlags() {
-    return of([
-      'PriceSummary',
-      'IndirectLabor',
-      'BreakdownFactor',
-      'TruestEventLog',
-      'TruEst_MCAA_Labor',
-      'TruEst_Schedule_Items',
-      'TruEst_Takeoff_FullPricing',
-      'TRUEST_ITEMMANAGER',
-      'TruEst_TakeoffListMgmt'
-    ]);
+    return of(['FlagNr1Labor', 'FlagNr2EventLog', 'FlagNr3MCAA']);
   }
 };
 
