@@ -95,7 +95,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(infoBoxStub.visible).toBeTruthy();
     });
 
-    it('should always display the price update notification box if a price update is available for a UK license', () => {
+    it('should always display the price update notification box if a price update is available for a UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isEUContent$ = of(true);
@@ -352,7 +352,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(resultDate).toEqual(expectedDate);
     });
 
-    it('should return luckinsDatePriceUpdateAvailable if it is a UK license', () => {
+    it('should return luckinsDatePriceUpdateAvailable if it is a UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isEUContent$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(null);
@@ -394,7 +394,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(isPriceUpdateAvailable).toEqual(expected);
     });
 
-    it('should return isLuckinsPriceUpdateAvailable if it is a UK license', () => {
+    it('should return isLuckinsPriceUpdateAvailable if it is a UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isEUContent$ = of(true);
       const expected = true;
