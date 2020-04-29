@@ -454,10 +454,21 @@
       "circle": "Cercle",
       "arrow": "Flèche",
       "note": "Note",
-      "highlighter": "Surligneur"
+      "highlighter": "Surligneur",
+      "currentDrawing": "Current Drawing"
     },
     "drawingPopup": {
-      "uploadYourDrawings": "Télécharger vos dessins"
+      "uploadYourDrawings": "Upload your drawings",
+      "addDrawing": "Add a Drawing",
+      "drawingName": "Drawing Name",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Drawing Name is required",
+      "deleteDrawing": "Delete Drawing",
+      "uniqueDrawingName": "This drawing Name & Code have already been used",
+      "removeDrawing": "Remove Drawing",
+      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
+      "removeSavedDrawingFirstPart": "You cannot remove drawing",
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
     },
     "drawingScale": {
       "chooseAScale": "Choisir une échelle",
