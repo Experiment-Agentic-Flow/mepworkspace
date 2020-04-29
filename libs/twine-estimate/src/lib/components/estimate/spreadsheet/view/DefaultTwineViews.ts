@@ -447,14 +447,27 @@ export class DefaultTwineViews {
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
       FieldPath.nameof<EstimateItem>("code")
     ];
+    //let groupSort = this.createWbsSortWithHeadingTotals(keyWbsTypeCode);
+    let extraSorts = this.createSorts(sortFieldNames);
 
-    //let conditionIsTrue = [
-    //];
+    let sorts = [];
+    let groupSorts: ViewSortInfo[] = [];
+
+    let keyWbsType = this.keyWbsType;
+    while (keyWbsType) {
+      groupSorts.push(this.createWbsSortWithHeadingTotals(keyWbsType.code));
+      keyWbsType = keyWbsType.parentWbsType;
+    }
+
+    groupSorts.reverse();
+
+    groupSorts.forEach(sort => sorts.push(sort));
+    extraSorts.forEach(sort => sorts.push(sort));
+
 
     let columns = this.createColumns(columnFieldNames);
 
-    let sorts = this.createSorts(sortFieldNames);
-
+    sorts = this.createSorts(sortFieldNames);
     let conditions = [];//this.createNonZeroConditions(conditionNonZeroFieldNames);
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
