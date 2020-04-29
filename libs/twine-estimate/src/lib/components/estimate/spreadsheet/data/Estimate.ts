@@ -62,7 +62,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     private _mapRepositories: Map<string, RepositoryById<{ id: string }>>;
     private _nextGroupRowId: number;
     private _thisEstimateIsACostLibrary: boolean;
-
+    private _estimateItemNextOrder: number;
     // temp
     public info: EstInfo;
 
@@ -149,6 +149,34 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     get updateToDbEstimate(): UpdateToEstimate {
         return this._updateToDbEstimate;
     }
+
+    public getNextEstimateItemOrder(): number {
+        if (this._estimateItemNextOrder == undefined) {
+            let maxOrder = 0;
+            let items = this.estimateItems.getAll();
+
+            items.forEach(ei => { if (ei.order > maxOrder) maxOrder = ei.order + 1 });
+            this._estimateItemNextOrder = maxOrder + 1;
+        }
+
+        this._estimateItemNextOrder++;
+
+        return this._estimateItemNextOrder;
+    }
+
+    public repairEstimateItemsOrder(items: EstimateItem[]): EstimateItem[] {
+
+        let repaired: EstimateItem[] = [];
+        items.forEach(ei => {
+            if (ei.order == 0) {
+                ei.order = this.getNextEstimateItemOrder();
+                repaired.push(ei);
+            }
+        });
+
+        return repaired;
+    }
+
 
     // if we need to create a new record, generate a guid.  If it is not a real record (like a row heading), set pseudo to true
     public getNewRecordId(pseudo: boolean = false): string {
