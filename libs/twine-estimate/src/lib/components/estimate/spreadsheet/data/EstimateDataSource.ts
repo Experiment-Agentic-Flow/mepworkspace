@@ -269,7 +269,7 @@ export class EstimateDataSource {
 
             // set up the unassigned items (we also hook up the parentage)
             ancestorOrder.forEach(wt => {
-                let wbsItem = WbsItem.createUnassignedWbsItem(estimate.id, estimate.getNextNewRecordId(), wt);
+                let wbsItem = WbsItem.createUnassignedWbsItem(estimate.id, estimate.getNewRecordId(), wt);
                 estimate.wbsItems.add(wbsItem);
                 wbsItem.wbsType.wbsItems.add(wbsItem);
             });
@@ -470,7 +470,7 @@ export class EstimateDataSource {
 
             // set up the unassigned items (we also hook up the parentage)
             ancestorOrder.forEach(wt => {
-                let wbsItem = WbsItem.createUnassignedWbsItem(estimate.id, estimate.getNextNewRecordId(), wt);
+                let wbsItem = WbsItem.createUnassignedWbsItem(estimate.id, estimate.getNewRecordId(), wt);
                 if (wbsItem) {
                     estimate.wbsItems.add(wbsItem);
                     if (wbsItem.wbsType)
@@ -619,16 +619,18 @@ export class EstimateDataSource {
             }
 
             // wire wbsItems
-            Object.keys(item.workBreakDownIds).forEach(wbsTypeCode => {
-                let wbsType = estimate.wbsTypes.firstOrDefault(wt => wt.code == wbsTypeCode);
-                if (wbsType) {
-                    let wbsItemId = item.workBreakDownIds[wbsTypeCode];
-                    let wbsItem = estimate.wbsItems.getById(wbsItemId);
-                    if (wbsItem) {
-                        item.wbsItems.add(wbsItem);
+            if (item.workBreakDownIds) {
+                Object.keys(item.workBreakDownIds).forEach(wbsTypeCode => {
+                    let wbsType = estimate.wbsTypes.firstOrDefault(wt => wt.code == wbsTypeCode);
+                    if (wbsType) {
+                        let wbsItemId = item.workBreakDownIds[wbsTypeCode];
+                        let wbsItem = estimate.wbsItems.getById(wbsItemId);
+                        if (wbsItem) {
+                            item.wbsItems.add(wbsItem);
+                        }
                     }
-                }
-            });
+                });
+            }
         });
     }
 

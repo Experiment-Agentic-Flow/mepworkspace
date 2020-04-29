@@ -99,7 +99,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                             if (invokedByKey && !invokedByF2OrEnter)
                                 textValue = String.fromCharCode(evt.keyCode);
                             else
-                                textValue = this._viewState.viewStateCellEdit.getGridEditText(viewRec, column);
+                                textValue = this._viewState.viewStateCellEdit.getGridEditText(viewRec, column, true);
                             
                             // pain in the butt wijmo editor mode, we have to wait for the active edito and load our own data into it.
                             // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
