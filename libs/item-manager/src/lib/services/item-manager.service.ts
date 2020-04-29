@@ -1,10 +1,10 @@
+import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import { ItemManagerConfig } from '../config/item-manager.config';
-import { Discriminator, ItemManagerObject, Origin } from '../models/item-manager.model';
+import { mapTo, map, catchError, tap } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
+import { ItemManagerObject, Discriminator, Origin } from '../models/item-manager.model';
+import { Observable, of } from 'rxjs';
 
 @Injectable( )
 export class ItemManagerService {
@@ -42,6 +42,11 @@ export class ItemManagerService {
     return this.httpClient.get<any>(url).pipe(
       catchError(()=> of(this.mockTakeoffListData)),
     );
+  }
+
+  loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
+    const url = `${this.config.itemManagerURI}/navigation/${discriminator}/${origin}/${listId}`;
+    return this.httpClient.get<ItemManagerObject>(url);
   }
 
   saveTakeoffList(takeoffListName: string, region?: string): Observable<ItemManagerObject> {

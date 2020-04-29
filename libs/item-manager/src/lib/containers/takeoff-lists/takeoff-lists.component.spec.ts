@@ -1,16 +1,15 @@
 import { async, TestBed } from '@angular/core/testing';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
+import { AreaType } from '../../models/area-type';
 import { By } from '@angular/platform-browser';
 import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
-import { ActiveArea } from '../../models/active-area';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 
 describe('TakeoffListsComponent', () => {
@@ -220,6 +219,6 @@ describe('TakeoffListsComponent', () => {
     const itemManagerFacade = TestBed.get(ItemManagerFacade);
 
     TestBed.createComponent(TakeoffListsComponent);
-    expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith(ActiveArea.TakeoffLists);
+    expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({id: '', isItemList: false, type:  AreaType.TakeoffLists});
   });
 });

@@ -26,6 +26,9 @@
     <div class="breadcrumbs">
       <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
     </div>
+    <div class="item-header">
+      {{selectedFilter}} {{header == selectedFilter ? "" : header}}
+    </div>
 
     <div class="button-container" *ngIf="selectedItemId$ | async">
       <button class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
@@ -35,7 +38,8 @@
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar [navData]="navDataItems" (itemSelected)="activeAreaChanged($event)"></mep-navigation-sidebar>
+      <mep-item-filter *ngIf="itemFilters.length>0" [filterData]="itemFilters" [selectedFilter]="selectedFilter" (filterSelected)="setSelectedFilter($event)"></mep-item-filter>
+      <mep-navigation-sidebar *ngIf="navDataItems" [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
       <router-outlet (activate)="onActivate($event)"></router-outlet>

@@ -91,7 +91,7 @@
     "ngrx-store-localstorage": "8.0.0",
     "ngx-cookie-service": "^2.2.0",
     "ngx-dropdown-list": "^1.1.1",
-    "ngx-feature-toggle": "^7.0.0",
+    "ngx-feature-toggle": "^7.2.1",
     "ngx-loading": "3.0.1",
     "ngx-perfect-scrollbar": "8.0.0",
     "npm": "^6.12.1",

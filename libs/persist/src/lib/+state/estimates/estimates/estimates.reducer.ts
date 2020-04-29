@@ -174,6 +174,7 @@ export function estimatesReducer(
       break;
     };
 
+    case EstimatesActionTypes.EditEstimateError:
     case EstimatesActionTypes.EstimateLaborUpdated: {
       state = {
         ...state,

@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import {ActiveArea} from '../../models/active-area';
-import {TakeoffList} from '../../models/takeoff-list.model';
+import { AreaType } from '../../models/area-type';
 import { ItemManagerFacade } from './item-manager.facade';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerState, ItemManagerPartialState, initialState, itemManagerReducer } from './item-manager.reducer';
+import { ItemManagerState, ItemManagerPartialState } from './item-manager.reducer';
 import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 
 interface TestSchema {
@@ -30,7 +29,7 @@ describe('ItemManagerFacade', () => {
       origin: null,
       discriminator: null
 
-    }
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -67,6 +66,15 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('loadItemList', () => {
+    it('should dispatch an action to load an itemList', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.loadItemList("test-list-id", Origin.ItemManager, Discriminator.US);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadItemList("test-list-id", Origin.ItemManager, Discriminator.US));
+    });
+  });
+
   describe('loadTakeoffLists', () => {
     it('should dispatch an action to get takeoff lists', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
@@ -80,9 +88,9 @@ describe('ItemManagerFacade', () => {
     it('should dispatch an action to set selected area', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
-      const mockSelectedArea = ActiveArea.ItemLibrary;
+      const mockSelectedArea = {id:'', name: '', isItemList: false, type: AreaType.ItemLibrary };
       subject.setSelectedArea(mockSelectedArea);
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setActiveArea(ActiveArea.ItemLibrary));
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setActiveArea(mockSelectedArea));
     });
   });
 
@@ -100,10 +108,10 @@ describe('ItemManagerFacade', () => {
     it('should dispatch an action to add takeoff lists', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ItemManagerFacade(storeStub);
-      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
+      const takeoffListName = 'take-off-list';
 
-      subject.addTakeoffList(mockTakeoffList);
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addTakeoffList({id: '100', name: 'take-off-list' }));
+      subject.addTakeoffList(takeoffListName);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addTakeoffList(takeoffListName));
     });
   });
 

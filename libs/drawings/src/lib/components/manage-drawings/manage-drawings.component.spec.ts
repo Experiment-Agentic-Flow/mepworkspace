@@ -7,7 +7,7 @@ import { of, ReplaySubject } from "rxjs";
 import { By } from "@angular/platform-browser";
 import { take } from "rxjs/operators";
 import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
-import { TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 
 describe('ManageDrawingComponent', () => {
 
@@ -30,7 +30,7 @@ describe('ManageDrawingComponent', () => {
             canDeleteDrawing: () => { }
           }
         }],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         ManageDrawingsComponent,
         BusyStubDirective
@@ -126,7 +126,10 @@ describe('ManageDrawingComponent', () => {
     fixture.detectChanges();
 
     const saveButton = fixture.debugElement.query(By.css('[data-test="save-changes"]')).nativeElement;
-    const instance = { saveEditData: () => Promise.resolve({}) };
+    const instance = {
+      saveEditData: () => Promise.resolve({}),
+      hasEditData: () => { return false }
+    };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(['drawing1', 'drawing2']);
 
@@ -417,12 +420,12 @@ describe('ManageDrawingComponent', () => {
       deleteRow: jasmine.createSpy('deleteRow'),
       saveEditData: () => Promise.resolve({})
     };
-    
+
     component.dataGrid = <any>{ instance: mockGridInstance };
-    
+
     const data = { row: { rowIndex: 0, data: { id: 'id-3', name: 'Drawing-3', code: 'code-3' } } } // Grid event args when ordered by name desc. i.e rowIndex 0 = drawing 3 not drawing 1.
     await component.deleteRow(data, {});
-    
+
     const emits = [];
     component.localPhysicalDrawings$.subscribe(drawings => emits.push(drawings));
 
@@ -539,7 +542,8 @@ describe('ManageDrawingComponent', () => {
     const instance = {
       getDataSource: () => { },
       deleteRow() { },
-      saveEditData: () => Promise.resolve({})
+      saveEditData: () => Promise.resolve({}),
+      hasEditData: () => { return false }
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
@@ -555,34 +559,4 @@ describe('ManageDrawingComponent', () => {
     flush();
     expect(spy).toHaveBeenCalledTimes(2);
   }));
-
-  it('should ONLY save when there are no validation errors', async () => {
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = () => { }
-
-    const fixture = TestBed.createComponent(ManageDrawingsComponent);
-    fixture.detectChanges();
-
-    const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{
-      instance: {
-        saveEditData() { return Promise.resolve() }
-      }
-    };
-    subject.onSave = <any>{ emit: jasmine.createSpy('emit') }
-    fixture.detectChanges();
-
-    // Act
-    subject.isValid = false;
-    await subject.save();
-
-    subject.isValid = true;
-    await subject.save();
-
-    // Assert
-    expect(subject.onSave.emit).toHaveBeenCalledTimes(1);
-  });
-
 });

@@ -1,6 +1,5 @@
-import {Component, OnInit, Input, Output, EventEmitter, AfterViewInit} from '@angular/core';
-import { Router } from '@angular/router';
-import { ActiveArea } from '../../../../../item-manager/src/lib/models/active-area';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { AreaType } from '../../../../../item-manager/src/lib/models/area-type';
 import { NavigationElement } from '../../models/navigation-list.model';
 
 @Component({
@@ -8,23 +7,16 @@ import { NavigationElement } from '../../models/navigation-list.model';
   templateUrl: './navigation-sidebar.component.html',
   styleUrls: ['./navigation-sidebar.component.scss']
 })
-export class NavigationSidebarComponent implements OnInit, AfterViewInit {
+export class NavigationSidebarComponent implements OnInit {
   @Input() navData: NavigationElement[];
-  @Output() itemSelected = new EventEmitter<ActiveArea>();
+  @Output() itemSelected = new EventEmitter<AreaType>();
 
-  constructor(private router: Router) { }
+  constructor() { }
 
   ngOnInit() {
   }
 
-  ngAfterViewInit(): void {
-    const currentRouterNavItem = this.navData.find(navElement => this.router.url.endsWith(navElement.path));
-    if (currentRouterNavItem) {
-      this.itemSelected.emit(currentRouterNavItem.area);
-    }
-  }
-
-  selectActiveArea(selectedArea: ActiveArea) {
+  selectActiveArea(selectedArea: AreaType) {
     this.itemSelected.emit(selectedArea);
   }
 }

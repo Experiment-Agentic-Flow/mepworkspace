@@ -60,7 +60,7 @@ export class AppComponent implements OnInit {
     private router: Router,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
+    @Inject(TwinePersistConfigService) private env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private appConfigFacade: AppconfigFacade,
@@ -77,10 +77,10 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    localStorage.clear();
+    this.removeApstrinic();
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
-      filter(token => token !== null),
+      filter(token => token != null && token.accessToken != null && token.accessToken.trim() != ""),
       withLatestFrom(this.authFacade.isLogRocketEnabled$),
       watch('LR setup')
     ).subscribe(([x, lr]) => {
@@ -153,6 +153,10 @@ export class AppComponent implements OnInit {
   }
 
   ngAfterViewChecked() {
+    this.removeApstrinic();
+  }
+
+  private removeApstrinic() {
     if (!this.env.showAptrinsic) {
       let element = document.getElementById('apt-widget');
 
@@ -170,11 +174,11 @@ export class AppComponent implements OnInit {
 
   loadMenuItems() {
     this.menuItems = [
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
     ];
 
     this.featureMenuItems = [
-      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' }
+      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' },
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_CostLib', id: 'left-nav-menu-item-cost-library' }
     ];
   }
 

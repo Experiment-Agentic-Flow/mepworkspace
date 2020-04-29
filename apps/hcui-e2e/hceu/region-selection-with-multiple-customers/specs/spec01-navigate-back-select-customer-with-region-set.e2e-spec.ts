@@ -7,7 +7,6 @@ import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.u
 import { HoneycombIndexPage } from '../../../src/app/pages/honeycomb-index.page';
 import { UserSettingsPage } from '../../../src/libs/authenticate/pages/user-settings.page';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
-import { browserWaitUntilVisibilityOf } from '../../../src/libs/common/utils/browser-wait-helper.util';
 
 describe('Verify Region based on multiple customers', () => {
   const regionPage = new RegionPage();

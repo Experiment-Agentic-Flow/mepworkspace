@@ -1,10 +1,10 @@
-import { TakeoffList } from '../../models/takeoff-list.model';
 import { ItemManagerObject, Origin, Discriminator } from './../../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
+import { ActiveArea } from '../../models/active-area';
 
 export const loadFolder = createAction(
   '[ItemManager] Folders Load',
-  (folderId: string, origin: Origin, disriminator: Discriminator) => ({folderId, origin, disriminator}),
+  (folderId: string, origin: Origin, discriminator: Discriminator) => ({folderId, origin, discriminator}),
 );
 
 export const loadFolderSuccess = createAction(
@@ -47,6 +47,25 @@ export const editFolderError = createAction (
   (payload: any) => ({payload})
 );
 
+export const loadItemList = createAction(
+  '[ItemManager] Item List Load',
+  (listId: string, origin: Origin, discriminator: Discriminator) => ({listId, origin, discriminator}),
+);
+
+export const loadItemListSuccess = createAction(
+  '[ItemManager] Item List Load Success',
+  (payload: ItemManagerObject) => ({payload})
+);
+
+export const loadItemListError = createAction(
+  '[ItemManager] Item List Load Error',
+  (payload: any) => ({payload})
+);
+
+export const setSelectedItemFilter = createAction(
+  '[Item Manager] Set Selected Item Filter',
+  (payload: string) => ({payload})
+);
 
 export const loadTakeoffLists = createAction (
   '[ItemManager] Load Takeoff Lists'
@@ -94,7 +113,7 @@ export const editTakeoffListFailed = createAction (
 
 export const setActiveArea = createAction(
     '[Item Manager] Set Active Area',
-    (payload: any) => ({payload})
+    (payload: ActiveArea) => ({payload})
 );
 
 export const setSelectedItem = createAction(
@@ -112,6 +131,10 @@ const allItemManagerActions = union({
   editFolder,
   editFolderSuccess,
   editFolderError,
+  loadItemList,
+  loadItemListSuccess,
+  loadItemListError,
+  setSelectedItemFilter,
   loadTakeoffLists,
   loadTakeoffListsSuccess,
   loadTakeoffListsFailed,
