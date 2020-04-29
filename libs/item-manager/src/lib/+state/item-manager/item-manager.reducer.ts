@@ -59,7 +59,8 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         partFilters: [],
         selectedFilter: null,
         activeArea: null,
-        partList: []
+        partList: [],
+        isItemList: action.payload.isItemList
       };
       break;
     }
@@ -88,9 +89,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
 
       state = {
           ...state,
-          partFilters: mockFilters,
-          selectedFilter: selectedFilter,
-          partList: [...action.payload.partList]
+          id: action.payload.id,
+          name: action.payload.name,
+          childFolders: [...action.payload.childFolders],
+          parentFolders: [...action.payload.parentFolders],
+          partFilters: action.payload.childFolders.map(x => x.name),
+          selectedFilter: (action.payload.childFolders && action.payload.childFolders.length > 0) ? action.payload.childFolders[0].name : "",
+          partList: [...action.payload.partList],
+          isItemList: action.payload.isItemList
       };
       break;
     }

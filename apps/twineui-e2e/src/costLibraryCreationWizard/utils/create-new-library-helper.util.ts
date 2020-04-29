@@ -31,38 +31,29 @@ export class CreateNewLibraryUtil {
     });
   };
 
-  public async createNewLibraryWithACostCenterAndWBS() {
-    await costLibraryCardsPage.clickAddCostLibraryButton();
-    await costLibraryCreationPage.enterCostLibraryname();
-    await costLibraryCreationPage.selectDeselectAWBSChip(0);
-    await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
-    await costLibraryCreationPage.addNewCC();
-    await costLibraryCreationPage.clickCostLibraryCreateButton();
-  };
-
-  public async createNewLibrary() {
+  public async createNewLibraryWithNoWBSesAndCostCenters() {
     await browser.sleep(2000);
     await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.getCostLibraryName();
     await costLibraryCreationPage.clickCostLibraryCreateButton();
-    await itemsPage.clickBreadCrumb();
   };
 
 
   public async createNewCostCategoryAndAssignItToACLItem() {
     await costTypeTablePage.createACostCategory();
     await costTypeTablePage.clickBreadcrumb();
-    await this.createNewLibrary();
+    await this.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.addItem(0);
     await itemsPage.assignUnassignCostCategoryToAnItem(0);
     await itemsPage.clickBreadCrumb();
   };
 
 
-  public async createNewLibraryWithAWBS() {
+  public async createNewLibraryWithUserDefinedWBS(wbsName: string = WBSGlobals.wbsName) {
     await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.enterCostLibraryname();
-    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    await costLibraryCreationPage.getCostLibraryName();
+    await costLibraryCreationPage.selectDeselectDesiredWBSChip(wbsName);
     await costLibraryCreationPage.clickCostLibraryCreateButton();
   };
 }
