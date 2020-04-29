@@ -144,7 +144,7 @@ export class ViewStateCellEdit {
     // The grid could be displaying "$(12.34)" and we want the editing cell 
     // to show "-12.34".  Or "2.000" should show "2".  Excel does this, as does WinEst
     //getGridEditText(row: ViewRow, column: Column): string {
-    public getGridEditText(viewRec: ViewRec, column: ColumnInfo): string {
+    public getGridEditText(viewRec: ViewRec, column: ColumnInfo, blankIfDefault = false): string {
 
         if (column == undefined)
             return "";
@@ -163,21 +163,27 @@ export class ViewStateCellEdit {
                 const fieldFormat = new FieldFormat(format);
 
                 value = Undefined.toValue(value, 0);
+                if (blankIfDefault && value == 0)
+                    cellText = "";
+                else {
+                    // transform the columns format string to one appropriate for editing text
+                    fieldFormat.fieldFormatMode = FieldFormatMode.NumberVariableDecimal;
+                    fieldFormat.numberOfDecimals = 8; // TODO decide if 8 is enough :)
+                    fieldFormat.showSeparators = FieldFormatShow.Hide;
+                    fieldFormat.showZeros = FieldFormatShow.Show;
+                    fieldFormat.zeroOverrideText = null;
+                    format = fieldFormat.toFormatString();
 
-                // transform the columns format string to one appropriate for editing text
-                fieldFormat.fieldFormatMode = FieldFormatMode.NumberVariableDecimal;
-                fieldFormat.numberOfDecimals = 8; // TODO decide if 8 is enough :)
-                fieldFormat.showSeparators = FieldFormatShow.Hide;
-                fieldFormat.showZeros = FieldFormatShow.Show;
-                fieldFormat.zeroOverrideText = null;
-                format = fieldFormat.toFormatString();
-
-                cellText = LocaleFormats.getFormattedNumberText(value, format, viewRec);
+                    cellText = LocaleFormats.getFormattedNumberText(value, format, viewRec);
+                }
                 break;
 
             case DataType.Boolean:
                 value = Object.defaultIfUndefined<boolean>(value, false);
-                cellText = value ? "true" : "false"; // TODO add support for boolean formats?
+                if (blankIfDefault && value == false)
+                    cellText = "";
+                else
+                    cellText = value ? "true" : "false"; // TODO add support for boolean formats?
                 break;
 
             case DataType.String:
@@ -187,13 +193,22 @@ export class ViewStateCellEdit {
 
             case DataType.Date:
                 let isUndefinedOrNull = (value === null || typeof value === "undefined");
-                let date = new Date();
+                let emptyDate = new Date(0);
+                let date: Date;
 
-                if (!isUndefinedOrNull)
+                if (value instanceof Date)
                     date = value as Date;
+                else
+                    date = emptyDate;
 
-                format = "";//TODO
-                cellText = LocaleFormats.getFormattedDateText(date, format); // TODO: use Intl?
+
+                if (blankIfDefault && date.toString() == emptyDate.toString())
+                    cellText = "";
+                else {
+
+                    format = "";//TODO
+                    cellText = LocaleFormats.getFormattedDateText(date, format); // TODO: use Intl?
+                }
                 break;
 
             default:

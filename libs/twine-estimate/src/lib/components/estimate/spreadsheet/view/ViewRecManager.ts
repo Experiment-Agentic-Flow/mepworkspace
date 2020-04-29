@@ -20,7 +20,7 @@ export interface ViewRecManager {
     viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
     //refreshRows: (viewRecTypeId: string) => Promise<Array<ViewRow>>;
     fieldWasChanged: (viewRec: ViewRec, fieldName: string, changeMethod: string) => boolean;
-    createBlankItem: (recTypeId: string) => ViewRec | undefined;
+    createBlankItem: (recTypeId: string, pseudo: boolean) => ViewRec | undefined;
     
     // given a type and id and field name, and the type that the view is displaying, return
     // a list of records that are effected in the viewTable along with their field name in the viewTable.

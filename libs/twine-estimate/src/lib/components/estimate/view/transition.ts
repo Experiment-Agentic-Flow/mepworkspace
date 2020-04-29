@@ -82,10 +82,17 @@ export class Transition {
         
     }
 
-    public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[]) {
+    public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) {
+        if (estimateItems.length == 0)
+            return;    
+        
         // add the items to the estimate view model
-        EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
-      
+        if (alreadyWiredUp)
+            estimateItems.forEach(ei => estimate.estimateItems.add(ei));
+        else
+            EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+
+        
         this.viewStatePreMep.gridDataHasChanged();
 
         // infoem the view state.  This will case the new view to be built using the records in the estimate and 
@@ -143,49 +150,52 @@ export class Transition {
                 this.wbsItemDtos &&
                 this.costTypeDtos &&
                 this.wbsTypeDtos) {
-                
-                this.estimateDataSourceParts.costTypes = this.getCostTypes();
-                this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
-                this.estimateDataSourceParts.wbsItems = this.getWbsItems();
 
-                if (this.estimate.name == "mock estimate")
-                    EstimateDataSource.buildMockEstimate(this.estimate);
-                else
-                    this.estimateLoader.loadMongo(this.estimate, this.estimateDataSourceParts);
+                this.viewStatePreMep.clearGridRows();
+                setTimeout(() => {
+                    
+                    this.estimateDataSourceParts.costTypes = this.getCostTypes();
+                    this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
+                    this.estimateDataSourceParts.wbsItems = this.getWbsItems();
+
+                    if (this.estimate.name == "mock estimate")
+                        EstimateDataSource.buildMockEstimate(this.estimate);
+                    else
+                        this.estimateLoader.loadMongo(this.estimate, this.estimateDataSourceParts);
             
-                // nowe that we have an estimate, we can finalize the viewManager
-                this.estimateViewManager.estimate = this._estimate;
-                this.estimateViewManager.viewRecParent = this._estimate;
-                this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(this._estimate.costTypes.getAll());
+
+                    // nowe that we have an estimate, we can finalize the viewManager
+                    this.estimateViewManager.estimate = this._estimate;
+                    this.estimateViewManager.viewRecParent = this._estimate;
+                    this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(this._estimate.costTypes.getAll());
                 
-                this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, this.estimate.costTypes.getAll(), this.estimate.wbsTypes.getAll());
-                //this.allFields.forEach(f => console.log(JSON.stringify(f)));
+                    this.viewStatePreMep.gridDataHasChanged();
+
+                    this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, this.estimate.costTypes.getAll(), this.estimate.wbsTypes.getAll());
+                    //this.allFields.forEach(f => console.log(JSON.stringify(f)));
                 
-                this._viewState.viewRecFieldInfos = this.allFields;
-                this.viewStatePreMep.viewRecFieldInfos = this.allFields;
+                    this._viewState.viewRecFieldInfos = this.allFields;
+                    this.viewStatePreMep.viewRecFieldInfos = this.allFields;
                 
                 
-                this.viewStatePreMep.viewRecManager = this.estimateViewManager;
+                    this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
-                let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
-                this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
+                    let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
+                    this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
+             
+                    let viewInfo = this.viewStatePreMep.getViewInfo();
+                    if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
+                        this.viewStatePreMep.setViewInfoByNameAndType(viewInfo.name, viewInfo.type);
 
+                        // hang in on to this for a while longer
+                        this._viewState.refreshColumns();
 
-                let viewInfo = this.viewStatePreMep.getViewInfo();
-                if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
-                    this.viewStatePreMep.setViewInfoByNameAndType(viewInfo.name, viewInfo.type);
+                    }
 
-                    // hang in on to this for a while longer
-                    this._viewState.refreshColumns();
-
-                }
-
-                // for the next go around
-                this.estimateDataSourceParts.estimateItems = undefined;
-                this.estimate = undefined;
-                
-                //TestPlace.testMe();
-
+                    // for the next go around
+                    this.estimateDataSourceParts.estimateItems = undefined;
+                    this.estimate = undefined;
+                }, 0);
             }
         }
         catch (error) {

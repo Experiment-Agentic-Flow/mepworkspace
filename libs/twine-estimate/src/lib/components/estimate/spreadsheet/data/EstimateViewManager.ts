@@ -97,25 +97,23 @@ export class EstimateViewManager implements ViewRecManager {
     // }
 
 
-    createBlankItem(typeId: string): ViewRec | undefined {
+    createBlankItem(typeId: string, pseudo?: boolean): ViewRec | undefined {
         let estimate: Estimate | undefined;
-        let entityToAdd: EstimatingEntity | undefined = undefined;
+        let entityCreated: EstimatingEntity | undefined = undefined;
 
         if (typeId === EstimateItem.typeId) {
             estimate = this.viewRecParent as Estimate;
-            let estimateItem = new EstimateItem(estimate, estimate.getNextNewRecordId());
+            let estimateItem = new EstimateItem(estimate, estimate.getNewRecordId(pseudo));
             estimate.wbsTypes.forEach(wbsType => {
                 let unassignedWbsItem = wbsType.unassignedWbsItem;
                 if (unassignedWbsItem && unassignedWbsItem.wbsType && unassignedWbsItem.wbsType.code)
                     estimateItem.wbsItems[unassignedWbsItem.wbsType.code] = unassignedWbsItem;
             });
 
-            estimate.estimateItems.add(estimateItem);
-
-            entityToAdd = estimateItem;
+            entityCreated = estimateItem;
         }
 
-        return entityToAdd;
+        return entityCreated;
     }
 
     //public resolveToRecsAndField(recType: number, id: number, fieldName, recTypeTo: number): { viewRecs: ViewRec[], fieldName: string } {
