@@ -28,7 +28,7 @@ describe('InsertColumnComponent', () => {
     component = fixture.componentInstance;
     viewState = TestBed.get(ViewState) as ViewState;
     viewState.init();
-    viewState.refreshDetailsByView();
+    //viewState.refreshDetailsByView();
     viewState.insertColumns.push(
       ...[
         new InsertEstimateItemColumn({ category: 'Labor Fields', binding: 'costType.rate.2' }, true),
