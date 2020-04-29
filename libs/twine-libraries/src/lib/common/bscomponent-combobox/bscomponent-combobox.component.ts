@@ -52,7 +52,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   // Copied from combo-box
   focused = false;
   hoverErrorIcon = false;
-
+  isExpanded : boolean = false;
   public get hasError() {
     return this.dropDownErrorCode;
   }
@@ -183,7 +183,22 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       this.OnValidateSelectedValue.emit(this);
     }
   }
-
+  toggleExpandView() {
+    this.isExpanded = !this.isExpanded;
+  }
+  
+  onKeyupExpandOrCollapse(event: KeyboardEvent) {
+    if(event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.toggleExpandView();
+    }
+  }
+  
+  onKeypressExpandOrCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
   private findSelected(value: any) {
     // Doesn't handle undefined/unfound value
     if (value && this.items && this.items.length > 0) {
