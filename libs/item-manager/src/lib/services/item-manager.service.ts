@@ -1,10 +1,10 @@
-import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ItemManagerConfig } from '../config/item-manager.config';
-import { mapTo, map, catchError, tap } from 'rxjs/operators';
-import { TakeoffList } from '../models/takeoff-list.model';
-import { ItemManagerObject, Discriminator, Origin } from '../models/item-manager.model';
+import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { ItemManagerConfig } from '../config/item-manager.config';
+import { Discriminator, ItemManagerObject, Origin } from '../models/item-manager.model';
+import { TakeoffList } from '../models/takeoff-list.model';
 
 @Injectable( )
 export class ItemManagerService {
@@ -20,7 +20,7 @@ export class ItemManagerService {
       { id: "8", name: "PVC, DWV, SDR35, Gasket" },
       { id: "9", name: "Copper, Type L, Press" },
       { id: "10", name: "Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove" }
-  ]
+  ];
 
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }
 
@@ -44,14 +44,10 @@ export class ItemManagerService {
     );
   }
 
-  saveTakeoffList(takeoffList: string): Observable<TakeoffList> {
-    const mockTakeoffList : TakeoffList =  {
-      id: `${Math.floor(Math.random() * 1000)}`,
-      name: takeoffList
-    };
-    return of(mockTakeoffList);
-    // uncomment the below code when the api endpoint is ready
-    // return this.httpClient.post<TakeoffList>(`${this.config.itemManagerURI}/takeofflist`, takeoffList)
+  saveTakeoffList(takeoffListName: string, region?: string): Observable<ItemManagerObject> {
+    let takeOffListObject: ItemManagerObject = new ItemManagerObject(region);
+    takeOffListObject = {...takeOffListObject, name: takeoffListName, origin: Origin.TakeoffList, isItemList: true };
+    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, takeOffListObject);
   }
 
   editTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {

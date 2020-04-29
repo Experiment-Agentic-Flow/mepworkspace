@@ -21,7 +21,7 @@ export interface ItemManagerState  //get response object
   isItemList: boolean;
   //partList: PartViewModel[];
   childFolders: ItemManagerObject[];
-  takeoffLists: TakeoffList[];
+  takeoffLists: ItemManagerObject[];
   activeArea: ActiveArea | null;
   selectedItemId: string;
 }
