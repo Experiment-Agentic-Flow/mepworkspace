@@ -183,7 +183,11 @@
     "uploaded": "Hochgeladen",
     "scheduleItems": "Weiter: Planen von Elementen",
     "selectSystems": "Weiter: Systeme",
-    "continueWithoutDrawings": "Fahren Sie ohne Zeichnungen fort"
+    "continueWithoutDrawings": "Fahren Sie ohne Zeichnungen fort",
+    "deleteDrawing": "Zeichnung löschen",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "removeDrawing": "Zeichnung löschen",
+    "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen ?"
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -468,7 +472,8 @@
       "removeDrawing": "Remove Drawing",
       "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
       "removeSavedDrawingFirstPart": "You cannot remove drawing",
-      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
+      "noDrawing": "Keine Zeichnung"
     },
     "drawingScale": {
       "chooseAScale": "Wählen Sie ein Maßstab",
