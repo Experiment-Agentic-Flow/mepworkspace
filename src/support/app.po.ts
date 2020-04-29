@@ -7,11 +7,9 @@ export class AppPage {
   readonly stringEmpty = '';
   request = require('superagent');
 
-  navigateTo(accessToken: string, category?: string, trimbleId?: string) {
+  navigateTo(token: string, category?: string, trimbleId?: string) {
     let url = browser.baseUrl + '?';
-    url += accessToken
-      ? 'e2eaccesstoken=' + accessToken + '&'
-      : this.stringEmpty;
+    url += token ? 'e2etoken=' + token + '&' : this.stringEmpty;
     url += category ? 'category=' + category + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
     return browser.get(url) as Promise<any>;
