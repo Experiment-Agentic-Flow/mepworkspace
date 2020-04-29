@@ -7,14 +7,11 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { switchMap, map, catchError } from 'rxjs/operators';
 import { of } from 'rxjs/internal/observable/of';
 import * as actions from './shared-state.actions';
-import { UserInfoService } from '@contentselectorworkspacenew/shared/user-info';
+import { UserInfoService } from '@hcworkspace/teklamep/shared/user-info';
 
 @Injectable()
-export class SEffects {
-  constructor(
-    private readonly actions$: Actions,
-    private readonly userInfoService: UserInfoService
-  ) {}
+export class SharedEffects {
+  constructor(private readonly actions$: Actions, private readonly userInfoService: UserInfoService) {}
 
   /**
    * Load user info
@@ -25,11 +22,7 @@ export class SEffects {
       switchMap(() =>
         this.userInfoService
           .getUserInfo()
-          .pipe(
-            map(userInfoResult =>
-              actions.loadUserInfoSuccess({ userDetails: userInfoResult })
-            )
-          )
+          .pipe(map(userInfoResult => actions.loadUserInfoSuccess({ userDetails: userInfoResult })))
       ),
       catchError(() => of(actions.loadUserInfoFail()))
     )

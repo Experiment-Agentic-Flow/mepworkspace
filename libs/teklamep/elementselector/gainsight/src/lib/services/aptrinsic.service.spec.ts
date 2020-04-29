@@ -2,10 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AptrinsicService } from './aptrinsic.service';
 import { TestBed } from '@angular/core/testing';
+import { AptrinsicService } from './aptrinsic.service';
 
-describe('Aptrinsic Service', () => {
+describe('AptrinsicService', () => {
   let service: AptrinsicService;
 
   beforeEach(() => {

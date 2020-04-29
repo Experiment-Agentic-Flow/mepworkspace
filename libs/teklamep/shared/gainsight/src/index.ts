@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export * from './lib/shared-gainsight.module';
-export * from './lib/models/gainsight-account';
-export * from './lib/models/gainsight-user';
+export * from './lib/teklamep-shared-gainsight.module';
+export * from './lib/models/gainsight-account.models';
+export * from './lib/models/gainsight-user.models';
 export * from './lib/services/identify.service';

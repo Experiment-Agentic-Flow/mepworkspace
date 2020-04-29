@@ -67,11 +67,6 @@
   animation-name: placeHolderShimmer;
   animation-timing-function: linear;
   background: $col_gray_1;
-  background: linear-gradient(
-    90deg,
-    $col_gray_1 8%,
-    $col_gray_half 18%,
-    $col_gray_1 33%
-  );
+  background: linear-gradient(90deg, $col_gray_1 8%, $col_gray_half 18%, $col_gray_1 33%);
   background-size: 500px 80px;
 }

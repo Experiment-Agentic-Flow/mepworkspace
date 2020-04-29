@@ -1,7 +1,7 @@
 {
-  "extends": "../../../tsconfig.json",
+  "extends": "../../../../tsconfig.json",
   "compilerOptions": {
     "types": ["jasmine"]
   },
-  "include": ["**/*.ts", "../../es/element-selector-shell/src/lib/utils/selected-item.ts"]
+  "include": ["**/*.ts"]
 }

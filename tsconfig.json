@@ -8,15 +8,8 @@
     "experimentalDecorators": true,
     "downlevelIteration": true,
     "target": "es5",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2017",
-      "dom",
-      "esnext.intl",
-      "es2018.promise"
-    ],
+    "typeRoots": ["node_modules/@types"],
+    "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
     "baseUrl": ".",
     "paths": {
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
@@ -57,11 +50,31 @@
       "@hcworkspace/settings-service": ["libs/settings-service/src/index.ts"],
       "@hcworkspace/work-breakdown-structures": ["libs/work-breakdown-structures/src/index.ts"],
       "@hcworkspace/teklalicense": ["libs/teklalicense/src/index.ts"],
-      "@hcworkspace/units": ["libs/units/src/index.ts"]
+      "@hcworkspace/units": ["libs/units/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/nameof": ["libs/teklamep/shared/utils/nameof/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/helpers": ["libs/teklamep/shared/utils/helpers/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/pipes/virtual-array": [
+        "libs/teklamep/shared/utils/pipes/virtual-array/src/index.ts"
+      ],
+      "@hcworkspace/teklamep/shared/user-info": ["libs/teklamep/shared/user-info/src/index.ts"],
+      "@hcworkspace/teklamep/shared/gainsight": ["libs/teklamep/shared/gainsight/src/index.ts"],
+      "@hcworkspace/teklamep/shared/loading-screen": ["libs/teklamep/shared/loading-screen/src/index.ts"],
+      "@hcworkspace/teklamep/elementselector/gainsight": ["libs/teklamep/elementselector/gainsight/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/user-config": ["libs/teklamep/shared/utils/user-config/src/index.ts"],
+      "@hcworkspace/teklamep/shared/data-access-msds": ["libs/teklamep/shared/data-access-msds/src/index.ts"],
+      "@hcworkspace/teklamep/elementselector/util": ["libs/teklamep/elementselector/util/src/index.ts"],
+      "@hcworkspace/teklamep/shared/devextreme-test-doubles": [
+        "libs/teklamep/shared/devextreme-test-doubles/src/index.ts"
+      ],
+      "@hcworkspace/teklamep/shared/buttons": ["libs/teklamep/shared/buttons/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/error-config": ["libs/teklamep/shared/utils/error-config/src/index.ts"],
+      "@hcworkspace/teklamep/shared/error": ["libs/teklamep/shared/error/src/index.ts"],
+      "@hcworkspace/teklamep/elementselector/shell": ["libs/teklamep/elementselector/shell/src/index.ts"],
+      "@hcworkspace/teklamep/shared/state": ["libs/teklamep/shared/state/src/index.ts"],
+      "@hcworkspace/teklamep/shared/set-extend": [
+        "libs/teklamep/shared/data-access-msds/src/lib/set-extend/set-extend.ts"
+      ]
     }
   },
-  "exclude": [
-    "node_modules",
-    "tmp"
-  ]
+  "exclude": ["node_modules", "tmp"]
 }

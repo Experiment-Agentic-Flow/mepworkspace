@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { UserDetails } from '@contentselectorworkspacenew/shared/user-info';
+import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { UserInfoState } from './shared-state.reducer';
 
 export class StateMocks {

@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
+
 import { Injectable, ErrorHandler } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -11,7 +12,7 @@ import {
   FORBIDDEN
 } from 'http-status-codes';
 import { BehaviorSubject, Observable } from 'rxjs';
-import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
+import * as util from '@hcworkspace/teklamep/shared/utils/error-config';
 
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
@@ -86,8 +87,7 @@ export class ErrorHandlerService implements ErrorHandler {
    */
   private isServerError(errorStatus: number): boolean {
     return (
-      (errorStatus >= INTERNAL_SERVER_ERROR &&
-        errorStatus <= util.MAX_SERVER_ERROR_STATUS) ||
+      (errorStatus >= INTERNAL_SERVER_ERROR && errorStatus <= util.MAX_SERVER_ERROR_STATUS) ||
       errorStatus === util.NO_INTERNET_STATUS_CODE
     );
   }

@@ -1,4 +1,5 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-export * from './lib/shared-loading-screen.module';
+
+export * from './lib/teklamep-shared-loading-screen.module';

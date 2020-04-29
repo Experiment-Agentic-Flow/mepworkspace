@@ -3,7 +3,7 @@
  */
 
 import { createAction, props } from '@ngrx/store';
-import { UserDetails } from '@contentselectorworkspacenew/shared/user-info';
+import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 
 /**
  * Requests the user info

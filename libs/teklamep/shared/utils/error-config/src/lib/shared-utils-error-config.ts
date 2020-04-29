@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 export const errorType = 'error';
 export const warningType = 'warning';
 export const logInNeeded = { name: 'logInNeeded', type: errorType };

@@ -2,17 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  HttpEvent,
-  HttpInterceptor,
-  HttpHandler,
-  HttpRequest,
-  HttpErrorResponse
-} from '@angular/common/http';
+import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { ErrorResponse } from '@contentselectorworkspacenew/shared/error';
+import { ErrorResponse } from '@hcworkspace/teklamep/shared/error';
 
 @Injectable({
   providedIn: 'root'
@@ -22,10 +16,7 @@ export class HttpErrorInterceptor implements HttpInterceptor {
 
   // catch HTTP request errors and change their format
   // some error properties are unserialiazable or hold no value and will not be passed futher.
-  intercept(
-    request: HttpRequest<any>,
-    next: HttpHandler
-  ): Observable<HttpEvent<any>> {
+  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(request).pipe(
       catchError((err: HttpErrorResponse) => {
         const errorResponse: ErrorResponse = {};

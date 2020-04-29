@@ -87,20 +87,15 @@ export class UserConfig {
     this.accessToken = window[this.inputObjectName][accessTokenWPF]
       ? window[this.inputObjectName][accessTokenWPF]
       : undefined;
-    this.resultBoundObjectName = window[this.inputObjectName][
-      resultBoundObjectNameWPF
-    ]
+    this.resultBoundObjectName = window[this.inputObjectName][resultBoundObjectNameWPF]
       ? window[this.inputObjectName][resultBoundObjectNameWPF]
       : undefined;
     this.editTrimbleId = window[this.inputObjectName][wpfTrimbleId]
       ? window[this.inputObjectName][wpfTrimbleId]
       : undefined;
     this.category =
-      window[this.inputObjectName][this.categoryWPF] &&
-      window[this.inputObjectName][this.categoryWPF].toString()
-        ? window[this.inputObjectName][this.categoryWPF]
-            .toString()
-            .toLowerCase()
+      window[this.inputObjectName][this.categoryWPF] && window[this.inputObjectName][this.categoryWPF].toString()
+        ? window[this.inputObjectName][this.categoryWPF].toString().toLowerCase()
         : undefined;
   }
 
@@ -108,10 +103,8 @@ export class UserConfig {
    * Initialize parameters with the default values
    */
   private static initializeParameters() {
-    this.accessToken = undefined;
+    this.accessToken = 'c03cadfd124bbb54f9642005343d82f9';
     this.resultBoundObjectName = undefined;
-    this.editTrimbleId = this.protractorTrimbleId
-      ? this.protractorTrimbleId
-      : undefined;
+    this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
   }
 }

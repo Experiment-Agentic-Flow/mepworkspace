@@ -8,7 +8,7 @@
  */
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../../karma.conf');
+const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
@@ -16,7 +16,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../coverage/libs/shared/buttons'),
+      dir: join(__dirname, '../../../../coverage/libs/shared/buttons'),
       thresholds: {
         emitWarning: true,
         global: {

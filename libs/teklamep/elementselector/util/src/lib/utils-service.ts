@@ -5,31 +5,21 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, EMPTY, forkJoin } from 'rxjs';
 import { map } from 'rxjs/internal/operators/map';
-
+import './array.extend'; // Global declared extension cannot be used without this import
 import { SelectableProperties } from './selectable-properties';
-import './array.extend';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
 import { categories, pipeCategories } from './util-data';
-import {
-  Property,
-  DataAccessMsdsService
-} from '@contentselectorworkspacenew/shared/data-access-msds';
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable()
 export class UtilsService {
   private readonly noPropValue = '-';
-  private readonly measureUnitRegExMap: Map<MeasureUnit, RegExp> = new Map<
-    MeasureUnit,
-    RegExp
-  >([
+  private readonly measureUnitRegExMap: Map<MeasureUnit, RegExp> = new Map<MeasureUnit, RegExp>([
     [MeasureUnit.DN, /^(?<![wd])DN[0-9]+/im],
     [MeasureUnit.mm, /^(?<![wd])[0-9](([,|.][0-9])?)+MM/im],
-    [
-      MeasureUnit.inch,
-      /^(?<![wd])[0-9]([0-9])?(([" "][0-9])?([\/][0-9])?)+''/im
-    ],
+    [MeasureUnit.inch, /^(?<![wd])[0-9]([0-9])?(([" "][0-9])?([\/][0-9])?)+''/im],
     [MeasureUnit.m, /^(?<![wd])[0-9](([,|.][0-9])?)+M[^M]*$/im]
   ]);
 
@@ -59,18 +49,11 @@ export class UtilsService {
           map(data => {
             components = data;
 
-            if (
-              components &&
-              components.length > 0 &&
-              properties &&
-              properties.length > 0
-            ) {
+            if (components && components.length > 0 && properties && properties.length > 0) {
               components.forEach((component: any) => {
                 properties.forEach(property => {
                   if (!selectableItems[property.propertyName]) {
-                    selectableItems[property.propertyName] = new Array<
-                      SelectableItem
-                    >();
+                    selectableItems[property.propertyName] = new Array<SelectableItem>();
                   }
                   selectableItems[property.propertyName].addSelectableItem(
                     this.populatePropertySet(property, component)
@@ -96,12 +79,8 @@ export class UtilsService {
     }
     return forkJoin([
       // we need to check both manufacturer and productline, therefore forkJoin is needed
-      this.service.getManufacturerById(
-        editComponent.attributeSets.item.data.manufacturer
-      ),
-      this.service.getProductLineById(
-        editComponent.attributeSets.item.data.productLine
-      )
+      this.service.getManufacturerById(editComponent.attributeSets.item.data.manufacturer),
+      this.service.getProductLineById(editComponent.attributeSets.item.data.productLine)
     ]).pipe(
       map(([manufacturer, productLine]) => {
         if (!manufacturer || !productLine) {
@@ -110,19 +89,14 @@ export class UtilsService {
         }
         let fittingsMap: Map<string, Property[]>;
         // getting the right fittings map
-        if (
-          !UserConfig.Category ||
-          UserConfig.Category !== UserConfig.PipesCategory
-        ) {
+        if (!UserConfig.Category || UserConfig.Category !== UserConfig.PipesCategory) {
           fittingsMap = categories;
         } else {
           fittingsMap = pipeCategories;
         }
         const fittingsKey = Array.from(fittingsMap.keys());
         const editCategory = editComponent.attributeSets.item.data.category.toLowerCase();
-        const foundEditCategory = !!fittingsKey.find(
-          fitting => fitting === editCategory
-        );
+        const foundEditCategory = !!fittingsKey.find(fitting => fitting === editCategory);
         // if category is wrong edit component will be invalid
         return foundEditCategory ? editComponent : null;
       })
@@ -135,10 +109,7 @@ export class UtilsService {
    * @param collection :any
    * @returns pupulated property set
    */
-  populatePropertySet(
-    selectableProperty: Property,
-    collection: any
-  ): SelectableItem {
+  populatePropertySet(selectableProperty: Property, collection: any): SelectableItem {
     const propertySet = new SelectableItem();
 
     if (!selectableProperty || !collection) {
@@ -146,25 +117,15 @@ export class UtilsService {
     }
 
     const catalogArticle = collection.attributeSets.catalogArticle.data;
-    const valueToAdd = this.service.getJsonProperty(
-      catalogArticle,
-      selectableProperty.propertyName
-    );
+    const valueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName);
 
-    let sortingValueToAdd = this.service.getJsonProperty(
-      catalogArticle,
-      selectableProperty.sortingPropertyName
-    );
+    let sortingValueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.sortingPropertyName);
 
     if (sortingValueToAdd === this.noPropValue) {
-      sortingValueToAdd = this.service.getJsonProperty(
-        catalogArticle,
-        selectableProperty.flexiblePropertyName
-      );
+      sortingValueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.flexiblePropertyName);
     }
 
-    sortingValueToAdd =
-      sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
+    sortingValueToAdd = sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
 
     if (valueToAdd !== this.noPropValue) {
       const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);

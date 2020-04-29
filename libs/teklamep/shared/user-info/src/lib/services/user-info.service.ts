@@ -7,7 +7,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { UserDetails, IUserInfo } from '../models/user-details.models';
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root'
@@ -15,10 +15,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 export class UserInfoService {
   private identityUrl: string;
 
-  constructor(
-    private readonly httpClient: HttpClient,
-    @Inject('trimbleIdentityUrl') trimbleIdentityUrl: string
-  ) {
+  constructor(private readonly httpClient: HttpClient, @Inject('trimbleIdentityUrl') trimbleIdentityUrl: string) {
     this.identityUrl = trimbleIdentityUrl;
   }
 

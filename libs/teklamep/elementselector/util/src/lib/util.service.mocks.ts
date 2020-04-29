@@ -13,10 +13,8 @@ import { MeasureUnit } from './measure-unit';
 import { SelectableItem } from './selectable-item';
 
 export class UtilServiceMocks {
-  private static readonly idDiam16RoundedCategory =
-    'cbc06150-3e39-43f2-b3bf-bb90dacf8f26';
-  private static readonly idDiam89RoundedCategory =
-    '46365c0c-9c48-49c4-a3d2-6db6165399a9';
+  private static readonly idDiam16RoundedCategory = 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26';
+  private static readonly idDiam89RoundedCategory = '46365c0c-9c48-49c4-a3d2-6db6165399a9';
 
   static get diameter1Description(): SelectableProperties {
     return {
@@ -244,8 +242,7 @@ export class UtilServiceMocks {
             value: 'Cover'
           }
         ],
-        diameter1Description:
-          UtilServiceMocks.diameter1Description.diameter1Description
+        diameter1Description: UtilServiceMocks.diameter1Description.diameter1Description
       }
     };
   }
@@ -265,10 +262,7 @@ export class UtilServiceMocks {
 
   static get categories() {
     return new Map([
-      [
-        'endpiece',
-        [UtilServiceMocks.properties[0], UtilServiceMocks.properties[1]]
-      ],
+      ['endpiece', [UtilServiceMocks.properties[0], UtilServiceMocks.properties[1]]],
       ['bend', UtilServiceMocks.properties],
       ['connection', UtilServiceMocks.properties]
     ]);
@@ -300,9 +294,7 @@ export class UtilServiceMocks {
 
   static get itemWithDiameter1Description() {
     return {
-      diameter1Description: [
-        UtilServiceMocks.diameter1Description.diameter1Description[0]
-      ]
+      diameter1Description: [UtilServiceMocks.diameter1Description.diameter1Description[0]]
     };
   }
 

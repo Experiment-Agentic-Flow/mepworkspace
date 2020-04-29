@@ -10,19 +10,15 @@ import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
+import { TeklamepElementselectorShellModule } from '@hcworkspace/teklamep/elementselector/shell';
 import {
-  SharedErrorModule,
+  TeklamepSharedErrorModule,
   ErrorHandlerService,
   HttpErrorInterceptor
-} from '@contentselectorworkspacenew/shared/error';
+} from '@hcworkspace/teklamep/shared/error';
 import { environment } from '../environments/environment';
 import { httpLoader } from './transloco.loader';
-import {
-  TRANSLOCO_CONFIG,
-  TranslocoConfig,
-  TranslocoModule
-} from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   declarations: [AppComponent],
@@ -42,8 +38,8 @@ import {
       }
     ),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
-    EsElementSelectorShellModule,
-    SharedErrorModule,
+    TeklamepElementselectorShellModule,
+    TeklamepSharedErrorModule,
     TranslocoModule
   ],
   providers: [

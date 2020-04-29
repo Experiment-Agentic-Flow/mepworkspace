@@ -28,12 +28,7 @@ describe('Element Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    await browser.driver.get(
-      getAddHeaderUrl(
-        'Authorization',
-        'Bearer' + requestResponse.body.access_token
-      )
-    );
+    await browser.driver.get(getAddHeaderUrl('Authorization', 'Bearer' + requestResponse.body.access_token));
     await browser.driver
       .manage()
       .window()
@@ -48,14 +43,10 @@ describe('Element Selector Edit', () => {
     });
 
     it('Test that every property is preselected', async () => {
-      const numberOfSelectableProperties = await page
-        .getSelectableProperties()
-        .count();
+      const numberOfSelectableProperties = await page.getSelectableProperties().count();
 
       for (let index = 0; index < numberOfSelectableProperties; index++) {
-        const selectablePropertiesById = page
-          .getSelectablePropertiesById(index)
-          .all(by.className(selectedItemClass));
+        const selectablePropertiesById = page.getSelectablePropertiesById(index).all(by.className(selectedItemClass));
 
         expect(await selectablePropertiesById).toBeDefined();
       }
@@ -77,32 +68,24 @@ describe('Element Selector Edit', () => {
     });
 
     it('Test that OK button should be disabled untill selection has changed', async () => {
-      expect(await page.getOkButton().getAttribute(classAttribute)).toContain(
-        stateDisabled
-      );
+      expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateDisabled);
 
       const selectablePropertiesById = page
         .getSelectablePropertiesById(0)
         .all(by.className(dxListItem))
         .get(1);
 
-      await browserWaitHelper.waitForElementToBeClickable(
-        selectablePropertiesById
-      );
+      await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
 
       await selectablePropertiesById.click();
       await browser.driver.sleep(defaultTime);
       await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
 
-      expect(
-        await page.getOkButton().getAttribute(classAttribute)
-      ).not.toContain(stateDisabled);
+      expect(await page.getOkButton().getAttribute(classAttribute)).not.toContain(stateDisabled);
     });
 
     it('Test that switching fitting type should reset the properties', async () => {
-      await browserWaitHelper.waitForElementToBeClickable(
-        page.getFittingsFilter()
-      );
+      await browserWaitHelper.waitForElementToBeClickable(page.getFittingsFilter());
       const fittings = await page.getFittingsFilter();
       fittings.click();
       const lastItem = page.getItems().last();
@@ -112,14 +95,10 @@ describe('Element Selector Edit', () => {
       await browser.sleep(defaultTime);
 
       // Check selectable properties
-      const numberOfSelectableProperties = await page
-        .getSelectableProperties()
-        .count();
+      const numberOfSelectableProperties = await page.getSelectableProperties().count();
 
       for (let index = 0; index < numberOfSelectableProperties; index++) {
-        const selectablePropertiesById = page
-          .getSelectablePropertiesById(index)
-          .all(by.className(selectedItemClass));
+        const selectablePropertiesById = page.getSelectablePropertiesById(index).all(by.className(selectedItemClass));
 
         expect((await selectablePropertiesById).length).toBe(0);
 
@@ -146,14 +125,10 @@ describe('Element Selector Edit', () => {
       await productLine.click();
       await browser.driver.sleep(defaultTime);
 
-      const numberOfSelectableProperties = await page
-        .getSelectableProperties()
-        .count();
+      const numberOfSelectableProperties = await page.getSelectableProperties().count();
 
       for (let index = 1; index < numberOfSelectableProperties; index++) {
-        const selectablePropertiesById = page
-          .getSelectablePropertiesById(index)
-          .all(by.className(selectedItemClass));
+        const selectablePropertiesById = page.getSelectablePropertiesById(index).all(by.className(selectedItemClass));
 
         expect((await selectablePropertiesById).length).toBe(0);
       }
@@ -168,14 +143,10 @@ describe('Element Selector Edit', () => {
     });
 
     it('Test that every property is preselected', async () => {
-      const numberOfSelectableProperties = await page
-        .getSelectableProperties()
-        .count();
+      const numberOfSelectableProperties = await page.getSelectableProperties().count();
 
       for (let index = 0; index < numberOfSelectableProperties; index++) {
-        const selectablePropertiesById = page
-          .getSelectablePropertiesById(index)
-          .all(by.className(selectedItemClass));
+        const selectablePropertiesById = page.getSelectablePropertiesById(index).all(by.className(selectedItemClass));
 
         expect(await selectablePropertiesById).toBeDefined();
       }
@@ -197,26 +168,20 @@ describe('Element Selector Edit', () => {
     });
 
     it('Test that OK button should be disabled untill selection has changed', async () => {
-      expect(await page.getOkButton().getAttribute(classAttribute)).toContain(
-        stateDisabled
-      );
+      expect(await page.getOkButton().getAttribute(classAttribute)).toContain(stateDisabled);
 
       const selectablePropertiesById = page
         .getSelectablePropertiesById(0)
         .all(by.className(dxListItem))
         .get(1);
 
-      await browserWaitHelper.waitForElementToBeClickable(
-        selectablePropertiesById
-      );
+      await browserWaitHelper.waitForElementToBeClickable(selectablePropertiesById);
 
       await selectablePropertiesById.click();
       await browser.driver.sleep(defaultTime);
       await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
 
-      expect(
-        await page.getOkButton().getAttribute(classAttribute)
-      ).not.toContain(stateDisabled);
+      expect(await page.getOkButton().getAttribute(classAttribute)).not.toContain(stateDisabled);
     });
 
     it('Test that properties reset when changing the productline', async () => {
@@ -226,14 +191,10 @@ describe('Element Selector Edit', () => {
       await productLine.click();
       await browser.driver.sleep(defaultTime);
 
-      const numberOfSelectableProperties = await page
-        .getSelectableProperties()
-        .count();
+      const numberOfSelectableProperties = await page.getSelectableProperties().count();
 
       for (let index = 1; index < numberOfSelectableProperties; index++) {
-        const selectablePropertiesById = page
-          .getSelectablePropertiesById(index)
-          .all(by.className(selectedItemClass));
+        const selectablePropertiesById = page.getSelectablePropertiesById(index).all(by.className(selectedItemClass));
 
         expect((await selectablePropertiesById).length).toBe(0);
       }
@@ -259,13 +220,9 @@ describe('Element Selector Edit', () => {
           await browser.waitForAngular();
           await browser.driver.sleep(defaultTime);
 
-          await browserWaitHelper.verifyElementVisibility(
-            await page.getAllert()
-          );
+          await browserWaitHelper.verifyElementVisibility(await page.getAllert());
 
-          const numberOfSelectableProperties = await page
-            .getSelectableProperties()
-            .count();
+          const numberOfSelectableProperties = await page.getSelectableProperties().count();
 
           for (let index = 0; index < numberOfSelectableProperties; index++) {
             const selectablePropertiesById = page
