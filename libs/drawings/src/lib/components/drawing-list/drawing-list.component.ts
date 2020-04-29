@@ -54,7 +54,8 @@ export class DrawingListComponent implements OnInit {
       sort: [
         { getter: "isConverting", desc: false },
         { getter: "order", desc: false }
-      ]
+      ],
+      paginate: false
     });
 
     this.allDrawings$.next(this.drawingModels);
