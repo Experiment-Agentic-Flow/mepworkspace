@@ -4,14 +4,10 @@ import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
-import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
 import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 import { CostLibraryCardsPage } from "../../../costLibraryCards/pages/cost-library-cards.page";
-import { CLCardsGlobals } from "../../../globals/cost-library-cards-global";
-import { ItemsPageGlobals } from "../../../globals/items-page-global";
-import { async } from "q";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const createNewWBSUtil = new CreateNewWBSUtil();
@@ -20,10 +16,6 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const costLibraryCardsPage = new CostLibraryCardsPage();
-
-const jsonCLCreationData = require('../../../costLibraryCreationWizard/testData/data.json');
-const jsonCommon = require('../../../common/testData/data.json');
-
 const clName = generateUniqueName(4);
 
 describe("Gear panel duplicate CL name check", () => {
@@ -32,7 +24,6 @@ describe("Gear panel duplicate CL name check", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    // await costLibraryCardsPage.getAnyExistingCLName();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
     await createNewLibraryUtil.createNewLibraryWithUserDefinedWBS();
     await itemsPage.addItem(0);
@@ -49,8 +40,9 @@ describe("Gear panel duplicate CL name check", () => {
   });
 
   it("Test02 - Make sure that the changes made to the cost library name via settings panel gets reflected in breadcrumb", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     await browser.driver.switchTo().activeElement().sendKeys(clName, protractor.Key.TAB);
-    await browser.sleep(1000);
+    await browser.sleep(2000);
     expect(await itemsPage.getBreadCrumbCLNameText()).toBe(clName.toLocaleUpperCase());
   });
 

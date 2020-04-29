@@ -4,7 +4,6 @@ import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
-import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
 import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
@@ -19,7 +18,6 @@ const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const jsonCommon = require('../../../common/testData/data.json');
 
 describe("Gear panel CL name allowed characters check", () => {
-
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
