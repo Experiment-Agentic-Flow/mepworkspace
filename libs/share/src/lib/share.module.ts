@@ -1,3 +1,4 @@
+import {ScrollIntoViewDirective} from '../../../item-manager/src/lib/directives/scroll-into-view.directive';
 import { ColorselectorComponent } from './components/colorselector/colorselector.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -13,7 +14,7 @@ import { GridViewComponent } from './components/grid-view/grid-view.component';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component'
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
- 
+
 @NgModule({
   imports: [
     CommonModule,
@@ -24,11 +25,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     TranslocoLocaleModule.init(),
     FormsModule],
   exports: [
-    ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, 
+    ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective,
     NavigationBreadcrumbsComponent, NavigationSidebarComponent, GridViewComponent
   ],
-  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent, 
-    NavigationSidebarComponent, GridViewComponent],
+  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent,
+    NavigationSidebarComponent, GridViewComponent, ScrollIntoViewDirective],
   providers: [ColorSelectorService]
 
 })
