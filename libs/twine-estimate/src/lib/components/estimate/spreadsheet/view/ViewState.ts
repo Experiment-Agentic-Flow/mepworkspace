@@ -64,6 +64,7 @@ export class ViewState {
     public viewStateCellEdit: ViewStateCellEdit;
     public viewStateColumns: ViewStateColumns;
     public viewStateRows: ViewStateRows;
+    public forceNextRowRefresh: boolean; 
     
     constructor(
         //private _windowProvider: WindowProvider,
@@ -75,7 +76,7 @@ export class ViewState {
        this.viewStateRows = new ViewStateRows(this);
 
         let undefinedParent: ViewRecParent | undefined;
-        
+        this.forceNextRowRefresh = true;
         this._viewRecManager = new DefaultViewRecManager(this.viewRecTypeId);
         this._detailItemLevel = -1;
         this.readOnlyViewInfo = false;
@@ -258,6 +259,7 @@ export class ViewState {
 
     set viewRecManager(value: ViewRecManager) {
         this._viewRecManager = value;
+        this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
     }
 
     get viewRecManager(): ViewRecManager {
@@ -325,7 +327,13 @@ export class ViewState {
             this._freezeColumnsFieldName = viewInfo.freezeColumnsFieldName;
             this._detailItemLevel = -1;
 
-            //refreshRows = true; // TODO: decide if we need to 
+            this.createFooterRowDataItem();
+            this.updateFooterRow();
+
+            if (this.forceNextRowRefresh) {
+                this.forceNextRowRefresh = false;
+                refreshRows = true; 
+            }
 
             this.viewRecTypeId = viewInfo.viewRecTypeId;
 
@@ -474,14 +482,30 @@ export class ViewState {
 //       return text;
 //     }
 
+    private createFooterRowDataItem() {
+        let template = this.viewRecManager.createBlankItem(this.viewRecManager.viewRecTypeId, true);
+        if (this.viewRecManager.viewGroupRecFactory) {
+            this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(this.viewRecManager.viewRecTypeId, template);
+            this._viewRecTotals.groupType = ViewRecGroupType.GrandTotal;
+            if (this.descriptionOrNameFieldName)
+                this._viewRecTotals[this.descriptionOrNameFieldName] = "Totals for this View"; // TODO: localization
+        }
+        this._viewTable.viewRecTotals = this._viewRecTotals;
+    }
+    
 
     public gridDataHasChanged(): void {
         let viewRecs = this.viewRecManager.getViewRecs();
 
+        this.createFooterRowDataItem();
+        this.updateFooterRow();
+        
         this._viewTable.setViewRecs(
             this.viewRecManager.viewRecTypeId,
             viewRecs,
             this.viewRecManager.viewGroupRecFactory);
+        
+        this.forceNextRowRefresh = true;
     }
 
     // ========================================================
@@ -500,7 +524,9 @@ export class ViewState {
             console.log("invoking RefreshGrid");
 
             this.viewTableRowsChanged().then((rows: ViewRow[]) => {
+
                 this.dumpRowStatsToConsole(rows);
+
                 if (whenDone)
                     whenDone(rows);
             });
@@ -510,6 +536,28 @@ export class ViewState {
         }
 
     }
+
+    public clearGridRows() {
+        this.updateRows([]);
+        if (this._grid)
+            this._grid.invalidate(true);
+    }
+
+    public updateFooterRow() {
+        
+        // we must be have been called before all work has been done setting up the grid
+        if (!this._grid)
+            return;
+
+        try {
+            this._grid.updateFooterRow(this.createTotalsFooterRow(this._viewRecTotals));
+        }
+        catch (error) {
+            alert("oops  viewState refreshRows: " + JSON.stringify(error));
+        }
+
+    }
+
 
     // refreshRows(recTypeId: string): Promise<Array<ViewRow>> {
     //     console.log("invoking RefreshRows");
@@ -580,6 +628,7 @@ export class ViewState {
                         this.grandTotalRowInfo);
 
                 this.updateRows(rows);
+                this.updateFooterRow();
 
                 resolve(rows);
             } catch (ex) {
