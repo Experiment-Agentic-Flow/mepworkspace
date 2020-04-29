@@ -1,29 +1,34 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { browser, protractor, Browser } from "protractor";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { ItemsPage } from "../pages/items-page.page";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { CostTypeTablePage } from "../../costTypeTable/pages/cost-type-table.page";
-import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { ItemsPageGlobals } from "../../globals/items-page-global";
-import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
-
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { CostTypeTablePage } from "../../../costTypeTable/pages/cost-type-table.page";
+import { SystemLevelTablePage } from "../../../systemLevelTable/pages/system-level-table.page";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
+import { CostTypeTableGlobals } from "../../../globals/cost-type-table-global";
+import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const costTypeTablePage = new CostTypeTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
 describe("Cost category dropdown field validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await systemLevelTablePage.expandCostTypes();
     await systemLevelTablePage.clickCostTypeTable();
     await costTypeTablePage.getCostCategoryNameList();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
-    await createNewLibraryUtil.createNewLibraryWithAWBS();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.addItem(0);
   });
 
