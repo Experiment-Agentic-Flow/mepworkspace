@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY, 
+import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 
@@ -106,6 +106,7 @@ export class ToolsService {
       executeImmediately: true,
       blocking: false
     });
+
     return command;
   }
 
