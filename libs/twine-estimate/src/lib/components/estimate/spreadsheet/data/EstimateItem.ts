@@ -672,7 +672,7 @@ export class EstimateItem extends EstimateItemBase {
 
         //let isGroupRow = this.groupType != ViewRecGroupType.None;
         let isGroupRow = this instanceof EstimateItemGroupRow;
-        let id = isGroupRow ? "" : this.estimate.getNextNewRecordId();
+        let id = isGroupRow ? "" : this.estimate.getNewRecordId(true);
 
         let costItem = new CostItem(this.estimateId, id);
 
@@ -998,48 +998,51 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     // copy the basic fields from an EstimateItem to this, but also clone connected cost items
-    // clone(copyFrom: EstimateItem): void {
-    //     let costItemsFieldName = EstimateItem.getCostItemsByCodeFieldName();
-    //     let wbsItemsFieldName = EstimateItem.getWbsItemsByCodeFieldName();
-    //     let keys = this.defaultObjectKeys();
+    clone(copyFrom: EstimateItem): void {
+        let costItemsFieldName = EstimateItem.getCostItemsByCodeFieldName();
+        let wbsItemsFieldName = EstimateItem.getWbsItemsByCodeFieldName();
+        let keys = this.defaultObjectKeys();
 
-    //     for (let propName in copyFrom) {
-    //         if (propName === costItemsFieldName) {
-    //             let keysCostItem = Object.keys(CostItem.defaultRecord());
+        Object.keys(copyFrom).forEach(propName => {
+            if (propName === costItemsFieldName) {
+                let keysCostItem = Object.keys(CostItem.defaultRecord());
 
-    //             if (this[propName] == undefined)
-    //                 this[propName] = {};
+                if (this[propName] == undefined)
+                    this[propName] = {};
 
-    //             for (let tag in copyFrom[propName]) {
-    //                 let costItemFrom: CostItem = copyFrom[propName][tag];
-    //                 let costItemTo: CostItem | undefined = this[propName][tag];
-    //                 if (costItemTo == undefined) {
-    //                     costItemTo = this.createCostItem(costItemFrom.costType);
-    //                     this[propName][tag] = costItemTo;
-    //                 }
+                Object.keys(copyFrom[propName]).forEach(costTypeCode => {
+                    let costItemFrom: CostItem = copyFrom[propName][costTypeCode];
+                    if (costItemFrom) {
+                        let costItemTo: CostItem | undefined = this[propName][costTypeCode];
+                        if (costItemTo == undefined) {
+                            costItemTo = this.createCostItem(costItemFrom.costType);
 
-    //                 if (costItemTo) {
-    //                     for (let costPropName of keysCostItem) {
-    //                         costItemTo[costPropName] = costItemFrom[costPropName];
-    //                     }
-    //                 }
-    //             }
-    //         } else if (propName === wbsItemsFieldName) {
-    //             //let keysWbsItem = Object.keys(WbsItem.defaultRecord());
+                            this[propName][costTypeCode] = costItemTo;
+                        }
 
-    //             if (this[propName] == undefined)
-    //                 this[propName] = {};
+                        if (costItemTo) {
+                            for (let costPropName of keysCostItem) {
+                                costItemTo[costPropName] = costItemFrom[costPropName];
+                            }
+                        }
+                    }
+                });
+            } else if (propName === wbsItemsFieldName) {
+                //let keysWbsItem = Object.keys(WbsItem.defaultRecord());
 
-    //             // WbsItems are by reference, so we don't clone a copy
-    //             for (let tag in copyFrom[propName]) {
-    //                 let wbsItemFrom: WbsItem = copyFrom[propName][tag];
-    //                 this[propName][tag] = wbsItemFrom;
-    //             }
-    //         } else if (keys.indexOf(propName) >= 0) {
-    //             this[propName] = copyFrom[propName];
-    //         }
-    //     }
-    // }
+                if (this[propName] == undefined)
+                    this[propName] = {};
+
+                // WbsItems are by reference, so we don't clone a copy
+                for (let tag in copyFrom[propName]) {
+                    let wbsItemFrom: WbsItem = copyFrom[propName][tag];
+                    this.wbsItems.add(wbsItemFrom);
+                }
+            } else if (keys.indexOf(propName) >= 0) {
+                this[propName] = copyFrom[propName];
+            }
+        });
+    }
 
     public fieldChangeAllowed(fieldName: string): boolean {
         let allowed = true;
