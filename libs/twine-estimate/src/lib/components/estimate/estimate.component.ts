@@ -475,7 +475,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
       return text;
   }
 
-  public getRowHeaderText(row: Row | GroupRow): string {
+    getFormattedGridFooterText(row: { dataItem: object }, column: { binding: string, dataType: DataType, format: string }) {
+      
+        return this.getFormattedGridText(row, column);
+    }
+
+    public getRowHeaderText(row: Row | GroupRow): string {
     let text = "";
     if (row && !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row)) {
       if (row instanceof GroupRow)
@@ -497,7 +502,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     public filterClicked() {
         this.viewStatePreMep.filterClicked();
+    }
+    
+  // Key event handler; move it out when the right place is ready
+  onKeyUpGrid(event: KeyboardEvent) {
+    if (event.ctrlKey) {
+      if (event.code === "KeyC") {
+        this.copyRows();
+      } else if (event.code === "KeyV") {
+        this.pasteRows();
+      }
+    }
   }
+
   // Copy/paste rows
   copiedItemIds: string[] = [];
 
@@ -520,10 +537,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   pasteRows() {
-    if (this.flexGrid && this.copiedItemIds.length) {
-      console.log("TODO: Paste rows", this.copiedItemIds.length)
-      // TODO: Paste rows from copied ids and tell view to reload
-    }
+      if (this.flexGrid && this.copiedItemIds.length) {
+          console.log("TODO: Paste rows", this.copiedItemIds.length)
+          let estimateItems: EstimateItem[] = [];
+          this.copiedItemIds.forEach(id => {
+              let item = this.estimate.estimateItems.getById(id);
+              if (item) {
+                  let newItem = new EstimateItem(this.estimate, this.estimate.getNewRecordId());
+
+                  newItem.clone(item);
+                  estimateItems.push(newItem);
+              }
+          });
+
+          if (estimateItems.length) {
+              this.transition.addEstimateItems(this.estimate, estimateItems, true);
+          }
+      }
   }
 
 
@@ -538,6 +568,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (!this.flexGrid) {
       return;
     }
+
+    // don't operate on cells for now
+    if (this.flexGrid.selection.col == this.flexGrid.selection.col2 && this.flexGrid.selection.row == this.flexGrid.selection.row2)
+        return;
 
     // With MultiRange selection mode, some rows may be selected whole (by clicking their row headers) while others may be partial.
     // Deleting partial ones may be trated as deleting their cells to be implemented in future.

@@ -22,6 +22,7 @@ import { TwineException } from "../services/TwineException";
 import { RepositoryById } from '../util/RepositoryById';
 import { TypeId } from './TypeId';
 //import { Guid } from 'guid-typescript';
+import { Guid } from '../util/guid';
 import { Undefined } from '../util/undefined';
 import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
 
@@ -149,16 +150,17 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return this._updateToDbEstimate;
     }
 
-    // if we need to create a new record, generate a unused id - a guid with a prefix of "@" (makes it not a real guid)
-    public getNextNewRecordId(): string {
-        // new record ids are negative
-        //let id = Guid.create().toString()
+    // if we need to create a new record, generate a guid.  If it is not a real record (like a row heading), set pseudo to true
+    public getNewRecordId(pseudo: boolean = false): string {
+        let id = pseudo ? "@" : "";
 
-        let random = Math.random();
-        random *= 1000000000;
-        random = Math.trunc(random)
-        let id = random.toString();
-        return "@" + id;
+        id += Guid.createAsString();
+
+        return id;
+    }
+
+    public static isPseudoId(id: string): boolean {
+        return id && id.startsWith("@");
     }
 
     public newRecordCreated(/*typeId: string, */entity: EstimatingEntity) {
