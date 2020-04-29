@@ -103,7 +103,7 @@ export class UserConfig {
    * Initialize parameters with the default values
    */
   private static initializeParameters() {
-    this.accessToken = 'c03cadfd124bbb54f9642005343d82f9';
+    this.accessToken = undefined;
     this.resultBoundObjectName = undefined;
     this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
   }
