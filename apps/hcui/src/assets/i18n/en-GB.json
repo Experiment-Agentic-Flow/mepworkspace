@@ -9,7 +9,6 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
-  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -62,7 +61,9 @@
     "noTransferButton": "Don't transfer",
     "transferButton": "Transfer",
     "contractManagementTransfer": "Contract Management transfer",
-    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
+    "statusLabel": "Status",
+    "WonTransferred": "Won (transferred)"
   },
   "menu": {
     "drawings": "Drawings",
@@ -453,10 +454,21 @@
       "circle": "Circle",
       "arrow": "Arrow",
       "note": "Note",
-      "highlighter": "Highlighter"
+      "highlighter": "Highlighter",
+      "currentDrawing": "Current Drawing"
     },
     "drawingPopup": {
-      "uploadYourDrawings": "Upload your drawings"
+      "uploadYourDrawings": "Upload your drawings",
+      "addDrawing": "Add a Drawing",
+      "drawingName": "Drawing Name",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Drawing Name is required",
+      "deleteDrawing": "Delete Drawing",
+      "uniqueDrawingName": "This drawing Name & Code have already been used",
+      "removeDrawing": "Remove Drawing",
+      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
+      "removeSavedDrawingFirstPart": "You cannot remove drawing",
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",
@@ -542,7 +554,10 @@
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
+    "createTakeoffList": "Create Takeoff List",
+    "takeoffListName": "Takeoff List Name",
     "itemManager": "Item Manager",
+    "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists"
   },
   "sidebar": {

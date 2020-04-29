@@ -12,4 +12,14 @@ export class ItemsPageGlobals {
   static unitsDropdownListItems = new Array();
   static unitsDropdownFilteredListItems = new Array();
   static costsTabFieldLabelTexts = new Array();
+  static costLibraryName = "";
+  static costCenterOrLocationTextConfModal = "";
+  static addWBSSuggestions = new Array();
+  static addWBSSuggestionsForGivenSearchTerm = new Array();
+
+  // WBS Service 
+
+  static wbsTypeDropdownSuggestionsBackend = [];
+  static wbsHierarchy = [];
+  static selectedWBSTypeDropdownOptionSiblings = [];
 }
