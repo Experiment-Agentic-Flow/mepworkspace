@@ -67,7 +67,7 @@
               [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'" (keypress)="onKeypressExpandOrCollapse($event)"          
               (click)="toggleExpandView()" click-on-enter-or-space style="position: relative; font-size: 24px" tabindex="0">
             </i>
-            <span>TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
+            <span class="dropdown-text  mr-1" >TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
           </div>
 
           <li id="{{item.key}}-view" tabindex="-1" *ngIf="!useTemplate && isExpanded" class="dropdown-Row">
@@ -82,7 +82,7 @@
                 <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
                   <i [ngClass]="'ticons ticons-' + item.icon"></i>
                 </div>
-                <div class="item-icon" style="width: 22px;">
+                <div class="item-icon mr-1" style="width: 22px;">
                   <i *ngIf="item?.text === selectedItem?.text" class="ticons ticons-check"></i>
                 </div> {{item.text}}
               </a>
@@ -90,12 +90,12 @@
 
             <!-- Custom implementation -->
             <ng-template *ngIf="useTemplate" [ngTemplateOutlet]="itemTemplate"
-              [ngTemplateOutletContext]="{ item: item }">
+              [ngTemplateOutletContext]="{ item: item }" class=" ml-1">
             </ng-template>
           </li>
         </div>
         <!-- placeholder for now need to remove and do the implementaion in future stories -->
-        <div id="system-views" class="row align-items-center mt-1 mb-1"
+        <div id="system-views" class="row align-items-center mt-1 mb-1 dropdown-text"
           style="height: 30px; padding-left: 40px;cursor:default; user-select: none;"
           (click)="restrictDropDownClose($event)">{{ t('userDefinedViews') }} (0)</div>
       </ul>

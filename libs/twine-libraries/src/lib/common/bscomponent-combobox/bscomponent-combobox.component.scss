@@ -21,11 +21,11 @@
   padding: 0;
 }
 
-.dropdown-expanded{
+.dropdown-expanded {
   height: 300px;
 }
 
-.dropdown-collapsed{
+.dropdown-collapsed {
   height: auto;
 }
 
@@ -37,11 +37,16 @@
   overflow-y: auto;
 }
 
+.dropdown-text {
+  font-size: 14px;
+  line-height: 19px;
+  color: #363545;
+}
 .item-icon {
   font-size: 20px;
   color: #6a6976;
 }
 
-.item-icon >i {
+.item-icon > i {
   line-height: inherit;
 }
