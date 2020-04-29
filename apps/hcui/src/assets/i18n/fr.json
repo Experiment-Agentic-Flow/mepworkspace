@@ -183,7 +183,11 @@
     "uploaded": "Téléchargé",
     "scheduleItems": "Suivant : Éléments du schéma",
     "selectSystems": "Suivant : Systèmes",
-    "continueWithoutDrawings": "Continuer sans les dessins"
+    "continueWithoutDrawings": "Continuer sans les dessins",
+    "deleteDrawing": "Supprimer le dessin",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "removeDrawing": "Supprimer le dessin",
+    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?"
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste des éléments",
