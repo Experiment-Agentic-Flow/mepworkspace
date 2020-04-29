@@ -86,12 +86,13 @@ export class Transition {
         if (estimateItems.length == 0)
             return;    
         
+        estimate.repairEstimateItemsOrder(estimateItems);
+      
         // add the items to the estimate view model
         if (alreadyWiredUp)
             estimateItems.forEach(ei => estimate.estimateItems.add(ei));
         else
             EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
-
         
         this.viewStatePreMep.gridDataHasChanged();
 
@@ -107,7 +108,7 @@ export class Transition {
             if (col)
                 colIndex = this.viewStatePreMep.viewRecFieldInfos.indexOf(col);
         
-            if (rowIndex >= 0)
+            if (rowIndex >= 0 && colIndex >= 0)
                 this.viewStatePreMep.setSelection(rowIndex, colIndex);
         });
     }
@@ -163,8 +164,9 @@ export class Transition {
                     else
                         this.estimateLoader.loadMongo(this.estimate, this.estimateDataSourceParts);
             
+                    this.estimate.repairEstimateItemsOrder(this.estimate.estimateItems.getAll());
 
-                    // nowe that we have an estimate, we can finalize the viewManager
+                    // now that we have an estimate, we can finalize the viewManager
                     this.estimateViewManager.estimate = this._estimate;
                     this.estimateViewManager.viewRecParent = this._estimate;
                     this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(this._estimate.costTypes.getAll());
