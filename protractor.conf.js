@@ -2,7 +2,6 @@
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
 const { SpecReporter } = require('jasmine-spec-reporter');
-const { getExtension } = require('chrome-modheader');
 
 exports.config = {
   allScriptsTimeout: 30000,

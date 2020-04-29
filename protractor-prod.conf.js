@@ -2,14 +2,7 @@
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
 const defaultConfig = require('./protractor.conf.js');
-const { getExtension } = require('chrome-modheader');
 let prodConfig = {
-  capabilities: {
-    browserName: 'chrome',
-    chromeOptions: {
-      extensions: [getExtension()]
-    }
-  },
   params: {
     credentials: {
       username: 'test_oh@test.test',

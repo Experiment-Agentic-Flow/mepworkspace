@@ -19,19 +19,13 @@ const pumpTrimbleId = '25ac4cf7-f8e6-4dc8-b29f-69d651a83f0c';
 const wrongTrimbleId = 'wrong_id';
 const classAttribute = 'class';
 const sleepTime = 500;
-
-const { getAddHeaderUrl } = require('chrome-modheader');
+let accessToken: string;
 
 describe('Product Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    await browser.driver.get(
-      getAddHeaderUrl(
-        'Authorization',
-        'Bearer' + requestResponse.body.access_token
-      )
-    );
+    accessToken = requestResponse.body.access_token;
     await browser.driver
       .manage()
       .window()
@@ -42,7 +36,7 @@ describe('Product Selector Edit', () => {
     .it(
       'Should check that the selected item is visible',
       async (category, editTrimbleId) => {
-        await page.navigateTo(category, editTrimbleId);
+        await page.navigateTo(accessToken, category, editTrimbleId);
         await browser.waitForAngular();
         const selectedRowItem = page.getSelectedProductRow().get(0);
         await browserWaitHelper.verifyElementVisibility(selectedRowItem);
@@ -53,7 +47,7 @@ describe('Product Selector Edit', () => {
     .it(
       'Should check that the diameters value is preselected',
       async (category, editTrimbleId) => {
-        await page.navigateTo(category, editTrimbleId);
+        await page.navigateTo(accessToken, category, editTrimbleId);
         await browser.waitForAngular();
         const selectedDiameter = page.getSelectedItems().first();
         await browserWaitHelper.waitForElementToBeClickable(
@@ -69,7 +63,7 @@ describe('Product Selector Edit', () => {
     'Should check that the edit button is disabled untill selection has changed',
 
     async (category, editTrimbleId) => {
-      await page.navigateTo(category, editTrimbleId);
+      await page.navigateTo(accessToken, category, editTrimbleId);
       await browser.waitForAngular();
       const stateDisabled = 'dx-state-disabled';
       const productRow = page.getElementFromGridContainer().get(3);
@@ -99,7 +93,7 @@ describe('Product Selector Edit', () => {
       .manage()
       .window()
       .setSize(982, 780);
-    await page.navigateTo(undefined, middleValveTrimbleId);
+    await page.navigateTo(accessToken, undefined, middleValveTrimbleId);
     await browser.waitForAngular();
 
     const middleOfAvailablelist = 3;
@@ -150,7 +144,7 @@ describe('Product Selector Edit - error handling', () => {
     .it(
       'Should check that no element is selected and a warning is shown when given a wrong trimble id',
       async (category, trimbleId) => {
-        await page.navigateTo(category, trimbleId);
+        await page.navigateTo(accessToken, category, trimbleId);
         await browser.waitForAngular();
         await browser.driver.sleep(sleepTime);
 

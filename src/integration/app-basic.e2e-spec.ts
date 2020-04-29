@@ -6,18 +6,13 @@ import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-const { getAddHeaderUrl } = require('chrome-modheader');
 let page: AppPage;
+let accessToken: string;
 describe('Product Selector', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    await browser.driver.get(
-      getAddHeaderUrl(
-        'Authorization',
-        'Bearer' + requestResponse.body.access_token
-      )
-    );
+    accessToken = requestResponse.body.access_token;
     await browser.driver
       .manage()
       .window()
@@ -36,7 +31,7 @@ describe('Product Selector', () => {
     const browserWaitHelper = new BrowserWaitHelper();
 
     beforeEach(async () => {
-      await page.navigateTo();
+      await page.navigateTo(accessToken);
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });
@@ -386,7 +381,7 @@ describe('Product Selector', () => {
     const browserWaitHelper = new BrowserWaitHelper();
 
     beforeEach(async () => {
-      await page.navigateTo('pump');
+      await page.navigateTo(accessToken, 'pump');
       await browser.waitForAngular();
       await browser.driver.sleep(sleepTime);
     });
