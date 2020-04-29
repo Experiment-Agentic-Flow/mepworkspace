@@ -25,19 +25,13 @@ const unknownLabelColor = 'rgba(191, 191, 198, 1)'; // gray
 const whiteColor = 'rgba(0, 0, 0, 0)';
 const labelText = 'label-text';
 const browserWaitHelper = new BrowserWaitHelper();
-
-const { getAddHeaderUrl } = require('chrome-modheader');
+let accessToken: string;
 let page: AppPage;
 describe('Product Selector Advanced ', async () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    await browser.driver.get(
-      getAddHeaderUrl(
-        'Authorization',
-        'Bearer' + requestResponse.body.access_token
-      )
-    );
+    accessToken = requestResponse.body.access_token;
     await browser.driver
       .manage()
       .window()
@@ -64,7 +58,7 @@ describe('Product Selector Advanced ', async () => {
     ];
 
     beforeEach(async () => {
-      await page.navigateTo();
+      await page.navigateTo(accessToken);
       await browser.waitForAngular();
     });
 
@@ -954,6 +948,7 @@ describe('Product Selector Advanced ', async () => {
 
   describe('Product Selector Advanced - pump category', async () => {
     const pumpUrl = 'http://localhost:4200/?category=pump';
+    const categoryParams = 'category=pump';
     const numberOfPumpLabels = 17;
     const noSelectTextForPump = 'Select a pump to preview';
     const detailAreaBorderCss = '1px solid rgb(226, 226, 231)';
@@ -979,13 +974,12 @@ describe('Product Selector Advanced ', async () => {
     ];
 
     beforeEach(async () => {
-      await page.navigateTo('pump');
+      await page.navigateTo(accessToken, 'pump');
       await browser.waitForAngular();
     });
 
     it('Test if pump page is running', async () => {
-      console.log(await browser.getCurrentUrl());
-      expect(await browser.getCurrentUrl()).toBe(pumpUrl);
+      expect(await browser.getCurrentUrl()).toContain(categoryParams);
     });
 
     it('Test the number of labels in the detail area for pumps', async () => {
