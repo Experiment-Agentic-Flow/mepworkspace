@@ -219,7 +219,7 @@ export class DataEntryLogic {
         return errorCode === "";
     }
 
-    setupUints(units: UnitDto[]) {
+    setUpUnits(units: UnitDto[]) {
         const provider = new UnitSearchProvider();
         this.autoCompleteProvider = provider;
 

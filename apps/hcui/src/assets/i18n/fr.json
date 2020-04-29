@@ -9,7 +9,6 @@
   "labor": "Main d'œuvre",
   "start": "Lancer",
   "continue": "Continuer",
-  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Créer des estimations",
     "filterEstimates": "Filtrer les estimations",
@@ -62,7 +61,9 @@
     "noTransferButton": "Don't transfer",
     "transferButton": "Transfer",
     "contractManagementTransfer": "Contract Management transfer",
-    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
+    "statusLabel": "Status",
+    "WonTransferred": "Won (transferred)"
   },
   "menu": {
     "drawings": "Dessins",
