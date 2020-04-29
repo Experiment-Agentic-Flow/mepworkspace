@@ -1,19 +1,20 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { hot } from '@nrwl/nx/testing';
+import { hot, getTestScheduler } from '@nrwl/nx/testing';
 import { Router } from '@angular/router';
 import { MepFeatureApi } from './../publicapi/MepFeatureApi';
 import { MepFeatureGuard } from './mep-feature.guard';
 import { MepFeatureService } from './rest-feature.service';
+import { EMPTY, BehaviorSubject } from 'rxjs';
 
 describe('MepFeatureGuard', () => {
-  let gguard: MepFeatureGuard;
+  let guard: MepFeatureGuard;
 
   const routerStub: Router = <any>{
-    navigate: () => {}
+    navigate: () => { }
   };
 
   const featureAPI: MepFeatureService = <any>{
-    fetchFeatureFlagsByGroup() {},
+    fetchFeatureFlagsByGroup() { },
     get featureFlagsAcquired$() {
       return;
     }
@@ -21,6 +22,9 @@ describe('MepFeatureGuard', () => {
 
   const appApi: MepFeatureApi = <any>{
     get sessionAcquired$() {
+      return;
+    },
+    get licenseCheckedOut$() {
       return;
     },
     get region$() {
@@ -37,7 +41,7 @@ describe('MepFeatureGuard', () => {
         { provide: Router, useValue: routerStub }
       ]
     });
-    gguard = TestBed.get(MepFeatureGuard);
+    guard = TestBed.get(MepFeatureGuard);
   });
 
   it('should ...', inject([MepFeatureGuard], (guard: MepFeatureGuard) => {
@@ -49,37 +53,41 @@ describe('MepFeatureGuard', () => {
     spyOnProperty(testFacade, 'featureFlagsAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
 
     const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForFlags()).toBeObservable(expected$);
+    expect(guard.waitForFlags()).toBeObservable(expected$);
   });
-
-  it('should wait for session and region', async () => {
+ 
+  it('should wait for session license and region to emit', async () => {
     const testFacade = TestBed.get(MepFeatureApi);
     const mepFeature = TestBed.get(MepFeatureService);
 
     spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
+    spyOnProperty(testFacade, 'licenseCheckedOut$').and.returnValue(hot('ek', { e: false, k: true }));
     spyOnProperty(testFacade, 'region$').and.returnValue(hot('a', { a: 'UK' }));
-    spyOn(mepFeature, 'fetchFeatureFlagsByGroup').and.callFake(() => {});
+    spyOn(mepFeature, 'fetchFeatureFlagsByGroup').and.callFake(() => { });
 
     const expected$ = hot('-d', { d: true });
 
-    spyOn(gguard, 'waitForFlags').and.returnValue(expected$);
+    spyOn(guard, 'waitForFlags').and.returnValue(expected$);
 
-    expect(gguard.waitForSessionAndRegion()).toBeObservable(expected$);
+    expect(guard.waitForSessionLicenseAndRegion()).toBeObservable(expected$);
   });
 
-  it('should wait for session and region and navigate to region page when region is not set', async () => {
+
+
+  it('should wait for session, license and region and navigate to region page when region is not set', async () => {
     const testFacade = TestBed.get(MepFeatureApi);
     const mepFeature = TestBed.get(MepFeatureService);
     const router = TestBed.get(Router);
 
     spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
+    spyOnProperty(testFacade, 'licenseCheckedOut$').and.returnValue(hot('ek', { e: undefined, k: true}));
     spyOnProperty(testFacade, 'region$').and.returnValue(hot('a', { a: '' }));
     spyOn(mepFeature, 'fetchFeatureFlagsByGroup').and.callFake(() => {});
     const spyOnNavigate = spyOn(router, 'navigate');
 
     const expected$ = hot('-d', { d: false });
 
-    expect(gguard.waitForSessionAndRegion()).toBeObservable(expected$);
+    expect(guard.waitForSessionLicenseAndRegion()).toBeObservable(expected$);
     expect(spyOnNavigate).toHaveBeenCalledWith(['region']);
   });
 });
