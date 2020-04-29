@@ -6,7 +6,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import { map, catchError, concatMap, withLatestFrom } from 'rxjs/operators';
+import {map, catchError, concatMap, withLatestFrom, tap, switchMap} from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
@@ -100,28 +100,18 @@ export class ItemManagerEffects {
     })
   ));
 
-//call the region service here and push the region into the request body
-// merge the set selected item
   addTakeoffList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.addTakeoffList),
       withLatestFrom(this.regionService.region$),
-      concatMap(([action, region]) => {
-        return this.itemManagerService.saveTakeoffList(action.payload, region).pipe(
-         map(response => {
-           return ItemManagerActions.addTakeoffListSuccess(response);
-         }),
-         catchError(_ => {
-           return of(
-             ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
-           );
-         })
-        );
-      }),
+      switchMap(([action, region]) => this.itemManagerService.saveTakeoffList(action.payload, region)),
+      switchMap(res => [
+          ItemManagerActions.addTakeoffListSuccess(res),
+          ItemManagerActions.setSelectedItem(res.id)
+      ]),
+      catchError(_ => {
+         return of(
+           ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
+         );
+       })
   ));
-
-  handleTakeoffListSuccess$ = createEffect(() => this.actions$.pipe(
-      ofType(ItemManagerActions.addTakeoffListSuccess),
-      map(action => ItemManagerActions.setSelectedItem(action.payload.id))
-  ));
-
 }

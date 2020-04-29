@@ -1,10 +1,11 @@
-import { Component, OnInit, EventEmitter, ViewChild } from '@angular/core';
+import {Component, OnInit, EventEmitter, ViewChild, OnDestroy} from '@angular/core';
+import {takeUntil, takeWhile} from 'rxjs/operators';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { AreaType } from '../../models/area-type';
-import { Observable } from 'rxjs';
+import {Observable, Subject} from 'rxjs';
 import { TakeoffList } from '../../models/takeoff-list.model';
 
 @Component({
@@ -13,18 +14,27 @@ import { TakeoffList } from '../../models/takeoff-list.model';
   styleUrls: ['./takeoff-lists.component.scss']
 })
 
-export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit {
-
+export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
+  isAlive$ : Subject<boolean> = new Subject<boolean>();
+  selectedElement: HTMLElement;
 
   constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
     this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
+    this.isAlive$.next(true); //remove this if not needed.
+
+    this.selectedItemId$.pipe(takeUntil(this.isAlive$)).subscribe(
+        selectedValue => {
+          this.selectedElement = document.getElementById(selectedValue)
+        }
+    );
+
   }
 
   ngOnInit() {
@@ -85,9 +95,15 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit 
 
   selectTakeOffList(takeOffList: TakeoffList) {
     this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
+    this.selectedElement && this.selectedElement.scrollIntoView();
   }
 
   clearSelectedItem(): void {
     this.itemManagerFacade.setSelectedItem(undefined);
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive$.next(false);
+    this.isAlive$.complete();
   }
 }
