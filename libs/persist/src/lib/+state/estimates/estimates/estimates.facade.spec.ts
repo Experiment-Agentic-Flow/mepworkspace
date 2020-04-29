@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, LoadEstimateFinalPricing } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -333,7 +333,7 @@ describe('EstimatesFacade', () => {
     it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.transferWonEstimate('estimateId');
+      facade.transferWonEstimate(<any>{ id: 'estimateId', status: 'Won' }, 'Pending');
 
       const action = dispatchSpy.calls.first().args[0];
 
@@ -366,6 +366,16 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits[0]).toEqual('Draft');
+    });
+
+    it('editEstimateStatus should dispatch a EditEstimateStatus action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.editEstimateStatus(<any>{ id: 'estimateId' });
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(EditEstimateStatus));
     });
 
     it('loadEstimateFinalPricing should dispatch a LoadEstimateFinalPricing action', () => {

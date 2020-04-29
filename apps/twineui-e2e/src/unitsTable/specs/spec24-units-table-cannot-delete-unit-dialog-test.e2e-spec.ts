@@ -13,14 +13,14 @@ const leftNavigationPage = new LeftNavigationPage();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
-describe("Cannot delete unit which is in use", () => {
+describe("Cannot delete unit modal validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.expandUnits();
     await systemLevelTablePage.clickUnitsTable();
-    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[2], jsonUnitsTableData.expectedText.system[1]);
-    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[2], jsonUnitsTableData.expectedText.system[0]);
+    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[1], jsonUnitsTableData.expectedText.system[1]);
+    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[1], jsonUnitsTableData.expectedText.system[0]);
     await unitsTablePage.getUnitRowsCount();
     await unitsTablePage.getUnitText(UnitsTableGlobals.unitRowsCount - 2);
     await unitsTablePage.selectDefaultConversionUnit(UnitsTableGlobals.unit);

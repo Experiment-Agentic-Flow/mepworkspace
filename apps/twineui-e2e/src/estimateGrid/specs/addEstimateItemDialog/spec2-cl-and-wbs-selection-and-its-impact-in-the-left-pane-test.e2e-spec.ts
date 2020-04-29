@@ -40,7 +40,7 @@ describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3, 3, 1);
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
     await costLibraryCardsPage.getListOfOnlineLibraries();
-    await createNewLibraryUtil.createNewLibrary();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await estimateGridPage.createNewEstimateAndClickAddItemsButton();
   });
 
