@@ -424,16 +424,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     // persist the items
     estimateItems.forEach(estimateItem => {
-        let dto = new TakeoffServiceEstimateItemDto();
-        TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
-        if (!dto.groupId)
-            dto.groupId = this.estimate.id;
-            this.estimateItemsFacade.addEstimateItem(dto);
-        });
-
-      if (estimateItems.length) {
-          this.transition.addEstimateItems(this.estimate, estimateItems);
+      let dto = new TakeoffServiceEstimateItemDto();
+      TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
+      if (!dto.groupId) {
+        // ALthough it has only 1 line, it'd better to put it inside {}, or the next line will align w/ it!
+        dto.groupId = this.estimate.id;
       }
+      this.estimateItemsFacade.addEstimateItem(dto);
+    });
+
+    if (estimateItems.length) {
+      this.transition.addEstimateItems(this.estimate, estimateItems);
+    }
   }
 
   showInsertColumnModal() {
