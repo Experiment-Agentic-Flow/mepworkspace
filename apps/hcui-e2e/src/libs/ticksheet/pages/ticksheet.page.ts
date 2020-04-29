@@ -61,6 +61,7 @@ export class TicksheetPage {
 
   sizeDropDownList = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ticksheetItemSelect grid-takeoff grid-takeoff-size"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="ng-option"]'));
+  itemDropDownListOption = element.all(by.css('.ng-dropdown-panel-items .ng-option'));
 
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid =  browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
@@ -246,6 +247,15 @@ export class TicksheetPage {
     await this.itemSelectInputBox.sendKeys(protractor.Key.ENTER);
   }
 
+  async selectExistingItem(itemName: string): Promise<void> {
+    await this.itemSelectCell.click();
+    const requiredItem = await this.itemDropDownListOption.filter(async (itemOption) => {
+      const itemText = await itemOption.getText();
+      return itemText === itemName;
+    }).first();
+    await requiredItem.click();
+  }
+
   async isSizeDropDownListDisplayed(): Promise<boolean> {
     return await this.sizeDropDownList.isDisplayed().then(() => {
       return true;
@@ -413,5 +423,6 @@ export class TicksheetPage {
     expect(itemContent.get(9).getText()).toContain(dataArray.totalPrice);
     expect(itemContent.get(10).getText()).toContain(dataArray.totalLabourHrs);
   }
+
 }
 
