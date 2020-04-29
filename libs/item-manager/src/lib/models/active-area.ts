@@ -1,6 +1,7 @@
-﻿export enum ActiveArea {
-  ItemLibrary = 1000,
-  AssemblyLibrary,
-  TakeoffLists,
-  ItemLists
+import { AreaType } from "./area-type";
+
+export interface ActiveArea {
+  id: string;
+  isItemList: boolean;
+  type: AreaType;
 }

@@ -9,7 +9,6 @@
   "labor": "Arbeit",
   "start": "Anfang",
   "continue": "Fortsetzen",
-  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -62,7 +61,9 @@
     "noTransferButton": "Don't transfer",
     "transferButton": "Transfer",
     "contractManagementTransfer": "Contract Management transfer",
-    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
+    "statusLabel": "Status",
+    "WonTransferred": "Won (transferred)"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -88,6 +89,7 @@
     "laborGreater": "Die Arbeit muss einen Wert von 0,0 oder höher haben",
     "laborNumber": "Arbeit muss eine Zahl sein",
     "laborARequiredValue": "Arbeit ist ein erforderlicher Wert",
+    "template": "Hello,\n\nI would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.\n\nPlease contact me if you have any questions,\n\n{{name}}\n\n{{email}}",
     "warningBox": {
       "viewDetails": "Details anzeigen",
       "hideDetails": "Details verstecken",
@@ -155,6 +157,7 @@
       "message": "Message",
       "cancel": "Cancel",
       "sendQuote": "Send Quote",
+      "noMessageError": "Please enter a message for your vendor",
       "vendorCompanyRequired": "Vendor company is required",
       "vendorEmailRequired": "Vendor email is required",
       "vendorEmailInvalid": "Vendor email must be a valid email address",
@@ -165,7 +168,11 @@
       "appearsInMultiQuotes": "This item appears in multiple quotes",
       "noVendor": "No vendor",
       "noQuoteRequest": "No quote request",
-      "sendForQuote": "Send for quote"
+      "sendForQuote": "Send for quote",
+      "additionalAttachments": "Additional Attachments",
+      "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
+      "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
   },
   "drawings": {
@@ -183,7 +190,8 @@
     "termsOfService": "Nutzungsbedingungen",
     "signOut": "Ausloggen",
     "amp": "Kontoverwaltung",
-    "contractManagement": "Contract Management"
+    "contractManagement": "Contract Management",
+    "itemManager": "Item Manager"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -204,8 +212,8 @@
     "addCategory": "+ Kategorie hinzufügen",
     "picklist": "Artikelliste",
     "category": "Kategorie",
-    "picklistInUseValidation": "Dieses Material wird verwendet. Geben Sie ein eindeutiges Material ein.",
     "systemInUseValidation": "Dieses System wird verwendet. Wählen sie ein einzigartiges System.",
+    "picklistInUseValidation": "Dieses Material wird verwendet. Geben Sie ein eindeutiges Material ein.",
     "systemRequired": "System ist erforderlich",
     "picklistRequired": "Artikelliste ist erforderlich",
     "systemNameRequired": "Systemname ist erforderlich",
@@ -446,10 +454,21 @@
       "circle": "Zirkel",
       "arrow": "Pfeil",
       "note": "Hinweis",
-      "highlighter": "Textmarker"
+      "highlighter": "Textmarker",
+      "currentDrawing": "Current Drawing"
     },
     "drawingPopup": {
-      "uploadYourDrawings": "Laden Sie Ihre Zeichnungen hoch"
+      "uploadYourDrawings": "Laden Sie Ihre Zeichnungen hoch",
+      "addDrawing": "Add a Drawing",
+      "drawingName": "Drawing Name",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Drawing Name is required",
+      "deleteDrawing": "Delete Drawing",
+      "uniqueDrawingName": "This drawing Name & Code have already been used",
+      "removeDrawing": "Remove Drawing",
+      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
+      "removeSavedDrawingFirstPart": "You cannot remove drawing",
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
     },
     "drawingScale": {
       "chooseAScale": "Wählen Sie ein Maßstab",
@@ -520,8 +539,8 @@
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
     "addNew": "Add New",
-    "addFolder": "Add Folder",
-    "addItemList": "Add Item List",
+    "addNewFolder": "Add New Folder",
+    "addNewItemList": "Add New Item List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
     "editFolderName": "Edit Folder Name",
@@ -530,16 +549,20 @@
     "itemList": "Item List",
     "folderName": "Folder Name",
     "itemListName": "Item List Name",
-    "createFolder": "Create Folder",
-    "createItemList": "Create Item List",
+    "addFolder": "Add Folder",
+    "addItemList": "Add Item List",
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
-    "itemManager": "Item Manager"
+    "itemManager": "Item Manager",
+    "takeoffLists": "Takeoff Lists",
+    "createFolder": "Create Folder",
+    "createItemList": "Create Item List"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
-    "assemblyLibrary": "Assembly Library"
+    "assemblyLibrary": "Assembly Library",
+    "takeoffLists": "Takeoff Lists"
   },
   "eula": {
     "decline": "Decline",

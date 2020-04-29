@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ItemManagerObject, Origin } from '../../models/item-manager.model';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
@@ -7,7 +7,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
@@ -16,8 +16,8 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
   templateUrl: './item-library.component.html',
   styleUrls: ['./item-library.component.scss']
 })
-export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
-  @ViewChild("ItemLibraryModal", { static: false }) modal: DxPopupComponent;
+export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
+  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
   activeElement$ : Observable<string>;
@@ -47,7 +47,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     private regionService: MepFeatureApi,
     private route: ActivatedRoute) {
     this.activeElement$ = this.itemManagerFacade.selectedItemId$;
-    this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLibrary);
+    this.itemManagerFacade.setSelectedArea({id:'', isItemList: false, type: AreaType.ItemLibrary });
   }
 
   ngOnInit() {
@@ -82,13 +82,18 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     window.addEventListener("click", this.handleWindowClick)
   }
 
+
+  ngAfterViewInit(): void {
+    
+  }
+
   ngOnDestroy() {
     this.alive = false;
     window.removeEventListener("click", this.handleWindowClick);
   }
 
   handleWindowClick = (event) => {
-    if (!this.modal.visible) {
+    if (this.modal && !this.modal.visible) {
       this.isWindowClick = true;
       this.resetActiveElement();
     }
@@ -150,7 +155,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
         }
         if (this.getActiveElementType() === "itemList") {
           this.resetActiveElement(true);
-          this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLists);
+          this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists });
           this.router.navigate(['/itemmanager/lists', id]);
           return;
         }
@@ -344,5 +349,9 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
 
   deleteItem() {
     this.isBenignClick = true;
+  }
+
+  clearSelectedItem() {
+    this.resetActiveElement(true);
   }
 }

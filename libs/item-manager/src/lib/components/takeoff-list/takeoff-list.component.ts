@@ -1,7 +1,5 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
-
+import { Component, OnInit } from '@angular/core';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { ActiveArea } from '../../models/active-area';
 import { PartViewModel } from '../../models/item-manager.model';
 
 @Component({
@@ -29,11 +27,13 @@ export class TakeoffListComponent implements OnInit {
         size: '2"',
         manufacturer: 'Nibco',
         trimbleLabor: 0.638,
-        mCAALabor: 0.851,
+        mcaaLabor: 0.851,
         quantityType: 'lengthBased',
         context: '',
         catalog: '',
-        estimateId: 'EST001'
+        estimateId: 'EST001',
+        version: '',
+        costs: []
       },
       {
         id: '2',
@@ -44,11 +44,13 @@ export class TakeoffListComponent implements OnInit {
         size: '2"',
         manufacturer: 'Cello',
         trimbleLabor: 0.638,
-        mCAALabor: 0.851,
+        mcaaLabor: 0.851,
         quantityType: 'countBased',
         context: '',
         catalog: '',
-        estimateId: 'EST001'
+        estimateId: 'EST001',
+        version: '',
+        costs: []
       },
       {
         id: '3',
@@ -59,11 +61,13 @@ export class TakeoffListComponent implements OnInit {
         size: '2"',
         manufacturer: 'Nibco',
         trimbleLabor: 0.638,
-        mCAALabor: 0.851,
+        mcaaLabor: 0.851,
         quantityType: 'countBased',
         context: '',
         catalog: '',
-        estimateId: 'EST001'
+        estimateId: 'EST001',
+        version: '',
+        costs: []
       }
     ];
 
