@@ -472,7 +472,8 @@
       "removeDrawing": "Remove Drawing",
       "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
       "removeSavedDrawingFirstPart": "You cannot remove drawing",
-      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
+      "noDrawing": "No drawing"
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",
