@@ -1,23 +1,31 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { browser, protractor } from "protractor";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { ItemsPage } from "../pages/items-page.page";
-import { ItemsPageGlobals } from "../../globals/items-page-global";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { generateUniqueName } from "../../common/utils/name-helper.util";
-
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-helper.util";
+import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
+const createNewWBSUtil = new CreateNewWBSUtil();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
-const jsonItems = require('../../itemsPage/testData/data.json');
+const jsonItems = require('../../../itemsPage/testData/data.json');
 
 describe("Item Duplicate validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewLibraryUtil.createNewLibraryWithAWBS();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
+    await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
+    await createNewLibraryUtil.createNewLibraryWithUserDefinedWBS();
     await itemsPage.addItem(0);
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB);
     await itemsPage.getDescriptionText(0);

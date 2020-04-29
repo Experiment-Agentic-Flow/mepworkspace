@@ -6,6 +6,7 @@ import { Guid } from 'guid-typescript';
 import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-manage-drawings',
@@ -30,7 +31,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   @Output() onSave = new EventEmitter<PhysicalDrawing[]>();
   @Output() onClose = new EventEmitter<void>();
 
-  constructor(private stateService: StateService) {
+  constructor(private stateService: StateService, private translocoService: TranslocoService) {
     this.selectedEstimateId = new BehaviorSubject('');
     this.selectedEstimateLoaded$ = this.stateService.selectedEstimateLoaded$;
     this.localPhysicalDrawings$ = new BehaviorSubject(undefined);
@@ -65,7 +66,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
     if (matched.length > 0) {
       e.isValid = false;
-      e.errorText = "This drawing Name & Code have already been used";
+      e.errorText = this.translocoService.translate('takeoff.drawingPopup.uniqueDrawingName');
     }
     else if (name === '') {
       e.isValid = false;
@@ -182,12 +183,12 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
         if (drawingInUse) {
           if (saving) {
-            alert('You cannot remove drawing "' + drawing.name + '" because there are takeoffs already associated with it.',
-              'Remove Drawing');
+            alert(this.translocoService.translate('takeoff.drawingPopup.removeSavedDrawingFirstPart') + ` "${drawing.name}" ` +
+            this.translocoService.translate('takeoff.drawingPopup.removeSavedDrawingSecondPart'),
+            this.translocoService.translate('takeoff.drawingPopup.removeDrawing'));
           }
           else {
-            alert('You cannot remove this drawing because there are takeoffs already associated with it.',
-              'Remove Drawing');
+            alert(this.translocoService.translate('takeoff.drawingPopup.removeInUseDrawing'), this.translocoService.translate('takeoff.drawingPopup.removeDrawing'));
           }
         }
       }
