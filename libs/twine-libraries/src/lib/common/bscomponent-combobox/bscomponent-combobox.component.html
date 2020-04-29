@@ -42,7 +42,7 @@
       </button>
 
       <!-- Based on bs-dropdown's; changes must be in sync -->
-      <ul id="{{id}}List" class="dropdown-menu dropdown-list-ul " role="menu"
+      <ul id="{{id}}List" class="dropdown-menu dropdown-list " role="menu"
         [ngClass]="{'dropdown-menu-left': alignMenuLeft}" [style.width]="menuWidth" [style.height]="menuHeight"
         style="max-height: 440px;">
 
@@ -64,7 +64,7 @@
             style="height: 30px; padding-left: 14px;cursor:default; user-select: none"
             (click)="restrictDropDownClose($event)">
             <i id="unit-expand-collapse-icon"
-              [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"               
+              [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'" (keypress)="onKeypressExpandOrCollapse($event)"          
               (click)="toggleExpandView()" click-on-enter-or-space style="position: relative; font-size: 24px" tabindex="0">
             </i>
             <span>TWINE {{ t('views') }} ({{visibleItems?.length}})</span>

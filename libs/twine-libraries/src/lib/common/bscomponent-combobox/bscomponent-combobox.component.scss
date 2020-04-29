@@ -13,12 +13,12 @@
   display: flex;
 }
 
-.dropdown-list-ul {
+.dropdown-list {
   margin-top: 3px;
   border: 1px solid #eaeaef;
   border-radius: 2px;
+  /*box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);*/
   padding: 0;
-  max-height: 370px;
 }
 
 .dropdown-expanded{
