@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export * from './lib/es-util.module';
+export * from './lib/teklamep-elementselector-util.module';
 export * from './lib/util-data';
 export * from './lib/array.extend';
 export * from './lib/selectable-properties';

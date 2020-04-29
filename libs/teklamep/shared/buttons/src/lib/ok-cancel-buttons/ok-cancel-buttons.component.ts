@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
+
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
@@ -29,9 +30,7 @@ export class OkCancelButtonsComponent implements OnInit {
    */
   primaryBoundMethod() {
     this.primaryMethod.emit();
-    window[this.boundObjectName][this.boundMethodNamePrimaryButton](
-      this.parsedValue
-    );
+    window[this.boundObjectName][this.boundMethodNamePrimaryButton](this.parsedValue);
   }
 
   /**

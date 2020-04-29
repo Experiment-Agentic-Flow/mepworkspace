@@ -3,10 +3,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import {
-  HttpClientTestingModule,
-  HttpTestingController
-} from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
 import { HttpErrorInterceptor } from './http-error-interceptor.service';
 import { throwError } from 'rxjs';
@@ -74,9 +71,7 @@ describe('HttpErrorInterceptor Service', () => {
       ]
     )
     .it('test intercept server errors', (thrownError, expectedError) => {
-      const httpRequestSpy = jasmine.createSpyObj('HttpRequest', [
-        'doesNotMatter'
-      ]);
+      const httpRequestSpy = jasmine.createSpyObj('HttpRequest', ['doesNotMatter']);
       const httpHandlerSpy = jasmine.createSpyObj('HttpHandler', ['handle']);
       httpHandlerSpy.handle.and.returnValue(throwError(thrownError));
       interceptor.intercept(httpRequestSpy, httpHandlerSpy).subscribe(

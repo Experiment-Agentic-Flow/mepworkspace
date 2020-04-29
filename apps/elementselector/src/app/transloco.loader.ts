@@ -3,11 +3,7 @@
  */
 
 import { HttpClient } from '@angular/common/http';
-import {
-  Translation,
-  TRANSLOCO_LOADER,
-  TranslocoLoader
-} from '@ngneat/transloco';
+import { Translation, TRANSLOCO_LOADER, TranslocoLoader } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })

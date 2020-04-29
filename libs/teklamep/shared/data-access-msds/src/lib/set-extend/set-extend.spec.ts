@@ -4,7 +4,7 @@
 
 import { Value } from './value.entity';
 import { using } from 'jasmine-test-cases';
-import './set-extend';
+import './set-extend'; // Global declared extension cannot be used without this import
 
 describe('Set extensions', () => {
   const addvalueSet: Set<Value> = new Set<Value>([
@@ -46,19 +46,13 @@ describe('Set extensions', () => {
   ]);
 
   using
-    .cases(
-      [{ value: '15' }, 0, false],
-      [{ value: 'DN500', sortingValue: '500' }, 1, true]
-    )
-    .it(
-      'addValueTest',
-      (toAddValue, expectedAddCalledTimes, expectedHasValue) => {
-        spyOn(Set.prototype, 'add').and.callThrough();
+    .cases([{ value: '15' }, 0, false], [{ value: 'DN500', sortingValue: '500' }, 1, true])
+    .it('addValueTest', (toAddValue, expectedAddCalledTimes, expectedHasValue) => {
+      spyOn(Set.prototype, 'add').and.callThrough();
 
-        addvalueSet.addValue(toAddValue);
+      addvalueSet.addValue(toAddValue);
 
-        expect(Set.prototype.add).toHaveBeenCalledTimes(expectedAddCalledTimes);
-        expect(addvalueSet.has(toAddValue)).toBe(expectedHasValue);
-      }
-    );
+      expect(Set.prototype.add).toHaveBeenCalledTimes(expectedAddCalledTimes);
+      expect(addvalueSet.has(toAddValue)).toBe(expectedHasValue);
+    });
 });

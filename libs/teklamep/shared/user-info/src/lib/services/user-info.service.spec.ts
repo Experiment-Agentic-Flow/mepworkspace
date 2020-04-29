@@ -9,7 +9,7 @@ import { UserDetails, IUserInfo } from '../models/user-details.models';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { HttpClientModule } from '@angular/common/http';
-import { SharedUserInfoModule } from '../shared-user-info.module';
+import { TeklamepSharedUserInfoModule } from '../teklamep-shared-user-info.module';
 import { hot } from '@nrwl/nx/testing';
 
 describe('UserInfoService', () => {
@@ -18,10 +18,7 @@ describe('UserInfoService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
-      providers: [
-        SharedUserInfoModule,
-        { provide: 'trimbleIdentityUrl', useValue: 'fakeUrl' }
-      ]
+      providers: [TeklamepSharedUserInfoModule, { provide: 'trimbleIdentityUrl', useValue: 'fakeUrl' }]
     });
     service = TestBed.get(UserInfoService);
   });
@@ -41,9 +38,7 @@ describe('UserInfoService', () => {
       userCreateTimeStamp: new Date(Date.now()),
       address: { country: 'testCountry' }
     };
-    spyOn((service as any).httpClient, 'get').and.returnValue(
-      of(testUserDetails)
-    );
+    spyOn((service as any).httpClient, 'get').and.returnValue(of(testUserDetails));
 
     expect(service.getUserInfo()).toBeObservable(
       hot('(a|)', {
@@ -75,9 +70,7 @@ describe('UserInfoService', () => {
       ]
     )
     .it('convertToUserDetails', (userInfo, expectedResult) => {
-      const result: UserDetails = (service as any).convertToUserDetails(
-        userInfo
-      );
+      const result: UserDetails = (service as any).convertToUserDetails(userInfo);
 
       expect(result).toEqual(expectedResult);
     });

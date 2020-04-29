@@ -3,6 +3,7 @@
  */
 
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
 import { DropdownLoadingScreenComponent } from './dropdown-loading-screen.component';
 
 describe('DropdownLoadingScreenComponent', () => {

@@ -5,8 +5,8 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
-import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
+import { TeklamepElementselectorShellModule } from '@hcworkspace/teklamep/elementselector/shell';
+import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { StoreModule } from '@ngrx/store';
 import { RouterModule } from '@angular/router';
 import { EffectsModule } from '@ngrx/effects';
@@ -19,8 +19,8 @@ describe('AppComponent', () => {
       declarations: [AppComponent],
       imports: [
         RouterTestingModule,
-        EsElementSelectorShellModule,
-        SharedErrorModule,
+        TeklamepElementselectorShellModule,
+        TeklamepSharedErrorModule,
         RouterModule.forRoot([]),
         EffectsModule.forRoot([]),
         StoreModule.forRoot(

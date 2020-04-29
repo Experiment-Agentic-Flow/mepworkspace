@@ -11,7 +11,7 @@ import { MeasureUnit } from './measure-unit';
 import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
 import { SelectableItem } from './selectable-item';
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
@@ -42,10 +42,7 @@ describe('UtilsService', () => {
   using
     .cases(
       [UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
-      [
-        UtilServiceMocks.itemWithoutComponents,
-        UtilServiceMocks.emptySelectableItems
-      ]
+      [UtilServiceMocks.itemWithoutComponents, UtilServiceMocks.emptySelectableItems]
     )
     .it('should retrieve components', (input, expectedResult) => {
       const mockedCollectionList = cold('(a|)', {
@@ -57,20 +54,13 @@ describe('UtilsService', () => {
           components: input.components
         }
       });
-      spyOn((utilService as any).service, 'getCollectionList').and.returnValue(
-        mockedCollectionList
-      );
+      spyOn((utilService as any).service, 'getCollectionList').and.returnValue(mockedCollectionList);
 
       spyOn(utilService, 'populatePropertySet').and.callThrough();
 
-      const result = utilService.getSelectableProperties(
-        input.category,
-        'test'
-      );
+      const result = utilService.getSelectableProperties(input.category, 'test');
 
-      expect(
-        (utilService as any).service.getCollectionList
-      ).toHaveBeenCalledTimes(1);
+      expect((utilService as any).service.getCollectionList).toHaveBeenCalledTimes(1);
       expect(result).toBeObservable(expectedObservable);
     });
 
@@ -99,55 +89,33 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        UtilServiceMocks.itemWithOneComponent,
-        UtilServiceMocks.mockedSelectableProperty
-      ],
+      [UtilServiceMocks.itemWithOneComponent, UtilServiceMocks.mockedSelectableProperty],
       [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem()]
     )
     .it('test if property set is populated', (input, expectedResult) => {
-      const result = utilService.populatePropertySet(
-        input.category,
-        input.component
-      );
+      const result = utilService.populatePropertySet(input.category, input.component);
 
       expect(result).toEqual(expectedResult);
     });
 
-  using
-    .cases([null], [undefined])
-    .it('getValidComponent pipe editComponent', editComponent => {
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
-        cold('|')
-      );
-    });
+  using.cases([null], [undefined]).it('getValidComponent pipe editComponent', editComponent => {
+    expect(utilService.getValidEditComponent(editComponent)).toBeObservable(cold('|'));
+  });
 
   using
-    .cases(
-      [UtilServiceMocks.pipeComponent, UtilServiceMocks.pipeComponent],
-      [UtilServiceMocks.bendComponent, null]
-    )
+    .cases([UtilServiceMocks.pipeComponent, UtilServiceMocks.pipeComponent], [UtilServiceMocks.bendComponent, null])
     .it('getValidComponent pipe', (editComponent, expectedResult) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('flowpath');
-      spyOn(
-        (utilService as any).service,
-        'getManufacturerById'
-      ).and.returnValue(cold('(a|)', { a: { name: 'Unspecified' } }));
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
-        cold('(b|)', { b: { name: 'Steel' } })
+      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+        cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
-        hot('(a|)', { a: expectedResult })
-      );
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(b|)', { b: { name: 'Steel' } }));
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
     });
 
-  using
-    .cases([null], [undefined])
-    .it('getValidComponent no editComponent', editComponent => {
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
-        cold('|')
-      );
-    });
+  using.cases([null], [undefined]).it('getValidComponent no editComponent', editComponent => {
+    expect(utilService.getValidEditComponent(editComponent)).toBeObservable(cold('|'));
+  });
 
   using
     .cases(
@@ -156,91 +124,50 @@ describe('UtilsService', () => {
     )
     .it('getValidComponent fitting', (editComponent, expectedResult) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
-      spyOn(
-        (utilService as any).service,
-        'getManufacturerById'
-      ).and.returnValue(cold('(a|)', { a: { name: 'Unspecified' } }));
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
-        cold('(b|)', { b: { name: 'Steel' } })
+      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+        cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
-        hot('(a|)', { a: expectedResult })
-      );
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(b|)', { b: { name: 'Steel' } }));
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: expectedResult }));
     });
 
   using
-    .cases(
-      [UtilServiceMocks.couplingComponent],
-      [UtilServiceMocks.pipeComponent]
-    )
+    .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent null ProductLine', editComponent => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
-      spyOn(
-        (utilService as any).service,
-        'getManufacturerById'
-      ).and.returnValue(cold('(a|)', { a: { name: 'Unspecified' } }));
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
-        cold('(a|)', { a: null })
+      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+        cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
-        hot('(a|)', { a: null })
-      );
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: null }));
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: null }));
     });
 
   using
-    .cases(
-      [UtilServiceMocks.couplingComponent],
-      [UtilServiceMocks.pipeComponent]
-    )
+    .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent error ProductLine', editComponent => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
-      spyOn(
-        (utilService as any).service,
-        'getManufacturerById'
-      ).and.returnValue(cold('(a|)', { a: { name: 'Unspecified' } }));
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
-        cold('#')
+      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(
+        cold('(a|)', { a: { name: 'Unspecified' } })
       );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
-        hot('#')
-      );
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('#'));
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('#'));
     });
 
   using
-    .cases(
-      [UtilServiceMocks.couplingComponent],
-      [UtilServiceMocks.pipeComponent]
-    )
+    .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent null Manufacturer', editComponent => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
-      spyOn(
-        (utilService as any).service,
-        'getManufacturerById'
-      ).and.returnValue(cold('(a|)', { a: null }));
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
-        cold('(a|)', { a: { name: 'Steel' } })
-      );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
-        hot('(a|)', { a: null })
-      );
+      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(cold('(a|)', { a: null }));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('(a|)', { a: null }));
     });
 
   using
-    .cases(
-      [UtilServiceMocks.couplingComponent],
-      [UtilServiceMocks.pipeComponent]
-    )
+    .cases([UtilServiceMocks.couplingComponent], [UtilServiceMocks.pipeComponent])
     .it('getValidComponent error ProductLine', editComponent => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
-      spyOn(
-        (utilService as any).service,
-        'getManufacturerById'
-      ).and.returnValue(cold('#'));
-      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
-        cold('(a|)', { a: { name: 'Steel' } })
-      );
-      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
-        hot('#')
-      );
+      spyOn((utilService as any).service, 'getManufacturerById').and.returnValue(cold('#'));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(cold('(a|)', { a: { name: 'Steel' } }));
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(hot('#'));
     });
 });

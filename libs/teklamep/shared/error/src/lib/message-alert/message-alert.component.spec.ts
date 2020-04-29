@@ -1,16 +1,13 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved.
  */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MessageAlertComponent } from './message-alert.component';
-import {
-  TranslocoTestingModule,
-  TranslocoService,
-  TRANSLOCO_CONFIG
-} from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
-import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
+import * as util from '@hcworkspace/teklamep/shared/utils/error-config';
 import { using } from 'jasmine-test-cases';
 import { cold } from '@nrwl/nx/testing';
 import { of } from 'rxjs/internal/observable/of';
@@ -68,9 +65,7 @@ describe('ErrorHandlerComponent', () => {
   });
 
   it('Sending errors', () => {
-    ((component as any).service as ErrorHandlerService).handleError(
-      util.generalError
-    );
+    ((component as any).service as ErrorHandlerService).handleError(util.generalError);
 
     expect(component.errorName).toEqual(util.generalError.name);
     expect(component.errorType).toEqual(util.generalError.type);
@@ -127,15 +122,8 @@ describe('ErrorHandlerComponent', () => {
     )
     .it('showWarning - invalid warning', warning => {
       spyOn(component, 'closeWarning');
-      spyOnProperty(
-        (component as any).service,
-        'CurrentKeyWarning',
-        'get'
-      ).and.returnValue(of(warning));
-      spyOnProperty(
-        (component as any).service,
-        'CurrentKeyError'
-      ).and.returnValue(cold('|'));
+      spyOnProperty((component as any).service, 'CurrentKeyWarning', 'get').and.returnValue(of(warning));
+      spyOnProperty((component as any).service, 'CurrentKeyError').and.returnValue(cold('|'));
       component.keyWarning = {};
 
       component.ngOnInit();
@@ -191,26 +179,14 @@ describe('ErrorHandlerComponent', () => {
         0
       ]
     )
-    .it(
-      'showWarning - valid warning',
-      (warning, keyWarning, expectedKeyWarning, closeWarningCalledTimes) => {
-        spyOn(component, 'closeWarning').and.callThrough();
-        spyOnProperty(
-          (component as any).service,
-          'CurrentKeyWarning',
-          'get'
-        ).and.returnValue(of(warning));
-        spyOnProperty(
-          (component as any).service,
-          'CurrentKeyError'
-        ).and.returnValue(cold('|'));
-        component.keyWarning = keyWarning;
+    .it('showWarning - valid warning', (warning, keyWarning, expectedKeyWarning, closeWarningCalledTimes) => {
+      spyOn(component, 'closeWarning').and.callThrough();
+      spyOnProperty((component as any).service, 'CurrentKeyWarning', 'get').and.returnValue(of(warning));
+      spyOnProperty((component as any).service, 'CurrentKeyError').and.returnValue(cold('|'));
+      component.keyWarning = keyWarning;
 
-        component.ngOnInit();
-        expect(component.keyWarning).toEqual(expectedKeyWarning);
-        expect(component.closeWarning).toHaveBeenCalledTimes(
-          closeWarningCalledTimes
-        );
-      }
-    );
+      component.ngOnInit();
+      expect(component.keyWarning).toEqual(expectedKeyWarning);
+      expect(component.closeWarning).toHaveBeenCalledTimes(closeWarningCalledTimes);
+    });
 });

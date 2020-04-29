@@ -3,11 +3,8 @@
  */
 
 import { Injectable } from '@angular/core';
-import {
-  GainsightUser,
-  GainsightAccount
-} from '@contentselectorworkspacenew/shared/gainsight';
-import { IUser } from '@contentselectorworkspacenew/shared/user-info';
+import { GainsightUser, GainsightAccount } from '@hcworkspace/teklamep/shared/gainsight';
+import { IUser } from '@hcworkspace/teklamep/shared/user-info';
 
 @Injectable({
   providedIn: 'root'

@@ -10,12 +10,10 @@ describe('VirtualArrayPipe', () => {
     const pipe = new VirtualArrayPipe();
     expect(pipe).toBeTruthy();
   });
-  using
-    .cases([undefined], [0], [null])
-    .it('transform method - invalid value ', value => {
-      const pipe = new VirtualArrayPipe();
-      expect(pipe.transform(value)).toEqual([]);
-    });
+  using.cases([undefined], [0], [null]).it('transform method - invalid value ', value => {
+    const pipe = new VirtualArrayPipe();
+    expect(pipe.transform(value)).toEqual([]);
+  });
 
   it('transform method - valid value', () => {
     const pipe = new VirtualArrayPipe();

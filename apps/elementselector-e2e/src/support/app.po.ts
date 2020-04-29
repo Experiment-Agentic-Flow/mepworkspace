@@ -56,9 +56,7 @@ export class AppPage {
   }
 
   getErrorMessage() {
-    return element(by.className('alert alert-dismissible warning')).element(
-      by.tagName('span')
-    );
+    return element(by.className('alert alert-dismissible warning')).element(by.tagName('span'));
   }
 
   getInputs() {
@@ -81,22 +79,14 @@ export class AppPage {
 
   async getSelectedFittingValue(): Promise<string> {
     return this.getFittingsFilter()
-      .element(
-        by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')
-      )
+      .element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container'))
       .all(by.tagName('input'))
       .first()
       .getAttribute('value');
   }
 
   getDropDown() {
-    return element
-      .all(
-        by.className(
-          'dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'
-        )
-      )
-      .first();
+    return element.all(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable')).first();
   }
 
   getDropDownContent() {
@@ -210,11 +200,7 @@ export class AppPage {
     return this.getItems().get(selectedNumber);
   }
 
-  getItemFromPropertiesTableList(
-    dxListItem: string,
-    selectedNumber: number,
-    wantedItem: number
-  ) {
+  getItemFromPropertiesTableList(dxListItem: string, selectedNumber: number, wantedItem: number) {
     return this.getSelectablePropertiesById(selectedNumber)
       .all(by.className(dxListItem))
       .get(wantedItem);

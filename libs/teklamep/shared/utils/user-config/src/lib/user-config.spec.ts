@@ -42,43 +42,27 @@ describe('UserConfig', () => {
       [{}, undefined, undefined, undefined, undefined, 'inputObject'],
       [{}, undefined, undefined, undefined, undefined, 'wrongInputObjectName']
     )
-    .it(
-      'Set parameters',
-      (
-        inputObject,
-        accessToken,
-        resultObject,
-        trimbleId,
-        category,
-        inputObjectName
-      ) => {
-        const params = new URL('http://test.com/');
-        window[inputObjectName] = inputObject;
-        params.searchParams.set('input_object_name', inputObjectName);
+    .it('Set parameters', (inputObject, accessToken, resultObject, trimbleId, category, inputObjectName) => {
+      const params = new URL('http://test.com/');
+      window[inputObjectName] = inputObject;
+      params.searchParams.set('input_object_name', inputObjectName);
 
-        const resultObjectName = UserConfig.setBoundObject(params);
+      const resultObjectName = UserConfig.setBoundObject(params);
 
-        expect(UserConfig.InputObjectName).toEqual(inputObjectName);
+      expect(UserConfig.InputObjectName).toEqual(inputObjectName);
 
-        expect(UserConfig.AccessToken).toBe(accessToken);
-        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
-        expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
-        expect(UserConfig.Category).toBe(category);
-        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
-        expect(resultObjectName).toBe(resultObject);
+      expect(UserConfig.AccessToken).toBe(accessToken);
+      expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
+      expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
+      expect(UserConfig.Category).toBe(category);
+      expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
+      expect(resultObjectName).toBe(resultObject);
 
-        expect(UserConfig.StringEmpty).toEqual('');
-        expect(UserConfig.PipesCategory).toEqual('flowpath');
-      }
-    );
+      expect(UserConfig.StringEmpty).toEqual('');
+      expect(UserConfig.PipesCategory).toEqual('flowpath');
+    });
   using
-    .cases(
-      ['', undefined],
-      ['Pump', 'pump'],
-      ['Valve', 'valve'],
-      ['Fittings', 'fittings'],
-      ['Flowpath', 'flowpath']
-    )
+    .cases(['', undefined], ['Pump', 'pump'], ['Valve', 'valve'], ['Fittings', 'fittings'], ['Flowpath', 'flowpath'])
     .it('Set category from URL', (category, expectedCategory) => {
       const params = new URL(`http://test.com/?category=${category}`);
       UserConfig.setBoundObject(params);

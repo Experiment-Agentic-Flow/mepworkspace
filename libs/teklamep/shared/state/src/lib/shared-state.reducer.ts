@@ -2,17 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  createFeatureSelector,
-  createSelector,
-  createReducer,
-  on,
-  Action
-} from '@ngrx/store';
+import { createFeatureSelector, createSelector, createReducer, on, Action } from '@ngrx/store';
 
 import * as SharedActions from './shared-state.actions';
-import { IUser } from '@contentselectorworkspacenew/shared/user-info';
-import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
+import { IUser } from '@hcworkspace/teklamep/shared/user-info';
+import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 
 // -------------------------------USER-INFO--------------------------------------------
 
@@ -26,9 +20,7 @@ export interface UserInfoState {
 /**
  * user info state feature selector
  */
-export const getUserInfoState = createFeatureSelector<UserInfoState>(
-  'UserInfo'
-);
+export const getUserInfoState = createFeatureSelector<UserInfoState>('UserInfo');
 
 /**
  * Initial user info state
@@ -57,10 +49,7 @@ const userInfoReducers = createReducer(
  * @param state state
  * @param action action
  */
-export function reducerUserInfo(
-  state: UserInfoState | undefined,
-  action: Action
-): UserInfoState {
+export function reducerUserInfo(state: UserInfoState | undefined, action: Action): UserInfoState {
   return userInfoReducers(state, action);
 }
 

@@ -142,6 +142,60 @@
     },
     "units": {
       "tags": []
+    },
+    "teklamep-shared-utils-nameof": {
+      "tags": []
+    },
+    "teklamep-shared-utils-helpers": {
+      "tags": []
+    },
+    "teklamep-shared-utils-pipes-virtual-array": {
+      "tags": []
+    },
+    "teklamep-shared-user-info": {
+      "tags": []
+    },
+    "teklamep-shared-gainsight": {
+      "tags": []
+    },
+    "teklamep-shared-loading-screen": {
+      "tags": []
+    },
+    "teklamep-elementselector-gainsight": {
+      "tags": []
+    },
+    "teklamep-shared-utils-user-config": {
+      "tags": []
+    },
+    "teklamep-shared-data-access-msds": {
+      "tags": []
+    },
+    "teklamep-elementselector-util": {
+      "tags": []
+    },
+    "teklamep-shared-devextreme-test-doubles": {
+      "tags": []
+    },
+    "teklamep-shared-buttons": {
+      "tags": []
+    },
+    "teklamep-shared-utils-error-config": {
+      "tags": []
+    },
+    "teklamep-shared-error": {
+      "tags": []
+    },
+    "teklamep-elementselector-shell": {
+      "tags": []
+    },
+    "teklamep-shared-state": {
+      "tags": []
+    },
+    "elementselector": {
+      "tags": []
+    },
+    "elementselector-e2e": {
+      "tags": []
     }
   }
 }

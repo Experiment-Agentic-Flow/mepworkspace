@@ -18,10 +18,7 @@ declare global {
 /**
  * Add in array of SelectableItem another SelectableItem
  */
-Array.prototype.addSelectableItem = function(
-  this: Array<SelectableItem>,
-  value: SelectableItem
-): void {
+Array.prototype.addSelectableItem = function(this: Array<SelectableItem>, value: SelectableItem): void {
   let validObjectToAdd = true;
   this.forEach(item => {
     if (item.value === value.value) {
@@ -59,9 +56,7 @@ function sortSameTypeItems(a: SelectableItem, b: SelectableItem): number {
     return +firstValue - +secondValue;
   } else {
     firstValue = firstValue ? firstValue.toString().toLowerCase() : firstValue;
-    secondValue = secondValue
-      ? secondValue.toString().toLowerCase()
-      : secondValue;
+    secondValue = secondValue ? secondValue.toString().toLowerCase() : secondValue;
 
     return firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0;
   }

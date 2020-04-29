@@ -1,19 +1,20 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DataGridLoadingScreenComponent } from './data-grid-loading-screen.component';
-import { SharedUtilsPipesVirtualArrayModule } from '@contentselectorworkspacenew/shared/utils/pipes/virtual-array';
+import { TeklamepSharedUtilsPipesVirtualArrayModule } from '@hcworkspace/teklamep/shared/utils/pipes/virtual-array';
 
-describe('InfiniteScrollListLoadingScreenComponent', () => {
+describe('DataGridLoadingScreenComponent', () => {
   let component: DataGridLoadingScreenComponent;
   let fixture: ComponentFixture<DataGridLoadingScreenComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [DataGridLoadingScreenComponent],
-      imports: [SharedUtilsPipesVirtualArrayModule]
+      imports: [TeklamepSharedUtilsPipesVirtualArrayModule]
     }).compileComponents();
   }));
 

@@ -14,7 +14,7 @@ import {
   diameter3Description,
   diameter4,
   diameter4Description
-} from '@contentselectorworkspacenew/shared/data-access-msds';
+} from '@hcworkspace/teklamep/shared/data-access-msds';
 
 /**
  *  translation key for placeholder labels
@@ -99,25 +99,14 @@ export const categories: Map<string, Property[]> = new Map([
   ['connection', [type, incomingDiameter, outgoingDiameter]],
 
   ['coupling', [type, incomingDiameter, outgoingDiameter]],
-  [
-    'doubletee',
-    [
-      type,
-      incomingDiameter,
-      outgoingDiameter,
-      branchDiameter3,
-      secondBranchDiameter
-    ]
-  ],
+  ['doubletee', [type, incomingDiameter, outgoingDiameter, branchDiameter3, secondBranchDiameter]],
   ['endpiece', [type, diameter]],
   ['reducer', [type, incomingDiameter, outgoingDiameter]],
   ['saddleroundround', [type, diameter, branchDiameter2]],
   ['tee', [type, incomingDiameter, outgoingDiameter, branchDiameter3]]
 ]);
 
-export const pipeCategories: Map<string, Property[]> = new Map([
-  ['flowpath', [type, nominalDiameter]]
-]);
+export const pipeCategories: Map<string, Property[]> = new Map([['flowpath', [type, nominalDiameter]]]);
 
 /**
  * discipline list
@@ -133,8 +122,7 @@ export const disciplines: FilterItem[] = [
  * scss classes
  */
 export const redMarginDropdown = 'red-margins';
-export const dropdownContent =
-  '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
+export const dropdownContent = '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
 export const noTopMarginDropdown = 'no-top-margin';
 export const treeViewItem = 'dx-treeview-item';
 export const textEditor = 'dx-texteditor-input';

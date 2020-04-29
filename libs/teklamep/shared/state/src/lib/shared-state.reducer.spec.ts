@@ -6,14 +6,14 @@ import * as sharedReducer from './shared-state.reducer';
 import * as sharedActions from './shared-state.actions';
 import { using } from 'jasmine-test-cases';
 import { StateMocks } from './state.mocks';
-import { IdentifyService } from '@contentselectorworkspacenew/shared/gainsight';
+import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { TestBed } from '@angular/core/testing';
-import { SharedStateModule } from './shared-state.module';
+import { TeklamepSharedStateModule } from './teklamep-shared-state.module';
 
 describe('Shared State reducer', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [SharedStateModule],
+      imports: [TeklamepSharedStateModule],
       providers: [
         {
           provide: 'msdsApiUrl',
@@ -59,10 +59,7 @@ describe('Shared State reducer', () => {
         ]
       )
       .it('actions', (selectProductAction, expectedUserInfo) => {
-        const result = sharedReducer.reducerUserInfo(
-          sharedReducer.initialUserInfoState,
-          selectProductAction
-        );
+        const result = sharedReducer.reducerUserInfo(sharedReducer.initialUserInfoState, selectProductAction);
         expect(result.user).toEqual(expectedUserInfo);
       });
 

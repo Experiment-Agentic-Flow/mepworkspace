@@ -11,21 +11,13 @@ export class BrowserWaitHelper {
   async verifyElementPresence(element: ElementFinder) {
     const id = await element.getId();
     const tagName = await element.getTagName();
-    await browser.wait(
-      this.EC.presenceOf(element),
-      this.timeout,
-      `${tagName} with id:${id} is not present`
-    );
+    await browser.wait(this.EC.presenceOf(element), this.timeout, `${tagName} with id:${id} is not present`);
   }
 
   async verifyElementVisibility(element: ElementFinder) {
     const id = await element.getId();
     const tagName = await element.getTagName();
-    await browser.wait(
-      this.EC.visibilityOf(element),
-      this.timeout,
-      `${tagName} with id:${id} is not visible`
-    );
+    await browser.wait(this.EC.visibilityOf(element), this.timeout, `${tagName} with id:${id} is not visible`);
   }
 
   async waitForElementToBeClickable(element: ElementFinder) {

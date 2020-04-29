@@ -1,9 +1,10 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';
-import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+import { TeklamepSharedDevextremeTestDoublesModule } from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('OkCancelButtonsComponent', () => {
@@ -13,7 +14,7 @@ describe('OkCancelButtonsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [OkCancelButtonsComponent],
-      imports: [SharedDevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [TeklamepSharedDevextremeTestDoublesModule, TranslocoTestingModule],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -53,9 +54,7 @@ describe('OkCancelButtonsComponent', () => {
     spyOn(component.primaryMethod, 'emit').and.callThrough();
     component.primaryBoundMethod();
 
-    expect(
-      window[component.boundObjectName].boundMethodNamePrimaryButton
-    ).toHaveBeenCalledTimes(1);
+    expect(window[component.boundObjectName].boundMethodNamePrimaryButton).toHaveBeenCalledTimes(1);
     expect(component.primaryMethod.emit).toHaveBeenCalledTimes(1);
   });
 
@@ -70,9 +69,7 @@ describe('OkCancelButtonsComponent', () => {
     spyOn(component.secondaryMethod, 'emit').and.callThrough();
     component.secondaryBoundMethod();
 
-    expect(
-      window[component.boundObjectName].boundMethodNameSecondaryButton
-    ).toHaveBeenCalledTimes(1);
+    expect(window[component.boundObjectName].boundMethodNameSecondaryButton).toHaveBeenCalledTimes(1);
     expect(component.secondaryMethod.emit).toHaveBeenCalledTimes(1);
   });
 });

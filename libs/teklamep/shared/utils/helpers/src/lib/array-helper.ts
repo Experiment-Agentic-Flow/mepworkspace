@@ -6,16 +6,8 @@
  * Returns an objects array with the common elements from the two arrays of objects
  * Example of input arrays: [{prop1:"value11", prop2:"value21"}, prop1:"value12", prop2:"value22"}]
  */
-export const findArrayInAnotherArray = (
-  firstArray: any[],
-  secondArray: any[]
-) => {
-  if (
-    !firstArray ||
-    firstArray.length < 1 ||
-    !secondArray ||
-    secondArray.length < 1
-  ) {
+export const findArrayInAnotherArray = (firstArray: any[], secondArray: any[]) => {
+  if (!firstArray || firstArray.length < 1 || !secondArray || secondArray.length < 1) {
     return [];
   }
   return firstArray.filter(i => {
@@ -60,11 +52,7 @@ export const sortObjectsArrayByProperties = (
       const aSecondProperty = transformToLowerIfString(a[secondProperty]);
       const bSecondProperty = transformToLowerIfString(b[secondProperty]);
 
-      return compare(
-        aSecondProperty,
-        bSecondProperty,
-        desc
-      );
+      return compare(aSecondProperty, bSecondProperty, desc);
     }
   });
 };
@@ -90,7 +78,5 @@ const compare = (property1: any, property2: any, desc: boolean) => {
  * Verify if parameter is string, if yes apply toLowerCase
  */
 export const transformToLowerIfString = (property: any) => {
-  return typeof property === 'string'
-    ? String.prototype.toLowerCase.call(property)
-    : property;
+  return typeof property === 'string' ? String.prototype.toLowerCase.call(property) : property;
 };

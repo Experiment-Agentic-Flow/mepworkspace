@@ -2,4 +2,4 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export * from './lib/shared-utils-pipes-virtual-array.module';
+export * from './lib/teklamep-shared-utils-pipes-virtual-array.module';
