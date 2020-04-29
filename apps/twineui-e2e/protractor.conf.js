@@ -76,7 +76,7 @@ exports.config = {
         // './src/**/specs/spec1-cost-library-cards-all-delete-validation-test.e2e-spec.ts',
         // './src/**/specs/spec2-cost-library-cards-add-cl-button-validations-test.e2e-spec.ts',
         // "./src/**/specs/spec3-verify-the-order-of-cl-cards-test.e2e-spec.ts",
-        // "./src/**/specs/spec4-newly-created-cl-validations-test.e2e-spec.ts",
+        "./src/**/specs/spec4-newly-created-cl-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec5-cl-online-offline-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec6-cl-delete-cofirmation-modal-test.e2e-spec.ts",
         // "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts",

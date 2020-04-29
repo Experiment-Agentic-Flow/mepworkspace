@@ -178,7 +178,7 @@ export class ScheduleItemsEffects {
   deleteScheduleItem$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.deleteScheduleItem.type),
     concatMap(action => {
-      return this.scheduleItemsService.deleteScheduleItem(action.payload.id).pipe(
+      return this.scheduleItemsService.deleteScheduleItem(action.payload.id, action.payload.itemTypeId).pipe(
         map(_ => {
           return ScheduleItemActions.deleteScheduleItemSuccess(action.payload)
         }),

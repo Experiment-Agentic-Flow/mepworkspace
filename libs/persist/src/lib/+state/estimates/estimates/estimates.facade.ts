@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
-import { Estimate, DuplicateEstimateViewModel, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus } from './estimates.actions';
+import { Estimate, DuplicateEstimateViewModel, UniqueTakeoffs, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
 
 @Injectable({
@@ -124,11 +124,15 @@ export class EstimatesFacade {
     this.store.dispatch(new AddNewLuckinsTakeoffItem(newTakeoff));
   }
 
-  transferWonEstimate(estimateId: string) {
-    this.store.dispatch(new TransferWonEstimate(estimateId));
+  transferWonEstimate(estimate: Estimate, previousStatus: estimateStatus) {
+    this.store.dispatch(new TransferWonEstimate(estimate, previousStatus));
   }
 
   reloadEstimate(estimate: Estimate) {
     this.store.dispatch(new ReloadEstimate(estimate));
+  }
+
+  editEstimateStatus(estimate: Estimate) {
+    this.store.dispatch(new EditEstimateStatus(estimate));
   }
 }
