@@ -37,7 +37,7 @@ export class DefaultViewRecManager implements ViewRecManager {
     }
 
 
-    createBlankItem(recTypeId: string): ViewRec | undefined {
+    createBlankItem(recTypeId: string, pseudo: boolean): ViewRec | undefined {
         return undefined;
     }
 
