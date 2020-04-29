@@ -7,8 +7,8 @@ export class ItemManagerPage {
   addNewButtonForItemLibrary = this.addNewDropDown.element(by.tagName('button'));
   addNewDropDownList = this.addNewDropDown.element(by.css('[class="dropdown-menu show"]'));
 
-  //addNewButtonForTakeoffLists = browser.element(by.id('itemMgrAddNew'));
-  addNewButtonForTakeoffLists = browser.element(by.id('main-content')).element(by.css('button[class="btn btn-primary add-new-button"]'));
+  addNewButtonForTakeoffLists = browser.element(by.id('itemMgrAddNew'));
+  //addNewButtonForTakeoffLists = browser.element(by.id('main-content')).element(by.css('button[class="btn btn-primary add-new-button"]'));
   
   async clickAddNewButtonForItemLibrary(): Promise<void> {
     await this.addNewButtonForItemLibrary.click();
