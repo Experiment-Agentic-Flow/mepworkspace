@@ -567,16 +567,18 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
   }
 
-    public filterClicked() {
-        this.viewStatePreMep.filterClicked();
-    }
+  public filterClicked() {
+      this.viewStatePreMep.filterClicked();
+  }
     
   // Key event handler; move it out when the right place is ready
   onKeyUpGrid(event: KeyboardEvent) {
     if (event.ctrlKey) {
       if (event.code === "KeyC") {
+        console.log("Ctrl-C")
         this.copyRows();
       } else if (event.code === "KeyV") {
+        console.log("Ctrl-V")
         this.pasteRows();
       }
     }
@@ -593,7 +595,7 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
   pasteRows() {
     if (this.flexGrid && this.clipboard.rowItemIds.length) {
-      console.log("TODO: Paste rows", this.clipboard.rememberRowItemIds.length)
+      console.log("Pasting rows", this.clipboard.rememberRowItemIds.length)
       let estimateItems: EstimateItem[] = [];
 
       this.clipboard.rowItemIds.forEach(id => {
@@ -614,9 +616,7 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
       });
 
       if (estimateItems.length) {
-          
         this.transition.addEstimateItems(this.estimate, estimateItems, true);
-          
       }
     }
   }
@@ -663,8 +663,9 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
     }
 
     // don't operate on cells for now
-    if (this.flexGrid.selection.col == this.flexGrid.selection.col2 && this.flexGrid.selection.row == this.flexGrid.selection.row2)
-        return;
+    if (this.flexGrid.selection.col == this.flexGrid.selection.col2 && this.flexGrid.selection.row == this.flexGrid.selection.row2) {
+      return;
+    }
 
     // With MultiRange selection mode, some rows may be selected whole (by clicking their row headers) while others may be partial.
     // Deleting partial ones may be trated as deleting their cells to be implemented in future.
@@ -672,10 +673,8 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
     if (this.clipboard.rowItemIds.length > 0) {
       this.clipboard.rowItemIds.forEach(id => {
-        /* DVR: TODO 
         this.estimateItemsFacade.deleteEstimateItem(id, this.estimate.id);
-        */
-    });
+      });
 
       this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
       EstimateDataSource.deleteEstimateItemsByIds(this.estimate, this.clipboard.rowItemIds);
@@ -689,25 +688,23 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
   onDeletedRow(event: CellRangeEventArgs) {
     if (this.clipboard.markAndCount(event.row)) {
-        // Delete
+      // Delete
       const keys = Object.keys(this.clipboard.itemsToDelete);
-        keys.forEach(key => {
-        /* DVR TODO
-      this.estimateItemsFacade.deleteEstimateItem(this.clipboard.itemsToDelete[key][0], this.estimate.id);
-        */
-        });
+      keys.forEach(key => {
+        this.estimateItemsFacade.deleteEstimateItem(this.clipboard.itemsToDelete[key][0], this.estimate.id);
+      });
 
-        let ids: string[] = [];
-        keys.forEach(key => {
+      let ids: string[] = [];
+      keys.forEach(key => {
         let id = this.clipboard.itemsToDelete[key][0];
         ids.push(id);
-          });
+      });
 
-        this.viewStatePreMep.deleteItemsByIds(ids);
-        EstimateDataSource.deleteEstimateItemsByIds(this.estimate, ids);
+      this.viewStatePreMep.deleteItemsByIds(ids);
+      EstimateDataSource.deleteEstimateItemsByIds(this.estimate, ids);
 
-        // Reset
+      // Reset
       this.clipboard.itemsToDelete = {};
+    }
   }
-}
 }
