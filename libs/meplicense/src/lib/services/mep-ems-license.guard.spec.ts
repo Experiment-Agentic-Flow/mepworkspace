@@ -6,8 +6,8 @@ import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 
-fdescribe('MepEmsLicenseGuard', () => {
-  let gguard: MepEmsLicenseGuard;
+describe('MepEmsLicenseGuard', () => {
+  let emsLicenseGuard: MepEmsLicenseGuard;
 
   class RouterStub {
     parseUrl(url: string) : Observable<UrlTree> {
@@ -57,7 +57,7 @@ fdescribe('MepEmsLicenseGuard', () => {
         { provide: Router, useClass: RouterStub }
       ]
     });
-    gguard = TestBed.get(MepEmsLicenseGuard);
+    emsLicenseGuard = TestBed.get(MepEmsLicenseGuard);
   });
 
   it('should ...', inject([MepEmsLicenseGuard], (guard: MepEmsLicenseGuard) => {
@@ -73,7 +73,7 @@ fdescribe('MepEmsLicenseGuard', () => {
 
     const expected$ = hot('-d', { d: true });
 
-    expect(gguard.waitForSession()).toBeObservable(expected$);
+    expect(emsLicenseGuard.waitForSession()).toBeObservable(expected$);
     expect(mepLicenseApiSpy).toHaveBeenCalledTimes(1);
   } );
 
@@ -84,12 +84,12 @@ fdescribe('MepEmsLicenseGuard', () => {
     spyOn(testFacade, 'getSession').and.callFake( () => {});
 
     const expected$ = hot('d', { d: true });
-    spyOn(gguard, 'waitForSession').and.returnValue( expected$)
-    expect(gguard.waitForCheckout()).toBeObservable(expected$);
+    spyOn(emsLicenseGuard, 'waitForSession').and.returnValue( expected$)
+    expect(emsLicenseGuard.waitForCheckout()).toBeObservable(expected$);
   });
 
   it('should build a tree', async () => {
-    const tree = await readFirst( gguard.buildTree());
+    const tree = await readFirst( emsLicenseGuard.buildTree());
     expect(tree).toBeTruthy();
   });
 
@@ -101,10 +101,10 @@ fdescribe('MepEmsLicenseGuard', () => {
     spyOnProperty(testFacade, 'customer$').and.returnValue( hot('kk', {e: null, k: customer})  );
     spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue( hot('kk', {k: true})  );
     spyOn(testFacade, 'getSession').and.callFake( () => {});
-    spyOn(gguard, 'waitForSession').and.returnValue( hot('dd', { d: true } ))
+    spyOn(emsLicenseGuard, 'waitForSession').and.returnValue( hot('dd', { d: true } ))
 
     const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForValidation()).toBeObservable(expected$);
+    expect(emsLicenseGuard.waitForValidation()).toBeObservable(expected$);
   });
 
   it('should wait for customer claim', async() => {
@@ -116,10 +116,10 @@ fdescribe('MepEmsLicenseGuard', () => {
     spyOnProperty(testFacadeCustomer, 'customer$').and.returnValue( hot('mm', {m: customer})  );
     spyOnProperty(testFacadeLicense, 'licenseValid$').and.returnValue( hot('pp', {p: true}));
     spyOn(testFacadeLicense, 'validate').and.callFake( () => {})
-    spyOn(gguard, 'waitForValidation').and.returnValue( hot('dd', { d: true }) );
+    spyOn(emsLicenseGuard, 'waitForValidation').and.returnValue( hot('dd', { d: true }) );
 
     const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForCustomerClaim()).toBeObservable(expected$);
+    expect(emsLicenseGuard.waitForCustomerClaim()).toBeObservable(expected$);
   });
 
   it('should wait for customer claim and check out a license', async() => {
@@ -130,10 +130,10 @@ fdescribe('MepEmsLicenseGuard', () => {
     spyOnProperty(testFacade, 'customer$').and.returnValue( hot('mm', {m: customer})  );
     spyOnProperty(testFacade, 'licenseValid$').and.returnValue( hot('pp', {p: false}));
     spyOn(testFacade, 'checkout').and.callFake( (a) => {})
-    spyOn(gguard, 'waitForCheckout').and.returnValue( hot('dd', { d: true }) );
+    spyOn(emsLicenseGuard, 'waitForCheckout').and.returnValue( hot('dd', { d: true }) );
 
     const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForCustomerClaim()).toBeObservable(expected$);
+    expect(emsLicenseGuard.waitForCustomerClaim()).toBeObservable(expected$);
   });
 
 
@@ -142,9 +142,9 @@ fdescribe('MepEmsLicenseGuard', () => {
     spyOn(testFacade, 'clearSession').and.callFake( () => {});
 
     const expected$ = hot('d', { d: true });
-    spyOn(gguard, 'waitForCustomerClaim').and.returnValue(expected$);
+    spyOn(emsLicenseGuard, 'waitForCustomerClaim').and.returnValue(expected$);
 
-    expect(gguard.canActivate() ).toBeObservable(expected$);
+    expect(emsLicenseGuard.canActivate() ).toBeObservable(expected$);
   })
 
 });
