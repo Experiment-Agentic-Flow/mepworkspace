@@ -1,4 +1,4 @@
-import {switchMap} from 'rxjs-compat/operator/switchMap';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerService } from './../../services/item-manager.service';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
@@ -6,13 +6,17 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import {map, catchError, concatMap, tap} from 'rxjs/operators';
+import { map, catchError, concatMap, withLatestFrom }  from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
 export class ItemManagerEffects {
-  constructor(private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>, private dataPersistence: DataPersistence<ItemManagerPartialState>,
-    private translocoService: TranslocoService, private itemManagerService: ItemManagerService) {}
+  constructor(
+      private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>,
+      private dataPersistence: DataPersistence<ItemManagerPartialState>,
+      private translocoService: TranslocoService,
+      private itemManagerService: ItemManagerService,
+      private regionService: MepFeatureApi) {}
 
   loadFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadFolder.type),
@@ -80,12 +84,15 @@ export class ItemManagerEffects {
     })
   ));
 
+//call the region service here and push the region into the request body
+// merge the set selected item
   addTakeoffList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.addTakeoffList),
-      concatMap(takeoffListName => {
-        return this.itemManagerService.saveTakeoffList(takeoffListName.payload).pipe(
-         map(takeoffList => {
-           return ItemManagerActions.addTakeoffListSuccess(takeoffList);
+      withLatestFrom(this.regionService.region$),
+      concatMap(([action, region]) => {
+        return this.itemManagerService.saveTakeoffList(action.payload, region).pipe(
+         map(response => {
+           return ItemManagerActions.addTakeoffListSuccess(response);
          }),
          catchError(_ => {
            return of(
@@ -93,7 +100,7 @@ export class ItemManagerEffects {
            );
          })
         );
-      })
+      }),
   ));
 
   handleTakeoffListSuccess$ = createEffect(() => this.actions$.pipe(
