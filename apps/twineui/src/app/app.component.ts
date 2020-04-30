@@ -8,7 +8,7 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
+import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, SettingsServiceFacade, CustomerFacade } from '@hcworkspace/twine-persist';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
@@ -26,6 +26,11 @@ export class AppComponent implements OnInit {
   featureMenuItems: any[] = [];
   showBusy$: Observable<boolean>;
   featureFlagData$ = this.featureFacade.featureFlagData$;
+  featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
+  authSessionAcquired$ = this.authFacade.sessionAcquired$;
+  customerLoaded$ = this.customerFacade.loaded$;
+  customerError$ = this.customerFacade.error$;
+  isSignOut = false;
 
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
@@ -55,10 +60,12 @@ export class AppComponent implements OnInit {
     private router: Router,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
+    @Inject(TwinePersistConfigService) private env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private appConfigFacade: AppconfigFacade
+    private appConfigFacade: AppconfigFacade,
+    private settingsServiceFacade: SettingsServiceFacade,
+    private customerFacade: CustomerFacade
   ) {
 
     this.router.events
@@ -70,10 +77,10 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    localStorage.clear();
+    this.removeApstrinic();
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
-      filter(token => token !== null),
+      filter(token => token != null && token.accessToken != null && token.accessToken.trim() != ""),
       withLatestFrom(this.authFacade.isLogRocketEnabled$),
       watch('LR setup')
     ).subscribe(([x, lr]) => {
@@ -104,8 +111,9 @@ export class AppComponent implements OnInit {
             name: 'Trimble - TWINE',
           });
       }
-    }
-    );
+
+      this.settingsServiceFacade.loadAll();
+    });
 
     this.showBusy$ = this.store.select(state => state.isBusy);
 
@@ -145,6 +153,10 @@ export class AppComponent implements OnInit {
   }
 
   ngAfterViewChecked() {
+    this.removeApstrinic();
+  }
+
+  private removeApstrinic() {
     if (!this.env.showAptrinsic) {
       let element = document.getElementById('apt-widget');
 
@@ -162,11 +174,11 @@ export class AppComponent implements OnInit {
 
   loadMenuItems() {
     this.menuItems = [
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
     ];
 
     this.featureMenuItems = [
-      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' }
+      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' },
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_CostLib', id: 'left-nav-menu-item-cost-library' }
     ];
   }
 
@@ -218,6 +230,7 @@ export class AppComponent implements OnInit {
   signOut() {
     localStorage.clear();
     this.store.dispatch(new ClearToken());
+    this.isSignOut = true;
     this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
   }
 

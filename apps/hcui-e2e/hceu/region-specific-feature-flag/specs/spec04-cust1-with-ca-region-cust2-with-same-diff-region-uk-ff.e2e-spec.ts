@@ -1,5 +1,5 @@
 import { browser } from 'protractor'
-import { loginWithoutRegion, logout, login } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { loginWithoutRegion, logout } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { RegionPage, Region } from "../../region-selection/pages/region.page";
 import { regionData } from "../../../test-data/region/region-data";
 import { verifyRegionSupportFfFunctionality, verifyMCAAFlag, verifyLicenseFlag } from '../../../hceu/region-specific-feature-flag/utils/region-ff-helper.util';

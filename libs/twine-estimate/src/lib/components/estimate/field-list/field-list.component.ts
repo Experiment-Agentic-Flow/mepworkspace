@@ -26,6 +26,8 @@ export class FieldListComponent implements OnInit {
   @Input() selectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;
   @Input() headerMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   @Input() sourceToItems: (values: any[]) => Array<FieldInfo>;
+  @Input() searchText: string = '';
+  @Input() searchTextMinLength: number = 3;
   @Output() selectedIds = new EventEmitter();
   @ViewChild('fieldContainer', { static: false }) fieldContainer: ElementRef;
 
@@ -134,7 +136,7 @@ export class FieldListComponent implements OnInit {
     this.categorisedData = {};
     this.categories = [];
 
-    if (this.data.length > 0) {
+    if (this.data && this.data.length > 0) {
 
       this.data.forEach(d => {
         let category = (d.headerName || '').trim();

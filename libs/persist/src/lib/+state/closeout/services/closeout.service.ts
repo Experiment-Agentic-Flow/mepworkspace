@@ -4,15 +4,13 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
-  FinalPricingPayloadModel, BreakdownPayloadModel, PersistConfig, FinalPricingAdjustmentRequest, FinalPricingAdjustmentResponse } from '@hcworkspace/data-models/estimate-models';
+  FinalPricingPayloadModel, BreakdownPayloadModel, PersistConfig, FinalPricingAdjustmentRequest, FinalPricingAdjustmentResponse, FinalPricingTOMmodel } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class CloseoutService {
-
-
 
   constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
 
@@ -93,6 +91,20 @@ export class CloseoutService {
       return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/finalpricing/subcontractor', payload, { headers });
     }
   
+    updateMaterialPricing(payload: FinalPricingPayloadModel ) : Observable<FinalPricingTOMmodel> {
+      const headers = new HttpHeaders().set("skipLicense", "");
+      return this.httpClient.post<FinalPricingTOMmodel>(this.config.closeoutURI + '/finalpricing/material', payload, { headers });
+    }
+
+    updateLaborPricing(payload: FinalPricingPayloadModel ) : Observable<FinalPricingTOMmodel> {
+      const headers = new HttpHeaders().set("skipLicense", "");
+      return this.httpClient.post<FinalPricingTOMmodel>(this.config.closeoutURI + '/finalpricing/labor', payload, { headers });
+    }
+
+    updateFinalPricingTotals(payload: FinalPricingPayloadModel) : Observable<FinalPricingTOMmodel> {
+      const headers = new HttpHeaders().set("skipLicense", "");
+      return this.httpClient.post<FinalPricingTOMmodel>(this.config.closeoutURI + '/finalpricing/totals', payload, { headers });
+    }
       
   //END FINALPRICING
 

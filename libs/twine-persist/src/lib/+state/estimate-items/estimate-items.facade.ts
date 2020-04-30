@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimateItemsPartialState } from './estimate-items.reducer';
 import { estimateItemsQuery } from './estimate-items.selectors';
-import { AddEstimateItem, SelectEstimateItems, ClearEstimateItemsState } from './estimate-items.actions';
+import { AddEstimateItem, SelectEstimateItems, ClearEstimateItemsState, DeleteEstimateItem, EstiateItemDeleteRequest } from './estimate-items.actions';
 import { EstimateItemDto } from '../../models/dto/estimate-item';
 
 @Injectable()
@@ -24,5 +24,13 @@ export class EstimateItemsFacade {
 
   clearEstimateItemsState() {
     this.store.dispatch(new ClearEstimateItemsState());
+  }
+
+  deleteEstimateItem(itemId: string, estimateId: string) {
+    const request: EstiateItemDeleteRequest = {
+      itemId: itemId,
+      estimateId: estimateId
+    };
+    this.store.dispatch(new DeleteEstimateItem(request));
   }
 }

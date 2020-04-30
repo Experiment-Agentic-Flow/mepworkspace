@@ -1,71 +1,77 @@
-import { EstimateItemDto } from "@hcworkspace/twine-persist";
-import { CostDto } from "apps/twineui/src/app/dto/cost";
+// DVR==================================================================
+//
+//  these classes are replaced by existing classes in pre-mep/spreadsheet/data
+//
 
-export class EstimateItemVM {
-  groupId: string;
-  itemId: string;
-  itemTakeoffQuantity: number;
-  clItemId: string
-  clItemDescription: string;
-  clItemUnit: string;
-  createdDate: Date;
-  costs: EstimateItemCostVM[];
-  workBreakdownIds: { [wbsTypeCode: string]: string }
 
-  loadFromDto(dto: EstimateItemDto) {
-    this.groupId = dto.groupId;
-    this.itemId = dto.itemId;
+// import { EstimateItemDto } from "@hcworkspace/twine-persist";
+// import { CostDto } from "apps/twineui/src/app/dto/cost";
 
-    if (dto.secondaryPayload && dto.secondaryPayload.trim().length > 0) {
-      this.parsePayload(dto.secondaryPayload);
-    }
-    this.createdDate = this.createdDate == null ? new Date() : this.createdDate;
-  }
+// export class EstimateItemVM {
+//   groupId: string;
+//   itemId: string;
+//   itemTakeoffQuantity: number;
+//   clItemId: string
+//   clItemDescription: string;
+//   clItemUnit: string;
+//   createdDate: Date;
+//   costs: EstimateItemCostVM[];
+//   workBreakdownIds: { [wbsTypeCode: string]: string }
 
-  toDto(): EstimateItemDto {
-    let dto = new EstimateItemDto();
+//   loadFromDto(dto: EstimateItemDto) {
+//     this.groupId = dto.groupId;
+//     this.itemId = dto.itemId;
 
-    dto.groupId = this.groupId;
-    dto.itemId = this.itemId;
-    dto.secondaryPayload = this.stringifyPayload();
+//     if (dto.secondaryPayload && dto.secondaryPayload.trim().length > 0) {
+//       this.parsePayload(dto.secondaryPayload);
+//     }
+//     this.createdDate = this.createdDate == null ? new Date() : this.createdDate;
+//   }
 
-    return dto
-  }
+//   toDto(): EstimateItemDto {
+//     let dto = new EstimateItemDto();
 
-  static fromDto(dto: EstimateItemDto): EstimateItemVM {
-    let vm = new EstimateItemVM();
-    vm.loadFromDto(dto);
-    return vm;
-  }
+//     dto.groupId = this.groupId;
+//     dto.itemId = this.itemId;
+//     dto.secondaryPayload = this.stringifyPayload();
 
-  stringifyPayload(): string {
-    let payload = {};
+//     return dto
+//   }
 
-    Object.keys(this).forEach(key => {
-      if (this.payloadDoesNotMatch.indexOf(key) === -1) {
-        payload[key] = this[key];
-      }
-    });
+//   static fromDto(dto: EstimateItemDto): EstimateItemVM {
+//     let vm = new EstimateItemVM();
+//     vm.loadFromDto(dto);
+//     return vm;
+//   }
 
-    return JSON.stringify(payload);
-  }
+//   stringifyPayload(): string {
+//     let payload = {};
 
-  parsePayload(payload: string) {
+//     Object.keys(this).forEach(key => {
+//       if (this.payloadDoesNotMatch.indexOf(key) === -1) {
+//         payload[key] = this[key];
+//       }
+//     });
 
-    let data = JSON.parse(payload);
+//     return JSON.stringify(payload);
+//   }
 
-    Object.keys(data).forEach(key => {
-      this[key] = data[key];
-    })
-  }
+//   parsePayload(payload: string) {
 
-  private readonly payloadDoesNotMatch: string[] = ["groupId", "itemId", "payloadDoesNotMatch"];
-}
-export class EstimateItemCostVM extends CostDto {
-  constructor(init?: Partial<EstimateItemCostVM>) {
-    if (init) {
-      super();
-      Object.assign(this, init);
-    }
-  }
-}
+//     let data = JSON.parse(payload);
+
+//     Object.keys(data).forEach(key => {
+//       this[key] = data[key];
+//     })
+//   }
+
+//   private readonly payloadDoesNotMatch: string[] = ["groupId", "itemId", "payloadDoesNotMatch"];
+// }
+// export class EstimateItemCostVM extends CostDto {
+//   constructor(init?: Partial<EstimateItemCostVM>) {
+//     if (init) {
+//       super();
+//       Object.assign(this, init);
+//     }
+//   }
+// }

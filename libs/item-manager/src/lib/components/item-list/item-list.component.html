@@ -1,1 +1,101 @@
-<p>item-list works!</p>
+<div class="item-grid-holder">
+  <wj-flex-grid #itemList
+    class="item-list"
+    [itemsSource]="collectionView"
+    [stickyHeaders]="true"
+    [headersVisibility]="'Column'"
+    [frozenColumns]="1"
+    id="item-list">
+    <!-- [allowAddNew]=true
+    [newRowAtTop]=true> -->
+    <wj-flex-grid-column [header]="'Item Name'" [binding]="'itemName'">
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">   
+        <span title="{{item.itemName}}" class="grid-text-display">{{item.itemName}}</span>
+      </ng-template>
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
+      </ng-template>
+    </wj-flex-grid-column>
+    
+    <wj-flex-grid-column [header]="'Detailed Material'" [binding]="'detailedMaterial'">
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">   
+        <span title="{{item.detailedMaterial}}" class="grid-text-display">{{item.detailedMaterial}}</span>
+      </ng-template>
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
+      </ng-template>
+    </wj-flex-grid-column>
+
+    <wj-flex-grid-column [header]="'Item Type'" [binding]="'itemType'">
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">   
+        <span title="{{item.itemType}}" class="grid-text-display">{{item.itemType}}</span>
+      </ng-template>
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="text" maxlength="100" [(ngModel)]="cell.value" />
+      </ng-template>
+    </wj-flex-grid-column>
+
+    <wj-flex-grid-column [header]="'Joint Type'" [binding]="'jointType'">
+    </wj-flex-grid-column>
+
+    <wj-flex-grid-column [header]="'Size'" [binding]="'size'">
+    </wj-flex-grid-column>
+
+    <wj-flex-grid-column [header]="'Manufacturer'" [binding]="'manufacturer'">
+    </wj-flex-grid-column>
+
+    <wj-flex-grid-column [header]="'Price'" [binding]="'price'" format="F2" [isReadOnly]="true">
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="number" step=".01" [(ngModel)]="cell.value" />
+      </ng-template>
+    </wj-flex-grid-column>
+
+    <wj-flex-grid-column [header]="'Multiplier'" [binding]="'multiplier'" format="F3">
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="number" step=".001" [(ngModel)]="cell.value" />
+      </ng-template>
+    </wj-flex-grid-column>
+
+    <wj-flex-grid-column [header]="'Net Price'" [binding]="'netPrice'" format="F2" [width]="80">
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="number" step=".01" [(ngModel)]="cell.value" />
+      </ng-template>
+    </wj-flex-grid-column>
+
+    <wj-flex-grid-column [width]="80" [wordWrap]="true" [header]="'Trimble Labor'" [binding]="'trimbleLabor'" format="F3">
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="number" step=".001" [(ngModel)]="cell.value" />
+      </ng-template>
+    </wj-flex-grid-column>
+
+    <!-- <wj-flex-grid-column [width]="80" [wordWrap]="true" [header]="'MCAA Labor'" [binding]="'mcaaLabor'">
+    </wj-flex-grid-column> -->
+
+    <wj-flex-grid-column [width]="80" [wordWrap]="true" [header]="'Custom Labor'" [binding]="'customLabor'" format="F3">
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <input class="grid-text-input" type="number" step=".001" [(ngModel)]="cell.value" />
+      </ng-template>
+    </wj-flex-grid-column>
+
+    <!-- <wj-flex-grid-column [header]="'Takeoff List'" [binding]="'takeoffList'">
+    </wj-flex-grid-column> -->
+
+    <wj-flex-grid-column [header]="'Count/Length'" [binding]="'countLength'">
+      <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item">   
+        <div class="count-length-display">
+          <span>{{item.countLength}}</span> <i class="ticons ticons-arrow_drop_down"></i>
+        </div>
+      </ng-template>
+      <ng-template wjFlexGridCellTemplate [cellType]="'CellEdit'" let-cell="cell">   
+        <select [(ngModel)]="cell.value" class="wj-grid-select">
+          <option value="Count">Count</option>
+          <option value="Length">Length</option>
+        </select>
+        <i class="ticons ticons-arrow_drop_down"></i>
+      </ng-template>
+    </wj-flex-grid-column>
+  </wj-flex-grid>
+  <div class="grid-actions-pane">
+    I'm a bottom pane!
+  </div>
+</div>
