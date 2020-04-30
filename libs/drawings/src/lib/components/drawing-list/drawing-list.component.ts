@@ -8,6 +8,7 @@ import { Drawing } from '../../models/drawing-model';
 import { Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -28,7 +29,7 @@ export class DrawingListComponent implements OnInit {
   hasImageLoaded = false;
   allowReordering$: Observable<boolean>;
 
-  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
+  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService, private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     const isConverting$ = this.allDrawings$.pipe(
@@ -54,7 +55,8 @@ export class DrawingListComponent implements OnInit {
       sort: [
         { getter: "isConverting", desc: false },
         { getter: "order", desc: false }
-      ]
+      ],
+      paginate: false
     });
 
     this.allDrawings$.next(this.drawingModels);
@@ -139,16 +141,16 @@ export class DrawingListComponent implements OnInit {
 
     if (!canDeleteDrawing) {
       alert(
-        'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
-        'Remove Drawing');
+        this.translocoService.translate('drawings.cannotDeleteMessage'),
+        this.translocoService.translate('drawings.removeDrawing'));
     }
     else {
       const confirmDelete: Promise<boolean> = custom({
-        title: "Delete drawing",
-        messageHtml: "Are you sure you want to delete the drawing \"" + drawing.name + "\" ?",
+        title: this.translocoService.translate('drawings.deleteDrawing'),
+        messageHtml: this.translocoService.translate('drawings.sureToDelete', { drawingName: drawing.name }),
         buttons: [
-          { text: "Cancel", onClick: () => false },
-          { text: "Delete drawing", elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
+          { text: this.translocoService.translate('cancel'), onClick: () => false },
+          { text: this.translocoService.translate('drawings.deleteDrawing'), elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
         ],
         showTitle: true
       }).show();

@@ -171,9 +171,8 @@ export class ViewComponent implements OnInit, OnDestroy {
   }
 
   copyEstimate(id: string) {
-    this.dupEstimateViewModel = new DuplicateEstimateViewModel(id);
+    this.dupEstimateViewModel = new DuplicateEstimateViewModel(id, this.user);
     this.dupEstimateViewModel.scheduleItemsFlagSet = this.scheduledItemsFlag;
-
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(true);
     this.isDuplicateEstimatePopupVisible$ = this.estimatesFacade.estimateDuplicatePopupVisibleStatus$;
     this.isPopupCreated = true;

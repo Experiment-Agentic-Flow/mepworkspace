@@ -185,7 +185,11 @@
     "uploaded": "Hochgeladen",
     "scheduleItems": "Weiter: Planen von Elementen",
     "selectSystems": "Weiter: Systeme",
-    "continueWithoutDrawings": "Fahren Sie ohne Zeichnungen fort"
+    "continueWithoutDrawings": "Fahren Sie ohne Zeichnungen fort",
+    "deleteDrawing": "Zeichnung löschen",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "removeDrawing": "Zeichnung löschen",
+    "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen ?"
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -470,7 +474,8 @@
       "removeDrawing": "Remove Drawing",
       "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
       "removeSavedDrawingFirstPart": "You cannot remove drawing",
-      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
+      "noDrawing": "No Drawings"
     },
     "drawingScale": {
       "chooseAScale": "Wählen Sie ein Maßstab",
@@ -570,6 +575,8 @@
     "decline": "Decline",
     "accept": "Accept",
     "tosTitle": "Terms of Service",
-    "tosSubtitle": "You must agree to the terms of service to use this product."
+    "tosSubtitle": "You must agree to the terms of service to use this product.",
+    "trialExpiredLn1" : "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2" : "You may need to disable pop-up blocker to see the request new license tab."
   }
 }

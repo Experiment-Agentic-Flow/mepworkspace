@@ -2,8 +2,8 @@ import { EstimatingEntity } from './TwineRec'
 import { Estimate } from './Estimate'
 import { EstimateItem } from './EstimateItem'
 //import { WbsItem, WbsItemFlags} from './WbsItem'
-import { WbsItemLike as WbsItem} from './WbsLike';
-import { WbsTypeFlags} from './WbsTypeFlags';
+import { WbsItemLike as WbsItem } from './WbsLike';
+import { WbsTypeFlags } from './WbsTypeFlags';
 
 import { FieldInfo, FieldValueRec } from '../field/FieldInfo'
 import { EstimateFieldsLoader } from './EstimateFieldsLoader'
@@ -24,10 +24,14 @@ export class WbsTypeBase extends EstimatingEntity {
     unassignedWbsItemName: string;
 
     parentWbsTypeId: string; // if this is a hierachical WBS
+
+    get title(): string {
+        return `${this.code || ''} ${this.name || ''}`.trim();
+    }
 }
 
 
-export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent{
+export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent {
     static typeId = TypeId.WbsType;
     static typeDisplayName = "Wbs Type";  // nomenclature
     //static serverRoute = "estimating/estimatewbstypes";
@@ -59,7 +63,7 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
         this.wbsItems = new RepositoryById<WbsItem>(wi => this.addWbsItem(this, wi), undefined);
 
         if (this.unassignedWbsItemName == undefined)
-           this.unassignedWbsItemName = "(unassigned)"; // TODO: we expect this will actually be coming from the Db or TODO: LOC
+            this.unassignedWbsItemName = "(unassigned)"; // TODO: we expect this will actually be coming from the Db or TODO: LOC
         this._wbsItemFields = undefined;
         this._unassignedWbsItem = undefined;
         //if (this.order == 0)
@@ -143,19 +147,19 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
                 this[key] = defaultWbsType[key];
         });
     }
-    
+
 
     public getAllChildren(typeId: string): WbsItem[] {
         return typeId == TypeId.WbsItem ? this.wbsItems.getAll() : [];
     }
 
-/*
-    static createBlankItem(estimate: Estimate, parentOpt?: EstimatingEntity): EstimatingEntity {
-        const wbsType = new WbsType(estimate, estimate.getNextNewRecordId(), "(new wbs type)", "", 0);  // TODO: nomenclature
-        estimate.setWbsType(wbsType);
-        return wbsType;
-    }
-*/
+    /*
+        static createBlankItem(estimate: Estimate, parentOpt?: EstimatingEntity): EstimatingEntity {
+            const wbsType = new WbsType(estimate, estimate.getNextNewRecordId(), "(new wbs type)", "", 0);  // TODO: nomenclature
+            estimate.setWbsType(wbsType);
+            return wbsType;
+        }
+    */
 
     // Does this record satisfy the rules that would allow it to be created in the DB?  If not,
     // then this record will go in a "pending" list and will get created when it is no longer incomplete
@@ -172,7 +176,7 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
     //     return WbsType.serverRoute;
     // }
 
-    get isKeyType(): boolean  {
+    get isKeyType(): boolean {
         return (this.wbsTypeFlags & WbsTypeFlags.IsDefaultWbsType) != 0;
     }
 
@@ -295,7 +299,7 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
         return (this.wbsTypeFlags & WbsTypeFlags.NoCodeField) == 0;
     }
 
-    set wbsItemsHaveCodes(value: boolean)  {
+    set wbsItemsHaveCodes(value: boolean) {
         let noCode = !value;
         if (noCode)
             this.wbsTypeFlags |= WbsTypeFlags.NoCodeField;

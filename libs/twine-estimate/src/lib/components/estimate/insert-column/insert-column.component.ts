@@ -1,8 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { InsertEstimateItemColumn, InsertColumnCategory, KnownCategory } from '../../../models/estimate-model';
+import { InsertEstimateItemColumn, InsertColumnCategory, KnownCategory, SEARCH_TEXT_MIN_LENGTH } from '../../../models/estimate-model';
 import { ViewState } from '../view/ViewState';
 import * as $ from "jquery";
 import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode } from '../field-list/field-list.model';
+import { TextInputLogic } from '@hcworkspace/twine-libraries';
 
 @Component({
   selector: 'hcworkspace-insert-column',
@@ -24,10 +25,14 @@ export class InsertColumnComponent implements OnInit {
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedIds: string[];
 
+  searchTextLogic: TextInputLogic = new TextInputLogic();
+  searchTextMinLength: number = SEARCH_TEXT_MIN_LENGTH;
+
   ngOnInit() {
   }
 
   init() {
+    this.searchTextLogic.setInitialValue('');
     let knownCategories = ['', KnownCategory.visibleColumns().title, KnownCategory.wbsType().title]
     this.allcolumns = [...this._viewState.insertColumns.sort((c1, c2) => {
       let index1 = knownCategories.indexOf((c1.category || '').trim());
