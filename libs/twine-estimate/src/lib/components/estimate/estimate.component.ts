@@ -181,6 +181,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((params: Params) => {
         this.takeoffLoading = true;
+        this.viewStatePreMep.clearGridRows();        
         let estimateId = params['estimateId'];
         this.estimatesFacade.selectEstimate(estimateId);
         this.estimateItemsFacade.selectEstimateItems(estimateId);
