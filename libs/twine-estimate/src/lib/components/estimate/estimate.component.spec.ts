@@ -26,6 +26,7 @@ import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWr
 //import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { FieldListComponent } from './field-list/field-list.component';
+import { SearchPipe } from './pipes/search.pipe';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -136,7 +137,7 @@ describe('EstimateComponent', () => {
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent],
+        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe],
       providers: [
         { provide: Store },
         {

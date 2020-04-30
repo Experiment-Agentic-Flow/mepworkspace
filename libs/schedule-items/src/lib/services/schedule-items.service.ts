@@ -38,7 +38,7 @@ export class ScheduleItemsService {
     return this.httpClient.post<ScheduleItemType>(this.config.scheduleItemsURI + '/addscheduleitemtype', scheduleItemType);
   }
 
-  deleteScheduleItem(scheduleItemId: string, picklistId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.config.scheduleItemsURI + '/deletescheduleitem/' + scheduleItemId +'/'+picklistId);
+  deleteScheduleItem(scheduleItemId: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(this.config.scheduleItemsURI + '/deletescheduleitem/' + scheduleItemId);
   }
 }
