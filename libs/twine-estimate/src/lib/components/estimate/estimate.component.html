@@ -14,10 +14,19 @@
           (onButton)="showEstimateAddItemPopup()"></primary-button>
       </div>
       <div class="col-auto pl-4 pr-3" style="font-size:24px">
-        <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;"></i>
+        <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;" tabindex="0" 
+          (click)="deleteRows()" (keyup)="onKeyUpDelete($event)"></i>
       </div>
       <div class="col-auto" style="font-size:24px">
-        <i ngClass="ticons ticons-filter" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
+        <i ngClass="ticons ticons-filter" (click)="filterClicked()" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
+      </div>
+      <!-- TODO: Bring back twine-menu from old TWINE -->
+      <div class="col-auto pr-3" style="font-size:24px" (click)="copyRows()">
+        <i ngClass="ticons ticons-content_copy" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
+      </div>
+      <div class="col-auto pr-3" style="font-size:24px" (click)="pasteRows()">
+        <!-- TODO: Enable paste by copiedItemIds -->
+        <i ngClass="ticons ticons-content_paste" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
     </div>
 
@@ -37,21 +46,26 @@
 
         <!-- Estimate grid -->
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
-        <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
+        <!-- <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
           (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="true">
-          <wj-flex-grid-column *ngFor="let column of _viewState.estimateColumns; let i = index;"
-            [visible]="!column.hidden" [isReadOnly]="column.readonly" [binding]="column?.binding"
-            [maxLength]="column?.maxLength" [header]="column.headerName" [allowSorting]="column.allowSorting"
+          [autoRowHeights]="true"> -->
+
+        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)" [autoRowHeights]="false"
+          [allowDelete]="true" [autoRowHeights]="true" [selectionMode]="selectionMode"
+          (deletingRow)="onDeletingRow()" (deletedRow)="onDeletedRow($event)" (keyup)="onKeyUpGrid($event)">
+
+          <wj-flex-grid-column *ngFor="let column of estimateColumns; let i = index;"
+            [visible]="!column.hidden" [isReadOnly]="column.readonly"
+            [maxLength]="column?.maxLength" [header]="column.headerName" [allowSorting]="false"
             [allowDragging]="column.allowDragging" [width]="column.width" [maxWidth]="column.maxWidth"
-            [inputType]="column?.inputType">
+            [wordWrap]="false">
 
             <!-- Column headers -->
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
               <div class="row align-items-center" [id]="'header' + column.binding"
                 (mouseenter)="onMouseEnterColumnHeader(column.binding)"
                 (mouseleave)="onMouseLeaveColumnHeader(column.binding)">
-                <div *ngIf="i>0 && _viewState.estimateColumns[i-1]?.hidden" [id]="column.binding + 'unhideleft'"
+                <div *ngIf="i>0 && estimateColumns[i-1]?.hidden" [id]="column.binding + 'unhideleft'"
                   [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)"
                   (mouseenter)="column.allowSorting=false">
@@ -63,7 +77,7 @@
                   'text-align': column?.headerTextAlign, 
                   'cursor': (column?.disabledColumn ? 'pointer' : 'default'), 
                   'padding-left': (column?.headerTextAlign === 'left' ? '7px' : '0px'),
-                  'width': 'calc(100% - ' + (26 + (_viewState.currentSort[column.binding]!=undefined ? 10 : 0) + ((i > 0 && (_viewState.estimateColumns[i-1]?.hidden || _viewState.estimateColumns[i+1]?.hidden)) ? 8 : 0) + 'px')}">
+                  'width': 'calc(100% - ' + (26 + (_viewState.currentSort[column.binding]!=undefined ? 10 : 0) + ((i > 0 && (estimateColumns[i-1]?.hidden || estimateColumns[i+1]?.hidden)) ? 8 : 0) + 'px')}">
                   {{ column?.headerName }}
                 </div>
                 <div class="col-auto" *ngIf="_viewState.currentSort[column.binding]!=undefined" style="width: 10px;">
@@ -75,7 +89,7 @@
                   <mat-icon *ngIf="isHovering(column.binding)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
-                <div [id]="column.binding + 'unhideright'" *ngIf="i>0 && _viewState.estimateColumns[i+1]?.hidden"
+                <div [id]="column.binding + 'unhideright'" *ngIf="i>0 && estimateColumns[i+1]?.hidden"
                   (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;"
                   (mouseenter)="column.allowSorting=false">
@@ -89,15 +103,15 @@
               <div class="row" [id]="'cell' + column.binding">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
                   [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
-                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : (item['id'] !== ''? item[column.binding] : '') }}
+                  {{getFormattedGridText(cell.row, column)}}
                 </div>
               </div>
             </ng-template>
 
             <!-- Column footer -->
-            <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-              <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
                 <!-- Footer types: pair, single, and empty -->
+            <!-- <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
+              <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
                 <ng-container [ngSwitch]="column.footer.type">
                   <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
                     <span [ngStyle]="column.footer.value.style">{{column.footer.value.text}}</span>
@@ -109,7 +123,18 @@
                   </ng-container>
                 </ng-container>
               </div>
-            </ng-template>
+            </ng-template> -->
+
+             <!-- Column footer -->
+             <!-- just using basic display like oldtwine for now -->             
+              <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
+             <div class="row" [id]="'cell' + column.binding">
+                <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
+                  [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
+                  {{getFormattedGridFooterText(cell.row, column)}}
+                </div>
+              </div>
+            </ng-template>            
 
           </wj-flex-grid-column>
           <!-- Grid top left arow dropdown -->
@@ -126,8 +151,8 @@
             </div>
           </ng-template>
           <!-- Grid row headers -->
-          <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'">
-            <div style="background: white;"></div>
+          <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != null">
+            <div style.width="40px" (click)="toggleCollapseExpand(cell.row)" style="font-weight: bold">{{getRowHeaderText(cell.row)}}</div>
           </ng-template>
 
         </wj-flex-grid>
