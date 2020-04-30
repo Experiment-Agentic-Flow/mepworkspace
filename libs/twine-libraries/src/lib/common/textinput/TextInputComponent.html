@@ -2,14 +2,22 @@
     [isCssMedium]="isCssMedium" [alwaysShowLabel]="alwaysShowLabel"></input-label>
 <div id="{{id}}Bar" [style.height]="divHeight"
     [ngClass]="[isCssMedium?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
-    [style.border-bottom]="liveBorderBottom" [style.background-color]="liveBackgroundColor" [style.color]="liveColor" [style.width]="divWidth">
+    [style.border-bottom]="liveBorderBottom" [style.background-color]="liveBackgroundColor" [style.color]="liveColor"
+    [style.width]="divWidth">
     <div *ngIf="icon" [ngClass]="[(isSvgIcon)?'svgsize-small':'svg-size', (isSvgAlign)?'svg-align': '']">
         <mat-icon inline="true" [svgIcon]="iconIsMaterial ? null : icon" attr.aria-label="Icon">
             {{iconIsMaterial ? icon : ''}}</mat-icon>
     </div>
-    <div *ngIf="!icon" style="width: 6px; height: 100%;">&nbsp;</div>
+    <ng-container *ngIf="!icon">
+        <div *ngIf="leftIcon" class="d-flex align-items-center"
+            [ngStyle]="{'font-size': leftIconFontSize + 'px', 'height': '100%'}">
+            <i class="ticons ticons-{{leftIcon}}"></i>
+        </div>
+        <div style="width: 6px; height: 100%;">&nbsp;</div>
+    </ng-container>
     <!-- focusout is better than blur since it can bubble up -->
-    <input #input [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'', 'placeholder-text']"
+    <input #input
+        [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'', 'placeholder-text']"
         [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder"
         [disabled]="disabled" [title]="title" [readonly]="isReadOnly" (keydown)="onKeyDown($event)"
         (keyup)="onKeyUp($event)" (click)="onFocus()" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"
