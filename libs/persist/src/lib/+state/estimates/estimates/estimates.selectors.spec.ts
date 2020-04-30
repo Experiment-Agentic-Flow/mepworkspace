@@ -270,7 +270,7 @@ describe('Estimates Selectors', () => {
       expect(result).toBe(LaborUnits.TrimbleLabor);
     })
 
-    it('getIsFinalPricingLoaded() should return the true for a specified estimate', () => {
+    it('getIsFinalPricingLoaded() return true when the final pricing has been set on an estimate', () => {
       const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
       const result = isFinalPricingLoaded('PRODUCT-AAA');
       expect(result).toEqual(true);

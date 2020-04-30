@@ -65,6 +65,9 @@ describe('ViewComponent', () => {
       get loaded$() { return of(); },
       get allEstimates$() { return of([]); },
       get currentStatus$() { return of() },
+
+      get isFinalPricingLoaded$() {return of()},
+
       setEstimateCreatePopupVisibleStatus: () => {},
       setEstimateEditPopupVisibleStatus: () => {},
       setEstimateDuplicatePopupVisibleStatus: () => {},
@@ -620,15 +623,13 @@ describe('ViewComponent', () => {
 
     fixture = TestBed.createComponent(ViewComponent);
     component = fixture.componentInstance;
-    component.estimateViewModel = <any>{
-      id: '15555',
-      status: 'Won'
-    };
+    component.editedEstimateId = '15555';
+
     fixture.detectChanges();
 
-    component.onFinalPricingClick(component.estimateViewModel.id);
+    component.onFinalPricingClick(component.editedEstimateId);
 
-    expect(selectEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel.id);
+    expect(selectEstimateSpy).toHaveBeenCalledWith(component.editedEstimateId);
     expect(routerSpy).toHaveBeenCalledWith("/closeout");
   });
 });
