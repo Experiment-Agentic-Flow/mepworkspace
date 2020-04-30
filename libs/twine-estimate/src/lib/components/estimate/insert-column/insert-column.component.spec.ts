@@ -6,6 +6,9 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ViewState } from '../view/ViewState';
 import { InsertEstimateItemColumn, KnownCategory } from '../../../models/estimate-model';
 import { FieldListComponent } from '../field-list/field-list.component';
+import { SearchPipe } from '../pipes/search.pipe';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('InsertColumnComponent', () => {
   let component: InsertColumnComponent;
@@ -14,10 +17,12 @@ describe('InsertColumnComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [InsertColumnComponent, FieldListComponent],
+      declarations: [InsertColumnComponent, FieldListComponent, SearchPipe],
       imports: [
         RouterTestingModule,
-        TwineCommonModule
+        TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
       ]
     })
       .compileComponents();
@@ -28,7 +33,7 @@ describe('InsertColumnComponent', () => {
     component = fixture.componentInstance;
     viewState = TestBed.get(ViewState) as ViewState;
     viewState.init();
-    viewState.refreshDetailsByView();
+    //viewState.refreshDetailsByView();
     viewState.insertColumns.push(
       ...[
         new InsertEstimateItemColumn({ category: 'Labor Fields', binding: 'costType.rate.2' }, true),
