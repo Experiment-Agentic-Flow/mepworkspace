@@ -18,6 +18,7 @@ export class TakeoffListsPage {
   takeoffListsGridView = browser.element(by.id('takeoffLists'));
   takeoffListsGrid = this.takeoffListsGridView.element(by.id('gridItems'));
   allTakeoffLists = this.takeoffListsGrid.all(by.css('[class^="grid-item grid-item-card"]'));
+  createTakeoffListPopUp = browser.element(by.css('[class^="dx-overlay-content dx-popup-normal"]'));
   private getRequiredTakeoffListCard(requiredTakeoffList: TakeoffLists): ElementFinder { return browser.element(by.css('[data-test-item-text="' + requiredTakeoffList + '"]')); }
 
   async clickTakeoffList(requiredTakeoffList: TakeoffLists): Promise<void> {
