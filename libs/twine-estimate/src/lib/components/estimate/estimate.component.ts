@@ -666,11 +666,10 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
       this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
       EstimateDataSource.deleteEstimateItemsByIds(this.estimate, this.clipboard.rowItemIds);
-      // Refresh grid to add dummies if needed
-      this._viewState.viewStatePreMep.refreshGrid();
     }
   }
 
+  // May not need these two
   onDeletingRow(): boolean {
     this.clipboard.rememberRows(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
     return true;
