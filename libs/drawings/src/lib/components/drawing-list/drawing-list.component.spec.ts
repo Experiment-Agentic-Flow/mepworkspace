@@ -10,7 +10,7 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 
 describe('DrawingListComponent', () => {
 
@@ -183,6 +183,9 @@ describe('DrawingListComponent', () => {
 
     describe('delete drawing', () => {
         it('should display an info dialog informing the user when the drawing can\'t be deleted.', fakeAsync(() => {
+            const translocoService: TranslocoService = TestBed.get(TranslocoService);
+            const translocoSpy = spyOn(translocoService, 'translate');
+
             const stateService: StateService = TestBed.get(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
@@ -192,8 +195,10 @@ describe('DrawingListComponent', () => {
             flush();
 
             expect(alertSpy).toHaveBeenCalledWith(
-                'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
-                'Remove Drawing');
+              translocoService.translate('drawings.cannotDeleteMessage'),
+              translocoService.translate('drawings.removeDrawing'));
+
+            expect(translocoSpy).toHaveBeenCalledTimes(4);
         }));
 
         it('should NOT display confirmation if the drawing can\'t be deleted.', fakeAsync(() => {
@@ -237,7 +242,7 @@ describe('DrawingListComponent', () => {
             stateService.canDeleteDrawing = () => of(true);
 
             spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
-            const drawingsFacade = TestBed.get(DrawingsFacade)
+            const drawingsFacade = TestBed.get(DrawingsFacade);
 
             const deleteDrawingSpy = spyOn(drawingsFacade, 'deleteDrawing');
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
@@ -251,7 +256,7 @@ describe('DrawingListComponent', () => {
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
 
             spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(false); } });
-            const drawingFacadeStub = TestBed.get(DrawingsFacade)
+            const drawingFacadeStub = TestBed.get(DrawingsFacade);
 
             const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
             subject.deleteDrawing(drawingModel);
