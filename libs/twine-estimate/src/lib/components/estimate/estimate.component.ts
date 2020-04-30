@@ -666,6 +666,8 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
       this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
       EstimateDataSource.deleteEstimateItemsByIds(this.estimate, this.clipboard.rowItemIds);
+      // Refresh grid to add dummies if needed
+      this._viewState.viewStatePreMep.refreshGrid();
     }
   }
 
