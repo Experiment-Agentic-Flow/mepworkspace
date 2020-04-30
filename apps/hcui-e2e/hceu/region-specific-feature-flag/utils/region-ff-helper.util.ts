@@ -18,23 +18,19 @@ export async function verifyRegionSupportFfFunctionality(region: string): Promis
   await createEstimatePopUpPage.cancelEstimate();
 }
 
-export async function verifyMCAAFlag(ff: string,region: string): Promise<void> {
+export async function verifyMCAAFlag(region: string): Promise<void> {
   const honeycombIndexPage = new HoneycombIndexPage();
   const userSettingsPage = new UserSettingsPage();
   await honeycombIndexPage.clickUserSettingsButton();
-  if (ff === 'UK') {
+  if (region === 'United Kingdom') {
     expect(await userSettingsPage.isMcaaTokenButtonDisplayed()).toBe(false);
   }
-  else if ((ff === 'US')&& (region==='United States'||region==='Canada')) {
+  else if (region==='United States'||region==='Canada') {
     expect(await userSettingsPage.isMcaaTokenButtonDisplayed()).toBe(true);
-  }
-  else if ((ff === 'US')&& (region==='United Kingdom')) {
-    expect(await userSettingsPage.isMcaaTokenButtonDisplayed()).toBe(false);
   }
 }
 
-export async function verifyLicenseFlag(ff: string, region: string): Promise<void> {
-  if (ff === 'UK') {
+export async function verifyLicenseFlag(region: string): Promise<void> {
     if (region === 'United Kingdom') {
       expect(await getUKLicenseFlag()).toBe(true);
       expect(await getMcaaLicenseFlag()).toBe(false);
@@ -43,16 +39,6 @@ export async function verifyLicenseFlag(ff: string, region: string): Promise<voi
       expect(await getUKLicenseFlag()).toBe(false);
       expect(await getMcaaLicenseFlag()).toBe(true);
     }
-  }
-  if (ff === 'US') {
-    if (region === 'United States' || region === 'Canada') {
-      expect(await getUKLicenseFlag()).toBe(false);
-      expect(await getMcaaLicenseFlag()).toBe(true);
-    }
-    else if (region === 'United Kingdom') {
-      expect(await getUKLicenseFlag()).toBe(true);
-      expect(await getMcaaLicenseFlag()).toBe(false);
-    }
-  }
 }
+
 

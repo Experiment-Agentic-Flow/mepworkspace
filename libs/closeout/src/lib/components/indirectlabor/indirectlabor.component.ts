@@ -29,6 +29,7 @@ export class IndirectlaborComponent {
       // Need a strategy to handle concurrent updates.
       updatedPayload.indirectLaborCrewItemList.forEach(latest => {
         this.gridService.applyHotUpdate(latest.id, (current) => {
+          current.hourlyCost = latest.hourlyCost;
           current.total = latest.total;
           return current;
         });

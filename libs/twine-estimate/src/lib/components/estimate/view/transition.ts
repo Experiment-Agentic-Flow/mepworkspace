@@ -1,0 +1,299 @@
+
+import { EstimateItem } from "../spreadsheet/data/EstimateItem";
+import { CostType } from "../spreadsheet/data/CostType";
+import { CostItem } from "../spreadsheet/data/CostItem";
+import { WbsType } from "../spreadsheet/data/WbsType";
+import { WbsItem } from "../spreadsheet/data/WbsItem";
+import { Estimate } from "../spreadsheet/data/Estimate";
+import { EstimateLoader } from "../spreadsheet/services/EstimateLoader";
+import { EstimateFieldsLoader } from "../spreadsheet/data/EstimateFieldsLoader";
+import { EstimateFieldInfoTemplates } from "../spreadsheet/data/EstimateFieldInfoTemplates";
+import { ViewState as ViewStatePreMep } from "../spreadsheet/view/ViewState";
+import { ViewState } from "./ViewState";
+import { EstimateDataSource, EstimateDataSourceParts } from "../spreadsheet/data/EstimateDataSource";
+import { WbsDto as WbsItemDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
+
+import { DefaultTwineViews } from "../spreadsheet/view/DefaultTwineViews";
+import { ViewInfoType, ViewInfoKeys } from "../spreadsheet/view/ViewInfo";
+import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
+import { FieldInfo } from "../spreadsheet/field/FieldInfo";
+import { FieldPath } from "../spreadsheet/field/FieldPath";
+import { TestPlace } from "../spreadsheet/data/testplace";
+import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
+import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
+import { ViewRow } from "../spreadsheet/view/ViewRow";
+
+//=DVR===================
+//  This class is basically tasked with waiting for the arrival of all the parts needed 
+//  displaying the grid with estimate items.  The s parts are all coming in from different facades and 
+//  we have to wait for all of them before we kick of displaying data. 
+// 
+//  NOTE: ithis is a bit messy at the momeent.  This will be reorganized!
+//
+
+export class Transition {
+    private _estimate: Estimate;
+    private allFields: FieldInfo[] = [];
+    private estimateViewManager: EstimateViewManager;
+
+    private wbsTypeDtos: WbsTypeDto[];
+    private costTypeDtos: CostTypeDto[];
+    private wbsItemDtos: WbsItemDto[];
+
+    constructor(public _viewState: ViewState,
+        public viewStatePreMep: ViewStatePreMep,
+
+        public estimateLoader: EstimateLoader,
+        public viewInfoLoader: ViewInfoLoader) {
+
+        this.estimateViewManager = new EstimateViewManager(undefined);
+
+        this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
+        this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
+        this.estimateViewManager.fieldChangeCheckerRequiresRetotal = EstimateItem.fieldChangeRequiresRecalc;
+        this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
+        this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
+        this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
+
+    }
+
+    public estimateDataSourceParts = new EstimateDataSourceParts();
+
+    initialize() {
+        // lets gets some fields loaded, will reload when we have costtypes or wbstypes yet
+        this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, [], []);
+
+        this._viewState.viewRecFieldInfos = this.allFields;
+        this.viewStatePreMep.viewRecFieldInfos = this.allFields;
+
+        this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, []);
+
+        this.estimateDataSourceParts = new EstimateDataSourceParts();
+        this.estimateDataSourceParts.estimateItems = undefined;
+        this.estimateDataSourceParts.estimateItems = undefined;
+        this.estimateDataSourceParts.wbsItems = undefined;
+        this.estimateDataSourceParts.costTypes = undefined;
+        this.estimateDataSourceParts.systemWbsTypes = undefined;
+
+
+
+    }
+
+    public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) {
+        if (estimateItems.length == 0)
+            return;    
+        
+        estimate.repairEstimateItemsOrder(estimateItems);
+      
+        // add the items to the estimate view model
+        if (alreadyWiredUp)
+            estimateItems.forEach(ei => estimate.estimateItems.add(ei));
+        else
+            EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+        
+        this.viewStatePreMep.gridDataHasChanged();
+
+        // infoem the view state.  This will case the new view to be built using the records in the estimate and 
+        //this.viewStatePreMep.setViewRecsImmediate("EstimateItem", this.estimate.estimateItems.getAll(), EstimateItemGroupRow.factory);
+        this.viewStatePreMep.refreshGrid((rows: ViewRow[]) => {
+
+            // try to set the focus on the takeoff column of the first row that was added
+            // TODO: this needs work
+            let rowIndex = this.viewStatePreMep.viewTable.getRowIndexFromId(estimateItems[0].id);
+            let col = this.viewStatePreMep.viewRecFieldInfos.firstOrDefault(f => f.fieldName == EstimateItem.nameof("takeoffQuantity"));
+            let colIndex = 0;
+            if (col)
+                colIndex = this.viewStatePreMep.viewRecFieldInfos.indexOf(col);
+        
+            if (rowIndex >= 0 && colIndex >= 0)
+                this.viewStatePreMep.setSelection(rowIndex, colIndex);
+        });
+    }
+
+
+    set estimate(value: Estimate) {
+        this._estimate = value;
+        this.estimatePartAdded();
+        //this.estimateDataSourceParts.estimateItems = undefined;
+    }
+
+    get estimate(): Estimate {
+        return this._estimate;
+    }
+
+    private totalingFieldNames(costTypes: CostType[]): string[] {
+        //let costTypes: CostType[] = this.estimateDataSourceParts.costTypes;
+        let fieldNames: string[] = [];
+
+        fieldNames.push(FieldPath.nameof<EstimateItem>("total"));
+        fieldNames.push(FieldPath.nameof<EstimateItem>("grossTotal"));
+
+        costTypes.forEach(ct => {
+            let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
+            if (ct.costTypeFlags & CostTypeFlags.QuantityIsTotalizable)
+                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
+        });
+
+        return fieldNames;
+    }
+
+
+    public estimatePartAdded() {
+        try {
+            // is everybody here yet?
+            if (this.estimate &&
+                this.estimateDataSourceParts.estimateItems &&
+                this.wbsItemDtos &&
+                this.costTypeDtos &&
+                this.wbsTypeDtos) {
+
+                this.viewStatePreMep.clearGridRows();
+                setTimeout(() => {
+
+                    this.estimateDataSourceParts.costTypes = this.getCostTypes();
+                    this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
+                    this.estimateDataSourceParts.wbsItems = this.getWbsItems();
+
+                    if (this.estimate.name == "mock estimate")
+                        EstimateDataSource.buildMockEstimate(this.estimate);
+                    else
+                        this.estimateLoader.loadMongo(this.estimate, this.estimateDataSourceParts);
+            
+                    this.estimate.repairEstimateItemsOrder(this.estimate.estimateItems.getAll());
+
+                    // now that we have an estimate, we can finalize the viewManager
+                    this.estimateViewManager.estimate = this._estimate;
+                    this.estimateViewManager.viewRecParent = this._estimate;
+                    this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(this._estimate.costTypes.getAll());
+
+                    this.viewStatePreMep.gridDataHasChanged();
+                    this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, this.estimate.costTypes.getAll(),this.estimate.wbsTypes.getAll());
+                    //Comments below line cost type views having some problem. will revisit later.
+                    //this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItemsBasedInsertStory, this.estimate.costTypes.getAll(), (this.estimate.wbsTypes.getAll() || []).filter(wt => wt.parentWbsTypeId != null));
+                    //this.allFields.forEach(f => console.log(JSON.stringify(f)));
+
+                    this._viewState.viewRecFieldInfos = this.allFields;
+                    this.viewStatePreMep.viewRecFieldInfos = this.allFields;
+
+
+                    this.viewStatePreMep.viewRecManager = this.estimateViewManager;
+
+                    let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
+                    this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
+
+                    let viewInfo = this.viewStatePreMep.getViewInfo();
+                    if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
+                        this.viewStatePreMep.setViewInfoByNameAndType(viewInfo.name, viewInfo.type);
+
+                        // hang in on to this for a while longer
+                        this._viewState.refreshColumns();
+
+                    }
+
+                    // for the next go around
+                    this.estimateDataSourceParts.estimateItems = undefined;
+                    this.estimate = undefined;
+                }, 0);
+            }
+        }
+        catch (error) {
+            //alert("oops: estimatePartAdded: " + JSON.stringify(error));
+        }
+    }
+
+    setEstimateItems(items: EstimateItem[]) {
+        this.estimateDataSourceParts.estimateItems = items;
+        this.estimatePartAdded();
+    }
+
+    setWbsTypes(items: WbsTypeDto[]) {
+        this.wbsTypeDtos = items;
+        this.estimatePartAdded();
+    }
+
+    getWbsTypes(): WbsType[] {
+        let wbsTypes: WbsType[] = [];
+
+        if (this.wbsTypeDtos) {
+            try {
+                this.wbsTypeDtos.forEach(wt => {
+                    let wbsType = new WbsType(this.estimate.id, wt.id, wt.name, wt.code, 0, wt.parentWorkBreakDownTypeId);
+                    wbsType.defaultObjectKeys().forEach(key => {
+                        if (wbsType[key] == undefined && wt[key] != undefined)
+                            wbsType[key] = wt[key];
+                    });
+                    wbsTypes.push(wbsType);
+
+                });
+
+            } catch (error) {
+                //alert("oops: setWbsTypes: " + JSON.stringify(error));
+            }
+        }
+
+        return wbsTypes;
+    }
+
+    setWbsItems(wbsItemDtos: WbsItemDto[]) {
+        this.wbsItemDtos = wbsItemDtos;
+        this.estimatePartAdded();
+    }
+
+    getWbsItems(): WbsItem[] {
+        let wbsItems: WbsItem[] = [];
+
+        if (this.wbsItemDtos) {
+            try {
+                this.wbsItemDtos.forEach(wi => {
+                    let wbsItem = new WbsItem(this.estimate.id, wi.id, wi.name, wi.workBreakDownTypeId, wi.parentWorkBreakDownId);
+                    wbsItem.defaultObjectKeys().forEach(key => {
+                        if (wbsItem[key] == undefined && wi[key] != undefined)
+                            wbsItem[key] = wi[key];
+                    });
+
+                    wbsItems.push(wbsItem);
+                });
+
+            } catch (error) {
+                //alert("oops: setWbsItems: " + JSON.stringify(error));
+            }
+        }
+
+        return wbsItems;
+
+    }
+
+    setCostTypes(items: CostTypeDto[]) {
+        this.costTypeDtos = items;
+        this.estimatePartAdded();
+    }
+
+    getCostTypes(): CostType[] {
+
+        let costTypes: CostType[] = [];
+        if (this.costTypeDtos)
+            try {
+                this.costTypeDtos.forEach(ct => {
+                    let costType = new CostType(this.estimate.id, ct.id, ct.name, ct.code);
+                    costType.defaultObjectKeys().forEach(key => {
+                        if (costType[key] == undefined && ct[key] != undefined)
+                            costType[key] = ct[key];
+                    });
+
+                    costTypes.push(costType);
+
+                });
+
+            } catch (error) {
+                //alert("oops: setCostTypes:" + JSON.stringify(error));
+            }
+
+        return costTypes;
+    }
+
+}
