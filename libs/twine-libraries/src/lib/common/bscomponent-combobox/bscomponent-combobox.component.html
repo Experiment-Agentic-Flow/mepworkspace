@@ -72,7 +72,7 @@
             <span class="dropdown-text  mr-1">TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
           </div>
 
-          <li id="{{item.key}}-view" tabindex="-1" *ngIf="!useTemplate && isExpanded" class="dropdown-Row">
+          <li id="{{item?.key}}-view" tabindex="-1" *ngIf="!useTemplate && isExpanded" class="dropdown-Row">
             <!-- Default implementation -->
             <ng-container *ngFor="let item of visibleItems;">
               <!-- Combo item doesn't have url for router link -->
