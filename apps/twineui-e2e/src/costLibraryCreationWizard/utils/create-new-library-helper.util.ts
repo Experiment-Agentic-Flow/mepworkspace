@@ -5,11 +5,13 @@ import { browser } from "protractor";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { get } from "https";
+import { CreateCLItems } from "../../itemsPage/utils/create-new-cl-items-with-cost-and-wbs-info-helper.util";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
 const costTypeTablePage = new CostTypeTablePage();
 const itemsPage = new ItemsPage();
+const createCLItems = new CreateCLItems();
 
 export class CreateNewLibraryUtil {
 
@@ -48,12 +50,19 @@ export class CreateNewLibraryUtil {
     await itemsPage.clickBreadCrumb();
   };
 
-
   public async createNewLibraryWithUserDefinedWBS(wbsName: string = WBSGlobals.wbsName) {
     await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.enterCostLibraryname();
     await costLibraryCreationPage.getCostLibraryName();
     await costLibraryCreationPage.selectDeselectDesiredWBSChip(wbsName);
     await costLibraryCreationPage.clickCostLibraryCreateButton();
+  };
+
+  public async createWithNewCLWithCLItems(wbsName: string = WBSGlobals.wbsName, totalNoOfLevelsApplied: number = 3, leastLevelWBSTypeDropdownOptionIndex: number, noOfCLItemsToBeAdded: number = 5) {
+    await this.createNewLibraryWithUserDefinedWBS(wbsName)
+    await createCLItems.createCLItemsWithCostAndWBSInfoAssociated(wbsName, totalNoOfLevelsApplied, leastLevelWBSTypeDropdownOptionIndex, noOfCLItemsToBeAdded);
+    await itemsPage.clickGearIcon();
+    await itemsPage.clickLibrarySharingToggle();
+    await itemsPage.clickBreadCrumb();
   };
 }
