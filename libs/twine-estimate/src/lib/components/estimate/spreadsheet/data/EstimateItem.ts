@@ -970,21 +970,28 @@ export class EstimateItem extends EstimateItemBase {
         }
 
         if (recalcGrandTotal) {
-            const costItems = estimateItem.getCostItemsAsArray();
-            let totalPre = Undefined.toValue(estimateItem.total, 0);
-
-            estimateItem.totalUnitCost = 0;
-            estimateItem.total = 0;
-            costItems.forEach(costItem => {
-                estimateItem.totalUnitCost += Undefined.toValue(costItem.unitCost, 0);
-                estimateItem.total += Undefined.toValue(costItem.total, 0);
-            });
-
-            if (estimateItem.total != totalPre)
-                estimateItem.grandTotalChanged(estimateItem.total - totalPre);
+            estimateItem.recalcGrandTotalAndUnitCost(true);
         }
 
+
         return true;
+    }
+        
+    recalcGrandTotalAndUnitCost(updateWbsItems: boolean) {
+        let estimateItem = this;
+        const costItems = estimateItem.getCostItemsAsArray();
+        let totalPre = Undefined.toValue(estimateItem.total, 0);
+
+        estimateItem.totalUnitCost = 0;
+        estimateItem.total = 0;
+        costItems.forEach(costItem => {
+            estimateItem.totalUnitCost += Undefined.toValue(costItem.unitCost, 0);
+            estimateItem.total += Undefined.toValue(costItem.total, 0);
+        });
+
+        if (updateWbsItems && estimateItem.total != totalPre) {
+            estimateItem.grandTotalChanged(estimateItem.total - totalPre);
+        }
     }
 
     // This is a list of all the fields that total on estimateItems.  It gets built the first time
