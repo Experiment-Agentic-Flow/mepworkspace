@@ -1180,21 +1180,44 @@ describe('NewestimateComponent', () => {
     });
   });
 
-  it('should set CHF Currency when CH Feature Flag is set on Form Submit', () => {
+  it('should set CHF Currency, MetricScale and TrimbleLabor when CH Feature Flag is set on Form Submit', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isUkLicense$ = of(false);
     stateServiceStub.isCHLicense$ = of(true);
 
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges();
-
     component.estimateViewModel = new EstimateViewModel('swissUser');
     component.estimateViewModel.name = 'swissEstimate';
     component.estimateViewModel.estimateid ='testEstimateId';
-    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.estimateForm = <any>{ instance: { itemOption() { }, resetValues() { }, validate() { return { isValid: true } } } };
+
+    fixture.detectChanges();
 
     component.onFormSubmit({ preventDefault: function () { } });
 
     expect(component.estimateViewModel.currency).toEqual(Currency.CHF);
+    expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
+    expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.TrimbleLabor);
+  });
+
+
+  it('should not show Labour Units and Measurement Units option for CH license', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isUkLicense$ = of(false);
+    stateServiceStub.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        itemOption: jasmine.createSpy('itemOption')
+      }
+    }
+    fixture.detectChanges();
+
+    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(2);
+    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
+    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("measurementSystem", "visible", false);
   });
 });
