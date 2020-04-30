@@ -14,8 +14,8 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { CloseoutEffects } from './closeout.effects';
 import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from './services/closeout.service';
-import { LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated, UpdateSubContractorsPricingModel, SubContractorUpdated } from './closeout.actions';
-import { RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated, UpdateSubContractorsPricingModel, SubContractorUpdated, UpdateTotals, FinalPricingTotalsUpdated, UpdateMaterialPricingModel, MaterialPricingUpdated, UpdateLaborPricingModel, LaborPricingUpdated } from './closeout.actions';
+import { RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingPayloadModel, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -39,6 +39,15 @@ describe('CloseoutEffects', () => {
       return of();
     },
     adjustSubContractor() {
+      return of();
+    },
+    updateFinalPricingTotals() {
+      return of();
+    },
+    updateMaterialPricing() {
+      return of();
+    },
+    updateLaborPricing() {
       return of();
     }
   };
@@ -139,6 +148,43 @@ describe('CloseoutEffects', () => {
       actions = hot('-a-|', { a: new UpdateSubContractorsPricingModel(data) });
 
       expect(effects.updateSubContractorsFinalPricing$).toBeObservable( hot('-a-|', { a: new SubContractorUpdated(response) }) );
+    });
+
+    it('should update project totals', () => {
+
+      const data: FinalPricingPayloadModel = <any> {};
+      const response : FinalPricingTOMmodel = {tax: 1, overhead: 1, markup: 1, projectTotal: 1, total: 1};
+
+      const closeoutService = TestBed.get(CloseoutService);
+      spyOn(closeoutService, 'updateFinalPricingTotals').and.returnValue(of(response));
+
+      actions = hot('-a-|', { a: new UpdateTotals(data) });    
+      
+      expect(effects.updateFinalPricingTotals$).toBeObservable( hot('-a-|', { a: new FinalPricingTotalsUpdated(response) }) );
+    });
+
+    it('should update material final pricing', () => {
+
+      const data: MaterialPricingModel = <any> {};
+      const response : FinalPricingTOMmodel = {tax: 1, overhead: 1, markup: 1, projectTotal: 1, total: 1};
+      const closeoutService = TestBed.get(CloseoutService);
+      spyOn(closeoutService, 'updateMaterialPricing').and.returnValue(of(response));
+
+      actions = hot('-a-|', { a: new UpdateMaterialPricingModel(data) });    
+
+      expect(effects.updateMaterialFinalPricing$).toBeObservable( hot('-a-|', { a: new MaterialPricingUpdated(response) }) );
+    });
+
+    it('should update labor final pricing', () => {
+
+      const data: LaborPricingModel = <any> {};
+      const response : FinalPricingTOMmodel = {tax: 1, overhead: 1, markup: 1, projectTotal: 1, total: 1};
+      const closeoutService = TestBed.get(CloseoutService);
+      spyOn(closeoutService, 'updateLaborPricing').and.returnValue(of(response));
+
+      actions = hot('-a-|', { a: new UpdateLaborPricingModel(data) });    
+
+      expect(effects.updateLaborFinalPricing$).toBeObservable( hot('-a-|', { a: new LaborPricingUpdated(response) }) );
     });
 
   })

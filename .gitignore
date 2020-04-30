@@ -76,3 +76,6 @@ apps/twineui-e2e/Retry2/
 apps/twineui-e2e/retryRanTests.bat
 
 apps/twineui-e2e/retryRanTestsTwo.bat
+
+htmlReport.html
+screenshots
