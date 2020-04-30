@@ -89,7 +89,7 @@ export class TwineContextMenu {
     private hittest: HitTestInfo;
     private menu: Menu;
     public gridWrapper: FlexGridUpdatableWrapper;
-    
+
     filter: (commandName: ContextMenuCommand) => boolean;
 
     constructor(
@@ -137,11 +137,6 @@ export class TwineContextMenu {
 
         gridWrapper.grid.hostElement.addEventListener("contextmenu", (e: MouseEvent) => {
             this.hittest = gridWrapper.grid.hitTest(e); // Store it for later use
-
-            if (this.hittest.col === 0) {
-                this.menu.hide();
-                return;
-            }
 
             if (this.hittest.cellType & CellType.Cell) {
                 console.log(format('contextmenu: Cell {row}, {col}, Type={cellType}', this.hittest));

@@ -183,7 +183,11 @@
     "uploaded": "Uploaded",
     "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
-    "continueWithoutDrawings": "Continue without drawings"
+    "continueWithoutDrawings": "Continue without drawings",
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "removeDrawing": "Remove Drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -468,7 +472,8 @@
       "removeDrawing": "Remove Drawing",
       "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
       "removeSavedDrawingFirstPart": "You cannot remove drawing",
-      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
+      "noDrawing": "No Drawings"
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",
