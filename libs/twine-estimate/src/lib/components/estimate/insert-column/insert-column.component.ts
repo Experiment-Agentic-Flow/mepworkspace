@@ -32,6 +32,7 @@ export class InsertColumnComponent implements OnInit {
   }
 
   init() {
+    this.searchTextLogic.setInitialValue('');
     let knownCategories = ['', KnownCategory.visibleColumns().title, KnownCategory.wbsType().title]
     this.allcolumns = [...this._viewState.insertColumns.sort((c1, c2) => {
       let index1 = knownCategories.indexOf((c1.category || '').trim());

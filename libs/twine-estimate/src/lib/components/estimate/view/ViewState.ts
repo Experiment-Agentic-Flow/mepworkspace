@@ -403,7 +403,7 @@ export class ViewState {
 
   onInsertColumn(...insertColumns: InsertEstimateItemColumn[]) {
     if (this.insertColumnIndex > -1 && this.estimateColumns) {
-      insertColumns.forEach(column => { column.disabledColumn = false; /*column.allowSorting = (this.selectedEstimateView != Views.TakeOffView)*/ });
+      insertColumns.forEach(column => { column.disabledColumn = false; });
       if (this.insertColumnIndex < this.estimateColumns.length) {
         this.estimateColumns.splice(this.insertColumnIndex, 0, ...insertColumns);
       }
