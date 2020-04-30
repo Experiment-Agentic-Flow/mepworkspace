@@ -58,8 +58,8 @@ export class CreateNewLibraryUtil {
     await costLibraryCreationPage.clickCostLibraryCreateButton();
   };
 
-  public async createWithNewCLWithCLItems(wbsName: string = WBSGlobals.wbsName, totalNoOfLevelsApplied: number = 3, leastLevelWBSTypeDropdownOptionIndex: number, noOfCLItemsToBeAdded: number = 5) {
-    await this.createNewLibraryWithUserDefinedWBS(wbsName)
+  public async createWithNewCLWithCLItems(wbsName: string = WBSGlobals.wbsName, totalNoOfLevelsApplied: number = 3, leastLevelWBSTypeDropdownOptionIndex: number = 1, noOfCLItemsToBeAdded: number = 5) {
+    await this.createNewLibraryWithUserDefinedWBS(wbsName);
     await createCLItems.createCLItemsWithCostAndWBSInfoAssociated(wbsName, totalNoOfLevelsApplied, leastLevelWBSTypeDropdownOptionIndex, noOfCLItemsToBeAdded);
     await itemsPage.clickGearIcon();
     await itemsPage.clickLibrarySharingToggle();
