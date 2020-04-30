@@ -4,8 +4,8 @@
       <div class="col-auto dropdown ml-4" style="width:200px;">
         <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews"
           (onItem)="changeView($event)" [selectedValue]="selectedEstimateView" height="43px" width="100%"
-          menuWidth="100%" menuHeight="auto" [keyPath]="'viewId'" [textPath]="'viewName'" fontIcon="true"
-          fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
+          menuWidth="180%" menuHeight="370px" [keyPath]="'viewId'" [textPath]="'viewName'" fontIcon="true"
+          fontSize="12px" itemFontSize="14px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
           isCssNoBorder="true">
         </hcworkspace-bscomponent-combobox>
       </div>
@@ -17,7 +17,7 @@
         <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;" tabindex="0" 
           (click)="deleteRows()" (keyup)="onKeyUpDelete($event)"></i>
       </div>
-      <div class="col-auto" style="font-size:24px">
+      <div class="col-auto pr-3" style="font-size:24px">
         <i ngClass="ticons ticons-filter" (click)="filterClicked()" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <!-- TODO: Bring back twine-menu from old TWINE -->
@@ -54,45 +54,42 @@
           [allowDelete]="true" [autoRowHeights]="true" [selectionMode]="selectionMode"
           (deletingRow)="onDeletingRow()" (deletedRow)="onDeletedRow($event)" (keyup)="onKeyUpGrid($event)">
 
-          <wj-flex-grid-column *ngFor="let column of estimateColumns; let i = index;"
-            [visible]="!column.hidden" [isReadOnly]="column.readonly"
-            [maxLength]="column?.maxLength" [header]="column.headerName" [allowSorting]="false"
-            [allowDragging]="column.allowDragging" [width]="column.width" [maxWidth]="column.maxWidth"
+          <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;"
+            [visible]="!column.hidden" [isReadOnly]="column.readOnly"
+            [header]="column.label" [allowSorting]="false"
+            [allowDragging]="true" [width]="column.width"
             [wordWrap]="false">
 
             <!-- Column headers -->
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
-              <div class="row align-items-center" [id]="'header' + column.binding"
-                (mouseenter)="onMouseEnterColumnHeader(column.binding)"
-                (mouseleave)="onMouseLeaveColumnHeader(column.binding)">
-                <div *ngIf="i>0 && estimateColumns[i-1]?.hidden" [id]="column.binding + 'unhideleft'"
+              <div class="row align-items-center" [id]="'header' + column.fieldName"
+                (mouseenter)="onMouseEnterColumnHeader(column.fieldName)"
+                (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)">
+                <div *ngIf="columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
                   [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)"
-                  (mouseenter)="column.allowSorting=false">
+                  >
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
-                <div [id]="'headerName' + column.binding" [title]="column?.headerName"
+                <div [id]="'headerName' + column.fieldName" [title]="column?.fieldDisplayName"
                   [ngClass]="['col-auto', 'headerText', 'centerVertical', 'align-items-center', 'text-truncate']"
-                  [ngStyle]="{'justify-content': column?.headerTextAlign, 
-                  'text-align': column?.headerTextAlign, 
-                  'cursor': (column?.disabledColumn ? 'pointer' : 'default'), 
-                  'padding-left': (column?.headerTextAlign === 'left' ? '7px' : '0px'),
-                  'width': 'calc(100% - ' + (26 + (_viewState.currentSort[column.binding]!=undefined ? 10 : 0) + ((i > 0 && (estimateColumns[i-1]?.hidden || estimateColumns[i+1]?.hidden)) ? 8 : 0) + 'px')}">
-                  {{ column?.headerName }}
+                  [ngStyle]="{'justify-content': 'center', 
+                  'text-align': 'center', 
+                  'cursor': 'default', 
+                  'padding-left': '0px',
+                  'width': 'calc(100% - ' + (26 + ((i > 0 && (columnToLeftIsHidden(i) || columnToRightIsHidden(i))) ? 8 : 0) + 'px')}">
+                  {{ column?.label }}
                 </div>
-                <div class="col-auto" *ngIf="_viewState.currentSort[column.binding]!=undefined" style="width: 10px;">
-                  <i [ngClass]="'ticons ticons-'+ (_viewState.currentSort[column.binding] == true ?'arrow_upward':'arrow_downward')"></i>
-                </div>
-                <div [id]="column.binding + 'menu'" *ngIf="!column?.disabledColumn" style="width: 26px;"
-                  class="centerVertical" (click)="onMoreClicked($event);" (mouseenter)="column.allowSorting=false"
+                <div [id]="column.fieldName + 'menu'" style="width: 26px;"
+                  class="centerVertical" (click)="onMoreClicked($event);" 
                   (mouseleave)="onContextMenu(i)">
-                  <mat-icon *ngIf="isHovering(column.binding)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
+                  <mat-icon *ngIf="isHovering(column.fieldName)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
-                <div [id]="column.binding + 'unhideright'" *ngIf="i>0 && estimateColumns[i+1]?.hidden"
+                <div [id]="column.fieldName + 'unhideright'" *ngIf="columnToRightIsHidden(i)"
                   (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;"
-                  (mouseenter)="column.allowSorting=false">
+                  >
                   <i class="ticons ticons-chevron_left" style="color: white; font-size: 8px;"></i>
                 </div>
               </div>
@@ -100,9 +97,9 @@
 
             <!-- Grid cells -->
             <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
-              <div class="row" [id]="'cell' + column.binding">
+              <div class="row" [id]="'cell' + column.fieldName">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
-                  [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
+                  [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}">
                   {{getFormattedGridText(cell.row, column)}}
                 </div>
               </div>
@@ -128,9 +125,9 @@
              <!-- Column footer -->
              <!-- just using basic display like oldtwine for now -->             
               <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-             <div class="row" [id]="'cell' + column.binding">
+             <div class="row" [id]="'cell' + column.fieldName">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
-                  [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
+                  [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}">
                   {{getFormattedGridFooterText(cell.row, column)}}
                 </div>
               </div>
