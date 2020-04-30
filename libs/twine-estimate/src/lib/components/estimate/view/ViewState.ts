@@ -285,8 +285,9 @@ export class ViewState {
           estimateItemColumns.push(column);
         }
       })
-
-      this.estimateColumns = estimateItemColumns;
+      // In the above foreach, the column value will be empty all the time, because the binding value is null for all gridWrapper.grid.columns 
+      // which leads to the bug- Hide and remove option are not part of the context menu after rearranging the columns via drag and drop 
+      //this.estimateColumns = estimateItemColumns;
     }
   }
 
