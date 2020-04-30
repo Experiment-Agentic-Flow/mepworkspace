@@ -172,7 +172,9 @@ export class Transition {
                     this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(this._estimate.costTypes.getAll());
 
                     this.viewStatePreMep.gridDataHasChanged();
-                    this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItemsBasedInsertStory, this.estimate.costTypes.getAll(), (this.estimate.wbsTypes.getAll() || []).filter(wt => wt.parentWbsTypeId != null));
+                    this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, this.estimate.costTypes.getAll(),this.estimate.wbsTypes.getAll());
+                    //Comments below line cost type views having some problem. will revisit later.
+                    //this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItemsBasedInsertStory, this.estimate.costTypes.getAll(), (this.estimate.wbsTypes.getAll() || []).filter(wt => wt.parentWbsTypeId != null));
                     //this.allFields.forEach(f => console.log(JSON.stringify(f)));
 
                     this._viewState.viewRecFieldInfos = this.allFields;
