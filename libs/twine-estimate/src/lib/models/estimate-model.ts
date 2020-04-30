@@ -394,4 +394,4 @@ export class AddEstimateItemUserAppData implements EstimateTakeOffItemsPickWindo
   }
 }
 
-export const SEARCH_TEXT_MIN_LENGTH = 3;
+export const SEARCH_TEXT_MIN_LENGTH = 1;

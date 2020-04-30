@@ -17,15 +17,17 @@
       <div class="col h-100 p-3" style="background-color: #EAEAEF;">
         <div class="card mb-2">
           <div class="card-body p-0 pl-3">
-            <text-input [id]="'searchTextInput'" [placeHolder]="tl('searchTextPlaceholder')" [textInput]="searchTextLogic" [isCssMedium]="true"
-              [title]="searchTextLogic?.value" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isCssNoBorder]="true"
+            <text-input [id]="'searchTextInput'" [placeHolder]="tl('searchTextPlaceholder')"
+              [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
+              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isCssNoBorder]="true"
               [leftIcon]="'search'" [leftIconFontSize]="20">
             </text-input>
           </div>
         </div>
         <div class="card scroll-box" style="height: calc(100% - 40px);">
           <div class="card-body p-0">
-            <hcworkspace-field-list [dataSource]="allcolumns" [searchText]="searchTextLogic?.value"
+            <hcworkspace-field-list [dataSource]="allcolumns"
+              [searchText]="searchTextLogic?.hasValue ? searchTextLogic?.value.trim() : ''"
               [searchTextMinLength]="searchTextMinLength" (selectedIds)="onSelectedFieldIds($event)"
               [sourceToItems]="getFieldInfo.bind(this)" [selectionMode]="fieldSelectionMode"
               [headerMode]="fieldHeaderMode"></hcworkspace-field-list>
