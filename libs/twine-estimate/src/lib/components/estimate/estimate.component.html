@@ -50,9 +50,8 @@
           (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
           [autoRowHeights]="true"> -->
 
-        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)" [autoRowHeights]="false"
-          [allowDelete]="true" [autoRowHeights]="true" [selectionMode]="selectionMode"
-          (deletingRow)="onDeletingRow()" (deletedRow)="onDeletedRow($event)" (keyup)="onKeyUpGrid($event)">
+        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)" 
+          [autoRowHeights]="true" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)">
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly"

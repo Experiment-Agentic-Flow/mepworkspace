@@ -1,10 +1,11 @@
 import { CellRange, Row } from "@grapecity/wijmo.grid";
 import { SpreadsheetClipboard } from './spreadsheet-clipboard';
+import { ViewRow } from "./spreadsheet/view/ViewRow";
 
 describe('RowClipboard', () => {
   let subject: SpreadsheetClipboard;
   let selectedRanges: CellRange[];
-  let rows: Array<Row>;
+  let rows: Array<ViewRow>;
 
   beforeEach(() => {
     subject = new SpreadsheetClipboard();
@@ -37,18 +38,17 @@ describe('RowClipboard', () => {
   function setup() {
     selectedRanges = [new CellRange(0, 0, 1, 1), new CellRange(2, 0, 2, 0)];
 
-    let row1 = new Row();
+    let row1 = new ViewRow();
     row1.dataItem = {id: '1'};
     row1._idx = 0;
 
-    let row2 = new Row();
-    row2.dataItem = {id: ''};
+    let row2 = ViewRow.createDummyRow();
     row2._idx = 1;
 
-    let row3 = new Row();
+    let row3 = ViewRow.createDummyRow();
     row3._idx = 2;
 
-    rows = new Array<Row>();
+    rows = new Array<ViewRow>();
     rows.push(row1, row2, row3);
   }
 });
