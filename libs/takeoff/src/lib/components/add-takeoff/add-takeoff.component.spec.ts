@@ -1,23 +1,54 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 
 import { AddTakeoffComponent } from './add-takeoff.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { Component, Input } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { FlatSystemsView } from '@hcworkspace/data-models/estimate-models';
+import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
+import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'ng-select', template: '' })
-class NgSelectTestDoubleComponent {
-  @Input() items;
-  @Input() addTag;
-  @Input() searchFn;
-  @Input() placeholder;
-  @Input() clearable;
-}
+const mockNewTakeoff: AuditTrailRecord = {
+  takeoffId: '',
+  id: '',
+  quantity: 0,
+  isValid: false,
+  systemColor: '',
+  systemId: '',
+  systemName: '',
+  picklistId: '',
+  picklistName: '',
+  jobItem: false,
+  itemId: '',
+  flatId: '',
+  fittingEntryId: '',
+  type: '',
+  customItem: false,
+  sizeId: '',
+  unitPrice: null,
+  unitLabor: 0,
+  itemName: '',
+  materialName: '',
+  itemType: '',
+  manufacturerName: '',
+  userQuantityEdit: false,
+  drawingName: '',
+  estimateId: '',
+  priceTotal: 0,
+  laborTotal: 0,
+  sortOrder: null,
+  version: 0,
+  catalog: null
+};
+
+const mockNewRun: TakeoffViewModel = {
+  groupId: '',
+  itemId: '',
+  auditType: '',
+  primaryPayload: null,
+  secondaryPayload: mockNewTakeoff
+};
 
 const mockSystems: FlatSystemsView[] = [
   {
@@ -53,10 +84,10 @@ describe('AddTakeoffComponent', () => {
         FormsModule,
         DevextremeTestDoublesModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
+        NgSelectModule
       ],
-      declarations: [ AddTakeoffComponent,
-        NgSelectTestDoubleComponent ]
+      declarations: [ AddTakeoffComponent ]
     })
     .compileComponents();
   }));
@@ -72,6 +103,132 @@ describe('AddTakeoffComponent', () => {
   });
 
   describe('add new takeoff', () => {
+
+    describe('itemCustomSearch()', () => {
+      it('should return true if a search term matches in itemData.product', () => {
+        // Arrange
+        const spy = spyOn(component, 'itemCustomSearch').and.callThrough();
+        const mockData = { product: "aba", itemName: "" };
+        const mockSearch = "B";
+        let result = false;
+
+        // Act
+        result = component.itemCustomSearch(mockSearch, mockData);
+
+        // Assert
+        expect(spy).toHaveBeenCalled();
+        expect(result).toBeTruthy();
+      })      
+    })
+
+    describe('quantityEnter()', () => {
+      it('should call endNewTakeoff()', () => {
+        // Arrange
+        const spy = spyOn(component, 'quantityEnter');
+        const fakeEvent = { } as Event;
+
+        // Act
+        component.quantityEnter(fakeEvent);
+
+        // Assert
+        expect(spy).toHaveBeenCalled();
+      })      
+    })
+
+    describe('setSelectedValues()', () => {
+
+      it('should focus and open addNewTakeoffItemSelect', fakeAsync( () => {
+        // Arrange
+        let mock = {
+          ...mockNewTakeoff,
+          flatId: 'abc123', // truthy for this test to work
+          itemId: '' // falsy for this test to work
+        };
+
+        const addNewTakeoffItemSelect: NgSelectComponent = component.addNewTakeoffItemSelect;
+        const focusSpy = spyOn(addNewTakeoffItemSelect, 'focus').and.callThrough();
+        const openSpy = spyOn(addNewTakeoffItemSelect, 'open').and.callThrough();
+
+        // Act
+        component.setSelectedValues(mock);
+        flush(); // let setTimeout run
+        fixture.detectChanges();
+
+        // Assert
+        expect(focusSpy).toHaveBeenCalled();
+        expect(openSpy).toHaveBeenCalled();
+        expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();        
+      }))
+
+      it('should open sizesSelectBoxNgNewTakeoff', fakeAsync(() => {
+        // Arrange
+        let mock = {
+          ...mockNewTakeoff,
+          itemId: 'abc123', // truthy for this test to work
+          sizeId: '' // falsy for this test to work
+        };
+
+        const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
+        const openSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'open').and.callThrough();
+
+        // Act
+        component.setSelectedValues(mock);
+        flush(); // let setTimeout run
+        fixture.detectChanges();
+
+        // Assert
+        expect(openSpy).toHaveBeenCalled();
+        expect(sizesSelectBoxNgNewTakeoff.isOpen).toBeTruthy();
+      }))
+
+      it('should focus tbNewTakeoffQuantity', fakeAsync(() => {
+        // Arrange
+        let mock = {
+          ...mockNewTakeoff,
+          itemId: 'abc123', // truthy for this test to work
+          sizeId: 'def456', // truthy for this test to work
+          quantity: 0 // zero for this test to work
+        };
+        component.newRun = mockNewRun;
+        component.tbNewTakeoffQuantity = { instance: {
+          focus() {}
+        }}
+        const focusSpy = spyOn(component.tbNewTakeoffQuantity.instance, 'focus');
+  
+        // Act
+        component.setSelectedValues(mock);
+        flush(); // let setTimeout run
+        fixture.detectChanges();
+
+        // Assert
+        expect(focusSpy).toHaveBeenCalled();
+      }))
+
+      it('should focus and open addNewTakeoffSystemSelect', fakeAsync(() => {
+        // Arrange
+        let mock = {
+          ...mockNewTakeoff,
+          flatId: '' // falsy for this test to work
+        };
+        component.newRun = mockNewRun;
+        component.addNewTakeoffSystemSelect = { instance: {
+          focus() {},
+          open() {}
+        }}
+        const focusSpy = spyOn(component.addNewTakeoffSystemSelect.instance, 'focus');
+        const openSpy = spyOn(component.addNewTakeoffSystemSelect.instance, 'open');
+  
+        // Act
+        component.setSelectedValues(mock);
+        flush(); // let setTimeout run
+        fixture.detectChanges();
+
+        // Assert
+        expect(focusSpy).toHaveBeenCalled();
+        expect(openSpy).toHaveBeenCalled();
+      }))
+
+    })
 
     describe('start takeoff button', () => {
       it('should have a method to start new takeoff that shows the add new takeoff form and emits an event to the parent container', () => {

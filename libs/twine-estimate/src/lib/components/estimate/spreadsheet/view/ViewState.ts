@@ -369,7 +369,13 @@ export class ViewState {
     }
 
     get sorts(): ViewSortInfo[] {
-        return this._viewInfo ? this._viewInfo.sorts : [];
+        let sorts = this._viewInfo ? this._viewInfo.sorts : [];
+
+        // TODO
+        //if (this._quickSorts) {
+        //}
+    
+        return sorts;
     }
 
     get conditions(): ViewConditionInfo[] {

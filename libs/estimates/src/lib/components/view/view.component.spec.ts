@@ -16,7 +16,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { Estimate, draft, estimateStatus } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, draft, estimateStatus, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 
@@ -211,14 +211,13 @@ describe('ViewComponent', () => {
     expect(component.isPopupCreated).toBeFalsy();
   });
 
-
   it('should set popup visible to false when onEstimateDuplicate() is called', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
-    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
+    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');    
     const setSpinnerSpy = spyOn(service, 'setEstimateDuplicateSpinnerVisibleStatus');
     const duplicateSpy = spyOn(service, 'duplicateEstimate');
-    const estimate = <any>{ duplicate: true, originalId: '12' };
+    const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
 
     component.onEstimateDuplicate(estimate);
 
@@ -244,7 +243,6 @@ describe('ViewComponent', () => {
     expect(component.isDuplicateEstimatePopupVisible$).toBeUndefined();
   });
 
-
   it('should set popup visible to true when createEstimate() is called', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(true);
@@ -268,7 +266,6 @@ describe('ViewComponent', () => {
     expect(component.isDuplicateEstimatePopupVisible$).toBeUndefined();
     expect(component.isPopupCreated).toBeFalsy();
   });
-
 
   it('should set popup visible to false when onEstimateEdited() is called', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
