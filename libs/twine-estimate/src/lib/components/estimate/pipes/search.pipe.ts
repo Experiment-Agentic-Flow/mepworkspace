@@ -8,7 +8,7 @@ export class SearchPipe implements PipeTransform {
   transform(items: any[], searchText: string, searchTextLength: number, ...fields: string[]  /* Added for multiple field search */): any[] {
     if (!items) return [];
     if (!searchText || searchText.trim().length < searchTextLength) return items;
-    searchText = searchText.toLowerCase();
+    searchText = searchText.trim().toLowerCase();
     return items.filter(it => {
       return this.searchTextByFields(it, searchText, ...fields);
     });
