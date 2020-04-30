@@ -37,7 +37,8 @@ import {
   NewLuckinsTakeoffItemAdded,
   TransferWonEstimate,
   ReloadEstimate,
-  EstimateTransferError
+  EstimateTransferError,
+  EditEstimateStatus
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -210,16 +211,16 @@ export class EstimatesEffects {
 
   @Effect()
   transferWonEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.TransferWonEstimate, {
-    run: (action: TransferWonEstimate, state: any) => {
-      return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
+    run: (action: TransferWonEstimate) => {
+      return this.restestimateService.transferEstimateToContractManagement(action.estimate.id).pipe(
         map(result => {
-          const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
           if (result === true) {
             this.toastService.success('The estimate has been successfully transferred');
-            estimate.status = 'Won';
-            return new EditEstimate(estimate);
+            return new EditEstimateStatus(action.estimate);
           } else {
             this.toastService.error('The estimate has not been transferred');
+            const estimate = action.estimate;
+            estimate.status = action.previousStatus;
             return new ReloadEstimate(estimate);
           }
         })
@@ -227,7 +228,9 @@ export class EstimatesEffects {
     },
     onError: (action: TransferWonEstimate, error: any) => {
       console.error('Error', error);
-      return new EstimateTransferError(error, action.estimateId);
+      const estimate = action.estimate;
+      estimate.status = action.previousStatus;
+      return new EstimateTransferError(error, estimate);
     }
   });
 
@@ -243,10 +246,27 @@ export class EstimatesEffects {
 
   @Effect()
   errorOnTransferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateTransferError, {
-    run: (action: EstimateTransferError, state: any) => {
-      const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
+    run: (action: EstimateTransferError) => {
       this.toastService.error('The estimate has not been transferred');
-      return new ReloadEstimate(estimate);
+      return new ReloadEstimate(action.estimate);
+    }
+  });
+
+  @Effect()
+  editEstimateStatus$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimateStatus, {
+    run: (action: EditEstimateStatus) => {
+      // devnote: createEstimate handles save and update
+      return this.restestimateService.createEstimate(action.payload).pipe(
+        map(data => {
+            this.toastService.success('The estimate has been successfully updated');
+            return new EstimateEdited(data);
+        })
+      )
+    },
+    onError: (action: EditEstimateStatus, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'EditEstimateStatus');
+      return new EditEstimateError(error);
     }
   });
 

@@ -23,7 +23,7 @@ describe("Newly created CL Validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.clickBreadCrumb();
   });
 

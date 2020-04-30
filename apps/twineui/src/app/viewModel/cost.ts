@@ -77,8 +77,23 @@ export enum AdjustmentMethod {
     MultiplyZeroToOne = 7
 }
 
-export enum ConversionFlags {
+// export enum ConversionFlags {
+//   None = 0,
+//   ZeroIsOne = 1,
+//   DoNotRecalc = 2
+// }
+
+// export enum QuantityFlags {
+//   None = 0,
+//   IsTotalizable = 4,
+// }
+
+export enum CostTypeFlags {
   None = 0,
-  ZeroIsOne = 1,
-  DoNotRecalc = 2
+    ConversionZeroIsOne = 1,
+    ConversionDoNotRecalc = 2,
+    QuantityIsTotalizable = 4,
+    HasRate = 8,
+   
+    IsDefaultCostType = 64,      // future use, if we allow users UI to this
 }

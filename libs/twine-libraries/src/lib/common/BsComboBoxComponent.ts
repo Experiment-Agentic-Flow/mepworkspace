@@ -51,11 +51,11 @@ export class BsComboBoxComponent extends BaseDropdown {
     return this._selectedItem;
   }
   get childSelectedItem() {
-    return this.child_Selected;
+    return this._childSelectedItem;
   }
 
   get selectedText() {
-    let selected = this._selectedItem.text + (this.child_Selected ? ' (' + this.child_Selected.text + ')' : '');
+    let selected = this._selectedItem.text + (this._childSelectedItem ? ' (' + this._childSelectedItem.text + ')' : '');
     return selected;
   }
   @Input() set selectedItem(value: any) {
@@ -155,42 +155,27 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   itemClicked(item: any, event) {
     let selectedItem = this.items.find(x => x.key === item.key);
-    if (this.isHierarchyAvailable && (selectedItem && selectedItem.childList && selectedItem.childList.length > 0)) {
-      event.stopPropagation();
-      this.parent_Selected = item;
-      this._selectedItem = this.parent_Selected;
+
+    if (selectedItem) {
+      this._selectedItem = selectedItem;
+      this._childSelectedItem = undefined;
     }
     else {
-      if (!selectedItem) {
-        this.parent_Selected = this.items.find(x => x.childList.indexOf(item) != -1);
-        this._selectedItem = this.parent_Selected;
-        this.child_Selected = item;
-        if (this.onItem) {
-          this.onItem.next(item.key);
-        }
+      selectedItem = this.items.find(x => x.childList.indexOf(item) > -1);
+
+      if (selectedItem) {
+        this._selectedItem = selectedItem;
+        this._childSelectedItem = item;
       }
       else {
-        this.child_Selected = undefined;
-        this.parent_Selected = item;
-        this._selectedItem = item;
-
-        if (this.onItem) {
-          this.onItem.next(item.key);
-        }
-
-        let button = document.getElementById(this.id + 'Button')
-
-        if (button) {
-          button.focus();
-        }
-
-        if (item.text != undefined) {
-          this.dropDownErrorCode = undefined;
-          this.dropDownErrorArgs = undefined;
-        }
+        this._selectedItem = undefined;
+        this._childSelectedItem = undefined;
       }
     }
 
+    if (this.onItem) {
+      this.onItem.next(item.key);
+    }
   }
 
   /*
@@ -214,7 +199,9 @@ export class BsComboBoxComponent extends BaseDropdown {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
-        document.getElementById(this.id).focus();
+        let element = document.getElementById(this.id);
+
+        if (element) { element.focus(); }
       }
       return;
     }
@@ -261,23 +248,17 @@ export class BsComboBoxComponent extends BaseDropdown {
     if (value && this.items && this.items.length > 0) {
       let key = this.keyPath ? value[this.keyPath] : value;
 
-      let selectedItem = this.items.find(i => i.key == key) || this.items.find(i => { if (i[this.hierarchy]) { i[this.hierarchy].find(y => y.key == value) } })
+      let selectedItem = this.items.find(i => i.key == key);
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
       }
-      this.assignSelectedItem(value);
     }
     //console.log(`found selected: ${this._selectedItem.text}`);
   }
 
   private findSelectedValue(value: any) {
     if (value && this.items && this.items.length > 0) {
-      let selectedItem = this.items.find(i => i.key == value) || this.items.find(i => { if (i[this.hierarchy]) { i[this.hierarchy].find(y => y.key == value) } }) || undefined;
-
-      if (selectedItem) {
-        this._selectedItem = { ...selectedItem };
-      }
       this.assignSelectedItem(value);
     }
   }
@@ -285,17 +266,18 @@ export class BsComboBoxComponent extends BaseDropdown {
   private assignSelectedItem(value: any) {
     if (value.indexOf('@') != -1) {
       let selected = value.split('@');
-      this.parent_Selected = this.items.find(x => x.key === selected[0]);
-      this.child_Selected = this.items.find(x => x.childList.indexOf(selected[1]) != -1);
+      this._selectedItem = this.items.find(x => x.key === selected[0]);
+      let childList: any[] = [];
+      this.items.forEach(item => { if (item.childList && item.childList.length > 0) { childList.push(...item.childList); } });
+      this._childSelectedItem = childList.find(x => x.key === value);
     }
     else {
-      this.parent_Selected = this.items.find(x => x.key === value);;
+      this._selectedItem = this.items.find(x => x.key === value);;
     }
   }
 
   public _selectedSourceItem: any;
   public _selectedItem: any;
   public _selectedValue: string;
-  public parent_Selected: any;
-  public child_Selected: any;
+  public _childSelectedItem: any;
 }
