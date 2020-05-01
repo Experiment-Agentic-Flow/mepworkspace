@@ -1,4 +1,5 @@
 import { CellRange, Row } from "@grapecity/wijmo.grid";
+import { ViewRow } from "./spreadsheet/view/ViewRow";
 
 export class SpreadsheetClipboard {
   rowItemIds: string[] = [];
@@ -7,8 +8,8 @@ export class SpreadsheetClipboard {
   rememberRowItemIds(selectedRanges: CellRange[], gridRows: Array<Row>, numCols: number): void {
     this.rowItemIds.clear();
     
-    SpreadsheetClipboard.getRowsFromSelectedRanges(selectedRanges, gridRows, numCols).forEach(row => {
-      if (row.dataItem['id'] !== '') {
+    SpreadsheetClipboard.getRowsFromSelectedRanges(selectedRanges, gridRows, numCols).forEach((row: ViewRow) => {
+      if (ViewRow.isRealRow(row)) {
         this.rowItemIds.push(row.dataItem['id']);
       }
     });
@@ -21,8 +22,8 @@ export class SpreadsheetClipboard {
   rememberRows(selectedRanges: CellRange[], gridRows: Array<Row>, numCols: number): void {
     if (Object.keys(this.itemsToDelete).length == 0) {
       // Remember rows
-      SpreadsheetClipboard.getRowsFromSelectedRanges(selectedRanges, gridRows, numCols).forEach(row => {
-        if (row.dataItem['id'] !== '') {
+      SpreadsheetClipboard.getRowsFromSelectedRanges(selectedRanges, gridRows, numCols).forEach((row: ViewRow) => {
+        if (ViewRow.isRealRow(row)) {
           this.itemsToDelete[row.index] = [row.dataItem['id'], false];
         }
       });

@@ -5,7 +5,6 @@ import { regionData } from "../../../test-data/region/region-data";
 import { verifyRegionSupportFfFunctionality, verifyMCAAFlag, verifyLicenseFlag } from '../../../hceu/region-specific-feature-flag/utils/region-ff-helper.util';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 let using = require('jasmine-data-provider');
-import { ffData } from "../../../test-data/region/ff-data"
 
 describe('Multiple Customers - Cust1 with UK region Cust2 with same/different region - uk ff', () => {
   const regionPage = new RegionPage();
@@ -19,20 +18,20 @@ describe('Multiple Customers - Cust1 with UK region Cust2 with same/different re
   });
 
   it('Test01 Verify sign in customer1 with region UK', async () => {
-    await verifyMCAAFlag(ffData.ff.uk, Region.UK);
+    await verifyMCAAFlag(Region.UK);
     await estimatesPage.navigate();
     await verifyRegionSupportFfFunctionality(Region.UK);
-    await verifyLicenseFlag(ffData.ff.uk, Region.UK);
+    await verifyLicenseFlag(Region.UK);
   });
   using(regionData.region, (data, description) => {
     it('Test02 Case ' + description + ' - Verify signin customer2 with ' + data.flag + ' region', async () => {
       await loginWithoutRegion(browser.params.login.customerName1, true);
       await regionPage.selectRegion(data.flag);
       await regionPage.clickContinueButton();
-      await verifyMCAAFlag(ffData.ff.uk, data.flag);
+      await verifyMCAAFlag(data.flag);
       await estimatesPage.navigate();
       await verifyRegionSupportFfFunctionality(data.flag);
-      await verifyLicenseFlag(ffData.ff.uk, data.flag);
+      await verifyLicenseFlag(data.flag);
     });
   });
   afterEach(async (done) => {

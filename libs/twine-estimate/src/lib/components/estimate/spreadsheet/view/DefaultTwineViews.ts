@@ -264,6 +264,7 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
+      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversion")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantity")),
@@ -541,11 +542,6 @@ export class DefaultTwineViews {
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("rate")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
 
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("conversion")),
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("quantity")),
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("total")),
-
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unit")),
@@ -553,6 +549,11 @@ export class DefaultTwineViews {
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantity")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("rate")), // material price
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("total")),
+
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("conversion")),
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("quantity")),
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("total")),
 
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("conversion")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
