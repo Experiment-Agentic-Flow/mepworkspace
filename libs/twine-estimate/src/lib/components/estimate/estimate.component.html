@@ -21,10 +21,10 @@
         <i ngClass="ticons ticons-filter" (click)="filterClicked()" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <!-- TODO: Bring back twine-menu from old TWINE -->
-      <div class="col-auto pr-3" style="font-size:24px" (click)="copyRows()">
+      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="copyRows()" (keyup)="onKeyUpCopy($event)">
         <i ngClass="ticons ticons-content_copy" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3" style="font-size:24px" (click)="pasteRows()">
+      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="pasteRows()" (keyup)="onKeyUpPaste($event)">
         <!-- TODO: Enable paste by copiedItemIds -->
         <i ngClass="ticons ticons-content_paste" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
