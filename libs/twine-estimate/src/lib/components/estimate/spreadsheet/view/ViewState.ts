@@ -464,8 +464,8 @@ export class ViewState {
 
         this.updateColumns(this._viewInfo.columns);
 
-        //OTM if (byUser)
-        //OTM     this._viewInfoLoader.updateViewInfo(this._viewInfo);
+        if (byUser)
+            this._viewInfoLoader.updateViewInfo(this._viewInfo);
     }
 
    
@@ -991,6 +991,7 @@ export class ViewState {
             }
 
             this.insertColumnIndex = colIndex;
+            this.insertColumnManager.disabledMembers = this.columns.map(c => c.fieldName);          
             this.showInsertColumnModal();
         }
     }
@@ -1012,6 +1013,7 @@ export class ViewState {
 
             this.updateColumns(this._viewInfo.columns);                     
             this._viewInfoLoader.updateViewInfo(this._viewInfo);
+            //this.insertColumnManager.disabledMembers = this.columns.map(c => c.fieldName);
         }
     }
 

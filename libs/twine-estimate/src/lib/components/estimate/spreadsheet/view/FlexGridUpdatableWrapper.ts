@@ -37,7 +37,13 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     if (row && ViewRow.isDummyRow(row))
                         e.cancel = true;
                 });;
-        
+
+            _flexGrid.resizedColumn.addHandler(
+              (s: FlexGrid, e: CellRangeEventArgs) => {
+                  this.reloadColumnsFromGrid();
+                    this._viewState.viewStateColumns.resizedColumns(this._viewState.columns);
+                });;
+          
             _flexGrid.formatItem.addHandler(
                 (s: FlexGrid, e: FormatItemEventArgs) => {
                     this.itemFormatter(this._viewState, e.panel, e.row, e.col, e.cell);
@@ -143,7 +149,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         this._flexGrid.invalidate(fullUpdate);
     }
 
-    // this must be called when the grid columns are reordered
+    // this must be called when the grid columns are changed outside of
+    // our control (for example, when user uses grids native UI to reorder or resize columns)
     reloadColumnsFromGrid() {
         let wijmoColumns = new Array<WijmoColumn>();
         this._flexGrid.columns.forEach(c => wijmoColumns.push(c));

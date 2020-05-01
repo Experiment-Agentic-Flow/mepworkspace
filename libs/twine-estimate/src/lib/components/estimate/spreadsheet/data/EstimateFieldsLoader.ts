@@ -269,7 +269,7 @@ static getUnitOfMeasureFieldInfos(): Array<FieldInfo> {
 
     public static categorizeEstimateItemColumns(fields: FieldInfo[], costTypes: { code: string, name: string, iconName: string }[]): DisplayCategory[] {
         const frequentLabel = "Frequent Fields"; // TODO: localize
-        const frequentIcon = "need an icon name here!!"; // TODO: localize
+        const frequentIcon = "ticons ticons-favorite"; 
         const wbsLabel = "Work Breakdown Structures"; // TODO: localize
         let displayCategories: DisplayCategory[] = [];
         let category: DisplayCategory;
@@ -283,11 +283,12 @@ static getUnitOfMeasureFieldInfos(): Array<FieldInfo> {
         displayCategories.push(category);
     
         // this is just a future plan
+      /*
         let frequentFieldNames = ["description", "takeoffQuantity"];// TODO: get these from settings someday
         members = fields.filter(f => frequentFieldNames.indexOf(f.fieldName) >= 0);
         category = new DisplayCategory(frequentLabel, frequentIcon, members);
         displayCategories.push(category);
-
+      */
       
         // all the wbs name and code fields
         match = FieldPath.makeObjectPath("wbsItemsByCode", "");
@@ -299,8 +300,8 @@ static getUnitOfMeasureFieldInfos(): Array<FieldInfo> {
         // teh cost type fields, one secion per type
         costTypes.forEach(ct => {
             match = FieldPath.makeObjectPath("costItemsByCode", ct.code, "");
-            members = fields.filter(f => f.fieldName.startsWith(match));
-            category = new DisplayCategory(ct.name, ct.iconName, members);
+            members = fields.filter(f => f.fieldName.startsWith(match) && f.fieldName.indexOf("isCostItemPopulated") < 0);
+            category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
 
             displayCategories.push(category);
         });
