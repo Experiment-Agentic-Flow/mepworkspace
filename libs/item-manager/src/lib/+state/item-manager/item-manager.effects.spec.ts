@@ -53,7 +53,7 @@ describe('Item Manager Effects', () => {
       translateObject() { }
     };
     const featureApiService = {
-      region$: of('')
+      region$: of('region')
     };
     TestBed.configureTestingModule({
       imports: [],
@@ -207,18 +207,41 @@ describe('Item Manager Effects', () => {
   });
 
   it('should make an API request to save a takeoffList', () => {
-    let mockTakeoffList = Object.assign({}, mockFolder);
+
+    //const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);
+    // featureService.region$ = of('region');
+
+    let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
     const service: ItemManagerService = TestBed.get(ItemManagerService);
     service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
+    //subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
 
     // Act
     actions$.next(ItemManagerActions.addTakeoffList(<any> mockTakeoffList));
-    let result;
-    subject.addTakeoffList$.subscribe(action => result = action);
+    let emits = [];
+    subject.addTakeoffList$.subscribe(action => emits.push(action));
 
     // Assert
-    expect(service.saveTakeoffList).toHaveBeenCalledWith(mockTakeoffList);
-    expect(result).toEqual(ItemManagerActions.addTakeoffListSuccess(mockTakeoffList));
+    expect(service.saveTakeoffList).toHaveBeenCalledWith(mockTakeoffList, 'region');
+    expect(emits[0]).toEqual(ItemManagerActions.addTakeoffListSuccess(mockTakeoffList));
+  });
+
+  it('should set the created takeoffList as the currently selected item', () => {
+    const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);
+    featureService.region$ = of('');
+
+    let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
+    subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
+
+    // Act
+    actions$.next(ItemManagerActions.addTakeoffList(<any> mockTakeoffList));
+    let emits = [];
+    subject.addTakeoffList$.subscribe(action => emits.push(action));
+
+    // Assert
+    expect(emits[1]).toEqual(ItemManagerActions.setSelectedItem('1'));
   });
 
   it('should make an API request and fail to save a takeoffList', () => {

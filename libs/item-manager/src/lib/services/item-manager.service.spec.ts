@@ -39,14 +39,14 @@ describe('ItemManagerService', () => {
     it('should emit the added takeoff list', () =>{
       let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
       const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
-      config.itemManagerURI = 'http://itemmanager.service';
+      config.itemManagerURI = 'http://itemmanager.service/itemmanager';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ItemManagerService = TestBed.get(ItemManagerService);
 
       subject.saveTakeoffList(<any> mockTakeoffList).subscribe();
 
-      const req = httpTestingController.expectOne('http://itemmanager.service/takeofflist');
+      const req = httpTestingController.expectOne('http://itemmanager.service/itemmanager');
       expect(req.request.method).toEqual('POST');
     })
   });
