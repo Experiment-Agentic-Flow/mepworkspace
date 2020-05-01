@@ -664,8 +664,9 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
         this.estimateItemsFacade.deleteEstimateItem(id, this.estimate.id);
       });
 
-      this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
       EstimateDataSource.deleteEstimateItemsByIds(this.estimate, this.clipboard.rowItemIds);
+      // Call this after above or refreshing grid upon deleting all rows may leave some there
+      this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
     }
   }
 
@@ -689,8 +690,8 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
         ids.push(id);
       });
 
-      this.viewStatePreMep.deleteItemsByIds(ids);
       EstimateDataSource.deleteEstimateItemsByIds(this.estimate, ids);
+      this.viewStatePreMep.deleteItemsByIds(ids);
 
       // Reset
       this.clipboard.itemsToDelete = {};
