@@ -379,6 +379,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
 //     this._viewState.unhideColumn(colIndex, type);
 //   }
 
+  unhideColumnLeft(colIndex: number) {
+     this.viewStatePreMep.viewStateColumns.unhideColumnToTheLeft(colIndex);
+   }
+
+   unhideColumnRight(colIndex: number) {
+     this.viewStatePreMep.viewStateColumns.unhideColumnToTheRight(colIndex);
+   }
+
   hideEstimateAddItemPopup(event: any, type: string) {
     if (type === 'ok') {
 
