@@ -5,7 +5,7 @@
     title="{{ t('takeoffLists')}}"
     displayName="name"
     [items]="takeoffLists$ | async"
-    [selectedItemId$]="selectedItemId$"
+    [selectedItemId]="selectedItemId$ |async"
     (selectedItemChanged)="selectTakeOffList($event)"
   >
     <ng-template #itemIcon>

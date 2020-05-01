@@ -6,11 +6,11 @@
     <ng-container *ngIf="isCardView">
       <div *ngFor="let item of items"
          class="grid-item grid-item-card"
-         [class.active]="item.id === (selectedItemId$ | async)"
+         [class.active]="item.id === selectedItemId"
          id="{{item.id}}"
          title="{{item[displayName]}}"
          hcworkspaceScrollIntoView
-         [isActive]="item.id === (selectedItemId$ | async)"
+         [isActive]="item.id === selectedItemId"
          (click)="itemSelected(item)"
       >
         <div class="item-icon item-icon-card" >
@@ -25,7 +25,7 @@
     <ng-container *ngIf="isTileView">
       <div *ngFor="let item of items"
          class="grid-item grid-item-tile"
-         [class.active]="item.id === (selectedItemId$ | async)"
+         [class.active]="item.id === selectedItemId"
          id="{{item.id}}"
          hcworkspaceScrollIntoView
          activeCssClass="active"
