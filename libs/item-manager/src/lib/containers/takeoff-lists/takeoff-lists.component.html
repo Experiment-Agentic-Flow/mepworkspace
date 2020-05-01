@@ -2,7 +2,7 @@
   <mep-grid-view
     id="takeoffLists"
     gridStyle="card"
-    title="takeoffListsTitle"
+    [title]="takeoffListsTitle"
     displayName="name"
     [items]="takeoffLists$ | async"
     [selectedItemId]="selectedItemId$ |async"
