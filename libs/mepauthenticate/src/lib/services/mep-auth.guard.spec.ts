@@ -1,29 +1,24 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { MepAuthGuard } from './mep-auth.guard';
 import { hot, readFirst } from '@nrwl/nx/testing';
-import { Router, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('MepAuthGuard', () => {
   let gguard: MepAuthGuard;
 
-  class RouterStub {
-    parseUrl(url: string) : Observable<UrlTree> {
-      return of(new UrlTree());
-    }
-  }
-
   const appApi: MepAuthApi = <any> {
-    get validAuthentication$() {return;}
+    get validAuthentication$() {return ;}
 
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule   
+      ],
       providers: [MepAuthGuard,
-        { provide: MepAuthApi, useFactory: () => appApi},
-        {provide: Router, useClass: RouterStub }
+        { provide: MepAuthApi, useFactory: () => appApi}
       ]
     });
 
@@ -53,7 +48,7 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', {a: false});
 
     spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
-    expect(gguard.canActivate()).toBeTruthy();
+    expect(  readFirst(gguard.canActivate())).toBeTruthy();
   })
 
 });

@@ -34,7 +34,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
-import { MepauthenticateModule, MepAuthApi } from '@hcworkspace/mepauthenticate';
+import { MepauthenticateModule, MepAuthApi, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
 
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
@@ -80,6 +80,7 @@ const env = browserWindow['__environment'] || {}
       useClass: TwineHttpInterceptService,
       multi: true
     },
+    { provide: WindowToken, useFactory: windowProvider },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig

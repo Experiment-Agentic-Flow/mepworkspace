@@ -9,7 +9,10 @@ export enum EstimateItemsActionTypes {
 
   AddEstimateItem = '[EstimateItem] Add Estimate Item',
   EstimateItemAdded = '[EstimateItem] Estimate Item Added',
-  AddEstimateItemError = '[EstimateItem] Add Estimate Item Error'
+  AddEstimateItemError = '[EstimateItem] Add Estimate Item Error',
+  DeleteEstimateItem = '[EstimateItem] Delete Estimate Item',
+  EstimateItemDeleted = '[EstimateItem] Estimate Item Deleted',
+  DeleteEstimateItemError = '[EstimateItem] Delete Estimate Item Error'
 }
 
 export class SelectEstimateItems implements Action {
@@ -46,6 +49,26 @@ export class ClearEstimateItemsState implements Action {
   readonly type = EstimateItemsActionTypes.ClearEstimateItemsState;
 }
 
+export interface EstiateItemDeleteRequest {
+  itemId: string;
+  estimateId: any;
+}
+
+export class DeleteEstimateItem implements Action {
+  readonly type = EstimateItemsActionTypes.DeleteEstimateItem;
+  constructor(public payload: EstiateItemDeleteRequest) { }
+}
+
+export class EstimateItemDeleted implements Action {
+  readonly type = EstimateItemsActionTypes.EstimateItemDeleted;
+  constructor(public payload: EstiateItemDeleteRequest) { }
+}
+
+export class DeleteEstimateItemError implements Action {
+  readonly type = EstimateItemsActionTypes.DeleteEstimateItemError;
+  constructor(public payload: any) { }
+}
+
 export type EstimateItemsAction = 
 SelectEstimateItems | 
 EstimateItemsSelected | 
@@ -53,7 +76,10 @@ SelectEstimateItemsError |
 AddEstimateItem |
 EstimateItemAdded |
 AddEstimateItemError |
-ClearEstimateItemsState;
+ClearEstimateItemsState |
+DeleteEstimateItem |
+EstimateItemDeleted |
+DeleteEstimateItemError;
 
 export const fromEstimateItemsActions = {
   SelectEstimateItems,
@@ -62,5 +88,8 @@ export const fromEstimateItemsActions = {
   AddEstimateItem,
   EstimateItemAdded,
   AddEstimateItemError,
-  ClearEstimateItemsState
+  ClearEstimateItemsState,
+  DeleteEstimateItem,
+  EstimateItemDeleted,
+  DeleteEstimateItemError
 };
