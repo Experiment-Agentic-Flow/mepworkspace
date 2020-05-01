@@ -7,9 +7,10 @@ import { WbsItem } from "../spreadsheet/data/WbsItem";
 import { Estimate } from "../spreadsheet/data/Estimate";
 import { EstimateLoader } from "../spreadsheet/services/EstimateLoader";
 import { EstimateFieldsLoader } from "../spreadsheet/data/EstimateFieldsLoader";
+import { DisplayCategory } from "../spreadsheet/util/displaycategory";
 import { EstimateFieldInfoTemplates } from "../spreadsheet/data/EstimateFieldInfoTemplates";
-import { ViewState as ViewStatePreMep } from "../spreadsheet/view/ViewState";
-import { ViewState } from "./ViewState";
+import { ViewState  } from "../spreadsheet/view/ViewState";
+//import { ViewState } from "./ViewState";
 import { EstimateDataSource, EstimateDataSourceParts } from "../spreadsheet/data/EstimateDataSource";
 import { WbsDto as WbsItemDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
@@ -43,9 +44,7 @@ export class Transition {
     private costTypeDtos: CostTypeDto[];
     private wbsItemDtos: WbsItemDto[];
 
-    constructor(public _viewState: ViewState,
-        public viewStatePreMep: ViewStatePreMep,
-
+    constructor(public viewStatePreMep: ViewState,
         public estimateLoader: EstimateLoader,
         public viewInfoLoader: ViewInfoLoader) {
 
@@ -66,7 +65,6 @@ export class Transition {
         // lets gets some fields loaded, will reload when we have costtypes or wbstypes yet
         this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, [], []);
 
-        this._viewState.viewRecFieldInfos = this.allFields;
         this.viewStatePreMep.viewRecFieldInfos = this.allFields;
 
         this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, []);
@@ -177,9 +175,11 @@ export class Transition {
                     //this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItemsBasedInsertStory, this.estimate.costTypes.getAll(), (this.estimate.wbsTypes.getAll() || []).filter(wt => wt.parentWbsTypeId != null));
                     //this.allFields.forEach(f => console.log(JSON.stringify(f)));
 
-                    this._viewState.viewRecFieldInfos = this.allFields;
                     this.viewStatePreMep.viewRecFieldInfos = this.allFields;
-
+                    
+                    this.viewStatePreMep.insertColumnManager.displayCategories = this.getColumnDisplayCategories();
+                    this.viewStatePreMep.insertColumnManager.disabledMembers = this.viewStatePreMep.columns.map(c => c.fieldName);
+                    
 
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
@@ -189,10 +189,6 @@ export class Transition {
                     let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
                         this.viewStatePreMep.setViewInfoByNameAndType(viewInfo.name, viewInfo.type);
-
-                        // hang in on to this for a while longer
-                        this._viewState.refreshColumns();
-
                     }
 
                     // for the next go around
@@ -294,6 +290,11 @@ export class Transition {
             }
 
         return costTypes;
+    }
+
+    public getColumnDisplayCategories(): DisplayCategory[] {
+      let cats = EstimateFieldsLoader.categorizeEstimateItemColumns(this.allFields, this.costTypeDtos);
+      return cats;
     }
 
 }
