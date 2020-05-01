@@ -157,8 +157,4 @@ export class ItemManagerComponent implements OnInit {
   addNewButtonClick() {
     this.activeComponent.addItem("");
   }
-
-  activeAreaChanged(e){
-    this.itemManagerFacade.setSelectedArea(e);
-  }
 }
