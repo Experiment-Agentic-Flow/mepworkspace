@@ -5,7 +5,7 @@ import { FieldUtils } from '../field/FieldUtils'
 import { FieldPath } from '../field/FieldPath'
 import { ColumnInfo } from '../field/ColumnInfo'
 import { ConditionInfo, ConditionCriteria } from '../field/ConditionInfo'
-import { Transfer } from '../util/transfer'
+//import { Transfer } from '../util/transfer'
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './ViewRec'
 //import { ViewInfoDto } from "common/dto/ViewInfo"
 import { FieldValueGetter } from '../field/FieldInfo'
@@ -34,7 +34,7 @@ export class ViewColumnInfo implements ColumnInfo {
     hidden: boolean;
     visible: boolean;
     dataEntryMode: DataEntryMode; 
-    iconMap: [{ value: string | number | boolean, iconName: string }]; // this is an optional way to display icons instead of values
+    iconValueMap: [{ value: string | number | boolean, iconName: string }]; // see FieldInfo class for meore detail
     locked: boolean; // has the user locked out editing, even though the data type allows it.  This a so a particulatr view can be made that certain columns that are normally editble be not editable
     //textColor: string; // option override of text color
     //backgroundColor: string;  // option override of background color

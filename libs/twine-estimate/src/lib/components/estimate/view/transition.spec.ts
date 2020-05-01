@@ -5,7 +5,7 @@ import { EstimateLoader } from "../spreadsheet/services/EstimateLoader";
 import { EstimateFieldsLoader } from "../spreadsheet/data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "../spreadsheet/data/EstimateFieldInfoTemplates";
 import { ViewState as ViewStatePreMep } from "../spreadsheet/view/ViewState";
-import { ViewState } from "./ViewState";
+//import { ViewState } from "./ViewState";
 import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
 
 // import "../pre-mep/spreadsheet/common/extensions/ArrayExtensions";
@@ -23,7 +23,7 @@ describe('transition', () => {
     beforeEach(() => {
         let vil = new ViewInfoLoader();
         let el = new EstimateLoader(undefined, undefined, undefined);
-        transition = new Transition(new ViewState(), new ViewStatePreMep(vil), el, vil);
+        transition = new Transition(new ViewStatePreMep(vil), el, vil);
       
     });
 

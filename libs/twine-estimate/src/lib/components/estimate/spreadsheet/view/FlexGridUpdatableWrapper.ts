@@ -144,7 +144,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     }
 
     // this must be called when the grid columns are reordered
-    reloadColumnFromGrid() {
+    reloadColumnsFromGrid() {
         let wijmoColumns = new Array<WijmoColumn>();
         this._flexGrid.columns.forEach(c => wijmoColumns.push(c));
         this._wijmoColumns = wijmoColumns;
@@ -445,11 +445,19 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                             textIndent = "" + (level * 20) + "px";
 
                         //let bkcolor = "white";
+                        // TODO:
+                        // these numbers are just an idea for progressive lightening of coler for each level.
+                        // but you rapidly run out of lightness.  Find numbers that
+                        // work well for a three or four level grouping  does not work so well for a 6 or 7 one. 
                         if (groupType) {
-                            let lightness = 50 + (level * 5);
+                            let starting = 50
+                            //let increment = 10;
+                            let increment = 30/viewState.detailItemLevel;
+                                
+                            let lightness = starting + (level * increment);
                             color = `hsl(240, 75%, ${lightness}%)`;  
                             weight = "bold";
-                            }
+                        }
                             
                         //elem.style.backgroundColor = "";
                         elem.style.color = color
