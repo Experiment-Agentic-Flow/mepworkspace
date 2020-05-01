@@ -21,7 +21,7 @@ import { Observable } from 'rxjs';
 export class GridViewComponent implements OnInit {
   @Input() gridStyle: string = 'card' || 'tile';
   @Input() iconClass: string = '' // any trimble icon suffix i.e ticons-folder = folder
-  @Input() items: any[] = [{ name: 'item', id: '1001', sortOrder: 1}]
+  @Input() items: any[];
   @Input() selectedItemId: string;
   @Input() title: string;
   @Input() displayName: string;
