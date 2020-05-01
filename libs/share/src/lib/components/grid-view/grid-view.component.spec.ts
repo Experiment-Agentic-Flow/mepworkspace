@@ -2,6 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { GridViewComponent } from './grid-view.component';
 import { Component, ElementRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { MockComponent } from 'ng-mocks';
+import { ScrollIntoViewDirective } from '../../directives/scroll-into-view/scroll-into-view.directive';
 
 describe('ItemListComponent', () => {
   let component: GridViewComponent;
@@ -9,7 +11,7 @@ describe('ItemListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ GridViewComponent ],
+      declarations: [ GridViewComponent, MockComponent(ScrollIntoViewDirective) ],
       providers: [ ]
     })
     .compileComponents();
@@ -106,20 +108,7 @@ describe('ItemListComponent', () => {
     expect(component.selectedItemChanged.emit).toHaveBeenCalledWith({ name: 'item', id: '1001', sortOrder: 1});
   });
 
-  it('should emit undefined item when a non grid item is clicked', () => {
-    component.items = [{ name: 'item', id: '1001', sortOrder: 1}];
-    component.gridStyle = "card";
-    component.iconClass = "list";
-    
-    spyOn(component.selectedItemChanged, 'emit');
-    fixture.detectChanges();
-
-    fixture.componentInstance.clickout({});
-
-    expect(component.selectedItemChanged.emit).toHaveBeenCalledWith(undefined);
-  });
-
-  it('should render an item as active when it is selected', () =>{
+  it('should render an item as active when it is clicked', () =>{
     component.items = [{ name: 'item', id: '1001'}, { name: 'item b', id: '1002'}];
     component.gridStyle = "card";
     fixture.detectChanges();
@@ -134,16 +123,26 @@ describe('ItemListComponent', () => {
     expect(activeItems[0]).toBeTruthy();
   })
 
+  
+  it('should render an item as active when it the selectedItemId has been set', () =>{
+    component.items = [{ name: 'item', id: '1001'}, { name: 'item b', id: '1002'}];
+    component.gridStyle = "card";
+    component.selectedItemId ='1001';
+    fixture.detectChanges();
+
+    const activeItems = fixture.debugElement.nativeElement.querySelectorAll('.active');
+
+    expect(activeItems.length).toEqual(1);
+    expect(activeItems[0]).toBeTruthy();
+  })
+
   it('should NOT render an item as active when the item is no longer selected', () => {
     component.items = [{ name: 'item', id: '1001'}, { name: 'item b', id: '1002'}];
     component.gridStyle = "card";
+    component.selectedItemId = '1001'
     fixture.detectChanges();
 
-    const item = fixture.debugElement.nativeElement.querySelectorAll('.grid-item')[0];
-    item.click();
-    fixture.detectChanges();
-
-    fixture.componentInstance.clickout({ });
+    component.selectedItemId = '';
     fixture.detectChanges();
 
     const activeItems = fixture.debugElement.nativeElement.querySelectorAll('.active');
