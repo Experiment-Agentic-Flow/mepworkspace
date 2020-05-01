@@ -412,6 +412,11 @@
     },
     "takeOffItem":{
       "placeHolder": "Provide a brief description..."
+    },
+    "views": {
+      "views": "Views",
+      "totalViews": "Total Views",
+      "userDefinedViews": "User-Defined Views"
     }
   }
 }

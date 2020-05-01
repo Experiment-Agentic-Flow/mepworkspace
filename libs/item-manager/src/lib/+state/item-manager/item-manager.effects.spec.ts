@@ -207,14 +207,13 @@ describe('Item Manager Effects', () => {
   });
 
   it('should make an API request to save a takeoffList', () => {
-
-    //const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);
-    // featureService.region$ = of('region');
+    const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);
+    featureService.region$ = of('region');
 
     let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
     const service: ItemManagerService = TestBed.get(ItemManagerService);
     service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
-    //subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
+    subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
 
     // Act
     actions$.next(ItemManagerActions.addTakeoffList(<any> mockTakeoffList));
@@ -222,7 +221,7 @@ describe('Item Manager Effects', () => {
     subject.addTakeoffList$.subscribe(action => emits.push(action));
 
     // Assert
-    expect(service.saveTakeoffList).toHaveBeenCalledWith(mockTakeoffList, 'region');
+    expect(service.saveTakeoffList).toHaveBeenCalledWith(<any>mockTakeoffList, 'region');
     expect(emits[0]).toEqual(ItemManagerActions.addTakeoffListSuccess(mockTakeoffList));
   });
 

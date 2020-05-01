@@ -352,17 +352,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  itemsSourceChangedHandler() {
-    if (this.flexGrid) {
-      this.flexGrid.rows.forEach(row => {
-        const ei = row.dataItem as EstimateItem;
-        if (ei.id === "") {
-          row.isReadOnly = true;
-        }
-      });
-    }
-  }
-
   initializeGrid(flex: FlexGrid) {
     //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
@@ -565,14 +554,22 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
     
   // Key event handler; move it out when the right place is ready
   onKeyUpGrid(event: KeyboardEvent) {
-    if (event.ctrlKey) {
-      if (event.code === "KeyC") {
-        console.log("Ctrl-C")
-        this.copyRows();
-      } else if (event.code === "KeyV") {
-        console.log("Ctrl-V")
-        this.pasteRows();
-      }
+    switch (event.code) {
+      case "Delete":
+        this.deleteRows();
+        break;
+      case "KeyC":
+        if (event.ctrlKey) {
+          console.log("Ctrl-C")
+          this.copyRows();
+        }
+        break;
+      case "KeyV":
+        if (event.ctrlKey) {
+          console.log("Ctrl-V")
+          this.pasteRows();
+        }
+        break;
     }
   }
 
@@ -587,7 +584,6 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
   pasteRows() {
     if (this.flexGrid && this.clipboard.rowItemIds.length) {
-      console.log("Pasting rows", this.clipboard.rowItemIds.length)
       let estimateItems: EstimateItem[] = [];
 
       this.clipboard.rowItemIds.forEach(id => {
@@ -673,6 +669,7 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
     }
   }
 
+  // May not need these two
   onDeletingRow(): boolean {
     this.clipboard.rememberRows(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
     return true;

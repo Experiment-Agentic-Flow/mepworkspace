@@ -1,6 +1,7 @@
-
 <div *ngIf=" (trialExpired$ | async)" style="padding:15px">
-    Your 30 day trial has expired.  If you wish to purchase the software please visit the storefront in the tab openend for
-    you.  You may need to disable pop-up blocker to see the request new license tab.
-
+  <div *transloco="let t; read:'eula'">
+    {{t('trialExpiredLn1')}}
+    <br>
+    {{t('trialExpiredLn2')}}
+  </div>
 </div>
