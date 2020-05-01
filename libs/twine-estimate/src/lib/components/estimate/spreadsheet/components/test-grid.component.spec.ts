@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { TestGridComponent, BaseGridWrapper } from './test-grid.component';
 
 describe('TestGridComponent', () => {
@@ -9,8 +9,34 @@ describe('TestGridComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [WjGridModule],
-      declarations: [TestGridComponent]
+      declarations: [WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate, TestGridComponent]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    wrapper = new BaseGridWrapper();
+    fixture = TestBed.createComponent(TestGridComponent);
+    component = fixture.componentInstance;
+    component.wrapper = wrapper;
+    fixture.detectChanges();
+  });
+
+  it('should create w/o rows and columns', () => {
+    expect(component).toBeDefined();
+    expect(component.flexGrid).toBeDefined();
+    expect(component.flexGrid.columns.length).toBe(0);
+    expect(component.flexGrid.rows.length).toBe(0);
+  });
+});
+
+describe('TestGridComponent.rowCol', () => {
+  let component: TestGridComponent;
+  let fixture: ComponentFixture<TestGridComponent>;
+  let wrapper: BaseGridWrapper;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate, TestGridComponent]
     }).compileComponents();
   }));
 
@@ -26,26 +52,14 @@ describe('TestGridComponent', () => {
       { id: 2, name: 'Name2', code: 'Code2'}
     ];
 
-    console.log("TG.beforeEach")
     fixture = TestBed.createComponent(TestGridComponent);
     component = fixture.componentInstance;
     component.wrapper = wrapper;
     fixture.detectChanges();
   });
-
-  it('should create', () => {
-    component.flexGrid.refresh(true);
-    console.log("XXX", component.flexGrid.columns.length, component.flexGrid.rows.length)
-    expect(component).toBeDefined();
-    expect(component.flexGrid).toBeDefined();
-    //expect(component.flexGrid.columns.length).toBe(0);
-    //expect(component.flexGrid.rows.length).toBe(0);
-  });
   
-  it('getItemAndField', () => {
-    component.flexGrid.refresh(true);
-    console.log("YYY", component.flexGrid.columns.length, component.flexGrid.rows.length)
+  it('should create with rows and columns', () => {
     expect(component.flexGrid.columns.length).toBe(3);
-    //expect(component.flexGrid.rows.length).toBe(2);
+    expect(component.flexGrid.rows.length).toBe(2);
   });
 });
