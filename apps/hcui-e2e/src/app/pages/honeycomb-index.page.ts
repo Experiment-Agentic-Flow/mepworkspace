@@ -1,4 +1,5 @@
 import { browser, by } from 'protractor';
+import { browserWaitUntilElementIsClickable } from '../../libs/common/utils/browser-wait-helper.util';
 
 export class HoneycombIndexPage {
     userSettings = browser.element(by.id('userSettings'));
@@ -9,6 +10,7 @@ export class HoneycombIndexPage {
     }
 
     async clickUserSettingsButton(): Promise<void> {
+        await browserWaitUntilElementIsClickable(this.userSettings, 120000);
         await this.userSettings.click();
     }
 

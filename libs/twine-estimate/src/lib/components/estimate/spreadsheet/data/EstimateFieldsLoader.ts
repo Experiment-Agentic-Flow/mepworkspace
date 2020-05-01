@@ -100,10 +100,10 @@ export class EstimateFieldsLoader {
                 let valueGetter: FieldValueGetter = { getFieldValue: (rec: object, fieldName: string) => { return FieldPath.getValueFromPropertyPath(rec, fieldName); } };
                 if (ifield.templateTableTypeId == TypeId.CostType) {
                     records = costTypes;
-                    valueGetter = { getFieldValue: (rec: FieldValueRec, fieldName: string) => { return FieldPath.getValueFromPropertyPath(rec, fieldName);}};
+                    valueGetter = { getFieldValue: (rec: FieldValueRec, fieldName: string) => { return FieldPath.getValueFromPropertyPath(rec, fieldName); } };
                 } else if (ifield.templateTableTypeId == TypeId.WbsType) {
                     records = wbsTypes;
-                    valueGetter = { getFieldValue: (rec: FieldValueRec, fieldName: string) => { return FieldPath.getValueFromPropertyPath(rec, fieldName);     } };
+                    valueGetter = { getFieldValue: (rec: FieldValueRec, fieldName: string) => { return FieldPath.getValueFromPropertyPath(rec, fieldName); } };
                 }
 
                 if (records) {
@@ -118,6 +118,18 @@ export class EstimateFieldsLoader {
                             if (fieldDisplayName != "") {
                                 let fieldName = FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.fieldName, DataType.String);
                                 let field = new FieldInfo(fieldName.toString(), fieldDisplayName.toString(), ifield.dataType, ifield.align, ifield.width, ifield.format);
+
+                                if (ifield.iconMap &&
+                                    ifield.iconMap.length > 0 &&
+                                    ifield.iconMap[0].iconName &&
+                                    ifield.iconMap[0].value) {
+                                    field.iconMap =
+                                        [{
+                                            iconName: (FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.iconMap[0].iconName, DataType.String) || '').toString(),
+                                            value: (FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.iconMap[0].value.toString(), DataType.String) || '').toString()
+                                        }]
+                                }
+
                                 fields.push(field);
                             }
                         }
@@ -170,7 +182,7 @@ export class EstimateFieldsLoader {
                             }
 
                             if (addField) {
-                                let fieldDisplayName = FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, 
+                                let fieldDisplayName = FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter,
                                     ifield.fieldDisplayName,
                                     DataType.String);
                                 let fieldName =

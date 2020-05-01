@@ -5,7 +5,6 @@ import { regionData } from "../../../test-data/region/region-data";
 import { verifyRegionSupportFfFunctionality, verifyMCAAFlag, verifyLicenseFlag } from '../../../hceu/region-specific-feature-flag/utils/region-ff-helper.util';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 let using = require('jasmine-data-provider');
-import { ffData } from "../../../test-data/region/ff-data"
 
 describe('Multiple Customers - Cust1 with UK region Cust2 with same/different region - uk ff', () => {
   const regionPage = new RegionPage();
@@ -13,26 +12,26 @@ describe('Multiple Customers - Cust1 with UK region Cust2 with same/different re
 
   beforeAll(async (done) => {
     await loginWithoutRegion(browser.params.login.customerName);
-    await regionPage.selectRegion(Region.CA);
+    await regionPage.selectRegion(Region.US);
     await regionPage.clickContinueButton();
     done();
   });
 
-  it('Test01 Verify sign in customer1 with region CA', async () => {
-    await verifyMCAAFlag(ffData.ff.uk, Region.CA);
+  it('Test01 Verify sign in customer1 with region US', async () => {
+    await verifyMCAAFlag(Region.US);
     await estimatesPage.navigate();
-    await verifyRegionSupportFfFunctionality(Region.CA);
-    await verifyLicenseFlag(ffData.ff.uk, Region.CA);
+    await verifyRegionSupportFfFunctionality(Region.US);
+    await verifyLicenseFlag(Region.US);
   });
   using(regionData.region, (data, description) => {
-    it('Test02 case ' + description + ' - Verify signin customer2 with ' + data.flag + ' region', async () => {
+    it('Test02 Case ' + description + ' - Verify signin customer2 with ' + data.flag + ' region', async () => {
       await loginWithoutRegion(browser.params.login.customerName1, true);
       await regionPage.selectRegion(data.flag);
       await regionPage.clickContinueButton();
-      await verifyMCAAFlag(ffData.ff.uk, data.flag);
+      await verifyMCAAFlag(data.flag);
       await estimatesPage.navigate();
       await verifyRegionSupportFfFunctionality(data.flag);
-      await verifyLicenseFlag(ffData.ff.uk, data.flag);
+      await verifyLicenseFlag(data.flag);
     });
   });
   afterEach(async (done) => {

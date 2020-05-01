@@ -17,6 +17,7 @@ export class DefaultTwineViews {
   private subsCostType: CostType;
   private otherCostType: CostType;
   private namedViews: { name: string, creator: () => ViewInfo }[] = [];
+   private labelOverride: { [fieldName: string]: string; } = {}; 
 
   constructor(public masterEstimateItemFieldList: FieldInfo[], public costTypes: CostType[], public keyWbsType?: WbsType) {
     if (this.masterEstimateItemFieldList) {
@@ -32,7 +33,12 @@ export class DefaultTwineViews {
     this.subsCostType = costTypes.firstOrDefault(ct => ct.isSubcontractorCostType);
     this.otherCostType = costTypes.firstOrDefault(ct => ct.isOtherCostType);
 
-    this.initialize()
+    // The twine views columns  are created with the label set to the fieldDisplayname (which is the default thing to do for a column)
+    // but we want some columns names to be different 
+    this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = "Unit";
+    this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = "Item Description";
+
+    this.initializeNamedViewsMap();
   }
 
   private findField(fieldName: string): FieldInfo {
@@ -48,10 +54,37 @@ export class DefaultTwineViews {
   // given a list of fieldNames, make a list of columns, using the master field list
   private createColumns(fieldNames: string[]): ViewColumnInfo[] {
     let columns: ViewColumnInfo[] = [];
+    
+    // DEBUG: can add fieldNames here that you want to see in the TWINE views while debugging
+    let debugColumnFieldNames: string[] = [
+      
+      // seeing the ids of items is helpful for debugging all sorts of things!
+      //EstimateItem.nameof("id"),
+      //EstimateItem.nameof("order"),
+    ];
+
+    debugColumnFieldNames.forEach(fieldName => {
+      if (fieldName == EstimateItem.nameof("order")) {
+        let column = new ViewColumnInfo(fieldName, "Order", DataType.Number, 50, "right", "");
+        columns.push(column);
+      } else {
+        let fieldInfo = this.findField(fieldName);
+        if (fieldInfo) {
+          let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
+          columns.push(column);
+        }
+
+      }
+    });
+
     fieldNames.forEach(fieldName => {
       let fieldInfo = this.findField(fieldName);
       if (fieldInfo) {
         let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
+        let overrideLabel = this.labelOverride[column.fieldName];
+        if (overrideLabel)
+          column.label = overrideLabel; 
+
         columns.push(column);
       }
     });
@@ -70,6 +103,10 @@ export class DefaultTwineViews {
       }
     });
 
+    // TODO: fix this in ViewTable, this is just temp
+    let orderSort = new ViewSortInfo(EstimateItem.typeId, EstimateItem.nameof("order"), "Order", DataType.Number, GroupMode.None);
+    sorts.push(orderSort);
+    
     return sorts;
   }
 
@@ -227,6 +264,7 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
+      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversion")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantity")),
@@ -444,9 +482,11 @@ export class DefaultTwineViews {
     ];
 
     let sortFieldNames = [
-      this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+      // no sorts, only default Order sort will be applies
+      //this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
       // FieldPath.nameof<EstimateItem>("code")
     ];
+
     //let groupSort = this.createWbsSortWithHeadingTotals(keyWbsTypeCode);
     let extraSorts = this.createSorts(sortFieldNames);
 
@@ -502,11 +542,6 @@ export class DefaultTwineViews {
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("rate")),
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
 
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("conversion")),
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("quantity")),
-      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("total")),
-
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unit")),
@@ -514,6 +549,11 @@ export class DefaultTwineViews {
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantity")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("rate")), // material price
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("total")),
+
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("conversion")),
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("quantity")),
+      this.makeCostFieldName(subcontractorCostTypeCode, FieldPath.nameof<CostItem>("total")),
 
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("conversion")),
       this.makeCostFieldName(equipmentCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
@@ -663,7 +703,7 @@ export class DefaultTwineViews {
     return this.namedViews.map(e => e.name);
   }
 
-  private initialize() {
+  private initializeNamedViewsMap() {
     let view = this.createTakeoffView();
     if (view)
       this.namedViews.push({ name: view.name, creator: () => { return this.createTakeoffView() } });
