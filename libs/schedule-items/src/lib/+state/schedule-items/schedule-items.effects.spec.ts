@@ -633,7 +633,7 @@ describe('Schedule Item Effects', () => {
     describe('deleteScheduleItem$', ()=> {
       it('should make an API request to delete the optimistically deleted schedule item', () => {
         const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'picklist-id', status: OptimisticUpdateStatus.PendingDelete }]);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', status: OptimisticUpdateStatus.PendingDelete }]);
         
         const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
         scheduleItemsService.deleteScheduleItem = jasmine.createSpy('deleteScheduleItem').and.returnValue(of(true));
@@ -643,10 +643,10 @@ describe('Schedule Item Effects', () => {
         subject.deleteScheduleItem$.subscribe(action => emits.push(action));
 
         // Act
-        actions$.next(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'picklist-id'  }));
+        actions$.next(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
 
         // Assert
-        expect(scheduleItemsService.deleteScheduleItem).toHaveBeenCalledWith('scheduleitem-id', 'picklist-id');
+        expect(scheduleItemsService.deleteScheduleItem).toHaveBeenCalledWith('scheduleitem-id');
       })
   
       it('should dispatch an action to report the schedule item was deleted successfully with a payload of the deleted item', () => {

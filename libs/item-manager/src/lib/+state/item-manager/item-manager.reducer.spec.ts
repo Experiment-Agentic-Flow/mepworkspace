@@ -186,7 +186,7 @@ describe('Item Manager Reducer', () => {
             name: 'List1'
           };
 
-        const initialAction = ItemManagerActions.addTakeoffListSuccess(mockTakeoffList);
+        const initialAction = ItemManagerActions.addTakeoffListSuccess(<any> mockTakeoffList);
         const newState = itemManagerReducer(initialState, initialAction);
         expect(newState.takeoffLists.length).toBe(1);
       });

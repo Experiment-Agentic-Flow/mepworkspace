@@ -331,19 +331,4 @@ describe('ItemManagerComponent', () => {
       expect(component.activeComponent.addItem).toHaveBeenCalledWith('');
     });
   });
-
-  describe('activeAreaChanged', () => {
-    it('should call itemManagerFacade.setSelectedArea with the activeArea passed in', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      spyOn(itemManagerFacadeStub, 'setSelectedArea');
-
-      component.activeAreaChanged(ActiveArea.ItemLibrary);
-
-      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLibrary);
-    });
-  });
-
-
 });
