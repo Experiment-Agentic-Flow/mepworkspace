@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../../services/item-manager.service';
 import { StateService } from '@hcworkspace/persist';
 import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 describe('Item Manager Effects', () => {
 
@@ -51,7 +52,9 @@ describe('Item Manager Effects', () => {
       },
       translateObject() { }
     };
-
+    const featureApiService = {
+      region$: of('')
+    };
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -61,6 +64,7 @@ describe('Item Manager Effects', () => {
         { provide: ItemManagerService, useFactory: () => itemManagerService },
         { provide: StateService, useFactory: () => stateService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
+        { provide: MepFeatureApi, useFactory: () => featureApiService },
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ],
@@ -208,7 +212,7 @@ describe('Item Manager Effects', () => {
     service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
 
     // Act
-    actions$.next(ItemManagerActions.addTakeoffList(mockTakeoffList));
+    actions$.next(ItemManagerActions.addTakeoffList(<any> mockTakeoffList));
     let result;
     subject.addTakeoffList$.subscribe(action => result = action);
 
