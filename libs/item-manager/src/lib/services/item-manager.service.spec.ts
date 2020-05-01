@@ -44,7 +44,7 @@ describe('ItemManagerService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ItemManagerService = TestBed.get(ItemManagerService);
 
-      subject.saveTakeoffList(mockTakeoffList).subscribe();
+      subject.saveTakeoffList(<any> mockTakeoffList).subscribe();
 
       const req = httpTestingController.expectOne('http://itemmanager.service/takeofflist');
       expect(req.request.method).toEqual('POST');
