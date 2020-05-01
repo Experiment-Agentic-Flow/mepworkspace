@@ -553,6 +553,9 @@ export class EstimateDataSource {
                         }
                     });
                 }
+
+                item.recalcGrandTotalAndUnitCost(false);
+
             });
 
         } catch (ex) {
@@ -630,7 +633,10 @@ export class EstimateDataSource {
                         }
                     }
                 });
-            }
+          }
+          
+        item.recalcGrandTotalAndUnitCost(false);
+
         });
     }
 

@@ -369,7 +369,13 @@ export class ViewState {
     }
 
     get sorts(): ViewSortInfo[] {
-        return this._viewInfo ? this._viewInfo.sorts : [];
+        let sorts = this._viewInfo ? this._viewInfo.sorts : [];
+
+        // TODO
+        //if (this._quickSorts) {
+        //}
+    
+        return sorts;
     }
 
     get conditions(): ViewConditionInfo[] {
@@ -650,9 +656,14 @@ export class ViewState {
     public deleteItemsByIds(ids: string[]) {
         let rowIndexes = ids.map(id => this._viewTable.getRowIndexFromId(id));
         this._viewTable.removeViewRecsByIds(ids);
-        if (this._grid)
+
+        if (this._grid) {
             this._grid.removeRowsByIndexes(rowIndexes);
+        }
+            
         this._viewTable.totalizeTable(this.sorts);
+        // Refresh grid to add dummies if needed
+        this.refreshGrid();
     }
 
     private dumpRowStatsToConsole(rows: ViewRow[]) {
