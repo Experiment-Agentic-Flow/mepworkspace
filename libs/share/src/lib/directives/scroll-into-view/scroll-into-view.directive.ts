@@ -1,7 +1,7 @@
 import {Directive, ElementRef, Input, OnChanges, SimpleChanges} from '@angular/core';
 
 @Directive({
-  selector: '[hcworkspaceScrollIntoView]'
+  selector: '[mepScrollIntoView]'
 })
 export class ScrollIntoViewDirective implements OnChanges {
   @Input() isActive: boolean;

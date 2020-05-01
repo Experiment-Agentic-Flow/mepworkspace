@@ -344,6 +344,4 @@ describe('ItemManagerComponent', () => {
       expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith(ActiveArea.ItemLibrary);
     });
   });
-
-
 });
