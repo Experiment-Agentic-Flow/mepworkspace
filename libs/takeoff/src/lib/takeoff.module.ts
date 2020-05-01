@@ -29,9 +29,12 @@ import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.compon
 import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 
 export const takeoffRoutes: Route[] = [
-  {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
+  { path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }
 ];
 
+export const ticksheetRoutes: Route[] = [
+  { path: '', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard] }
+];
 
 @NgModule({
   imports: [
@@ -77,4 +80,4 @@ export const takeoffRoutes: Route[] = [
   providers: [SettingsService, MEPCanvasProvider],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
-export class TakeoffModule {}
+export class TakeoffModule { }
