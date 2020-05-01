@@ -34,7 +34,7 @@ export const itemManagerRoutes: Routes = [
       {
         path: 'takeofflists/:id',
         pathMatch: 'full',
-        component: TakeoffListsComponent,
+        component: TakeoffListComponent,
         canActivate: [TakeoffListManagementGuard]
       },
       {
