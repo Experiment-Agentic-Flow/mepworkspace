@@ -6,8 +6,28 @@ export class BaseGridWrapper {
   columns: any[] = [];
   data: any[] = [];
 
+  get grid() {
+    return this._flexGrid;
+  }
+
   initGrid(grid: FlexGrid) {
     this._flexGrid = grid;
+  }
+
+  updateRows(data: any[]) {
+    this._flexGrid.rows.beginUpdate();
+    this._flexGrid.rows.clear();
+
+    data.forEach(d => {
+      const row = new Row();
+      row.dataItem = d;
+      if (d.id == 0) {
+        row.isReadOnly = true;
+      }
+      this._flexGrid.rows.push(row);
+    });
+
+    this._flexGrid.rows.endUpdate();
   }
 
   protected _flexGrid: FlexGrid
@@ -22,9 +42,13 @@ export class TestGridComponent {
 
   wrapper: BaseGridWrapper;
 
-  initialize() {
+  ngAfterViewInit(){
     if (this.wrapper) {
       this.wrapper.initGrid(this.flexGrid);
     }
+  }
+
+  // UT may call this before ngAfterViewInit
+  initialize() {
   }
 }
