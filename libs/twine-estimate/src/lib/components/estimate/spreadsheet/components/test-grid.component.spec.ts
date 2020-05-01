@@ -26,40 +26,56 @@ describe('TestGridComponent', () => {
     expect(component.flexGrid).toBeDefined();
     expect(component.flexGrid.columns.length).toBe(0);
     expect(component.flexGrid.rows.length).toBe(0);
+    expect(component.wrapper.grid).toBeDefined();
   });
-});
 
-describe('TestGridComponent.rowCol', () => {
-  let component: TestGridComponent;
-  let fixture: ComponentFixture<TestGridComponent>;
-  let wrapper: BaseGridWrapper;
-
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate, TestGridComponent]
-    }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    wrapper = new BaseGridWrapper();
-    wrapper.columns = [
+  it("should handle columns", () => {
+    component.wrapper.columns = [
       { header: 'ID', binding: 'id' },
       { header: 'Name', binding: 'name' },
       { header: 'Code', binding: 'code' }
     ];
-    wrapper.data = [
+    fixture.detectChanges();
+    expect(component.flexGrid.columns.length).toBe(3);
+
+    // Replace 1 column
+    component.wrapper.columns = [component.wrapper.columns.splice(2, 1), { header: 'Description', binding: 'desc' }];
+    expect(component.flexGrid.columns.length).toBe(3);
+  });
+
+  it('should handle rows', () => {
+    component.wrapper.columns = [
+      { header: 'ID', binding: 'id' },
+      { header: 'Name', binding: 'name' },
+      { header: 'Code', binding: 'code' }
+    ];
+    component.wrapper.data = [
       { id: 1, name: 'Name1', code: 'Code1'},
       { id: 2, name: 'Name2', code: 'Code2'}
     ];
-
-    fixture = TestBed.createComponent(TestGridComponent);
-    component = fixture.componentInstance;
-    component.wrapper = wrapper;
     fixture.detectChanges();
-  });
-  
-  it('should create with rows and columns', () => {
-    expect(component.flexGrid.columns.length).toBe(3);
     expect(component.flexGrid.rows.length).toBe(2);
+
+    // Add 1 row
+    component.wrapper.data = [...component.wrapper.data, { id: 3, name: 'Name3', code: 'Code3'}];
+    fixture.detectChanges();
+    expect(component.flexGrid.rows.length).toBe(3);
+
+    // Remove 2
+    component.wrapper.data = [component.wrapper.data.splice(0, 2)];
+    fixture.detectChanges();
+    expect(component.flexGrid.rows.length).toBe(1);
+
+    // Last one is editable
+    expect(component.flexGrid.rows[0].isReadOnly).toBeFalsy();
+  });
+
+  it("updates rows w/o using itemsSource", () => {
+    // 1 real and 1 dummy
+    component.wrapper.updateRows([{ id: 3, name: 'Name3', code: 'Code3'}, {id: 0}]);
+    fixture.detectChanges();
+    expect(component.flexGrid.rows.length).toBe(2);
+    expect(component.flexGrid.rows[0].isReadOnly).toBeFalsy();
+    expect(component.flexGrid.rows[1].isReadOnly).toBeTruthy();
   });
 });
