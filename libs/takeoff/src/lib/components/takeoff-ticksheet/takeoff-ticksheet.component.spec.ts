@@ -28,7 +28,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog, AuditTrailRecord, CreateJobItemModel, CustomSizeData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog, AuditTrailRecord, CreateJobItemModel, CustomSizeData, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/takeoff';
 
 @Directive({ selector: '[mepBusy]' })
@@ -1665,7 +1665,8 @@ describe('TakeoffTicksheetComponent', () => {
      itemType: null,
      manufacturerName: null,
      sizeId: '29mm',
-     itemId: '123'
+     itemId: '123',
+     laborUnits: LaborUnits.TrimbleLabor
     };
 
     subject.addNewTakeoffItemChanged(event);
