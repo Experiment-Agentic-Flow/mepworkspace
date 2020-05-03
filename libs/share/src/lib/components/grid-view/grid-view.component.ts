@@ -9,7 +9,6 @@ import {
   TemplateRef,
   ViewEncapsulation
 } from '@angular/core';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-grid-view',
@@ -20,7 +19,7 @@ import { Observable } from 'rxjs';
 })
 export class GridViewComponent implements OnInit {
   @Input() gridStyle: string = 'card' || 'tile';
-  @Input() iconClass: string = '' // any trimble icon suffix i.e ticons-folder = folder
+  @Input() iconClass: string = 'placeholder' // any trimble icon suffix i.e ticons-folder = folder
   @Input() items: any[];
   @Input() selectedItemId: string;
   @Input() title: string;
