@@ -10,7 +10,7 @@
         [class.active]="item.id === selectedItemId"
         id="{{item.id}}"
         title="{{item[displayName]}}"
-        mepScrollIntoView [isActive]="item.id === selectedItemId"
+        mepScrollIntoView [isActive]="item.id === selectedItemId && scrollToSelectedElement"
         (click)="itemSelected(item)"
       >
         <div class="item-icon item-icon-card" >
@@ -27,7 +27,7 @@
          class="grid-item grid-item-tile"
          [class.active]="item.id === selectedItemId"
          id="{{item.id}}"
-         mepScrollIntoView [isActive]="item.id === selectedItemId"
+         mepScrollIntoView [isActive]="item.id === selectedItemId && scrollToSelectedElement"
          title="{{item[displayName]}}"
          (click)="itemSelected(item)"
       >
