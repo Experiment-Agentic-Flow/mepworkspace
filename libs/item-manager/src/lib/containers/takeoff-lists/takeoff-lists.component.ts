@@ -20,7 +20,6 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
-  selectedElement: HTMLElement;
 
   constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
     this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
