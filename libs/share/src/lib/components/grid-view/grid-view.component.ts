@@ -9,7 +9,6 @@ import {
   TemplateRef,
   ViewEncapsulation
 } from '@angular/core';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-grid-view',
@@ -20,21 +19,24 @@ import { Observable } from 'rxjs';
 })
 export class GridViewComponent implements OnInit {
   @Input() gridStyle: string = 'card' || 'tile';
-  @Input() iconClass: string = '' // any trimble icon suffix i.e ticons-folder = folder
+  @Input() iconClass: string = 'placeholder' // any trimble icon suffix i.e ticons-folder = folder
   @Input() items: any[];
-  @Input() selectedItemId$: Observable<string>;
+  @Input() selectedItemId: string;
   @Input() title: string;
   @Input() displayName: string;
   @Input() scrollToSelectedElement: boolean = true;
   @Output() selectedItemChanged = new EventEmitter();
-  @ContentChild('itemIcon',{static: false}) iconTemplateRef: TemplateRef<any>; // look for a custom icon element provided by <ng-Template #itemIcon></ng-template>
+  @ContentChild('itemIcon', { static: false }) iconTemplateRef: TemplateRef<any>; // look for a custom icon element provided by <ng-Template #itemIcon></ng-template>
 
   constructor() {
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
-  itemSelected = (selectedItem: any) => this.selectedItemChanged.emit(selectedItem);
+  itemSelected = (selectedItem: any) => {
+    this.selectedItemId = selectedItem.id;
+    this.selectedItemChanged.emit(selectedItem);
+  }
 
   get isCardView() {
     return this.gridStyle === 'card';

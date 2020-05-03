@@ -1,8 +1,8 @@
 <div class="takeoff-list" *transloco="let t; read: 'itemManager'">
-
   <dx-tree-list
     #itemsListView
-    id="items"
+    height="100%"
+    id="itemsList"
     [dataSource]="items"
     keyExpr="id"
     [showRowLines]="true"

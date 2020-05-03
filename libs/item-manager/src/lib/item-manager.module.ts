@@ -34,7 +34,7 @@ export const itemManagerRoutes: Routes = [
       {
         path: 'takeofflists/:id',
         pathMatch: 'full',
-        component: TakeoffListsComponent,
+        component: TakeoffListComponent,
         canActivate: [TakeoffListManagementGuard]
       },
       {
@@ -79,7 +79,16 @@ export const itemManagerRoutes: Routes = [
     WjGridModule
   ],
   providers: [ItemManagerFacade, ItemManagerService],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemManagerListComponent, ItemManagerModalComponent, ItemLibraryComponent, TakeoffListsComponent, ItemFilterComponent]
+  declarations: [
+    ItemManagerComponent,
+    ContentPaneComponent,
+    ItemManagerListComponent,
+    ItemManagerModalComponent,
+    ItemLibraryComponent,
+    TakeoffListsComponent,
+    TakeoffListComponent,
+    ItemFilterComponent
+  ]
 })
 export class ItemManagerModule {
 

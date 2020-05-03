@@ -103,7 +103,7 @@ export class ItemManagerEffects {
   addTakeoffList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.addTakeoffList),
       withLatestFrom(this.regionService.region$),
-      switchMap(([action, region]) => this.itemManagerService.saveTakeoffList(action.payload, region)),
+      concatMap(([action, region]) => this.itemManagerService.saveTakeoffList(action.payload, region)),
       switchMap(res => [
           ItemManagerActions.addTakeoffListSuccess(res),
           ItemManagerActions.setSelectedItem(res.id)

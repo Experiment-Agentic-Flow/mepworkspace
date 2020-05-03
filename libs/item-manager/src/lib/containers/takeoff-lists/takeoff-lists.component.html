@@ -1,11 +1,11 @@
-<div class="takeoff-lists-view-container" *transloco="let t; read: 'itemManager'">
+<div class="takeoff-lists-view-container">
   <mep-grid-view
     id="takeoffLists"
     gridStyle="card"
-    title="{{ t('takeoffLists')}}"
+    [title]="takeoffListsTitle"
     displayName="name"
     [items]="takeoffLists$ | async"
-    [selectedItemId$]="selectedItemId$"
+    [selectedItemId]="selectedItemId$ |async"
     (selectedItemChanged)="selectTakeOffList($event)"
   >
     <ng-template #itemIcon>

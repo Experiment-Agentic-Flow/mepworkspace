@@ -19,6 +19,10 @@ export class ViewRow extends wjRow {
         return row.dataItem == ViewRow._emptyBottomRowData;
     }
 
+    public static isRealRow(row: {dataItem: object}): boolean {
+        return !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row);
+    }
+
     public static createDummyRow(): ViewRow{
         let row = new ViewRow();
         row.dataItem = ViewRow._dummyRowData;

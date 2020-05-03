@@ -20,21 +20,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
-  isAlive$ : Subject<boolean> = new Subject<boolean>();
-  selectedElement: HTMLElement;
 
   constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
     this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
-    this.isAlive$.next(true); //remove this if not needed.
-
-    this.selectedItemId$.pipe(takeUntil(this.isAlive$)).subscribe(
-        selectedValue => {
-          this.selectedElement = document.getElementById(selectedValue)
-        }
-    );
-
   }
 
   ngOnInit() {
@@ -95,7 +85,6 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
   selectTakeOffList(takeOffList: TakeoffList) {
     this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
-    this.selectedElement && this.selectedElement.scrollIntoView();
   }
 
   clearSelectedItem(): void {
@@ -103,7 +92,5 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
   }
 
   ngOnDestroy(): void {
-    this.isAlive$.next(false);
-    this.isAlive$.complete();
   }
 }

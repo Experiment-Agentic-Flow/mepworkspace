@@ -11,7 +11,7 @@
     <dx-data-grid id="physicalDrawingsGrid" #physicalDrawingsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
       [columnMinWidth]="40"
-      noDataText="No Drawings"
+      noDataText="{{ t('noDrawing') }}"
       (onRowValidating)="onRowValidating($event)"
       (onContentReady)="onContentReady($event)"
       (onEditorPreparing)="onEditorPreparing($event)"
