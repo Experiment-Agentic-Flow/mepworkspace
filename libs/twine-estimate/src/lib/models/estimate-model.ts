@@ -3,13 +3,8 @@ import { WbsDto } from "apps/twineui/src/app/dto/wbs";
 import { ItemDto } from "apps/twineui/src/app/dto/item";
 import { ElementRef } from "@angular/core";
 import { TextInputLogic } from "libs/twine-libraries/src/lib/common/textinput/TextInputLogic";
-//import { EstimateItemVM, EstimateItemCostVM } from "libs/twine-estimate/src/lib/models/viewmodel/estimate-item";
-import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
-import { CostTypeTemplates, CostTypeTemplate } from "@hcworkspace/twine-libraries";
-import { WbsTypeDto } from "apps/twineui/src/app/dto/wbstype";
 import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/twine-persist";
 import { EstimateItem as EstimateItem } from "../components/estimate/spreadsheet/data/EstimateItem";
-import { CostItem as CostItem } from "../components/estimate/spreadsheet/data/CostItem";
 import { Guid } from "../components/estimate/spreadsheet/util/guid";
 import { DataType } from "../components/estimate/spreadsheet/field/DataType";
 
@@ -320,7 +315,7 @@ export class InsertEstimateItemColumn extends EstimateItemColumn {
 
   isAdded: boolean = false;
   isChecked: boolean = false;
-  category: string = '';
+  category: string = KnownCategory.visibleColumns().title;
   icon: string = KnownCategory.visibleColumns().icon;
 }
 
@@ -374,7 +369,7 @@ export class EstimateView {
 }
 
 export class KnownCategory {
-  static visibleColumns(): { title: string, icon: string } { return { title: 'Visible Columns', icon: 'ticons ticons-view_column' } };
+  static visibleColumns(): { title: string, icon: string } { return { title: 'Default Columns', icon: 'ticons ticons-view_column' } };
   static wbsType(): { title: string, icon: string } { return { title: 'Work Breakdown Structures(WBS)', icon: 'ticons ticons-wbs_type' } };
 }
 
@@ -398,3 +393,5 @@ export class AddEstimateItemUserAppData implements EstimateTakeOffItemsPickWindo
     return result;
   }
 }
+
+export const SEARCH_TEXT_MIN_LENGTH = 1;

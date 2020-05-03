@@ -22,6 +22,7 @@ export class TakeoffListsPage {
   editNameButton = browser.element(by.id('editNameButton'));
   deleteButton = browser.element(by.id('deleteButton'));
   createTakeoffListPopUp = browser.element(by.css('[class^="dx-overlay-content dx-popup-normal"]'));
+  
   private getRequiredTakeoffListCard(requiredTakeoffList: TakeoffLists): ElementFinder { return browser.element(by.css('[data-test-item-text="' + requiredTakeoffList + '"]')); }
 
   async isTakeoffListDisplayed(takeoffListName: TakeoffLists): Promise<boolean> {

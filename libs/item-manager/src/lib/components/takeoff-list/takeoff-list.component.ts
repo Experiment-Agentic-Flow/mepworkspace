@@ -15,9 +15,8 @@ export class TakeoffListComponent implements OnInit {
     this.onReorder = this.onReorder.bind(this);
   }
 
-  //!!!TODO: Call selector to get items instead...
   getItems(): PartViewModel[] {
-    const items = [
+    const items: PartViewModel[] = [
       {
         id: '1',
         name: 'PVC Sch40 DWV Pipe 20ft',
@@ -75,7 +74,7 @@ export class TakeoffListComponent implements OnInit {
     //   items.push(<any>{ id: i.toString(), material: 'Mat ' + i, name: i.toString() });
     // }
 
-    return items;
+    return <PartViewModel[]>items;
   }
 
   ngOnInit() {

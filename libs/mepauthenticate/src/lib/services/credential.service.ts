@@ -31,20 +31,17 @@ export class MepCredentialService {
     this.logoutUrl = env.logoutUrl;
   }
 
-  public loginAuthViaTpass(code: string, product: string): any {
-    return this.http.post<SessionToken>(this.env.authenticationURI + '/authentication/' + code + '/' + product,
-      { headers: new HttpHeaders }).pipe(map(response => {
-        return response;
-      })).pipe(
-        catchError(err => {
-          return throwError(err);
-        }));
+  public loginAuthViaTpass(code: string, product: string): Observable<SessionToken> {
+    return this.http.post<SessionToken>(this.env.authenticationURI + '/authentication/' + code + '/' + product, { headers: new HttpHeaders }).pipe(
+      catchError(err => {
+        return of(null);
+      })
+    );
   }
 
-  public isSessionValid(authToken: string): Observable<SessionToken> {
+  public isSessionValid(): Observable<SessionToken> {
 
     var targetUrl = this.env.authenticationURI.replace('authentications', 'authorizations');
-
 
     return this.http.get<SessionToken>(targetUrl + '/session').pipe(
       catchError(err => {
@@ -53,15 +50,14 @@ export class MepCredentialService {
     );
   }
 
-
   public logout(uuid: string): Observable<boolean> {
     return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid).pipe(
-      catchError(this.handleError('logout'))
+      catchError(this.handleError())
     );
   }
 
-  private handleError(operation = 'operation') {
-    return (error: any) =>  {
+  private handleError() {
+    return () => {
       return of(true);
     };
   }
