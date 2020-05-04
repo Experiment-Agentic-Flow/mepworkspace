@@ -174,7 +174,23 @@ describe('Item Manager Reducer', () => {
           const newState = itemManagerReducer(initialState, initialAction);
 
           expect(newState.takeoffLists.length).toBe(mockTakeoffLists.length);
-      })
+      });
+
+      it('should add new takeoff list', () => {
+        let initialState: ItemManagerState = <any> {
+          takeoffLists: []
+        };
+
+        let mockTakeoffList: TakeoffList = {
+            id: '1001',
+            name: 'List1'
+          };
+
+        const initialAction = ItemManagerActions.addTakeoffListSuccess(<any> mockTakeoffList);
+        const newState = itemManagerReducer(initialState, initialAction);
+        expect(newState.takeoffLists.length).toBe(1);
+      });
+
     });
 
     describe('Set Selected Area', () => {
@@ -202,6 +218,8 @@ describe('Item Manager Reducer', () => {
         expect(newState.selectedItemId).toBe(selectedId);
       });
     });
+
+
 
     describe('Unknown Action', () => {
       it('should return the initial state', () => {

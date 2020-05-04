@@ -1,11 +1,12 @@
-<div class="takeoff-lists-view-container" >
+<div class="takeoff-lists-view-container">
   <mep-grid-view
     id="takeoffLists"
     gridStyle="card"
-    displayName="name"
     [title]="takeoffListsTitle"
-    (selectedItemChanged)="selectTakeOffList($event)"
+    displayName="name"
     [items]="takeoffLists$ | async"
+    [selectedItemId]="selectedItemId$ |async"
+    (selectedItemChanged)="selectTakeOffList($event)"
   >
     <ng-template #itemIcon>
       <div class="list-icon"></div>
@@ -15,7 +16,7 @@
 
 <dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"
     [closeOnOutsideClick]="true" class="itemManagerDxPopup" [showCloseButton]="true"
-    [visible]="modalParameters" (onHidden)="onModalHidden($event)" 
+    [visible]="modalParameters" (onHidden)="onModalHidden($event)"
 >
   <div *dxTemplate="let data of 'content'">
     <mep-item-manager-modal id="modalPopup" [data]="modalParameters"></mep-item-manager-modal>

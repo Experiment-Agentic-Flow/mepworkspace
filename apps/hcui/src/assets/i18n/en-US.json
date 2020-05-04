@@ -9,7 +9,6 @@
   "labor": "Labor",
   "start": "Start",
   "continue": "Continue",
-  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -62,7 +61,9 @@
     "noTransferButton": "Don't transfer",
     "transferButton": "Transfer",
     "contractManagementTransfer": "Contract Management transfer",
-    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
+    "statusLabel": "Status",
+    "WonTransferred": "Won (transferred)"
   },
   "menu": {
     "drawings": "Drawings",
@@ -182,7 +183,11 @@
     "uploaded": "Uploaded",
     "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
-    "continueWithoutDrawings": "Continue without drawings"
+    "continueWithoutDrawings": "Continue without drawings",
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "removeDrawing": "Remove Drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -453,10 +458,22 @@
       "circle": "Circle",
       "arrow": "Arrow",
       "note": "Note",
-      "highlighter": "Highlighter"
+      "highlighter": "Highlighter",
+      "currentDrawing": "Current Drawing"
     },
     "drawingPopup": {
-      "uploadYourDrawings": "Upload your drawings"
+      "uploadYourDrawings": "Upload your drawings",
+      "addDrawing": "Add a Drawing",
+      "drawingName": "Drawing Name",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Drawing Name is required",
+      "deleteDrawing": "Delete Drawing",
+      "uniqueDrawingName": "This drawing Name & Code have already been used",
+      "removeDrawing": "Remove Drawing",
+      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
+      "removeSavedDrawingFirstPart": "You cannot remove drawing",
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
+      "noDrawing": "No Drawings"
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",
@@ -543,6 +560,11 @@
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
     "itemManager": "Item Manager",
+    "description": "Description",
+    "material": "Material",
+    "installType": "Install Type",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
@@ -557,6 +579,8 @@
     "decline": "Decline",
     "accept": "Accept",
     "tosTitle": "Terms of Service",
-    "tosSubtitle": "You must agree to the terms of service to use this product."
+    "tosSubtitle": "You must agree to the terms of service to use this product.",
+    "trialExpiredLn1" : "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2" : "You may need to disable pop-up blocker to see the request new license tab."
   }
 }
