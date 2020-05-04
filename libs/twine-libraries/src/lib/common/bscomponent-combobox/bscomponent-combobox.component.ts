@@ -184,6 +184,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     }
   }
   toggleExpandView() {
+    event.stopPropagation();
     this.isExpanded = !this.isExpanded;
   }
 
