@@ -29,7 +29,7 @@ describe('TestGridComponent', () => {
     expect(component.wrapper.grid).toBeDefined();
   });
 
-  it("should handle columns", () => {
+  it("handles columns", () => {
     component.wrapper.columns = [
       { header: 'ID', binding: 'id' },
       { header: 'Name', binding: 'name' },
@@ -43,7 +43,7 @@ describe('TestGridComponent', () => {
     expect(component.flexGrid.columns.length).toBe(3);
   });
 
-  it('should handle rows', () => {
+  it('handles rows', () => {
     component.wrapper.columns = [
       { header: 'ID', binding: 'id' },
       { header: 'Name', binding: 'name' },
@@ -71,11 +71,24 @@ describe('TestGridComponent', () => {
   });
 
   it("updates rows w/o using itemsSource", () => {
-    // 1 real and 1 dummy
-    component.wrapper.updateRows([{ id: 3, name: 'Name3', code: 'Code3'}, {id: 0}]);
+    // 2 real and 8 dummies
+    const reals = [{ id: 3, name: 'Name3', code: 'Code3'}, { id: 4, name: 'Name4', code: 'Code4'}];
+    component.wrapper.updateRows(reals);
     fixture.detectChanges();
-    expect(component.flexGrid.rows.length).toBe(2);
-    expect(component.flexGrid.rows[0].isReadOnly).toBeFalsy();
-    expect(component.flexGrid.rows[1].isReadOnly).toBeTruthy();
+    
+    expect(component.flexGrid.rows.length).toBe(10);
+    for (let i = 0; i < reals.length; i++) {
+      expect(component.flexGrid.rows[i].isReadOnly).toBeFalsy();
+    }
+    for (let i = reals.length; i < component.wrapper.numberOfDummyRows; i++) {
+      expect(component.flexGrid.rows[i].isReadOnly).toBeTruthy();
+    }
+
+    // TODO: Add a few more, exceeding numberOfDummyRows or not
+
+    // TODO: Add back 1 dummy after deleting 1 real
+    component.wrapper.removeRowsByIndexes([1]);
+    fixture.detectChanges();
+    expect(component.flexGrid.rows.length).toBe(9);
   });
 });
