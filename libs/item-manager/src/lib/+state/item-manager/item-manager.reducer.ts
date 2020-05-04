@@ -1,11 +1,11 @@
 import {TakeoffList} from '../../models/takeoff-list.model';
-import {ItemManagerObject, PartViewModel} from './../../models/item-manager.model';
+import {ItemManagerObject, PartViewModel, BreadCrumb} from './../../models/item-manager.model';
 import {
   editFolderSuccess,
   ItemManagerActionsUnion,
   loadFolderSuccess,
   loadTakeoffListsSuccess,
-  saveFolderSuccess, setActiveArea, setSelectedItem, loadItemListSuccess, setSelectedItemFilter
+  saveFolderSuccess, setActiveArea, setSelectedItem, loadItemListSuccess, setSelectedItemFilter, setBreadCrumbs, setHeader
 } from './item-manager.actions';
 import { ActiveArea } from '../../models/active-area';
 
@@ -25,6 +25,8 @@ export interface ItemManagerState  //get response object
   takeoffLists: TakeoffList[];
   activeArea: ActiveArea;
   selectedItemId: string;
+  breadCrumbs: BreadCrumb[];
+  header: string;
 }
 
 export interface ItemManagerPartialState {
@@ -43,7 +45,9 @@ export const initialState: ItemManagerState = {
   childFolders:[],
   takeoffLists: [],
   activeArea: null,
-  selectedItemId: null
+  selectedItemId: null,
+  breadCrumbs: null,
+  header: null
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -130,6 +134,22 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         selectedItemId: action.payload
+      };
+      break;
+    }
+
+    case setBreadCrumbs.type: {
+      state = {
+        ...state,
+        breadCrumbs: action.payload
+      };
+      break;
+    }
+
+    case setHeader.type: {
+      state = {
+        ...state,
+        header: action.payload
       };
       break;
     }

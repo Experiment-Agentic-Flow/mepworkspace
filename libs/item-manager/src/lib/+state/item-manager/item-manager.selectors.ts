@@ -44,6 +44,9 @@ export const getSelectedPartFilter = createSelector( getItemManagerState, (state
 export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
 
 export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
+export const getBreadcrumbs = createSelector(getItemManagerState, (state) => state.breadCrumbs);
+
+export const getHeader = createSelector(getItemManagerState, (state) => state.header);
 
 export const itemManagerQuery = {
   getFolders,
@@ -55,5 +58,7 @@ export const itemManagerQuery = {
   getTakeoffLists,
   getSelectedItem,
   getActiveArea,
-  getSelectedItemId
+  getSelectedItemId,
+  getBreadcrumbs,
+  getHeader
 };
