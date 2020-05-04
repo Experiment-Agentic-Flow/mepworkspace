@@ -184,6 +184,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     }
   }
   toggleExpandView() {
+    event.stopPropagation();
     this.isExpanded = !this.isExpanded;
   }
 
@@ -222,6 +223,14 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     event.stopPropagation();
   }
 
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode === Key.Down) {
+      if(!this.isExpanded){
+        this.isExpanded = !this.isExpanded;
+      }
+    }
+  }
+  
   private  _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;

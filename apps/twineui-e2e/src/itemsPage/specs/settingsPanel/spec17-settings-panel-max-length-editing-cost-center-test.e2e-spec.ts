@@ -29,7 +29,7 @@ describe("Max length check upon editing a cost center chip", () => {
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4));
     await itemsPage.getTypeCostCenterOrLocationTextConfModal();
     await itemsPage.clickConfirmationModalOkRemoveButton();
-    await itemsPage.addCostCenterInContainer();
+    await itemsPage.addNewCCViaContainer();
     await itemsPage.clickGearIcon();
   });
 
@@ -38,7 +38,7 @@ describe("Max length check upon editing a cost center chip", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Upon editing cost center chip, it must accept no more than 30 characters", async () => {
+  it("Test01 - Upon editing, cost center chip must accept no more than 30 characters", async () => {
     await itemsPage.doubleClickCostCenterChip(1);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(31));
