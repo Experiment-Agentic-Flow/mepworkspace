@@ -5,6 +5,7 @@ import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 import { USSettings, CASettings, Region } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '../../+state/license/license.facade';
 
 let stateServiceStub: StateService = <any>{
   createLuckinsCustomer: () => {},
@@ -14,15 +15,19 @@ let stateServiceStub: StateService = <any>{
 let customerFacadeStub: CustomerFacade = <any>{
   selectedCustomer$: of(<any>{ accountId: '123', accountName: 'name' })
 };
+const licenseFacadeStub: LicenseFacade = <any>{
+  showSwissRegion$: of(false)
+};
 
-describe('RegionalSettingsService', () => {
+fdescribe('RegionalSettingsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
         RegionalSettingsService,
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     })
   );
@@ -60,12 +65,12 @@ describe('RegionalSettingsService', () => {
     const ukSettings = [];
     service.buildSettings('UK').subscribe({
       error: value => {
-      ukSettings.push(value);
-    }
+        ukSettings.push(value);
+      }
     });
 
     expect(ukSettings.length).toEqual(1);
-    expect(ukSettings[0]==="Luckins identifier is invalid!");
+    expect(ukSettings[0] === 'Luckins identifier is invalid!');
   });
 
   it('should throw an error if the response from Contract Management is undefined for "UK" region', () => {
@@ -79,12 +84,12 @@ describe('RegionalSettingsService', () => {
     const ukSettings = [];
     service.buildSettings('UK').subscribe({
       error: value => {
-      ukSettings.push(value);
-    }
+        ukSettings.push(value);
+      }
     });
 
     expect(ukSettings.length).toEqual(1);
-    expect(ukSettings[0]==="Contract management database creation failed!");
+    expect(ukSettings[0] === 'Contract management database creation failed!');
   });
 
   it('should return USSettings typeof object for "US" region', () => {
@@ -139,7 +144,48 @@ describe('RegionalSettingsService', () => {
     expect(chSettings[0].contractManagementEnabled).toEqual(contractManagementEnabled);
   });
 
-  it('should throw an error if identifier is undefined for "CH" region', () => {
+  it('should return CHSettings and create only Luckins tenant for "CH" region when showSwissRegion$ flag is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.showSwissRegion$ = of(true);
+
+    const identifier = '12333';
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    const cmTenantSpy = spyOn(stateServiceStub, 'createContractManagementDb');
+
+    const chSettings = [];
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    service.buildSettings('CH').subscribe(value => {
+      chSettings.push(value);
+    });
+
+    expect(chSettings).not.toBeNull();
+    expect(chSettings[0].luckinsIdentifier).toEqual(identifier);
+    expect(chSettings[0].contractManagementEnabled).toBeUndefined();
+    expect(cmTenantSpy).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if Luckins identifier is undefined for "CH" region and showSwissRegion$ flag is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.showSwissRegion$ = of(true);
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(undefined));
+    const cmTenantSpy = spyOn(stateServiceStub, 'createContractManagementDb');
+
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+
+    const chSettings = [];
+    service.buildSettings('CH').subscribe({
+      error: value => {
+        chSettings.push(value);
+      }
+    });
+
+    expect(chSettings.length).toEqual(1);
+    expect(chSettings[0] === 'Luckins identifier is invalid!');
+    expect(cmTenantSpy).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if Luckins identifier is undefined for "CH" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = undefined;
     const contractManagementEnabled = true;
@@ -150,12 +196,12 @@ describe('RegionalSettingsService', () => {
     const chSettings = [];
     service.buildSettings('CH').subscribe({
       error: value => {
-      chSettings.push(value);
-    }
+        chSettings.push(value);
+      }
     });
 
     expect(chSettings.length).toEqual(1);
-    expect(chSettings[0]==="Luckins identifier is invalid!");
+    expect(chSettings[0] === 'Luckins identifier is invalid!');
   });
 
   it('should throw an error if the response from Contract Management is undefined for "CH" region', () => {
@@ -169,11 +215,11 @@ describe('RegionalSettingsService', () => {
     const chSettings = [];
     service.buildSettings('CH').subscribe({
       error: value => {
-      chSettings.push(value);
-    }
+        chSettings.push(value);
+      }
     });
 
     expect(chSettings.length).toEqual(1);
-    expect(chSettings[0]==="Contract management database creation failed!");
+    expect(chSettings[0] === 'Contract management database creation failed!');
   });
 });
