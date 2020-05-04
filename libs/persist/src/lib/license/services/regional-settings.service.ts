@@ -15,20 +15,7 @@ export class RegionalSettingsService {
 
   public buildSettings(region: Region): Observable<any> {
     switch (region) {
-      case 'CH': {
-        const commonSettings$ = this.buildEUCommonSettings(region);
-        return commonSettings$.pipe(
-          map(([identifier]) => {
-            if (identifier == null) {
-              throw new Error('Luckins identifier is invalid!');
-            }
-            const settings: CHSettings = <any>{
-              luckinsIdentifier: identifier
-            };
-            return settings;
-          })
-        );
-      }
+      case 'CH':
       case 'UK': {
         const commonSettings$ = this.buildEUCommonSettings(region);
         return commonSettings$.pipe(
@@ -67,12 +54,9 @@ export class RegionalSettingsService {
     return this.customerFacade.selectedCustomer$.pipe(
       filter(customer => customer != null),
       switchMap(customer => {
-        if (region === 'CH') {
-          return combineLatest([this.persistStateService.createLuckinsCustomer(customer.accountName)]);
-        }
         return combineLatest([
           this.persistStateService.createLuckinsCustomer(customer.accountName),
-          this.persistStateService.createContractManagementDb()
+          region === 'UK' ? this.persistStateService.createContractManagementDb() : of(false)
         ]);
       })
     );
