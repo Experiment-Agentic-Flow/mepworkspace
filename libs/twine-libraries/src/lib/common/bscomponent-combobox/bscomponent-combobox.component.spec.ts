@@ -10,7 +10,7 @@ import { BscomponentComboboxComponent } from './bscomponent-combobox.component';
 import { TextInputErrorComponent } from "../textinput/TextInputErrorComponent";
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
 
-describe('BscomponentComboboxComponent', () => {
+fdescribe('BscomponentComboboxComponent', () => {
   let component: BscomponentComboboxComponent;
   let fixture: ComponentFixture<BscomponentComboboxComponent>;
 
@@ -43,14 +43,6 @@ describe('BscomponentComboboxComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should able to expand and collapse the header view', () => {
-    component.isExpanded = false;
-    component.toggleExpandView();
-    expect(component.isExpanded).toBe(true);
-    component.toggleExpandView();
-    expect(component.isExpanded).toBe(false);
   });
 
   it('should check onkeypress expand or collapse', () => {
