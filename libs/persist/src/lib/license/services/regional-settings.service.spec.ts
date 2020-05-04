@@ -19,7 +19,7 @@ const licenseFacadeStub: LicenseFacade = <any>{
   showSwissRegion$: of(false)
 };
 
-fdescribe('RegionalSettingsService', () => {
+describe('RegionalSettingsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
