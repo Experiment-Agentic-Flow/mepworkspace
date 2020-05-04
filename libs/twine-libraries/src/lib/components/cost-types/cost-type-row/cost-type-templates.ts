@@ -1,6 +1,6 @@
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
-import { AdjustmentMethod, ConversionFlags } from "apps/twineui/src/app/viewModel/cost";
+import { AdjustmentMethod, CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
 
 export type CostTypeTemplate = CostTypeDto;
 
@@ -22,7 +22,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Crew",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -51,7 +51,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Fleet",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -80,7 +80,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.ZeroIsOne | ConversionFlags.DoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",
@@ -109,7 +109,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -138,7 +138,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "",
       displayNameConversion: "",
       displayNameConversionAdjusted: "",
@@ -172,7 +172,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Crew",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -201,7 +201,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Crew",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -230,7 +230,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.ZeroIsOne | ConversionFlags.DoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",
@@ -259,7 +259,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.ZeroIsOne | ConversionFlags.DoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",
@@ -288,7 +288,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Fleet",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -317,7 +317,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -381,7 +381,7 @@ export class CostTypeTemplates {
       CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
       costType.name = costTypeTemplate.name;
       costType.code = costType.name.toIdentifier();
-      costType.id = "~" + `${order}${order}${order}`; // dummy id
+      costType.id = "" + order;
       costType.order = order++;
       mock.push(costType);
     });
@@ -397,7 +397,7 @@ export class CostTypeTemplates {
       CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
       costType.name = costTypeTemplate.name;
       costType.code = costType.name.toIdentifier();
-      costType.id = "~" + `${order}${order}${order}`; // dummy id
+      costType.id = "" + order;
       costType.order = order++;
       mock.push(costType);
     });
@@ -406,7 +406,7 @@ export class CostTypeTemplates {
   }
 
   static copyTemplate(costType: Object, costTypeTemplate: CostTypeTemplate) {
-    const dontCopy: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
+    const dontCopy: string[] = ["code", "name", "order", "id", "lastModified"];
     Object.keys(costTypeTemplate).forEach(key => {
       const value = costTypeTemplate[key];
       let copy = true;

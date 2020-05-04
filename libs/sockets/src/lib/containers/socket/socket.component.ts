@@ -6,7 +6,7 @@ import { SocketsConfig } from '../../config/sockets.config';
 import { AuthFacade } from '@hcworkspace/persist';
 import { Connect } from '../../socket-lib/connect';
 import { SocketsFacade } from '../../+state/sockets.facade';
-import { CommandBrokerService } from 'libs/command-broker/src/lib/services/command-broker.service';
+
 
 @Component({
   selector: 'mep-socket',
@@ -42,10 +42,9 @@ export class SocketComponent implements OnInit {
   };
   constructor(private config: SocketsConfig,
     private authFacade: AuthFacade,
-    private socketsFacade: SocketsFacade,
-    private commandBrokerService: CommandBrokerService) {
+    private socketsFacade: SocketsFacade ) {
     this.listener.socketFacade = socketsFacade;
-    this.listener.commandBrokerService = commandBrokerService;
+    
   }
 
   ngOnInit() {

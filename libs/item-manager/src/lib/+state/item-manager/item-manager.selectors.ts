@@ -31,18 +31,29 @@ const getCurrentFolderInfo = createSelector(
       id: state.id,
       name: state.name,
       childFolders: state.childFolders,
-      parentFolders: state.parentFolders
+      parentFolders: state.parentFolders,
+      isItemList: state.isItemList
     }
   }
 );
 
+export const getPartList = createSelector( getItemManagerState, (state) => state.partList);
+export const getPartFilters = createSelector( getItemManagerState, (state) => state.partFilters);
+export const getSelectedPartFilter = createSelector( getItemManagerState, (state) => state.selectedFilter);
+
 export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
+
+export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
 
 export const itemManagerQuery = {
   getFolders,
   getParentFolders,
   getCurrentFolderInfo,
+  getPartList,
+  getPartFilters,
+  getSelectedPartFilter,
   getTakeoffLists,
   getSelectedItem,
-  getActiveArea
+  getActiveArea,
+  getSelectedItemId
 };

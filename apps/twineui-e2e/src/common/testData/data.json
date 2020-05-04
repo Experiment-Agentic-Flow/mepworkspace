@@ -7,6 +7,7 @@
     "remove": "remove",
     "decimalValue": "77.86",
     "deleteWithLeadingTrailingSpace": "  delete  ",
+    "removeWithLeadingTrailingSpace": "  remove  ",
     "input100Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
     "input101Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw",
     "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr",
@@ -63,6 +64,10 @@
     "defaultChipBgColor": "rgb(0, 154, 217)"
   },
   "wbsStatus": {
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "clStatus": {
     "online": "Online",
     "offline": "Offline"
   },

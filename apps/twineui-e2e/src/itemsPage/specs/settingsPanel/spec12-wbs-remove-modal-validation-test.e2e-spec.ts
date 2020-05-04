@@ -1,0 +1,60 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
+import { ItemsPage } from "../../pages/items-page.page";
+import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-helper.util";
+import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+
+const createNewLibraryUtil = new CreateNewLibraryUtil();
+const createNewWBSUtil = new CreateNewWBSUtil();
+const itemsPage = new ItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+
+const jsonItems = require('../../../itemsPage/testData/data.json');
+
+describe("Confirm Remove WBS modal validation", () => {
+
+  beforeAll(async () => {
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
+    await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
+    await createNewLibraryUtil.createNewLibraryWithUserDefinedWBS();
+    await itemsPage.clickGearIcon();
+    await itemsPage.clickWBSChipRemoveIcon(0);
+  });
+
+  afterAll(async () => {
+    await itemsPage.clickConfirmationModalCancelButton();
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+  });
+
+  it("Test01 - Clicking on \"x\" icon on a WBS chip should display remove confirmation modal", async () => {
+    await itemsPage.clickWBSChipRemoveIcon(0);
+    expect(await itemsPage.isConfirmationModalDisplayed()).toBe(true);
+  });
+
+  it("Test02 - Verify the title of Confirm Remove WBS modal", async () => {
+    expect(await itemsPage.getConfirmationModalTitle()).toBe(jsonItems.settingsPanel.wbsRemoveConfTitle);
+  });
+
+  it("Test03 - Verify the description of Confirm Remove WBS modal", async () => {
+    expect(await itemsPage.getConfirmationModalDescription(0)).toBe(jsonItems.settingsPanel.wbsRemoveConfDescription);
+  });
+
+  it("Test04 - Verify the label of Confirm Remove WBS modal text input label", async () => {
+    expect(await itemsPage.getConfirmationModalTextInputLabel()).toBe(jsonItems.settingsPanel.removeLabel);
+  });
+
+  it("Test05 - Ok button on the Confirm Remove WBS modal should be in the disabled state by default", async () => {
+    expect(await itemsPage.isOkRemoveButtonOnConfirmationModalEnabled()).toBe(false);
+  });
+
+  it("Test06 - The default cursor should be in the text input area of Confirm Remove WBS modal", async () => {
+    expect(await itemsPage.isConfirmationModalTextInputBorderBottomBlue()).toBe(true);
+  });
+
+});

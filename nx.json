@@ -77,9 +77,6 @@
     "logger": {
       "tags": []
     },
-    "command-broker": {
-      "tags": []
-    },
     "luckinsmodule": {
       "tags": []
     },
@@ -131,7 +128,16 @@
     "livecountcustomelements": {
       "tags": ["custom-elements"]
     },
+    "settings-service": {
+      "tags": []
+    },
     "work-breakdown-structures": {
+      "tags": []
+    },
+    "teklalicense": {
+      "tags": []
+    },
+    "units": {
       "tags": []
     }
   }

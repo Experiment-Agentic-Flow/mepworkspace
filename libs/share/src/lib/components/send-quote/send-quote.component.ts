@@ -18,12 +18,19 @@ export class SendQuoteComponent implements OnInit {
   @Input() numSelected: number;
 
   @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
+  @ViewChild('additionalAttachmentUpload', {static:false}) additionalAttachmentUpload: ElementRef;
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
   editingSubject: boolean = false;
   isTranslationNeeded: boolean = true;
+  isQuoteMessageInvalid: boolean = false;
   sender: {name: string, email: string};
 
   vendorList;
+  attachedFiles: File[] = []; // Separate array of the raw (pre-base64 conversion) "File" types so we can keep track of their size
+  totalFileSizeMB = 0;
+
+  maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
+
 
   constructor(private translocoService: TranslocoService) { }
 
@@ -32,12 +39,20 @@ export class SendQuoteComponent implements OnInit {
   }
 
   cancelSendQuote(){
+    this.attachedFiles = []; // Clear out our copy of the attached files
+    this.updateTotalFileSize(); // Update total file size (should be 0)
     this.closeSendQuotePanel.emit("close");
     this.isTranslationNeeded = true;
   }
 
   submitForm(form: NgForm){
-    if(form.valid){
+    this.isQuoteMessageInvalid = this.isTextAreaEmpty();
+
+    if(this.isQuoteMessageInvalid) {
+      return false;
+    }
+
+    if(form.valid && this.totalFileSizeMB < 25 && this.allFilesUnderLimit() && this.attachedFiles.length <= this.maxNumAttachments){
       this.sendQuote();
       return true;
     }
@@ -47,6 +62,8 @@ export class SendQuoteComponent implements OnInit {
   sendQuote() {
     this.sendQuotePanel.emit(this.sendQuoteModel);
     this.isTranslationNeeded = true;
+    this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
+    this.updateTotalFileSize(); // Update total file size (should be 0)
   }
 
   addVendor() {
@@ -99,6 +116,7 @@ export class SendQuoteComponent implements OnInit {
     for(var i = 0; i < eventFiles.length; i++){
       this.processFileForModel(eventFiles[i]);
     }
+    this.additionalAttachmentUpload.nativeElement.value = null; // "Clear" the file input after so this change event always fires, needed for user to delete/upload same file again
   }
 
   async processFileForModel(file: File) {
@@ -121,12 +139,16 @@ export class SendQuoteComponent implements OnInit {
           fileName: file.name,
           fileData: <string>result }
           );
+        this.attachedFiles.push(file); 
+        this.updateTotalFileSize();
       });
     }
   }
 
   deleteAttachment(fileIndex: number) {
-    this.sendQuoteModel.attachments.splice(fileIndex, 1)
+    this.sendQuoteModel.attachments.splice(fileIndex, 1);
+    this.attachedFiles.splice(fileIndex, 1);
+    this.updateTotalFileSize();
   }
 
   convertToBase64String(file) {
@@ -141,6 +163,36 @@ export class SendQuoteComponent implements OnInit {
       reader.onerror = error => reject(error);
     });
   }
+
+  checkFileSizeLimit(file: File) {
+    let sizeMB = this.convertToMB(file.size);
+    return sizeMB;
+  }
+
+  convertToMB(bytes: number) {
+    var sizeKB = (bytes / 1024);
+    var sizeMB = (sizeKB / 1024);
+    return sizeMB;
+  }
+
+  updateTotalFileSize(): number {
+    let accumulatedVal = 0;
+
+    for(var i = 0; i < this.attachedFiles.length; i++) {
+      accumulatedVal += this.attachedFiles[i].size;
+    }
+
+    this.totalFileSizeMB = this.convertToMB(accumulatedVal);
+    return accumulatedVal;
+  }
+
+  allFilesUnderLimit() {
+    for(var file of this.attachedFiles) {
+      if(this.checkFileSizeLimit(file) > 10) return false;
+    }
+    return true;
+  }
+
 
   translateTemplate() {
     if(this.isTranslationNeeded) {
@@ -199,6 +251,15 @@ export class SendQuoteComponent implements OnInit {
       textArea.value = (before + newText + after);
       textArea.selectionStart = textArea.selectionEnd = start + newText.length;
       textArea.focus();
-    }    
+    }   
+    
+    if(this.isQuoteMessageInvalid) {
+      this.isQuoteMessageInvalid = this.isTextAreaEmpty();
+    }
+  }
+
+  isTextAreaEmpty() : boolean {
+    let textArea = document.getElementById("send-quote-message") as HTMLInputElement;
+    return textArea.value.trim() ? false : true;
   }
 }

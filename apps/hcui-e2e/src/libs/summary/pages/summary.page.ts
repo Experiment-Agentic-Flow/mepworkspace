@@ -1,5 +1,6 @@
 import { browser, by, promise, ElementFinder,ElementArrayFinder } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilElementIsClickable } from 'common_e2e_files/utils/browser-wait-helper.util';
 
 export class SummaryPage {
     drawingsLink = browser.element(by.id('drawings-link'));
@@ -84,5 +85,9 @@ export class SummaryPage {
     async getGroupedManufaturerValues(index:number):Promise<string>{
         return await this.getManufacturerGroups().get(index).getAttribute('data-test-group-value');
     }
+
+    async clickNextCloseoutButton(): Promise<void> {    
+        await this.nextCloseoutButton.click();
+      }
 
 }
