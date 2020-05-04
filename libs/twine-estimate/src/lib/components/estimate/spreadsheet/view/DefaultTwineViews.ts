@@ -182,7 +182,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionIsTrue = [
@@ -227,7 +227,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionIsTrue = [
@@ -275,7 +275,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionIsTrue = [
@@ -319,7 +319,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionIsTrue = [
@@ -481,10 +481,12 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("total")
     ];
 
-    let sortFieldNames = [
-      // no sorts, only default Order sort will be applies
-      //this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code")
+      let sortFieldNames = [
+          // Takeoff view always sorts by order of addition.  Setting of the order field is something that 
+          // should be handled by the service, with the correct order be return to the client after items are added,
+          // or delivered by SignalR or whatever tech we use..
+          // However, since we do not have a service that does these things, at the moment this is being handled on the client.
+        EstimateItem.nameof("order")
     ];
 
     //let groupSort = this.createWbsSortWithHeadingTotals(keyWbsTypeCode);
@@ -615,7 +617,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionZeroFieldNames = [
@@ -660,8 +662,8 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("total")
     ];
 
-    let sortFieldNames = [
-      //this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+      let sortFieldNames = [
+      // this is the final sort, after we generat the hierachical sort
       FieldPath.nameof<EstimateItem>("code")
     ];
 
