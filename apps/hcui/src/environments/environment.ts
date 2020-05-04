@@ -49,8 +49,8 @@ export const environment = {
     //drawingScalesURI: "http://localhost:49795/canvasutilities",
     //scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
-    // itemManagerURI: "http://localhost:5025/inventories/folder",
-
+    //itemManagerURI: "http://localhost:5025/inventories/folder",
+    //pricingUpdateURI: "http://localhost:49769/priceupdates",
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
