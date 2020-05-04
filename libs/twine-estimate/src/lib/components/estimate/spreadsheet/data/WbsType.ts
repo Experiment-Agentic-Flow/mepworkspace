@@ -25,6 +25,10 @@ export class WbsTypeBase extends EstimatingEntity {
 
     parentWbsTypeId: string; // if this is a hierachical WBS
     wbsHierarchyId: string;
+
+    get title(): string {
+        return `${this.code || ''} ${this.name || ''}`.trim();
+    }
 }
 
 
