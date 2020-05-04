@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { watch } from 'rxjs-watcher';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
 
 @Injectable({
