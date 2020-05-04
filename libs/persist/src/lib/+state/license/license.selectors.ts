@@ -90,8 +90,14 @@ const featureFlagData = createSelector(
   }
 );
 
+const getFlagsLoaded = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.flagsLoaded
+);
+
 export const licenseQuery = {
   getLoaded,
+  getFlagsLoaded,
   getError,
   getAllLicense,
   getSelectedLicense,

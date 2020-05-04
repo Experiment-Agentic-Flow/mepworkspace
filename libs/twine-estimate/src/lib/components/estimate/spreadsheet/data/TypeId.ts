@@ -3,6 +3,7 @@
 export enum TypeId {
     CostType = "51667EA1-3F61-45CC-8797-FC83DA7092CB",
     WbsType = "64145EAA-E1B7-42BA-B2C2-50FCFE0DCE02",
+    WbsHierarchy = "61766f25-1ef6-4456-a653-8f444fdf2708",
     EstimateItem = "882D5518-811F-452C-A0BB-38BA25100409",
     WbsItem = "500B39E6-0AF5-4BA6-913D-CF3ABD83D21E",
     PassTableRow = "a871ebc9-6f06-4d22-bfaf-235a49c35d1a",
