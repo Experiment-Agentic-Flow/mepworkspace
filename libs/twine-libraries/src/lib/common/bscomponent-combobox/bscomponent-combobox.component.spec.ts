@@ -10,7 +10,7 @@ import { BscomponentComboboxComponent } from './bscomponent-combobox.component';
 import { TextInputErrorComponent } from "../textinput/TextInputErrorComponent";
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
 
-fdescribe('BscomponentComboboxComponent', () => {
+describe('BscomponentComboboxComponent', () => {
   let component: BscomponentComboboxComponent;
   let fixture: ComponentFixture<BscomponentComboboxComponent>;
 
