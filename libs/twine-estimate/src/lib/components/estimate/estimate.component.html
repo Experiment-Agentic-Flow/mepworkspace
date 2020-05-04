@@ -54,7 +54,7 @@
           [autoRowHeights]="true" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)">
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;"
-            [binding]="column.fieldName"
+            [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly"
             [header]="column.label" [allowSorting]="false"
             [allowDragging]="true" [width]="column.width"

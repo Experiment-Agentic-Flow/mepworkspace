@@ -157,7 +157,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         this._wijmoColumns = wijmoColumns;
         let columns = new Array<ColumnInfo>();
         wijmoColumns.forEach(wjColumn => {
-            let match = this._columns.firstOrDefault(vc => vc.fieldName == wjColumn.binding);
+            let match = this._columns.firstOrDefault(vc => vc.fieldName == wjColumn.name);
             if (match)
                 columns.push(match)
         });
@@ -184,7 +184,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     // TODO: cleanup
     static loadFlexGridColumn(col: WijmoColumn, infoFrom: ColumnInfo) {
         const nameof = <T>(name: keyof T) => name;
-        col.binding = infoFrom.fieldName;
+        col.name = infoFrom.fieldName;
         col.header = infoFrom.fieldDisplayName;
 
         // TODO: handle the notion of % width columns etc.
