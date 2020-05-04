@@ -2,7 +2,7 @@ import { AreaType } from '../../models/area-type';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
 import { Component, OnInit } from '@angular/core';
-import { takeWhile, map, delay, skip, filter } from 'rxjs/operators';
+import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';

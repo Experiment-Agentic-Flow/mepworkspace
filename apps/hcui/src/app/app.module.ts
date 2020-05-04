@@ -46,7 +46,7 @@ import { StateService as ContentDataStateServiceInterface, ContentDataModule } f
 import { StateService as ShareStateServiceInterface, ShareModule } from '@hcworkspace/share';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
-import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
+import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
 import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
@@ -108,6 +108,7 @@ import * as wijmo from '@grapecity/wijmo';
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService
     },
+    { provide: WindowToken, useFactory: windowProvider },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
