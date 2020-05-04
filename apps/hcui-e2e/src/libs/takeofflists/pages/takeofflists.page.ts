@@ -10,7 +10,8 @@ export enum TakeoffLists {
   CarbonSteelGalvStdWtGroove = "Carbon Steel, Galv, Std Wt, Groove",
   PVCDWVSDR35Gasket = "PVC, DWV, SDR35, Gasket",
   CopperTypeLPress = "Copper, Type L, Press",
-  MalleableIronBlack150ThreadGalvStdWtGroove = "Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove"
+  MalleableIronBlack150ThreadGalvStdWtGroove = "Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove",
+  TEST = "TEST"
 };
 export class TakeoffListsPage {
   takeoffListsLink = browser.element(by.id('Takeoff Lists'));
@@ -23,6 +24,14 @@ export class TakeoffListsPage {
   createTakeoffListPopUp = browser.element(by.css('[class^="dx-overlay-content dx-popup-normal"]'));
   
   private getRequiredTakeoffListCard(requiredTakeoffList: TakeoffLists): ElementFinder { return browser.element(by.css('[data-test-item-text="' + requiredTakeoffList + '"]')); }
+
+  async isTakeoffListDisplayed(takeoffListName: TakeoffLists): Promise<boolean> {
+    return await this.getRequiredTakeoffListCard(takeoffListName).isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
 
   async clickTakeoffList(requiredTakeoffList: TakeoffLists): Promise<void> {
     const cardItem = await this.getRequiredTakeoffListCard(requiredTakeoffList);
@@ -51,5 +60,21 @@ export class TakeoffListsPage {
 
   async clickDeleteButton(): Promise<void> {
     await this.deleteButton.click();
+  }
+
+  async isEditNameButtonDisplayed(): Promise<boolean> {
+    return await this.editNameButton.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
+  async isDeleteButtonDisplayed(): Promise<boolean> {
+    return await this.deleteButton.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
   }
 }

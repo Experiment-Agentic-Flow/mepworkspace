@@ -52,6 +52,7 @@ export const environment = {
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json",
     companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
+    applicationSettingsURI: "https://stg-services.trimbleplatform.ninja/applicationsettings",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
     useTakeoffV2: true,
     contractManagementAppURI: "https://test.mep-jasper.com",

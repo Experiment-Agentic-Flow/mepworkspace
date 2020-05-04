@@ -1,3 +1,4 @@
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerService } from './../../services/item-manager.service';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
@@ -5,13 +6,17 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import { map, catchError, concatMap } from 'rxjs/operators';
+import {map, catchError, concatMap, withLatestFrom, tap, switchMap} from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
 export class ItemManagerEffects {
-  constructor(private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>, private dataPersistence: DataPersistence<ItemManagerPartialState>,
-    private translocoService: TranslocoService, private itemManagerService: ItemManagerService) {}
+  constructor(
+      private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>,
+      private dataPersistence: DataPersistence<ItemManagerPartialState>,
+      private translocoService: TranslocoService,
+      private itemManagerService: ItemManagerService,
+      private regionService: MepFeatureApi) {}
 
   loadFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadFolder.type),
@@ -28,7 +33,7 @@ export class ItemManagerEffects {
         })
       )
     })
-  ))
+  ));
 
   saveFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.saveFolder.type),
@@ -45,7 +50,7 @@ export class ItemManagerEffects {
         })
       );
     })
-  ))
+  ));
 
   editFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.editFolder.type),
@@ -77,12 +82,12 @@ export class ItemManagerEffects {
         })
       )
     })
-  ))
+  ));
 
   loadTakeoffLists$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadTakeoffLists.type),
     concatMap(action => {
-      return  this.itemManagerService.loadTakeoffLists().pipe(
+      return this.itemManagerService.loadTakeoffLists().pipe(
         map(takeoffLists => {
           return ItemManagerActions.loadTakeoffListsSuccess(takeoffLists);
         }),
@@ -95,4 +100,18 @@ export class ItemManagerEffects {
     })
   ));
 
+  addTakeoffList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.addTakeoffList),
+      withLatestFrom(this.regionService.region$),
+      concatMap(([action, region]) => this.itemManagerService.saveTakeoffList(action.payload, region)),
+      switchMap(res => [
+          ItemManagerActions.addTakeoffListSuccess(res),
+          ItemManagerActions.setSelectedItem(res.id)
+      ]),
+      catchError(_ => {
+         return of(
+           ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
+         );
+       })
+  ));
 }
