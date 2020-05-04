@@ -10,7 +10,7 @@ import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode } from "@gra
 import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
-import { ViewState } from "./view/ViewState";
+//import { ViewState } from "./view/ViewState";
 import { ViewRow } from "./spreadsheet/view/ViewRow";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 
@@ -26,7 +26,7 @@ import { InsertColumnComponent } from "./insert-column/insert-column.component";
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
 import { Estimate } from "./spreadsheet/data/Estimate";
 import { EstimateLoader } from "./spreadsheet/services/EstimateLoader";
-import { ViewState as ViewStatePreMep } from "./spreadsheet/view/ViewState";
+import { ViewState } from "./spreadsheet/view/ViewState";
 
 import { EstimateDataSource  } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
@@ -36,6 +36,8 @@ import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
+
+
 
 
 // = Old TWINE's PageComponent
@@ -72,8 +74,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
     private costtypefacade: CosttypesFacade,
-    public _viewState: ViewState,
-    public viewStatePreMep: ViewStatePreMep,
+    //public _viewState: ViewState,
+    public viewStatePreMep: ViewState,
     public viewInfoLoader: ViewInfoLoader,
     public  estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter,
@@ -82,15 +84,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly estimateItemsFacade: EstimateItemsFacade,
     private readonly systemWbsFacade: SystemwbsesFacade,
     private readonly wbsItemsFacade: WbsItemsFacade) {
-    this._viewState.init();
+    //this.viewState.initialize(this.flexGrid)
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-    this.commandExecuter = new EstimateItemsExecuter(this._viewState);
-    this._viewState.showInsertColumnModal = this.showInsertColumnModal.bind(this);
+    this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
+    this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
 
-    this._viewState.viewStatePreMep = this.viewStatePreMep;
 
-    this.transition = new Transition(this._viewState, this.viewStatePreMep, this.estimateLoader, this.viewInfoLoader)
+    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.viewInfoLoader)
 
     this.initialize()
     }
@@ -118,8 +119,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // simulate user change of the view
     if (this.selectedEstimateView)
       this.changeView(this.selectedEstimateView);
-    else
-      this._viewState.refreshColumns();
+
   }
 
   ngOnInit() {
@@ -253,7 +253,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   ngAfterViewInit(): void {
     this._commandInfo.createEntries();
     this.menu.createItems();
-    this.menu.filter = this._viewState.columnFilter.bind(this._viewState);
+    this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
     if (this._commandRouter) {
       this._commandRouter.addCommandExecuter(this.commandExecuter);
     }
@@ -287,8 +287,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
           type = parts[0] as ViewInfoType;
 
         this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, type);
-        // hang in on to this for a while longer
-        this._viewState.refreshColumns();
+
     }
 
     this.menuItems = this.getMenuItems();
@@ -352,24 +351,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  itemsSourceChangedHandler() {
-    if (this.flexGrid) {
-      this.flexGrid.rows.forEach(row => {
-        const ei = row.dataItem as EstimateItem;
-        if (ei.id === "") {
-          row.isReadOnly = true;
-        }
-      });
-    }
-  }
-
   initializeGrid(flex: FlexGrid) {
     //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
     this._gridWrapper = new FlexGridUpdatableWrapper(flex, this.viewStatePreMep);
 
-    this._viewState.initialize(this._gridWrapper);
-    this.viewStatePreMep.initialize(flex, this._gridWrapper)
+    this.viewStatePreMep.initialize(flex, this._gridWrapper);
+
 
     this.menu.setupGrid(this._gridWrapper);
 
@@ -379,17 +367,25 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // });
 
     flex.draggedColumn.addHandler(() => {
-      this._viewState.draggedColumn();
+      this.viewStatePreMep.draggedColumn();
     })
 
-    flex.sortedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-      this._viewState.onSortedColumn(e);
-    })
+    //flex.sortedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
+    //  this.viewState.onSortedColumn(e);
+    //})
   }
 
-  unhideColumn(colIndex: number, type: string = 'left') {
-    this._viewState.unhideColumn(colIndex, type);
-  }
+//   unhideColumn(colIndex: number, type: string = 'left') {
+//     this._viewState.unhideColumn(colIndex, type);
+//   }
+
+  unhideColumnLeft(colIndex: number) {
+     this.viewStatePreMep.viewStateColumns.unhideColumnToTheLeft(colIndex);
+   }
+
+   unhideColumnRight(colIndex: number) {
+     this.viewStatePreMep.viewStateColumns.unhideColumnToTheRight(colIndex);
+   }
 
   hideEstimateAddItemPopup(event: any, type: string) {
     if (type === 'ok') {
@@ -429,7 +425,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   showInsertColumnModal() {
-    this.insertColumn.init();
+    this.insertColumn.init(this.viewStatePreMep.insertColumnManager);
+
     this.insertColumnModal.show();
   }
 
@@ -446,11 +443,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
 
-  get estimateColumns(): EstimateItemColumn[] {
-      let columns = this._viewState.estimateColumns;
-      //console.log('requested estimateColumns, # of columns is:' + (columns ? columns.length.toString() : "undefined"));
-      return columns;
-  }
+//   get estimateColumns(): EstimateItemColumn[] {
+//       let columns = this._viewState.estimateColumns;
+//       //console.log('requested estimateColumns, # of columns is:' + (columns ? columns.length.toString() : "undefined"));
+//       return columns;
+//   }
 
   get gridColumns(): ColumnInfo[] {
     let columns = this.viewStatePreMep.columns;
@@ -565,14 +562,22 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
     
   // Key event handler; move it out when the right place is ready
   onKeyUpGrid(event: KeyboardEvent) {
-    if (event.ctrlKey) {
-      if (event.code === "KeyC") {
-        console.log("Ctrl-C")
-        this.copyRows();
-      } else if (event.code === "KeyV") {
-        console.log("Ctrl-V")
-        this.pasteRows();
-      }
+    switch (event.code) {
+      case "Delete":
+        this.deleteRows();
+        break;
+      case "KeyC":
+        if (event.ctrlKey) {
+          console.log("Ctrl-C")
+          this.copyRows();
+        }
+        break;
+      case "KeyV":
+        if (event.ctrlKey) {
+          console.log("Ctrl-V")
+          this.pasteRows();
+        }
+        break;
     }
   }
 
@@ -587,7 +592,6 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
   pasteRows() {
     if (this.flexGrid && this.clipboard.rowItemIds.length) {
-      console.log("Pasting rows", this.clipboard.rowItemIds.length)
       let estimateItems: EstimateItem[] = [];
 
       this.clipboard.rowItemIds.forEach(id => {
@@ -668,11 +672,13 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
         this.estimateItemsFacade.deleteEstimateItem(id, this.estimate.id);
       });
 
-      this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
       EstimateDataSource.deleteEstimateItemsByIds(this.estimate, this.clipboard.rowItemIds);
+      // Call this after above or refreshing grid upon deleting all rows may leave some there
+      this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
     }
   }
 
+  // May not need these two
   onDeletingRow(): boolean {
     this.clipboard.rememberRows(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
     return true;
@@ -692,8 +698,8 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
         ids.push(id);
       });
 
-      this.viewStatePreMep.deleteItemsByIds(ids);
       EstimateDataSource.deleteEstimateItemsByIds(this.estimate, ids);
+      this.viewStatePreMep.deleteItemsByIds(ids);
 
       // Reset
       this.clipboard.itemsToDelete = {};
