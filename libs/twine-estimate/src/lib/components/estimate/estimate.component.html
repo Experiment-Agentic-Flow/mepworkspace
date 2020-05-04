@@ -54,6 +54,7 @@
           [autoRowHeights]="true" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)">
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;"
+            [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly"
             [header]="column.label" [allowSorting]="false"
             [allowDragging]="true" [width]="column.width"
@@ -66,7 +67,7 @@
                 (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)">
                 <div *ngIf="columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
                   [ngClass]="['col-auto', 'h-100', 'align-items-center']"
-                  style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)"
+                  style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumnLeft(i)"
                   >
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
@@ -86,7 +87,7 @@
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
                 <div [id]="column.fieldName + 'unhideright'" *ngIf="columnToRightIsHidden(i)"
-                  (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;"
                   >
                   <i class="ticons ticons-chevron_left" style="color: white; font-size: 8px;"></i>

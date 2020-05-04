@@ -32,7 +32,13 @@ export class FieldInfo implements FieldInfoBase {
     readOnly: boolean;
     nonEditable: boolean;
     dataEntryMode: DataEntryMode; // this is an optional preferred way for the user to interact with this field
-    iconMap: [{ value: string | number | boolean, iconName: string }]; // this is an optional way to display icons instead of values
+  
+    // this is an optional way to display icons instead of values.  For example, you might have a boolean Status value that you want to display on the grid
+    // as blank if false, and a warning triangle if true.  
+    //iconValueMap [{ value: true, "warning_icon" }];
+    // Another example: you have a string field that can be "left", "center" or "right" and you want to show little images for each
+    // iconValueMap [{ value: "left", "left_icon" }, { value: "right", "right_icon" }, { value: "center", "center_icon" }, ];
+    iconValueMap: [{ value: string | number | boolean, iconName: string }]; 
 
     constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align: string, width: number, format: string, readOnly: boolean = false) {
         this.fieldName = fieldName;

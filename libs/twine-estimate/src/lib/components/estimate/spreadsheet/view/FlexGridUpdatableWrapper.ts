@@ -37,7 +37,13 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     if (row && ViewRow.isDummyRow(row))
                         e.cancel = true;
                 });;
-        
+
+            _flexGrid.resizedColumn.addHandler(
+              (s: FlexGrid, e: CellRangeEventArgs) => {
+                  this.reloadColumnsFromGrid();
+                    this._viewState.viewStateColumns.resizedColumns(this._viewState.columns);
+                });;
+          
             _flexGrid.formatItem.addHandler(
                 (s: FlexGrid, e: FormatItemEventArgs) => {
                     this.itemFormatter(this._viewState, e.panel, e.row, e.col, e.cell);
@@ -143,14 +149,15 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         this._flexGrid.invalidate(fullUpdate);
     }
 
-    // this must be called when the grid columns are reordered
-    reloadColumnFromGrid() {
+    // this must be called when the grid columns are changed outside of
+    // our control (for example, when user uses grids native UI to reorder or resize columns)
+    reloadColumnsFromGrid() {
         let wijmoColumns = new Array<WijmoColumn>();
         this._flexGrid.columns.forEach(c => wijmoColumns.push(c));
         this._wijmoColumns = wijmoColumns;
         let columns = new Array<ColumnInfo>();
         wijmoColumns.forEach(wjColumn => {
-            let match = this._columns.firstOrDefault(vc => vc.fieldName == wjColumn.binding);
+            let match = this._columns.firstOrDefault(vc => vc.fieldName == wjColumn.name);
             if (match)
                 columns.push(match)
         });
@@ -177,7 +184,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     // TODO: cleanup
     static loadFlexGridColumn(col: WijmoColumn, infoFrom: ColumnInfo) {
         const nameof = <T>(name: keyof T) => name;
-        col.binding = infoFrom.fieldName;
+        col.name = infoFrom.fieldName;
         col.header = infoFrom.fieldDisplayName;
 
         // TODO: handle the notion of % width columns etc.
@@ -445,11 +452,19 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                             textIndent = "" + (level * 20) + "px";
 
                         //let bkcolor = "white";
+                        // TODO:
+                        // these numbers are just an idea for progressive lightening of coler for each level.
+                        // but you rapidly run out of lightness.  Find numbers that
+                        // work well for a three or four level grouping  does not work so well for a 6 or 7 one. 
                         if (groupType) {
-                            let lightness = 50 + (level * 5);
+                            let starting = 50
+                            //let increment = 10;
+                            let increment = 30/viewState.detailItemLevel;
+                                
+                            let lightness = starting + (level * increment);
                             color = `hsl(240, 75%, ${lightness}%)`;  
                             weight = "bold";
-                            }
+                        }
                             
                         //elem.style.backgroundColor = "";
                         elem.style.color = color
