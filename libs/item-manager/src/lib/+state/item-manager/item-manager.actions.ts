@@ -151,7 +151,7 @@ const allItemManagerActions = union({
   setActiveArea,
   setSelectedItem,
   setBreadCrumbs,
-  setHeader
+  setHeader,
   addTakeoffList,
   addTakeoffListSuccess,
   addTakeoffListFailed,
