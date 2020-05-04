@@ -2,7 +2,7 @@
   *transloco="let t; read:'summary.warningBox'"
   [boxType]="'warning'"
   [visible]="showWarning$ | async"
-  [headerText]= "t('warning')"  >
+  [headerText]="t('warning')">
     <div>
       <span> {{ t('takeoffMissingMessage') }}</span>
       <div class="indent" *ngIf="missingNetPriceCount$ | async" [ngPlural]="missingNetPriceCount$ | async">
@@ -18,5 +18,4 @@
       <a class="action-link" *ngIf="isShowingAllItems" [routerLink]="" data-test="show-items-link" (click)="onShowItemsClicked()">{{ t('viewTheseItems') }}</a>
       <a class="action-link" *ngIf="!isShowingAllItems" [routerLink]="" data-test="show-all-items-link" (click)="onShowAllItemsClicked()">{{ t('backToAllItems') }}</a>
     </div>
-
 </trimble-info-box>
