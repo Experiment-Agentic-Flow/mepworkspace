@@ -3,6 +3,7 @@ import { ToolbarComponent } from './toolbar.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { TOOL_CATEGORY, KEY_BINDING_ACTION, TOOL_TYPE, COMMAND, CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { SimpleChange } from '@angular/core';
 
 
 describe('ToolbarComponent', () => {
@@ -68,11 +69,22 @@ describe('ToolbarComponent', () => {
       allowAnnotations: false,
       hotkey: KEY_BINDING_ACTION.pan,
       order: 2
+    },
+    {
+      id: '3',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.changeTool,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'drawLine',
+      cssIcon: 'far fa-meh'
     }];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
     spyOn(component, 'bindKeys').and.callThrough();
+    spyOn(component, 'resetToolState').and.callThrough();
+    spyOn(window.console, 'log');
     fixture.detectChanges();
   });
 
@@ -91,6 +103,82 @@ describe('ToolbarComponent', () => {
   it('should bind hotkeys if keybindings provided', ()=>{
     expect(component.bindKeys).toHaveBeenCalled();
   })
+
+  it('should reset tool state', ()=>{
+
+    const mockCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.setDrawingScale,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'setDrawingScale',
+      cssIcon: 'far fa-meh'
+    };
+    component.resetToolState(mockCommand);
+    expect(component.localActiveToolId).toBe(null);
+    expect(component.activeTool).toBe(null);
+  })
+
+  it('should reset tool state if activeCommand input changes and a localactivetool is set', () => {
+
+    component.localActiveToolId = '3';
+    const mockCommand: CanvasCommand = {
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.changeTool,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'drawLine',
+      cssIcon: 'far fa-meh'
+    };
+    component.activeCommand = mockCommand;
+
+    component.ngOnChanges({
+      activeCommand: new SimpleChange(null, component.activeCommand, true)
+    });
+    fixture.detectChanges();
+    expect(component.resetToolState).toHaveBeenCalled();
+  });
+
+  it('should reset tool state if end or cancel run commands are received', () => {
+
+    component.localActiveToolId = '3';
+    const mockCommand: CanvasCommand = {
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.endRun,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'end run',
+      cssIcon: 'far fa-meh'
+    };
+    component.activeCommand = mockCommand;
+
+    component.ngOnChanges({
+      activeCommand: new SimpleChange(null, component.activeCommand, true)
+    });
+    fixture.detectChanges();
+    expect(component.resetToolState).toHaveBeenCalled();
+    expect(window.console.log).toHaveBeenCalledWith('runEndedOrCanceled');
+  });
+
+  it('should handle change tool changes', () => {
+    component.filter = TOOL_CATEGORY.modes;
+    const mockCommand: CanvasCommand = {
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.changeTool,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'setDrawingScale',
+      cssIcon: 'far fa-meh'
+    };
+    component.activeCommand = mockCommand;
+
+    component.ngOnChanges({
+      activeCommand: new SimpleChange(null, component.activeCommand, true)
+    });
+    fixture.detectChanges();
+    expect(window.console.log).toHaveBeenCalledWith('toolchanged');
+  });
+
 
   it('should emit an event on drawPaths', ()=>{
     const mockCommand: CanvasCommand = {
