@@ -54,6 +54,7 @@ export const environment = {
     ampURI: "https://ecom-prd.trimblepaas.com/account",
     useTakeoffV2: true,
     companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
+    applicationSettingsURI: "https://services.trimbleplatform.ninja/applicationsettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
     contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
     itemManagerURI: "https://services.trimbleplatform.com/inventories/folder"
