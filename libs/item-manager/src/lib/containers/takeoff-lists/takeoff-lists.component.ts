@@ -1,10 +1,11 @@
-import { Component, OnInit, AfterViewInit, EventEmitter, ViewChild } from '@angular/core';
+import {Component, OnInit, EventEmitter, ViewChild, OnDestroy} from '@angular/core';
+import {takeUntil, takeWhile} from 'rxjs/operators';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { AreaType } from '../../models/area-type';
-import { Observable } from 'rxjs';
+import {Observable, Subject} from 'rxjs';
 import { TakeoffList } from '../../models/takeoff-list.model';
 
 @Component({
@@ -13,19 +14,19 @@ import { TakeoffList } from '../../models/takeoff-list.model';
   styleUrls: ['./takeoff-lists.component.scss']
 })
 
-export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit{
+export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
   @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
-  selectedTakeOffListId$: Observable<string>;
+  selectedItemId$: Observable<string>;
   modalParameters: any;
 
-  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {  
+  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
     this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
-    this.selectedTakeOffListId$ = this.itemManagerFacade.selectedItemId$;
+    this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
   }
- 
+
   ngOnInit() {
     this.itemManagerFacade.loadTakeoffLists();
   }
@@ -39,7 +40,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit{
 
   addItem(itemType) {
     this.modalParameters = null;
-   
+
     this.modalParameters = {
       action: "create",
       type: itemType,
@@ -63,9 +64,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit{
     throw new Error("Method not implemented.");
   }
 
-  clearSelectedItem() { }
-
   modalCallback(data) {
+    this.itemManagerFacade.addTakeoffList(data.input);
     this.modal.instance.hide();
   }
 
@@ -78,12 +78,19 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit{
   }
 
   get takeoffListsTitle() {
-    // Using the provided service over the transloco structural directive as the directive appears to be interfering with access to the view child. 
+    // Using the provided service over the transloco structural directive as the directive appears to be interfering with access to the view child.
     // The TestBed cannot find the list element when the directive is used. Possibly related to: https://github.com/ngneat/transloco/issues/92
     return this.translocoService.translate("itemManager.takeoffLists")
   }
 
-  selectTakeOffList(takeOffList: TakeoffList){
+  selectTakeOffList(takeOffList: TakeoffList) {
     this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
+  }
+
+  clearSelectedItem(): void {
+    this.itemManagerFacade.setSelectedItem(undefined);
+  }
+
+  ngOnDestroy(): void {
   }
 }
