@@ -125,12 +125,9 @@ describe('RegionalSettingsService', () => {
   it('should return CHSettings typeof object for "CH" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = '12333';
-    const contractManagementEnabled = true;
 
     spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    const cmTenantSpy = spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(
-      of(contractManagementEnabled)
-    );
+    const cmTenantSpy = spyOn(stateServiceStub, 'createContractManagementDb');
 
     const chSettings = [];
     service.buildSettings('CH').subscribe(value => {
@@ -139,7 +136,7 @@ describe('RegionalSettingsService', () => {
 
     expect(chSettings).not.toBeNull();
     expect(chSettings[0].luckinsIdentifier).toEqual(identifier);
-    expect(chSettings[0].contractManagementEnabled).toBeUndefined();
+    expect(chSettings[0].contractManagementEnabled).toBeFalsy();
     expect(cmTenantSpy).not.toHaveBeenCalled();
   });
 
