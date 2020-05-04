@@ -35,6 +35,15 @@
 
 .grid-text-input {
   border:none;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid-text-display {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 ::ng-deep .wj-cells .wj-cell.wj-state-selected {

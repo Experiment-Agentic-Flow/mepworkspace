@@ -2,12 +2,12 @@ import { AreaType } from '../../models/area-type';
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
 import { Component, OnInit } from '@angular/core';
-import { takeWhile, map, delay, skip, filter } from 'rxjs/operators';
+import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
-import { Observable, combineLatest } from 'rxjs';
+import {Observable, combineLatest, fromEvent} from 'rxjs';
 import { ActiveArea } from '../../models/active-area';
 
 @Component({
@@ -29,9 +29,9 @@ export class ItemManagerComponent implements OnInit {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   _activeFolderInfo$: any;
-  selectedItemId$ : Observable<string>;
-  itemFilters : string[];
-  selectedFilter :string;
+  selectedItemId$: Observable<string>;
+  itemFilters: string[] = [];
+  selectedFilter: string;
   header: string = null;
   _navDataItems: NavigationElement[] = [
     {
@@ -47,15 +47,17 @@ export class ItemManagerComponent implements OnInit {
       childElements: []
     }
   ];
-  private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType}>;
+  private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
-    // The use of the the transloco structural directive is causing components the parent OnInit to be called before the child components are constructed 
-    // which is not the default angular initalisation process where all child components are constructed before the parent OnInit is called.
+    // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
+    // The reason looks to be transloco delaying the initilization process until the translations are loaded. It then kicks of the change detection cycle itself.
+    // This differs from the default angular initalization process where all child components are constructed before the change detection cycle is kicked off.
     //
-    // The delay added below works around this by allowing the parent onit to have completed first.
+    // The delay added below works around this by allowing the cycle to have completed before propgating additional updates. 
+    // To avoid having to do this we would need to move the setting of the active area out of the child constructor and base it on the route instead so it feeds in from the top level.
     this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
-      filter(activeArea => !!activeArea), 
+      filter(activeArea => !!activeArea),
       delay(5)
     );
     this.showAddNewButtonNoDropDown$ = this.activeArea$.pipe(
@@ -69,7 +71,6 @@ export class ItemManagerComponent implements OnInit {
   }
 
   ngOnInit() {
-
     this._activeFolderInfo$ = combineLatest([
       this.itemManagerFacade.currentFolderInfo$,
       this.activeArea$
@@ -80,7 +81,7 @@ export class ItemManagerComponent implements OnInit {
     this.itemManagerFacade.selectedItemFilters$
       .pipe(takeWhile(() => this.alive))
       .subscribe(selectedItemFilters => {
-        if(selectedItemFilters && selectedItemFilters.length > 0) {
+        if (selectedItemFilters && selectedItemFilters.length > 0) {
           this.navDataItems = [];
           this.itemFilters = selectedItemFilters;
         }
@@ -90,10 +91,21 @@ export class ItemManagerComponent implements OnInit {
         }
       });
 
-      this.itemManagerFacade.selectedItemFilter$
+    this.itemManagerFacade.selectedItemFilter$
       .pipe(takeWhile(() => this.alive))
       .subscribe(selectedItemFilter => {
         this.selectedFilter = selectedItemFilter;
+      });
+  }
+
+  ngAfterViewInit(): void {
+    const navPane = document.querySelector('.nav-pane');
+    fromEvent(navPane, 'click')
+      .subscribe((event: any) =>  {
+        const hasClickedOnItem = event.target.className.includes('item-text item-text-card');
+        if (!hasClickedOnItem) {
+          this.itemManagerFacade.setSelectedItem(undefined);
+        }
       });
   }
 
@@ -103,28 +115,16 @@ export class ItemManagerComponent implements OnInit {
 
   ngOnDestroy() {
     this.alive = false;
-    if(this._activeFolderInfo$) {this._activeFolderInfo$.unsubscribe();}
+    if (this._activeFolderInfo$) { this._activeFolderInfo$.unsubscribe(); }
   }
 
   populateNavItems(itemManagerObject: ItemManagerObject, activeArea: ActiveArea) {
     let crumbs = [];
-    this.header = itemManagerObject.isItemList ? itemManagerObject.name : "";
     for (let i = itemManagerObject.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
         name: itemManagerObject.parentFolders[i].name,
-        path:
-          i == itemManagerObject.parentFolders.length - 1
-            ? '/itemmanager/'
-            : '/itemmanager/' + itemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
-      });
-    }
-
-    if (activeArea && activeArea.isItemList) {
-      let child = itemManagerObject.childFolders.find(x => x.id === activeArea.id);
-      if (child) {
-        //this.header = child.name;
-        crumbs.push({ name: child.name, path: '' });
-      }
+        path: (i == itemManagerObject.parentFolders.length - 1) ? '/itemmanager/' : '/itemmanager/' + itemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
+      })
     }
 
     this.breadcrumbArray = crumbs;
@@ -145,5 +145,17 @@ export class ItemManagerComponent implements OnInit {
 
   deleteButtonClick() {
     this.activeComponent.deleteItem();
+  }
+
+  newFolderButtonClick() {
+    this.activeComponent.addItem("folder");
+  }
+
+  newItemListButtonClick() {
+    this.activeComponent.addItem("itemList");
+  }
+
+  addNewButtonClick() {
+    this.activeComponent.addItem("");
   }
 }

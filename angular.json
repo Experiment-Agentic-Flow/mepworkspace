@@ -103,7 +103,7 @@
               "fileReplacements": [
                 {
                   "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.prod.html"
+                  "with": "apps/hcui/src/index.prod-eu.html"
                 },
                 {
                   "replace": "apps/hcui/src/environments/environment.ts",
@@ -1036,30 +1036,6 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": ["libs/twine-libraries/tsconfig.lib.json", "libs/twine-libraries/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      },
-      "schematics": {}
-    },
-    "command-broker": {
-      "root": "libs/command-broker",
-      "sourceRoot": "libs/command-broker/src",
-      "projectType": "library",
-      "prefix": "hcworkspace",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/command-broker/src/test.ts",
-            "tsConfig": "libs/command-broker/tsconfig.spec.json",
-            "karmaConfig": "libs/command-broker/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/command-broker/tsconfig.lib.json", "libs/command-broker/tsconfig.spec.json"],
             "exclude": ["**/node_modules/**"]
           }
         }
