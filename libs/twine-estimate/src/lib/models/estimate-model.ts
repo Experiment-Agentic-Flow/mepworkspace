@@ -304,7 +304,7 @@ export class EstimateItemColumn {
       this.dataType = column.dataType;
   }
 }
-
+/*
 export class InsertEstimateItemColumn extends EstimateItemColumn {
   constructor(init?: Partial<InsertEstimateItemColumn>, isAdded = false) {
     super();
@@ -327,7 +327,7 @@ export class InsertColumnCategory {
   isExpanded: boolean = false;
   focused: boolean = false;
 }
-
+*/
 
 export class EstimateItemColumnFooter {
   constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) { }
