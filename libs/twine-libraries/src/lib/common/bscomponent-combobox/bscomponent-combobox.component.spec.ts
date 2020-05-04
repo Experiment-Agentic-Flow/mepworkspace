@@ -45,14 +45,6 @@ describe('BscomponentComboboxComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should able to expand and collapse the header view', () => {
-    component.isExpanded = false;
-    component.toggleExpandView();
-    expect(component.isExpanded).toBe(true);
-    component.toggleExpandView();
-    expect(component.isExpanded).toBe(false);
-  });
-
   it('should check onkeypress expand or collapse', () => {
     let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
@@ -67,4 +59,12 @@ describe('BscomponentComboboxComponent', () => {
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
   });
+  
+  it('Should expend the inner view drop down on down arrow',()=>{
+    component.isExpanded=false;
+    component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(component.isExpanded).toBeFalsy();
+    component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(component.isExpanded).toBeTruthy();
+  })
 });
