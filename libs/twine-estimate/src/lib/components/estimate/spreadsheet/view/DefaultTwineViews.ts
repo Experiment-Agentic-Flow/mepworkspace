@@ -661,7 +661,7 @@ export class DefaultTwineViews {
     ];
 
     let sortFieldNames = [
-      this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+      //this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
       FieldPath.nameof<EstimateItem>("code")
     ];
 
@@ -671,14 +671,19 @@ export class DefaultTwineViews {
 
     let columns = this.createColumns(columnFieldNames);
 
-    let groupSort = this.createWbsSortWithHeadingTotals(keyWbsTypeCode);
+    let groupSorts = [];
     let extraSorts = this.createSorts(sortFieldNames);
     let conditions = [];
 
-    let sorts = [];
-    if (groupSort)
-      sorts.push(groupSort);
-    extraSorts.forEach(sort => sorts.push(sort));
+    let keyWbsType = this.keyWbsType;
+    while (keyWbsType) {
+      groupSorts.push(this.createWbsSortWithHeadingTotals(keyWbsType.code));
+      keyWbsType = keyWbsType.parentWbsType;
+    }
+
+    groupSorts.reverse();
+
+    let sorts = [...groupSorts, ...extraSorts];
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
@@ -742,9 +747,9 @@ export class DefaultTwineViews {
       this.namedViews.push({ name: view.name, creator: () => { return this.createUnitPricesView() } });
 
     // Uncomment If needed
-    // view = this.createTotalsByHierachyView();
-    // if (view)
-    //   this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
+    view = this.createTotalsByHierachyView();
+    if (view)
+        this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
   }
 
 

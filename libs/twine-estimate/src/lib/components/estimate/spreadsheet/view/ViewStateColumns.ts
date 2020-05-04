@@ -52,6 +52,23 @@ export class ViewStateColumns {
     }
 
 
+    // columnIndex of -1 means just use current grid selection
+    public sortColumnAscending(columnIndex: number): void {
+        // TODO
+    }
+    
+    // columnIndex of -1 means just use current grid selection
+    public sortColumnDescending(columnIndex: number): void {
+        // TODO
+    }
+
+    // columnIndex of -1 means just use current grid selection
+    public sortColumnToggle(columnIndex: number): void {
+        // TODO
+        // this is toggle style sort.  Sort ascending unless already sorting ascending, in which case sord descending
+    }
+
+
     public removeColumn(columnIndex: number): number {
         let selectedIndexes = this.getColumnIndexes(columnIndex);
         return this.removeColumns(selectedIndexes);
