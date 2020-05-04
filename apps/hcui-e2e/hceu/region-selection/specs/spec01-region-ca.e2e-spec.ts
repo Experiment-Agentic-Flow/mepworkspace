@@ -4,7 +4,7 @@ import { RegionPage, Region } from "../pages/region.page";
 import { createNewEstimate, editEstimate, deleteEstimate, saveEditedEstimate, duplicateEstimate, openDuplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
-import { getEstimateRegion,getContractManagementEnabledFlag } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
+import { getEstimateRegion, getEstimateCurrency, getEstimateMesaurementUnit, getEstimateLaborUnit, getContractManagementEnabledFlag } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 
@@ -44,19 +44,28 @@ describe('Verify Region Selection Screen CA Functionalities', () => {
     expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimates');
   });
   it('Test06 Ensure estimate created with the region specific to the user', async () => {
-    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
+    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     expect(await getEstimateRegion(estimateName)).toContain('CA');
+    expect(await getEstimateCurrency(estimateName)).toContain('USD');
+    expect(await getEstimateMesaurementUnit(estimateName)).toContain('US customary units (feet, inches)');
+    expect(await getEstimateLaborUnit(estimateName)).toContain('Trimble Labor');
     await drawingsPage.clickBackToEstimatesLink(estimateName);
   });
   it('Test07 Ensure estimate edited with the region specific to the user', async () => {
     await editEstimate(estimateName);
     await saveEditedEstimate(estimateName_Edit);
     expect(await getEstimateRegion(estimateName_Edit)).toContain('CA');
+    expect(await getEstimateCurrency(estimateName_Edit)).toContain('USD');
+    expect(await getEstimateMesaurementUnit(estimateName_Edit)).toContain('US customary units (feet, inches)');
+    expect(await getEstimateLaborUnit(estimateName_Edit)).toContain('Trimble Labor');
   });
   it('Test08 Ensure estimate duplicated with the region specific to the user', async () => {
     await openDuplicateEstimate(estimateName_Edit);
     await duplicateEstimate(estimateName_Duplicate);
     expect(await getEstimateRegion(estimateName_Duplicate)).toContain('CA');
+    expect(await getEstimateCurrency(estimateName_Duplicate)).toContain('USD');
+    expect(await getEstimateMesaurementUnit(estimateName_Duplicate)).toContain('US customary units (feet, inches)');
+    expect(await getEstimateLaborUnit(estimateName_Duplicate)).toContain('Trimble Labor');
   });
   it('Test09 Ensure ContractMangementFlag for CA region', async () => {
     await estimatesPage.navigate();

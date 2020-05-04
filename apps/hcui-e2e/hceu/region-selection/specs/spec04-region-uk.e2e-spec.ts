@@ -4,7 +4,7 @@ import { RegionPage, Region } from "../pages/region.page";
 import { createNewEstimate, editEstimate, deleteEstimate, saveEditedEstimate, duplicateEstimate, openDuplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
-import { getEstimateRegion,getContractManagementEnabledFlag } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
+import { getEstimateRegion, getEstimateCurrency, getEstimateMesaurementUnit, getEstimateLaborUnit, getContractManagementEnabledFlag } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 
@@ -46,17 +46,26 @@ describe('Verify Region Selection Screen Functionalities', () => {
   it('Test06 Ensure estimate created with the region specific to the user', async () => {
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     expect(await getEstimateRegion(estimateName)).toContain('UK');
+    expect(await getEstimateCurrency(estimateName)).toContain('GBP');
+    expect(await getEstimateMesaurementUnit(estimateName)).toContain('Metric (centimeters, meters)');
+    expect(await getEstimateLaborUnit(estimateName)).toContain('UK Labour');
     await drawingsPage.clickBackToEstimatesLink(estimateName);
   });
   it('Test07 Ensure estimate edited with the region specific to the user', async () => {
     await editEstimate(estimateName);
     await saveEditedEstimate(estimateName_Edit);
     expect(await getEstimateRegion(estimateName_Edit)).toContain('UK');
+    expect(await getEstimateCurrency(estimateName_Edit)).toContain('GBP');
+    expect(await getEstimateMesaurementUnit(estimateName_Edit)).toContain('Metric (centimeters, meters)');
+    expect(await getEstimateLaborUnit(estimateName_Edit)).toContain('UK Labour');
   });
   it('Test08 Ensure estimate duplicated with the region specific to the user', async () => {
     await openDuplicateEstimate(estimateName_Edit);
     await duplicateEstimate(estimateName_Duplicate);
     expect(await getEstimateRegion(estimateName_Duplicate)).toContain('UK');
+    expect(await getEstimateCurrency(estimateName_Duplicate)).toContain('GBP');
+    expect(await getEstimateMesaurementUnit(estimateName_Duplicate)).toContain('Metric (centimeters, meters)');
+    expect(await getEstimateLaborUnit(estimateName_Duplicate)).toContain('UK Labour');
   });
   it('Test09 Ensure ContractMangementFlag for UK region', async () => {
     await estimatesPage.navigate();
