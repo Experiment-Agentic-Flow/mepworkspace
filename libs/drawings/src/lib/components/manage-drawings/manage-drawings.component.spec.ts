@@ -7,7 +7,7 @@ import { of, ReplaySubject } from "rxjs";
 import { By } from "@angular/platform-browser";
 import { take } from "rxjs/operators";
 import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
-import { TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 
 describe('ManageDrawingComponent', () => {
 
@@ -30,7 +30,7 @@ describe('ManageDrawingComponent', () => {
             canDeleteDrawing: () => { }
           }
         }],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         ManageDrawingsComponent,
         BusyStubDirective
@@ -420,12 +420,12 @@ describe('ManageDrawingComponent', () => {
       deleteRow: jasmine.createSpy('deleteRow'),
       saveEditData: () => Promise.resolve({})
     };
-    
+
     component.dataGrid = <any>{ instance: mockGridInstance };
-    
+
     const data = { row: { rowIndex: 0, data: { id: 'id-3', name: 'Drawing-3', code: 'code-3' } } } // Grid event args when ordered by name desc. i.e rowIndex 0 = drawing 3 not drawing 1.
     await component.deleteRow(data, {});
-    
+
     const emits = [];
     component.localPhysicalDrawings$.subscribe(drawings => emits.push(drawings));
 

@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel, DrawingView, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, DuplicateEstimateViewModel, DrawingView, UniqueTakeoffs, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 
 
 export enum EstimatesActionTypes {
@@ -41,7 +41,8 @@ export enum EstimatesActionTypes {
   NewLuckinsTakeoffItemAdded = "[Estimates] New Luckins Takeoff Item Added",
   TransferWonEstimate = "[Estimates] TransferWonEstimate",
   EstimateTransferError = "[Estimates] EstimateTransferError",
-  ReloadEstimate = "[Estimates] ReloadEstimate"
+  ReloadEstimate = "[Estimates] ReloadEstimate",
+  EditEstimateStatus = "[Estimates] EditEstimateStatus"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -206,17 +207,22 @@ export class NewLuckinsTakeoffItemAdded implements Action {
 
 export class TransferWonEstimate implements Action {
   readonly type = EstimatesActionTypes.TransferWonEstimate;
-  constructor(public estimateId: string) {}
+  constructor(public estimate: Estimate, public previousStatus: estimateStatus) {}
 }
 
 export class EstimateTransferError implements Action {
   readonly type = EstimatesActionTypes.EstimateTransferError;
-  constructor(public payload: any, public estimateId: string) {}
+  constructor(public payload: any, public estimate: Estimate) {}
 }
 
 export class ReloadEstimate implements Action {
   readonly type = EstimatesActionTypes.ReloadEstimate;
   constructor(public estimate: Estimate) {}
+}
+
+export class EditEstimateStatus implements Action {
+  readonly type = EstimatesActionTypes.EditEstimateStatus;
+  constructor(public payload: Estimate) { }
 }
 
 export type EstimatesAction =
@@ -254,6 +260,7 @@ export type EstimatesAction =
   | TransferWonEstimate
   | EstimateTransferError
   | ReloadEstimate
+  | EditEstimateStatus
   ;
 
 export const fromEstimatesActions = {
@@ -289,5 +296,6 @@ export const fromEstimatesActions = {
   NewLuckinsTakeoffItemAdded,
   TransferWonEstimate,
   EstimateTransferError,
-  ReloadEstimate
+  ReloadEstimate,
+  EditEstimateStatus
 };

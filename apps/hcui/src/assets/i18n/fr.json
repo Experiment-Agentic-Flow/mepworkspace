@@ -9,7 +9,6 @@
   "labor": "Main d'œuvre",
   "start": "Lancer",
   "continue": "Continuer",
-  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Créer des estimations",
     "filterEstimates": "Filtrer les estimations",
@@ -62,7 +61,9 @@
     "noTransferButton": "Don't transfer",
     "transferButton": "Transfer",
     "contractManagementTransfer": "Contract Management transfer",
-    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
+    "statusLabel": "Status",
+    "WonTransferred": "Won (transferred)"
   },
   "menu": {
     "drawings": "Dessins",
@@ -182,7 +183,11 @@
     "uploaded": "Téléchargé",
     "scheduleItems": "Suivant : Éléments du schéma",
     "selectSystems": "Suivant : Systèmes",
-    "continueWithoutDrawings": "Continuer sans les dessins"
+    "continueWithoutDrawings": "Continuer sans les dessins",
+    "deleteDrawing": "Supprimer le dessin",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "removeDrawing": "Supprimer le dessin",
+    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?"
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste des éléments",
@@ -453,10 +458,22 @@
       "circle": "Cercle",
       "arrow": "Flèche",
       "note": "Note",
-      "highlighter": "Surligneur"
+      "highlighter": "Surligneur",
+      "currentDrawing": "Current Drawing"
     },
     "drawingPopup": {
-      "uploadYourDrawings": "Télécharger vos dessins"
+      "uploadYourDrawings": "Upload your drawings",
+      "addDrawing": "Add a Drawing",
+      "drawingName": "Drawing Name",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Drawing Name is required",
+      "deleteDrawing": "Delete Drawing",
+      "uniqueDrawingName": "This drawing Name & Code have already been used",
+      "removeDrawing": "Remove Drawing",
+      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
+      "removeSavedDrawingFirstPart": "You cannot remove drawing",
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
+      "noDrawing": "No Drawings"
     },
     "drawingScale": {
       "chooseAScale": "Choisir une échelle",

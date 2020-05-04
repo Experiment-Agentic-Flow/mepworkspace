@@ -83,10 +83,10 @@ export const itemManagerRoutes: Routes = [
   declarations: [
     ItemManagerComponent, 
     ContentPaneComponent,
-    ItemManagerListComponent, 
-    ItemManagerModalComponent, 
-    ItemLibraryComponent, 
-    TakeoffListsComponent, 
+    ItemManagerListComponent,
+    ItemManagerModalComponent,
+    ItemLibraryComponent,
+    TakeoffListsComponent,
     TakeoffListComponent,
     ItemFilterComponent
   ]
