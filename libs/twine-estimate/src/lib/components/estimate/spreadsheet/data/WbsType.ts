@@ -2,7 +2,7 @@ import { EstimatingEntity } from './TwineRec'
 import { Estimate } from './Estimate'
 import { EstimateItem } from './EstimateItem'
 //import { WbsItem, WbsItemFlags} from './WbsItem'
-import { WbsItemLike as WbsItem } from './WbsLike';
+import { WbsItemLike as WbsItem, WbsHierarchyLike as WbsHierarchy } from './WbsLike';
 import { WbsTypeFlags } from './WbsTypeFlags';
 
 import { FieldInfo, FieldValueRec } from '../field/FieldInfo'
@@ -24,6 +24,7 @@ export class WbsTypeBase extends EstimatingEntity {
     unassignedWbsItemName: string;
 
     parentWbsTypeId: string; // if this is a hierachical WBS
+    wbsHierarchyId: string;
 
     get title(): string {
         return `${this.code || ''} ${this.name || ''}`.trim();
@@ -39,6 +40,7 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
     private _wbsItemFields: FieldInfo[] | undefined;
     private _unassignedWbsItem: WbsItem | undefined;
     public wbsItems: RepositoryById<WbsItem>;
+    public wbsHierarchy: WbsHierarchy;
 
     parentWbsType: WbsType | undefined;     // if this is a hierachical WBS
 

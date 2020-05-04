@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { PartViewModel } from '../../models/item-manager.model';
 
@@ -16,7 +15,6 @@ export class TakeoffListComponent implements OnInit {
     this.onReorder = this.onReorder.bind(this);
   }
 
-  //!!!TODO: Call selector to get items instead...
   getItems(): PartViewModel[] {
     const items: PartViewModel[] = [
       {
@@ -33,8 +31,8 @@ export class TakeoffListComponent implements OnInit {
         context: '',
         catalog: '',
         estimateId: 'EST001',
-        costs: [],
-        version: ''
+        version: '',
+        costs: []
       },
       {
         id: '2',
@@ -50,8 +48,8 @@ export class TakeoffListComponent implements OnInit {
         context: '',
         catalog: '',
         estimateId: 'EST001',
-        costs: [],
-        version: ''
+        version: '',
+        costs: []
       },
       {
         id: '3',
@@ -67,8 +65,8 @@ export class TakeoffListComponent implements OnInit {
         context: '',
         catalog: '',
         estimateId: 'EST001',
-        costs: [],
-        version: ''
+        version: '',
+        costs: []
       }
     ];
 

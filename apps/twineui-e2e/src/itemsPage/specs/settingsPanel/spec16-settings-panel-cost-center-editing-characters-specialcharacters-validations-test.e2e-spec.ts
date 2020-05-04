@@ -30,7 +30,7 @@ describe("Cost center edit bar allowed characters check", () => {
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4));
     await itemsPage.getTypeCostCenterOrLocationTextConfModal();
     await itemsPage.clickConfirmationModalOkRemoveButton();
-    await itemsPage.addCostCenterInContainer();
+    await itemsPage.addNewCCViaContainer();
     await itemsPage.clickGearIcon();
   });
 
