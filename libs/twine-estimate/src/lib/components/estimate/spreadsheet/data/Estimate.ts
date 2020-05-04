@@ -3,9 +3,11 @@ import { EstimateItem, EstimateItemGroupRow, CostTypeAndFieldName } from './Esti
 import { EstimatingEntity, EstimatingGroupEntity, TwineRec } from './TwineRec'
 //import { WbsItem, WbsItemGroupRow } from './WbsItem'
 //import { WbsType } from './WbsType'
-import { WbsItemLike as WbsItem} from './WbsLike'
+import { WbsItemLike as WbsItem } from './WbsLike';
 //import { WbsItem  } from './WbsItem'
-import { WbsTypeLike as WbsType } from './WbsLike'
+import { WbsTypeLike as WbsType } from './WbsLike';
+import { WbsHierarchyLike as WbsHierarchy } from './WbsLike';
+
 import { CostItem } from './CostItem'
 import { CostType } from './CostType'
 import { CostCenter } from './CostCenter'
@@ -50,6 +52,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     public estimateItems: RepositoryById<EstimateItem>;
     public wbsTypes: RepositoryById<WbsType>;
+    public wbsHierarchies: RepositoryById<WbsHierarchy>;
     public systemWbsTypes: RepositoryById<WbsType>;
     public wbsItems: RepositoryById<WbsItem>;
     public costTypes: RepositoryById<CostType>;
@@ -84,6 +87,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
         this.estimateItems = new RepositoryById<EstimateItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeEstimateItem(entity));
         this.wbsTypes = new RepositoryById<WbsType>(entity => this.addWbsType(this, entity), undefined);
+        this.wbsHierarchies = new RepositoryById<WbsHierarchy>(undefined, undefined);
+        
         this.wbsItems = new RepositoryById<WbsItem>(entity => this.addWbsItem(this, entity), entity => this.removeWbsItem(entity));
         this.costCenters = new RepositoryById<CostCenter>(entity => this.addCostCenter(this, entity), undefined);
         this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity), undefined);

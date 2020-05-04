@@ -19,14 +19,10 @@ interface HasCodeAndName {
     name: string;
 }
 
-interface HasTitle {
-    title: string;
-}
-
 // we have problems with circular references.  WbsItems have a WbsType, and WbsTypes contain a list of WbsItems, etc.  
 // One solution is using interfaces, and that is what we are doing for the moment 
 
-export interface WbsItemLike extends HasQuantityEtc, HasCodeAndName, HasRecalcOnFieldChange, HasTitle {
+export interface WbsItemLike extends HasQuantityEtc, HasCodeAndName, HasRecalcOnFieldChange {
     id: string;
     isDeleted: boolean;    
     parentWbsItem: WbsItemLike;
@@ -43,12 +39,14 @@ export interface WbsItemLike extends HasQuantityEtc, HasCodeAndName, HasRecalcOn
     addToWbsItemCostTypeTotals: (code: string, valueToAdd: number) => void;
 }
 
-export interface WbsTypeLike extends HasCodeAndName, HasTitle {
+export interface WbsTypeLike extends HasCodeAndName {
     id: string;
     parentWbsType: WbsTypeLike;
     parentWbsTypeId: string;    
     wbsItems: RepositoryById<WbsItemLike>;
     wbsTypeFlags: WbsTypeFlags;
+    wbsHierarchy: WbsHierarchyLike;
+    wbsHierarchyId: string;
     estimateId: string;
     wbsItemsHaveCodes: boolean;
     codeIsKey: boolean;
@@ -59,6 +57,18 @@ export interface WbsTypeLike extends HasCodeAndName, HasTitle {
     unassignedWbsItemName: string;
     typeDisplayName: string;
     getAllChildren: (typeId: string) => WbsItemLike[];
+    toDto: (sparse?: boolean) => object;
+    fromDto: (dto: object, sparse?: boolean) => void;    
+}
+
+
+export interface WbsHierarchyLike extends HasCodeAndName {
+    id: string;
+    wbsTypes: WbsTypeLike[];
+    estimateId: string;
+
+    typeDisplayName: string;
+    getAllChildren: (typeId: string) => WbsTypeLike[];
     toDto: (sparse?: boolean) => object;
     fromDto: (dto: object, sparse?: boolean) => void;    
 }

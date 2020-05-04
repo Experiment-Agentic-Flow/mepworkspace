@@ -27,10 +27,6 @@ export class WbsItemBase extends EstimatingEntity {
     unit: string;
     unitCost: number;
     total: number;
-
-    get title(): string {
-        return `${this.code || ''} ${this.name || ''}`.trim();
-    }
 }
 
 
