@@ -7,7 +7,7 @@ import { ActiveArea } from '../../models/active-area';
 import * as wjcCore from '@grapecity/wijmo';
 import { takeWhile } from 'rxjs/operators';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { Origin } from '../../models/item-manager.model';
+import { Origin, ItemManagerObject } from '../../models/item-manager.model';
 import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
 
 @Component({
@@ -16,7 +16,7 @@ import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
   styleUrls: ['./item-list.component.scss']
 })
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
-
+  @ViewChild('itemList', { read: ElementRef, static: true }) itemList: WjFlexGrid;
   itemSelected: EventEmitter<any> = new EventEmitter();
   data = [];
 
@@ -283,7 +283,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   region: string;
   _filter: string;
   listId: string;
-  @ViewChild('itemList', { read: ElementRef, static: true }) itemList: WjFlexGrid;
+  activeArea: ActiveArea;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
 
@@ -322,12 +322,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     .subscribe(region => {
     this.region = region;
     });
+
+    let id = this.route.snapshot.paramMap.get('listId');
+    this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists}
+    this.itemManagerFacade.setSelectedArea(this.activeArea);
   }
 
   ngAfterViewInit(): void {
-    let id = this.route.snapshot.paramMap.get('listId');
-    this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists} );
-    this.itemManagerFacade.loadItemList(id, Origin.ItemManager, this.region);
+    this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
   }
 
   processFilter(filter) {
@@ -364,6 +366,28 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   ngOnInit() {
   }
+
+  populateNavItems(itemManagerObject: ItemManagerObject) {
+    let crumbs = [];
+    this.itemManagerFacade.setHeader(itemManagerObject.isItemList ? itemManagerObject.name : "");
+    for (let i = itemManagerObject.parentFolders.length - 1; i >= 0; i--) {
+      crumbs.push({
+        name: itemManagerObject.parentFolders[i].name,
+        path:
+          i == itemManagerObject.parentFolders.length - 1  
+            ? '/itemmanager/' 
+            : '/itemmanager/' + itemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
+      });
+    }
+    
+    let child = itemManagerObject.childFolders.find(x => x.id === this.activeArea.id);
+    if (child) {
+      crumbs.push({ name: child.name, path: '' });
+    }
+
+    this.itemManagerFacade.setBreadcrumbs(crumbs);
+  }
+
 
 
   addItem() {

@@ -19,10 +19,10 @@
     </div>
     
     <div class="breadcrumbs">
-      <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
+      <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbs$ | async"></mep-navigation-breadcrumbs>
     </div>
     <div class="item-header">
-      {{selectedFilter}} {{header == selectedFilter ? "" : header}}
+      {{selectedFilter}} {{(header$ | async)== selectedFilter ? "" : header$ | async}}
     </div>
 
     <div class="button-container" *ngIf="selectedItemId$ | async">
