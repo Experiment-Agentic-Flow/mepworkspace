@@ -197,6 +197,7 @@ export class DxoScrollingTestDoubleComponent {
 @Component({ selector: 'dxo-sorting', template: '' })
 export class DxoSortingTestDoubleComponent {
   @Input() mode;
+  @Input() showSortIndexes: any;
 };
 
 @Component({ selector: 'dxo-state-storing', template: '' })

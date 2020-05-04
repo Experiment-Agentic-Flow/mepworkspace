@@ -326,12 +326,20 @@ export class SystemLevelTablePage {
     return await this.wbsDeleteConfModalTitle.getText();
   };
 
+  public async getCantDeleteWBSModalTitle(): Promise<string> {
+    return await this.cantDeleteWBSModalTitle.getText();
+  };
+
   public async getCantTakeWBSOfflineModalDescription(): Promise<string> {
     return await this.cantTakeWBSOfflineModalDescription.getText();
   };
 
   public async getConfirmDeleteWBSHierarchyDialogDescription(): Promise<string> {
     return await this.wbsDeleteConfModalDescription.getText();
+  };
+
+  public async getCantDeleteWBSModalDescription(): Promise<string> {
+    return await this.cantDeleteWBSModalDescription.getText();
   };
 
   public async getTypeDeleteTextInputLabel(): Promise<string> {

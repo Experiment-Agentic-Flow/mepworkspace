@@ -291,19 +291,19 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.collectionView.newItemCreator = function() {
       return {
         id: "",
-        itemName: "",
-        detailedMaterial: "",
-        itemType: "",
-        jointType: "",
+        itemName: null,
+        detailedMaterial: null,
+        itemType: null,
+        jointType: null,
         size: "No Size",
-        manufacturer: "",
+        manufacturer: null,
         price: 0,
         multiplier: 1.000,
         netPrice: 0,
         trimbleLabor: 0,
         mcaaLabor: 0,
         customLabor: 0.000,
-        takeoffList: "",
+        takeoffList: null,
         countLength: "Count"
       }
     };

@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem, ConversionFlags } from "apps/twineui/src/app/viewModel/cost";
+import { CostVM as CostItem, CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
 import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
 
 // this is a minimal class to handle costItems on Libraries
@@ -90,7 +90,7 @@ export class RecalcOnChanges {
       //let changes: SimpleChanges = {};
       let changes: any = {};
       let quantityAdjustmentMethod = costItem.costType.quantityAdjustmentMethod;
-      let conversionIsZeroIsOne = (costItem.costType.conversionFlags & ConversionFlags.ZeroIsOne) != 0;
+      let conversionIsZeroIsOne = (costItem.costType.conversionFlags & CostTypeFlags.ConversionZeroIsOne) != 0;
 
       switch (fieldName) {
           case nameof<CostItem>("rate"):
@@ -130,7 +130,7 @@ export class RecalcOnChanges {
           {
               let newUnitCost = newValue;
               let quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
-              let changeConversionOnUnitCostUpdate = ! (costItem.costType.conversionFlags & ConversionFlags.DoNotRecalc);
+              let changeConversionOnUnitCostUpdate = ! (costItem.costType.conversionFlags & CostTypeFlags.ConversionDoNotRecalc);
               
               if (changeConversionOnUnitCostUpdate) {
                   let rate = Object.defaultIfUndefined<number>(costItem.rate, 0);

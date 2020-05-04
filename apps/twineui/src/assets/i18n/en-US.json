@@ -390,7 +390,11 @@
         "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
         "noItemsAvailable": "No items available!"
       },
-      "addItems": "Add Items"
+      "addItems": "Add Items",
+      "insertColumns": {
+        "title": "Select Fields to Insert",
+        "searchTextPlaceholder": "search or explore available fields"
+      }
     },
     "title": "Estimates",
     "createButton": "+ CREATE ESTIMATE",
@@ -408,6 +412,11 @@
     },
     "takeOffItem":{
       "placeHolder": "Provide a brief description..."
+    },
+    "views": {
+      "views": "Views",
+      "totalViews": "Total Views",
+      "userDefinedViews": "User-Defined Views"
     }
   }
 }
