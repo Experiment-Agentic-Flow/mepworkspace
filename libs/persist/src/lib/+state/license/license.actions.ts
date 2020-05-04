@@ -24,8 +24,9 @@ export enum LicenseActionTypes {
   RequestTrial = "[License] RequestTrial",
   TrialRequestSuccess = "[License] TrialRequestSuccess",
   TrialRequestError = "[License] TrialRequestError",
-  RequestFeatureFlags = "[License] RequestFeatureFlags",
+  RequestInitialFeatureFlags = "[License] Request Initial Feature Flags",
   FeatureFlagSuccess = "[License] FeatureFlagSuccess",
+  InitialFeatureFlagSuccess = "[License] Initial Feature Flags Success",
   FeatureFlagError = "[License] FeatureFlagError"
 }
 
@@ -64,7 +65,7 @@ export class LicenseLoaded implements Action {
 }
 
 export class MaterialsAndItemsSeededTenant  implements Action {
-  readonly type = LicenseActionTypes.MaterialsAndItemsSeededTenant;  
+  readonly type = LicenseActionTypes.MaterialsAndItemsSeededTenant;
 }
 
 export class LicenseLoadedError implements Action {
@@ -126,26 +127,32 @@ export class TrialRequestError implements Action {
   constructor(public payload: any) {}
 }
 
-export class RequestFeatureFlags implements Action {
-  readonly type = LicenseActionTypes.RequestFeatureFlags;
+export class RequestInitialFeatureFlags implements Action {
+  readonly type = LicenseActionTypes.RequestInitialFeatureFlags;
 }
 
 export class FeatureFlagSuccess implements Action {
   readonly type = LicenseActionTypes.FeatureFlagSuccess;
   constructor(public payload: FeatureToggleData) {}
 }
+
+export class InitialFeatureFlagSuccess implements Action {
+  readonly type = LicenseActionTypes.InitialFeatureFlagSuccess;
+  constructor(public payload: FeatureToggleData) {}
+}
+
 export class FeatureFlagError implements Action {
   readonly type = LicenseActionTypes.FeatureFlagError;
 }
 
-export type LicenseAction = LoadLicense | LicenseLoaded 
-| LicenseLoadError | LicenseSelected 
-| LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError 
-| LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError 
-| CheckoutLicense | LicenseCheckedOut | LicenseCheckoutError | CustomerClaimAdded 
-| ValidateLicense | ValidationError | LicenseValid | RequestTrial 
-| TrialRequestSuccess | TrialRequestError | RequestFeatureFlags 
-| FeatureFlagSuccess | FeatureFlagError
+export type LicenseAction = LoadLicense | LicenseLoaded
+| LicenseLoadError | LicenseSelected
+| LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError
+| LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError
+| CheckoutLicense | LicenseCheckedOut | LicenseCheckoutError | CustomerClaimAdded
+| ValidateLicense | ValidationError | LicenseValid | RequestTrial
+| TrialRequestSuccess | TrialRequestError | RequestInitialFeatureFlags
+| FeatureFlagSuccess | InitialFeatureFlagSuccess | FeatureFlagError
 
 
 export const fromLicenseActions = {
@@ -153,7 +160,7 @@ export const fromLicenseActions = {
   LoadSingleLicenseError,
   LoadLicense,
   LicenseLoaded,
-  LicenseLoadError, 
+  LicenseLoadError,
   LicenseSelected,
   LicenseSelectedError,
   LicenseLoadedError,
@@ -170,8 +177,7 @@ export const fromLicenseActions = {
   RequestTrial,
   TrialRequestSuccess,
   TrialRequestError,
-  RequestFeatureFlags,
-  FeatureFlagSuccess,
+  RequestInitialFeatureFlags,
+  InitialFeatureFlagSuccess,
   FeatureFlagError
-
 };

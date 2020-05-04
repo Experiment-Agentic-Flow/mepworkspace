@@ -398,7 +398,7 @@ export class EstimateItem extends EstimateItemBase {
         
         if (costType) {
             let key = costType.code;
-            // DVRBCB
+
             if (costCenter)
                  key += "@" + costCenter.name;
 
@@ -416,13 +416,18 @@ export class EstimateItem extends EstimateItemBase {
             wbsType = wbsItemOrType as WbsType;
         
      
-        if (wbsType)
-            return EstimateItem.getWbsItemsByCodeFieldName() + "." + wbsType.code + "." + fieldName;
+        if (wbsType) {
+            let key = wbsType.code;
 
+            if (wbsType.wbsHierarchy)
+                key += "#" + wbsType.wbsHierarchy.code;
+            
+            return EstimateItem.getWbsItemsByCodeFieldName() + "." + key + "." + fieldName;
+        }
         return "";
     }
 
-    // costItems on an estimateItem are not store in a repository, because
+    // costItems on an estimateItem are not stored in a repository, because
     // we need to be able to use field path notation e.g "costItems.Labor.total" where "Labor" is a costType code
     /*
     public enumerateCostItems(enumerator: (ci: CostItem) => void): void {

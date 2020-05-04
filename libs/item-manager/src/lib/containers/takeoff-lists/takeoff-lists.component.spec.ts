@@ -1,7 +1,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
@@ -13,9 +13,10 @@ import { ItemManagerModalComponent } from '../../components/item-manager-modal/i
 
 
 describe('TakeoffListsComponent', () => {
- 
+
   beforeEach(async(() => {
     const itemManagerFacade = {
+      addTakeoffList: undefined,
       loadTakeoffLists: jasmine.createSpy('loadTakeoffLists'),
       setSelectedArea: jasmine.createSpy(),
       takeoffLists$: of()
@@ -35,12 +36,12 @@ describe('TakeoffListsComponent', () => {
 
     TestBed.configureTestingModule({
       imports:[
-        DxPopupModule, 
+        DxPopupModule,
         FormsModule,
         TranslocoTestingModule
       ],
-      declarations: [ 
-        TakeoffListsComponent, 
+      declarations: [
+        TakeoffListsComponent,
         ItemManagerModalComponent,
         MockComponent(GridViewComponent)
       ],
@@ -48,13 +49,16 @@ describe('TakeoffListsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ItemManagerFacade, useValue: itemManagerFacade } ,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: TRANSLOCO_LOADER, useFactory: ()=>  {
+          return { getTranslation() { return of(); } } } 
+        }
       ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
- 
+
   });
 
   it('should create', () => {
@@ -96,24 +100,26 @@ describe('TakeoffListsComponent', () => {
     it('should set the modal parameters', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-          
+
       component.addItem('');
 
       expect(component.modalParameters.action).toEqual("create");
       expect(component.modalParameters.type).toEqual("");
-      expect(component.modalParameters.title).toEqual("itemManager.createTakeoffList"); 
-      expect(component.modalParameters.label).toEqual("itemManager.takeoffListName"); 
-      expect(component.modalParameters.placeholder).toEqual("itemManager.takeoffListName");   
+      expect(component.modalParameters.title).toEqual("itemManager.createTakeoffList");
+      expect(component.modalParameters.label).toEqual("itemManager.takeoffListName");
+      expect(component.modalParameters.placeholder).toEqual("itemManager.takeoffListName");
       expect(component.modalParameters.cancel).toEqual("cancel");
       expect(component.modalParameters.submit).toEqual("itemManager.createTakeoffList");
       expect(component.modalParameters.sender).toEqual(component);
-       
+
     });
-   
+
   });
- 
-  describe('modalCallback', () => {
-    it('should call the modal instance hide method', () => {
+
+  describe('Create New Takeoff List Popup Submit', () => {
+    it('should hide the create new takeoff list popup', () => {
+      const itemManagerService = TestBed.get(ItemManagerFacade);
+      itemManagerService.addTakeoffList = () => {};
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{
@@ -121,17 +127,15 @@ describe('TakeoffListsComponent', () => {
           hide(){}
         }
       }
-      
+
       component.modal.instance.hide = jasmine.createSpy('hide');
-
       component.modalCallback({});
-
       expect(component.modal.instance.hide).toHaveBeenCalled();
     });
-  });
 
-  describe('modalHide', () => {
-    it('should call the modal instance hide method', () => {
+    it('should request to create a new takeoff with the inputted takeoff list name', () => {
+      const itemManagerService = TestBed.get(ItemManagerFacade);
+      itemManagerService.addTakeoffList = jasmine.createSpy('addTakeoffList')
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{
@@ -139,7 +143,21 @@ describe('TakeoffListsComponent', () => {
           hide(){}
         }
       }
-      
+
+      component.modalCallback({ input: 'takeoff-list-name'});
+      expect(itemManagerService.addTakeoffList).toHaveBeenCalledWith('takeoff-list-name');
+    });
+  });
+
+  describe('Create New Takeoff List Popup Cancel', () => {
+    it('should hide the modal popup', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      component.modal = <any>{
+        instance: {
+          hide(){}
+        }
+      }
       component.modal.instance.hide = jasmine.createSpy('hide');
 
       component.modalHide({});
@@ -217,7 +235,7 @@ describe('TakeoffListsComponent', () => {
 
   it('should set the currently active area to be Takeoff Lists', () => {
     const itemManagerFacade = TestBed.get(ItemManagerFacade);
-    
+
     TestBed.createComponent(TakeoffListsComponent);
     expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({id: '', isItemList: false, type:  AreaType.TakeoffLists});
   });
