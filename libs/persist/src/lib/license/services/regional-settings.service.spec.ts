@@ -121,4 +121,59 @@ describe('RegionalSettingsService', () => {
     expect(settings).not.toBeNull();
     expect(settings[0]).toEqual(jasmine.any(USSettings));
   });
+
+  it('should return CHSettings typeof object for "CH" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = '12333';
+    const contractManagementEnabled = true;
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+
+    const chSettings = [];
+    service.buildSettings('CH').subscribe(value => {
+      chSettings.push(value);
+    });
+    expect(chSettings).not.toBeNull();
+    expect(chSettings[0].luckinsIdentifier).toEqual(identifier);
+    expect(chSettings[0].contractManagementEnabled).toEqual(contractManagementEnabled);
+  });
+
+  it('should throw an error if identifier is undefined for "CH" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = undefined;
+    const contractManagementEnabled = true;
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+
+    const chSettings = [];
+    service.buildSettings('CH').subscribe({
+      error: value => {
+      chSettings.push(value);
+    }
+    });
+
+    expect(chSettings.length).toEqual(1);
+    expect(chSettings[0]==="Luckins identifier is invalid!");
+  });
+
+  it('should throw an error if the response from Contract Management is undefined for "CH" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = '12333';
+    const contractManagementEnabled = undefined;
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+
+    const chSettings = [];
+    service.buildSettings('CH').subscribe({
+      error: value => {
+      chSettings.push(value);
+    }
+    });
+
+    expect(chSettings.length).toEqual(1);
+    expect(chSettings[0]==="Contract management database creation failed!");
+  });
 });

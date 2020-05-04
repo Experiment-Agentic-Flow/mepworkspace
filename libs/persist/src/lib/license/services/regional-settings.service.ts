@@ -1,5 +1,5 @@
 
-import { UKSettings, USSettings, CASettings } from '@hcworkspace/data-models/estimate-models';
+import { UKSettings, USSettings, CASettings, CHSettings } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { CustomerFacade } from '../../+state/license/customer.facade';
@@ -15,23 +15,17 @@ export class RegionalSettingsService {
 
   public buildSettings(region: Region): Observable<any> {
     switch (region) {
+      case 'CH':
       case 'UK': {
-        return combineLatest(
-          this.customerFacade.selectedCustomer$
-        ).pipe(
-          filter(([customer]) => customer != null),
-          switchMap(([customer]) => {
-           return combineLatest([this.persistStateService.createLuckinsCustomer(customer.accountName),this.persistStateService.createContractManagementDb()]).
-           pipe(map(([identifier, isLinked]) => {
-            this.validateSettings(identifier, isLinked);
-            const ukSettings: UKSettings = {
-              luckinsIdentifier: identifier,
-              contractManagementEnabled: isLinked
-            };
-            return ukSettings;
-           }))
-          })
-        );
+        const commonSettings$ = this.buildEUCommonSettings();
+        return commonSettings$.pipe(map(([identifier, isLinked]) => {
+          this.validateSettings(identifier, isLinked);
+          const settings: UKSettings | CHSettings = {
+            luckinsIdentifier: identifier,
+            contractManagementEnabled: isLinked
+          };
+          return settings;
+        }));
       }
       case 'US': {
         return of(new USSettings());
@@ -52,5 +46,14 @@ export class RegionalSettingsService {
     if (isLinked == null) {
       throw new Error("Contract management database creation failed!");
     }
+  }
+
+  private buildEUCommonSettings() {
+    return this.customerFacade.selectedCustomer$.pipe(
+      filter((customer) => customer != null),
+      switchMap((customer) => {
+       return combineLatest([this.persistStateService.createLuckinsCustomer(customer.accountName),this.persistStateService.createContractManagementDb()])
+      })
+    );
   }
 }
