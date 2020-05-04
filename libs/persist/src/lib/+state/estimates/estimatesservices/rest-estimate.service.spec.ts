@@ -183,37 +183,6 @@ describe('RestEstimateService', () => {
       expect(testRequest.request.url).toEqual(config.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
     });
 
-    // it('should return an observable that emits the result with takeoffURI v1', () => {
-    //   config.useTakeoffV2 = false;
-    //   const service: RestEstimateService = TestBed.get(RestEstimateService);
-    //   const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-    //   const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-    //   licenseFacade.isUkLicenseFlag$ = of(true);
-
-    //   config.takeoffURI = 'https://dev-takeoffTest';
-    //   const estimateId = '1234';
-
-    //   const takeoffList = [];
-    //   service.getUniqueTakeoffForUkEstimate(estimateId).subscribe(result => {
-    //     takeoffList.push(result);
-    //   });
-
-    //   const modelToReturn = <UniqueTakeoffs>{
-    //    fittingEntryId: '2233',
-    //    unitLabor: 0,
-    //    unitPrice: 2
-    //   };
-
-    //   const testRequest = httpTestingController.expectOne(config.takeoffURI + '/takeoff/getuniquetakeoff/' + estimateId);
-    //   testRequest.flush(modelToReturn);
-
-    //   expect(takeoffList.length).toEqual(1);
-    //   expect(takeoffList[0]).toEqual(modelToReturn);
-
-    //   expect(testRequest.request.method).toEqual('GET');
-    //   expect(testRequest.request.url).toEqual(config.takeoffURI + '/takeoff/getuniquetakeoff/' + estimateId);
-    // });
-
     it('should call httpClient get with correct URL.', () => {
       const service: RestEstimateService = TestBed.get(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
