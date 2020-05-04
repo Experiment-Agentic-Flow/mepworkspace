@@ -50,7 +50,7 @@ describe('ItemManagerComponent', () => {
         { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
-      .compileComponents();
+    .compileComponents();
   }));
 
   it('should create', () => {
@@ -284,6 +284,51 @@ describe('ItemManagerComponent', () => {
       component.deleteButtonClick();
 
       expect(component.activeComponent.deleteItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('newFolderButtonClick', () => {
+    it('should call addItem on the activeComponent with the argument "folder"', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        editItem() { }
+      };
+
+      component.activeComponent.addItem = jasmine.createSpy('addItem');
+      component.newFolderButtonClick();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('folder');
+    });
+  });
+
+  describe('newItemListButtonClick', () => {
+    it('should call addItem on the activeComponent with the argument "itemList"', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        editItem() { }
+      };
+
+      component.activeComponent.addItem = jasmine.createSpy('addItem');
+      component.newItemListButtonClick();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
+    });
+  });
+
+  describe('addNewButtonClick', () => {
+    it('should call addItem on the activeComponent with the argument ""', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        editItem() { }
+      };
+
+      component.activeComponent.addItem = jasmine.createSpy('addItem');
+      component.addNewButtonClick();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('');
     });
   });
 });
