@@ -27,14 +27,28 @@
     ]
   },
   "buttonText": {
-    "addItem": "ADD ITEM"
+    "addItem": "ADD ITEM",
+    "addCostCenter": "+ Add Cost Center"
   },
 
+  "expectedText": {
+    "trimmedText" : "Twine Est",
+    "costcenters": "COST CENTERS:"
+  },
+
+
   "errorString": {
-    "duplicateItemCode": "Duplicate Item Codes are not permitted"
+    "duplicateItemCode": "Duplicate Item Codes are not permitted",
+    "duplicateCostCenter": "Duplicate Cost Center names not permitted",
+    "maxLength30char": "Name cannot be more than 30 characters long"
+
   },
   "inputText": {
     "unitsValidInput": "sq",
-    "unitsInValidInput": "HHH"
+    "unitsInValidInput": "HHH",
+    "costCenter1": "east",
+    "costCenter2": "west",
+    "input30Characters": "abcdefghijklmnopqrstuvwxyzabcd",
+    "input40Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmn"
   }
 }

@@ -11,7 +11,7 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'twine@poovin.mxtest.pro',
+        username: 'twine@sharan.mxtest.pro',
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
