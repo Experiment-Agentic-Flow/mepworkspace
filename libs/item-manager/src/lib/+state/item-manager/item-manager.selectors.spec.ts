@@ -36,8 +36,8 @@ describe('ItemManager Selectors', () => {
 
     const results = itemManagerQuery.getTakeoffLists(storeState);
     expect(results.length).toBe(3);
-    expect(results[0]).toEqual(<TakeoffList> { id: '1001', name: 'List1' });
-    expect(results[1]).toEqual(<TakeoffList> { id: '1002', name: 'List2' });
-    expect(results[2]).toEqual(<TakeoffList> { id: '1003', name: 'List3' });
+    expect(results[0]).toEqual(<any>  { id: '1001', name: 'List1' });
+    expect(results[1]).toEqual(<any>  { id: '1002', name: 'List2' });
+    expect(results[2]).toEqual(<any>  { id: '1003', name: 'List3' });
   })
 });
