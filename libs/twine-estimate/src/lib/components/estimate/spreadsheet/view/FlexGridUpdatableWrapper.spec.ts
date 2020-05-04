@@ -25,7 +25,7 @@ describe('FlexGridUpdatableWrapper', () => {
         let column = new ViewColumnInfo("test", "Test", DataType.Number);
         let wjColumn = new WijmoColumn();
         FlexGridUpdatableWrapper.loadFlexGridColumn(wjColumn, column);
-        expect(wjColumn.binding).toBe(column.fieldName);
+        expect(wjColumn.name).toBe(column.fieldName);
         expect(wjColumn.dataType).toBe(column.dataType);
      
         flexGridUpdatableWrapper.updateColumns([]);

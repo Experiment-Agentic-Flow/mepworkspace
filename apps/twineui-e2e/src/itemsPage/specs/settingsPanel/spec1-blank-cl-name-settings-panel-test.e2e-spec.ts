@@ -59,8 +59,8 @@ describe("Gear panel blank CL name field validations", () => {
 
   it("Test05 - The user should be allowed to access other components in the gear panel when there is an error in the CL name field", async () => {
     await itemsPage.clearCLNameGearPanel();
-    await itemsPage.clickTableSharingToggle();
-    expect(await itemsPage.isCLTableShared()).toBe(true);
+    await itemsPage.clickLibrarySharingToggle();
+    expect(await itemsPage.isCLShared()).toBe(true);
   });
 
 });

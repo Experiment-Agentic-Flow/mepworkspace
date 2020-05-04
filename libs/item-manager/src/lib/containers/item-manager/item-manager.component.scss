@@ -91,10 +91,9 @@
 }
 
 .nav-pane {
-  //margin-bottom: 112px;
+  width: 100%;
+  flex: 10;  
   overflow-y: auto;
-  flex: 10;
-  //padding: 32px;
 }
 
 .breadcrumbs {

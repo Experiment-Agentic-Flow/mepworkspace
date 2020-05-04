@@ -18,7 +18,7 @@ import { ActiveArea } from '../../models/active-area';
   styleUrls: ['./item-library.component.scss']
 })
 export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
-  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
+  @ViewChild("ItemLibraryModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
   activeElement$ : Observable<string>;
@@ -102,7 +102,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
 
 
   ngAfterViewInit(): void {
-    
+
   }
 
   ngOnDestroy() {

@@ -1,5 +1,6 @@
 import { CommandExecuter } from "@hcworkspace/twine-libraries";
-import { ViewState } from "../view/ViewState";
+import { ViewState } from "../spreadsheet/view/ViewState";
+import { ColumnInfo } from "../spreadsheet/field/ColumnInfo";
 
 export class EstimateItemsCommandNames {
     static get HideColumn(): string { return "estimateItems.HideColumn"; }
@@ -21,7 +22,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this._viewState.insertColumn(arg);
+        this._viewState.invokeColumnInsert(arg, false);
         return true;
     }
 
@@ -33,7 +34,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this._viewState.insertColumn(arg, 'right');
+        this._viewState.invokeColumnInsert(arg, true);
         return true;
     }
 
@@ -45,7 +46,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this._viewState.hideColumn(arg);
+        this._viewState.viewStateColumns.hideColumn(arg);
         return true;
     }
 
@@ -57,7 +58,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this._viewState.removeColumn(arg);
+        this._viewState.viewStateColumns.removeColumn(arg);
         return true;
     }
 
@@ -69,7 +70,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this._viewState.sortColumn(arg);
+        this._viewState.viewStateColumns.sortColumnAscending(arg);
         return true;
     }
 
@@ -81,7 +82,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this._viewState.sortColumn(arg, false);
+        this._viewState.viewStateColumns.sortColumnDescending(arg);
         return true;
     }
 
@@ -93,23 +94,44 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this._viewState.unhideColumn(arg);
+        this._viewState.viewStateColumns.unhideColumnToTheLeft(arg);
         return true;
     }
 
     public queryUnhideColumnLeft(arg?: any): boolean {
-        return true;
+        // check to see if there are any hidden columns to the left
+        let columnToLeft: ColumnInfo;
+        if (arg-1 < 0 || arg-1 >= this._viewState.columns.length)
+            return false;
+        
+        columnToLeft = this._viewState.columns[arg-1];
+
+        
+        if (columnToLeft && columnToLeft.hidden)
+            return true; 
+
+        return false;
     }
 
     public executeUnhideColumnRight(arg?: any): boolean {
         if (typeof arg != "number")
             arg = -1;
 
-        this._viewState.unhideColumn(arg, 'right');
+        this._viewState.viewStateColumns.unhideColumnToTheRight(arg);
         return true;
     }
 
     public queryUnhideColumnRight(arg?: any): boolean {
-        return true;
+        // check to see if there are any hidden columns to the left
+        let columnToRight: ColumnInfo;
+        if (arg+1 < 0 || arg+1 >= this._viewState.columns.length)
+            return false;
+        
+        columnToRight = this._viewState.columns[arg+1];
+
+        if (columnToRight && columnToRight.hidden)
+            return true; 
+
+        return false;
     }
 }
