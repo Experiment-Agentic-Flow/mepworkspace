@@ -7,7 +7,10 @@ import { settingsServiceQuery } from './settings-service.selectors';
 import { LoadUserAppSettings, SaveUserAppSettings } from './settings-service.actions';
 import { UserAppDataViewModel, EstimateTakeOffItemsPickWindow } from '../../settings-service/models/user-app-data-model';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
+
 export class SettingsServiceFacade {
   userAppData$ = this.store.pipe(select(settingsServiceQuery.getUserAppData));
   userAppDataLoaded$ = this.store.pipe(select(settingsServiceQuery.getUserAppDataLoaded));
@@ -25,11 +28,47 @@ export class SettingsServiceFacade {
   saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
     this.userAppData$.subscribe(userAppData => {
       if (!userAppData.value) {
-        userAppData.value = { estimateTakeoffItemsPickWindow: undefined };
+        userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
       }
 
       userAppData.value.estimateTakeoffItemsPickWindow = data;
       this.saveUserAppSettings(userAppData);
     })
   }
+
+  setUserSetting(section: string, key: string, value: any) {
+    this.userAppData$.subscribe(userAppData => {
+      if (!userAppData.value) {
+        userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+      }
+
+      if (!userAppData.value.settings[section])
+        userAppData.value.settings[section] = {};
+
+      userAppData.value.settings[section][key] = value;
+
+      this.saveUserAppSettings(userAppData);
+    })
+  }
+
+  getUserSetting(section: string, key: string) : any {
+    let returnValue = null;
+
+    if (!section || ! key)
+      return null;
+
+    this.userAppData$.subscribe(userAppData => {
+      if (!userAppData.value || !userAppData.value.settings) {
+        returnValue = undefined;
+      }
+      else {
+        if (!userAppData.value.settings[section])
+          returnValue = undefined;
+        else
+          returnValue = userAppData.value.settings[section][key];
+      }
+    });
+
+    return returnValue;
+    }
 }
