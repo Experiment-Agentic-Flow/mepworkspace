@@ -77,7 +77,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
     //this.title = 1;
-    this.wbsCreateURL = '/libraries/wbs/create';
+    this.wbsCreateURL = '/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberOfLevelsLogic.setInitialValue(1);
     this.name.validateKey = () => this.validateNameKey();
@@ -117,7 +117,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
           this.systemWbsesFacade.clearSelectedWbsTypes();
           if (this.isAutoGenerateName(parentWbsType.name)) delay = 10000;
 
-          setTimeout(() => this.router.navigate([`/libraries/wbs/${parentWbsType.rootWorkBreakDownTypeId}`]), delay);
+          setTimeout(() => this.router.navigate([`/wbs/${parentWbsType.rootWorkBreakDownTypeId}`]), delay);
         }
       }
     });

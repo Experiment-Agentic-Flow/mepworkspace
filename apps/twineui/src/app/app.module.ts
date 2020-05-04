@@ -10,13 +10,13 @@ import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { AppRoutingModule } from './app-routing.module';
-import { PersistModule, initialStateLicense, licenseReducer } from '@hcworkspace/persist';
+import { PersistModule } from '@hcworkspace/persist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { TwinePersistModule } from '@hcworkspace/twine-persist';
+import { TwinePersistModule, initialStateLicense, licenseReducer, initialStateCust, customerReducer, LicenseEffects, CustomerEffects } from '@hcworkspace/twine-persist';
 import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
 import { TwineEstimateModule } from '@hcworkspace/twine-estimate';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
@@ -34,7 +34,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
-import { MepauthenticateModule, MepAuthApi } from '@hcworkspace/mepauthenticate';
+import { MepauthenticateModule, MepAuthApi, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
 
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
@@ -57,22 +57,30 @@ import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
+import { SettingsServiceModule } from '@hcworkspace/settings-service';
+import { settingsServiceConfig } from './module-configs/settings-service-config';
 import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
+import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
+import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
+import { UnitsModule } from '@hcworkspace/units';
+import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
 
 @NgModule({
   // declarations: [AppComponent, ParentnavComponent, TwineLocComponent],   // removed ParentNavComponent as a) not used and b) failing unit tests
-  declarations: [AppComponent, TwineLocComponent],
+  declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService},
+    { provide: MepAuthApi, useExisting: MepAuthApiService },
+    { provide: TeklaLicenseApi, useExisting: TeklaLicenseApiService },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: TwineHttpInterceptService,
       multi: true
     },
+    { provide: WindowToken, useFactory: windowProvider },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig
@@ -92,11 +100,16 @@ const env = browserWindow['__environment'] || {}
     TwineLibrariesModule,
     TwineEstimateModule,
     WorkBreakdownStructuresModule,
+    TeklalicenseModule,
+    UnitsModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
+    EffectsModule.forFeature([LicenseEffects]),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+    EffectsModule.forFeature([CustomerEffects]),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
@@ -107,6 +120,7 @@ const env = browserWindow['__environment'] || {}
     FeatureToggleModule,
     MepauthenticateModule.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
+    SettingsServiceModule.forRoot(settingsServiceConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,

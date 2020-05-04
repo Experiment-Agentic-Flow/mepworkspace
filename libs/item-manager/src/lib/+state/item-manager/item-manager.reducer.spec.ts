@@ -1,11 +1,13 @@
-import {ActiveArea} from '../../models/active-area';
+import {AreaType} from '../../models/area-type';
 import {TakeoffList} from '../../models/takeoff-list.model';
 import { ItemManagerState, initialState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
+import { ActiveArea } from '../../models/active-area';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
+  let testFolderWithParts: ItemManagerObject;
 
   beforeEach(() => {
   testFolder = {
@@ -14,10 +16,67 @@ describe('Item Manager Reducer', () => {
       parentId: null,
       sortOrder: 1,
       isItemList: false,
-      partList: [],
+      partList: [
+        {
+          id: 'id',
+          name: 'name',
+          material: 'material',
+          itemType: 'itemType',
+          jointType: 'jointType',
+          size: 'size',
+          manufacturer: 'manufacturer',
+          costs: null,
+          //price: number;
+          //netPrice: number;
+          //multiplier: number;
+          trimbleLabor: 1,
+          mcaaLabor: 1,
+          quantityType: 'quantityType',
+          context: 'context',
+          catalog: 'catalog',
+          estimateId: 'estimateId',
+          version: 'version'
+          }
+      ],
       parentFolders: [],
       childFolders: [],
-      version: null, 
+      version: null,
+      origin: null,
+      discriminator: null
+
+    };
+
+    testFolderWithParts = {
+      id: 'abc123',
+      name: 'name',
+      parentId: null,
+      sortOrder: 1,
+      isItemList: false,
+      partList: [
+        {
+          id: 'id',
+          name: 'name',
+          material: 'material',
+          itemType: 'itemType',
+          jointType: 'jointType',
+          size: 'size',
+          manufacturer: 'manufacturer',
+          costs: null,
+          //price: number;
+          //netPrice: number;
+          //multiplier: number;
+          trimbleLabor: 1,
+          mcaaLabor: 1,
+          quantityType: 'quantityType',
+          context: 'context',
+          catalog: 'catalog',
+          estimateId: 'estimateId',
+          version: 'version'
+          }
+      ],
+      parentFolders: [],
+      childFolders: [],
+      version: null,
       origin: null,
       discriminator: null
 
@@ -78,6 +137,19 @@ describe('Item Manager Reducer', () => {
       });
     });
 
+    describe ('Item List', () =>{
+      it('should load item list', () => {
+        let initialState: ItemManagerState = <any> {
+              partList: []
+          };
+
+          const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
+          const newState = itemManagerReducer(initialState, initialAction);
+
+          expect(newState.partList.length).toBe(1);
+      })
+    });
+
     describe ('Takeoff Lists', () =>{
       it('should load Takeoff lists', () => {
         let mockTakeoffLists: TakeoffList[] = [
@@ -107,7 +179,7 @@ describe('Item Manager Reducer', () => {
 
     describe('Set Selected Area', () => {
       it('should set the active area into store', () => {
-        const selectedArea = ActiveArea.TakeoffLists;
+        const selectedArea: ActiveArea = {id: '', isItemList: false, type:  AreaType.TakeoffLists};
         const initialState : ItemManagerState = <any>{
           activeArea : null
         };
@@ -122,12 +194,12 @@ describe('Item Manager Reducer', () => {
       it('should set the selected item into store', () => {
         const selectedId: string = '10001';
         const initialState : ItemManagerState = <any>{
-         id: ''
+          selectedItemId: undefined
         };
 
         const action = ItemManagerActions.setSelectedItem(selectedId);
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.id).toBe(selectedId);
+        expect(newState.selectedItemId).toBe(selectedId);
       });
     });
 

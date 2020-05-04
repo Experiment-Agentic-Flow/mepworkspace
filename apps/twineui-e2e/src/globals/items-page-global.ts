@@ -26,4 +26,14 @@ export class ItemsPageGlobals {
   static materialUnitCost = "";
   static subcontractorUnitCost = "";
   static grandUnitCost = "";
+  static costLibraryName = "";
+  static costCenterOrLocationTextConfModal = "";
+  static addWBSSuggestions = new Array();
+  static addWBSSuggestionsForGivenSearchTerm = new Array();
+
+  // WBS Service 
+
+  static wbsTypeDropdownSuggestionsBackend = [];
+  static wbsHierarchy = [];
+  static selectedWBSTypeDropdownOptionSiblings = [];
 }

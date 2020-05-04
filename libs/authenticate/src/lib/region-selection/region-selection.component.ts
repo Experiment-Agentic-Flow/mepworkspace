@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxiItemComponent } from 'devextreme-angular/ui/nested/item-dxi';
+import { DxiItemComponent } from 'devextreme-angular/ui/nested';
 import { Router } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { CompanySettings, RegionRecord, Customer } from '@hcworkspace/data-models/estimate-models';
@@ -30,6 +30,7 @@ export class RegionSelectionComponent implements OnInit {
   buttonText: string;
   selectBoxPlaceholder: string;
   isRegionSaved: boolean = false;
+  showBusy: boolean = false;
   constructor(
     private customerStateService: StateService,
     private router: Router,
@@ -57,6 +58,7 @@ export class RegionSelectionComponent implements OnInit {
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
+    this.showBusy = true;
     if (this.companySettingsModel.region) {
       this.customerStateService.addCompanySettings(this.companySettingsModel);
     }

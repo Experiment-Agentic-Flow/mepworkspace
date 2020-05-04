@@ -8,8 +8,15 @@
     "experimentalDecorators": true,
     "downlevelIteration": true,
     "target": "es5",
-    "typeRoots": ["node_modules/@types"],
-    "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
+    "typeRoots": [
+      "node_modules/@types"
+    ],
+    "lib": [
+      "es2017",
+      "dom",
+      "esnext.intl",
+      "es2018.promise"
+    ],
     "baseUrl": ".",
     "paths": {
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
@@ -32,7 +39,6 @@
       "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
       "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
-      "@hcworkspace/command-broker": ["libs/command-broker/src/index.ts"],
       "@hcworkspace/luckinsmodule": ["libs/luckinsmodule/src/index.ts"],
       "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
       "@hcworkspace/mepauthenticate": ["libs/mepauthenticate/src/index.ts"],
@@ -47,8 +53,14 @@
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
       "@hcworkspace/symbol-points": ["libs/symbol-points/src/index.ts"],
-      "@hcworkspace/work-breakdown-structures": ["libs/work-breakdown-structures/src/index.ts"]
+      "@hcworkspace/settings-service": ["libs/settings-service/src/index.ts"],
+      "@hcworkspace/work-breakdown-structures": ["libs/work-breakdown-structures/src/index.ts"],
+      "@hcworkspace/teklalicense": ["libs/teklalicense/src/index.ts"],
+      "@hcworkspace/units": ["libs/units/src/index.ts"]
     }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
 }

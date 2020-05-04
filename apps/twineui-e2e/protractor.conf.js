@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'twine@sharan.mxtest.pro',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -76,7 +76,7 @@ exports.config = {
         // './src/**/specs/spec1-cost-library-cards-all-delete-validation-test.e2e-spec.ts',
         // './src/**/specs/spec2-cost-library-cards-add-cl-button-validations-test.e2e-spec.ts',
         // "./src/**/specs/spec3-verify-the-order-of-cl-cards-test.e2e-spec.ts",
-        // "./src/**/specs/spec4-newly-created-cl-validations-test.e2e-spec.ts",
+        "./src/**/specs/spec4-newly-created-cl-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec5-cl-online-offline-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec6-cl-delete-cofirmation-modal-test.e2e-spec.ts",
         // "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts",
@@ -113,21 +113,52 @@ exports.config = {
 
         /***************************** CL Item Row *****************************/
         
-        './src/**/specs/itemRow/spec1-add-item-button-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec2-blank-item-code-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec3-add-new-item-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec10-item-units-combobox-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec12-item-more-button-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec13-item-delete-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec14-item-undo-validations-test.e2e-spec.ts',
-        './src/**/specs/itemRow/spec15-item-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec1-add-item-button-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec2-blank-item-code-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec3-add-new-item-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec10-item-units-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec12-item-more-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec13-item-delete-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec14-item-undo-validations-test.e2e-spec.ts',
+        // './src/**/specs/itemRow/spec15-item-duplicate-validations-test.e2e-spec.ts',
+
+        /***************************** Items Page - WBS Container & WBS Tab *****************************/
+
+        // './src/**/specs/wbsTab/spec1-items-page-wbs-container-and-wbs-tab-default-setup-test.e2e-spec.ts',
+        // './src/**/specs/wbsTab/spec2-items-page-wbs-tab-gui-when-there-are-no-wbses-in-the-wbs-container-test.e2e-spec.ts',
+        // './src/**/specs/wbsTab/spec3-items-page-add-wbs-button-test.e2e-spec.ts',
+        // './src/**/specs/wbsTab/spec4-items-page-add-wbs-text-input-test.e2e-spec.ts',
+        // './src/**/specs/wbsTab/spec5-items-page-selecting-a-wbs-suggestion-from-add-wbs-suggestions-list-test.e2e-spec.ts',
+        // './src/**/specs/wbsTab/spec6-items-page-wbs-container-expand-collapse-test.e2e-spec.ts',
+        // './src/**/specs/wbsTab/spec7-items-page-wbs-type-dropdown-list-test.e2e-spec.ts',
+        // './src/**/specs/wbsTab/spec8-items-page-attribute-cl-item-to-wbs-test.e2e-spec.ts',
+        // './src/**/specs/wbsTab/spec9-items-page-wbs-filter-test.e2e-spec.ts',
+
+        /***************************** CL Settings Panel Row *****************************/
+        './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec3-cl-name-settings-panel-max-length-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec4-cl-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec5-duplicate-cl-name-settings-panel-validations-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec6-edit-cl-name-settings-panel-validations-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec7-settings-panel-toggle-validations-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec8-cost-center-modal-validation-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec9-cost-center-modal-ok-buttons-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec10-cost-center-remove-modal-validation-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec11-cost-center-remove-modal-remove-button-validation-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec12-wbs-remove-modal-validation-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec13-wbs-remove-modal-remove-button-validation-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec14-unable-to-disable-multi-dimensional-pricing-modal-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec15-settings-panel-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec16-settings-panel-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
+        './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
         
@@ -280,7 +311,7 @@ exports.config = {
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
-        browser.get("https://dev-twine.trimbleplatform.ninja/")
+        browser.get("https://dev-twine.trimbleplatform.ninja/");
         // browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,

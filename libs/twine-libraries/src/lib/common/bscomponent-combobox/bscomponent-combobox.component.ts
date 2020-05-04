@@ -52,7 +52,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   // Copied from combo-box
   focused = false;
   hoverErrorIcon = false;
-
+  isExpanded : boolean = false;
   public get hasError() {
     return this.dropDownErrorCode;
   }
@@ -140,7 +140,9 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
-        document.getElementById(this.id).focus();
+        let element = document.getElementById(this.id);
+
+        if (element) { element.focus(); }
       }
       return;
     }
@@ -181,7 +183,17 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       this.OnValidateSelectedValue.emit(this);
     }
   }
+  toggleExpandView() {
+    this.isExpanded = !this.isExpanded;
+  }
 
+  onKeypressExpandOrCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
+  
   private findSelected(value: any) {
     // Doesn't handle undefined/unfound value
     if (value && this.items && this.items.length > 0) {
@@ -204,6 +216,10 @@ export class BscomponentComboboxComponent extends BaseDropdown {
         this._selectedItem = { ...selectedItem };
       }
     }
+  }
+
+  restrictDropDownClose(event) {
+    event.stopPropagation();
   }
 
   private  _selectedSourceItem: any;
