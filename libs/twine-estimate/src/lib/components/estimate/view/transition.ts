@@ -221,12 +221,19 @@ export class Transition {
 
         if (this.wbsTypeDtos) {
             try {
-                this.wbsTypeDtos.forEach(wt => {
-                    let wbsType = new WbsType(this.estimate.id, wt.id, wt.name, wt.code, 0, wt.parentWorkBreakDownTypeId);
+                this.wbsTypeDtos.forEach(wbsTypeDto => {
+                    let wbsType = new WbsType(this.estimate.id, wbsTypeDto.id, wbsTypeDto.name, wbsTypeDto.code, 0, wbsTypeDto.parentWorkBreakDownTypeId);
                     wbsType.defaultObjectKeys().forEach(key => {
-                        if (wbsType[key] == undefined && wt[key] != undefined)
-                            wbsType[key] = wt[key];
+                        if (wbsType[key] == undefined && wbsTypeDto[key] != undefined)
+                            wbsType[key] = wbsTypeDto[key];
                     });
+
+                    if (wbsType.parentWbsTypeId) {
+                        let wbsHierachy = this.wbsTypeDtos.firstOrDefault(wth => !wth.parentWorkBreakDownTypeId && wth.rootWorkBreakDownTypeId == wbsTypeDto.rootWorkBreakDownTypeId)
+                        if (wbsHierachy)
+                            wbsType.wbsHierarchyId = wbsHierachy.id;
+                    }
+                    
                     wbsTypes.push(wbsType);
 
                 });
