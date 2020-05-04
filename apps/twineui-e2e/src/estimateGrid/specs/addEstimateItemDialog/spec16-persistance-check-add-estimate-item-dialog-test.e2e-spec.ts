@@ -42,10 +42,10 @@ describe("Add Estimate Item dialog persistance check", () => {
     await createNewLibraryUtil.createWithNewCLWithCLItems();
     await estimateGridPage.createNewEstimateAndClickAddItemsButton();
     await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costLibraryName);
-    await estimateGridPage.clickExpandCollapseIconWBSPane(0);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
-    await estimateGridPage.getSelectedMinorCodeFromLeftPane();
-    await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
+    // await estimateGridPage.clickExpandCollapseIconWBSPane(0);
+    // await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
+    // await estimateGridPage.getSelectedMinorCodeFromLeftPane();
+    // await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
     await estimateGridPage.clickAddEstDialogCancelButton();
     await userProfilePage.clickSignOut();
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -57,9 +57,7 @@ describe("Add Estimate Item dialog persistance check", () => {
   });
 
   it("Test01 - Reopening the Add Estimate Item dialog again should retain the CL selection made by the user before signing out", async () => {
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.clickAddItemsButton();
+    await estimateGridPage.navigateToNewlyCreatedEstimateAndClickAddItemsButton();
     expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(CLCreationGlobals.costLibraryName);
   });
 
@@ -67,33 +65,33 @@ describe("Add Estimate Item dialog persistance check", () => {
     expect(await estimateGridPage.getSelectedWBSNameAddEstItemDialog()).toBe(WBSGlobals.wbsName);
   });
 
-  it("Test03 - If either of the persisted choices is offline, show the first one in the list as the active choice", async () => {
+  it("Test03 - The persisted CL choice should also reflect in all the estimates of the same user", async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
-    await leftNavigationPage.selectCostLibrariesFromLeftNav();
-    await costLibraryCardsPage.clickEnableDisableLibrarySharing(0);
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.clickAddItemsButton();
+    await estimateGridPage.createNewEstimateAndClickAddItemsButton();
     expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(CLCreationGlobals.costLibraryName);
   });
 
-  // it("Test03 - The persisted CL choice should also reflect in all the estimates of the same user", async () => {
+  it("Test04 - The persisted WBS choice should also reflect in all the estimates of the same user", async () => {
+    expect(await estimateGridPage.getSelectedWBSNameAddEstItemDialog()).toBe(WBSGlobals.wbsName);
+  });
 
-  // });
+  it("Test05 - If either of the persisted choices is offline, show the first possible entry in the list as the active choice", async () => {
+    await estimateGridPage.clickAddEstDialogCancelButton();
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+    await costLibraryCardsPage.clickEnableDisableLibrarySharing(0);
+    await estimateGridPage.navigateToNewlyCreatedEstimateAndClickAddItemsButton();
+    expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(jsonCommon.sampleCLAndWBSes.costLibrary);
+  });
 
-  // it("Test04 - The persisted WBS choice should also reflect in all the estimates of the same user", async () => {
-
-  // });
-
-  // it("Test03 - Reopening the Add Estimate Item dialog again should resemble the exact WBS pane view the user left before signing out", async () => {
+  // it("Test06 - Reopening the Add Estimate Item dialog again should resemble the exact WBS pane view the user left before signing out", async () => {
   //   expect(await estimateGridPage.isAWBSMinorDisplaysItsSelectedState(EstimateGridGlobals.selectedWBSMinor)).toBe(true);
   // });
 
-  // it("Test04 - Reopening the Add Estimate Item dialog again should resemble the exact middle pane view the user left before signing out", async () => {
+  // it("Test07 - Reopening the Add Estimate Item dialog again should resemble the exact middle pane view the user left before signing out", async () => {
   //   expect(await estimateGridPage.getCLItemDesFromMiddlePane()).toEqual(jsonEstimateGridData.middlePaneCLItems.G1010SiteClearing);
   // });
 
-  // it("Test05 - Upon reopening the Add Estimate Item dialog previously added Takeoff items has to be retained", async () => {
+  // it("Test08 - Upon reopening the Add Estimate Item dialog previously added Takeoff items has to be retained", async () => {
   //   expect(await estimateGridPage.getListOfTakeOffItems()).toContain(EstimateGridGlobals.selectedWBSMinorCode + ":" + EstimateGridGlobals.clItemSelectedThroughDoubleClick);
   // });
 });
