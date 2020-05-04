@@ -22,8 +22,6 @@ export class LeftNavigationPage {
 
   public async selectEstimatesFromLeftNav() {
     await this.estimateLink.click();
-    await browserWaitUntilInvisibilityOf(estimateLandingPage.loadingSpinner, LeftNavigationPage.timeout);
-    await browserWaitUntilVisibilityOf(estimateLandingPage.createEstimateButton, LeftNavigationPage.timeout);
     await browser.sleep(5000);
   };
 

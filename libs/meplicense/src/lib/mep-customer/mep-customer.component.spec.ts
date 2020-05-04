@@ -22,7 +22,7 @@ describe('MepCustomerComponent', () => {
       declarations: [ MepCustomerComponent ],
       imports: [DevextremeTestDoublesModule],
       providers: [
-        { provide: MepLicenseApi, useFactory: () => appApi } 
+        { provide: MepLicenseApi, useFactory: () => appApi }
       ]
 
     })

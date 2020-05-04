@@ -27,5 +27,6 @@ export interface PersistConfig {
   featureFlagURI: string;
   useTakeoffV2: boolean;
   companySettingsURI: string;
+  applicationSettingsURI: string;
   contractManagementURI: string;
 }

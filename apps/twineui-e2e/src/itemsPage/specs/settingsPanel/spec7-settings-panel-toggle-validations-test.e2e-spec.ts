@@ -39,7 +39,7 @@ describe("Gear panel cost library sharing toggle validations", () => {
   });
 
   it("Test02 - Clicking the cost library sharing toggle should enable library sharing", async () => {
-    await itemsPage.clickTableSharingToggle();
+    await itemsPage.clickLibrarySharingToggle();
     await browser.sleep(1000);
     expect(itemsPage.isCLSharingToggleEnabled()).toBe(true);
   });
@@ -53,7 +53,7 @@ describe("Gear panel cost library sharing toggle validations", () => {
   it("Test04 - Clicking the cost library sharing toggle should disable library sharing", async () => {
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.clickGearIcon();
-    await itemsPage.clickTableSharingToggle();
+    await itemsPage.clickLibrarySharingToggle();
     await browser.sleep(1000);
     expect(itemsPage.isCLSharingToggleDisabled()).toBe(true);
   });
