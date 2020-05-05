@@ -69,7 +69,11 @@ export class ItemManagerComponent implements OnInit {
 
     this.navDataItems = this._navDataItems;
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
-    this.breadCrumbs$ = itemManagerFacade.breadCrumbs$;
+    this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(
+      filter(breadcrumbs => !!breadcrumbs),
+      delay(5)
+    );
+
     this.header$ = itemManagerFacade.header$;
   }
 
