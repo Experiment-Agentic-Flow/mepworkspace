@@ -11,10 +11,10 @@ import { PersistConfig, TakeoffView, AuditTrailRecord, TakeoffViewModel, RunIncl
   providedIn: 'root'
 })
 export class TakeoffService {
-  private isUkLicense: boolean;
+  private isEUContent: boolean;
 
   constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, licenseFacade: LicenseFacade) {
-    licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => this.isUkLicense = result);
+    licenseFacade.isEUContent$.pipe(take(1)).subscribe(result => this.isEUContent = result);
   }
 
   getAllTakeoffRecordsByDrawingId(drawingId): Observable<TakeoffView> {
@@ -22,19 +22,19 @@ export class TakeoffService {
   }
 
   saveTakeoffRecords(takeoff): Observable<TakeoffView> {
-      return this.httpClient.put<TakeoffView>(this.env.takeoffV2_URI + '/takeoff/records', takeoff); 
+      return this.httpClient.put<TakeoffView>(this.env.takeoffV2_URI + '/takeoff/records', takeoff);
   }
 
-  deleteTakeoffByGroupId(drawingId, groupId): Observable<TakeoffView> { 
+  deleteTakeoffByGroupId(drawingId, groupId): Observable<TakeoffView> {
       return this.httpClient.delete<TakeoffView>(
         this.env.takeoffV2_URI + '/takeoff/records/' + drawingId + '/' + groupId
-      );   
+      );
   }
 
   changeTakeoffScaleByDrawingId(drawingId, scale): Observable<any> {
     scale.screenLength = parseFloat(scale.screenLength);
     scale.drawingLength = parseFloat(scale.drawingLength);
-    return this.httpClient.post(this.env.takeoffV2_URI + '/takeoff/recordsscale/' + drawingId, scale);   
+    return this.httpClient.post(this.env.takeoffV2_URI + '/takeoff/recordsscale/' + drawingId, scale);
   }
 
   createNewRun(drawingId: string, estimateId: string, options?: AuditTrailRecord): TakeoffViewModel {
@@ -77,8 +77,8 @@ export class TakeoffService {
       catalog: null
     };
 
-    if(this.isUkLicense) {
-      // for UK items, run object is invalid if unitPrice is null or undefined
+    if(this.isEUContent) {
+      // for EU items, run object is invalid if unitPrice is null or undefined
       auditTrail.unitPrice = null;
     }
 

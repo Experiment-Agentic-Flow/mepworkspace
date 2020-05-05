@@ -17,6 +17,7 @@ export abstract class StateService {
   isLuckinsPriceUpdateFailed$: Observable<boolean>;
   isLuckinsPriceUpdatePending$: Observable<boolean>;
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
 
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();
