@@ -62,9 +62,9 @@ describe('BscomponentComboboxComponent', () => {
   
   it('Should expend the inner view drop down on down arrow',()=>{
     component.isExpanded=false;
+    let element=document.getElementById('system-views')
     component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    expect(component.isExpanded).toBeFalsy();
     component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    expect(component.isExpanded).toBeTruthy();
+    expect(element.focus).toBeTruthy();
   })
 });
