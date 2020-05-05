@@ -1,0 +1,92 @@
+<div class="row no-wrap no-margin" *transloco="let t">
+  <div
+    class="property-container padding-left-8 no-padding-right"
+    [ngClass]="{
+      ' col-4 ': properties.length > this.totalColumnsNumberRef && i == 0,
+      ' col-6 ': properties.length === this.totalColumnsNumberRef && i == 0,
+      ' col-8 ': properties.length < this.totalColumnsNumberRef && i == 0,
+      ' minw-260 ': i == 0,
+      ' property-flex minw-130 ': i > 0
+    }"
+    *ngFor="let prop of properties; let i = index"
+  >
+    <label id="property{{ i }}" class="property-label"
+      >{{ t(prop.translationKey)
+      }}<span *ngIf="prop.translationKey.includes(diameter)" id="diameterSign{{ i }}" class="center-icon">
+        {{ diameterSign }}</span
+      >
+    </label>
+    <dx-text-box
+      [ngClass]="{
+        'border-red': noResultsDisplayed(i)
+      }"
+      class="dx-list-search"
+      id="text-box{{ i }}"
+      *ngIf="shouldSearchAppear(prop.propertyName)"
+      valueChangeEvent="keyup"
+      (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
+      [showClearButton]="true"
+      (onEnterKey)="onEnterPress(i)"
+      [(value)]="searchValuesMap[prop.propertyName]"
+      (onFocusOut)="trySelectOnTextBox(prop.propertyName, i)"
+      (onKeyDown)="keyDownEvent($event)"
+      [placeholder]="t('search/select')"
+      [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
+      [disabled]="noPropertiesContent(prop.propertyName)"
+    ></dx-text-box>
+    <dx-text-box
+      class="dx-list-select dx-list-search"
+      *ngIf="!shouldSearchAppear(prop.propertyName)"
+      [showClearButton]="true"
+      [value]="getSelectedValue(prop.propertyName)"
+      valueChangeEvent="keyup"
+      (onValueChanged)="onRemove($event, prop.propertyName, i)"
+    ></dx-text-box>
+    <dx-list
+      id="property-list{{ i }}"
+      class="selectable-property"
+      [dataSource]="selectableProperties[prop.propertyName]"
+      [searchEnabled]="false"
+      selectionMode="single"
+      [searchMode]="prop.searchMode ? prop.searchMode : 'startsWith'"
+      [searchValue]="searchValuesMap[prop.propertyName]"
+      displayExpr="displayValue"
+      [searchExpr]="['value', 'displayValue']"
+      [noDataText]="setPlaceholder()"
+      pageLoadMode="scrollBottom"
+      (onItemClick)="selectDeselectEvent($event, prop, i)"
+      showScrollbar="always"
+      [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
+      (onContentReady)="preselectElement($event, prop, i)"
+    >
+      <div
+        *dxTemplate="let data of 'item'"
+        [ngClass]="{
+          ' soft-selection ': data.softSelected === true
+        }"
+        class="padding-left-8"
+      >
+        <div>{{ data.displayValue }}</div>
+      </div>
+    </dx-list>
+    <dx-tooltip
+      target="#diameterSign{{ i }}"
+      [showEvent]="{ name: 'dxhoverstart', delay: 200 }"
+      [hideEvent]="{ name: 'dxhoverend' }"
+      position="top"
+      class="diameter-tooltip"
+    >
+      <dxo-animation
+        [show]="{ type: 'fade', from: 0, to: 1, duration: 200 }"
+        [hide]="{ type: 'fade', to: 0, duration: 200 }"
+      ></dxo-animation>
+      <div class="tooltip-style">
+        <span class="tooltip-text">{{ t('diameter') }}</span>
+      </div>
+    </dx-tooltip>
+    <hcworkspace-list-loading-screen
+      *ngIf="showLoadingScreenOnSelectableProperties"
+      class="loading-selectable-properties"
+    ></hcworkspace-list-loading-screen>
+  </div>
+</div>
