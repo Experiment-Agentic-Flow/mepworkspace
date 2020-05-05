@@ -574,5 +574,10 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product."
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required"
   }
 }
