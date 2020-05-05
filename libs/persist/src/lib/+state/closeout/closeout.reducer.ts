@@ -333,6 +333,15 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       break;
     }
 
+    case CloseoutActionTypes.ResetFinalPricing: {
+      state = {
+        ...state,
+        finalPricing: null,
+        finalTotalsUpdated: false
+      }
+      break;
+    }
+
     case CloseoutActionTypes.FinalPricingTotalsUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
