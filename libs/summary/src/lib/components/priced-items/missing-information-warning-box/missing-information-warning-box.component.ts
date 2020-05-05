@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, OnInit } from '@angular/core';
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { Observable, combineLatest } from 'rxjs';
-import { map, distinct, filter, count, mergeMap } from 'rxjs/operators';
+import { map, distinct, filter, count, mergeMap, take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-missing-information-warning-box',
@@ -20,6 +20,7 @@ export class MissingInformationWarningBoxComponent implements OnInit {
   ngOnInit() {
     this.missingNetPriceCount$ = this.summaryFacade.pricedItems$.pipe(
       // map(items => items.reduce((acc, item) => item.netPrice ? acc : acc + 1, 0))
+      take(1),
       mergeMap(items => items),
       filter(item => !item.netPrice),
       distinct(x => x.fittingId + x.size),
@@ -27,7 +28,8 @@ export class MissingInformationWarningBoxComponent implements OnInit {
     );
 
     this.missingLaborCount$ = this.summaryFacade.pricedItems$.pipe(
-      //map(items => items.reduce((acc, item) => item.laborHours ? acc : acc + 1, 0))
+      // map(items => items.reduce((acc, item) => item.laborHours ? acc : acc + 1, 0))
+      take(1),
       mergeMap(items => items),
       filter(item => !item.laborHours),
       distinct(x => x.fittingId + x.size),
