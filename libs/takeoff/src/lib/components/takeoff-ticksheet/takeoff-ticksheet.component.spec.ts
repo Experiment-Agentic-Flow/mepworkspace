@@ -320,7 +320,8 @@ describe('TakeoffTicksheetComponent', () => {
 
   const ticksheetStateServiceStub: StateService = <any>{
     isUkLicense$: of(false),
-    featureFlagData$: of(new FeatureToggleData())
+    featureFlagData$: of(new FeatureToggleData()),
+    isEUContent$: of(false)
   };
 
   beforeEach(async(() => {
@@ -737,7 +738,7 @@ describe('TakeoffTicksheetComponent', () => {
       }
 
       const ticksheetStateService: StateService = TestBed.get(StateService);
-      ticksheetStateService.isUkLicense$ = of(false);
+      ticksheetStateService.isEUContent$ = of(false);
 
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
@@ -762,7 +763,7 @@ describe('TakeoffTicksheetComponent', () => {
       }
 
       const ticksheetStateService: StateService = TestBed.get(StateService);
-      ticksheetStateService.isUkLicense$ = of(false);
+      ticksheetStateService.isEUContent$ = of(false);
 
       const mkc = new Stub();
       spyOn(mkc, 'dummy');
@@ -792,7 +793,7 @@ describe('TakeoffTicksheetComponent', () => {
       }
 
       const ticksheetStateService: StateService = TestBed.get(StateService);
-      ticksheetStateService.isUkLicense$ = of(false);
+      ticksheetStateService.isEUContent$ = of(false);
 
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
@@ -1055,10 +1056,10 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call selectedItemSizeLoaded when there is a luckinsItemPrice$ returned from Luckins', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(facade, 'luckinsItemPrice$').and.returnValue(
       of(<any>{
         price: {
@@ -1080,7 +1081,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
 
-  it('should call fetchPriceForLuckinsItems on addNewTakeoffSizeChanged when is UK license and catalog is "Luckins"', () => {
+  it('should call fetchPriceForLuckinsItems on addNewTakeoffSizeChanged when is UK/CH license and catalog is "Luckins"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnStartGettingPricing = spyOn(picklistsFacade, 'startGettingPricing');
     const id = '123';
@@ -1094,7 +1095,7 @@ describe('TakeoffTicksheetComponent', () => {
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1111,7 +1112,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPrice).toHaveBeenCalledWith(id);
   });
 
-  it('should not call fetchPriceForLuckinsItems on addNewTakeoffSizeChanged when is UK license and catalog is "Custom"', () => {
+  it('should not call fetchPriceForLuckinsItems on addNewTakeoffSizeChanged when is UK/CH license and catalog is "Custom"', () => {
 
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.Custom });
@@ -1121,7 +1122,7 @@ describe('TakeoffTicksheetComponent', () => {
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1141,7 +1142,7 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.BuildingData });
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(false);
+    ticksheetStateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1153,7 +1154,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(event.value, 0);
   });
 
-  it('should not call fetchPriceForLuckinsItems on addNewTakeoffItemChanged when is UK license and catalog is "Custom"', () => {
+  it('should not call fetchPriceForLuckinsItems on addNewTakeoffItemChanged when is UK/CH license and catalog is "Custom"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123' });
@@ -1163,7 +1164,7 @@ describe('TakeoffTicksheetComponent', () => {
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1175,7 +1176,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPrice).toHaveBeenCalledTimes(0);
   });
 
-  it('should call fetchPriceForLuckinsItems on addNewTakeoffItemChanged when is UK license', () => {
+  it('should call fetchPriceForLuckinsItems on addNewTakeoffItemChanged when is UK/CH license', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '1235', catalog: Catalog.Luckins });
@@ -1192,7 +1193,7 @@ describe('TakeoffTicksheetComponent', () => {
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1204,7 +1205,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPrice).toHaveBeenCalledTimes(1);
   });
 
-  it('should call picklistFacade.selectItemSize on addNewTakeoffSizeChanged when is UK license and catalog is "Custom"', () => {
+  it('should call picklistFacade.selectItemSize on addNewTakeoffSizeChanged when is UK/CH license and catalog is "Custom"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.Custom });
@@ -1213,7 +1214,7 @@ describe('TakeoffTicksheetComponent', () => {
     spyOnProperty(estimatesFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of(<any> [{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }]));
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1225,7 +1226,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(event.value, 0);
   });
 
-  it('should not call fetchPriceForLuckinsItems when is UK license and is an existing item', () => {
+  it('should not call fetchPriceForLuckinsItems when is UK/CH license and is an existing item', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.Luckins });
 
@@ -1233,7 +1234,7 @@ describe('TakeoffTicksheetComponent', () => {
     spyOnProperty(estimatesFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of(<any> [{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }] ));
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const contentDataFacade = TestBed.get(ContentDataFacade);
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
@@ -1248,12 +1249,12 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPrice).not.toHaveBeenCalled();
   });
 
-  it('should call fetchPriceForLuckinsItems when is UK license and uniqueLuckinsTakeoffItems$ is null', () => {
+  it('should call fetchPriceForLuckinsItems when is UK/CH license and uniqueLuckinsTakeoffItems$ is null', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.Luckins });
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const contentDataFacade = TestBed.get(ContentDataFacade);
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
@@ -1279,7 +1280,7 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123' });
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(false);
+    ticksheetStateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1441,7 +1442,7 @@ describe('TakeoffTicksheetComponent', () => {
     //per HON-3037 size reset on end run was breaking auto size detection for next run
     it('should end takeoff and reset selectd size if endNewTakeoff is executed', () => {
       const ticksheetStateService: StateService = TestBed.get(StateService);
-      ticksheetStateService.isUkLicense$ = of(false);
+      ticksheetStateService.isEUContent$ = of(false);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
@@ -1456,9 +1457,9 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spyEndRun).toHaveBeenCalled();
     });
 
-    it('should end takeoff and call reset selectd size if endNewTakeoff is executed and is UK license', () => {
+    it('should end takeoff and call reset selectd size if endNewTakeoff is executed and is UK/CH license', () => {
       const ticksheetStateService: StateService = TestBed.get(StateService);
-      ticksheetStateService.isUkLicense$ = of(true);
+      ticksheetStateService.isEUContent$ = of(true);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
@@ -1474,12 +1475,12 @@ describe('TakeoffTicksheetComponent', () => {
     });
   });
 
-  it('should call contentDataFacade.unloadPricing on ngOnDestroy when there is a UK license', () => {
+  it('should call contentDataFacade.unloadPricing on ngOnDestroy when there is a UK/CH license', () => {
     const contentDataFacade = TestBed.get(ContentDataFacade);
     const spyOnUnloadPricing = spyOn(contentDataFacade, 'unloadPricing');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1607,9 +1608,9 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.saveData).not.toHaveBeenCalled();
   });
 
-  it('createCustomItem should call setNoDataGridText with specific Luckins text for UK users', () => {
+  it('createCustomItem should call setNoDataGridText with specific Luckins text for UK/CH users', () => {
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1626,7 +1627,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   it('createCustomItem should call setNoDataGridText with specific Truest text for US users', () => {
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(false);
+    ticksheetStateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1648,7 +1649,7 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.autoAssignedSize$ = of('29mm');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isUkLicense$ = of(true);
+    ticksheetStateService.isEUContent$ = of(true);
 
     subject.ngOnInit();
 
