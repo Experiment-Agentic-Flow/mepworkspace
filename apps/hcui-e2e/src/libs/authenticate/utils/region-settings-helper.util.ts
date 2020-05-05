@@ -96,6 +96,14 @@ export async function getEstimateLaborUnit(estimateName: string): Promise<string
   return requiredEstimate.laborUnits;
 }
 
+export async function getEstimateStatus(estimateName: string): Promise<string> {
+  const estimatesInfo = await this.getEstimatesInfo();
+  const requiredEstimate = estimatesInfo.estimateList.find(estimate => {
+    return estimate.name === estimateName;
+  })
+  return requiredEstimate.status;
+}
+
 export async function getLicenseInfo(): Promise<Licenses> {
   const licenses = await <string><any>browser.executeScript('return window.localStorage.getItem(\'license\');');
   const licensesModel = <Licenses>JSON.parse(licenses);
