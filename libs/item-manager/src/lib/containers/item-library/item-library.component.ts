@@ -40,7 +40,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   folderIdFromRoute: string = null;
   listIdFromRoute: string = null;
   region: string;
-  breadCrumbData$: Observable<{parentFolders: ItemManagerObject[], isItemList: boolean, name: string}>;
   currentFolderInfo$: Observable<ItemManagerObject>;
  
   constructor(
