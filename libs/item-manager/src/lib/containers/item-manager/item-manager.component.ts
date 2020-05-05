@@ -69,13 +69,8 @@ export class ItemManagerComponent implements OnInit {
 
     this.navDataItems = this._navDataItems;
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
-    this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(
-      tap((crumb) => console.log(crumb))
-    );
-    this.header$ = itemManagerFacade.header$.pipe(
-      tap(() => console.log)
-    );
-
+    this.breadCrumbs$ = itemManagerFacade.breadCrumbs$;
+    this.header$ = itemManagerFacade.header$;
   }
 
   ngOnInit() {  
