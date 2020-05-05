@@ -1,14 +1,14 @@
-import { Component, Input, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
-import { confirm, custom, alert } from 'devextreme/ui/dialog';
+import { custom, alert } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
-import { ReplaySubject, Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
-import { tap, switchMap, delay, take } from 'rxjs/operators';
-import { FormGroup, FormControl, Validators, NgForm } from '@angular/forms';
+import { Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
+import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -29,8 +29,7 @@ export class DrawingListComponent implements OnInit {
   hasImageLoaded = false;
   allowReordering$: Observable<boolean>;
 
-  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {
-  }
+  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService, private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     const isConverting$ = this.allDrawings$.pipe(
@@ -44,7 +43,6 @@ export class DrawingListComponent implements OnInit {
 
   @Input()
   set drawings(drawings: Drawing[]) {
-
     this.drawingModels = drawings ? drawings.map(drawing => {
       // Don't replace the currently editing drawing when the list of drawings is refreshed
       return this.currentlyEditingDrawing$.value && drawing.id === this.currentlyEditingDrawing$.value.id ? this.currentlyEditingDrawing$.value : new DrawingListModel(drawing)
@@ -57,7 +55,8 @@ export class DrawingListComponent implements OnInit {
       sort: [
         { getter: "isConverting", desc: false },
         { getter: "order", desc: false }
-      ]
+      ],
+      paginate: false
     });
 
     this.allDrawings$.next(this.drawingModels);
@@ -104,7 +103,6 @@ export class DrawingListComponent implements OnInit {
   }
 
   itemReordered(e: { fromIndex: number, toIndex: number, itemData: DrawingListModel }) {
-
     // Get a reference point so we can determine where the drawing has moved in relation to the overall list of ordered drawings.
     const listDrawings: DrawingListModel[] = this.drawingsDataSource.items();
     const orderedDrawings = this.drawingModels.filter(x => !x.isConverting).sort((a: DrawingListModel, b: DrawingListModel) => a.order - b.order);
@@ -135,30 +133,29 @@ export class DrawingListComponent implements OnInit {
   }
 
   async deleteDrawing(drawing: DrawingListModel) {
-
     this.showBusy$.next(true);
     const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(
       take(1),
     ).toPromise();
     this.showBusy$.next(false);
 
-    if(!canDeleteDrawing) {
+    if (!canDeleteDrawing) {
       alert(
-        'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
-        'Remove Drawing');
+        this.translocoService.translate('drawings.cannotDeleteMessage'),
+        this.translocoService.translate('drawings.removeDrawing'));
     }
     else {
       const confirmDelete: Promise<boolean> = custom({
-        title: "Delete drawing",
-        messageHtml: "Are you sure you want to delete the drawing \"" + drawing.name + "\" ?",
+        title: this.translocoService.translate('drawings.deleteDrawing'),
+        messageHtml: this.translocoService.translate('drawings.sureToDelete', { drawingName: drawing.name }),
         buttons: [
-          { text: "Cancel", onClick: () => false },
-          { text: "Delete drawing", elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
+          { text: this.translocoService.translate('cancel'), onClick: () => false },
+          { text: this.translocoService.translate('drawings.deleteDrawing'), elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
         ],
         showTitle: true
       }).show();
 
-      if(await confirmDelete) { this.drawingsFacade.deleteDrawing(drawing.id); }
+      if (await confirmDelete) { this.drawingsFacade.deleteDrawing(drawing.id); }
     }
   }
 }

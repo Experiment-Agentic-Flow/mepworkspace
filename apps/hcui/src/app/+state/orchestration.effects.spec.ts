@@ -88,7 +88,7 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(true);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
@@ -109,7 +109,7 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(false);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });

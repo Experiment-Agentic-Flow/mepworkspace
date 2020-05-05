@@ -20,12 +20,18 @@ export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: HttpLoader
 
 let browserLang = getBrowserCultureLang();
 
-//use 'de.json' file for both German and Swiss German
-if (browserLang === 'de-CH' || browserLang === 'de-DE') {
-  browserLang = 'de';
+switch (browserLang) {
+  case 'de-CH':
+  case 'de-DE':
+    browserLang = 'de';
+    break;
+  case 'fr-CH':
+  case 'fr-FR':
+    browserLang = 'fr';
+    break;
 }
 
-const availableLangs = ['en-US', 'en-GB', 'de'];
+const availableLangs = ['en-US', 'en-GB', 'de', 'fr'];
 
 export const defaultsTranslocoConfig = {
   availableLangs: availableLangs,

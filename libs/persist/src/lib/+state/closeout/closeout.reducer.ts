@@ -30,6 +30,9 @@ export interface CloseoutState {
   rentalEquipmentAdjusted: boolean;
   generalExpenseAdjusted: boolean;
   subcontractorAdjusted: boolean;
+  finalMaterialUpdated: boolean;
+  finalLaborUpdated: boolean;
+  finalTotalsUpdated: boolean;
   error?: any; // last error (if any)
 }
 
@@ -63,7 +66,10 @@ export const initialCloseoutState: CloseoutState = {
   breakdownLoaded: false,
   rentalEquipmentAdjusted: false,
   generalExpenseAdjusted: false,
-  subcontractorAdjusted: false
+  subcontractorAdjusted: false,
+  finalMaterialUpdated: false,
+  finalLaborUpdated: false,
+  finalTotalsUpdated: false
 };
 
 export class PricedItemCopy {
@@ -285,6 +291,61 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
         ...state,
         rentalEquipmentAdjusted: true
       }
+      break;
+    }
+
+    case CloseoutActionTypes.MaterialPricingUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal,
+      }
+      state.finalPricing.materialPricing = {
+        ...state.finalPricing.materialPricing,
+        tax: action.payload.tax,
+        overhead: action.payload.overhead,
+        markup: action.payload.markup,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        finalMaterialUpdated: true
+      }
+      break;
+    }
+
+    case CloseoutActionTypes.LaborPricingUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal,
+      }
+      state.finalPricing.laborPricing = {
+        ...state.finalPricing.laborPricing,
+        tax: action.payload.tax,
+        overhead: action.payload.overhead,
+        markup: action.payload.markup,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        finalLaborUpdated: true
+      }
+
+      break;
+    }
+
+    case CloseoutActionTypes.FinalPricingTotalsUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal,
+        footerTax: action.payload.tax,
+        footerMarkup: action.payload.markup,
+        footerOverhead: action.payload.overhead
+      }
+      state = {
+        ...state,
+        finalTotalsUpdated: true
+      }
+
       break;
     }
 

@@ -7,8 +7,15 @@ import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../application-services/state.service';
+import { Directive, Input } from '@angular/core';
 
 describe('RegionSelectionComponent', () => {
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  };
+
   let component: RegionSelectionComponent;
   let fixture: ComponentFixture<RegionSelectionComponent>;
   let customerStateServiceStub: StateService;
@@ -33,18 +40,19 @@ describe('RegionSelectionComponent', () => {
     saveLog() {}
   };
 
-  customerStateServiceStub = <any> {
+  customerStateServiceStub = <any>{
     selectedCustomer$: of(<any>{ accountId: 'testId123' }),
     companySettings$: of(<any>{ region: null }),
+    showSwissRegion$: of(true),
     addCompanySettings: () => {}
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [RegionSelectionComponent],
+      declarations: [RegionSelectionComponent, BusyStubDirective],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: customerStateServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useValue: routerStub },
@@ -79,19 +87,25 @@ describe('RegionSelectionComponent', () => {
     fixture.detectChanges();
 
     expect(component.regionsRecord).toBeDefined;
-    expect(translationSpy).toHaveBeenCalledTimes(5);
+    expect(translationSpy).toHaveBeenCalledTimes(6);
   });
 
   it('should populate selectBox options on init', () => {
     expect(component.regions).toBeDefined;
-    expect(component.regions.length).toEqual(3);
+
+    expect(component.regions.length).toEqual(4);
+    expect(component.regions.findIndex(option => option.region === 'US')).not.toEqual(-1);
+    expect(component.regions.findIndex(option => option.region === 'UK')).not.toEqual(-1);
+    expect(component.regions.findIndex(option => option.region === 'CA')).not.toEqual(-1);
+    expect(component.regions.findIndex(option => option.region === 'CH')).not.toEqual(-1);
+
     expect(component.buttonText).toBeDefined;
     expect(component.selectBoxPlaceholder).toBeDefined;
   });
 
   it('should set isRegionSaved true and change selectBoxPlaceholder for defined region on init', () => {
     const authenticateStateService = TestBed.get(StateService);
-    authenticateStateService.companySettings$ = of(<any>{region: 'UK'} );
+    authenticateStateService.companySettings$ = of(<any>{ region: 'UK' });
 
     fixture = TestBed.createComponent(RegionSelectionComponent);
     component = fixture.componentInstance;
@@ -99,6 +113,19 @@ describe('RegionSelectionComponent', () => {
 
     expect(component.isRegionSaved).toBeTruthy;
     expect(component.selectBoxPlaceholder).toBeDefined;
+  });
+
+  it('should remove Switzerland option from dropdown when showSwissRegion$ is false', () => {
+    const authenticateStateService = TestBed.get(StateService);
+    authenticateStateService.showSwissRegion$ = of(false);
+
+    fixture = TestBed.createComponent(RegionSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.regions).toBeDefined;
+    const chRegionIndex = component.regions.findIndex(option => option.region === 'CH');
+    expect(chRegionIndex).toEqual(-1);
   });
 
   it('onRegionSelectionFormSubmit should call facade.addCompanySettings() ', () => {

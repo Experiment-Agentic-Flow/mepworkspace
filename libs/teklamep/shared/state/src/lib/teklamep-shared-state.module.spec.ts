@@ -1,0 +1,18 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { async, TestBed } from '@angular/core/testing';
+import { TeklamepSharedStateModule } from './teklamep-shared-state.module';
+
+describe('TeklamepSharedStateModule', () => {
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [TeklamepSharedStateModule]
+    }).compileComponents();
+  }));
+
+  it('should create', () => {
+    expect(TeklamepSharedStateModule).toBeDefined();
+  });
+});
