@@ -68,6 +68,7 @@
     "bluebird": "^3.5.4",
     "bootstrap": "^4.3.1",
     "chalk": "^2.4.2",
+    "chrome-modheader": "^1.0.5",
     "core-js": "2.6.5",
     "dateformat": "^3.0.3",
     "deep-object-diff": "^1.1.0",
@@ -78,8 +79,10 @@
     "guid-typescript": "^1.0.9",
     "hammerjs": "^2.0.8",
     "html-dnd": "^1.2.1",
+    "http-status-codes": "^1.4.0",
     "jasmine": "^3.4.0",
     "jasmine-data-provider": "^2.2.0",
+    "jasmine-test-cases": "^1.0.2",
     "jquery": "^3.4.0",
     "jszip": "^3.1.5",
     "lodash": "^4.17.15",
@@ -100,10 +103,16 @@
     "rollup": "^1.19.1",
     "rxjs": "^6.4.0",
     "rxjs-compat": "^6.2.2",
+    "superagent": "^5.2.2",
     "ts-key-enum": "^2.0.0",
     "tslib": "^1.10.0",
     "webdriver-manager": "^12.1.7",
     "zone.js": "^0.10.1"
+  },
+  "chrome-modheader": {
+    "version": "1.0.5",
+    "resolved": "https://registry.npmjs.org/chrome-modheader/-/chrome-modheader-1.0.5.tgz",
+    "integrity": "sha512-1pawW/BjlnOtlCMG6to0P2jPKJAJtJpyk1f1F+BY2YVvGz31UIL7WZBPUJOaKM27wGnFy2JHmZy5b9/Y1nJLbA=="
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^0.802.0",
