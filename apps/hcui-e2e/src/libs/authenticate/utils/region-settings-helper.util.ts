@@ -1,7 +1,7 @@
 import { browser } from "protractor";
 import { HttpService } from '../../summary/pricedItems/utils/http.service';
 
-export type Region = 'UK' | 'US' | 'CA';
+export type Region = 'UK' | 'US' | 'CA' | 'CH';
 interface CustomerInfo {
   selectedId: string,
   list: { accountId: string, accountName: string }[],
