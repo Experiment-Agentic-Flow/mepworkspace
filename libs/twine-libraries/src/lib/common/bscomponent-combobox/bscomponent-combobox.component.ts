@@ -226,7 +226,8 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode === Key.Down) {
       if(!this.isExpanded){
-        this.isExpanded = !this.isExpanded;
+        let innerElement= document.getElementById('system-views');
+        if(innerElement) { innerElement.focus(); }
       }
     }
   }
