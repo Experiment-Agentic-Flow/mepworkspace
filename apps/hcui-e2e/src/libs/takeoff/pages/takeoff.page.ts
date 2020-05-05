@@ -128,5 +128,10 @@ export class TakeoffPage {
     async getTakeoffLabourHrs(): Promise<string> {
         return await this.takeoffLabourHrs.getText();
     }
+
+    async validateTotalPriceLabourInTakeoff(totalPrice,totalLabour){
+        expect(await this.getTakeoffMaterial()).toContain(totalPrice);
+        expect(await this.getTakeoffLabourHrs()).toContain(totalLabour);
+    }
 }
 

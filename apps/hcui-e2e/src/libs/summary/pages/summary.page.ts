@@ -28,8 +28,8 @@ export class SummaryPage {
     getAllDiscountMultiplier(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="discountMultiplier"]')) };
     getAllNetPrice(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="netPrice"]')) };
     getAllLabourHrs(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="laborHours"]')) };
-    getAllTotalPrice(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="laborHours"]')) };
-    getAllTotalLabourHrs(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalPrice"]')) };
+    getAllTotalPrice(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalPrice"]')) };
+    getAllTotalLabourHrs(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalLabor"]')) };
 
     clickDrawingsLink(): void {
         this.drawingsLink.click();
@@ -150,19 +150,29 @@ export class SummaryPage {
         return await this.getAllTotalLabourHrs().get(index).getText();
     }
 
-    async validateSummaryGrid(index:number,dataArray):Promise<void>{
+    async validateSummaryGrid(index:number,dataArray,customItemFlag:boolean=false):Promise<void>{
         expect(await this.getItemType(index)).toContain(dataArray.itemType);
         expect(await this.getItemDescription(index)).toContain(dataArray.itemName);
         expect(await this.getSize(index)).toContain(dataArray.size);
-        expect(await this.getManufacturerName(index)).toContain(dataArray.manufacturerName);
-        expect(await this.getVendor(index)).toBeNull();
+        if(customItemFlag){
+            expect(await this.getManufacturerName(index)).toEqual('');
+        }
+        else{
+            expect(await this.getManufacturerName(index)).toContain(dataArray.manufacturerName);
+        }
+        expect(await this.getVendor(index)).toEqual('');
         expect(await this.getQuantity(index)).toContain(dataArray.totQuantity);
         expect(await this.getPrice(index)).toContain(dataArray.priceValidate);
         expect(await this.getDiscountMultiplier(index)).toContain(dataArray.discountMultiplier);
         expect(await this.getNetPrice(index)).toContain(dataArray.netPrice);
         expect(await this.getLabourHrs(index)).toContain(dataArray.labourHrs);
         expect(await this.getTotalPrice(index)).toContain(dataArray.totPrice);
-        expect(await this.getTotalLabourHrs(index)).toContain(dataArray.totalLabourHrs);
+        expect(await this.getTotalLabourHrs(index)).toContain(dataArray.totLabour);
+    }
+
+    async validateTotalPriceLabourInSummary(totalPrice,totalLabour){
+        expect(await this.getSummaryMaterial()).toContain(totalPrice);
+        expect(await this.getSummaryLabourHrs()).toContain(totalLabour);
     }
 
 }
