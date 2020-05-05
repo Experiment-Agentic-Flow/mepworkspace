@@ -58,9 +58,9 @@ describe('Verify Region Selection Screen Functionalities', () => {
     await duplicateEstimate(estimateName_Duplicate);
     expect(await getEstimateRegion(estimateName_Duplicate)).toContain('CH');
   });
-  it('Test09 Ensure ContractMangementFlag for UK region', async () => {
+  it('Test09 Ensure ContractMangementFlag for CH region', async () => {
     await estimatesPage.navigate();
-    expect(await getContractManagementEnabledFlag()).toBe(true);
+    expect(await getContractManagementEnabledFlag()).toBe(undefined);
   });
   afterAll(async (done) => {
     await deleteEstimate(estimateName_Edit);
