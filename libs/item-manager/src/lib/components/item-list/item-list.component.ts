@@ -5,10 +5,11 @@ import { ItemManagerChildComponent } from '../../models/item-manager-child-compo
 import { ActivatedRoute } from '@angular/router';
 import { ActiveArea } from '../../models/active-area';
 import * as wjcCore from '@grapecity/wijmo';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, distinctUntilChanged } from 'rxjs/operators';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { Origin, ItemManagerObject } from '../../models/item-manager.model';
 import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -284,6 +285,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   _filter: string;
   listId: string;
   activeArea: ActiveArea;
+  currentFolderInfo$: Observable<ItemManagerObject>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
 
@@ -307,16 +309,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
         countLength: "Count"
       }
     };
-
-    // Commenting this filtering out instead of deleting in case we need something similar for the end implementation
-    // this.itemManagerFacade.selectedItemFilter$.subscribe(filter=>{
-    //   this.processFilter(filter);
-    // })
-
-    // this.itemManagerFacade.partList$.subscribe(data=>{
-    //   this._partList = data;
-    //   console.log(this._partList);
-    // })
+    
     this.regionService.region$
     .pipe(takeWhile( () => this.alive))
     .subscribe(region => {
@@ -326,6 +319,18 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     let id = this.route.snapshot.paramMap.get('listId');
     this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists}
     this.itemManagerFacade.setSelectedArea(this.activeArea);
+
+    this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(takeWhile( () => this.alive));
+      
+    this.currentFolderInfo$.pipe(
+      distinctUntilChanged((previous, current) => {
+        return previous.parentFolders === current.parentFolders &&
+          previous.childFolders === current.childFolders &&
+          previous.isItemList === current.isItemList &&
+          previous.name === current.name
+      })).subscribe((breadCrumbData) => {
+      this.populateNavItems(breadCrumbData);
+    });
   }
 
   ngAfterViewInit(): void {
@@ -341,54 +346,32 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     )
 
     this.collectionView = new wjcCore.CollectionView(newMockData);
-    // this.collectionView.newItemCreator = function() {
-    //   return {
-    //     id: "",
-    //     itemName: "",
-    //     detailedMaterial: "",
-    //     itemType: "",
-    //     jointType: "",
-    //     size: "No Size",
-    //     manufacturer: "",
-    //     price: 0,
-    //     multiplier: 1.000,
-    //     netPrice: 0,
-    //     trimbleLabor: 0,
-    //     mcaaLabor: 0,
-    //     customLabor: 0.000,
-    //     takeoffList: "",
-    //     countLength: "Count"
-    //   }
-    // };
-    // this.collectionView.addNew();
-
   }
 
   ngOnInit() {
   }
+  
 
-  populateNavItems(itemManagerObject: ItemManagerObject) {
+  populateNavItems(breadCrumbData: {parentFolders: ItemManagerObject[], isItemList: boolean, name: string, childFolders: ItemManagerObject[]}) {
     let crumbs = [];
-    this.itemManagerFacade.setHeader(itemManagerObject.isItemList ? itemManagerObject.name : "");
-    for (let i = itemManagerObject.parentFolders.length - 1; i >= 0; i--) {
+    this.itemManagerFacade.setHeader(breadCrumbData.isItemList ? breadCrumbData.name : "");
+    for (let i = breadCrumbData.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
-        name: itemManagerObject.parentFolders[i].name,
+        name: breadCrumbData.parentFolders[i].name,
         path:
-          i == itemManagerObject.parentFolders.length - 1  
+          i == breadCrumbData.parentFolders.length - 1  
             ? '/itemmanager/' 
-            : '/itemmanager/' + itemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
+            : '/itemmanager/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
       });
     }
-    
-    let child = itemManagerObject.childFolders.find(x => x.id === this.activeArea.id);
+
+    let child = breadCrumbData.childFolders.find(x => x.id === this.activeArea.id);
     if (child) {
       crumbs.push({ name: child.name, path: '' });
     }
-
+  
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
-
-
 
   addItem() {
 
