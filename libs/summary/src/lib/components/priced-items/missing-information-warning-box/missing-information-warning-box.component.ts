@@ -19,7 +19,6 @@ export class MissingInformationWarningBoxComponent implements OnInit {
 
   ngOnInit() {
     this.missingNetPriceCount$ = this.summaryFacade.pricedItems$.pipe(
-      // map(items => items.reduce((acc, item) => item.netPrice ? acc : acc + 1, 0))
       take(1),
       mergeMap(items => items),
       filter(item => !item.netPrice),
@@ -28,7 +27,6 @@ export class MissingInformationWarningBoxComponent implements OnInit {
     );
 
     this.missingLaborCount$ = this.summaryFacade.pricedItems$.pipe(
-      // map(items => items.reduce((acc, item) => item.laborHours ? acc : acc + 1, 0))
       take(1),
       mergeMap(items => items),
       filter(item => !item.laborHours),
