@@ -506,6 +506,19 @@ describe('Product Selector Advanced ', async () => {
       );
     });
 
+    it('Test should check if the scroll from grid container is working', async () => {
+      await page.getGridContainer().click();
+      await browser.driver.sleep(sleepTime);
+
+      const gridElement = page.getElementFromGridContainer().get(19);
+      await browser
+        .actions()
+        .mouseMove(gridElement)
+        .perform();
+
+      await browserWaitHelper.verifyElementVisibility(gridElement);
+    });
+
     it('Test if it turns light blue when mouse is over', async () => {
       const firstGridElement = page.getElementFromGridContainer().get(0);
       await browser
