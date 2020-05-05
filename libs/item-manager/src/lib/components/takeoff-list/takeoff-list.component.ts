@@ -72,7 +72,8 @@ export class TakeoffListComponent implements OnInit {
         }
       ]
 
-      const mockSelectedId = '1'
+      //to mock change breadcrumbs, change the mockselectedid bewteen 1 and 10
+      const mockSelectedId = '1';
       //this.populateNavItems(takeOffLists, selectedId);
       this.populateNavItems(mockTakeOffListData,mockSelectedId);
     });
