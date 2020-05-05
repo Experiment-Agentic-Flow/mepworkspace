@@ -145,7 +145,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       expect(infoBoxStub.visible).toBeFalsy();
     });
 
-    fdescribe('net price warning', () => {
+    describe('net price warning', () => {
       it('should display net price singular warning message if an item is missing a net price', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
@@ -162,7 +162,9 @@ describe('MissingInformationWarningBoxComponent', () => {
       it('should display net price plural warning message if more than one item is missing a net price', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
-          { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          { netPrice: 10, laborHours: 1, fittingId: 'fit-1', size: '10' },
+          { laborHours: 1, fittingId: 'fit-2', size: '20' },
+          { laborHours: 1, fittingId: 'fit-3', size: '30' }
         ]);
 
         const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
@@ -187,13 +189,13 @@ describe('MissingInformationWarningBoxComponent', () => {
         expect(netPriceMesages.length).toBe(0);
       });
 
-      fit('should skip duplicate items when counting items without net prices', () => {
+      it('should skip duplicate items when counting items without net prices', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { fittingId: 'fit-1', size: '10', netPrice: 0, laborHours: 1 },
           { fittingId: 'fit-1', size: '10', netPrice: 0, laborHours: 1 },
-          { fittingId: 'fit-3', size: '10', netPrice: 9, laborHours: 1 },
-          { fittingId: 'fit-4', size: '10', netPrice: 0, laborHours: 1 }
+          { fittingId: 'fit-2', size: '10', netPrice: 9, laborHours: 1 },
+          { fittingId: 'fit-3', size: '10', netPrice: 0, laborHours: 1 }
         ]);
 
         const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
@@ -206,7 +208,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       });
     });
 
-    fdescribe('labor warning', () => {
+    describe('labor warning', () => {
       it('should display labor singular warning message if an item is missing labor.', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
@@ -223,7 +225,9 @@ describe('MissingInformationWarningBoxComponent', () => {
       it('should display labor plural warning message if more than one item is missing labor.', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
-          { netPrice: 10, laborHours: 1 }, { netPrice: 12 }, { netPrice: 2 }
+          { netPrice: 10, laborHours: 1, fittingId: 'fit-1', size: '10' },
+          { netPrice: 12, fittingId: 'fit-2', size: '20' },
+          { netPrice: 2, fittingId: 'fit-3', size: '30' }
         ]);
 
         const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
@@ -248,13 +252,13 @@ describe('MissingInformationWarningBoxComponent', () => {
         expect(laborMesages.length).toBe(0);
       });
 
-      fit('should skip duplicate items when counting items without labor hour', () => {
+      it('should skip duplicate items when counting items without labor hour', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { fittingId: 'fit-1', size: '10', netPrice: 1, laborHours: 0 },
           { fittingId: 'fit-1', size: '10', netPrice: 1, laborHours: 0 },
-          { fittingId: 'fit-3', size: '10', netPrice: 1, laborHours: 9 },
-          { fittingId: 'fit-4', size: '10', netPrice: 1, laborHours: 0 }
+          { fittingId: 'fit-2', size: '10', netPrice: 1, laborHours: 9 },
+          { fittingId: 'fit-3', size: '10', netPrice: 1, laborHours: 0 }
         ]);
 
         const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
