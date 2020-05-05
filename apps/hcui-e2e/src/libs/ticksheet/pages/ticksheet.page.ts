@@ -410,18 +410,18 @@ export class TicksheetPage {
     return await this.takeoffLabour.getText();
   }
 
-  async verifyAddedCustomItem(rowFlag:number,dataArray){
+  async verifyAddedItemToTakeoffInGrid(rowFlag:number,dataArray){
     let itemContent : ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
     expect(itemContent.get(0).getText()).toContain(dataArray.picklist);
     expect(itemContent.get(1).getText()).toContain(dataArray.itemName);
-    expect(itemContent.get(3).getText()).toContain(dataArray.size);
-    expect(itemContent.get(4).getText()).toContain(dataArray.quanValidate);
-    expect(itemContent.get(5).getText()).toContain(dataArray.priceValidate);
-    expect(itemContent.get(6).getText()).toContain(dataArray.discountMultiplier);
-    expect(itemContent.get(7).getText()).toContain(dataArray.netPrice);
-    expect(itemContent.get(8).getText()).toContain(dataArray.labourHrs);
-    expect(itemContent.get(9).getText()).toContain(dataArray.totalPrice);
-    expect(itemContent.get(10).getText()).toContain(dataArray.totalLabourHrs);
+    expect(itemContent.get(2).getText()).toContain(dataArray.size);
+    expect(itemContent.get(3).getText()).toContain(dataArray.quanValidate);
+    expect(itemContent.get(4).getText()).toContain(dataArray.priceValidate);
+    expect(itemContent.get(5).getText()).toContain(dataArray.discountMultiplier);
+    expect(itemContent.get(6).getText()).toContain(dataArray.netPrice);
+    expect(itemContent.get(7).getText()).toContain(dataArray.labourHrs);
+    expect(itemContent.get(8).getText()).toContain(dataArray.totalPrice);
+    expect(itemContent.get(9).getText()).toContain(dataArray.totalLabourHrs);
   }
 
 }
