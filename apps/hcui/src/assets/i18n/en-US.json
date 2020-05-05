@@ -535,6 +535,7 @@
     "UK": "United Kingdom",
     "US": "United States",
     "CA": "Canada",
+    "CH": "Switzerland",
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",

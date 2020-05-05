@@ -63,7 +63,7 @@ describe('LicenseFacade', () => {
       }
 
       const featureAPI: MepFeatureService = <any>{
-        get mepFeatureFlags$() { return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_MCAA_Labor', 'truEst_Schedule_Items']); }
+        get mepFeatureFlags$() { return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_MCAA_Labor', 'truEst_Schedule_Items', 'truest_SwissLicense']); }
       }
 
       @NgModule({
@@ -116,6 +116,42 @@ describe('LicenseFacade', () => {
       facade.featureFlagData$.subscribe(data => emits.push(data));
 
       expect(emits).toEqual([{ feature_flag: true }]);
+    });
+
+    it('isCHLicenseFlag$ should return whether the current user has the TruEst_SwissLicense feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_SwissLicense: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.isCHLicenseFlag$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('showSwissRegion$ should return whether the current user has the TruEst_Dev_ShowSwissRegion feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_Dev_ShowSwissRegion: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.showSwissRegion$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
     });
 
     it('featureMCAALabor$ should return whether the current user has the TruEst_MCAA_Labor feature flag', () => {
