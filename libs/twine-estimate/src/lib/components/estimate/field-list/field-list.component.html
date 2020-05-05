@@ -2,13 +2,13 @@
   <div class="col">
     <div class="row" *ngFor="let category of categories">
       <div class="col">
-        <div class="row" *ngIf="category !== 'unknown'">
+        <div class="row" *ngIf="category !== 'unknown' && searchText?.length < searchTextMinLength">
           <div class="col">
             <ng-container *ngTemplateOutlet="headerTemplate;context:categorisedData[category]"></ng-container>
           </div>
         </div>
-        <ng-container *ngIf="category === 'unknown' || headerMode == 1 || categorisedData[category].header.isExpanded">
-          <div class="row" *ngFor="let field of categorisedData[category]?.data">
+        <ng-container *ngIf="category === 'unknown' || headerMode == 1 || searchText?.length >= searchTextMinLength || categorisedData[category].header.isExpanded">
+          <div class="row" *ngFor="let field of categorisedData[category]?.data | search: searchText:searchTextMinLength:'displayName'">
             <div class="col">
               <ng-container *ngTemplateOutlet="fieldTemplate;context:{data: field, category: category}">
               </ng-container>

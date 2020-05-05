@@ -1301,6 +1301,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
       }
 
+      options.laborUnits = this.laborUnit;
+
       this.takeoffFacade.updateRun(options, null, this.isEUContent);
     } else {
       if (event.name && this.selectedPicklistId) {

@@ -15,8 +15,7 @@ export const environment = {
     estimateURI : "https://dev-services.trimbleplatform.ninja/estimates/estimate",
     consumerURI : "https://dev-services.trimbleplatform.ninja/estimates/consumer",
     picklistURI : "https://dev-services.trimbleplatform.ninja/estimates/picklist",
-    systemURI : "https://dev-services.trimbleplatform.ninja/estimates/system",
-    takeoffURI : "https://dev-services.trimbleplatform.ninja/takeoffs",
+    systemURI : "https://dev-services.trimbleplatform.ninja/estimates/system", 
     takeoffV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
@@ -25,7 +24,6 @@ export const environment = {
     drawingScalesURI : "https://dev-services.trimbleplatform.ninja/canvasutilities",
     honeycombProductSKU : "HON-LCC-PROD-D",
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
-    summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
     summaryV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
@@ -53,8 +51,8 @@ export const environment = {
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
-    useTakeoffV2: true,
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
+    applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
     contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api'
 };

@@ -20,7 +20,7 @@ export class ItemManagerService {
       { id: "8", name: "PVC, DWV, SDR35, Gasket" },
       { id: "9", name: "Copper, Type L, Press" },
       { id: "10", name: "Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove" }
-  ]
+  ];
 
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }
 
@@ -42,5 +42,20 @@ export class ItemManagerService {
     return this.httpClient.get<any>(url).pipe(
       catchError(()=> of(this.mockTakeoffListData)),
     );
+  }
+
+  loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
+    const url = `${this.config.itemManagerURI}/navigation/${discriminator}/${origin}/${listId}`;
+    return this.httpClient.get<ItemManagerObject>(url);
+  }
+
+  saveTakeoffList(takeoffListName: string, region?: string): Observable<ItemManagerObject> {
+    let takeOffListObject: ItemManagerObject = new ItemManagerObject(region);
+    takeOffListObject = {...takeOffListObject, name: takeoffListName, origin: Origin.TakeoffList, isItemList: true };
+    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, takeOffListObject);
+  }
+
+  editTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {
+    return this.httpClient.put<TakeoffList>(`${this.config.itemManagerURI}/takeofflist`, takeoffList)
   }
 }

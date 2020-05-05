@@ -16,7 +16,6 @@ describe('TakeoffService', () => {
   let httpMock: HttpTestingController;
   let licenseFacadeStub: LicenseFacade;
   const envStub = <any>{
-      useTakeoffV2: true
   };
 
   licenseFacadeStub = <any> {
