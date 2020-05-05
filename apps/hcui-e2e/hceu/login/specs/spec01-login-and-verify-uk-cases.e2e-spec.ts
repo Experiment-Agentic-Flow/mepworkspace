@@ -49,7 +49,7 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
   });
 
   it('Test004 Ensure default text message and US building data search (Imperial) is not displayed in Search screen', async () => {
-    await addSystemAndNavigateToTakeOff();
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
     await openSearchWindow();
     await searchPage.hasPageLoaded();
     expect(await searchPage.isImperialItemDisplayed()).toBe(false);

@@ -1,6 +1,7 @@
-export const luckinsItemData =
+export const countBasedItemData =
 {
   "countBasedSearch1": {
+    "system":"Circuit Protection",
     "picklist":"Circuit Breakers",
     "picklistitem": "Circuit Breakers-Circuit Protection",
     "searchKey":"reducer",
@@ -17,9 +18,11 @@ export const luckinsItemData =
     "totalPrice":"46.91",
     "totalLabourHrs":"0.000",
     "totQuantity":"6.00",
-    "totPrice":"281.46"
+    "totPrice":"281.46",
+    "totLabour":"0.000" 
   },
   "countBasedSearch2": {
+    "system":"Circuit Protection",
     "picklist":"Circuit Breakers",
     "picklistitem": "Circuit Breakers-Circuit Protection",
     "searchKey":"tee",
@@ -36,9 +39,11 @@ export const luckinsItemData =
     "totalPrice":"420.20",
     "totalLabourHrs":"0.000",
     "totQuantity":"5.00",
-    "totPrice":"420.20"
+    "totPrice":"420.20",
+    "totLabour":"0.000" 
   },
   "countBasedSearch3": {
+    "system":"Circuit Protection",
     "picklist":"Circuit Breakers",
     "picklistitem": "Circuit Breakers-Circuit Protection",
     "searchKey":"reducer",
@@ -55,9 +60,11 @@ export const luckinsItemData =
     "totalPrice":"234.55",
     "totalLabourHrs":"0.000",
     "totQuantity":"6.00",
-    "totPrice":"281.46"
+    "totPrice":"281.46",
+    "totLabour":"0.000"
   },
   "countBasedSearch4": {
+    "system":"Circuit Protection",
     "picklist":"Distribution Equipment",
     "picklistitem": "Distribution Equipment-Circuit Protection",
     "searchKey":"reducer",
@@ -74,7 +81,29 @@ export const luckinsItemData =
     "totalPrice":"23.30",
     "totalLabourHrs":"0.600",
     "totQuantity":"2.00",
-    "totPrice":"23.30"
-  }
+    "totPrice":"23.30",
+    "totLabour":"0.600"
+  },
+  "combinedSearch": {
+    "system":"Circuit Protection",
+    "picklist":"Circuit Breakers",
+    "picklistitem": "Circuit Breakers-Circuit Protection",
+    "searchKey":"reducer",
+    "quantity":1,
+    "itemName": "Adapx B/M50-M40/R Reducer M50-M40",
+    "itemType":"Custom Item",
+    "size": "M50-M40",
+    "manufacturerName":"Adaptaflex",
+    "quanValidate":"1.00",
+    "priceValidate": "46.91",
+    "discountMultiplier":"1.000",
+    "netPrice":"46.91",
+    "labourHrs":"0.000",
+    "totalPrice":"46.91",
+    "totalLabourHrs":"0.000",
+    "totQuantity":"1.00",
+    "totPrice":"46.91",
+    "totLabour":"0.000" 
+  },
 }
 
