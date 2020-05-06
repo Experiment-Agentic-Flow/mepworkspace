@@ -175,6 +175,11 @@
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
   },
+  "error": {
+    "errorPageTitle": "Oops! Something went wrong.",
+    "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
+    "errorPageButtonText": "Log Out"
+  },
   "drawings": {
     "title": "Upload your drawings",
     "dragAndDrop": "Drag and drop your files here OR",
