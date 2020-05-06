@@ -32704,7 +32704,7 @@ var MEPCanvas = (function(self) {
         takeoffId: self.tool.takeoffId,
         takeoffItem: self.tool.takeoffItem,
         systemId: self.tool.takeoffItem ? self.tool.takeoffItem.configuredSystemId : '',
-        picklistId: self.tool.takeoffItem.picklistId,
+        picklistId: self.tool.takeoffItem ? self.tool.takeoffItem.picklistId : '',
         ordinal: 0,
         drawingId: self.drawingId,
         jobId: self.jobId,
