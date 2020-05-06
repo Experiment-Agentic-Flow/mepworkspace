@@ -5,7 +5,7 @@ import { SearchComponent } from './search.component';
 import { of } from 'rxjs';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { ContentDataFacade } from '../../+state/content-data.facade';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { StateService } from '../../application-services/state.service';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -68,8 +68,11 @@ describe('SearchComponent', () => {
     cancelLoadItemDetails() {}
   };
 
-  const licenseFacadeStub = {
-    get isUkLicenseFlag$() {
+  const contentDataStateServiceStub = <any>{
+    get isUkLicense$() {
+      return of(true);
+    },
+    get isEUContent$() {
       return of(true);
     }
   };
@@ -81,7 +84,7 @@ describe('SearchComponent', () => {
       providers: [
         { provide: ContentDataService, useFactory: () => contentDataService },
         { provide: ContentDataFacade, useFactory: () => contentDataFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: StateService, useFactory: () => contentDataStateServiceStub }
       ]
     }).compileComponents();
   }));
@@ -151,11 +154,11 @@ describe('SearchComponent', () => {
     expect(clearContentDataSpy).toHaveBeenCalled();
   });
 
-  it('should hide imperial checkbox when isUkLicenseFlag$ is true', () => {
-    expect(component.isUkLicenseFlag$).toBeDefined;
+  it('should hide imperial checkbox when isEUContent$ is true', () => {
+    expect(component.isEUContent$).toBeDefined;
 
     const emits = [];
-    component.isUkLicenseFlag$.subscribe(data => {
+    component.isEUContent$.subscribe(data => {
       emits.push(data);
     });
 

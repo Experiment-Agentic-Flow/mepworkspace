@@ -101,6 +101,7 @@ export class PricedItemsComponent implements OnDestroy {
   countryCode: string;
 
   isUKLicense = false;
+  isEUContent = false;
 
   takeoffSummaryModel: TakeoffSummaryModel;
   selectedPricedItems = new Array<PricedItem>();
@@ -218,14 +219,20 @@ export class PricedItemsComponent implements OnDestroy {
       if (isUKLicense) {
         this.isUKLicense = true;
         this.countryCode = "en-GB";
+      } else {
+        this.countryCode = "en-US";
+      }
+    });
 
-        //price update routine for UK side
+    this.stateService.isEUContent$.pipe(take(1)).subscribe(result => {
+      this.isEUContent = result;
+
+      if(this.isEUContent) {
+        //price update routine for EU content
         this.checkForLuckinsPriceUpdate();
         this.saveSummaryOnLuckinsPriceUpdateSuccess();
 
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'material');
-      } else {
-        this.countryCode = "en-US";
       }
     });
   }
@@ -377,7 +384,7 @@ export class PricedItemsComponent implements OnDestroy {
   isPriceChanged$(cell): Observable<boolean> {
     const res = cell.column.dataField === 'price' && cell.data.isPriceChanged
       //in case price was changed and if there is a UK license, return isLuckinsPriceUpdateSuccess$ else return (status === PriceUpdateStatus.Success)
-      ? (this.isUKLicense ? this.stateService.isLuckinsPriceUpdateSuccess$
+      ? (this.isEUContent ? this.stateService.isLuckinsPriceUpdateSuccess$
         : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status === PriceUpdateStatus.Success))
       )
       //the price was not changed so return false
@@ -511,7 +518,7 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   applyPricingUpdate() {
-    if (this.isUKLicense) {
+    if (this.isEUContent) {
       this.stateService.applyPriceUpdateForLuckinsItems();
     } else {
       this.summaryFacade.applyPricingUpdate();
@@ -647,7 +654,7 @@ export class PricedItemsComponent implements OnDestroy {
     if (this.gridStateKey$) { this.gridStateKey$.complete(); }
     this.alive = false;
 
-    if (this.isUKLicense) {
+    if (this.isEUContent) {
       this.stateService.luckinsCancelCheckForPriceUpdate();
     }
   }
