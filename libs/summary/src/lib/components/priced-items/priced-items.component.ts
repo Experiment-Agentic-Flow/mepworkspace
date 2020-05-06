@@ -20,6 +20,7 @@ import SelectBox from "devextreme/ui/select_box";
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
+import { DxoExportComponent } from 'devextreme-angular/ui/nested';
 
 interface GroupRowInfo {
   key: string[],
@@ -105,9 +106,11 @@ export class PricedItemsComponent implements OnDestroy {
 
   takeoffSummaryModel: TakeoffSummaryModel;
   selectedPricedItems = new Array<PricedItem>();
+  isExportButtonEnabled = false;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
-
+  //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is right or wrong  
+  @ViewChild('pricedItemsGridExport', {static: false}) dataGridExport: DxoExportComponent;
   @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
   private vendorQuoteList: Set<string> = new Set();
 
