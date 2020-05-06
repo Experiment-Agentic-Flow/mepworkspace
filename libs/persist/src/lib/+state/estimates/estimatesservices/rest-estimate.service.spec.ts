@@ -21,6 +21,12 @@ describe('RestEstimateService', () => {
       saveLog(op, msg) { }
     }
 
+    const licenseFacadeStub = <any>{
+      featureScheduleItems$: EMPTY,
+      isUkLicenseFlag$: of(),
+      isEUContent$: of()
+    }
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule
@@ -30,7 +36,7 @@ describe('RestEstimateService', () => {
         RestEstimateService,
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useFactory: () => config },
-        { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY, isUkLicenseFlag$: of() }) }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     });
 
@@ -157,7 +163,7 @@ describe('RestEstimateService', () => {
       const service: RestEstimateService = TestBed.get(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isEUContent$ = of(true);
 
       config.takeoffV2_URI = 'https://dev-takeoffTestV2';
       const estimateId = '1234';
@@ -187,7 +193,7 @@ describe('RestEstimateService', () => {
       const service: RestEstimateService = TestBed.get(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isEUContent$ = of(true);
 
       config.takeoffV2_URI = 'https://dev-takeoffTestV2';
 

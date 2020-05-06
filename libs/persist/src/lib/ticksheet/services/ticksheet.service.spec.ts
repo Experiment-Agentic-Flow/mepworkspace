@@ -1,22 +1,34 @@
 import { TestBed } from '@angular/core/testing';
 import { TicksheetService } from './ticksheet.service';
 import { PersistConfigService } from '@hcworkspace/persist';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { GridColumn } from '@hcworkspace/content-data';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { take } from 'rxjs/operators';
-import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { PersistConfig, Discriminator, FlatSystemsView } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '../../+state/license/license.facade';
+import { of } from 'rxjs';
 
 describe('TicksheetService', () => {
+  const config: PersistConfig = <any>{};
+
+  const licenseFacadeStub = <any>{
+    isEUContent$: of()
+  }
+
+  const logsFacade: LogsFacade = <any>{
+    saveLog() { }
+  }
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
-      providers: [TicksheetService, 
-        { provide: PersistConfigService, useValue: {} }, 
-        { provide: MepFeatureConfigService, useValue: {}},
-        { provide: LogsFacade }]
+      providers: [TicksheetService,
+        { provide: PersistConfigService, useFactory: () => config },
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }]
     })
   );
 
@@ -75,5 +87,51 @@ describe('TicksheetService', () => {
 
     expect(columns[8].dataField).toEqual('fittingUnitsName');
     expect(columns[8].caption).toEqual('Units');
+  });
+
+  describe('getFlatSystems()', () => {
+    it('should call getFlatSystems() and httpClient get with correct URL.', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isEUContent$ = of(true);
+
+      const service: TicksheetService = TestBed.get(TicksheetService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+      const discriminator = Discriminator.UK;
+      config.systemURI = 'https://systems';
+
+      const result = service.getFlatSystems(estimateId);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isEUContent$ = of(true);
+
+      const service: TicksheetService = TestBed.get(TicksheetService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+      const discriminator = Discriminator.UK;
+      config.systemURI = 'https://systems';
+
+      let resultSystems: FlatSystemsView[];
+      const result = service.getFlatSystems(estimateId);
+      expect(result).toBeTruthy();
+      result.subscribe(result => resultSystems = result);
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+      const expected: FlatSystemsView[] = [<any>{ id: '1234' }];
+      testRequest.flush(expected);
+
+      expect(resultSystems).toEqual(expected);
+    });
   });
 });
