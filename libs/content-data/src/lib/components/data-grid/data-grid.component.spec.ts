@@ -7,7 +7,7 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
 import { BusyDirective } from 'libs/utils-common/src/lib/directives/busy.directive';
 import { ContentDataService } from '../../services/content-data.service';
 import { hot, getTestScheduler } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { StateService } from '../../application-services/state.service';
 
 describe('DataGridComponent', () => {
   let component: DataGridComponent;
@@ -59,8 +59,9 @@ describe('DataGridComponent', () => {
     clearSelectedId() {}
   };
 
-  const licenseFacadeStub = {
-    isUkLicenseFlag$: of(true)
+  const contentDataStateServiceStub = <any>{
+    isUkLicense$: of(true),
+    isEUContent$: of(true)
   };
 
   beforeEach(async(() => {
@@ -70,7 +71,7 @@ describe('DataGridComponent', () => {
       providers: [
         { provide: ContentDataService, useFactory: () => contentDataServiceStub },
         { provide: ContentDataFacade, useFactory: () => contentDataFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: StateService, useFactory: () => contentDataStateServiceStub }
       ]
     }).compileComponents();
   }));
@@ -378,7 +379,7 @@ describe('DataGridComponent', () => {
     expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
-  it('should disable filter, search and sorting on datagrid when there is a UK license', () => {
+  it('should disable filter, search and sorting on datagrid when there is a UK/CH license', () => {
     expect(component.enableHeaderFilterAndSearch).toEqual(false);
     expect(component.sortingMode).toEqual('none');
   });
