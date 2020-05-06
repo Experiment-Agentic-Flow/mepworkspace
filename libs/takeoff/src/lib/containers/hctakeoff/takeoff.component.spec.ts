@@ -40,7 +40,7 @@ import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/takeoff';
-import { TicksheetService } from '../../services/ticksheet.service';
+import { InstructionsService } from '../../services/instructions.service';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import { IMEPCanvas, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, KEY_BINDING_ACTION, initialTakeoffState, MEPCanvas, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
@@ -83,7 +83,7 @@ describe('TakeoffComponent', () => {
   let drawingFacadeStub: DrawingsFacade;
   let estimatesFacadeStub: EstimatesFacade;
   let contentDataServiceStub: ContentDataService;
-  let ticksheetStub: TicksheetService;
+  let ticksheetStub: InstructionsService;
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
 
@@ -387,7 +387,7 @@ describe('TakeoffComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
-        { provide: TicksheetService, useFactory: () => ticksheetStub},
+        { provide: InstructionsService, useFactory: () => ticksheetStub},
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -832,11 +832,11 @@ describe('TakeoffComponent', () => {
       component.drawings = [ { id: 1 } , { id: 2 } ];
       const drawingId = 2;
       const drawingSpy = spyOn(component, 'onDrawingSelected');
-  
+
       // Act
       component.selectDrawingById(drawingId);
       fixture.detectChanges();
-  
+
       // Assert
       expect(drawingSpy).toHaveBeenCalled();
     });
@@ -849,11 +849,11 @@ describe('TakeoffComponent', () => {
       component.drawings = [ { id: 1 } , { id: 2 } ];
       const drawingId = 3;
       const drawingSpy = spyOn(component, 'onDrawingSelected');
-  
+
       // Act
       component.selectDrawingById(drawingId);
       fixture.detectChanges();
-  
+
       // Assert
       expect(drawingSpy).not.toHaveBeenCalled();
     });
@@ -868,11 +868,11 @@ describe('TakeoffComponent', () => {
       component = fixture.componentInstance;
       component.activeAnnotations = { objects: [ { groupId: 1 } , { groupId: 2, testProp: 'test' } ] };
       const itemId = 2;
-  
+
       // Act
       const result = component.setPrimaryPayload(itemId);
       fixture.detectChanges();
-  
+
       // Assert
       expect(result).not.toBeNull();
       expect(result.groupId).toEqual(2);
@@ -889,11 +889,11 @@ describe('TakeoffComponent', () => {
     const component = fixture.componentInstance;
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
-  
+
     // Act
     component.navigateSummary();
     fixture.detectChanges();
-  
+
     // Assert
     expect(routerSpy).toHaveBeenCalledWith(['summary']);
   })
@@ -995,7 +995,7 @@ describe('TakeoffComponent', () => {
     // Act
     component.onContextMenuEvent(cmdRequestStub);
     fixture.detectChanges();
-    
+
     // Assert
     expect(processSpy).toHaveBeenCalled();
   })
@@ -1012,7 +1012,7 @@ describe('TakeoffComponent', () => {
     // Act
     component.onTicksheetCanvasEvent(cmdRequestStub);
     fixture.detectChanges();
-    
+
     // Assert
     expect(processSpy).toHaveBeenCalled();
     expect(clearSpy).toHaveBeenCalled();
@@ -1027,7 +1027,7 @@ describe('TakeoffComponent', () => {
     // Act
     component.onCancelEditActiveScale();
     fixture.detectChanges();
-    
+
     // Assert
     expect(component.editActiveScale).toBeFalsy();
   })
@@ -1041,7 +1041,7 @@ describe('TakeoffComponent', () => {
     // Act
     const result = component.createContinueRunArgs(mockData);
     fixture.detectChanges();
-    
+
     // Assert
     expect(result.continuedRun).toBeTruthy();
     expect(result.runInfo).toEqual(mockData);
@@ -1056,7 +1056,7 @@ describe('TakeoffComponent', () => {
     // Act
     const result = component.createLinkedViewArgs(mockData);
     fixture.detectChanges();
-    
+
     // Assert
     expect(result.isAddition).toBeFalsy();
     expect(result.point).toEqual('test');

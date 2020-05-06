@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TicksheetService } from './ticksheet.service';
+import { InstructionsService } from './instructions.service';
 import { TakeoffFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
 
-describe('TicksheetService', () => {
+describe('InstructionsService', () => {
 
   let takeoffFacadeStub: TakeoffFacade;
   let drawingsFacadeStub: DrawingsFacade;
@@ -17,20 +17,20 @@ describe('TicksheetService', () => {
       get allTakeoff$() {return;},
       get isTicksheetCollapsed$() {return;}
     };
-  
+
     drawingsFacadeStub = <any> {
       get activeDrawingScale$() {return;},
       get isDigitalDrawing$() {return;}
     };
-  
+
 
 
 
     TestBed.configureTestingModule({
       providers: [
-        TicksheetService,
-        { provide: TakeoffFacade, useValue: takeoffFacadeStub}, 
-        { provide: DrawingsFacade, useValue: drawingsFacadeStub}, 
+        InstructionsService,
+        { provide: TakeoffFacade, useValue: takeoffFacadeStub},
+        { provide: DrawingsFacade, useValue: drawingsFacadeStub},
       ]
     }).compileComponents();
   });
@@ -40,7 +40,7 @@ describe('TicksheetService', () => {
 
 
   it('should be created', () => {
-    const service: TicksheetService = TestBed.get(TicksheetService);
+    const service: InstructionsService = TestBed.get(InstructionsService);
     expect(service).toBeTruthy();
   });
 
@@ -56,7 +56,7 @@ describe('TicksheetService', () => {
     const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingFacade.activeDrawingScale$ = of( { id: 'a' }) ;
 
-    const service: TicksheetService = TestBed.get(TicksheetService);
+    const service: InstructionsService = TestBed.get(InstructionsService);
 
     const emits = [];
     service.showTakeoffInstructions$().subscribe(  (result) => {
@@ -77,7 +77,7 @@ describe('TicksheetService', () => {
     const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingFacade.activeDrawingScale$ = of( { id: 'a' }) ;
 
-    const service: TicksheetService = TestBed.get(TicksheetService);
+    const service: InstructionsService = TestBed.get(InstructionsService);
 
     const emits = [];
     service.showTakeoffInstructions$().subscribe(  (result) => {
@@ -99,7 +99,7 @@ describe('TicksheetService', () => {
     drawingFacade.activeDrawingScale$ = of( null) ;
     drawingFacade.isDigitalDrawing$ = of(true);
 
-    const service: TicksheetService = TestBed.get(TicksheetService);
+    const service: InstructionsService = TestBed.get(InstructionsService);
 
     const emits = [];
     service.showScaleInstructions$(true).subscribe(  (result) => {
@@ -121,7 +121,7 @@ describe('TicksheetService', () => {
     drawingFacade.activeDrawingScale$ = of( null) ;
     drawingFacade.isDigitalDrawing$ = of(false);
 
-    const service: TicksheetService = TestBed.get(TicksheetService);
+    const service: InstructionsService = TestBed.get(InstructionsService);
 
     const emits = [];
     service.showScaleInstructions$(true).subscribe(  (result) => {

@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { watch } from 'rxjs-watcher';
-import { TakeoffFacade } from '@hcworkspace/persist';
 import { Observable, of } from 'rxjs';
 import { switchMap, combineLatest } from 'rxjs/operators';
+import { TakeoffFacade } from '../+state/takeoff.facade';
 
 
 @Injectable({
   providedIn: 'root'
 })
-export class TicksheetService {
+export class InstructionsService {
 
   constructor(
     private takeoffFacade: TakeoffFacade,
