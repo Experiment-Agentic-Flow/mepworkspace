@@ -24,7 +24,7 @@ describe('Verify UK Price Update', () => {
     const dataArray = [
         {
             fittingEntryId: '401468319',
-            systemName: 'Hot water - Uk',
+            systemName: 'Circuit Protection',
             itemType: 'Custom',
             materialName: '',
             itemName: "Ansell ACONLED/FBEND Flexi Bend 200mm",
@@ -39,7 +39,7 @@ describe('Verify UK Price Update', () => {
         },
         {
             fittingEntryId: '394648301',
-            systemName: 'Hot water - Uk',
+            systemName: 'Circuit Protection',
             itemType: 'Custom',
             materialName: '',
             itemName: "Cablecraft ERK-S-1-B/Y Marker Kit B/Y",
@@ -54,7 +54,7 @@ describe('Verify UK Price Update', () => {
         },
         {
             fittingEntryId: "386354315",
-            systemName: 'Hot water - Uk',
+            systemName: 'Circuit Protection',
             itemType: 'Custom',
             materialName: '',
             itemName: "ABB 1SFA619210R1026 C3SS1-10B-20 Switch",
