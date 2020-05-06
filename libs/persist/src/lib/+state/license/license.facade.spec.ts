@@ -287,6 +287,42 @@ describe('LicenseFacade', () => {
       }
     });
 
+    it('isUkLicenseFlag$ should return whether the current user has the TruEst_UKLicense feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_UKLicense: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.isUkLicenseFlag$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('isEUContent$ should return whether the current user has the TruEst_UKLicense or TruEst_SwissLicense feature flags', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_UKLicense: true, TruEst_SwissLicense: false});
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.isEUContent$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
     it('fetchInitialFeatureFlags() should dispatch a RequestInitialFeatureFlags action', () => {
       facade = TestBed.get(LicenseFacade);
       store = TestBed.get(Store);
