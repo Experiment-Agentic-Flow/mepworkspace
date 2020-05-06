@@ -21,6 +21,7 @@ export class ItemManagerFacade {
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
+  takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
