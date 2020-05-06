@@ -17,8 +17,7 @@ import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/op
 import { combineLatest, Observable, of, EMPTY } from 'rxjs';
 import {
   EstimatesFacade,
-  PicklistsFacade,
-  TakeoffFacade
+  PicklistsFacade
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
@@ -33,6 +32,7 @@ import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 import { PricingViewModel, CustomSizeData, TakeoffPartView, FlatSystemsView, NewJobItemViewModel,
   CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND, UniqueTakeoffs, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
