@@ -496,6 +496,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   // ** end aptrinsic
 
   ngOnDestroy() {
+    // Ensure pricing data is not preserved on state when going estimate1 -> estimates -> new estimate
+    this.closeoutFacade.resetFinalPricing();
     this.alive = false;
   }
 

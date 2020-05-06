@@ -6,14 +6,13 @@ import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 import { TheronGuard, EulaComponent, EulaGuardService, RegionSelectionComponent } from '@hcworkspace/authenticate';
-import { takeoffRoutes, DetachedTicksheetComponent } from '@hcworkspace/takeoff';
+import { takeoffRoutes, DetachedTicksheetComponent, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { picklistRoutes } from '@hcworkspace/picklist';
 import { EstimatesGuard } from '@hcworkspace/estimates'
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { summaryRoutes } from '@hcworkspace/summary';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
-import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
