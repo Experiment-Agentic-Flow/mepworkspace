@@ -62,6 +62,7 @@ export enum CloseoutActionTypes {
   SubContractorUpdated = "[Closeout] SubContrctorUpdated",
   MaterialPricingUpdated = "[Closeout]  MaterialPricingUpdated",
   LaborPricingUpdated = "[Closeout] LaborPricingUpdated",
+  ResetFinalPricing = "[Closeout] ResetFinalPricing",
   UpdateTotals = "[Closeout] UpdateTotals",
   FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated"
 }
@@ -274,12 +275,15 @@ export class UpdateMaterialPricingModel implements Action {
   constructor(public payload: MaterialPricingModel) {}
 }
 
+export class ResetFinalPricing implements Action {
+  readonly type = CloseoutActionTypes.ResetFinalPricing;
+}
+
 export class UpdateTotals implements Action {
   readonly type = CloseoutActionTypes.UpdateTotals;
   constructor(public payload: FinalPricingPayloadModel) {}
 }
 
-//FinalPricingTotalsUpdated
 export class FinalPricingTotalsUpdated implements Action {
   readonly type = CloseoutActionTypes.FinalPricingTotalsUpdated;
   constructor(public payload: FinalPricingTOMmodel) {}
@@ -443,6 +447,7 @@ export type CloseoutAction =
   UpdateDrawingsBreakdownsModel |
 
   CloseoutDataInitialized |
+  ResetFinalPricing |
   FinalPricingTotalsUpdated |
   CloseoutDataInitializedError;
 
