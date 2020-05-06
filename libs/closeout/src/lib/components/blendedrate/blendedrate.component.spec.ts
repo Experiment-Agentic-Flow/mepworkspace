@@ -158,9 +158,4 @@ describe('BlendedrateComponent', () => {
     });
   });
 
-
-
-
-
-
 });
