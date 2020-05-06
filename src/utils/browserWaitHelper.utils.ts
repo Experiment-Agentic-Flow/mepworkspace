@@ -5,7 +5,7 @@
 import { browser, protractor, ElementFinder } from 'protractor';
 
 export class BrowserWaitHelper {
-  readonly timeout = 10000;
+  readonly timeout = 20000;
   readonly EC = protractor.ExpectedConditions;
 
   async verifyElementPresence(element: ElementFinder) {
@@ -20,7 +20,9 @@ export class BrowserWaitHelper {
 
   async verifyElementVisibility(element: ElementFinder) {
     const id = await element.getId();
+    console.log('2');
     const tagName = await element.getTagName();
+    console.log('3');
     await browser.wait(
       this.EC.visibilityOf(element),
       this.timeout,
