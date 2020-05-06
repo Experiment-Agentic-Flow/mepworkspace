@@ -27,7 +27,7 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff();
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
     await addItemsToPicklist(pickListArray, itemArray, itemSizeArray, itemQuantityArray);
     done();
   });

@@ -27,8 +27,8 @@ export async function openSearchWindow(): Promise<void> {
 }
 
 // This method is to select mentioned System and navigate to Takeoff
-export async function addSystemAndNavigateToTakeOff(): Promise<void> {
-  await addSystems([searchData.searchInputData.system]);
+export async function addSystemAndNavigateToTakeOff(systems:string[]): Promise<void> {
+  await addSystems(systems);
   await systemsPage.clickBeginTakeoffButton();
   await takeoffPage.hasPageLoaded();
 }
@@ -63,6 +63,24 @@ export async function addCustomItemToTakeoff(dataArray):Promise<void>{
   browser.sleep(5000);
   await ticksheetPage.selectSize(dataArray.size);
   await ticksheetPage.enterQuantity(dataArray.quantity);
-  await navigateToSummaryPage();
-  await navigateToTicksheetPage();
+}
+
+export async function addLuckinsItemToTakeoff(pickListContent: string[],itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void>{
+  const ticksheetPage = new TicksheetPage();
+    for(let i=0;i<pickListContent.length;i++){
+    await ticksheetPage.clickStartTakeoffButton();
+    await ticksheetPage.selectTakeoffListItem(pickListContent[i]);
+    await ticksheetPage.selectExistingItem(itemsContent[i]);
+    await ticksheetPage.selectSize(itemSizeContent[i]);
+    await ticksheetPage.enterQuantity(itemQuanContent[i]);
+    }
+}
+
+export async function addExistingCustomItemToTakeoff(dataArray):Promise<void>{
+  const ticksheetPage = new TicksheetPage();
+  await ticksheetPage.clickStartTakeoffButton();
+  await ticksheetPage.selectTakeoffListItem(dataArray.picklistitem);
+  await ticksheetPage.selectExistingItem(dataArray.itemName);
+  await ticksheetPage.selectSize(dataArray.size);
+  await ticksheetPage.enterQuantity(dataArray.quantity);
 }
