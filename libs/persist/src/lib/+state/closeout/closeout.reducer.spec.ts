@@ -1,6 +1,6 @@
-import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated } from './closeout.actions';
+import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated, ResetFinalPricing } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('Closeout Reducer', () => {
   const getCloseoutId = it => it['id'];
@@ -78,6 +78,14 @@ describe('Closeout Reducer', () => {
       const action = new FinalPricingTotalsUpdated(payload);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricing.footerProjectTotal).toEqual(100);
+    });
+
+    it('should update state after performing a reset of final pricing data', () => {
+      const mockState = {...initialCloseoutState, finalPricing: {} as FinalPricingPayloadModel, finalTotalsUpdated: true}
+      const action = new ResetFinalPricing();
+      const result: CloseoutState = closeoutReducer(mockState, action);
+      expect(result.finalPricing).toBeNull();
+      expect(result.finalTotalsUpdated).toEqual(false);
     });
 
   });

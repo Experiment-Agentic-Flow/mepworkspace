@@ -21,7 +21,7 @@ describe('Verify UK Luckins Search E2E', () => {
     await estimatesPage.navigate();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired );
     await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff();
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
     await openSearchWindow();
     done();
   });
