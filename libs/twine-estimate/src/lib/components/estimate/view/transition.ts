@@ -26,6 +26,7 @@ import { TestPlace } from "../spreadsheet/data/testplace";
 import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
 import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
 import { ViewRow } from "../spreadsheet/view/ViewRow";
+import { StopWatch } from '../spreadsheet/view/StopWatch';
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed 
@@ -152,6 +153,8 @@ export class Transition {
 
                 this.viewStatePreMep.clearGridRows();
                 setTimeout(() => {
+                    let watch = new StopWatch();
+                    watch.begin();
 
                     this.estimateDataSourceParts.costTypes = this.getCostTypes();
                     this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
@@ -194,6 +197,8 @@ export class Transition {
                     // for the next go around
                     this.estimateDataSourceParts.estimateItems = undefined;
                     this.estimate = undefined;
+
+                    watch.end('estimatePartAdded');
                 }, 0);
             }
         }
