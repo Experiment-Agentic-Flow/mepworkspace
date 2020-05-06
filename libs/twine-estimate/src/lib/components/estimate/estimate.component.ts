@@ -62,7 +62,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   takeoffLoading = false;
   commandExecuter: EstimateItemsExecuter;
   menuItems: Array<ContextMenuCommand> = [];
-  showAddItem: boolean;
+  showAddItemScreen: boolean;
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -348,7 +348,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.estimateAddItemPopup) {
       //Dont remove commented below. Need for future use.
       //this.estimateAddItem.initialize();
-      this.showAddItem = true;
+      this.showAddItemScreen = true;
       this.estimateAddItemPopup.show();
     }
   }
