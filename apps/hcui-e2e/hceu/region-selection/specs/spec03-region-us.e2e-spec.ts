@@ -24,7 +24,7 @@ describe('Verify Region Selection Screen US Functionalities', () => {
   });
   it('Test02 Ensure region options in region combo box', async () => {
     await regionPage.clickRegionComboBox();
-    await expect(regionPage.getRegions()).toEqual(['United Kingdom', 'United States', 'Canada']);
+    await expect(regionPage.getRegions()).toEqual(['United Kingdom', 'United States', 'Canada', 'Switzerland']);
     await browser.get(browser.baseUrl + '/region');
   });
   it('Test03 Ensure ability to select region from combo box', async () => {
