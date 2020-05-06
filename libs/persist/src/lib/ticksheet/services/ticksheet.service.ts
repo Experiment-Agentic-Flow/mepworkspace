@@ -93,7 +93,7 @@ export class TicksheetService {
   }
 
   getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
-    this.licenseFacade.isUkLicenseFlag$
+    this.licenseFacade.isEUContent$
       .pipe(take(1))
       .subscribe(flag => (this.discriminator = flag ? Discriminator.UK : Discriminator.US));
     return this.httpClient.get<FlatSystemsView[]>(
