@@ -17,10 +17,10 @@ export class EstimatesPage {
     labourUnitsDropDown = browser.element(by.css(".dx-selectbox"));
     measurementUnitsRadioButtons = browser.element(by.css(".dx-radiogroup"));
     estimateStatus = browser.element(by.id("edit-status"));
-    estimateStatusDraft = browser.element.all(by.css(".custom-status")).get(0);
-    estimateStatusPending = browser.element.all(by.css(".custom-status")).get(1);
-    estimateStatusLost = browser.element.all(by.css(".custom-status")).get(2);
-    estimateStatusWon = browser.element.all(by.css(".custom-status")).get(3);
+    estimateStatusDraft = browser.element.all(by.css(".statusdropdown .dropdown-item")).get(0);
+    estimateStatusPending = browser.element.all(by.css(".statusdropdown .dropdown-item")).get(1);
+    estimateStatusLost = browser.element.all(by.css(".statusdropdown .dropdown-item")).get(2);
+    estimateStatusWon = browser.element.all(by.css(".statusdropdown .dropdown-item")).get(3);
     estimateTransferButton = browser.element(by.css(".transfer-button"));
     estimateDontTransferButton = browser.element(by.css(".no-transfer-button"));
     estimateTransferPopUpMessage = browser.element(by.css(".transfer-message"));
@@ -33,8 +33,8 @@ export class EstimatesPage {
     getEditEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('editEstimateKebabMenu')) }
     getDuplicateEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('copyEstimateKebabMenu')) }
     getImageElementDisplayedOnEstimateCard(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('img')) }
-    getEstimateStatusLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[aria-label="spindown"]')) }
-    getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.dx-button-text')).getText() }
+    getEstimateStatusLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.fa-caret-down')) }
+    getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.status-value')).getText() }
 
     private async hasPageLoaded() {
         const ec = browser.ExpectedConditions;

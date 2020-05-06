@@ -25,30 +25,11 @@ export class TeklaCustomerGuard implements CanActivate {
       watch('wait for load', 60),
       switchMap(([customer, customerError]) => {
         if (customer) {
-          return this.isAcquire();
+          return of(true);
         }
         else if (customerError) {
           this.router.navigate(['/error']);
           return of(false);
-        }
-      })
-    )
-  }
-
-  acquireCustomerClaim(): Observable<boolean> {
-    return this.licenseApi.customer$.pipe(
-      withLatestFrom(this.licenseApi.customerClaimAcquired$),
-      watch("acquire customer claim", 60),
-      switchMap(([customer, claimAcquired]) => {
-        if (claimAcquired) {
-          return of(true)
-        }
-        if (customer) {
-          this.licenseApi.addCustomerClaim(customer);
-          return of(true)
-        }
-        else {
-          return of(false)
         }
       })
     )
@@ -59,19 +40,6 @@ export class TeklaCustomerGuard implements CanActivate {
     return of(tree);
   }
 
-  isAcquire(): Observable<boolean | UrlTree> {
-    return this.acquireCustomerClaim().pipe(
-      switchMap(acquire => {
-        if (acquire) {
-          return of(acquire);
-        }
-        else {
-          this.router.navigate(['/error']);
-          return of(false);
-        }
-      }),
-    )
-  }
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
 

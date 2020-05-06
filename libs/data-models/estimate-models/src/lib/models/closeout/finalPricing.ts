@@ -80,3 +80,13 @@ export interface FinalPricingPayloadModel
         projectTotal: number;
     }
 
+    export interface FinalPricingTOMmodel
+    {
+        tax: number;
+        overhead: number;
+        markup: number;
+        total: number;
+        projectTotal: number;
+    }
+
+

@@ -16,11 +16,11 @@ describe('TakeoffService', () => {
   let httpMock: HttpTestingController;
   let licenseFacadeStub: LicenseFacade;
   const envStub = <any>{
-      useTakeoffV2: true
   };
 
   licenseFacadeStub = <any> {
-    isUkLicenseFlag$: of(false)
+    isUkLicenseFlag$: of(false),
+    isEUContent$: of(false)
   };
 
   beforeEach(() => {
@@ -53,9 +53,9 @@ describe('TakeoffService', () => {
    expect(newRun).toBeTruthy();
   }));
 
-  it('should set unitPrice null when a new takeoff object is created for UK users', inject([TakeoffService], (service: TakeoffService) => {
+  it('should set unitPrice null when a new takeoff object is created for UK/CH users', inject([TakeoffService], (service: TakeoffService) => {
     const licenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    licenseFacade.isEUContent$ = of(true);
     takeoffService = new TakeoffService(envStub, null,licenseFacade);
 
     const newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", <any> {});

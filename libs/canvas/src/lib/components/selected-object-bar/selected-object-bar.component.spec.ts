@@ -45,6 +45,18 @@ describe('SelectedObjectComponent', () => {
       }
   };
 
+  const mockCalibrationObject = {
+    targetObject:
+      {
+        type: CANVAS_OBJECT_TYPE.amorphousVertex,
+        id: 'mockcalibrationId1',
+        groupId: 'mockcalibrationgroupid1',
+        styleId: 'mockStyle1',
+        layerId: 'mockLayer1',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.calibrationLine
+      }
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [
@@ -62,6 +74,10 @@ describe('SelectedObjectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SelectedObjectBarComponent);
     component = fixture.componentInstance;
+
+    spyOn(component, 'readObject').and.callThrough();
+    spyOn(component.selectedObjectEvent, 'emit');
+
     fixture.detectChanges();
   });
 
@@ -83,4 +99,35 @@ describe('SelectedObjectComponent', () => {
     component.readObject(mockSelectedSearchBox);
     expect(component.inputType).toBe(CANVAS_INPUT.search);
   });
+
+  it('should parse a calibration object and not show any editors', () => {
+    component.readObject(mockCalibrationObject);
+    expect(component.inputType).toBe(CANVAS_INPUT.notSelectable);
+    expect(component.display).toBeFalsy();
+  });
+
+  it('should show an error message if object group type not found', () => {
+    component.readObject({targetObject: {groupType:'mycustomgroup'}});
+    expect(component.error).toBe('selected object handler not found');
+  });
+
+  it('should read the selection on changes', () => {
+    component.selection = { targetObject: {groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine}  };
+    component.ngOnChanges();
+    fixture.detectChanges();
+    expect(component.readObject).toHaveBeenCalled();
+    expect(component.inputType).toBe(CANVAS_INPUT.edit);
+  });
+
+  it('should emit an event on properties changed', () => {
+    component.onPropertiesChanged({});
+    expect(component.selectedObjectEvent.emit).toHaveBeenCalled();
+  });
+
+  it('should emit an event on drawing searched and hide the component', () => {
+    component.onDrawingSearched({});
+    expect(component.selectedObjectEvent.emit).toHaveBeenCalled();
+    expect(component.display).toBeFalsy();
+  });
+
 });

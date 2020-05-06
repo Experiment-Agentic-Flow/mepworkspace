@@ -27,7 +27,7 @@ import { DrawingScaleComponent, DrawingsFacade, DrawingListComponent, FileUpload
 import { DrawingSelectComponent } from '@hcworkspace/drawings';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Routes } from '@angular/router';
+import { Routes, Router } from '@angular/router';
 import { HotkeysService } from 'angular2-hotkeys';
 import { Component, Directive, Input, forwardRef } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -110,6 +110,7 @@ describe('TakeoffComponent', () => {
   toolsServiceStub = <any>{
     buildSimpleCommand: ()=> { },
     buildAddTakeoffCommand: ()=> { },
+    buildDeleteTakeoffCommand: ()=> { },
     getTools: (licenseType, detached) => {
       let tools: Array<CanvasCommand> = [
         // View Tools
@@ -169,7 +170,10 @@ describe('TakeoffComponent', () => {
     collapseTicksheetPanel() {},
     runEnded() {},
     runCancelled() {},
-    runStarted() {}
+    runStarted() {},
+    startRun() {},
+    updateRun(options, metrics) {},
+    endNewRun() {}
   };
 
   drawingFacadeStub = <any>{
@@ -321,7 +325,8 @@ describe('TakeoffComponent', () => {
   };
 
   takeoffStateServiceStub = <any>{
-    isUkLicense$: of(false)
+    isUkLicense$: of(false),
+    isEUContent$: of(false)
   };
 
   beforeEach(async(() => {
@@ -801,4 +806,260 @@ describe('TakeoffComponent', () => {
       expect(component.isEditingTicksheet).toBeTruthy();
     });
   });
+
+  it('svgObjectsEvent() should call setActiveCommand()', () => {
+    // Arrange
+    fixture = TestBed.createComponent(TakeoffComponent);
+    component = fixture.componentInstance;
+    const cmdStub = {} as CanvasCommand;
+    const activeSpy = spyOn(component, 'setActiveCommand');
+
+    // Act
+    component.svgObjectsEvent(cmdStub);
+    fixture.detectChanges();
+
+    // Assert
+    expect(activeSpy).toHaveBeenCalled();
+  });
+
+  describe('selectDrawingById()', () => {
+
+    it('should call onDrawingSelected() if drawingId matches', () => {
+      // Arrange
+      fixture = TestBed.createComponent(TakeoffComponent);
+      component = fixture.componentInstance;
+      // const cmdStub = {} as CanvasCommand;
+      component.drawings = [ { id: 1 } , { id: 2 } ];
+      const drawingId = 2;
+      const drawingSpy = spyOn(component, 'onDrawingSelected');
+  
+      // Act
+      component.selectDrawingById(drawingId);
+      fixture.detectChanges();
+  
+      // Assert
+      expect(drawingSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call onDrawingSelected() if drawingId does not match', () => {
+      // Arrange
+      fixture = TestBed.createComponent(TakeoffComponent);
+      component = fixture.componentInstance;
+      // const cmdStub = {} as CanvasCommand;
+      component.drawings = [ { id: 1 } , { id: 2 } ];
+      const drawingId = 3;
+      const drawingSpy = spyOn(component, 'onDrawingSelected');
+  
+      // Act
+      component.selectDrawingById(drawingId);
+      fixture.detectChanges();
+  
+      // Assert
+      expect(drawingSpy).not.toHaveBeenCalled();
+    });
+
+  });
+
+  describe('setPrimaryPayload()', () => {
+
+    it('should return non-null newRecord', () => {
+      // Arrange
+      fixture = TestBed.createComponent(TakeoffComponent);
+      component = fixture.componentInstance;
+      component.activeAnnotations = { objects: [ { groupId: 1 } , { groupId: 2, testProp: 'test' } ] };
+      const itemId = 2;
+  
+      // Act
+      const result = component.setPrimaryPayload(itemId);
+      fixture.detectChanges();
+  
+      // Assert
+      expect(result).not.toBeNull();
+      expect(result.groupId).toEqual(2);
+      expect(result.testProp).toEqual('test');
+    });
+
+    // NOTE: there should be another it() test here to check for null return, but setPrimaryPayload is currently not returning null properly
+
+  });
+
+  it('navigateSummary() should route to /summary ', () => {
+    // Arrange
+    const fixture = TestBed.createComponent(TakeoffComponent);
+    const component = fixture.componentInstance;
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+  
+    // Act
+    component.navigateSummary();
+    fixture.detectChanges();
+  
+    // Assert
+    expect(routerSpy).toHaveBeenCalledWith(['summary']);
+  })
+
+  describe('processCommandRequest()', () => {
+
+    it('should call startRun()', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffComponent);
+      const component = fixture.componentInstance;
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.startRun, commandArgs: null, message: '' }
+      const facadeSpy = spyOn(takeoffFacade, 'startRun');
+
+      // Act
+      component.processCommandRequest(cmdRequestStub);
+      fixture.detectChanges();
+
+      // Assert
+      expect(facadeSpy).toHaveBeenCalled();
+    })
+
+    it('should call updateRun()', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffComponent);
+      const component = fixture.componentInstance;
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.updateRun, commandArgs: null, message: '' }
+      const facadeSpy = spyOn(takeoffFacade, 'updateRun');
+
+      // Act
+      component.processCommandRequest(cmdRequestStub);
+      fixture.detectChanges();
+
+      // Assert
+      expect(facadeSpy).toHaveBeenCalled();
+    })
+
+    it('should call endNewRun()', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffComponent);
+      const component = fixture.componentInstance;
+      component.activeDrawing = { id: 1 };
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.endRun, commandArgs: null, message: '' }
+      const facadeSpy = spyOn(takeoffFacade, 'endNewRun');
+
+      // Act
+      component.processCommandRequest(cmdRequestStub);
+      fixture.detectChanges();
+
+      // Assert
+      expect(facadeSpy).toHaveBeenCalled();
+    })
+
+    it('should call runCancelled()', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffComponent);
+      const component = fixture.componentInstance;
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.cancelRun, commandArgs: null, message: '' }
+      const facadeSpy = spyOn(takeoffFacade, 'runCancelled');
+
+      // Act
+      component.processCommandRequest(cmdRequestStub);
+      fixture.detectChanges();
+
+      // Assert
+      expect(facadeSpy).toHaveBeenCalled();
+    })
+
+    it('should call setActiveCommand()', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffComponent);
+      const component = fixture.componentInstance;
+      const toolStub = TestBed.get(ToolsService);
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.deleteByTakeoffId, commandArgs: null, message: '' };
+      const serviceSpy = spyOn(toolStub, 'buildDeleteTakeoffCommand');
+      const activeSpy = spyOn(component, 'setActiveCommand');
+
+      // Act
+      component.processCommandRequest(cmdRequestStub);
+      fixture.detectChanges();
+
+      // Assert
+      expect(serviceSpy).toHaveBeenCalledWith(cmdRequestStub.commandArgs)
+      expect(activeSpy).toHaveBeenCalled();
+    })
+
+  })
+
+  it('onContextMenuEvent() should call processCommandRequest()', () => {
+    // Arrange
+    const fixture = TestBed.createComponent(TakeoffComponent);
+    const component = fixture.componentInstance;
+    const cmdRequestStub: CanvasCommandRequest = { command: '', commandArgs: null, message: '' }
+    const processSpy = spyOn(component, 'processCommandRequest');
+
+    // Act
+    component.onContextMenuEvent(cmdRequestStub);
+    fixture.detectChanges();
+    
+    // Assert
+    expect(processSpy).toHaveBeenCalled();
+  })
+
+  it('onTicksheetCanvasEvent() should call processCommandRequest()', () => {
+    // Arrange
+    const fixture = TestBed.createComponent(TakeoffComponent);
+    const component = fixture.componentInstance;
+    component.activeCommandId = 'abc123';
+    const cmdRequestStub: CanvasCommandRequest = { command: '', commandArgs: null, message: '' }
+    const clearSpy = spyOn(component, 'clearActiveCommand');
+    const processSpy = spyOn(component, 'processCommandRequest');
+
+    // Act
+    component.onTicksheetCanvasEvent(cmdRequestStub);
+    fixture.detectChanges();
+    
+    // Assert
+    expect(processSpy).toHaveBeenCalled();
+    expect(clearSpy).toHaveBeenCalled();
+  })
+
+  it('onCancelEditActiveScale() should set false', () => {
+    // Arrange
+    const fixture = TestBed.createComponent(TakeoffComponent);
+    const component = fixture.componentInstance;
+    component.editActiveScale = true;
+
+    // Act
+    component.onCancelEditActiveScale();
+    fixture.detectChanges();
+    
+    // Assert
+    expect(component.editActiveScale).toBeFalsy();
+  })
+
+  it('createContinueRunArgs() should return args', () => {
+    // Arrange
+    const fixture = TestBed.createComponent(TakeoffComponent);
+    const component = fixture.componentInstance;
+    const mockData = { data: { groupType: 'a', groupId: 'b', takeoffId: 'c', takeoffItem: null, drawingCount: 1 } };
+
+    // Act
+    const result = component.createContinueRunArgs(mockData);
+    fixture.detectChanges();
+    
+    // Assert
+    expect(result.continuedRun).toBeTruthy();
+    expect(result.runInfo).toEqual(mockData);
+  })
+
+  it('createLinkedViewArgs() should return args', () => {
+    // Arrange
+    const fixture = TestBed.createComponent(TakeoffComponent);
+    const component = fixture.componentInstance;
+    const mockData = { point: 'test' };
+
+    // Act
+    const result = component.createLinkedViewArgs(mockData);
+    fixture.detectChanges();
+    
+    // Assert
+    expect(result.isAddition).toBeFalsy();
+    expect(result.point).toEqual('test');
+  })
+
 });

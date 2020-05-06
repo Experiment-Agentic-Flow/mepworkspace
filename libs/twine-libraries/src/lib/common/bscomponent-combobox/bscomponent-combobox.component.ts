@@ -52,7 +52,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   // Copied from combo-box
   focused = false;
   hoverErrorIcon = false;
-
+  isExpanded : boolean = false;
   public get hasError() {
     return this.dropDownErrorCode;
   }
@@ -140,14 +140,22 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
-        document.getElementById(this.id).focus();
+        let element = document.getElementById(this.id);
+
+        if (element) { element.focus(); }
       }
       return;
     }
   }
 
   onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
+    if(this.visibleItems.indexOf(item)==0 && event.keyCode=== Key.Up){
+      let innerElement= document.getElementById('system-views');
+        if(innerElement) { innerElement.focus();}
+    }
+    else{
     super.onKeyUp(event, item);
+    }
   }
 
   onFocusOut() {
@@ -181,7 +189,18 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       this.OnValidateSelectedValue.emit(this);
     }
   }
+  toggleExpandView() {
+    event.stopPropagation();
+    this.isExpanded = !this.isExpanded;
+  }
 
+  onKeypressExpandOrCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
+  
   private findSelected(value: any) {
     // Doesn't handle undefined/unfound value
     if (value && this.items && this.items.length > 0) {
@@ -210,6 +229,15 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     event.stopPropagation();
   }
 
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode === Key.Down) {
+      if(!this.isExpanded){
+        let innerElement= document.getElementById('system-views');
+        if(innerElement) { innerElement.focus(); }
+      }
+    }
+  }
+  
   private  _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;

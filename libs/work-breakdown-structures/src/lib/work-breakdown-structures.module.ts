@@ -35,6 +35,6 @@ import { WbsCreateComponent } from './containers/wbs-create/wbs-create.component
 })
 export class WorkBreakdownStructuresModule {
   constructor(modalUrlService: ModalUrlService) {
-    modalUrlService.register(["libraries/costs/create", "libraries/wbs/create"]);
+    modalUrlService.register(["wbs/create"]);
   }
 }

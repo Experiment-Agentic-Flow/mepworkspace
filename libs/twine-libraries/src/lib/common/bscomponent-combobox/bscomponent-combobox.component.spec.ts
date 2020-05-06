@@ -2,6 +2,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../../test/TestHelper"
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key } from '@grapecity/wijmo';
 
 import { BscomponentComboboxComponent } from './bscomponent-combobox.component';
 import { TextInputErrorComponent } from "../textinput/TextInputErrorComponent";
@@ -13,8 +16,11 @@ describe('BscomponentComboboxComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule],
-      declarations: [ BscomponentComboboxComponent, TextInputErrorComponent, ErrorMessagesComponent ]
+      imports: [RouterTestingModule, MatIconModule, TranslocoLocaleModule.init(), TranslocoTestingModule],
+      declarations: [ BscomponentComboboxComponent, TextInputErrorComponent, ErrorMessagesComponent ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
+      ]
     })
     .overrideModule(MatIconModule, {
       remove: {
@@ -38,4 +44,35 @@ describe('BscomponentComboboxComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should check onkeypress expand or collapse', () => {
+    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeypressExpandOrCollapse(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeypressExpandOrCollapse(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(event.stopPropagation).not.toHaveBeenCalled();
+  });
+  
+  it('Should expend the inner view drop down on down arrow',()=>{
+    component.isExpanded=false;
+    let element=document.getElementById('system-views')
+    component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(element.focus).toBeTruthy();
+  })
+
+  it('Should shift focus on key up and down',()=>{
+    component.onTabSelectItem({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+    
+    component.onTabSelectItem({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+    let element=document.getElementById('system-views');
+    expect(element.focus).toBeTruthy();
+  })
 });
