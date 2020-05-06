@@ -119,6 +119,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   runValid$ = this.takeoffFacade.runValid$;
   collapseVisible = true;
   isUkLicense: boolean;
+  isEUContent: boolean;
 
   constructor(
     private settingsService: SettingsService,
@@ -161,6 +162,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.takeoffStateService.isUkLicense$.pipe(
       take(1)
     ).subscribe(result => this.isUkLicense = result);
+
+    this.takeoffStateService.isEUContent$.pipe(
+      take(1)
+    ).subscribe(result => this.isEUContent = result);
   }
 
   private streamActiveScale() {
@@ -452,9 +457,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         this.activeRun = event.data.currentRun;
         const count = this.countRun(event.data.currentRun);
-        this.takeoffFacade.updateNewRunQuantity(count, this.isUkLicense);
+        this.takeoffFacade.updateNewRunQuantity(count, this.isEUContent);
         const rawShapes = this.extractRawShape(this.activeRun);
-        this.takeoffFacade.updateRun(null, rawShapes, this.isUkLicense);
+        this.takeoffFacade.updateRun(null, rawShapes, this.isEUContent);
         break;
       default:
         break;
@@ -571,7 +576,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.startRun(request.commandArgs, null);
         break;
       case COMMAND.updateRun:
-        this.takeoffFacade.updateRun(request.commandArgs, null, this.isUkLicense);
+        this.takeoffFacade.updateRun(request.commandArgs, null, this.isEUContent);
         break;
       case COMMAND.endRun:
         this.takeoffFacade.endNewRun(true, {
