@@ -16,12 +16,7 @@ import {
   DxFileUploaderModule
 } from 'devextreme-angular';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import {
-  TakeoffFacade
-} from '@hcworkspace/persist';
 import { StoreModule, Store } from '@ngrx/store';
-import { takeoffReducer } from '@hcworkspace/persist';
-
 import { of, Observable } from 'rxjs';
 import { DrawingScaleComponent, DrawingsFacade, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
 import { DrawingSelectComponent } from '@hcworkspace/drawings';
@@ -39,7 +34,7 @@ import { MockStore } from '@ngrx/store/testing';
 import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
-import { StateService } from '@hcworkspace/takeoff';
+import { StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/takeoff';
 import { InstructionsService } from '../../services/instructions.service';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';

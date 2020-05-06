@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 
 import { InstructionsService } from './instructions.service';
-import { TakeoffFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
+import { TakeoffFacade } from '@hcworkspace/takeoff';
 
 describe('InstructionsService', () => {
 
