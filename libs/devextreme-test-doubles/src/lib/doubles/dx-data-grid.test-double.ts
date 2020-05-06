@@ -30,6 +30,7 @@ export class DxDataGridTestDoubleComponent {
     clearGrouping() { },
     getDataSource() { return { load() { } } },
     saveEditData() { },
+    hasEditData() { return false },
     totalCount() { },
     getVisibleRows() { return [ { row: {rowIndex: null}, rowIndex: null } ] }
   }
@@ -196,6 +197,7 @@ export class DxoScrollingTestDoubleComponent {
 @Component({ selector: 'dxo-sorting', template: '' })
 export class DxoSortingTestDoubleComponent {
   @Input() mode;
+  @Input() showSortIndexes: any;
 };
 
 @Component({ selector: 'dxo-state-storing', template: '' })

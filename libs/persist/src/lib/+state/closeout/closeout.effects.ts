@@ -12,7 +12,7 @@ import {
   CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
-  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel, CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated} from './closeout.actions';
+  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel, CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated} from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated } from '../estimates/estimates/estimates.actions';
@@ -350,14 +350,37 @@ export class CloseoutEffects {
   });
 
   @Effect()
+  updateFinalPricingTotals$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateTotals, {
+    run: (action: UpdateTotals, state: CloseoutPartialState) => {
+      const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
+      payload.footerTax = action.payload.footerTax;
+      payload.footerOverhead = action.payload.footerOverhead;
+      payload.footerMarkup = action.payload.footerMarkup;
+
+      return this.closeoutService.updateFinalPricingTotals(payload).pipe(
+        mergeMap(data =>
+          [
+            new FinalPricingTotalsUpdated(data),
+          ]
+        ));
+    },
+    onError: (action: UpdateTotals, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'CreateFinalPricingPayloadModel');
+      return new CreateFinalPricingPayloadModelSaveError(error);
+    }
+  });
+
+
+  @Effect()
   updateMaterialFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateMaterialPricingModel, {
     run: (action: UpdateMaterialPricingModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
       payload.materialPricing = action.payload;
 
-      return this.closeoutService.saveFinalPricing(payload).pipe(
+      return this.closeoutService.updateMaterialPricing(payload).pipe(
         map(data => {
-          return new CreateFinalPricingPayloadModelSaved(data);
+          return new MaterialPricingUpdated(data);
         })
       )
     },
@@ -374,9 +397,9 @@ export class CloseoutEffects {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
       payload.laborPricing = action.payload;
 
-      return this.closeoutService.saveFinalPricing(payload).pipe(
+      return this.closeoutService.updateLaborPricing(payload).pipe(
         map(data => {
-          return new CreateFinalPricingPayloadModelSaved(data);
+          return new LaborPricingUpdated(data);
         })
       )
     },

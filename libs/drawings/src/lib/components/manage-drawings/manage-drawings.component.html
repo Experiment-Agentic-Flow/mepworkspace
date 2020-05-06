@@ -1,8 +1,8 @@
-<div class="drawings-list" data-test="manage-drawings">
+<div class="drawings-list" data-test="manage-drawings" *transloco="let t; read: 'takeoff.drawingPopup'">
   <div>
     <dx-button id="btnAddDrawing" data-test="add-drawing" template="buttonTemplate" (onClick)="addDrawing();$event.stopPropagation;">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
-        <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>Add a Drawing
+        <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>{{ t('addDrawing') }}
       </div>
     </dx-button>
   </div>
@@ -11,7 +11,7 @@
     <dx-data-grid id="physicalDrawingsGrid" #physicalDrawingsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
       [columnMinWidth]="40"
-      noDataText="No Drawings"
+      noDataText="{{ t('noDrawing') }}"
       (onRowValidating)="onRowValidating($event)"
       (onContentReady)="onContentReady($event)"
       (onEditorPreparing)="onEditorPreparing($event)"
@@ -22,11 +22,11 @@
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
         <dxo-texts confirmDeleteMessage=""></dxo-texts>
       </dxo-editing>
-      
+
       <!-- Column Definitions -->
       <dxi-column dataField="name" headerCellTemplate="drawingNameHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="400">
-          <dxi-validation-rule type="required" message="Drawing Name is required"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ t('drawingNameRequired') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="code" headerCellTemplate="drawingCodeHeader" cellTemplate="defaultCell"
@@ -38,15 +38,15 @@
         <div *dxTemplate="let data of 'trashTemplate'">
           <div class="drawing-icons">
             <i class="ticons ticons-trash_outline" id="delete-drawing-{{data.rowIndex}}"
-              title="Delete Drawing" (click)="deleteRow(data, $event)">
+              title="{{ t('deleteDrawing') }}" (click)="deleteRow(data, $event)">
             </i>
           </div>
         </div>
       </dxi-column>
-      
+
       <!-- Column Header Templates -->
-      <div *dxTemplate="let cell of 'drawingNameHeader'" [attr.data-test-header]="cell.column.dataField"><b>Drawing Name</b></div>
-      <div *dxTemplate="let cell of 'drawingCodeHeader'" [attr.data-test-header]="cell.column.dataField"><b>Code</b></div>
+      <div *dxTemplate="let cell of 'drawingNameHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ t('drawingName') }}</b></div>
+      <div *dxTemplate="let cell of 'drawingCodeHeader'" [attr.data-test-header]="cell.column.dataField"><b>{{ t('drawingCode') }}</b></div>
 
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
@@ -57,6 +57,6 @@
 </div>
 
 <div class="manage-drawings-buttons">
-  <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="Cancel" (onClick)="cancel()" id="cancelButton"></dx-button>
-  <dx-button class="btn btn-primary --small" data-test="save-changes" itemType="button" text="Save" (onClick)="save()"></dx-button>
+  <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="{{'cancel' | transloco}}" (onClick)="cancel()" id="cancelButton"></dx-button>
+  <dx-button class="btn btn-primary --small" data-test="save-changes" itemType="button" text="{{'save' | transloco}}" (onClick)="save()"></dx-button>
 </div>

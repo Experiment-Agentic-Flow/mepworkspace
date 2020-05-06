@@ -14,7 +14,7 @@ export enum LaborUnits {
 }
 
 export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
-export type statusRecord = Record<estimateStatus,string>;
+export type statusRecord = Record<estimateStatus, string>;
 export const draft: estimateStatus = 'Draft';
 
 export interface Estimate {
@@ -69,6 +69,7 @@ export class EstimateViewModel implements Estimate {
 
 export class DuplicateEstimateViewModel {
   originalId: string;
+  estimatorName: string;
   name: string; // name of the new estimate
   scheduleItems: boolean;
   systems: boolean;
@@ -78,8 +79,9 @@ export class DuplicateEstimateViewModel {
   scheduleItemsFlagSet: boolean;
   isMCaaAuthenticated: boolean;
 
-  constructor(id: string) {
+  constructor(id: string, user: string) {
     this.originalId = id;
+    this.estimatorName = user;
     this.name = '';
     this.scheduleItems = true;
     this.systems = true;
@@ -87,3 +89,14 @@ export class DuplicateEstimateViewModel {
     this.laborColumn = true;
   }
 };
+
+export class EstimateCard {
+  id: string;
+  name: string;
+  createdDate: Date;
+  firstDrawingThumbUri?: string;
+  firstDrawingRotation?: number;
+  status: estimateStatus;
+  isCardClicked: boolean;
+  isEstimateTransferred?: boolean;
+}

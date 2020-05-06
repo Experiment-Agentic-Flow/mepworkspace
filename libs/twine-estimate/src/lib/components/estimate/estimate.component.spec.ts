@@ -14,7 +14,7 @@ import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-i
 import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeoff-items.component';
 import { BsComponentModalComponent } from '../../../../../twine-libraries/src/lib/common/modals/bs-component-modal.component';
-import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, EstimateDto, EstimateError, EstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, EstimateDto, EstimateError, EstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
@@ -22,10 +22,11 @@ import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { of } from 'rxjs';
 import { CostDto } from 'apps/twineui/src/app/dto/cost';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
-import { FlexGridUpdatableWrapper } from './view/FlexGridUpdatableWrapper';
-import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
+import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
+//import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { FieldListComponent } from './field-list/field-list.component';
+import { SearchPipe } from './pipes/search.pipe';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -80,11 +81,11 @@ describe('EstimateComponent', () => {
         return of(undefined);
       },
       clearSelectedWbsTypes() { },
+      clearSystemwbsesState() { },
       loadAllSystemWbses() { },
       selectWbsTypes() { },
       deleteWbsType() { },
-      updateWbsType() { },
-      clearWbsItemsState() { }
+      updateWbsType() { }
     };
 
     const costLibraryServiceStub = <any>{
@@ -114,6 +115,13 @@ describe('EstimateComponent', () => {
       clearWbsItemsState: () => { }
     };
 
+    const settingsServiceFacade = <any>{
+      get userAppData$() {
+        return of({});
+      },
+      saveUserAppSettings: () => { }
+    }
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -129,7 +137,7 @@ describe('EstimateComponent', () => {
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent],
+        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe],
       providers: [
         { provide: Store },
         {
@@ -148,7 +156,8 @@ describe('EstimateComponent', () => {
         },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub }
+        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
+        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
       ]
     }).compileComponents();
   }));

@@ -60,12 +60,12 @@ describe('RegionalSettingsService', () => {
     const ukSettings = [];
     service.buildSettings('UK').subscribe({
       error: value => {
-      ukSettings.push(value);
-    }
+        ukSettings.push(value);
+      }
     });
 
     expect(ukSettings.length).toEqual(1);
-    expect(ukSettings[0]==="Luckins identifier is invalid!");
+    expect(ukSettings[0] === 'Luckins identifier is invalid!');
   });
 
   it('should throw an error if the response from Contract Management is undefined for "UK" region', () => {
@@ -79,12 +79,12 @@ describe('RegionalSettingsService', () => {
     const ukSettings = [];
     service.buildSettings('UK').subscribe({
       error: value => {
-      ukSettings.push(value);
-    }
+        ukSettings.push(value);
+      }
     });
 
     expect(ukSettings.length).toEqual(1);
-    expect(ukSettings[0]==="Contract management database creation failed!");
+    expect(ukSettings[0] === 'Contract management database creation failed!');
   });
 
   it('should return USSettings typeof object for "US" region', () => {
@@ -120,5 +120,42 @@ describe('RegionalSettingsService', () => {
 
     expect(settings).not.toBeNull();
     expect(settings[0]).toEqual(jasmine.any(USSettings));
+  });
+
+  it('should return CHSettings typeof object for "CH" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = '12333';
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    const cmTenantSpy = spyOn(stateServiceStub, 'createContractManagementDb');
+
+    const chSettings = [];
+    service.buildSettings('CH').subscribe(value => {
+      chSettings.push(value);
+    });
+
+    expect(chSettings).not.toBeNull();
+    expect(chSettings[0].luckinsIdentifier).toEqual(identifier);
+    expect(chSettings[0].contractManagementEnabled).toBeFalsy();
+    expect(cmTenantSpy).not.toHaveBeenCalled();
+  });
+
+  it('should throw an error if Luckins identifier is undefined for "CH" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = undefined;
+    const contractManagementEnabled = true;
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+
+    const chSettings = [];
+    service.buildSettings('CH').subscribe({
+      error: value => {
+        chSettings.push(value);
+      }
+    });
+
+    expect(chSettings.length).toEqual(1);
+    expect(chSettings[0] === 'Luckins identifier is invalid!');
   });
 });

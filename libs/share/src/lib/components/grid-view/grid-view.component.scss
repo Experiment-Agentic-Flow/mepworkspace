@@ -1,0 +1,142 @@
+@import './trimbleStyles/font.scss';
+@import './trimbleStyles/colors.scss';
+// NOTE! Keep all styles within the top level container as view encapsulation has been turned off and could result in styles bleeding out.
+.grid-view-container {
+  display: flex;
+  flex-direction: column;
+
+  .grid-title {
+    height: 16px;
+    width: auto;
+    color: $col_trimble_gray;
+    font-family: $primary-font;
+    font-size: 12px;
+    line-height: 17px;
+    margin: 0 0 10px 0;
+  }
+  .grid-items {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .grid-item {
+    display: flex;
+    flex: 0 0 19%;
+    min-width: 19%;
+    margin: 0px 16px 16px 0px;
+    border: 1px solid lightgray;
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 14px;
+    line-height: 19px;
+    align-items: center;
+    cursor: pointer;
+
+    &:nth-child(5n+0) {
+      margin-right: 0px; // Remove margin on every 5th item of row i.e the last item.
+    }
+
+    &.grid-item-card {
+      flex-direction: row;
+      height: 64px;
+    }
+    &.grid-item-tile {
+      flex-direction: column;
+      height: 215px;
+    }
+    &.active {
+      border: 1px solid $col_trimble_yellow;
+      border-radius: 4px;
+      background-color: $col_yellow_pale_2;
+    }
+
+    .item-icon {
+      div {
+        max-height: 100%; // constrain any projected icon content.
+      }
+
+      &.item-icon-card {
+        display: flex;
+        width: 20%;
+        height: 80%;
+        max-width: 20%;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        padding: 5px;
+      }
+      &.item-icon-tile {
+        display: flex;
+        flex: 1;
+        width: 100%;
+        background-color: rgb(245, 245, 245);
+        justify-content: center;
+        align-items: center;
+        font-size: 64px;
+        padding: 5px;
+      }
+    }
+    .item-text {
+      font-family: $primary-font;
+      color: $col_trimble_gray;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px; // Determines height of text container.
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      &.item-text-card {
+        width: 80%;
+        max-width: 80%;
+        padding: 15px 15px 15px 0px;
+      }
+      &.item-text-tile {
+        width: 100%;
+        align-self: flex-start;
+        padding: 16px;
+      }
+
+    }
+
+  }
+
+  @media screen and (min-width: 1201px) and (max-width: 1500px) {
+    .grid-item {
+      flex: 0 0 23.5%;
+      min-width: 23.5;
+      margin: 0px 16px 16px 0px !important; // Reset margins. Necessary as items may have been affected by nth-Child rule within other media queries that no longer apply.
+      &:nth-child(4n+0) {
+        margin-right: 0px !important;
+      }
+    }
+  }
+  @media screen and (min-width: 901px) and (max-width: 1200px) {
+    .grid-item {
+      flex: 0 0 31.5%;
+      min-width: 31.5%;
+      margin: 0px 16px 16px 0px !important;
+      &:nth-child(3n+0) {
+        margin-right: 0px !important;
+      }
+    }
+  }
+  @media screen and (min-width: 801px) and (max-width: 900px) {
+    .grid-item {
+      flex: 0 0 48%;
+      min-width: 48%;
+      margin: 0px 16px 16px 0px !important;
+      &:nth-child(2n+0) {
+        margin-right: 0px !important;
+      }
+    }
+  }
+  @media screen and (max-width: 800px) {
+    .grid-item {
+      flex: 0 0 100%;
+      min-width: 100%;
+      margin: 0px 0px 16px 0px !important;
+    }
+  }
+
+}
+// NOTE! DO NOT ADD BELOW, VIEW ENCAPSULATION IS OFF.

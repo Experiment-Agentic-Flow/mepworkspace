@@ -1,4 +1,5 @@
 export enum Currency {
   USD = "USD",
-  GBP = "GBP"
+  GBP = "GBP",
+  CHF = "CHF"
 }

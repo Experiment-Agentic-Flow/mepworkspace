@@ -28,8 +28,8 @@ export const searchData = {
     "searchInputData": {
       "abd": "abd",
       "bend": "bend",
-      "system": "Hot water - Uk",
-      "picklistitem": "Hot water picklist - UK-Hot water - Uk",
+      "system": "Circuit Protection",
+      "picklistitem": "Circuit Breakers-Circuit Protection",
       "picklist": "Hot water picklist - UK",
       "abdManufacturer":"Ansell Lighting",
       "bendManufacturer":"Metsec Cable Management",

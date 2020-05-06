@@ -94,20 +94,6 @@ describe('TeklaLicenseGuard', () => {
     expect(gguard.waitForActivation()).toBeObservable(expected$);
   });
 
-  it('should wait for customer claim', async () => {
-    const testFacadeLicense = TestBed.get(TeklaLicenseApi);
-    const testFacadeCustomer = TestBed.get(TeklaLicenseApi);
-
-    spyOnProperty(testFacadeLicense, 'customerClaimAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
-    spyOnProperty(testFacadeLicense, 'licenseLoaded$').and.returnValue(hot('pp', { p: true }));
-    spyOnProperty(testFacadeCustomer, 'customer$').and.returnValue(hot('mm', { m: customer }));
-    spyOnProperty(testFacadeLicense, 'licenseActive$').and.returnValue(hot('pp', { p: true }));
-    spyOn(gguard, 'waitForActivation').and.returnValue(hot('dd', { d: true }));
-
-    const expected$ = hot('-d', { d: true });
-    expect(gguard.waitForLicenseActivation()).toBeObservable(expected$);
-  });
-
   it('should wait for can activate', async () => {
     const testFacade = TestBed.get(TeklaLicenseApi);
     spyOn(testFacade, 'clearSession').and.callFake(() => { });
