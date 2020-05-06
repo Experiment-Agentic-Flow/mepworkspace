@@ -547,6 +547,7 @@ export class ViewState {
     }
 
     public clearGridRows() {
+        console.log("clearGridRows calling updateRows")
         this.updateRows([]);
         if (this._grid)
             this._grid.invalidate(true);

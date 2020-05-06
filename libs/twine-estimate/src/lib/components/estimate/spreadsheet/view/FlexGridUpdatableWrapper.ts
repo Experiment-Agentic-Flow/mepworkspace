@@ -8,7 +8,7 @@ import { ColumnInfo } from '../field/ColumnInfo';
 import { Key  } from '@grapecity/wijmo'
 import { FormatItemEventArgs, CellEditEndingEventArgs , CellRangeEventArgs, Column as WijmoColumn, FlexGrid, Row as WijmoRow, CellType, GridPanel } from '@grapecity/wijmo.grid'
 import { TwineException } from "../services/TwineException";
-
+import { StopWatch } from './StopWatch';
 import "../common/wijmo/flexgrid/FlexGridExtensions";
 
 export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
@@ -221,6 +221,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     updateRows(rows: Array<WijmoRow>) {
 
         if (rows) {
+            let watch = new StopWatch();
+            watch.begin();
             this._flexGrid.rows.beginUpdate();
             this._flexGrid.rows.clear();
             //rows.forEach((row) => { this._flexGrid.rows.push(row); });
@@ -243,6 +245,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
             }
 
             this._flexGrid.rows.endUpdate();
+            watch.end(`updateRows ${rows.length}`);
         }
 
         //this.invalidate(false);

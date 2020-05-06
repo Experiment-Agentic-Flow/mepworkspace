@@ -36,7 +36,7 @@ import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
-
+import { StopWatch } from './spreadsheet/view/StopWatch';
 
 
 
@@ -101,6 +101,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
+    this.stopWatch.begin();
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
@@ -120,9 +121,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.selectedEstimateView)
       this.changeView(this.selectedEstimateView);
 
+    this.stopWatch.end('initialize');
   }
 
+  private stopWatch = new StopWatch();
+
   ngOnInit() {
+    this.stopWatch.begin();
     this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(mepEstimateServiceEstimateDto => {
       if (mepEstimateServiceEstimateDto) {
         this.estimate = new Estimate(mepEstimateServiceEstimateDto.id, mepEstimateServiceEstimateDto.name);
@@ -136,10 +141,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (result) {
             let takeoffServiceEstimateItemDtos: TakeoffServiceEstimateItemDto[] = result.auditList;
             if (takeoffServiceEstimateItemDtos) {
+              this.stopWatch.end(`Loaded ${takeoffServiceEstimateItemDtos.length} items`);
 
               let numInvalidItems = 0;
               let estimateItems: EstimateItem[] = [];
 
+              this.stopWatch.begin();
               takeoffServiceEstimateItemDtos.forEach(dto => {
                 let estimateItem = TakeoffServiceEstimateItem.getEstimateItem(dto);
                 if (estimateItem.invalidItem)
@@ -147,6 +154,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
                 else
                   estimateItems.push(estimateItem);
               });
+              this.stopWatch.end(`Converted ${takeoffServiceEstimateItemDtos.length} items`);
 
               if (numInvalidItems)
                 alert("This estimate is invalid because it contains items from an earlier format.  The format has changed!  You should probably delete this estimate and create it again.  Sorry!");
@@ -184,6 +192,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewStatePreMep.clearGridRows();        
         let estimateId = params['estimateId'];
         this.estimatesFacade.selectEstimate(estimateId);
+        this.stopWatch.begin();
         this.estimateItemsFacade.selectEstimateItems(estimateId);
       });
 
@@ -237,6 +246,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.appconfigFacade.setNavMenuExpand(false);
     //this.selectedEstimateView = Views.TakeOffView;
     //this._viewState.refreshDetailsByView();
+    this.stopWatch.end('ngOnInit');
   }
 
   ngOnDestroy() {
@@ -559,7 +569,7 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
   public filterClicked() {
       this.viewStatePreMep.filterClicked();
   }
-    
+
   // Key event handler; move it out when the right place is ready
   onKeyUpGrid(event: KeyboardEvent) {
     switch (event.code) {
