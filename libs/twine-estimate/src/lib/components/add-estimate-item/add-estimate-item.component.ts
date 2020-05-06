@@ -6,6 +6,7 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
 import { Key } from '@grapecity/wijmo';
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -271,7 +272,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
     if (!this.userAppData.value)
       this.userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
-      
+
     this.userAppData.value.estimateTakeoffItemsPickWindow = this.addEstimateItemUserAppData;
     this.settingsServiceFacade.saveUserAppSettings(this.userAppData);
   }
@@ -526,6 +527,18 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onAddTakeOffItems(event) {
     if (this.takeOffList && this.takeOffList.length > 0) {
+      this.takeOffList.forEach(item => {
+        if (item.costs) {
+          let costObj = {};
+          for (let key in item.costs) {
+            const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+            let cost = { [ctCode]: item.costs[key] };
+            costObj = { ...costObj, ...cost };
+          }
+          item.costs = costObj;
+        }
+      })
+
       this.okClicked.emit(this.takeOffList);
       this.takeOffList = [];
     }
