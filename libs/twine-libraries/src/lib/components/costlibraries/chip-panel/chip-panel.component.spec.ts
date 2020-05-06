@@ -79,7 +79,7 @@ describe(ChipPanelComponent.name,
       panelService.chipRenamed.emit({ panelId: "3", dataId: '1', newName: 'newValue' });
       expect(panelService.chipAdded).toBeDefined();
       expect(component.items.length).toBe(1);
-      expect(component.id).toEqual('2');
+      expect(component.id).toEqual('3');
     });
 
     it('add', () => {
