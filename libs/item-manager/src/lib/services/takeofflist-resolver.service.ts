@@ -4,12 +4,11 @@ import { switchMap, take, finalize, switchMapTo, filter, tap } from "rxjs/operat
 import { ofType, Actions } from "@ngrx/effects";
 import { Injectable } from "@angular/core";
 import { throwError, of, merge } from "rxjs";
-
-import { ItemManagerActions } from "../+state/item-manager.actions";
+import * as ItemManagerActions from '../+state/item-manager/item-manager.actions';
 import { ItemManagerFacade } from "../+state/item-manager/item-manager.facade";
 
 @Injectable()
-export class TakeoffListsResolver implements Resolve<boolean> {
+export class TakeoffListsResolverService implements Resolve<boolean> {
 
   constructor(private itemManagerFacade: ItemManagerFacade, private actions$: Actions) { }
 
@@ -18,7 +17,7 @@ export class TakeoffListsResolver implements Resolve<boolean> {
     this.itemManagerFacade.loadTakeoffLists();
 
     const success$ = this.actions$.pipe(
-      ofType(ItemManagerActions.Takeoff),
+      ofType(ItemManagerActions.loadTakeoffListsSuccess),
       switchMapTo(this.itemManagerFacade.takeoffListsLoaded$),
       filter(loaded => loaded === true),
     );

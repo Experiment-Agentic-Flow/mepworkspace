@@ -29,8 +29,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.populateNavItems();
   }
 
-  ngOnInit() {
-    this.itemManagerFacade.loadTakeoffLists();
+  ngOnInit() {  
   }
 
   submitButtonIsEnabled(input: string) {

@@ -16,6 +16,7 @@ import { takeoffQuery } from 'libs/persist/src/lib/+state/takeoff/takeoff.select
 export class TakeoffListComponent implements OnInit {
   items: PartViewModel[] = [];
   breadCrumbData$: Observable<any>;
+  selectedItemId$: Observable<string>;
   
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -25,57 +26,14 @@ export class TakeoffListComponent implements OnInit {
     this.items = this.getItems();
     this.onReorder = this.onReorder.bind(this);
 
-    this.breadCrumbData$ = combineLatest(this.itemManagerFacade.takeoffLists$,this.itemManagerFacade.selectedItemId$).pipe(take((1)));
+    this.selectedItemId$ = this.route.paramMap.pipe(
+      map((paramMap) => paramMap.get('id'))
+    );
+
+    this.breadCrumbData$ = combineLatest(this.itemManagerFacade.takeoffLists$,this.selectedItemId$).pipe(take((1)));
 
     this.breadCrumbData$.subscribe(([takeOffLists, selectedId]) => {
-      //mock data to use until the takeofflist can be accessed by double clicking a takeoff list card
-      const mockTakeOffListData = [
-        {
-          id: '1',
-          name: 'PVC, DWV, SCH 40, Solvent Cement'
-        },
-        {
-          id: '2',
-          name: 'Cast Iron, DWV, Service Weight, Gasket'
-        },
-        {
-          id: '3',
-          name: 'Copper, Type L, 95/5 Solder'
-        },
-        {
-          id: '4',
-          name: 'Cast Iron, DWV, Class 100, No-Hub'
-        },
-        {
-          id: '5',
-          name: 'ABS, DWV, SCH 40, Solvent Cement'
-        },
-        {
-          id: '6',
-          name: 'Cast Iron, Black, 250#, Thread'
-        },
-        {
-          id: '7',
-          name: 'Carbon Steel, Galv, Std Wt, Groove'
-        },
-        {
-          id: '8',
-          name: 'PVC, DWV, SDR35, Gasket'
-        },
-        {
-          id: '9',
-          name: 'Copper, Type L, Press'
-        },
-        {
-          id: '10',
-          name: 'Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove'
-        }
-      ]
-
-      //to mock change breadcrumbs, change the mockselectedid bewteen 1 and 10
-      const mockSelectedId = '1';
-      //this.populateNavItems(takeOffLists, selectedId);
-      this.populateNavItems(mockTakeOffListData,mockSelectedId);
+      this.populateNavItems(takeOffLists,selectedId);
     });
     
   }
