@@ -16,9 +16,10 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { Estimate, draft, estimateStatus, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, draft, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
+import { By } from '@angular/platform-browser';
 
 
 @Component({ selector: 'mep-newestimate', template: '' })
@@ -60,7 +61,7 @@ describe('ViewComponent', () => {
       pipe() {},
       dispatch() {}
     }
-    const estimateFacadeStub = <any>{
+    const estimateFacadeStub: EstimatesFacade = <any>{
       get selectedEstimates$() { return of([]); },
       get loaded$() { return of(); },
       get allEstimates$() { return of([]); },
@@ -214,7 +215,7 @@ describe('ViewComponent', () => {
   it('should set popup visible to false when onEstimateDuplicate() is called', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
-    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');    
+    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
     const setSpinnerSpy = spyOn(service, 'setEstimateDuplicateSpinnerVisibleStatus');
     const duplicateSpy = spyOn(service, 'duplicateEstimate');
     const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
@@ -628,5 +629,35 @@ describe('ViewComponent', () => {
 
     expect(selectEstimateSpy).toHaveBeenCalledWith(component.editedEstimateId);
     expect(routerSpy).toHaveBeenCalledWith("/closeout");
+  });
+
+  it('Closeout Link and message should be disabled when Final Pricing is false', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const isLoaded = of(() => false);
+    spyOnProperty(estimatesFacade, "isFinalPricingLoaded$").and.returnValue(isLoaded);
+
+    let closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
+    expect(closeOutLink).toBeNull();
+
+    component.isPopupTransferVisible = true;
+    fixture.detectChanges();
+
+    closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
+    expect(closeOutLink).toBeTruthy();
+  });
+
+  it('Closeout Link and message should be disabled when Final Pricing is undefined', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const isLoaded = of(() => undefined);
+    spyOnProperty(estimatesFacade, "isFinalPricingLoaded$").and.returnValue(isLoaded);
+
+    let closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
+    expect(closeOutLink).toBeNull();
+
+    component.isPopupTransferVisible = true;
+    fixture.detectChanges();
+
+    closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
+    expect(closeOutLink).toBeTruthy();
   });
 });
