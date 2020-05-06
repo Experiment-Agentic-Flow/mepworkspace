@@ -6,8 +6,8 @@ import { map, switchMap, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { LuckinsSearchResultsViewModel } from '../../models/luckins-search-view.model';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-data-grid',
@@ -26,7 +26,7 @@ export class DataGridComponent implements OnInit {
   itemDetails: LuckinsFittingViewModel;
   firstInit: boolean = true;
   searchResult: any[];
-  isUkLicense = false;
+  isEUContent = false;
   showRowAndColumnLines: boolean;
   enableHeaderFilterAndSearch = true;
   sortingMode = 'single';
@@ -36,7 +36,7 @@ export class DataGridComponent implements OnInit {
     public sanitizer: DomSanitizer,
     private contentDataFacade: ContentDataFacade,
     private contentDataService: ContentDataService,
-    private licenseFacade: LicenseFacade
+    private contentDataStateService: StateService
   ) {}
 
   ngOnInit() {
@@ -44,9 +44,9 @@ export class DataGridComponent implements OnInit {
     this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
     this.searchingGrid$ = this.contentDataService.isSearchingStatus$;
 
-    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => {
-      this.isUkLicense = result;
-      if (this.isUkLicense) {
+    this.contentDataStateService.isEUContent$.pipe(take(1)).subscribe(result => {
+      this.isEUContent = result;
+      if (this.isEUContent) {
         this.sortingMode = 'none';
         this.enableHeaderFilterAndSearch = false;
       }
@@ -136,7 +136,7 @@ export class DataGridComponent implements OnInit {
       const keys = this.dataGrid.instance.getSelectedRowKeys();
       this.dataGrid.instance.deselectRows(keys);
 
-      if (this.isUkLicense) {
+      if (this.isEUContent) {
         //cancel previous request
         this.contentDataFacade.cancelLoadPaging();
 

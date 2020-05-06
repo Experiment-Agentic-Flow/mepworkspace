@@ -5,9 +5,9 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { LicenseFacade } from '../../license/license.facade';
+import { LicenseFacade } from '../../../../persist/src/lib/+state/license/license.facade';
 
 
 describe('TakeoffService', () => {
@@ -19,7 +19,8 @@ describe('TakeoffService', () => {
   };
 
   licenseFacadeStub = <any> {
-    isUkLicenseFlag$: of(false)
+    isUkLicenseFlag$: of(false),
+    isEUContent$: of(false)
   };
 
   beforeEach(() => {
@@ -52,9 +53,9 @@ describe('TakeoffService', () => {
    expect(newRun).toBeTruthy();
   }));
 
-  it('should set unitPrice null when a new takeoff object is created for UK users', inject([TakeoffService], (service: TakeoffService) => {
+  it('should set unitPrice null when a new takeoff object is created for UK/CH users', inject([TakeoffService], (service: TakeoffService) => {
     const licenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    licenseFacade.isEUContent$ = of(true);
     takeoffService = new TakeoffService(envStub, null,licenseFacade);
 
     const newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", <any> {});
