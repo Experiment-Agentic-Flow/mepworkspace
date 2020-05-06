@@ -10,7 +10,7 @@ import { NxModule } from '@nrwl/nx';
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 
-import { LaborLoaded, ResetFinalPricing } from './closeout.actions';
+import { LaborLoaded, ResetFinalPricing, LoadTotalLabor } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -135,5 +135,13 @@ describe('CloseoutFacade', () => {
       // Assert
       expect(store.dispatch).toHaveBeenCalledWith(new ResetFinalPricing());
     });
+
+    it('should load total labor', () => {
+      const spy = spyOn(store, 'dispatch');
+
+      facade.loadTotalLabor();
+
+      expect(spy).toHaveBeenCalledWith(new LoadTotalLabor());
+    })
   });
 });
