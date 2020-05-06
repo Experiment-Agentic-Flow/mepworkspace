@@ -4,25 +4,26 @@ import { switchMap, take, finalize, switchMapTo, filter, tap } from "rxjs/operat
 import { ofType, Actions } from "@ngrx/effects";
 import { Injectable } from "@angular/core";
 import { throwError, of, merge } from "rxjs";
-import { SummaryFacade } from "../+state/summary.facade";
-import { SummaryActionTypes } from "../+state/summary.actions";
+
+import { ItemManagerActions } from "../+state/item-manager.actions";
+import { ItemManagerFacade } from "../+state/item-manager/item-manager.facade";
 
 @Injectable()
-export class SummaryResolverService implements Resolve<boolean> {
+export class TakeoffListsResolver implements Resolve<boolean> {
 
-  constructor(private summaryFacade: SummaryFacade, private actions$: Actions) { }
+  constructor(private itemManagerFacade: ItemManagerFacade, private actions$: Actions) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     
-    this.summaryFacade.loadSummary();
+    this.itemManagerFacade.loadTakeoffLists();
 
     const success$ = this.actions$.pipe(
-      ofType(SummaryActionTypes.SummaryLoaded),
-      switchMapTo(this.summaryFacade.summaryLoaded$),
+      ofType(ItemManagerActions.Takeoff),
+      switchMapTo(this.itemManagerFacade.takeoffListsLoaded$),
       filter(loaded => loaded === true),
     );
 
-    const error$ = this.actions$.pipe(ofType(SummaryActionTypes.SummaryLoadError), switchMap((error) => throwError(error)));
+    const error$ = this.actions$.pipe(ofType(ItemManagerActions.loadTakeoffListsFailed), switchMap((error) => throwError(error)));
 
     return merge(success$,error$).pipe(take(1));
   }
