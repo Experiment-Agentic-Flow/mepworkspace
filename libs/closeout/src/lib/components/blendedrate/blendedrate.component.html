@@ -9,7 +9,8 @@
   <!-- Column Definitions-->
   <div *transloco="let t; read:'closeout'">
     <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="precisionTwoCell"
-      [allowEditing]="true" [cssClass]="'editable-cell'">
+      [allowEditing]="true" [cssClass]="'editable-cell'"
+      [setCellValue]="ensureValidValue">
     </dxi-column>
 
     <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
