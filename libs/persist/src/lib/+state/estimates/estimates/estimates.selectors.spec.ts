@@ -17,6 +17,7 @@ describe('Estimates Selectors', () => {
       estimateid: string,
       estimatorName: string,
       dueDate: Date,
+      isPricingLoaded: boolean = undefined,
       physicalDrawings: PhysicalDrawing[] = []): Estimate => (
         {
           id,
@@ -31,7 +32,7 @@ describe('Estimates Selectors', () => {
           mcaaLaborChosen: false,
           region: 'US',
           status: draft,
-          isFinalPricingLoaded: true
+          isFinalPricingLoaded: isPricingLoaded
         });
 
     const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>
@@ -44,8 +45,8 @@ describe('Estimates Selectors', () => {
     storeState = {
       estimates: {
         estimateList: [
-          createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(),
+          createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date(), true),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), false,
             <any>[
               { id: 'drawing1', name: 'name-drawing1' },
               { id: 'drawing2', name: 'name-drawing2' }
@@ -276,6 +277,13 @@ describe('Estimates Selectors', () => {
       expect(result).toEqual(true);
     });
 
+    it('getIsFinalPricingLoaded() return false when the final pricing has not been set on an estimate', () => {
+      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
+
+      const result = isFinalPricingLoaded('PRODUCT-BBB');
+      expect(result).toEqual(false);
+    });
+
     it('getIsFinalPricingLoaded() should return undefined in case the estimate is not found', () => {
       const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
       const result = isFinalPricingLoaded('estimateId');
@@ -284,7 +292,7 @@ describe('Estimates Selectors', () => {
 
     it('getIsFinalPricingLoaded() should return undefined in case the isFinalPricingLoaded is undefined', () => {
       const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
-      const result = isFinalPricingLoaded('estimateId');
+      const result = isFinalPricingLoaded('PRODUCT-CCC');
       expect(result).toEqual(undefined);
     });
   });
