@@ -48,6 +48,8 @@ export const getBreadcrumbs = createSelector(getItemManagerState, (state) => sta
 
 export const getHeader = createSelector(getItemManagerState, (state) => state.header);
 
+export const getTakeoffListsLoaded = createSelector(getItemManagerState, (state) => state.takeoffListsLoaded);
+
 export const itemManagerQuery = {
   getFolders,
   getParentFolders,
@@ -60,5 +62,6 @@ export const itemManagerQuery = {
   getActiveArea,
   getSelectedItemId,
   getBreadcrumbs,
-  getHeader
+  getHeader,
+  getTakeoffListsLoaded
 };

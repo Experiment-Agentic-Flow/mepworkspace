@@ -28,6 +28,7 @@ export interface ItemManagerState  //get response object
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
   header: string;
+  takeoffListsLoaded: boolean;
 }
 
 export interface ItemManagerPartialState {
@@ -48,7 +49,8 @@ export const initialState: ItemManagerState = {
   activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
-  header: null
+  header: null,
+  takeoffListsLoaded: false
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -117,7 +119,8 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case loadTakeoffListsSuccess.type: {
       state = {
           ...state,
-          takeoffLists: [...action.payload]
+          takeoffLists: [...action.payload],
+          takeoffListsLoaded: true
       };
       break;
     }
