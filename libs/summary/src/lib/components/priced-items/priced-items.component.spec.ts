@@ -18,6 +18,7 @@ import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
+import { DxoExportComponent } from "devextreme-angular/ui/nested";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -425,6 +426,21 @@ describe('Priced items component', () => {
       subject.onToolbarPreparing(args)
       expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
     });
+
+    //HON-3696 remove excel icon export button. whether isExportButtonEnabled value passing to export component is right 
+    it('Should check excel export button enabled or not', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isExportButtonEnabled = true;
+      fixture.detectChanges();
+      expect(component.dataGridExport.enabled).toBeTruthy();
+
+      component.isExportButtonEnabled = false;
+      fixture.detectChanges();
+      expect(component.dataGridExport.enabled).toBeFalsy();
+    })
   });
 
   it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
