@@ -62,6 +62,14 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     //}
   }
 
+  ensureValidValue(newData, value) {
+    // handle bad input values https://jira.trimble.tools/browse/HON-3628
+    newData.cost = value;
+    if ( !value || typeof(value) !== 'number' || Number.isNaN(value) || value < 0 ) {
+      newData.cost = 0;
+    }
+  }
+
   multiplyOneHundred(num){
     return (num * 100.00).toFixed(3).toString();
   }

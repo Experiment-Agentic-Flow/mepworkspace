@@ -131,4 +131,36 @@ describe('BlendedrateComponent', () => {
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
   });
+
+  describe('ensureValidValue()', () => {
+    it('should return 0 if input is null', () => {
+      const mockData = { cost: -1 };
+      const mockInputValue = null;
+      component.ensureValidValue(mockData, mockInputValue);
+      fixture.detectChanges();
+      expect(mockData.cost).toEqual(0);
+    });
+
+    it('should return 0 if input is NaN', () => {
+      const mockData = { cost: -1 };
+      const mockInputValue = 'string';
+      component.ensureValidValue(mockData, mockInputValue);
+      fixture.detectChanges();
+      expect(mockData.cost).toEqual(0);
+    });
+
+    it('should return 0 if input is negative', () => {
+      const mockData = { cost: -1 };
+      const mockInputValue = -42;
+      component.ensureValidValue(mockData, mockInputValue);
+      fixture.detectChanges();
+      expect(mockData.cost).toEqual(0);
+    });
+  });
+
+
+
+
+
+
 });
