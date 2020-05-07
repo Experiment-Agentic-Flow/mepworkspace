@@ -239,7 +239,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
-    this.breadcrumbItems.push([this.translation.translate('units.breadcrumbTitle'), '/units']);
+    this.breadcrumbItems.push([this.translation.translate('units.breadcrumbTitle'), '/libraries/units']);
     this.breadcrumbItems.push([this.translation.translate('units.breadcrumbTableName'), '']);
   }
 
