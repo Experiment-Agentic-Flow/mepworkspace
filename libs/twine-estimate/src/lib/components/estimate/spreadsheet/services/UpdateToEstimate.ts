@@ -99,6 +99,7 @@ export class UpdateToEstimate {
     // }
 
     updateItem(typeId: string, entity: EstimatingEntity, fieldNames: string[], changeMethod: string): void {
+        console.log("DW UE updateItem", entity, fieldNames)
         // if (! entity)
         //     throw "updateItem() needs an entity!";
 
