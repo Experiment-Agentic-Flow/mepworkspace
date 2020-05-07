@@ -68,6 +68,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     const viewRec = s.rows[e.row].dataItem as ViewRec;
 
                     this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
+                    // TODO: Hook up w/ facade/svc to update here?
                 });
 
             _flexGrid.beginningEdit.addHandler(
