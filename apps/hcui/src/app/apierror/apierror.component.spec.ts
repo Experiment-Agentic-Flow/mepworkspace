@@ -28,7 +28,7 @@ describe('ApierrorComponent', () => {
       declarations: [ ApierrorComponent, FakeComponent ],
       providers: [
         { provide: Store, useFactory: () => ({ select() {}  }) },
-        { provide: AuthFacade, useFactory: () => ({ }) },
+        { provide: AuthFacade, useFactory: () => ({ logout() {} }) },
       ]
     })
     .compileComponents();
@@ -42,6 +42,14 @@ describe('ApierrorComponent', () => {
 
   it('should create', () => {
     expect(subject).toBeTruthy();
+  });
+
+  it('should log out on logout', () => {
+    const auth = TestBed.get(AuthFacade);
+    const spy = spyOn(auth, 'logout');
+
+    subject.logout();
+    expect(spy).toHaveBeenCalled();
   });
 
   
