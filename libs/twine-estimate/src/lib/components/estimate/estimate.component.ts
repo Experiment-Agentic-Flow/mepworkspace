@@ -366,9 +366,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //   this.estimateItemsFacade.addEstimateItem(estimateItem.toTakeOffVM(this.estimate.id).toDto());
     // });
 
-    flex.draggedColumn.addHandler(() => {
-      this.viewStatePreMep.draggedColumn();
-    })
+    // flex.draggedColumn.addHandler(() => {
+    //   this.viewStatePreMep.draggedColumn();
+    // })
 
     //flex.sortedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
     //  this.viewState.onSortedColumn(e);
