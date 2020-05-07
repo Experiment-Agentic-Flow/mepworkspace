@@ -5,6 +5,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 
 import { TakeoffListComponent } from './takeoff-list.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
+import { ActivatedRoute } from '@angular/router';
 
 describe('TakeoffListComponent', () => {
 
@@ -16,6 +17,12 @@ describe('TakeoffListComponent', () => {
     editFolder() { },
     setSelectedArea() { },
   };
+
+  const activatedRouteMock = <any>{
+    paramMap: of({
+      get() { }
+    })
+  }
 
   const translocoServiceStub: TranslocoService = <any>{
     translateObject() { return {}; },
@@ -35,6 +42,7 @@ describe('TakeoffListComponent', () => {
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule]
     })
