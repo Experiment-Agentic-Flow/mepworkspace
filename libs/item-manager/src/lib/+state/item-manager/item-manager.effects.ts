@@ -1,3 +1,5 @@
+import { select, Store } from '@ngrx/store';
+import { getTakeoffLists } from './item-manager.selectors';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerService } from './../../services/item-manager.service';
 import { Injectable } from '@angular/core';
@@ -6,7 +8,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import {map, catchError, concatMap, withLatestFrom, tap, switchMap} from 'rxjs/operators';
+import { map, catchError, concatMap, withLatestFrom, tap, switchMap, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
@@ -16,7 +18,8 @@ export class ItemManagerEffects {
       private dataPersistence: DataPersistence<ItemManagerPartialState>,
       private translocoService: TranslocoService,
       private itemManagerService: ItemManagerService,
-      private regionService: MepFeatureApi) {}
+      private regionService: MepFeatureApi,
+      private store$: Store<ItemManagerPartialState>) {}
 
   loadFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadFolder.type),
@@ -102,16 +105,22 @@ export class ItemManagerEffects {
 
   addTakeoffList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.addTakeoffList),
-      withLatestFrom(this.regionService.region$),
-      concatMap(([action, region]) => this.itemManagerService.saveTakeoffList(action.payload, region)),
-      switchMap(res => [
-          ItemManagerActions.addTakeoffListSuccess(res),
-          ItemManagerActions.setSelectedItem(res.id)
-      ]),
+      withLatestFrom(this.store$.pipe(select(getTakeoffLists)), this.regionService.region$),
+      switchMap(([action, takeoffLists, region]) => {
+          const exists = takeoffLists.filter( t => t.name === action.payload).length;
+          return exists ?
+              of(ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.duplicateTakeofflistError'))) :
+              this.itemManagerService.saveTakeoffList(action.payload, region).pipe(
+                 switchMap(res => [
+                   ItemManagerActions.addTakeoffListSuccess(res),
+                   ItemManagerActions.setSelectedItem(res.id)
+               ])
+           )
+      }),
       catchError(_ => {
          return of(
            ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
          );
-       })
+       }),
   ));
 }
