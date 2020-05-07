@@ -5,6 +5,7 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { EstimateItemDto } from '../../models/dto/estimate-item';
 import { EstiateItemDeleteRequest } from '../../+state/estimate-items/estimate-items.actions';
+import { JsonPatch } from '../../CrudService';
 
 @Injectable({
   providedIn: 'root'
@@ -21,6 +22,12 @@ export class EstimateItemService {
 
   add(value: EstimateItemDto): Observable<any> {
     return this.client.put<EstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
+  }
+
+  // The minimum stuff
+  update(id: string, patch: JsonPatch): Observable<EstimateItemDto> {
+    // Matches server's HttpPatch("records/{id}") PartialUpdate()
+    return this.client.patch<EstimateItemDto>(`${this.apiUri}/records/${id}`, patch.items, { headers: this.getHeaders });
   }
 
   delete(request: EstiateItemDeleteRequest): Observable<any> {

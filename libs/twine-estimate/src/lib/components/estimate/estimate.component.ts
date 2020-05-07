@@ -261,6 +261,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.menuItems = this.getMenuItems();
     }, 1);
+
+    this.flexGrid.cellEditEnded.addHandler(
+      (s: FlexGrid, e: CellRangeEventArgs) => {
+        console.log("DW EC cellEditEnded", e.row, e.col)
+      });
   }
 
   menu: TwineContextMenu;
