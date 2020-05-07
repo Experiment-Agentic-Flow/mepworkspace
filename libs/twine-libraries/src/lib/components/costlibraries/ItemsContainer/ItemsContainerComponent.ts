@@ -12,12 +12,12 @@ import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-r
 import { LocalizationManager } from "../../../common/localization/LocalizationManager"
 import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { CostLibraryItemService } from '@hcworkspace/twine-persist';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { nameof } from "../../../utils/nameof";
 import { TwineCommon } from "../../../utils/common/common";

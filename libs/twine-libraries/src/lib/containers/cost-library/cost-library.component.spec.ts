@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 
 import { CostLibraryComponent } from './cost-library.component';
 import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
@@ -35,20 +35,20 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
 import { WbsService } from '@hcworkspace/twine-persist';
 import { of, throwError } from 'rxjs';
-import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
-import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
+import { UnitService } from '@hcworkspace/twine-persist';
+import { WbsTypeService } from '@hcworkspace/twine-persist';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
+import { CosttypeService } from '@hcworkspace/twine-persist';
+import { CostCenterService } from '@hcworkspace/twine-persist';
 import { RowHelper } from '../../utils/row-helper/row-helper';
-import { JsonPatch, CrudService } from 'libs/twine-persist/src/lib/CrudService';
+import { JsonPatch, CrudService } from '@hcworkspace/twine-persist';
 import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
 import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 import { Key } from '@grapecity/wijmo';
 import { Router } from '@angular/router';
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow } from '../../components/costlibraries/ItemRowContainer/item-row';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';

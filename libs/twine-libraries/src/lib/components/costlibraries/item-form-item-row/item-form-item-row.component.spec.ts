@@ -1,7 +1,7 @@
 import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
@@ -24,8 +24,8 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
-import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { MockCostLibraryItemService } from "@hcworkspace/twine-persist";
+import { CostLibraryItemService } from "@hcworkspace/twine-persist";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";

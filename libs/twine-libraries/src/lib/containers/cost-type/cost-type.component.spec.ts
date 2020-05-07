@@ -18,7 +18,7 @@ import {
   EditingCostTypeRow
 } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarEntry } from '../../common/snackbar/SnackbarEntry';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';

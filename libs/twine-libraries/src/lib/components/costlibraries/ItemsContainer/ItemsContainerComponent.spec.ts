@@ -5,7 +5,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 
 import { TwineCommonModule } from "../../../common/twine-common.module"
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { ItemsContainerComponent, Expanded, TestCollectionField } from "./ItemsContainerComponent"
 import { ItemRowContainerComponent } from "../ItemRowContainer/ItemRowContainerComponent"
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
@@ -20,9 +20,9 @@ import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
 import { CostCenterVM as CostCenter, CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsTypeVM as WbsType, WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { of } from "rxjs";
-import { CostCenterService } from "libs/twine-persist/src/lib/costcenters/services/costcenter.service";
+import { CostCenterService } from "@hcworkspace/twine-persist";
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { CostLibraryItemService } from "@hcworkspace/twine-persist";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";

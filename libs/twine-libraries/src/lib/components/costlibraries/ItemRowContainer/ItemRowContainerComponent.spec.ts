@@ -7,7 +7,7 @@ import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { WizardSvgIconCollection } from "apps/twineui/src/assets/images/WizardSvgIconCollection"
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { WbsRowComponent } from "../wbs-row/wbs-row"
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
 import { ItemFormCostRowComponent } from "../item-form-cost-row/item-form-cost-row.component"

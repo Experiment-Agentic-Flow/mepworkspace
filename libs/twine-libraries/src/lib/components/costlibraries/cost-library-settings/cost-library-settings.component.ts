@@ -8,9 +8,9 @@ import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
+import { CostCenterService } from '@hcworkspace/twine-persist';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { Key } from '@grapecity/wijmo';
 import { BaseModalData } from "../../../common/modals/bs-base-modal"

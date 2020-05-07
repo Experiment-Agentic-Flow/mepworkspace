@@ -13,10 +13,10 @@ import { CostTypeTableComponent } from '../../../containers/cost-type/cost-type.
 import { TestHelper } from '../../../../test/TestHelper';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
+import { CosttypeService } from '@hcworkspace/twine-persist';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { EditingCostTypeRow } from './editing-cost-type-row';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { CostTypeTemplates } from './cost-type-templates';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
