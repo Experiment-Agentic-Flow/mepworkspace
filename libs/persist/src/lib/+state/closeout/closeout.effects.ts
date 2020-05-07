@@ -5,14 +5,14 @@ import { DataPersistence } from '@nrwl/nx';
 import { ESTIMATE_FEATURE_KEY } from '../estimates/estimates/estimates.reducer';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
-  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError,
+  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadTotalLabor,
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError,
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError,
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError,
   CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
-  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel, CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated} from './closeout.actions';
+  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel, CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded} from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated } from '../estimates/estimates/estimates.actions';
@@ -85,6 +85,25 @@ export class CloseoutEffects {
       return new LaborLoadError(error);
     }
   });
+
+
+  @Effect()
+  loadTotalLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLabor, {
+    run: (action: LoadTotalLabor, state: any) => {
+      const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
+      return this.closeoutService.getTotalLabor(stateEstimate.selectedId).pipe(
+        map(data => {
+          return new TotalLaborLoaded(data);
+        })
+      )
+    },
+    onError: (action: LoadTotalLabor, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadLabor');   
+      return new LaborLoadError(error);
+    }
+  });
+
 
   @Effect()
   saveLabor$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateLaborPayloadModel, {
@@ -229,7 +248,7 @@ export class CloseoutEffects {
         })
       )
     },
-    onError: (action: LoadLabor, error) => {
+    onError: (action: LoadSub, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'LoadSub');
       return new SubLoadError(error);
