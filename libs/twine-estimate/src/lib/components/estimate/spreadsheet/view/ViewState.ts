@@ -105,6 +105,7 @@ export class ViewState {
     initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
      
+        //DW: Needed?
         this.refreshGrid();
     }
 
@@ -437,6 +438,7 @@ export class ViewState {
     }
 
     public updateRows(rows: ViewRow[]) {
+        console.log(`DW updateRows ${this._grid? 'valid' : 'invalid'} grid`)
         if (this._grid)
             this._grid.updateRows(rows);
     }
@@ -547,7 +549,7 @@ export class ViewState {
     }
 
     public clearGridRows() {
-        console.log("clearGridRows calling updateRows")
+        console.log("DW clearGridRows calling updateRows")
         this.updateRows([]);
         if (this._grid)
             this._grid.invalidate(true);
@@ -637,6 +639,7 @@ export class ViewState {
                         this.conditions,
                         this.grandTotalRowInfo);
 
+                console.log("DW viewTableRowsChanged calling updateRows");
                 this.updateRows(rows);
                 this.updateFooterRow();
 
