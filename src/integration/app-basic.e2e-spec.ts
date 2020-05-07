@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, protractor, $ } from 'protractor';
+import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
@@ -386,17 +386,15 @@ describe('Product Selector', () => {
       await browser.driver.sleep(sleepTime);
     });
 
-    fit('Test 1', async () => {
+    it('Test 1', async () => {
       let EC = protractor.ExpectedConditions;
       const searchLabel = page.getFiltersLabel(0);
-      console.log(searchLabel);
 
-      await browser.wait(EC.visibilityOf($('#gridContainer')), 5000);
+      await browser.wait(EC.visibilityOf(searchLabel), 5000);
     });
 
-    fit('Test if "Search pumps" label is displayed', async () => {
+    it('Test if "Search pumps" label is displayed', async () => {
       const searchLabel = page.getFiltersLabel(0);
-      console.log(searchLabel);
       await browserWaitHelper.verifyElementVisibility(searchLabel);
     });
 
