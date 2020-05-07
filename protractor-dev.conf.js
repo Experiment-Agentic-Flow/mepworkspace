@@ -1,7 +1,7 @@
 // Protractor configuration file, see link for more information
 // https://github.com/angular/protractor/blob/master/lib/config.ts
-import { config } from './protractor.conf';
-// const defaultConfig = require('./protractor.conf.js');
+
+const defaultConfig = require('./protractor.conf.js');
 let devConfig = {
   params: {
     credentials: {
@@ -18,5 +18,5 @@ let devConfig = {
 //   defaultConfig.config.allScriptsTimeout
 // }
 // console.log(defaultConfig);
-// defaultConfig.config.allScriptsTimeout = 30000;
-exports.config = Object.assign(config, devConfig);
+defaultConfig.config.allScriptsTimeout = 30000;
+exports.config = Object.assign(defaultConfig.config, devConfig);
