@@ -5,7 +5,7 @@ import { FieldInfo } from '../field/FieldInfo';
 import { EstimateFieldsLoader } from '../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
-import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
+import { CostTypeTemplates } from '@hcworkspace/twine-libraries';
 import { ConditionCriteria } from '../field/ConditionInfo';
 import { DataType } from '../field/DataType';
 import { TestBed } from '@angular/core/testing';

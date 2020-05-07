@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { TestHelper } from '../../../../test/TestHelper';
 import { TwineCommonModule } from '../../../common/twine-common.module';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 
 import { WbsRowComponent } from './wbs-row';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';

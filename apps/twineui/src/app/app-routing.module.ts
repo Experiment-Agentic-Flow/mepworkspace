@@ -9,7 +9,7 @@ import { estimatingRoutes } from '@hcworkspace/twine-estimate';
 import { WbsCreateComponent, WbsComponent } from '@hcworkspace/work-breakdown-structures';
 
 // For development experimentation.
-import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
+import { SandBoxModule } from "@hcworkspace/twine-libraries";
 import { TwineFeatureGuard } from './services/twine-feature.guard';
 import { TeklaLicenseGuard, TeklaCustomerGuard, LicenseErrorsComponent } from '@hcworkspace/teklalicense';
 import { UnitComponent } from '@hcworkspace/units';

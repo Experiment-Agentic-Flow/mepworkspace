@@ -2,11 +2,11 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeUntil } from "rxjs/operators";
 import { TranslocoService } from '@ngneat/transloco';
-import { TextInputLogic, TextInputValidator } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
-import { UnitSearchProvider, SuggestionSelection } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
+import { TextInputLogic, TextInputValidator } from '@hcworkspace/twine-libraries';
+import { UnitSearchProvider, SuggestionSelection } from '@hcworkspace/twine-libraries';
 import { AuthFacade } from '@hcworkspace/persist';
 import { UnitsFacade, EstimateDto, CreateEstimateDto } from '@hcworkspace/twine-persist';
-import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
+import { EstimatesFacade } from '@hcworkspace/twine-persist';
 import { Subject } from 'rxjs';
 
 @Component({

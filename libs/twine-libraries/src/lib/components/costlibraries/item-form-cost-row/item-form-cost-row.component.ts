@@ -12,8 +12,8 @@ import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostLibraryItemService } from "@hcworkspace/twine-persist";
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TextInputRules } from "../../../utils/textinputrules/textinputrules";

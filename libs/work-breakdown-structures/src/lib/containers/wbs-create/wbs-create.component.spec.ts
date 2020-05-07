@@ -13,10 +13,10 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
 import { TwineCommonModule, TextInputComponent, PlusMinusTextInputComponent, TextInputLogic } from '@hcworkspace/twine-libraries';
-import { PrimaryButtonComponent } from 'libs/twine-libraries/src/lib/common/buttons/PrimaryButtonComponent';
-import { TextInputErrorComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputErrorComponent';
-import { InputLabelComponent } from 'libs/twine-libraries/src/lib/common/inputlabel/InputLabelComponent';
-import { ErrorMessagesComponent } from 'libs/twine-libraries/src/lib/common/errormessages/ErrorMessagesComponent';
+import { PrimaryButtonComponent } from '@hcworkspace/twine-libraries';
+import { TextInputErrorComponent } from '@hcworkspace/twine-libraries';
+import { InputLabelComponent } from '@hcworkspace/twine-libraries';
+import { ErrorMessagesComponent } from '@hcworkspace/twine-libraries';
 import { Router } from '@angular/router';
 import { WbsCreateHierarchyLevel } from '../../models/wbs-model';
 

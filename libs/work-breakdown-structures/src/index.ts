@@ -6,3 +6,4 @@ export * from './lib/components/wbs-items-container/wbs-items-container.componen
 export * from './lib/components/wbs-settings/wbs-settings.component';
 export * from './lib/components/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 export * from './lib/services/systemwbses-resolve.service';
+export * from './lib/models/wbs-model';
