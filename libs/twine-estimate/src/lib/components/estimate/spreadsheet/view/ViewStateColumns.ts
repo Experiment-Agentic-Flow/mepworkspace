@@ -1,7 +1,8 @@
 import { ViewColumnInfo, ViewInfo } from "./ViewInfo";
 import { ColumnInfo } from "../field/ColumnInfo";
-import { ViewRec } from "./ViewRec"
-import { ViewTable } from "./ViewTable"
+import { FieldInfo } from "../field/FieldInfo";
+//import { ViewRec } from "./ViewRec"
+//import { ViewTable } from "./ViewTable"
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {
@@ -12,9 +13,9 @@ interface ViewState {
     columnsChanged: (byUser: boolean) => void;
     setFrozenColumn: (index: number) => void;
     getFrozenColumn: () => number;
-    updateColumns: (columns: ColumnInfo[]) => void;
+    //updateColumns: (columns: ColumnInfo[]) => void;
     
-    viewTable: ViewTable;
+    //viewTable: ViewTable;
 }
 
 
@@ -92,6 +93,7 @@ export class ViewStateColumns {
             let lastHiddenIndex = hideIndexes[hideIndexes.length - 1];
             newSelectedColumnIndex = lastHiddenIndex < this.columns.length ? lastHiddenIndex + 1 : lastHiddenIndex;
             hideIndexes.forEach(index => this.columns[index].hidden = true);
+            
             this.viewState.columnsChanged(true);
         }
 
@@ -141,6 +143,7 @@ export class ViewStateColumns {
             newSelectedColumnIndex = lastShownIndex;
 
             validIndexes.forEach(index => this.columns[index].hidden = false);
+    
             this.viewState.columnsChanged(true);
         }
 
@@ -181,6 +184,7 @@ export class ViewStateColumns {
         return newSelectedColumnIndex;
     }
 
+/*
     public insertedColumns(columns: ColumnInfo[], index: number, right: boolean) {
         if (!right)
             columns = columns.reverse();
@@ -193,20 +197,22 @@ export class ViewStateColumns {
 
         this.viewState.columnsChanged(true);
     }
+*/
 
-    resizedColumns(columns: ColumnInfo[]): void {
 
-        for (let ix = 0; ix < columns.length; ++ix) {
-            let newWidth = columns[ix].width;
-            this.viewInfo.columns[ix].width = newWidth;
-        }
-        
-        this.viewState.updateColumns(this.viewInfo.columns);
-      
-        this.viewState.columnsChanged(true);
+    public insertedColumns(fieldInfos: FieldInfo[], insertedAtIndex: number) {
+        let index = insertedAtIndex;
+
+        fieldInfos.forEach(fieldInfo => {
+            let vci = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align); 
+            this.viewInfo.insertColumn(vci, index);
+            ++index;
+        });
+
+        this.viewState.columnsChanged(true);  
     }
 
-    
+   
     reorderColumns(columns: ColumnInfo[]) {
         let newColumns: ViewColumnInfo[] = [];
         let oldColumns = this.viewInfo.columns.slice(0);
@@ -221,7 +227,6 @@ export class ViewStateColumns {
 
         if (this.viewInfo) {
             this.viewInfo.columns = newColumns;
-            //this._viewInfo.changedByUser = true;
 
             this.viewState.columnsChanged(true);
         }
