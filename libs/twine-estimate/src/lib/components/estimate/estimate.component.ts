@@ -368,9 +368,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //   this.estimateItemsFacade.addEstimateItem(estimateItem.toTakeOffVM(this.estimate.id).toDto());
     // });
 
-    flex.draggedColumn.addHandler(() => {
-      this.viewStatePreMep.draggedColumn();
-    })
+    // flex.draggedColumn.addHandler(() => {
+    //   this.viewStatePreMep.draggedColumn();
+    // })
 
     //flex.sortedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
     //  this.viewState.onSortedColumn(e);
@@ -410,14 +410,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
     let estimateId = this.estimate.id;
     let estimateItems = addEstimateTakeOffItems.map(i => i.toEstimateItem(estimateId));
 
+    // update the order field (this really should be the job of the service with the reult coming back from signalR, but we don't have that yet.)
+    estimateItems.forEach(ei => ei.order = this.estimate.getNextEstimateItemOrder());
+
     // persist the items
     estimateItems.forEach(estimateItem => {
+
       let dto = new TakeoffServiceEstimateItemDto();
       TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
       if (!dto.groupId) {
-        // ALthough it has only 1 line, it'd better to put it inside {}, or the next line will align w/ it!
         dto.groupId = this.estimate.id;
       }
+      
       this.estimateItemsFacade.addEstimateItem(dto);
     });
 
