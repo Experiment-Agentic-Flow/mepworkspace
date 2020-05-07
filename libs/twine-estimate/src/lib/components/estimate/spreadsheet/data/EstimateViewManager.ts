@@ -37,6 +37,11 @@ export class EstimateViewManager implements ViewRecManager {
         this.viewRecTypeId = EstimateItem.typeId;
     }
 
+    public get orderFieldName(): string {
+        // all the Twine records that can end up in a grid have an order field 
+        return FieldPath.nameof<EstimatingEntity>("order");
+    }
+
     public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string): boolean {
         let resolved = FieldPath.resolveRecordAndPropertyPath(entity, fieldName);
 

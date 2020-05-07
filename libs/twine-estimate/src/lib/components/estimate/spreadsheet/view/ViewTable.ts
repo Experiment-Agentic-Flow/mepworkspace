@@ -329,6 +329,7 @@ export class ViewTable {
             return;
 
         try {
+            const timeStart = Date.now();
             const viewRecs = this._viewRecs;
             //const totalsFields = this._totalsFields; 
             const numberOfRecs = viewRecs.length;
@@ -346,6 +347,10 @@ export class ViewTable {
             }
 
             this.copyTotals(totalsOut, temp);
+            const timeEnd = Date.now();
+
+            console.log("ViewTable.totalizeViewRecs completed in " + ((timeEnd - timeStart) / 1000) + " seconds");
+          
         }
         catch (error)
         {

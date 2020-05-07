@@ -16,6 +16,7 @@ export interface ViewRecManager {
     viewRecTypeId: string;
     //viewRecParent: ViewRecParent | undefined;
     totalingFieldNames: string[];
+    orderFieldName: string;
     getViewRecs(): ViewRec[];
     viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
     //refreshRows: (viewRecTypeId: string) => Promise<Array<ViewRow>>;
