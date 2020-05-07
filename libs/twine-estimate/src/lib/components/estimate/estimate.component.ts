@@ -3,8 +3,8 @@ import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item
 import { ActivatedRoute, Params } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade } from "@hcworkspace/twine-persist";
 import { EstimateItemDto as TakeoffServiceEstimateItemDto} from "@hcworkspace/twine-persist";
-import { takeUntil } from "rxjs/operators";
-import { Subject } from "rxjs";
+import { takeUntil, take } from "rxjs/operators";
+import { Subject, forkJoin } from "rxjs";
 //import { EstimateItemVM } from "../../models/viewmodel/estimate-item";
 import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
@@ -36,9 +36,15 @@ import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
+
 import { StopWatch } from './spreadsheet/view/StopWatch';
-
-
+import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
+import { EstimateItemService } from 'libs/twine-persist/src/lib/estimate-items/services/estimate-items.service';
+import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
+import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -73,17 +79,22 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
-    private costtypefacade: CosttypesFacade,
     //public _viewState: ViewState,
     public viewStatePreMep: ViewState,
     public viewInfoLoader: ViewInfoLoader,
     public  estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter,
     private _commandInfo: CommandInfo,
+    private costtypefacade: CosttypesFacade,
     private readonly estimatesFacade: EstimatesFacade,
     private readonly estimateItemsFacade: EstimateItemsFacade,
     private readonly systemWbsFacade: SystemwbsesFacade,
-    private readonly wbsItemsFacade: WbsItemsFacade) {
+    private readonly wbsItemsFacade: WbsItemsFacade,
+    private readonly estimatesService: EstimateService,
+    private readonly estimateItemsService: EstimateItemService,
+    private readonly costTypeService: CosttypeService,
+    private readonly systemWbsService: WbsTypeService,
+    private readonly wbsItemsService: WbsService) {
     //this.viewState.initialize(this.flexGrid)
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
@@ -101,7 +112,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
-    this.stopWatch.begin();
+    const watch = new StopWatch();
+    watch.begin();
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
@@ -121,13 +133,74 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.selectedEstimateView)
       this.changeView(this.selectedEstimateView);
 
-    this.stopWatch.end('initialize');
+    watch.end('initialize');
   }
 
-  private stopWatch = new StopWatch();
-
   ngOnInit() {
-    this.stopWatch.begin();
+    this.route.params
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((params: Params) => {
+        this.takeoffLoading = true;
+        this.viewStatePreMep.clearGridRows();        
+
+        let estimateId = params['estimateId'];
+        const watch = new StopWatch();
+        watch.begin();
+
+        forkJoin([
+          this.costTypeService.getAllCostTypes(),this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
+          this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
+        ])
+        .pipe(take(1)).subscribe(([ct, wt, wi, es, ei]) => {
+          StopWatch.log(`Recv est: ${es.name}, #items=${ei.auditList.length}`)
+          this.takeoffLoading = false;
+
+          this.transition.costTypeDtos = ct;
+          this.transition.wbsTypeDtos = wt;
+          this.transition.wbsItemDtos = wi;
+          
+          this.estimate = new Estimate(es.id, es.name);
+          this.transition.estimate = this.estimate;
+
+          this.eiLoaded(ei);
+
+          watch.end("ngOnInit");
+        });
+
+        this.costtypefacade.loadAllCostTypes();
+        this.systemWbsFacade.loadAllSystemWbses('all');
+        this.wbsItemsFacade.loadAll();
+        this.estimatesFacade.selectEstimate(estimateId);
+        this.estimateItemsFacade.selectEstimateItems(estimateId);
+      });
+      this.appconfigFacade.setNavMenuExpand(false);
+  }
+
+  private eiLoaded(result: any) {
+    if (result) {
+      let takeoffServiceEstimateItemDtos: TakeoffServiceEstimateItemDto[] = result.auditList;
+      if (takeoffServiceEstimateItemDtos) {
+
+        let numInvalidItems = 0;
+        let estimateItems: EstimateItem[] = [];
+
+        takeoffServiceEstimateItemDtos.forEach(dto => {
+          let estimateItem = TakeoffServiceEstimateItem.getEstimateItem(dto);
+          if (estimateItem.invalidItem)
+            ++numInvalidItems;
+          else
+            estimateItems.push(estimateItem);
+        });
+
+        if (numInvalidItems)
+          alert("This estimate is invalid because it contains items from an earlier format.  The format has changed!  You should probably delete this estimate and create it again.  Sorry!");
+
+        this.transition.setEstimateItems(estimateItems);
+      }
+    }
+  }
+
+  ngOnInitOld() {
     this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(mepEstimateServiceEstimateDto => {
       if (mepEstimateServiceEstimateDto) {
         this.estimate = new Estimate(mepEstimateServiceEstimateDto.id, mepEstimateServiceEstimateDto.name);
@@ -138,30 +211,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimateItemsFacade.selectedEstimateItems$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
         //this._viewState.estimates = [];
       this.takeoffLoading = false;
-      if (result) {
-            let takeoffServiceEstimateItemDtos: TakeoffServiceEstimateItemDto[] = result.auditList;
-            if (takeoffServiceEstimateItemDtos) {
-              this.stopWatch.end(`Loaded ${takeoffServiceEstimateItemDtos.length} items`);
-
-              let numInvalidItems = 0;
-              let estimateItems: EstimateItem[] = [];
-
-              this.stopWatch.begin();
-              takeoffServiceEstimateItemDtos.forEach(dto => {
-                let estimateItem = TakeoffServiceEstimateItem.getEstimateItem(dto);
-                if (estimateItem.invalidItem)
-                  ++numInvalidItems;
-                else
-                  estimateItems.push(estimateItem);
-              });
-              this.stopWatch.end(`Converted ${takeoffServiceEstimateItemDtos.length} items`);
-
-              if (numInvalidItems)
-                alert("This estimate is invalid because it contains items from an earlier format.  The format has changed!  You should probably delete this estimate and create it again.  Sorry!");
-
-              this.transition.setEstimateItems(estimateItems);
-        }
-      }
+      this.eiLoaded(result);
     });
 
 
@@ -192,7 +242,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewStatePreMep.clearGridRows();        
         let estimateId = params['estimateId'];
         this.estimatesFacade.selectEstimate(estimateId);
-        this.stopWatch.begin();
         this.estimateItemsFacade.selectEstimateItems(estimateId);
       });
 
@@ -246,7 +295,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.appconfigFacade.setNavMenuExpand(false);
     //this.selectedEstimateView = Views.TakeOffView;
     //this._viewState.refreshDetailsByView();
-    this.stopWatch.end('ngOnInit');
   }
 
   ngOnDestroy() {
@@ -426,6 +474,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // ALthough it has only 1 line, it'd better to put it inside {}, or the next line will align w/ it!
         dto.groupId = this.estimate.id;
       }
+      //DW: Can use service here
       this.estimateItemsFacade.addEstimateItem(dto);
     });
 
@@ -617,6 +666,7 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
           // send to service
           let dto = new TakeoffServiceEstimateItemDto();
           TakeoffServiceEstimateItem.loadFromEstimateItem(dto, newItem);
+          //DW: Can use service here
           this.estimateItemsFacade.addEstimateItem(dto);
         }
       });
@@ -679,6 +729,7 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
 
     if (this.clipboard.rowItemIds.length > 0) {
       this.clipboard.rowItemIds.forEach(id => {
+        //DW: Can use service here
         this.estimateItemsFacade.deleteEstimateItem(id, this.estimate.id);
       });
 
@@ -688,7 +739,7 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
     }
   }
 
-  // May not need these two
+  /* May not need these two
   onDeletingRow(): boolean {
     this.clipboard.rememberRows(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
     return true;
@@ -714,5 +765,5 @@ public columnToRightIsHidden(which: number | ColumnInfo): boolean {
       // Reset
       this.clipboard.itemsToDelete = {};
     }
-  }
+  }*/
 }

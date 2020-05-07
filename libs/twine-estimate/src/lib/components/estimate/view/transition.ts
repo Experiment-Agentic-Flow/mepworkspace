@@ -41,9 +41,9 @@ export class Transition {
     private allFields: FieldInfo[] = [];
     private estimateViewManager: EstimateViewManager;
 
-    private wbsTypeDtos: WbsTypeDto[];
-    private costTypeDtos: CostTypeDto[];
-    private wbsItemDtos: WbsItemDto[];
+    wbsTypeDtos: WbsTypeDto[];
+    costTypeDtos: CostTypeDto[];
+    wbsItemDtos: WbsItemDto[];
 
     constructor(public viewStatePreMep: ViewState,
         public estimateLoader: EstimateLoader,
@@ -115,7 +115,8 @@ export class Transition {
 
     set estimate(value: Estimate) {
         this._estimate = value;
-        this.estimatePartAdded();
+        //DW: Double check
+        //this.estimatePartAdded();
         //this.estimateDataSourceParts.estimateItems = undefined;
     }
 
@@ -144,6 +145,7 @@ export class Transition {
 
     public estimatePartAdded() {
         try {
+            StopWatch.log(`estimatePartAdded: ${!!this.estimate}, ${!!this.estimateDataSourceParts.estimateItems}, ${!!this.wbsItemDtos}, ${!!this.costTypeDtos}, ${!!this.wbsTypeDtos}`)
             // is everybody here yet?
             if (this.estimate &&
                 this.estimateDataSourceParts.estimateItems &&
@@ -151,6 +153,7 @@ export class Transition {
                 this.costTypeDtos &&
                 this.wbsTypeDtos) {
 
+                //DW: Needed?
                 this.viewStatePreMep.clearGridRows();
                 setTimeout(() => {
                     let watch = new StopWatch();
