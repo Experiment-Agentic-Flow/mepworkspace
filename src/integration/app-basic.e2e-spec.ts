@@ -386,9 +386,10 @@ describe('Product Selector', () => {
       await browser.driver.sleep(sleepTime);
     });
 
-    it('Test 1', async () => {
+    fit('Test 1', async () => {
       let EC = protractor.ExpectedConditions;
       const searchLabel = page.getFiltersLabel(0);
+      console.log(searchLabel);
 
       await browser.wait(EC.visibilityOf(searchLabel), 5000);
     });
