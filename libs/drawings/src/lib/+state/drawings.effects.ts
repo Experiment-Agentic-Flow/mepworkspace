@@ -157,8 +157,8 @@ export class DrawingsEffects {
 
   @Effect()
   loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
-    run: (action: LoadDrawingScales, state: any) => {
-      const isMetric = !state.estimates.estimateList.find(x => x.id === state.estimates.selectedId).measurementSystem.startsWith("US");
+    run: (action: LoadDrawingScales, state: any) => {   
+      const isMetric: boolean = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId).measurementSystem.startsWith("Metric");
       const selectedDrawingId = state.drawings.selectedId;
         return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId)
           .pipe(map(data => new DrawingScalesLoaded(data)));
