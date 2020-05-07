@@ -94,6 +94,7 @@ export class ViewStateCellEdit {
         if (editValue == undefined)
             return;
 
+        console.log("DW CE cellEditEnded", column.fieldName, stringValue, editValue)
         const method = "CellEdit";//// TODO: need standard way to name change methods
         const recTypeId = this.viewState.viewTable.viewRecTypeId; // TODO, make this better
         this.viewState.applyUserChange(recTypeId, viewRec, column.fieldName, editValue, method)

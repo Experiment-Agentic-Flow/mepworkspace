@@ -802,10 +802,13 @@ export class ViewState {
         let changed = false;
         // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)
         if (viewRec != undefined) {
+            console.log("DW VS applyUserChange1")
             let recTypesMatch = this.getRecTypeId(viewRec) == recTypeId;
             recTypesMatch = true;// TODO resolve this
             if (recTypesMatch && this.fieldChangeAllowed(viewRec, fieldName)) {
+                console.log("DW VS applyUserChange2")
                 if (this.userChangedField(viewRec, fieldName, value)) {
+                    console.log("DW VS applyUserChange3")
                     changed = true;
                     this.viewRecManager.fieldWasChanged(viewRec, fieldName, method);
 
