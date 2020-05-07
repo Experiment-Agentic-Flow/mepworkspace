@@ -531,9 +531,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         if (item.costs) {
           let costObj = {};
           for (let key in item.costs) {
-            const ctCode = ItemDto.removeCostCenterFromCostKey(key);
-            let cost = { [ctCode]: item.costs[key] };
-            costObj = { ...costObj, ...cost };
+            let cost = item.costs[key];
+            if (cost.costCenterId == item.costCenterId) {
+              const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+              costObj[ctCode] = cost;
+            }
           }
           item.costs = costObj;
         }
