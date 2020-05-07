@@ -4,7 +4,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
-  FinalPricingPayloadModel, BreakdownPayloadModel, PersistConfig, FinalPricingAdjustmentRequest, FinalPricingAdjustmentResponse, FinalPricingTOMmodel } from '@hcworkspace/data-models/estimate-models';
+  FinalPricingPayloadModel, BreakdownPayloadModel, PersistConfig, FinalPricingAdjustmentRequest, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({
@@ -29,6 +29,11 @@ export class CloseoutService {
   getLabor(estimateId): Observable<LaborPayloadModel> {
     return this.httpClient.get<LaborPayloadModel>(this.config.closeoutURI + '/labor/' + estimateId);
   }
+
+  getTotalLabor(estimateId): Observable<AllLaborPayloadModel> {
+    return this.httpClient.get<AllLaborPayloadModel>(this.config.closeoutURI + '/labor/completelabor/' + estimateId);
+  }
+
 
   saveLabor(labor: LaborPayloadModel): Observable<LaborPayloadModel> {
     return this.httpClient.post<LaborPayloadModel>(this.config.closeoutURI + '/labor', labor);

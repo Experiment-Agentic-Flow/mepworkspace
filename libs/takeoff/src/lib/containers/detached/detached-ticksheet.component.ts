@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import {
-  TakeoffFacade,
   EstimatesFacade,
   PicklistsFacade
 } from '@hcworkspace/persist';
@@ -14,8 +13,9 @@ import { watch } from 'rxjs-watcher';
 import { ToolsService } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TicksheetService } from '../../services/ticksheet.service';
+import { InstructionsService } from '../../services/instructions.service';
 import { AuditTrailRecord, TakeoffViewModel, CanvasObject, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-detached-ticksheet',
@@ -55,7 +55,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private router: Router,
-    private ticksheetService: TicksheetService,
+    private ticksheetService: InstructionsService,
     private picklistFacade: PicklistsFacade,
     private takeoffStateService: StateService
   ) {
