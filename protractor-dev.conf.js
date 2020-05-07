@@ -7,8 +7,8 @@ let devConfig = {
     credentials: {
       username: 'test_oh@test.test',
       password: 'Trimble2018!',
-      authorizationToken: `Basic NE80cnBVT2JfRFA0VFhpUGlNTGJNQUV3c0JjYTpMdUdGX0FRNERMZ0t4VDFuSlpKSUNEVGZlZW9h`,
-      url: 'https://identity.trimble.com/'
+      authorizationToken: `Basic Sl9YZkNocDVaYWVrcmZEdzRxemc4YmtEUE9zYTp5MWNxYlJsZ21yV2xvNTNSd0w3Z2dFZnFMSGth`,
+      url: 'https://identity-stg.trimble.com/'
     }
   }
 };
