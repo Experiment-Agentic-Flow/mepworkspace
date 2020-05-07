@@ -1096,4 +1096,30 @@ describe('Grid Row Manager Service', () => {
       expect(rows).toEqual([{ id: '1' }, { id: '2' }, { id: '3' }]);
     });
   });
+
+  describe('setCellToFocus', () => {
+    it('should call editCell when onContentReady is called after setting cell to focus', fakeAsync(() => {
+      // Arrange
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+
+      dataGridStub.instance.editCell = jasmine.createSpy('editCell'),
+      dataGridStub.onContentReady = new ReplaySubject(1);
+
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 1, description: 'item a' }]);
+
+      dataGridStub.onContentReady.next();
+      tick(200);
+
+      // Assert
+      expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
+
+      subject.setCellToFocus(0,1);
+      // Act
+      dataGridStub.onContentReady.next();
+      tick(200);
+
+      // Assert
+      expect(dataGridStub.instance.editCell).toHaveBeenCalled();
+    }));
+  });
 });
