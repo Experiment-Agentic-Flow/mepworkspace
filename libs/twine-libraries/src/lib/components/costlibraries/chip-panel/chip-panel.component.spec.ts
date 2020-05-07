@@ -176,24 +176,8 @@ describe(ChipPanelComponent.name,
       component.chipClicked([component.items[1].id, { shiftKey: true } as MouseEvent]);
       fixture.detectChanges();
       expect(spy).toHaveBeenCalled()
-      expect(component.items[1].isSelected).toBeTruthy();
+      expect(component.items[1].isSelected).toBe(true);
     })
-
-    // it('chipClicked', () => {
-    //   component.config = new InputChipConfig(false);
-    //   let obj = new ChipItem('1', 'west', component.config);
-    //   component.items.push(obj);
-    //   component.multiple = true;
-    //   component.chipClicked(['1', { shiftKey: false } as MouseEvent]);
-    // })
-
-    // it('chipClicked', () => {
-    //   component.config = new InputChipConfig(false);
-    //   let obj = new ChipItem('1', 'west', component.config);
-    //   component.items.push(obj);
-    //   component.multiple = true;
-    //   component.chipClicked(['1', { shiftKey: true } as MouseEvent]);
-    // })
 
     it('else part with chip selection', () => {
       component.config = new InputChipConfig(false);
@@ -207,7 +191,7 @@ describe(ChipPanelComponent.name,
       component.multiple = true;
       component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
       expect(spy).toHaveBeenCalled();
-      expect(component.items[1].isSelected).toBeFalsy();
+      expect(component.items[1].isSelected).toBe(false);
     })
 
     it('ngOnChanges', () => {
