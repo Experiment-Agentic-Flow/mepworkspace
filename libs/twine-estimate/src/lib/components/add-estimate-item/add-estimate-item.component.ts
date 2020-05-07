@@ -269,7 +269,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.subjectCount.next(++this.count);
       }
     }
-    this.userAppData.value = { estimateTakeoffItemsPickWindow: this.addEstimateItemUserAppData };
+    if (!this.userAppData.value)
+      this.userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+      
+    this.userAppData.value.estimateTakeoffItemsPickWindow = this.addEstimateItemUserAppData;
     this.settingsServiceFacade.saveUserAppSettings(this.userAppData);
   }
 

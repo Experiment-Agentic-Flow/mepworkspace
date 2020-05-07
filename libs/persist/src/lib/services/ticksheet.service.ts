@@ -2,11 +2,11 @@ import { catchError, flatMap, map, take } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { PersistConfigService } from '../../config/services/persist-config.service';
-import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
+import { PersistConfigService } from '../config/services/persist-config.service';
+import { EstimatesFacade } from '../+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, SearchResultsViewModel, GridColumn } from '@hcworkspace/content-data';
-import { LicenseFacade } from '../../+state/license/license.facade';
+import { LicenseFacade } from '../+state/license/license.facade';
 import { FlatSystemsView, TakeoffPartView, CreateJobItemModel, CreateCustomBDItemModel, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
@@ -93,7 +93,7 @@ export class TicksheetService {
   }
 
   getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
-    this.licenseFacade.isUkLicenseFlag$
+    this.licenseFacade.isEUContent$
       .pipe(take(1))
       .subscribe(flag => (this.discriminator = flag ? Discriminator.UK : Discriminator.US));
     return this.httpClient.get<FlatSystemsView[]>(

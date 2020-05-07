@@ -4,7 +4,6 @@ import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
@@ -13,6 +12,7 @@ import { DataFilter } from '../models/data-filter.model';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { TicksheetService } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
@@ -82,8 +82,8 @@ export class ContentDataService {
   }
 
   setItemEntryId(id: string) {
-    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUkLicense => {
-      if (isUkLicense) {
+    this.contentDataStateService.isEUContent$.pipe(take(1)).subscribe(isEUContent => {
+      if (isEUContent) {
         this.tsiItemCodeSource.next(id);
       } else {
         this.fittingIdSource.next(id);
@@ -112,10 +112,10 @@ export class ContentDataService {
   }
 
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
-    return this.contentDataStateService.isUkLicense$.pipe(
+    return this.contentDataStateService.isEUContent$.pipe(
       take(1),
-      switchMap(isUkLicense => {
-        if (isUkLicense) {
+      switchMap(isEUContent => {
+        if (isEUContent) {
           return this.luckinsSearchService.getItemDetails(itemId);
         } else {
           return EMPTY;
@@ -130,9 +130,9 @@ export class ContentDataService {
   }
 
   getContentData(searchTerm: DataFilter): Observable<SearchResultsViewModel[] | LuckinsSearchResultsViewModel[]> {
-    return this.contentDataStateService.isUkLicense$.pipe(
-      switchMap(isUkLicense => {
-        if (isUkLicense) {
+    return this.contentDataStateService.isEUContent$.pipe(
+      switchMap(isEUContent => {
+        if (isEUContent) {
           const luckinsDataFilter: LuckinsDataFilter = searchTerm;
           return this.luckinsSearchService.getContentData(luckinsDataFilter);
         } else {
@@ -152,9 +152,9 @@ export class ContentDataService {
   }
 
   getGridColumns(): Observable<GridColumn[]> {
-    return this.contentDataStateService.isUkLicense$.pipe(
-      switchMap(isUkLicense => {
-        if (isUkLicense) {
+    return this.contentDataStateService.isEUContent$.pipe(
+      switchMap(isEUContent => {
+        if (isEUContent) {
           return this.luckinsSearchService.getColumns();
         } else {
           return this.ticksheetService.getColumns();
@@ -165,9 +165,9 @@ export class ContentDataService {
   }
 
   getDataSourceItems(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]> {
-    return this.contentDataStateService.isUkLicense$.pipe(
-      switchMap(isUkLicense => {
-        if (isUkLicense) {
+    return this.contentDataStateService.isEUContent$.pipe(
+      switchMap(isEUContent => {
+        if (isEUContent) {
           return this.luckinsSearchService.getMore(items);
         } else {
           return EMPTY;
@@ -178,10 +178,10 @@ export class ContentDataService {
   }
 
   fetchDataPrice(itemId: string): Observable<LuckinsItemPriceViewModel> {
-    return this.contentDataStateService.isUkLicense$.pipe(
+    return this.contentDataStateService.isEUContent$.pipe(
       take(1),
-      switchMap(isUkLicense => {
-        if (isUkLicense) {
+      switchMap(isEUContent => {
+        if (isEUContent) {
           return this.luckinsSearchService.fetchDataPrice(itemId);
         } else {
           return EMPTY;
