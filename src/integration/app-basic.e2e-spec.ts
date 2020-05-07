@@ -372,7 +372,7 @@ describe('Product Selector', () => {
   });
 
   fdescribe('Product Selector - pump category', () => {
-    const sleepTime = 5000;
+    const sleepTime = 500;
     const searchPumps = 'Search pumps';
     const availablePumps = 'Available pumps';
     const selectedPump = 'Selected pump';
@@ -386,15 +386,19 @@ describe('Product Selector', () => {
       await browser.driver.sleep(sleepTime);
     });
 
+    fit('Test 1', async () => {
+      let EC = protractor.ExpectedConditions;
+      const searchLabel = page.getFiltersLabel(0);
+      await browser.wait(EC.visibilityOf(searchLabel), 100);
+    });
+
     it('Test if "Search pumps" label is displayed', async () => {
       const searchLabel = page.getFiltersLabel(0);
-      await browser.sleep(sleepTime);
       await browserWaitHelper.verifyElementVisibility(searchLabel);
     });
 
     it('Test if "Search pumps" label is correctly translated', async () => {
       const firstFilterLabel = page.getFiltersLabel(0);
-      await browser.sleep(sleepTime);
       await browserWaitHelper.verifyElementTextPresence(
         firstFilterLabel,
         searchPumps
@@ -403,13 +407,11 @@ describe('Product Selector', () => {
 
     it('Test if "Available pumps" label is displayed', async () => {
       const availablePumpsLabel = page.getFiltersLabel(4);
-      await browser.sleep(sleepTime);
       await browserWaitHelper.verifyElementVisibility(availablePumpsLabel);
     });
 
     it('Test if "Available pumps" label is correctly translated', async () => {
       const fourthFilterLabel = page.getFiltersLabel(4);
-      await browser.sleep(sleepTime);
       await browserWaitHelper.verifyElementTextPresence(
         fourthFilterLabel,
         availablePumps
