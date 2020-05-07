@@ -7,7 +7,6 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { takeoffReducer, TakeoffEffects } from '@hcworkspace/persist';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -27,6 +26,8 @@ import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
 import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
 import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
+import { takeoffReducer } from './+state/takeoff.reducer';
+import { TakeoffEffects } from './+state/takeoff.effects';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
