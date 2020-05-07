@@ -15,6 +15,7 @@ import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/data-model
 })
 export class BlendedrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
+  @Input() getValidValue: (newValue: any) => number;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborModel: LaborPayloadModel;
   percentSymbol = '%';
@@ -62,12 +63,16 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     //}
   }
 
-  ensureValidValue(newData, value) {
-    // handle bad input values https://jira.trimble.tools/browse/HON-3628
-    newData.cost = value;
-    if ( !value || typeof(value) !== 'number' || Number.isNaN(value) || value < 0 ) {
-      newData.cost = 0;
-    }
+  ensureValidCost = (newData, newValue) => {
+    newData.cost = this.getValidValue(newValue);
+  }
+
+  ensureValidBurden = (newData, newValue) => {
+    newData.burden = this.getValidValue(newValue);
+  }
+
+  ensureValidFringe = (newData, newValue) => {
+    newData.fringe = this.getValidValue(newValue);
   }
 
   multiplyOneHundred(num){

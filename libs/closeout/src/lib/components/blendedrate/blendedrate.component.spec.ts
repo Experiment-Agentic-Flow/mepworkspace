@@ -71,6 +71,7 @@ describe('BlendedrateComponent', () => {
         columnOption: jasmine.createSpy('columnOption')
       }
     }
+    component.getValidValue = (value: any) => 42;
     fixture.detectChanges();
 
   });
@@ -132,30 +133,49 @@ describe('BlendedrateComponent', () => {
     });
   });
 
-  describe('ensureValidValue()', () => {
-    it('should return 0 if input is null', () => {
-      const mockData = { cost: -1 };
-      const mockInputValue = null;
-      component.ensureValidValue(mockData, mockInputValue);
-      fixture.detectChanges();
-      expect(mockData.cost).toEqual(0);
-    });
+  it('ensureValidCost() should call getValidValue() and set cost', () => {
+    // Arrange
+    const newValue = 42;
+    const mockData = { cost: -1 }
+    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
 
-    it('should return 0 if input is NaN', () => {
-      const mockData = { cost: -1 };
-      const mockInputValue = 'string';
-      component.ensureValidValue(mockData, mockInputValue);
-      fixture.detectChanges();
-      expect(mockData.cost).toEqual(0);
-    });
+    // Act
+    component.ensureValidCost(mockData, newValue);
+    fixture.detectChanges();
 
-    it('should return 0 if input is negative', () => {
-      const mockData = { cost: -1 };
-      const mockInputValue = -42;
-      component.ensureValidValue(mockData, mockInputValue);
-      fixture.detectChanges();
-      expect(mockData.cost).toEqual(0);
-    });
+    // Assert
+    expect(validSpy).toHaveBeenCalledWith(newValue);
+    expect(mockData.cost).toEqual(newValue);
+  });
+
+  it('ensureValidBurden() should call getValidValue() and set burden', () => {
+    // Arrange
+    const newValue = 42;
+    const mockData = { burden: -1 }
+    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
+
+    // Act
+    component.ensureValidBurden(mockData, newValue);
+    fixture.detectChanges();
+
+    // Assert
+    expect(validSpy).toHaveBeenCalledWith(newValue);
+    expect(mockData.burden).toEqual(newValue);
+  });
+
+  it('ensureValidFringe() should call getValidValue() and set fringe', () => {
+    // Arrange
+    const newValue = 42;
+    const mockData = { fringe: -1 }
+    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
+
+    // Act
+    component.ensureValidFringe(mockData, newValue);
+    fixture.detectChanges();
+
+    // Assert
+    expect(validSpy).toHaveBeenCalledWith(newValue);
+    expect(mockData.fringe).toEqual(newValue);
   });
 
 });
