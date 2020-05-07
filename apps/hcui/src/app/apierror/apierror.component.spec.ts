@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 
 import { ApierrorComponent } from './apierror.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { Routes, Router } from '@angular/router';
@@ -20,7 +21,10 @@ describe('ApierrorComponent', () => {
     ];
 
     TestBed.configureTestingModule({
-      imports:[ RouterTestingModule.withRoutes(routes) ],
+      imports:[ 
+        RouterTestingModule.withRoutes(routes),
+        TranslocoTestingModule 
+      ],
       declarations: [ ApierrorComponent, FakeComponent ],
       providers: [
         { provide: Store, useFactory: () => ({ select() {}  }) },
