@@ -60,7 +60,7 @@ export class DefaultTwineViews {
 
       // seeing the ids of items is helpful for debugging all sorts of things!
       //EstimateItem.nameof("id"),
-      EstimateItem.nameof("order"),
+      //EstimateItem.nameof("order"),
     ];
 
     debugColumnFieldNames.forEach(fieldName => {
@@ -162,7 +162,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code"),
+      FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -207,7 +207,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code"),
+      FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -253,7 +253,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code"),
+      FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -300,7 +300,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code"),
+      FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
