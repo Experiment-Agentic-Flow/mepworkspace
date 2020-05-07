@@ -477,14 +477,14 @@ export class DefaultTwineViews {
 
       let sortFieldNames = [
           // Takeoff view always sorts by the "order" field, which is usually the order items were
-          // added to the estimate.  Setting of the order field is something that 
+          // added to the estimate.  Setting of the order field is something that
           // should be handled by the service, with the correct order be return to the client after items are added,
           // or delivered by SignalR or whatever tech we use..
           // However, since we do not have a service that does these things, at the moment this is being handled on the client.
           // BUT:  all views, every view, is always actually sorted by order at the very end.  That is to say
-          // the order field is a final sort in all cases.  This is actually enforced by the ViewTable if you specify 
+          // the order field is a final sort in all cases.  This is actually enforced by the ViewTable if you specify
           // the "orderFieldName", which we do.  So in fact, the Takeoff View has no sort specified here
-          // because it the order sort will happen already. 
+          // because it the order sort will happen already.
         //EstimateItem.nameof("order")
     ];
 
@@ -748,10 +748,10 @@ export class DefaultTwineViews {
       this.namedViews.push({ name: view.name, creator: () => { return this.createUnitPricesView() } });
 
     // Uncomment If needed
-    view = this.createTotalsByHierachyView();
-    if (view)
-        this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
-    }
+    // view = this.createTotalsByHierachyView();
+    // if (view)
+    //     this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
+    // }
 
 
 }
