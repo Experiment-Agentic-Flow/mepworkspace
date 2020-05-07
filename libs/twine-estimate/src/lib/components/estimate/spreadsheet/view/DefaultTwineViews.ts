@@ -751,7 +751,7 @@ export class DefaultTwineViews {
     // view = this.createTotalsByHierachyView();
     // if (view)
     //     this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
-    // }
+    }
 
 
 }
