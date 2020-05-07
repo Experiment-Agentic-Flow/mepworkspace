@@ -12,4 +12,6 @@ let devConfig = {
     }
   }
 };
+defaultConfig.config.allScriptsTimeout = 30000;
+defaultConfig.config.jasmineNodeOpts.defaultTimeoutInterval = 30000;
 exports.config = Object.assign(defaultConfig.config, devConfig);

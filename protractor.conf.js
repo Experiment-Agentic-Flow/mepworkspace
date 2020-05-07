@@ -4,8 +4,7 @@
 const { SpecReporter } = require('jasmine-spec-reporter');
 
 exports.config = {
-  allScriptsTimeout: 1000,
-  getPageTimeout: 1000,
+  allScriptsTimeout: 30000,
   SELENIUM_PROMISE_MANAGER: false,
   specs: ['./src/**/*.e2e-spec.ts'],
   capabilities: {
@@ -17,7 +16,7 @@ exports.config = {
   framework: 'jasmine',
   jasmineNodeOpts: {
     showColors: true,
-    defaultTimeoutInterval: 1000,
+    defaultTimeoutInterval: 30000,
     print: function() {}
   },
   onPrepare() {
