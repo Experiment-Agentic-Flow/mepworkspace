@@ -371,7 +371,7 @@ describe('Product Selector', () => {
     });
   });
 
-  fdescribe('Product Selector - pump category', () => {
+  describe('Product Selector - pump category', () => {
     const sleepTime = 500;
     const searchPumps = 'Search pumps';
     const availablePumps = 'Available pumps';
