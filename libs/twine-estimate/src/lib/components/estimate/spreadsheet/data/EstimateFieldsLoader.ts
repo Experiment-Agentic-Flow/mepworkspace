@@ -7,7 +7,7 @@ import { TemplateFieldInfo } from '../field/TemplateFieldInfo';
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TwineException } from '../services/TwineException'
 import { TypeId } from './TypeId'
-import { DisplayCategory } from "../util/displaycategory";
+
 
 export class EstimateFieldsLoader {
 
@@ -264,55 +264,5 @@ static getUnitOfMeasureFieldInfos(): Array<FieldInfo> {
 
         return fields;
     }
-
-
-
-    public static categorizeEstimateItemColumns(fields: FieldInfo[], costTypes: { code: string, name: string, iconName: string }[]): DisplayCategory[] {
-        const frequentLabel = "Frequent Fields"; // TODO: localize
-        const frequentIcon = "ticons ticons-favorite"; 
-        const wbsLabel = "Work Breakdown Structures"; // TODO: localize
-        let displayCategories: DisplayCategory[] = [];
-        let category: DisplayCategory;
-        let match: string;
-        let members: FieldInfo[];
-    
-
-        // the item-level  fields, like takeoffQuantity, description, etc.
-        members = fields.filter(f => FieldPath.getObjectPathLength(f.fieldName) == 1 && !(f.fieldName == "id" || f.fieldName.endsWith("Id")));
-        category = new DisplayCategory("", "", members);
-        displayCategories.push(category);
-    
-        // this is just a future plan
-      /*
-        let frequentFieldNames = ["description", "takeoffQuantity"];// TODO: get these from settings someday
-        members = fields.filter(f => frequentFieldNames.indexOf(f.fieldName) >= 0);
-        category = new DisplayCategory(frequentLabel, frequentIcon, members);
-        displayCategories.push(category);
-      */
-      
-        // all the wbs name and code fields
-        match = FieldPath.makeObjectPath("wbsItemsByCode", "");
-        members = fields.filter(f => f.fieldName.startsWith(match) && (f.fieldName.endsWith(".name") || f.fieldName.endsWith(".code")));
-        category = new DisplayCategory(wbsLabel, 'ticons ticons-wbs_type', members);
-        displayCategories.push(category);
-
-
-        // teh cost type fields, one secion per type
-        costTypes.forEach(ct => {
-            match = FieldPath.makeObjectPath("costItemsByCode", ct.code, "");
-            members = fields.filter(f => f.fieldName.startsWith(match) && f.fieldName.indexOf("isCostItemPopulated") < 0);
-            category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
-
-            displayCategories.push(category);
-        });
-
-        displayCategories.forEach(dc => {
-            dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
-            dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
-        });
-
-        return displayCategories;
-    }
-
 }
 
