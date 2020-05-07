@@ -29,6 +29,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   scheduleItems: ScheduleItem[];
   quantityTypes: LocalizedQuantityType[] = [];
   lookupColumnOptions;
+  rowToFocus;
+  columnToFocus;
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
 
@@ -206,6 +208,15 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
           };
           this.itemTypes.push(newItemType);
           e.customItem = newItemType;
+          var itemGrid = this.scheduleItemsGrid.instance;
+          // Put focus on next cell in this row (necessary for keyboard input creating new item type for existing item
+          
+          let curRow = e.element.closest('.dx-row');
+          let curCell = e.element.closest('td');
+          let curColNum = parseInt(curCell.getAttribute('aria-colindex'));
+          let curRowNum = parseInt(curRow.getAttribute('aria-rowindex')) - 1;
+
+          this.gridService.setCellToFocus(curRowNum, curColNum);
         }
         else {
           e.customItem = existingItemType;

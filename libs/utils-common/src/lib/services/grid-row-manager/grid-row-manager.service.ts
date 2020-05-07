@@ -26,6 +26,8 @@ export class GridRowManagerService<T extends { id: string }> {
   private addRowTrigger = '';
   private cellEditDataField = '';
   private originalCellValue = undefined;
+  private rowToEdit = null;
+  private columnToEdit = null;
 
   /**
    * Emits when a newly added row has passed validation.
@@ -415,13 +417,20 @@ export class GridRowManagerService<T extends { id: string }> {
   private setupAutoEditStream() {
     this.dataGrid.onContentReady.pipe(
       takeWhile(() => this.isAlive),
-      filter(_ => this.newRowModel.key && this.newRowModel.isAutoEditRequired),
+      filter(_ => (this.newRowModel.key && this.newRowModel.isAutoEditRequired) || (this.columnToEdit != null && this.rowToEdit != null)),
       debounceTime(200), // Delay to make sure the previous edit has completed before editing again and also filter many requests.
     )
       .subscribe(() => {
-        this.newRowModel.isAutoEditRequired = false;
-        this.focusCell(this.newRowModel.rowIndex, 0);
-        this.editCell(this.newRowModel.rowIndex, 0);
+        if(this.columnToEdit != null && this.rowToEdit != null){
+          this.editCell(this.rowToEdit, this.columnToEdit);
+          this.columnToEdit = null;
+          this.rowToEdit = null;
+        }
+        else if(this.newRowModel.key && this.newRowModel.isAutoEditRequired) {
+          this.newRowModel.isAutoEditRequired = false;
+          this.focusCell(this.newRowModel.rowIndex, 0);
+          this.editCell(this.newRowModel.rowIndex, 0);
+        }
       });
   }
 
@@ -455,5 +464,10 @@ export class GridRowManagerService<T extends { id: string }> {
           this.addRow();
         }
       });
+  }
+
+  setCellToFocus(row: number, col: number) {
+    this.columnToEdit = col;
+    this.rowToEdit = row;
   }
 }
