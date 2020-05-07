@@ -52,29 +52,26 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       this.activeElement$ = this.itemManagerFacade.selectedItemId$;
       this.activeArea = {id:'', isItemList: false, type: AreaType.ItemLibrary }
       this.itemManagerFacade.setSelectedArea(this.activeArea);
-      this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(takeWhile( () => this.alive));
-      
-      this.currentFolderInfo$.pipe(
-        distinctUntilChanged((previous, current) => {
-          return previous.parentFolders === current.parentFolders &&
-            previous.isItemList === current.isItemList &&
-            previous.name === current.name
-        })).subscribe((breadCrumbData) => {
-        this.populateNavItems(breadCrumbData);
-      });
-
-      this.currentFolderInfo$.pipe(
-        distinctUntilChanged((previous, current) => {
-          return previous.childFolders === current.childFolders &&
-            previous.id === current.id
-        })).subscribe((folderData) => {
-          this.currentFolderId = folderData.id;
-          this.populateChildFolders(folderData.childFolders);
-      });
- 
-  }
+      this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$
+      .pipe(takeWhile( () => this.alive),
+      distinctUntilChanged((previous, current) => {
+        return previous.parentFolders === current.parentFolders &&
+          previous.isItemList === current.isItemList &&
+          previous.name === current.name && previous.childFolders === current.childFolders &&
+          previous.id === current.id
+        }));
+    }
 
   ngOnInit() {
+
+    this.currentFolderInfo$
+    .subscribe((folderData) => {
+      this.currentFolderId = folderData.id;
+      this.populateChildFolders(folderData.childFolders);
+      this.populateNavItems(folderData);
+    });
+
+ 
      this.regionService.region$
       .pipe(takeWhile( () => this.alive))
       .subscribe(region => {
@@ -117,16 +114,16 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     event.stopPropagation();
   };
 
-  populateNavItems(breadCrumbData: {parentFolders: ItemManagerObject[], isItemList: boolean, name: string}) {
+  populateNavItems(folderInfo: ItemManagerObject) {
     let crumbs = [];
-    this.itemManagerFacade.setHeader(breadCrumbData.isItemList ? breadCrumbData.name : "");
-    for (let i = breadCrumbData.parentFolders.length - 1; i >= 0; i--) {
+    this.itemManagerFacade.setHeader(folderInfo.isItemList ? folderInfo.name : "");
+    for (let i = folderInfo.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
-        name: breadCrumbData.parentFolders[i].name,
+        name: folderInfo.parentFolders[i].name,
         path:
-          i == breadCrumbData.parentFolders.length - 1  
+          i == folderInfo.parentFolders.length - 1  
             ? '/itemmanager/' 
-            : '/itemmanager/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
+            : '/itemmanager/' + folderInfo.parentFolders[i].id // Path to root uses base path instead of id path
       });
     }
   
@@ -134,6 +131,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   populateChildFolders(childFolders: ItemManagerObject[]) {
+    console.log("populatechildfolders");
     this.childFolders = _.cloneDeep(childFolders);
 
     // Determine the folders vs item lists

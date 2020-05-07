@@ -19,7 +19,9 @@ describe('TakeoffListsComponent', () => {
       addTakeoffList: undefined,
       loadTakeoffLists: jasmine.createSpy('loadTakeoffLists'),
       setSelectedArea: jasmine.createSpy(),
-      takeoffLists$: of()
+      takeoffLists$: of(),
+      setHeader(header: string) {},
+      setBreadcrumbs(breadcrumbs: string) { }
     }
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -223,15 +225,7 @@ describe('TakeoffListsComponent', () => {
     expect(listComponent.displayName).toEqual('name');
   });
 
-  it('should request to load takeoff lists', () => {
-    const facadeStub :ItemManagerFacade = TestBed.get(ItemManagerFacade);
-    facadeStub.loadTakeoffLists = jasmine.createSpy('loadTakeoffLists');
-
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    fixture.detectChanges();
-
-    expect(facadeStub.loadTakeoffLists).toHaveBeenCalled();
-  });
+ 
 
   it('should set the currently active area to be Takeoff Lists', () => {
     const itemManagerFacade = TestBed.get(ItemManagerFacade);
