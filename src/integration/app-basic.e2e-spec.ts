@@ -386,15 +386,7 @@ describe('Product Selector', () => {
       await browser.driver.sleep(sleepTime);
     });
 
-    it('Test 1', async () => {
-      let EC = protractor.ExpectedConditions;
-      const searchLabel = page.getFiltersLabel(0);
-      console.log(searchLabel);
-
-      await browser.wait(EC.visibilityOf(searchLabel), 1000);
-    });
-
-    fit('Test if "Search pumps" label is displayed', async () => {
+    it('Test if "Search pumps" label is displayed', async () => {
       const searchLabel = page.getFiltersLabel(0);
       console.log(searchLabel);
       await browserWaitHelper.verifyElementVisibility(searchLabel);
