@@ -44,6 +44,7 @@ export class EstimateViewManager implements ViewRecManager {
 
     public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string): boolean {
         let resolved = FieldPath.resolveRecordAndPropertyPath(entity, fieldName);
+        console.log("DW EVM fieldWasChanged", fieldName, !!resolved, !!this.updateToEstimate)
 
         if (resolved) {
             entity = resolved.record;
