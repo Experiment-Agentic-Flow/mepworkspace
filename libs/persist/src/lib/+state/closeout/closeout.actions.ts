@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 import { LaborSection } from './closeout.reducer';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, SubContractorGroup, 
   SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, 
-  GeneralExpensePricingModel, SubContractorsPricingModel, BreakdownPayloadModel, GlobalFactors, Breakdown, FinalPricingAdjustmentResponse, FinalPricingTOMmodel } from '@hcworkspace/data-models/estimate-models';
+  GeneralExpensePricingModel, SubContractorsPricingModel, BreakdownPayloadModel, GlobalFactors, Breakdown, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -24,7 +24,7 @@ export enum CloseoutActionTypes {
   CreateGeneralExpensePayloadModel = '[Closeout] Save General Expense',
   CreateGeneralExpensePayloadModelSaveError = '[Closeout] General Expense Save Error',
   CreateGeneralExpensePayloadModelSaved = '[Closeout] General Expense Saved',
-  LoadSub = '[Closeout] Load Labor',
+  LoadSub = '[Closeout] Load Sub',
   SubLoaded = '[Closeout] All Sub Loaded',
   SubLoadError = '[Closeout] All Sub Load Error',
   CreateSubPayloadModel = '[Closeout] Save Sub',
@@ -62,8 +62,11 @@ export enum CloseoutActionTypes {
   SubContractorUpdated = "[Closeout] SubContrctorUpdated",
   MaterialPricingUpdated = "[Closeout]  MaterialPricingUpdated",
   LaborPricingUpdated = "[Closeout] LaborPricingUpdated",
+  ResetFinalPricing = "[Closeout] ResetFinalPricing",
   UpdateTotals = "[Closeout] UpdateTotals",
-  FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated"
+  FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated",
+  LoadTotalLabor = "[Closeout] LoadTotalLabor",
+  TotalLaborLoaded = "[Closeout] TotalLaborLoaded"
 }
 
 
@@ -93,9 +96,18 @@ export class LoadLabor implements Action {
   readonly type = CloseoutActionTypes.LoadLabor; 
 }
 
+export class LoadTotalLabor implements Action {
+  readonly type = CloseoutActionTypes.LoadTotalLabor; 
+}
+
 export class LaborLoaded implements Action {
   readonly type = CloseoutActionTypes.LaborLoaded;
   constructor(public payload: LaborPayloadModel) { }
+}
+
+export class TotalLaborLoaded implements Action {
+  readonly type = CloseoutActionTypes.TotalLaborLoaded;
+  constructor(public payload: AllLaborPayloadModel) { }
 }
 
 export class LaborLoadError implements Action {
@@ -274,12 +286,15 @@ export class UpdateMaterialPricingModel implements Action {
   constructor(public payload: MaterialPricingModel) {}
 }
 
+export class ResetFinalPricing implements Action {
+  readonly type = CloseoutActionTypes.ResetFinalPricing;
+}
+
 export class UpdateTotals implements Action {
   readonly type = CloseoutActionTypes.UpdateTotals;
   constructor(public payload: FinalPricingPayloadModel) {}
 }
 
-//FinalPricingTotalsUpdated
 export class FinalPricingTotalsUpdated implements Action {
   readonly type = CloseoutActionTypes.FinalPricingTotalsUpdated;
   constructor(public payload: FinalPricingTOMmodel) {}
@@ -380,7 +395,9 @@ export type CloseoutAction =
   LaborStartedError |
   LoadLabor |
   LaborLoaded |
+  TotalLaborLoaded |
   LaborLoadError |
+  LoadTotalLabor |
 
   CreateLaborPayloadModel |
   CreateLaborPayloadModelSaved |
@@ -443,6 +460,7 @@ export type CloseoutAction =
   UpdateDrawingsBreakdownsModel |
 
   CloseoutDataInitialized |
+  ResetFinalPricing |
   FinalPricingTotalsUpdated |
   CloseoutDataInitializedError;
 
@@ -453,7 +471,9 @@ export const fromCloseoutActions = {
   LaborStarted,
   LaborStartedError,
   LoadLabor,
+  LoadTotalLabor,
   LaborLoaded,
+  TotalLaborLoaded,
   LaborLoadError,
 
   CreateLaborPayloadModel,

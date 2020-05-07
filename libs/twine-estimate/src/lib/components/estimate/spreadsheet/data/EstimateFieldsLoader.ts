@@ -8,6 +8,7 @@ import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TwineException } from '../services/TwineException'
 import { TypeId } from './TypeId'
 
+
 export class EstimateFieldsLoader {
 
     static getDefaultTemplateFields(typeId: string): Array<TemplateFieldInfo> {
@@ -118,18 +119,6 @@ export class EstimateFieldsLoader {
                             if (fieldDisplayName != "") {
                                 let fieldName = FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.fieldName, DataType.String);
                                 let field = new FieldInfo(fieldName.toString(), fieldDisplayName.toString(), ifield.dataType, ifield.align, ifield.width, ifield.format);
-
-                                if (ifield.iconMap &&
-                                    ifield.iconMap.length > 0 &&
-                                    ifield.iconMap[0].iconName &&
-                                    ifield.iconMap[0].value) {
-                                    field.iconMap =
-                                        [{
-                                            iconName: (FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.iconMap[0].iconName, DataType.String) || '').toString(),
-                                            value: (FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.iconMap[0].value.toString(), DataType.String) || '').toString()
-                                        }]
-                                }
-
                                 fields.push(field);
                             }
                         }

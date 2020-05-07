@@ -22,6 +22,7 @@ export class TakeoffPage {
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     takeoffMaterial = browser.element.all(by.css('.total-value')).last();
     takeoffLabour = browser.element.all(by.css('.total-title')).first();
+    takeoffLabourHrs =browser.element.all(by.css('.total-value')).first();
     estimateSetupLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
     async enterDrawingName(drawingName: string): Promise<void> {
@@ -122,6 +123,15 @@ export class TakeoffPage {
 
     async getTakeoffLabour(): Promise<string> {
         return await this.takeoffLabour.getText();
+    }
+
+    async getTakeoffLabourHrs(): Promise<string> {
+        return await this.takeoffLabourHrs.getText();
+    }
+
+    async validateTotalPriceLabourInTakeoff(totalPrice,totalLabour){
+        expect(await this.getTakeoffMaterial()).toContain(totalPrice);
+        expect(await this.getTakeoffLabourHrs()).toContain(totalLabour);
     }
 }
 

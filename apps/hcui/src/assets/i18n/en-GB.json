@@ -533,6 +533,7 @@
     "UK": "United Kingdom",
     "US": "United States",
     "CA": "Canada",
+    "CH": "Switzerland",
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",
@@ -559,9 +560,14 @@
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
+    "itemManager": "Item Manager",
+    "description": "Description",
+    "material": "Material",
+    "installType": "Install Type",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
-    "itemManager": "Item Manager",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists"
   },
@@ -577,5 +583,10 @@
     "tosSubtitle": "You must agree to the terms of service to use this product.",
     "trialExpiredLn1" : "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2" : "You may need to disable pop-up blocker to see the request new license tab."
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required"
   }
 }
