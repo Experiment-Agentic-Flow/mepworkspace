@@ -8,8 +8,8 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { TakeoffEffects } from './takeoff.effects';
 import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled, TakeoffSaved, TakeoffSaveError } from './takeoff.actions';
-import { PersistConfigService } from '../../config/services/persist-config.service';
-import { TakeoffService } from './services/takeoff.service';
+import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
+import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToolsService } from '@hcworkspace/canvas';
 import { TakeoffDataModel, TakeoffView, TakeoffViewModel, AuditTrailRecord, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY,
@@ -189,7 +189,7 @@ describe('TakeoffEffects', () => {
       getTestScheduler().flush();
 
       expect(takeoffService.saveTakeoffRecords).toHaveBeenCalledWith({
-        groupId: 'a1', groupOrder: undefined, itemId: undefined, auditType: '', primaryPayload: '[]', secondaryPayload: undefined 
+        groupId: 'a1', groupOrder: undefined, itemId: undefined, auditType: '', primaryPayload: '[]', secondaryPayload: undefined
       });
     });
 

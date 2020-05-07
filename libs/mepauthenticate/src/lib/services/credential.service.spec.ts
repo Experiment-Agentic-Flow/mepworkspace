@@ -1,9 +1,8 @@
-import { TestBed, fakeAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { MepCredentialService } from './credential.service';
 import { MepAuthConfigService } from '../config/MepAuthConfigService';
 import { MepAuthConfig } from '../config/MepAuthConfig';
-import { of } from 'rxjs';
 import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 describe('CredentialService', () => {
