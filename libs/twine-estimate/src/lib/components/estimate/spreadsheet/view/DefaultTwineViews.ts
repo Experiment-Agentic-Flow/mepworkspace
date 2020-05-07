@@ -263,9 +263,10 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
+      
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
+      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversion")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantity")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("rate")), // material price
