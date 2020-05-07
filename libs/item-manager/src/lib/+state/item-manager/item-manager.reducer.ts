@@ -1,6 +1,7 @@
 import {TakeoffList} from '../../models/takeoff-list.model';
 import {ItemManagerObject, PartViewModel} from './../../models/item-manager.model';
 import {
+  addTakeoffListSuccess,
   editFolderSuccess,
   ItemManagerActionsUnion,
   loadFolderSuccess,
@@ -22,8 +23,8 @@ export interface ItemManagerState  //get response object
   partFilters: string[];
   selectedFilter: string;
   childFolders: ItemManagerObject[];
-  takeoffLists: TakeoffList[];
-  activeArea: ActiveArea;
+  takeoffLists: ItemManagerObject[];
+  activeArea: ActiveArea | null;
   selectedItemId: string;
 }
 
@@ -130,6 +131,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         selectedItemId: action.payload
+      };
+      break;
+    }
+
+    case addTakeoffListSuccess.type: {
+      state = {
+        ...state,
+        takeoffLists: [...state.takeoffLists, action.payload],
       };
       break;
     }

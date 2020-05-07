@@ -31,7 +31,7 @@ describe("Cost center edit bar duplicate validation", () => {
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4));
     await itemsPage.getTypeCostCenterOrLocationTextConfModal();
     await itemsPage.clickConfirmationModalOkRemoveButton();
-    await itemsPage.addCostCenterInContainer();
+    await itemsPage.addNewCCViaContainer();
     await itemsPage.clickGearIcon();
   });
 
@@ -52,22 +52,18 @@ describe("Cost center edit bar duplicate validation", () => {
     expect(await itemsPage.isCCEditBarRedInColor()).toBe(true);
   });
 
-  it("Test03 - Verify the duplicate error string in the cost center edit bar when the user tries to add a duplicated cost center chip", async () => {
+  it("Test03 - Verify the duplicate error string in the cost center edit bar when the user tries to add a duplicate cost center chip", async () => {
     await browser.sleep(1000);
     expect(await itemsPage.getCostCenterErrorString()).toBe(jsonCLCreationData.errorString.duplicateCCName);
   });
 
-  it("Test04 - Upon editing the cost center chips should be case insensitive", async () => {
+  it("Test04 - Upon editing, the cost center chips should be case insensitive", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
-    await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.costCenterOrLocationTextConfModal.toLocaleLowerCase(), protractor.Key.ENTER);
+    await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.costCenterOrLocationTextConfModal.toLocaleUpperCase(), protractor.Key.ENTER);
     expect(await itemsPage.isCCEditBarRedInColor()).toBe(true);
   });
 
-  it("Test05 - Verify the duplicate error string in the cost center edit bar when the user tries to add a duplicated case insensitive cost center chip", async () => {
-    expect(await itemsPage.getCostCenterErrorString()).toBe(jsonCLCreationData.errorString.duplicateCCName);
-  });
-
-  it("Test06 - On entering a valid cost center name duplicate error message should disappear from the cost center edit bar", async () => {
+  it("Test05 - On entering a valid cost center name duplicate error message should disappear from the cost center edit bar", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4));
     expect(await itemsPage.isCCEditBarBlueInColor()).toBe(true);

@@ -24,6 +24,7 @@ import { ViewInfoLoader } from "../services/ViewInfoLoader"
 //import { ViewGroupRow } from "../view/Row"
 import { TwineException } from "../services/TwineException";
 import { ViewRow } from "./ViewRow"
+import { ContextMenuCommand } from "../../view/TwineContextMenu";
 
 //import { EstimateWbsItem as EstimateWbsItemBP, EstimateItem as EstimateItemBP, EstimateCostType as EstimateCostTypeBP, EstimateWbsType as EstimateWbsTypeBP } from "libs/twine-estimate/src/lib/models/estimate-model";
 //import { Transition } from "../../../transition";
@@ -32,6 +33,7 @@ import { ViewStateCellEdit } from './ViewStateCellEdit';
 import { ViewStateColumns } from './ViewStateColumns';
 import { ViewStateRows } from './ViewStateRows';
 import { TestPlace } from "../data/testplace";
+import { InsertColumnManager } from "../../insert-column/insert-column.component";
 
 // way to link a grid, viewInfo, and ViewTable
 @Injectable({ providedIn: "root" })
@@ -65,6 +67,10 @@ export class ViewState {
     public viewStateColumns: ViewStateColumns;
     public viewStateRows: ViewStateRows;
     public forceNextRowRefresh: boolean; 
+    public insertColumnManager: InsertColumnManager;
+
+    public showInsertColumnModal = (): void => { };
+    private insertColumnIndex: number = -1;
     
     constructor(
         //private _windowProvider: WindowProvider,
@@ -92,6 +98,8 @@ export class ViewState {
         this._viewInfo = new ViewInfo("", "empty");
         this._viewTable = new ViewTable();
         this._viewRecFieldInfos = []; // user of ViewState shoudl set this
+        this.insertColumnManager = new InsertColumnManager();
+        this.insertColumnManager.insertedCallback = (fieldNames: string[]) => { this.onInsertColumn(fieldNames) };
     }
 
     initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
@@ -100,9 +108,9 @@ export class ViewState {
         this.refreshGrid();
     }
 
-     // temp
+    // temp
     public filterClicked() {
-        TestPlace.testMe();
+        //TestPlace.testMe();
     } 
 
     get viewRecFieldInfos(): FieldInfo[] {
@@ -110,11 +118,12 @@ export class ViewState {
     }
 
     set viewRecFieldInfos(value: FieldInfo[]) {
-        
         this._viewRecFieldInfos = value;
-        if (this._viewInfo.type == ViewInfoType.TrimbleSupplied) {
-            this.columnsChanged(false);
-        }
+        
+        // // 
+        // if (this._viewInfo.type == ViewInfoType.TrimbleSupplied) {
+        //     this.updateColumns(this._viewInfo.columns);
+        // }
     }
 
     public setSelection(rowIndex: number, colIndex: number)
@@ -449,20 +458,15 @@ export class ViewState {
     //
     //  put thsi somewhere 
     //
-    
-    draggedColumn() {
-        if (this._grid)
-            this._grid.reloadColumnFromGrid();
-    }
-  
+      
     columnsChanged(byUser: boolean): void {
         if (byUser)
             this._viewInfo.changedByUser = true;
 
         this.updateColumns(this._viewInfo.columns);
 
-        //OTM if (byUser)
-        //OTM     this._viewInfoLoader.updateViewInfo(this._viewInfo);
+        //if (byUser)
+        //    this._viewInfoLoader.updateViewInfo(this._viewInfo);
     }
 
    
@@ -544,7 +548,8 @@ export class ViewState {
     }
 
     public clearGridRows() {
-        this.updateRows([]);
+      console.log("invoking clearGridRows");        
+      this.updateRows([]);
         if (this._grid)
             this._grid.invalidate(true);
     }
@@ -932,7 +937,128 @@ export class ViewState {
         return viewRec;
     }
 
+    
 
+    //=====================================================================================
+    //
+    // column commands
+    //
+
+
+//   draggedColumn() {
+//     if (this._gridWrapper &&
+//       this._gridWrapper.grid &&
+//       this._gridWrapper.grid.columns &&
+//       this._gridWrapper.grid.columns.length > 0) {
+//       let estimateItemColumns: EstimateItemColumn[] = [];
+//       this._gridWrapper.grid.columns.forEach(c => {
+//         let column = this.estimateColumns.find(ec => ec.binding === c.binding);
+//         if (column) {
+//           estimateItemColumns.push(column);
+//         }
+//       })
+//       // In the above foreach, the column value will be empty all the time, because the binding value is null for all gridWrapper.grid.columns 
+//       // which leads to the bug- Hide and remove option are not part of the context menu after rearranging the columns via drag and drop 
+//       //this.estimateColumns = estimateItemColumns;
+//     }
+//   }
+
+    // this is different from most column commands because we don't know what column was operated on.
+    //So we just get the current grid columns state and reorder the viewInfo columns 
+    /*
+    draggedColumn() {
+        if (this._grid) {
+            this._grid.reloadColumnsFromGrid();
+            // reorder the viewInfo
+            let newOrder: ViewColumnInfo[] = []; 
+            this._grid.columns.forEach(column => {
+                let match = this._viewInfo.columns.firstOrDefault(c => c.fieldName == column.fieldName);
+                if (match) {
+                    newOrder.push(match);
+                }
+            });
+            
+            this._viewInfo.columns = newOrder;
+            this.updateColumns(this._viewInfo.columns);     
+            this._viewInfo.changedByUser = true;             
+        }
+    }
+    */
+
+    // this is from user interation with the grid control, so the changes were made and
+    // we just need to apply those changes to the ViewInfo
+    gridColumnsWereReordered(gridColumns: ColumnInfo[]) {
+        let changed = false;
+        let newOrder: ViewColumnInfo[] = []; 
+        gridColumns.forEach(gridColumn => {
+            let match = this._viewInfo.columns.firstOrDefault(c => c.fieldName == gridColumn.fieldName);
+            if (match) {
+                newOrder.push(match);
+            }
+        });
+        
+        for (let ix = 0; ix < newOrder.length; ++ix) {
+            if (this._viewInfo.columns[ix].fieldName != newOrder[ix].fieldName)
+                changed = true;
+        }
+
+        this._viewInfo.columns = newOrder;
+        
+        if (changed)
+            this._viewInfo.changedByUser = true;
+
+    }
+
+    // this is from user interation with the grid control, so the changes were made and
+    // we just need to apply those changes to the ViewInfo
+    gridColumnsWereResized(gridColumns: ColumnInfo[]): void {
+        let changed = false;
+        for (let ix = 0; ix < gridColumns.length; ++ix) {
+            let newWidth = gridColumns[ix].width;
+            if (this._viewInfo.columns[ix].width != newWidth) {
+                this._viewInfo.columns[ix].width = newWidth;
+                changed = true;
+            }
+        }
+        
+        if (changed)
+            this._viewInfo.changedByUser = true;  
+    }
+   
+    invokeColumnInsert(colIndex: number, toTheRight: boolean) {
+        if (this.showInsertColumnModal) {
+
+            if (toTheRight) {
+                colIndex = colIndex + 1;
+            }
+
+            this.insertColumnIndex = colIndex;
+            this.insertColumnManager.disabledMembers = this.columns.map(c => c.fieldName);          
+            this.showInsertColumnModal();
+        }
+    }
+
+    onInsertColumn(columnFieldNames: string[]) {
+        if (this.insertColumnIndex > -1) {
+            let fieldInfos: FieldInfo[] = []; 
+          
+            columnFieldNames.forEach(columnFieldName => {
+                let fieldName = columnFieldName;
+                let findFieldInfo = this.viewRecFieldInfos.firstOrDefault(fi => fi.fieldName == fieldName); 
+                if (findFieldInfo) {
+                  fieldInfos.push(findFieldInfo);
+                }
+            });
+
+            this.viewStateColumns.insertedColumns(fieldInfos, this.insertColumnIndex);                     
+        }
+    }
+
+    // This concept will be replaced when we fully implement the command executor stuff.
+    columnFilter(item: ContextMenuCommand): boolean {
+
+       return true;
+    }    
 }
 
 

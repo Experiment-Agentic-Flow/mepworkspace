@@ -2,7 +2,7 @@ import { License, TrimbleLicense } from '@hcworkspace/meplicense';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
- 
+
 
 export const LICENSE_FEATURE_KEY = 'license';
 
@@ -127,6 +127,7 @@ export function licenseReducer(
       break;
     }
 
+    case LicenseActionTypes.InitialFeatureFlagSuccess:
     case LicenseActionTypes.FeatureFlagSuccess: {
       let identical = false;
 
@@ -143,6 +144,7 @@ export function licenseReducer(
       }
       break;
     }
+
   }
   return state;
 }

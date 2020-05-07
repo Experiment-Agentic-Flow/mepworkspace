@@ -87,7 +87,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   resetToolState(tool: CanvasCommand) {
-    if (tool.type === TOOL_TYPE.toggle) {
+    if (tool && tool.type === TOOL_TYPE.toggle) {
       // toggle tools track state to change name and icon
       tool.state = !tool.state;
       tool.name = tool.state ? tool.onName : tool.offName;

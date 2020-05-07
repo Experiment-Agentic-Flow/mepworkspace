@@ -49,6 +49,8 @@ export interface WbsTypeLike extends HasCodeAndName, HasTitle {
     parentWbsTypeId: string;    
     wbsItems: RepositoryById<WbsItemLike>;
     wbsTypeFlags: WbsTypeFlags;
+    wbsHierarchy: WbsHierarchyLike;
+    wbsHierarchyId: string;
     estimateId: string;
     wbsItemsHaveCodes: boolean;
     codeIsKey: boolean;
@@ -59,6 +61,18 @@ export interface WbsTypeLike extends HasCodeAndName, HasTitle {
     unassignedWbsItemName: string;
     typeDisplayName: string;
     getAllChildren: (typeId: string) => WbsItemLike[];
+    toDto: (sparse?: boolean) => object;
+    fromDto: (dto: object, sparse?: boolean) => void;    
+}
+
+
+export interface WbsHierarchyLike extends HasCodeAndName {
+    id: string;
+    wbsTypes: WbsTypeLike[];
+    estimateId: string;
+
+    typeDisplayName: string;
+    getAllChildren: (typeId: string) => WbsTypeLike[];
     toDto: (sparse?: boolean) => object;
     fromDto: (dto: object, sparse?: boolean) => void;    
 }

@@ -165,17 +165,13 @@ export class ItemService {
   }
 
   getFittingPricing(id: string, key: number, size: string, estimateId: string): Observable<PricingViewModel> {
-
-    if (this.config.useTakeoffV2) {
+      
+      //this only applies to building data; not luckins
+      //delay is needed for behaviorsubjects based events to fire
+      //full screen takeoff needs this fakePricing model
       const fakePricing: PricingViewModel = {'fittingId': id, 'price': 0, 'labor': 0, 'itemSize': size, 'key': key};
-
       return of(fakePricing).pipe( delay(10));
-    }
-    else {
-      return this.httpClient.get<PricingViewModel>(this.config.consumerURI + '/fittingpricing/' + estimateId + '/' + id.toString() + '/' + key + '/' + size).pipe(
-        catchError(this.handleError('get fitting pricing', null)
-        ));
-    }
+     
   }
 
   getFittingDetailCustomer(id: string): Observable<FittingDetailCustomer> {

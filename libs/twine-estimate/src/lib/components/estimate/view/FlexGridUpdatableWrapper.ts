@@ -1,7 +1,7 @@
 import { UpdatableGrid } from './UpdatableGrid'
 import { CellRangeEventArgs, Column, FlexGrid, Row } from '@grapecity/wijmo.grid'
 
-// TODO: Happy copying from Old TWINE + UT
+// TODO: Delete when done
 export class FlexGridUpdatableWrapper implements UpdatableGrid {
 
   private _columns: Array<Column>;

@@ -139,6 +139,17 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.TotalLaborLoaded: {
+      state = {
+        ...state,
+        labor: action.payload.labor,
+        breakdown: action.payload.breakdown,
+        laborLoaded: true,
+        breakdownLoaded: true
+      };
+      break;
+    }
+
     case CloseoutActionTypes.LaborLoadError: {
       state = {
         ...state,
@@ -330,6 +341,15 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
         finalLaborUpdated: true
       }
 
+      break;
+    }
+
+    case CloseoutActionTypes.ResetFinalPricing: {
+      state = {
+        ...state,
+        finalPricing: null,
+        finalTotalsUpdated: false
+      }
       break;
     }
 

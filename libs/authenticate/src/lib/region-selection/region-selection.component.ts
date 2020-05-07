@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxiItemComponent } from 'devextreme-angular/ui/nested/item-dxi';
+import { DxiItemComponent } from 'devextreme-angular/ui/nested';
 import { Router } from '@angular/router';
 import { StateService } from '../application-services/state.service';
 import { CompanySettings, RegionRecord, Customer } from '@hcworkspace/data-models/estimate-models';
@@ -22,7 +22,8 @@ export class RegionSelectionComponent implements OnInit {
   regionsRecord: RegionRecord = {
     UK: this.translocoService.translate('region.UK'),
     US: this.translocoService.translate('region.US'),
-    CA: this.translocoService.translate('region.CA')
+    CA: this.translocoService.translate('region.CA'),
+    CH: this.translocoService.translate('region.CH')
   };
   regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
     return { region: regionKey, localisedRegion: regionValue };
@@ -52,6 +53,15 @@ export class RegionSelectionComponent implements OnInit {
         this.isRegionSaved = true;
         this.selectBoxPlaceholder =
           this.translocoService.translate('region.selectBoxTextReadOnly') + this.regionsRecord[companySettings.region];
+      }
+    });
+
+    this.customerStateService.showSwissRegion$.pipe(take(1)).subscribe((showSwissRegion: boolean) => {
+      if (!showSwissRegion) {
+        const chRegionIndex = this.regions.findIndex(option => option.region === 'CH');
+        if (chRegionIndex !== -1) {
+          this.regions.splice(chRegionIndex, 1);
+        }
       }
     });
   }

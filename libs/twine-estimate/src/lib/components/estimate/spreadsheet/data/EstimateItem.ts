@@ -22,6 +22,8 @@ import { ViewSortInfo, GroupOverrideUtils } from "../view/ViewInfo"
 import { TypeId } from './TypeId';
 import { SimpleChanges } from "@angular/core"
 import { Undefined } from '../util/undefined';
+import { DisplayCategory } from "../util/displaycategory";
+import { environment } from "apps/twineui/src/environments/environment";
 
 export class EstimateItemBase extends EstimatingEntity {
      constructor(estimateOrEstimateId: string | Estimate, id: string) {
@@ -398,7 +400,7 @@ export class EstimateItem extends EstimateItemBase {
         
         if (costType) {
             let key = costType.code;
-            // DVRBCB
+
             if (costCenter)
                  key += "@" + costCenter.name;
 
@@ -416,13 +418,18 @@ export class EstimateItem extends EstimateItemBase {
             wbsType = wbsItemOrType as WbsType;
         
      
-        if (wbsType)
-            return EstimateItem.getWbsItemsByCodeFieldName() + "." + wbsType.code + "." + fieldName;
+        if (wbsType) {
+            let key = wbsType.code;
 
+            if (wbsType.wbsHierarchy)
+                key += "#" + wbsType.wbsHierarchy.code;
+            
+            return EstimateItem.getWbsItemsByCodeFieldName() + "." + key + "." + fieldName;
+        }
         return "";
     }
 
-    // costItems on an estimateItem are not store in a repository, because
+    // costItems on an estimateItem are not stored in a repository, because
     // we need to be able to use field path notation e.g "costItems.Labor.total" where "Labor" is a costType code
     /*
     public enumerateCostItems(enumerator: (ci: CostItem) => void): void {
@@ -1272,6 +1279,76 @@ export class EstimateItem extends EstimateItemBase {
     //     // it is not really enough that the costItem exists, it needs to have the minimum set of fields filled in.
     //     return costItem.isCostItemFilledIn();
     // }
+
+    // This is for field choosers
+    public static categorizeEstimateItemColumns(fields: FieldInfo[], costTypes: { code: string, name: string, iconName: string }[]): DisplayCategory[] {
+        const frequentLabel = "Frequent Fields"; // TODO: localize
+        const frequentIcon = "ticons ticons-favorite"; 
+        const wbsLabel = "Work Breakdown Structures"; // TODO: localize
+        let displayCategories: DisplayCategory[] = [];
+        let category: DisplayCategory;
+        let match: string;
+        let members: FieldInfo[];
+    
+
+        // the item-level  fields, like takeoffQuantity, description, etc.  bit leave out
+        // any id fields. 
+        members = fields.filter(f => FieldPath.getObjectPathLength(f.fieldName) == 1 && !(f.fieldName == "id" || f.fieldName.endsWith("Id")));
+        
+        // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
+        // but for now I will make it a dev mode only field, since I suspect Mala will not like it
+        if (environment.production) {
+            let orderField = fields.firstOrDefault(f => f.fieldName == EstimateItem.nameof("order"));
+            if (orderField) {
+                members.remove(orderField);
+            }
+        }
+
+        category = new DisplayCategory("", "", members);
+        displayCategories.push(category);
+    
+        // this is just a future plan
+      /*
+        let frequentFieldNames = ["description", "takeoffQuantity"];// TODO: get these from settings someday
+        members = fields.filter(f => frequentFieldNames.indexOf(f.fieldName) >= 0);
+        category = new DisplayCategory(frequentLabel, frequentIcon, members);
+        displayCategories.push(category);
+      */
+      
+        // all the wbs name and code fields
+        match = FieldPath.makeObjectPath("wbsItemsByCode", "");
+        members = fields.filter(f => f.fieldName.startsWith(match) && (f.fieldName.endsWith(".name") || f.fieldName.endsWith(".code")));
+        category = new DisplayCategory(wbsLabel, 'ticons ticons-wbs_type', members);
+        displayCategories.push(category);
+
+
+        // the cost type fields, one secion per type
+        const costItemFieldName = EstimateItem.nameof("costItemsByCode");
+        const costIsPopulatedFieldName = CostItem.nameof("isCostItemPopulated");
+
+        costTypes.forEach(ct => {
+            match = FieldPath.makeObjectPath(costItemFieldName, ct.code, "");
+            members = fields.filter(f => f.fieldName.startsWith(match));
+ 
+            // not sure this is ready for prime-time, leave it out for now.
+            let populated = fields.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
+            if (populated) {
+                members.remove(populated);
+            }
+ 
+            category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
+
+            displayCategories.push(category);
+        });
+
+        displayCategories.forEach(dc => {
+            dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
+            dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
+        });
+
+        return displayCategories;
+    }
+
 }
 
 export class CostHistoryItem {
