@@ -3,6 +3,7 @@
 
 const defaultConfig = require('./protractor.conf.js');
 let localConfig = {
+  allScriptsTimeout: 30000,
   params: {
     credentials: {
       username: 'test_oh@test.test',
