@@ -11,17 +11,14 @@
       "Nails - Framing"
     ]
   },
-
   "colorCodeRgb": {
     "selectedRowAddEstimateDialog": "rgb(188, 213, 231)",
     "deselectedRowAddEstimateDialog": "rgb(232, 232, 232)"
   },
-
   "colorCodeRgba": {
     "selectedRowAddEstimateDialog": "rgba(188, 213, 231, 1)",
     "deselectedRowAddEstimateDialog": "rgba(232, 232, 232, 1)"
   },
-
   "availableViews": {
     "twineViewsSectionHeader": "TWINE Views (8)",
     "twineViews": [
@@ -35,9 +32,8 @@
       "Unit Prices"
     ]
   },
-
   "defaultColumns": {
-    "takeoffView": [ 
+    "takeoffView": [
       "UniFormat: UniFormat 3 Code",
       "Code",
       "Description",
@@ -67,10 +63,118 @@
       "Other Unit Cost",
       "Other Total",
       "Grand Unit Cost",
+      "Grand Total"
+    ],
+    "allDetailsView": [
+      "UniFormat: UniFormat 3 Code",
+      "Code",
+      "Description",
+      "Takeoff Quantity",
+      "Takeoff Unit",
+      "Labor Productivity",
+      "Labor Unit Cost",
+      "Labor Hours",
+      "Labor Rate",
+      "Labor Total",
+      "Material Unit Cost",
+      "Material Waste",
+      "Material Unit",
+      "Material Conversion",
+      "Material Quantity",
+      "Material Price",
+      "Material Total",
+      "Subcontractor Productivity",
+      "Subcontractor Unit Cost",
+      "Subcontractor Hours",
+      "Subcontractor Total",
+      "Equipment Productivity",
+      "Equipment Unit Cost",
+      "Equipment Hours",
+      "Equipment Rate",
+      "Equipment Total",
+      "Other Unit Cost",
+      "Other Total",
+      "Grand Unit Cost",
+      "Grand Total"
+    ],
+    "laborView": [ 
+      "UniFormat: UniFormat 3 Code",
+      "Code",
+      "Description",
+      "Takeoff Quantity",
+      "Takeoff Unit",
+      "Labor Productivity",
+      "Labor Hours",
+      "Labor Rate",
+      "Labor Unit Cost",
+      "Labor Total" 
+    ],
+    "materialsView": [ 
+      "UniFormat: UniFormat 3 Code",
+      "Code",
+      "Description",
+      "Takeoff Quantity",
+      "Takeoff Unit",
+      "Material Unit Cost",
+      "Material Waste",
+      "Material Unit",
+      "Material Conversion",
+      "Material Quantity",
+      "Material Price",
+      "Material Total"
+    ],
+    "equipmentView": [ 
+      "UniFormat: UniFormat 3 Code",
+      "Code",
+      "Description",
+      "Takeoff Quantity",
+      "Takeoff Unit",
+      "Equipment Productivity",
+      "Equipment Hours",
+      "Equipment Rate",
+      "Equipment Unit Cost",
+      "Equipment Total" 
+    ],
+    "subcontractorView": [ 
+      "UniFormat: UniFormat 3 Code",
+      "Code",
+      "Description",
+      "Takeoff Quantity",
+      "Takeoff Unit",
+      "Subcontractor Productivity",
+      "Subcontractor Hours",
+      "Subcontractor Unit Cost",
+      "Subcontractor Total" 
+    ],
+    "incompleteTakeoff": [ 
+      "UniFormat: UniFormat 3 Code",
+      "Code",
+      "Description",
+      "Takeoff Quantity",
+      "Takeoff Unit",
+      "Labor Total",
+      "Material Total",
+      "Subcontractor Total",
+      "Equipment Total",
+      "Other Total",
+      "Grand Unit Cost",
+      "Grand Total" 
+    ],
+    "unitPrices": [ 
+      "UniFormat: UniFormat 3 Code",
+      "Code",
+      "Description",
+      "Takeoff Quantity",
+      "Takeoff Unit",
+      "Labor Unit Cost",
+      "Material Unit Cost",
+      "Subcontractor Unit Cost",
+      "Equipment Unit Cost",
+      "Other Unit Cost",
+      "Grand Unit Cost",
       "Grand Total" 
     ]
   },
-
   "contextMenu": {
     "takeoffView": [
       "Insert Column Left",
