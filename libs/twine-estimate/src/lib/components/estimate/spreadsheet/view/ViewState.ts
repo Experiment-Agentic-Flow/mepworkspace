@@ -108,9 +108,9 @@ export class ViewState {
         this.refreshGrid();
     }
 
-     // temp
+    // temp
     public filterClicked() {
-        TestPlace.testMe();
+        //TestPlace.testMe();
     } 
 
     get viewRecFieldInfos(): FieldInfo[] {
@@ -118,11 +118,12 @@ export class ViewState {
     }
 
     set viewRecFieldInfos(value: FieldInfo[]) {
-        
         this._viewRecFieldInfos = value;
-        if (this._viewInfo.type == ViewInfoType.TrimbleSupplied) {
-            this.columnsChanged(false);
-        }
+        
+        // // 
+        // if (this._viewInfo.type == ViewInfoType.TrimbleSupplied) {
+        //     this.updateColumns(this._viewInfo.columns);
+        // }
     }
 
     public setSelection(rowIndex: number, colIndex: number)
@@ -464,8 +465,8 @@ export class ViewState {
 
         this.updateColumns(this._viewInfo.columns);
 
-        if (byUser)
-            this._viewInfoLoader.updateViewInfo(this._viewInfo);
+        //if (byUser)
+        //    this._viewInfoLoader.updateViewInfo(this._viewInfo);
     }
 
    
@@ -547,7 +548,8 @@ export class ViewState {
     }
 
     public clearGridRows() {
-        this.updateRows([]);
+      console.log("invoking clearGridRows");        
+      this.updateRows([]);
         if (this._grid)
             this._grid.invalidate(true);
     }
@@ -800,10 +802,13 @@ export class ViewState {
         let changed = false;
         // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)
         if (viewRec != undefined) {
+            console.log("DW VS applyUserChange1")
             let recTypesMatch = this.getRecTypeId(viewRec) == recTypeId;
             recTypesMatch = true;// TODO resolve this
             if (recTypesMatch && this.fieldChangeAllowed(viewRec, fieldName)) {
+                console.log("DW VS applyUserChange2")
                 if (this.userChangedField(viewRec, fieldName, value)) {
+                    console.log("DW VS applyUserChange3")
                     changed = true;
                     this.viewRecManager.fieldWasChanged(viewRec, fieldName, method);
 
@@ -961,8 +966,9 @@ export class ViewState {
 //     }
 //   }
 
-    // this is differen from most column commands because we don't know what column was operated on.
+    // this is different from most column commands because we don't know what column was operated on.
     //So we just get the current grid columns state and reorder the viewInfo columns 
+    /*
     draggedColumn() {
         if (this._grid) {
             this._grid.reloadColumnsFromGrid();
@@ -976,13 +982,52 @@ export class ViewState {
             });
             
             this._viewInfo.columns = newOrder;
-            this.updateColumns(this._viewInfo.columns);                     
-            this._viewInfoLoader.updateViewInfo(this._viewInfo);
+            this.updateColumns(this._viewInfo.columns);     
+            this._viewInfo.changedByUser = true;             
         }
     }
+    */
 
-  
-  
+    // this is from user interation with the grid control, so the changes were made and
+    // we just need to apply those changes to the ViewInfo
+    gridColumnsWereReordered(gridColumns: ColumnInfo[]) {
+        let changed = false;
+        let newOrder: ViewColumnInfo[] = []; 
+        gridColumns.forEach(gridColumn => {
+            let match = this._viewInfo.columns.firstOrDefault(c => c.fieldName == gridColumn.fieldName);
+            if (match) {
+                newOrder.push(match);
+            }
+        });
+        
+        for (let ix = 0; ix < newOrder.length; ++ix) {
+            if (this._viewInfo.columns[ix].fieldName != newOrder[ix].fieldName)
+                changed = true;
+        }
+
+        this._viewInfo.columns = newOrder;
+        
+        if (changed)
+            this._viewInfo.changedByUser = true;
+
+    }
+
+    // this is from user interation with the grid control, so the changes were made and
+    // we just need to apply those changes to the ViewInfo
+    gridColumnsWereResized(gridColumns: ColumnInfo[]): void {
+        let changed = false;
+        for (let ix = 0; ix < gridColumns.length; ++ix) {
+            let newWidth = gridColumns[ix].width;
+            if (this._viewInfo.columns[ix].width != newWidth) {
+                this._viewInfo.columns[ix].width = newWidth;
+                changed = true;
+            }
+        }
+        
+        if (changed)
+            this._viewInfo.changedByUser = true;  
+    }
+   
     invokeColumnInsert(colIndex: number, toTheRight: boolean) {
         if (this.showInsertColumnModal) {
 
@@ -998,30 +1043,25 @@ export class ViewState {
 
     onInsertColumn(columnFieldNames: string[]) {
         if (this.insertColumnIndex > -1) {
-        
-            let index = this.insertColumnIndex;
+            let fieldInfos: FieldInfo[] = []; 
+          
             columnFieldNames.forEach(columnFieldName => {
                 let fieldName = columnFieldName;
                 let findFieldInfo = this.viewRecFieldInfos.firstOrDefault(fi => fi.fieldName == fieldName); 
                 if (findFieldInfo) {
-                    let vci = new ViewColumnInfo(findFieldInfo.fieldName, findFieldInfo.fieldDisplayName, findFieldInfo.dataType, findFieldInfo.width, findFieldInfo.align); 
-                    this._viewInfo.insertColumn(vci, index);
-                    ++index;
+                  fieldInfos.push(findFieldInfo);
                 }
-
             });
 
-            this.updateColumns(this._viewInfo.columns);                     
-            this._viewInfoLoader.updateViewInfo(this._viewInfo);
-            //this.insertColumnManager.disabledMembers = this.columns.map(c => c.fieldName);
+            this.viewStateColumns.insertedColumns(fieldInfos, this.insertColumnIndex);                     
         }
     }
 
+    // This concept will be replaced when we fully implement the command executor stuff.
+    columnFilter(item: ContextMenuCommand): boolean {
 
-   columnFilter(item: ContextMenuCommand): boolean {
-
-     return true;
-   }    
+       return true;
+    }    
 }
 
 
