@@ -24,11 +24,14 @@ describe('DataGridComponent', () => {
       return of();
     },
     getDataSourceItems: () => {},
-    setIsSearchingStatus() {}
+    setIsSearchingStatus() {},
+    resetPageOnSearch() {},
+    get isPageResetOnSearch$() {
+      return of();
+    }
   };
 
-  let contentDataFacade: ContentDataFacade;
-  contentDataFacade = <any>{
+  const contentDataFacade: ContentDataFacade = <any>{
     get loaded$() {
       return;
     },
@@ -61,7 +64,9 @@ describe('DataGridComponent', () => {
 
   const contentDataStateServiceStub = <any>{
     isUkLicense$: of(true),
-    isEUContent$: of(true)
+    get isEUContent$() {
+      return of(true);
+    }
   };
 
   beforeEach(async(() => {
@@ -382,5 +387,62 @@ describe('DataGridComponent', () => {
   it('should disable filter, search and sorting on datagrid when there is a UK/CH license', () => {
     expect(component.enableHeaderFilterAndSearch).toEqual(false);
     expect(component.sortingMode).toEqual('none');
+  });
+
+  it('should set isPageChanged on false and pageIndex to 0 when isPageResetOnSearch$ emits true and there is a UK/CH license', () => {
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'isPageResetOnSearch$').and.returnValue(of(true));
+
+    const stateService = TestBed.get(StateService);
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    component.dataGrid = <any>{ instance: { pageIndex() {} } };
+    component.isPageChanged = true;
+    const pageIndexSpy = spyOn(component.dataGrid.instance, 'pageIndex');
+
+    fixture.detectChanges();
+
+    expect(pageIndexSpy).toHaveBeenCalledWith(0);
+    expect(component.isPageChanged).toEqual(false);
+  });
+
+  it('should not set isPageChanged on false and pageIndex to 0 when isPageResetOnSearch$ emits false and there is a UK/CH license', () => {
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'isPageResetOnSearch$').and.returnValue(of(false));
+
+    const stateService = TestBed.get(StateService);
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    component.dataGrid = <any>{ instance: { pageIndex() {} } };
+    component.isPageChanged = true;
+    const pageIndexSpy = spyOn(component.dataGrid.instance, 'pageIndex');
+
+    fixture.detectChanges();
+
+    expect(pageIndexSpy).not.toHaveBeenCalled();
+    expect(component.isPageChanged).toEqual(true);
+  });
+
+  it('should not set isPageChanged on false and pageIndex to 0 when isPageResetOnSearch$ emits true and there is no UK/CH license', () => {
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'isPageResetOnSearch$').and.returnValue(of(true));
+
+    const stateService = TestBed.get(StateService);
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    component.dataGrid = <any>{ instance: { pageIndex() {} } };
+    component.isPageChanged = true;
+    const pageIndexSpy = spyOn(component.dataGrid.instance, 'pageIndex');
+
+    fixture.detectChanges();
+
+    expect(pageIndexSpy).not.toHaveBeenCalled();
+    expect(component.isPageChanged).toEqual(true);
   });
 });
