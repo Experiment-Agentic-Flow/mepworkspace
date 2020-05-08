@@ -23,9 +23,51 @@
   },
 
   "availableViews": {
-    "systemViews": [
-      "Takeoff View",
-      "All Details View"
+    "twineViewsSectionHeader": "TWINE Views (8)",
+    "twineViews": [
+      "Takeoff",
+      "All Details",
+      "Labor",
+      "Materials",
+      "Equipment",
+      "Subcontractor",
+      "Incomplete Takeoff",
+      "Unit Prices"
+    ]
+  },
+
+  "defaultColumns": {
+    "takeoffView": [ 
+      "UniFormat: UniFormat 3 Code",
+      "Code",
+      "Description",
+      "Takeoff Quantity",
+      "Takeoff Unit",
+      "Labor Productivity",
+      "Labor Unit Cost",
+      "Labor Hours",
+      "Labor Rate",
+      "Labor Total",
+      "Subcontractor Productivity",
+      "Subcontractor Unit Cost",
+      "Subcontractor Hours",
+      "Subcontractor Total",
+      "Material Unit Cost",
+      "Material Waste",
+      "Material Unit",
+      "Material Conversion",
+      "Material Quantity",
+      "Material Price",
+      "Material Total",
+      "Equipment Productivity",
+      "Equipment Unit Cost",
+      "Equipment Hours",
+      "Equipment Rate",
+      "Equipment Total",
+      "Other Unit Cost",
+      "Other Total",
+      "Grand Unit Cost",
+      "Grand Total" 
     ]
   },
 
