@@ -280,7 +280,7 @@ describe('EstimatesEffects', () => {
 
       actions$ = hot('a', { a: new TransferWonEstimate(estimate, previousStatus) });
 
-      const expected = <any>{ id: estimateId, status: previousStatus };
+      const expected = <any>{ id: estimateId, status: previousStatus, isFinalPricingLoaded: undefined };
       expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EstimateTransferError('error', expected) }));
     });
   });
@@ -289,7 +289,7 @@ describe('EstimatesEffects', () => {
     it('should return ReloadEstimate action with estimate object', () => {
       const estimateId = 'id112';
       const previousStatus = 'Lost';
-      const estimate = <any>{ id: estimateId, status: previousStatus };
+      const estimate = <any>{ id: estimateId, status: previousStatus};
 
       actions$ = hot('a', { a: new EstimateTransferError('error', estimate) });
 
