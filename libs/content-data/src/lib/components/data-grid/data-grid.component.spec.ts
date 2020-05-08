@@ -445,4 +445,18 @@ describe('DataGridComponent', () => {
     expect(pageIndexSpy).not.toHaveBeenCalled();
     expect(component.isPageChanged).toEqual(true);
   });
+
+  it('should set isAlive on false and emit false on resetPageOnSearch when ngOnDestroy is called', () => {
+    const service = TestBed.get(ContentDataService);
+    const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(component.isAlive).toEqual(false);
+    expect(resetPageOnSearchSpy).toHaveBeenCalledWith(false);
+  });
 });
