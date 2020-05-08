@@ -62,6 +62,7 @@ export class Transition {
 
     public estimateDataSourceParts = new EstimateDataSourceParts();
 
+    // It's not called. Needed???
     initialize() {
         // lets gets some fields loaded, will reload when we have costtypes or wbstypes yet
         this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, [], []);
@@ -70,7 +71,6 @@ export class Transition {
 
         this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, []);
 
-        this.estimateDataSourceParts = new EstimateDataSourceParts();
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.wbsItems = undefined;

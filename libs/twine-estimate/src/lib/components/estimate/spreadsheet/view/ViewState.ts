@@ -105,8 +105,8 @@ export class ViewState {
     initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
      
-        //DW: Needed?
-        this.refreshGrid();
+        //DW: This brings back previous rows briefly
+        //this.refreshGrid();
     }
 
     // temp
@@ -439,7 +439,7 @@ export class ViewState {
     }
 
     public updateRows(rows: ViewRow[]) {
-        console.log(`DW updateRows ${this._grid? 'valid' : 'invalid'} grid`)
+        console.log(`DW updateRows ${this._grid? 'valid' : 'invalid'} wrapper`)
         if (this._grid)
             this._grid.updateRows(rows);
     }
