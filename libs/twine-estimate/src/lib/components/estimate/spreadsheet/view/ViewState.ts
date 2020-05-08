@@ -107,6 +107,8 @@ export class ViewState {
      
         //DW: This brings back previous rows briefly
         //this.refreshGrid();
+        // Clear previous rows
+        this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory);
     }
 
     // temp
