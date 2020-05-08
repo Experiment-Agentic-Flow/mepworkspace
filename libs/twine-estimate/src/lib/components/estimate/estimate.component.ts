@@ -3,7 +3,7 @@ import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item
 import { ActivatedRoute, Params } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade } from "@hcworkspace/twine-persist";
 import { EstimateItemDto as TakeoffServiceEstimateItemDto} from "@hcworkspace/twine-persist";
-import { takeUntil, take } from "rxjs/operators";
+import { takeUntil } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
 //import { EstimateItemVM } from "../../models/viewmodel/estimate-item";
 import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode } from "@grapecity/wijmo.grid";
@@ -152,7 +152,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.costTypeService.getAllCostTypes(),this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
           this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
         ])
-        .pipe(take(1)).subscribe(([ct, wt, wi, es, ei]) => {
+        .pipe(takeUntil(this.unsubscribe)).subscribe(([ct, wt, wi, es, ei]) => {
           StopWatch.log(`Recv est: ${es.name}, #items=${ei.auditList.length}`)
           this.takeoffLoading = false;
 
