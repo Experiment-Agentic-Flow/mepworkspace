@@ -233,6 +233,7 @@ export class EstimatesEffects {
       console.error('Error', error);
       const estimate = action.estimate;
       estimate.status = action.previousStatus;
+      estimate.isFinalPricingLoaded = undefined;
       return new EstimateTransferError(error, estimate);
     }
   });
