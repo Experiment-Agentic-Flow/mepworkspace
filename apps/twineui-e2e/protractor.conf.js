@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'poovinraj_rajan+auto@trimble.com',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -208,7 +208,7 @@ exports.config = {
         // './src/**/specs/addEstimateItemDialog/spec13-description-allowed-characters-check-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec14-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec15-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        './src/**/specs/addEstimateItemDialog/spec16-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec16-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec17-add-button-add-estimate-item-dialog-test.e2e-spec.ts',
 
         /***************************** Est Grid *****************************/
@@ -220,6 +220,10 @@ exports.config = {
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
+
+        /***************************** Views *****************************/
+
+        './src/**/specs/views/spec1-views-dropdown-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
