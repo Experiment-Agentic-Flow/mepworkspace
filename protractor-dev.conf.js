@@ -13,11 +13,4 @@ let devConfig = {
     }
   }
 };
-// function name(params) {
-//   console.log(defaultConfig);
-//   return Object.assign(defaultConfig.config, devConfig);
-//   defaultConfig.config.allScriptsTimeout
-// }
-// console.log(defaultConfig);
-// defaultConfig.config.allScriptsTimeout = 30000;
 exports.config = Object.assign(defaultConfig.config, devConfig);

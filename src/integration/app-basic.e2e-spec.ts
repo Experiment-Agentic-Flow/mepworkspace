@@ -371,7 +371,7 @@ describe('Product Selector', () => {
     });
   });
 
-  fdescribe('Product Selector - pump category', () => {
+  describe('Product Selector - pump category', () => {
     const sleepTime = 500;
     const searchPumps = 'Search pumps';
     const availablePumps = 'Available pumps';
@@ -388,7 +388,6 @@ describe('Product Selector', () => {
 
     it('Test if "Search pumps" label is displayed', async () => {
       const searchLabel = page.getFiltersLabel(0);
-      console.log(searchLabel);
       await browserWaitHelper.verifyElementVisibility(searchLabel);
     });
 
