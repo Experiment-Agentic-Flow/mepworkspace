@@ -90,12 +90,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly estimatesFacade: EstimatesFacade,
     private readonly estimateItemsFacade: EstimateItemsFacade,
     private readonly systemWbsFacade: SystemwbsesFacade,
-    private readonly wbsItemsFacade: WbsItemsFacade/*,
+    private readonly wbsItemsFacade: WbsItemsFacade,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
     private readonly systemWbsService: WbsTypeService,
-    private readonly wbsItemsService: WbsService*/) {
+    private readonly wbsItemsService: WbsService) {
     //this.viewState.initialize(this.flexGrid)
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
@@ -137,7 +137,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     watch.end('initialize');
   }
 
-  /*ngOnInitNew() {
+  ngOnInit() {
     this.route.params
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((params: Params) => {
@@ -148,12 +148,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         const watch = new StopWatch();
         watch.begin();
 
+        // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
         forkJoin([
           this.costTypeService.getAllCostTypes(),this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
           this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
         ])
         .pipe(takeUntil(this.unsubscribe)).subscribe(([ct, wt, wi, es, ei]) => {
-          StopWatch.log(`Recv est: ${es.name}, #items=${ei.auditList.length}`)
+          // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+          StopWatch.log(`Recv est: ${es.name}, #items=${ei && ei.auditList? ei.auditList.length : 0}`)
           this.takeoffLoading = false;
 
           this.transition.costTypeDtos = ct;
@@ -167,15 +169,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
           watch.end("ngOnInit");
         });
-
-        this.costtypefacade.loadAllCostTypes();
-        this.systemWbsFacade.loadAllSystemWbses('all');
-        this.wbsItemsFacade.loadAll();
-        this.estimatesFacade.selectEstimate(estimateId);
-        this.estimateItemsFacade.selectEstimateItems(estimateId);
       });
+
       this.appconfigFacade.setNavMenuExpand(false);
-  }*/
+  }
 
   private eiLoaded(result: any) {
     if (result) {
@@ -201,7 +198,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInit() {
+  ngOnInitOld() {
     this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(mepEstimateServiceEstimateDto => {
       if (mepEstimateServiceEstimateDto) {
         this.estimate = new Estimate(mepEstimateServiceEstimateDto.id, mepEstimateServiceEstimateDto.name);
@@ -299,12 +296,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.estimatesFacade.clearEstimatesState();
+    /*this.estimatesFacade.clearEstimatesState();
     this.estimateItemsFacade.clearEstimateItemsState();
     this.costtypefacade.clearCostType();
     this.systemWbsFacade.clearSystemwbsesState();
     this.systemWbsFacade.clearSelectedWbsTypes();
-    this.wbsItemsFacade.clearWbsItemsState();
+    this.wbsItemsFacade.clearWbsItemsState();*/
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }

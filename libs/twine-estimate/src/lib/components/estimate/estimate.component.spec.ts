@@ -33,14 +33,13 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { EstimateItemService } from 'libs/twine-persist/src/lib/estimate-items/services/estimate-items.service';
 
-fdescribe('EstimateComponent', () => {
+describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
 
   beforeEach(async(() => {
 
-    // TODO: Double check these 5
-    /*const wbsTypeServiceStub =<any>{
+    const wbsTypeServiceStub =<any>{
       get() { return of([]); }
     }
     const wbsServiceStub =<any>{
@@ -49,17 +48,13 @@ fdescribe('EstimateComponent', () => {
     const costtypeServiceStub =<any>{
       getAllCostTypes() { return of([]); }
     }
-
     const estimateServiceStub =<any>{
-      getById(id: string) {
-        return of({ id: id, name: 'name' })
-      }
+      getById(id: string) { return of({ id: id }); }
     }
     const estimateItemServiceStub =<any>{
-      getById(id: string) {
-        return of([])
-      }
-    }*/
+      // Just return undefined, but UI MUST handle it properly
+      getById(id: string) { return of(undefined); }
+    }
 
     const appConfigFacadeStub = {
       setNavMenuExpand() { }
@@ -185,11 +180,11 @@ fdescribe('EstimateComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
-        /*{ provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
-        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub }*/
+        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub }
       ]
     }).compileComponents();
   }));
@@ -219,13 +214,8 @@ fdescribe('EstimateComponent', () => {
     // component.estimateAddItemPopup.hide();
     fixture.detectChanges();
   });
-
-  afterAll(() => {
-    TestBed.resetTestingModule();
-  });
   
-  // TODO: Finish
-  xit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
