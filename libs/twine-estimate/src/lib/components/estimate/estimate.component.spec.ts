@@ -27,12 +27,34 @@ import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWr
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { FieldListComponent } from './field-list/field-list.component';
 import { SearchPipe } from './pipes/search.pipe';
+import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
+import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { WbsService } from '@hcworkspace/twine-persist';
+import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
+import { EstimateItemService } from 'libs/twine-persist/src/lib/estimate-items/services/estimate-items.service';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
 
   beforeEach(async(() => {
+
+    const wbsTypeServiceStub =<any>{
+      get() { return of([]); }
+    }
+    const wbsServiceStub =<any>{
+      get() { return of([]); }
+    }
+    const costtypeServiceStub =<any>{
+      getAllCostTypes() { return of([]); }
+    }
+    const estimateServiceStub =<any>{
+      getById(id: string) { return of({ id: id }); }
+    }
+    const estimateItemServiceStub =<any>{
+      // IF return undefined, UI MUST handle it properly
+      getById(id: string) { return of({auditList: []}); }
+    }
 
     const appConfigFacadeStub = {
       setNavMenuExpand() { }
@@ -157,7 +179,12 @@ describe('EstimateComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
+        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
+        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
+        { provide: CosttypeService, useFactory: () => costtypeServiceStub },
+        { provide: EstimateService, useFactory: () => estimateServiceStub },
+        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub }
       ]
     }).compileComponents();
   }));
@@ -187,7 +214,7 @@ describe('EstimateComponent', () => {
     // component.estimateAddItemPopup.hide();
     fixture.detectChanges();
   });
-
+  
   it('should create', () => {
     expect(component).toBeTruthy();
   });

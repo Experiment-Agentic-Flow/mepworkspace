@@ -105,7 +105,10 @@ export class ViewState {
     initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
      
-        this.refreshGrid();
+        //DW: This brings back previous rows briefly
+        //this.refreshGrid();
+        // Clear previous rows
+        this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory);
     }
 
     // temp
@@ -548,8 +551,7 @@ export class ViewState {
     }
 
     public clearGridRows() {
-      console.log("invoking clearGridRows");        
-      this.updateRows([]);
+        this.updateRows([]);
         if (this._grid)
             this._grid.invalidate(true);
     }
@@ -802,13 +804,10 @@ export class ViewState {
         let changed = false;
         // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)
         if (viewRec != undefined) {
-            console.log("DW VS applyUserChange1")
             let recTypesMatch = this.getRecTypeId(viewRec) == recTypeId;
             recTypesMatch = true;// TODO resolve this
             if (recTypesMatch && this.fieldChangeAllowed(viewRec, fieldName)) {
-                console.log("DW VS applyUserChange2")
                 if (this.userChangedField(viewRec, fieldName, value)) {
-                    console.log("DW VS applyUserChange3")
                     changed = true;
                     this.viewRecManager.fieldWasChanged(viewRec, fieldName, method);
 

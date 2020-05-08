@@ -26,6 +26,7 @@ import { TestPlace } from "../spreadsheet/data/testplace";
 import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
 import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
 import { ViewRow } from "../spreadsheet/view/ViewRow";
+import { StopWatch } from '../spreadsheet/view/StopWatch';
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed 
@@ -40,9 +41,9 @@ export class Transition {
     private allFields: FieldInfo[] = [];
     private estimateViewManager: EstimateViewManager;
 
-    private wbsTypeDtos: WbsTypeDto[];
-    private costTypeDtos: CostTypeDto[];
-    private wbsItemDtos: WbsItemDto[];
+    wbsTypeDtos: WbsTypeDto[];
+    costTypeDtos: CostTypeDto[];
+    wbsItemDtos: WbsItemDto[];
 
     constructor(public viewStatePreMep: ViewState,
         public estimateLoader: EstimateLoader,
@@ -61,6 +62,7 @@ export class Transition {
 
     public estimateDataSourceParts = new EstimateDataSourceParts();
 
+    // It's not called. Needed???
     initialize() {
         // lets gets some fields loaded, will reload when we have costtypes or wbstypes yet
         this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, [], []);
@@ -69,7 +71,6 @@ export class Transition {
 
         this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, []);
 
-        this.estimateDataSourceParts = new EstimateDataSourceParts();
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.wbsItems = undefined;
@@ -114,7 +115,8 @@ export class Transition {
 
     set estimate(value: Estimate) {
         this._estimate = value;
-        this.estimatePartAdded();
+        //DW: Double check
+        //this.estimatePartAdded();
         //this.estimateDataSourceParts.estimateItems = undefined;
     }
 
@@ -149,9 +151,14 @@ export class Transition {
                 this.wbsItemDtos &&
                 this.costTypeDtos &&
                 this.wbsTypeDtos) {
+                    
+                StopWatch.log(`estimatePartAdded: everybody here`);
 
+                //DW: Needed?
                 this.viewStatePreMep.clearGridRows();
                 setTimeout(() => {
+                    let watch = new StopWatch();
+                    watch.begin('estimatePartAdded');
 
                     this.estimateDataSourceParts.costTypes = this.getCostTypes();
                     this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
@@ -194,6 +201,8 @@ export class Transition {
                     // for the next go around
                     this.estimateDataSourceParts.estimateItems = undefined;
                     this.estimate = undefined;
+
+                    watch.end();
                 }, 0);
             }
         }
