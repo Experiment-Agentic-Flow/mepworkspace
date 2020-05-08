@@ -145,19 +145,20 @@ export class Transition {
 
     public estimatePartAdded() {
         try {
-            StopWatch.log(`estimatePartAdded: ${!!this.estimate}, ${!!this.estimateDataSourceParts.estimateItems}, ${!!this.wbsItemDtos}, ${!!this.costTypeDtos}, ${!!this.wbsTypeDtos}`)
             // is everybody here yet?
             if (this.estimate &&
                 this.estimateDataSourceParts.estimateItems &&
                 this.wbsItemDtos &&
                 this.costTypeDtos &&
                 this.wbsTypeDtos) {
+                    
+                StopWatch.log(`estimatePartAdded: everybody here`);
 
                 //DW: Needed?
                 this.viewStatePreMep.clearGridRows();
                 setTimeout(() => {
                     let watch = new StopWatch();
-                    watch.begin();
+                    watch.begin('estimatePartAdded');
 
                     this.estimateDataSourceParts.costTypes = this.getCostTypes();
                     this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
@@ -201,7 +202,7 @@ export class Transition {
                     this.estimateDataSourceParts.estimateItems = undefined;
                     this.estimate = undefined;
 
-                    watch.end('estimatePartAdded');
+                    watch.end();
                 }, 0);
             }
         }

@@ -96,16 +96,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly costTypeService: CosttypeService,
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService) {
-    //this.viewState.initialize(this.flexGrid)
-    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-    this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
-    this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
+      //this.viewState.initialize(this.flexGrid)
+      this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+      this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
+      this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
-
-    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.viewInfoLoader)
-
-    this.initialize()
+      this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.viewInfoLoader);
+      this.initialize()
   }
 
   get selectionMode(): SelectionMode {
@@ -113,8 +111,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
-    const watch = new StopWatch();
-    watch.begin();
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
@@ -133,8 +129,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // simulate user change of the view
     if (this.selectedEstimateView)
       this.changeView(this.selectedEstimateView);
-
-    watch.end('initialize');
   }
 
   ngOnInit() {
@@ -146,7 +140,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
         let estimateId = params['estimateId'];
         const watch = new StopWatch();
-        watch.begin();
+        watch.begin('EC.ngOnInit');
 
         // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
         forkJoin([
@@ -156,7 +150,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         .pipe(takeUntil(this.unsubscribe))
         .subscribe(([ct, wt, wi, es, ei]) => {
           // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-          StopWatch.log(`Recv est: ${es.name}, #items=${ei && ei.auditList? ei.auditList.length : 0}`);
+          StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList? ei.auditList.length : 0} items`);
           this.takeoffLoading = false;
 
           this.transition.costTypeDtos = ct;
@@ -168,7 +162,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
           this.eiLoaded(ei);
 
-          watch.end("ngOnInit");
+          watch.end();
         });
       });
 
