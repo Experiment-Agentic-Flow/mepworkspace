@@ -45,6 +45,7 @@ import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstyp
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { DevConfig } from './spreadsheet/util/dev-config';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -95,7 +96,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
     private readonly systemWbsService: WbsTypeService,
-    private readonly wbsItemsService: WbsService) {
+    private readonly wbsItemsService: WbsService,
+    public readonly devConfig: DevConfig) {
 
       //this.viewState.initialize(this.flexGrid)
       this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
@@ -103,7 +105,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
       this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.viewInfoLoader);
-      this.initialize()
+      this.initialize();
   }
 
   get selectionMode(): SelectionMode {
