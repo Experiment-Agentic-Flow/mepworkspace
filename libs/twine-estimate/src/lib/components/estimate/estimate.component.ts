@@ -153,9 +153,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.costTypeService.getAllCostTypes(),this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
           this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
         ])
-        .pipe(takeUntil(this.unsubscribe)).subscribe(([ct, wt, wi, es, ei]) => {
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe(([ct, wt, wi, es, ei]) => {
           // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-          StopWatch.log(`Recv est: ${es.name}, #items=${ei && ei.auditList? ei.auditList.length : 0}`)
+          StopWatch.log(`Recv est: ${es.name}, #items=${ei && ei.auditList? ei.auditList.length : 0}`);
           this.takeoffLoading = false;
 
           this.transition.costTypeDtos = ct;
@@ -198,7 +199,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInitOld() {
+  /*ngOnInitOld() {
     this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(mepEstimateServiceEstimateDto => {
       if (mepEstimateServiceEstimateDto) {
         this.estimate = new Estimate(mepEstimateServiceEstimateDto.id, mepEstimateServiceEstimateDto.name);
@@ -293,7 +294,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.appconfigFacade.setNavMenuExpand(false);
     //this.selectedEstimateView = Views.TakeOffView;
     //this._viewState.refreshDetailsByView();
-  }
+  }*/
 
   ngOnDestroy() {
     /*this.estimatesFacade.clearEstimatesState();
@@ -316,11 +317,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.menuItems = this.getMenuItems();
     }, 1);
-
-    this.flexGrid.cellEditEnded.addHandler(
-      (s: FlexGrid, e: CellRangeEventArgs) => {
-        console.log("DW EC cellEditEnded", e.row, e.col)
-      });
   }
 
   menu: TwineContextMenu;

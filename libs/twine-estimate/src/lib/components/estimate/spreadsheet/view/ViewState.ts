@@ -441,7 +441,6 @@ export class ViewState {
     }
 
     public updateRows(rows: ViewRow[]) {
-        console.log(`DW updateRows ${this._grid? 'valid' : 'invalid'} wrapper`)
         if (this._grid)
             this._grid.updateRows(rows);
     }
@@ -552,7 +551,6 @@ export class ViewState {
     }
 
     public clearGridRows() {
-        console.log("DW clearGridRows calling updateRows")
         this.updateRows([]);
         if (this._grid)
             this._grid.invalidate(true);
@@ -642,7 +640,6 @@ export class ViewState {
                         this.conditions,
                         this.grandTotalRowInfo);
 
-                console.log("DW viewTableRowsChanged calling updateRows");
                 this.updateRows(rows);
                 this.updateFooterRow();
 
@@ -807,13 +804,10 @@ export class ViewState {
         let changed = false;
         // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)
         if (viewRec != undefined) {
-            console.log("DW VS applyUserChange1")
             let recTypesMatch = this.getRecTypeId(viewRec) == recTypeId;
             recTypesMatch = true;// TODO resolve this
             if (recTypesMatch && this.fieldChangeAllowed(viewRec, fieldName)) {
-                console.log("DW VS applyUserChange2")
                 if (this.userChangedField(viewRec, fieldName, value)) {
-                    console.log("DW VS applyUserChange3")
                     changed = true;
                     this.viewRecManager.fieldWasChanged(viewRec, fieldName, method);
 

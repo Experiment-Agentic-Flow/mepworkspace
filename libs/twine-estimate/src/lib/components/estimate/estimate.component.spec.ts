@@ -52,8 +52,8 @@ describe('EstimateComponent', () => {
       getById(id: string) { return of({ id: id }); }
     }
     const estimateItemServiceStub =<any>{
-      // Just return undefined, but UI MUST handle it properly
-      getById(id: string) { return of(undefined); }
+      // IF return undefined, UI MUST handle it properly
+      getById(id: string) { return of({auditList: []}); }
     }
 
     const appConfigFacadeStub = {
