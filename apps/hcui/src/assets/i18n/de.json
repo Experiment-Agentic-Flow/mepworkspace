@@ -9,6 +9,7 @@
   "labor": "Arbeit",
   "start": "Anfang",
   "continue": "Fortsetzen",
+  "ok": "Ok",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -602,5 +603,8 @@
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",
     "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }

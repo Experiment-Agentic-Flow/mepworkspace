@@ -46,6 +46,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   translationEstimates: any;
   localizationLanguage = "en-US";
+  is12HrsFormat: boolean = true;
 
   region: Region;
 
@@ -132,6 +133,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }));
 
     this.localizationLanguage = translocoService.getActiveLang();
+    this.is12HrsFormat = new Intl.DateTimeFormat(this.localizationLanguage).resolvedOptions().hour12;
   }
 
   ngOnInit() {
