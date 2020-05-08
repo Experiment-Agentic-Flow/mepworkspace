@@ -245,6 +245,14 @@ export class AppPage {
     return element.all(by.className('dx-list-group-header'));
   }
 
+  getListOfLoadingScreenContainer() {
+    return element.all(by.className('loading-container'));
+  }
+
+  getListOfLoadingScreenOnFilters() {
+    return element.all(by.className('filter-loading-screen-container'));
+  }
+
   getSelectBoxSelectedValueCategories() {
     return this.getSelectBoxes()
       .get(0)
@@ -293,6 +301,10 @@ export class AppPage {
 
   getAlert() {
     return element(by.className('alert'));
+  }
+
+  getErrorBorder() {
+    return element(by.className('error')).getCssValue('border');
   }
 
   getResetFiltersButton() {
