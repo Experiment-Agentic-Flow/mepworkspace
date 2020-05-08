@@ -1,5 +1,5 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { EstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto } from '../../models/dto/estimate';
 import { EstimateError } from '../../models/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
@@ -15,8 +15,8 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 
 export interface EstimatesState {
-  list: EstimateDto[]; // list of Estimates; analogous to a sql normalized table
-  selectedEstimate?: EstimateDto; // which Estimates record has been selected
+  list: MEPEstimateDto[]; // list of Estimates; analogous to a sql normalized table
+  selectedEstimate?: MEPEstimateDto; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
   error?: EstimateError; // last none error (if any)
   deletedEstimateId?: string;
