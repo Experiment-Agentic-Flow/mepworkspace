@@ -388,6 +388,7 @@ describe('Product Selector', () => {
 
     it('Test if "Search pumps" label is displayed', async () => {
       const searchLabel = page.getFiltersLabel(0);
+      console.log(searchLabel);
       await browserWaitHelper.verifyElementVisibility(searchLabel);
     });
 
