@@ -1,13 +1,14 @@
 export class StopWatch {
   // Prefer begin/end to start/stop avoiding st
-  begin() { 
+  begin(mark: string) { 
+    this.mark = mark;
     this.timeStart = Date.now();
+    StopWatch.logWithTime(new Date(this.timeStart), `Begin ${this.mark}`);
   }
 
-  end(message: string) { 
+  end() { 
     this.timeEnd = Date.now();
-    this.now = new Date(this.timeEnd);
-    StopWatch.logWithTime(this.now, `${message}, time used: ${this.timeEnd - this.timeStart} ms`);
+    StopWatch.logWithTime(new Date(this.timeEnd), `End ${this.mark}, time used: ${this.timeEnd - this.timeStart} ms`);
   }
 
   static log(message: string)  {
@@ -36,5 +37,5 @@ export class StopWatch {
 
   private timeStart: number;
   private timeEnd: number;
-  private now: Date;
+  private mark: string;
 }
