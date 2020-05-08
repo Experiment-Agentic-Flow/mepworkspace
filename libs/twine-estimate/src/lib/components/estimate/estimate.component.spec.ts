@@ -33,42 +33,33 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { EstimateItemService } from 'libs/twine-persist/src/lib/estimate-items/services/estimate-items.service';
 
-describe('EstimateComponent', () => {
+fdescribe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
 
   beforeEach(async(() => {
 
     // TODO: Double check these 5
-    const wbsTypeServiceStub =<any>{
-      get([]) {
-        return of({ items: undefined });
-      }
+    /*const wbsTypeServiceStub =<any>{
+      get() { return of([]); }
     }
-
     const wbsServiceStub =<any>{
-      get([]) {
-        return of({ items: undefined });
-      }
+      get() { return of([]); }
     }
-
     const costtypeServiceStub =<any>{
-      getAllCostTypes() {
-        return of({ items: undefined });
-      }
+      getAllCostTypes() { return of([]); }
     }
 
     const estimateServiceStub =<any>{
       getById(id: string) {
-        return of({ id: id })
+        return of({ id: id, name: 'name' })
       }
     }
-
     const estimateItemServiceStub =<any>{
       getById(id: string) {
         return of([])
       }
-    }
+    }*/
 
     const appConfigFacadeStub = {
       setNavMenuExpand() { }
@@ -194,11 +185,11 @@ describe('EstimateComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
-        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        /*{ provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
-        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
+        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub }*/
       ]
     }).compileComponents();
   }));

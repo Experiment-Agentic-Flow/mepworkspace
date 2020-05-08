@@ -90,12 +90,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly estimatesFacade: EstimatesFacade,
     private readonly estimateItemsFacade: EstimateItemsFacade,
     private readonly systemWbsFacade: SystemwbsesFacade,
-    private readonly wbsItemsFacade: WbsItemsFacade,
+    private readonly wbsItemsFacade: WbsItemsFacade/*,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
     private readonly systemWbsService: WbsTypeService,
-    private readonly wbsItemsService: WbsService) {
+    private readonly wbsItemsService: WbsService*/) {
     //this.viewState.initialize(this.flexGrid)
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
@@ -137,7 +137,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     watch.end('initialize');
   }
 
-  ngOnInit() {
+  /*ngOnInitNew() {
     this.route.params
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((params: Params) => {
@@ -175,7 +175,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.estimateItemsFacade.selectEstimateItems(estimateId);
       });
       this.appconfigFacade.setNavMenuExpand(false);
-  }
+  }*/
 
   private eiLoaded(result: any) {
     if (result) {
@@ -201,7 +201,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnInitOld() {
+  ngOnInit() {
     this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(mepEstimateServiceEstimateDto => {
       if (mepEstimateServiceEstimateDto) {
         this.estimate = new Estimate(mepEstimateServiceEstimateDto.id, mepEstimateServiceEstimateDto.name);
@@ -299,14 +299,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.unsubscribe.next();
-    this.unsubscribe.complete();
     this.estimatesFacade.clearEstimatesState();
     this.estimateItemsFacade.clearEstimateItemsState();
     this.costtypefacade.clearCostType();
     this.systemWbsFacade.clearSystemwbsesState();
     this.systemWbsFacade.clearSelectedWbsTypes();
     this.wbsItemsFacade.clearWbsItemsState();
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   ngAfterViewInit(): void {
