@@ -1,6 +1,6 @@
 // TODO: Move them to persist/vm?
 // Estimate View/input
-export class EstimateDto {
+export class MEPEstimateDto {
     static constraints = {
         name: { minLength: 1, maxLength: 256 },
         size: { maxLength: 18 }
@@ -21,7 +21,7 @@ export class EstimateDto {
     // TODO: Project size and unit for above?
 }
 
-export class CreateEstimateDto {
+export class CreateMEPEstimateDto {
     customPayload: string;
 
     constructor(
