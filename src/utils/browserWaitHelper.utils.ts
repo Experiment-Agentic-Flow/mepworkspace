@@ -5,7 +5,7 @@
 import { browser, protractor, ElementFinder } from 'protractor';
 
 export class BrowserWaitHelper {
-  readonly timeout = 500000;
+  readonly timeout = 10000;
   readonly EC = protractor.ExpectedConditions;
 
   async verifyElementPresence(element: ElementFinder) {
