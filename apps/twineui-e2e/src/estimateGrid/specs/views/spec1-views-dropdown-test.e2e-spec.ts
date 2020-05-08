@@ -22,7 +22,7 @@ describe("Views Dropdown", () => {
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Takeoff view should be the default view", async () => {
@@ -33,7 +33,8 @@ describe("Views Dropdown", () => {
     expect(await estimateGridPage.getGridColumnHeaders()).toEqual(jsonEstimateGridData.defaultColumns.takeoffView)
   });
 
-  it("Test03 - Clicking the available views combobox shows up the available views list", async () => { 
+  it("Test03 - Clicking the available views combobox shows up the available views list", async () => {
+    await estimateGridPage.zoomIn();
     await estimateGridPage.clickAvailableViewsCombobox();
     expect(await estimateGridPage.isAvailableViewsDropdownListDisplayed()).toBe(true);
   });
@@ -47,7 +48,7 @@ describe("Views Dropdown", () => {
   });
 
   it("Test06 - The user should be able to drop the twine views down by clicking the expand/collapse icon", async () => {
-    await estimateGridPage.clickTwineViewsExpandCollapseIcon();
+    await estimateGridPage.expandTwineViews();
     expect(await estimateGridPage.isTwineViewsExpanded()).toBe(true);
   });
 
@@ -64,7 +65,7 @@ describe("Views Dropdown", () => {
   });
 
   it("Test10 - The user should be able to collapse the twine views by clicking the expand/collapse icon", async () => {
-    await estimateGridPage.clickTwineViewsExpandCollapseIcon();
+    await estimateGridPage.collapseTwineViews();
     expect(await estimateGridPage.isTwineViewsCollapsed()).toBe(true);
   });
 

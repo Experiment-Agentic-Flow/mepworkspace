@@ -152,8 +152,20 @@ export class EstimateGridPage {
     return EstimateGridGlobals.availableTwineViews;
   };
 
-  public async clickTwineViewsExpandCollapseIcon() {
-    await this.expandCollapseIconTwineViews.click();
+  public async expandTwineViews() {
+    const result = await this.expandCollapseIconTwineViews.getAttribute("class");
+
+    if (result === "ticons ticons-chevron_right") {
+      await this.expandCollapseIconTwineViews.click();
+    }
+  };
+
+  public async collapseTwineViews() {
+    const result = await this.expandCollapseIconTwineViews.getAttribute("class");
+
+    if (result === "ticons ticons-chevron_down") {
+      await this.expandCollapseIconTwineViews.click();
+    }
   };
 
   public async isTwineViewsCollapsed(): Promise<boolean> {
@@ -200,6 +212,12 @@ export class EstimateGridPage {
     });
   };
 
+  public async zoomIn() {
+    await browser.executeScript("document.body.style.zoom='100%'").then(() => {
+      browser.waitForAngular();
+    });
+  };
+
   public async getGridColumnHeaders(): Promise<string[]> {
     const arr = await [];
     await this.zoomOut();
@@ -209,6 +227,16 @@ export class EstimateGridPage {
     });
     await console.log(arr);
     return await arr;
+  };
+
+  public async selectATwineView(viewToBeSelected: string) {
+    await this.clickAvailableViewsCombobox();
+    await this.expandTwineViews();
+    await this.twineViewsOptions.filter(async (view) => {
+      const twineView = await view.getText();
+      return await twineView === viewToBeSelected;
+    }).click();
+    await browser.sleep(2000);
   };
 
   public async selectAnyOfTheSystemViewsFromAvailableViewsComboboxList(indexNumber: number) {

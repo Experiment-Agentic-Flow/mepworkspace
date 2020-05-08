@@ -20,10 +20,16 @@ describe("All Details View", () => {
   });
 
   afterAll(async () => {
+    await estimateGridPage.zoomIn();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - The user should be able to select Labor from the available views dropdown", async () => {
+  it("Test01 - The user should be able to select All Details from the available views dropdown", async () => {
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[1]);
+    expect(await estimateGridPage.getAvailableViewsComboboxSelectedValue()).toBe(jsonEstimateGridData.availableViews.twineViews[1]);
+  });
 
+  it("Test02 - Make sure that the appropriate columns are displayed when the user is in All Details view", async () => {
+    expect(await estimateGridPage.getGridColumnHeaders()).toEqual(jsonEstimateGridData.defaultColumns.allDetailsView);
   });
 });
