@@ -61,6 +61,9 @@ export class ContentDataService {
   private isSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isSearchingStatus$ = this.isSearching.asObservable();
 
+  private isPageResetOnSearch: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isPageResetOnSearch$ = this.isPageResetOnSearch.asObservable();
+
   setIsSearchingStatus(status: boolean) {
     this.isSearching.next(status);
   }
@@ -109,6 +112,10 @@ export class ContentDataService {
 
   setNoDataGridText(text: string) {
     this.noDataGridTextSource.next(text);
+  }
+
+  resetPageOnSearch(status: boolean) {
+    this.isPageResetOnSearch.next(status);
   }
 
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
