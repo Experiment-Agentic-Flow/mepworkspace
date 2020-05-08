@@ -300,7 +300,7 @@ export class Transition {
     }
 
     public getColumnDisplayCategories(): DisplayCategory[] {
-      let cats = EstimateFieldsLoader.categorizeEstimateItemColumns(this.allFields, this.costTypeDtos);
+      let cats = EstimateItem.categorizeEstimateItemColumns(this.allFields, this.costTypeDtos);
       return cats;
     }
 
