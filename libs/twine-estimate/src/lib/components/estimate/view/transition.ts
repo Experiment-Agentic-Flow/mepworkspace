@@ -135,7 +135,7 @@ export class Transition {
             let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
-            if (ct.costTypeFlags & CostTypeFlags.QuantityIsTotalizable)
+            if ((ct.costTypeFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0)
                 fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
         });
 
@@ -292,11 +292,7 @@ export class Transition {
             try {
                 this.costTypeDtos.forEach(ct => {
                     let costType = new CostType(this.estimate.id, ct.id, ct.name, ct.code);
-                    costType.defaultObjectKeys().forEach(key => {
-                        if (costType[key] == undefined && ct[key] != undefined)
-                            costType[key] = ct[key];
-                    });
-
+                    costType.fromDto(ct);
                     costTypes.push(costType);
 
                 });
