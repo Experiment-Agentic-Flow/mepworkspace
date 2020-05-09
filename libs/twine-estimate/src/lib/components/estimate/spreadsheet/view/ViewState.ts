@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { CellRange,  FlexGrid, FormatItemEventArgs, CellRangeEventArgs } from "@grapecity/wijmo.grid";
+import { CellRange,  FlexGrid, Column, CellRangeEventArgs } from "@grapecity/wijmo.grid";
 import { FieldInfo } from "../field/FieldInfo";
 import { LocaleFormats } from "../util/Region";
 import { ViewTable } from "./ViewTable";
@@ -1013,7 +1013,7 @@ export class ViewState {
 
     // this is from user interation with the grid control, so the changes were made and
     // we just need to apply those changes to the ViewInfo
-    gridColumnsWereResized(gridColumns: ColumnInfo[]): void {
+    gridColumnsWereResized(gridColumns: Column[]): void {
         let changed = false;
         for (let ix = 0; ix < gridColumns.length; ++ix) {
             let newWidth = gridColumns[ix].width;
