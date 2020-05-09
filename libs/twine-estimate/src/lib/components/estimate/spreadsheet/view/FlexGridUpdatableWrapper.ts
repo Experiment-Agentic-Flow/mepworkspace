@@ -31,18 +31,18 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                 this._viewState.gridColumnsWereReordered(this.columns);
             })
         
+            _flexGrid.resizedColumn.addHandler(
+                (s: FlexGrid, e: CellRangeEventArgs) => {
+                      this.reloadColumnsFromGrid();
+                      this._viewState.gridColumnsWereResized(this.columns);
+                  });
+                  
             _flexGrid.selectionChanging.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
                     let rowIndex = e.row;
                     let row = s.rows[rowIndex];
                     if (row && ViewRow.isDummyRow(row))
                         e.cancel = true;
-                });
-
-            _flexGrid.resizedColumn.addHandler(
-              (s: FlexGrid, e: CellRangeEventArgs) => {
-                    this.reloadColumnsFromGrid();
-                    this._viewState.gridColumnsWereResized(this.columns);
                 });
           
             _flexGrid.formatItem.addHandler(
