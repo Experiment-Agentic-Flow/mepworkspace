@@ -28,13 +28,13 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         
             _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
                 this.reloadColumnsFromGrid();
-                this._viewState.gridColumnsWereReordered(this.columns);
+                this._viewState.getViewInfo().gridColumnsWereReordered(this.columns);
             })
         
             _flexGrid.resizedColumn.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
                     this.reloadColumnsFromGrid();
-                    this._viewState.gridColumnsWereResized([this._flexGrid.columns[e.col]]);
+                    this._viewState.getViewInfo().gridColumnsWereResized([this._flexGrid.columns[e.col]]);
                   });
                   
             _flexGrid.selectionChanging.addHandler(
