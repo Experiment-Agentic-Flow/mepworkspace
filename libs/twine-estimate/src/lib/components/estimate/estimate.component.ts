@@ -59,7 +59,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private viewIdSep = ".";
   public transition: Transition;
 
-  estimateviews: EstimateView[] = [
+  estimateViews: EstimateView[] = [
     // new EstimateView(Views.TakeOffView, 'Takeoff'),
     // new EstimateView(Views.LaborView, 'Labor'),
     // new EstimateView(Views.AllDetailsView, 'Unit Prices'),
@@ -125,7 +125,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (vi.key == ViewInfoKeys.ItemTakeoff)
         this.selectedEstimateView = viewId;
 
-      this.estimateviews.push(estimateview);
+      this.estimateViews.push(estimateview);
     });
 
     // simulate user change of the view
@@ -333,7 +333,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   changeView(value) {
     this.selectedEstimateView = value;
     if (value) {
-      let view = this.estimateviews.firstOrDefault(ev => ev.viewId == value);
+      let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
       let parts = view.viewId.split(this.viewIdSep);
       let type: ViewInfoType = ViewInfoType.TrimbleSupplied;
       if (parts.length > 1)
