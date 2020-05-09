@@ -33,8 +33,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         
             _flexGrid.resizedColumn.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
-                      this.reloadColumnsFromGrid();
-                      this._viewState.gridColumnsWereResized(this.columns);
+                    this.reloadColumnsFromGrid();
+                    this._viewState.gridColumnsWereResized([this._flexGrid.columns[e.col]]);
                   });
                   
             _flexGrid.selectionChanging.addHandler(
@@ -160,8 +160,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         let columns = new Array<ColumnInfo>();
         wijmoColumns.forEach(wjColumn => {
             let match = this._columns.firstOrDefault(vc => vc.fieldName == wjColumn.name);
-            if (match)
-                columns.push(match)
+            if (match) {
+                match.width = wjColumn.width;
+                columns.push(match);
+            }
         });
 
         this._columns = columns;
