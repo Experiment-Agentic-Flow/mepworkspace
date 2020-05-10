@@ -69,6 +69,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
                     this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
                     // TODO: Hook up w/ facade/svc to update here? Old TWINE uses UpdateToEstimate for update operation
+                    // DVR: NO, do not hook up to facade here
                 });
 
             _flexGrid.beginningEdit.addHandler(
@@ -149,6 +150,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
     invalidate(fullUpdate?: boolean): void {
         this._flexGrid.invalidate(fullUpdate);
+    }
+
+    isGroupRow(row: ViewRow) {
+        return row instanceof ViewGroupRow;
     }
 
     // this must be called when the grid columns are changed outside of
