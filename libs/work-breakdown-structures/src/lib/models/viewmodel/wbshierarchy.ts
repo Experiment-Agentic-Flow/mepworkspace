@@ -1,7 +1,7 @@
-import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
-import { WbsHierarchyDto  } from "apps/twineui/src/app/dto/wbshierarchy";
+import { WbsType } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { WbsHierarchyDto  } from "libs/twine-persist/src/lib/models/dto/wbshierarchy";
 
-export class WbsHierarchyVM {
+export class WbsHierarchy {
     id: string;
     code: string;
     name: string;
@@ -14,8 +14,8 @@ export class WbsHierarchyVM {
 
     wbsTypes: WbsType[];
 
-    static fromDto(dto: WbsHierarchyDto): WbsHierarchyVM {
-        const vm = new WbsHierarchyVM();
+    static fromDto(dto: WbsHierarchyDto): WbsHierarchy {
+        const vm = new WbsHierarchy();
 
         vm.id = dto.id;
         vm.code = dto.code;
@@ -26,14 +26,14 @@ export class WbsHierarchyVM {
     }
 
     // create WbsHierarchies from wbsTypes
-    static getHierarchiesFromWbsTypes(systemWbsTypes: WbsType[]): WbsHierarchyVM[] {
+    static getHierarchiesFromWbsTypes(systemWbsTypes: WbsType[]): WbsHierarchy[] {
         let wbsHierarchies = [];
         const set = new Set(systemWbsTypes.map (wt => wt.rootWorkBreakDownTypeId));
         const uniqueIds = Array.from(set);            
         uniqueIds.forEach(id => {
             let wbsTypeSet = systemWbsTypes.filter(wt => wt.rootWorkBreakDownTypeId == id);
             if (wbsTypeSet.length > 1) {
-                let wbsHierarchy = new WbsHierarchyVM();
+                let wbsHierarchy = new WbsHierarchy();
                 wbsHierarchy.id = id;
                 
                 wbsTypeSet.forEach(wt => {

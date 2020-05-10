@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
-import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
+import { CostType as CostTypeVM } from '../../models/viewmodel/costtype';
 import 'rxjs/add/operator/map';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from 'libs/twine-persist/src/lib/models/dto/costtype';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { EditingCostTypeRow } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 import { TranslocoService } from '@ngneat/transloco';

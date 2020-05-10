@@ -6,21 +6,21 @@ import { TestHelper } from "../../../../test/TestHelper"
 
 import { TwineCommonModule } from "../../../common/twine-common.module";
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
 import { CostLibrarySettingsComponent } from "./cost-library-settings.component"
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
 import { BsSimpleModalComponent } from "../../../common/modals/bs-simple-modal.component"
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
 import { of } from 'rxjs';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { SimpleChange } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
-import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
+import { CostCenterDto } from 'libs/twine-persist/src/lib/models/dto/costcenter';
 import { HttpErrorResponse } from '@angular/common/http';
 
 describe(CostLibrarySettingsComponent.name, () => {

@@ -1,8 +1,8 @@
 import { Component, Input, SimpleChanges, EventEmitter, Output } from "@angular/core"
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
-import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
+import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 import { Subject, Subscription } from "rxjs";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { JsonPatch } from "libs/twine-persist/src/lib/CrudService";

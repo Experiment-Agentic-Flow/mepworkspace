@@ -3,17 +3,17 @@ import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 // TODO: Add common to paths
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-import { LibraryDto } from "apps/twineui/src/app/dto/library";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { CostVM } from "apps/twineui/src/app/viewModel/cost";
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+import { LibraryDataDto } from "libs/twine-persist/src/lib/models/dto/librarydata";
+import { LibraryDto } from "libs/twine-persist/src/lib/models/dto/library";
+import { CostCenterDto } from "libs/twine-persist/src/lib/models/dto/costcenter";
+import { Cost as CostVM } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
+import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
+import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
@@ -28,11 +28,11 @@ import { forkJoin, throwError } from 'rxjs';
 import { catchError } from "rxjs/operators";
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsDto } from 'libs/twine-persist/src/lib/models/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
-import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { ItemFieldNames } from 'libs/twine-persist/src/lib/models/dto/item';
+import { UnitDto } from "libs/twine-persist/src/lib/models/dto/unit-dto";
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 import { TranslocoService } from '@ngneat/transloco';
 
