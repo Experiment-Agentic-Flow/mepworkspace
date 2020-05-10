@@ -1024,41 +1024,13 @@ export class ViewState {
     // this is from user interation with the grid control, so the changes were made and
     // we just need to apply those changes to the ViewInfo
     gridColumnsWereReordered(gridColumns: ColumnInfo[]) {
-        let changed = false;
-        let newOrder: ViewColumnInfo[] = []; 
-        gridColumns.forEach(gridColumn => {
-            let match = this._viewInfo.columns.firstOrDefault(c => c.fieldName == gridColumn.fieldName);
-            if (match) {
-                newOrder.push(match);
-            }
-        });
-        
-        for (let ix = 0; ix < newOrder.length; ++ix) {
-            if (this._viewInfo.columns[ix].fieldName != newOrder[ix].fieldName)
-                changed = true;
-        }
-
-        this._viewInfo.columns = newOrder;
-        
-        if (changed)
-            this._viewInfo.changedByUser = true;
-
+      this.viewStateColumns.reorderColumns(gridColumns);
     }
 
     // this is from user interation with the grid control, so the changes were made and
     // we just need to apply those changes to the ViewInfo
     gridColumnsWereResized(gridColumns: ColumnInfo[]): void {
-        let changed = false;
-        for (let ix = 0; ix < gridColumns.length; ++ix) {
-            let newWidth = gridColumns[ix].width;
-            if (this._viewInfo.columns[ix].width != newWidth) {
-                this._viewInfo.columns[ix].width = newWidth;
-                changed = true;
-            }
-        }
-        
-        if (changed)
-            this._viewInfo.changedByUser = true;  
+        this.viewStateColumns.resizeColumns(gridColumns); 
     }
    
     invokeColumnInsert(colIndex: number, toTheRight: boolean) {
