@@ -11,14 +11,14 @@ import { WbsComponent } from './wbs.component';
 import { TwineCommonModule, TextInputComponent, SidePanelComponent } from '@hcworkspace/twine-libraries';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
+import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { EditingWbsRow } from '../../models/wbs-model';
 import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/models/dto/wbstype';
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {

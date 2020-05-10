@@ -43,8 +43,8 @@ import { EstimateItemService } from 'libs/twine-persist/src/lib/estimate-items/s
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsDto } from 'libs/twine-persist/src/lib/models/dto/wbs';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/models/dto/wbstype';
 import { DevConfig } from './spreadsheet/util/dev-config';
 
 // = Old TWINE's PageComponent

@@ -1,16 +1,16 @@
 // TODO: Rename file to reflect VM
-import { ItemVM } from "./item";
-import { WbsTypeVM } from "./wbstype";
-import { WbsHierarchyVM as WbsHierarchy } from "./wbshierarchy";
-import { CostCenterVM } from "./costcenter";
-import { CostTypeVM } from "./costtype";
-import { WbsVM } from "./wbs";
-import { LibraryDataDto } from "../dto/librarydata";
-import { ItemDto } from "../dto/item";
-import { CostTypeDto } from "../dto/costtype";
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { Item as ItemVM } from "./item";
+import { WbsType as WbsTypeVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { WbsHierarchy } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbshierarchy";
+import { CostCenter as CostCenterVM } from "./costcenter";
+import { CostType as CostTypeVM } from "./costtype";
+import { Wbs as WbsVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { LibraryDataDto } from "../../../../../twine-persist/src/lib/models/dto/librarydata";
+import { ItemDto } from "../../../../../twine-persist/src/lib/models/dto/item";
+import { CostTypeDto } from "../../../../../twine-persist/src/lib/models/dto/costtype";
+import { UnitDto } from "libs/twine-persist/src/lib/models/dto/unit-dto";
 
-export class LibraryDataVM {
+export class LibraryData {
   id: string;
   name: string;
   notes: string;
@@ -63,9 +63,9 @@ export class LibraryDataVM {
     systemWbsTypes: WbsTypeVM[],
     systemWbses: WbsVM[],
     systemCostTypes: CostTypeVM[],
-    units: UnitDto[]): LibraryDataVM {
+    units: UnitDto[]): LibraryData {
 
-    const vm = new LibraryDataVM();
+    const vm = new LibraryData();
     vm.units = units;
 
     vm.id = dto.id;

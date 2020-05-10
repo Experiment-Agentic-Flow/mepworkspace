@@ -1,5 +1,5 @@
 import { UnitsystemsAction, UnitsystemsActionTypes } from './unitsystems.actions';
-import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
+import { UnitSystemDto } from 'libs/twine-persist/src/lib/models/dto/unitsystem';
 
 export const UNITSYSTEMS_FEATURE_KEY = 'unitsystems';
 

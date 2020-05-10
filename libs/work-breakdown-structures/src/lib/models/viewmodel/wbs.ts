@@ -1,12 +1,12 @@
-import { WbsTypeVM } from './wbstype';
-import { WbsDto } from '../dto/wbs';
+import { WbsType as WbsTypeVM } from './wbstype';
+import { WbsDto } from '../../../../../twine-persist/src/lib/models/dto/wbs';
 import { WbsEntity } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 
-export class WbsVM {
+export class Wbs {
   id: string;
   libraryId: string;
   code: string;
@@ -14,7 +14,7 @@ export class WbsVM {
   quantity: string;
   unit: string;
   parentWorkBreakDownId: string;
-  parent: WbsVM;
+  parent: Wbs;
   wbsType: WbsTypeVM;
   workBreakDownTypeId: string;
   lastModified: Date;
@@ -48,7 +48,7 @@ export class WbsVM {
   }
 
   static fromDto(dto: WbsDto, systemWbsTypes: WbsTypeVM[]) {
-    let vm = new WbsVM();
+    let vm = new Wbs();
 
     Object.assign(vm, dto);
 
@@ -58,7 +58,7 @@ export class WbsVM {
     return vm;
   }
 
-  static buildHierarchy(wbsTypes: WbsTypeVM[], wbses: WbsVM[]) {
+  static buildHierarchy(wbsTypes: WbsTypeVM[], wbses: Wbs[]) {
     let repositoryWbsItems = {};
     let repositoryWbsTypes = {};
 

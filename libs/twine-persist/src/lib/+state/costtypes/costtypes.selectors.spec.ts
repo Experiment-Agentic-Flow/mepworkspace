@@ -1,6 +1,6 @@
 import { CosttypesState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from 'libs/twine-persist/src/lib/models/dto/costtype';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('Costtypes Selectors', () => {

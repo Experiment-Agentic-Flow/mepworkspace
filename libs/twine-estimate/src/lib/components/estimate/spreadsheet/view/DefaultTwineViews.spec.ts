@@ -4,7 +4,7 @@ import { ViewSortInfo, ViewConditionInfo,  GroupMode } from './ViewInfo';
 import { FieldInfo } from '../field/FieldInfo';
 import { EstimateFieldsLoader } from '../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
-import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { CostType as CostTypeVM } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
 import { ConditionCriteria } from '../field/ConditionInfo';
 import { DataType } from '../field/DataType';
