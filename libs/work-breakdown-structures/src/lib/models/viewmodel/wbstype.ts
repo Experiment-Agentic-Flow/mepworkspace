@@ -1,7 +1,7 @@
 import { Wbs as WbsVM } from './wbs';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { WbsTypeEntity } from '@hcworkspace/twine-persist';
-import { WbsHierarchy } from "../viewModel/wbshierarchy";
+import { WbsHierarchy } from './wbshierarchy';
 
 export class WbsType {
     id: string;
