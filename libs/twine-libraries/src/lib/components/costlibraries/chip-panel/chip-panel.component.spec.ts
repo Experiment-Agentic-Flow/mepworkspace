@@ -73,6 +73,13 @@ describe(ChipPanelComponent.name,
 
       panelService.chipRemoved.emit({ panelId: "3", dataId: '1' });
       expect(component.items.length).toBe(1);
+
+      panelService.chipRenamed.emit({ panelId: "2", dataId: '1', newName: 'newValue' });
+      expect(component.items.length).toBe(1);
+      panelService.chipRenamed.emit({ panelId: "3", dataId: '1', newName: 'newValue' });
+      expect(panelService.chipAdded).toBeDefined();
+      expect(component.items.length).toBe(1);
+      expect(component.id).toEqual('3');
     });
 
     it('add', () => {
@@ -142,11 +149,10 @@ describe(ChipPanelComponent.name,
       expect(component.items.length).toBe(3);
     });
 
-    it('chipClicked', () => {
+    it('should select the chip', () => {
       component.config = new InputChipConfig(false);
       let obj = new ChipItem('1', 'west', component.config);
       component.items.push(obj);
-      component.items.push(obj)
       let obj1 = new ChipItem('2', 'east', component.config);
       component.items.push(obj1);
       component.onSelect = new EventEmitter();
@@ -156,6 +162,36 @@ describe(ChipPanelComponent.name,
       fixture.detectChanges();
       expect(spy).toHaveBeenCalled()
       expect(component.items[1].isSelected).toBeTruthy();
+    })
+
+    it('chip selection', () => {
+      component.multiple = true;
+      component.config = new InputChipConfig(false);
+      let obj = new ChipItem('1', 'west', component.config);
+      component.items.push(obj);
+      let obj1 = new ChipItem('2', 'east', component.config);
+      component.items.push(obj1);
+      component.onSelect = new EventEmitter();
+      const spy = spyOn(component.onSelect, 'next')
+      component.chipClicked([component.items[1].id, { shiftKey: true } as MouseEvent]);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled()
+      expect(component.items[1].isSelected).toBe(true);
+    })
+
+    it('else part with chip selection', () => {
+      component.config = new InputChipConfig(false);
+      let obj = new ChipItem('1', 'west', component.config);
+      component.items.push(obj);
+      let obj1 = new ChipItem('2', 'east', component.config);
+      obj1.isSelected = true;
+      component.items.push(obj1);
+      component.onSelect = new EventEmitter();
+      const spy = spyOn(component.onSelect, 'next')
+      component.multiple = true;
+      component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
+      expect(spy).toHaveBeenCalled();
+      expect(component.items[1].isSelected).toBe(false);
     })
 
     it('ngOnChanges', () => {
@@ -268,3 +304,6 @@ describe(ChipPanelComponent.name,
     //             searchProvider.setItems(myWbses);
     //         }
   });
+
+
+  

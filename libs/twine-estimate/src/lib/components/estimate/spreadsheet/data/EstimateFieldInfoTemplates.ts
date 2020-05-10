@@ -15,7 +15,7 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { CostDto as CostItemDto } from 'apps/twineui/src/app/dto/cost';
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
-import { KnownCategory } from 'libs/twine-estimate/src/lib/models/estimate-model';
+
 
 // just to deal with a problem that shows up a run-time
 // class FieldHelper {
@@ -42,7 +42,7 @@ enum DefaultFormat {
 
 enum DefaultWidth {
     description = 400,
-    itemCode = 80,
+    itemCode = 120,
 
     // This is sized also so columns labels with  "Subcontractor" won't clip to "Subcontracto" :)
     number = 110,
@@ -69,6 +69,7 @@ export class EstimateFieldInfoTemplates {
         { fieldDisplayName: "Parent Id", fieldName: EstimateItem.nameof("parentItemId"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.id, align: "left", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false,iconValueMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined },
         { fieldDisplayName: "Formula Id", fieldName: EstimateItem.nameof("formulaId"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.id, align: "left", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, iconValueMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined },
 
+        { fieldDisplayName: "Takeoff Order", fieldName: EstimateItem.nameof("order"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", templateTableTypeId: "", templateTestProperty: "", readOnly: true, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
         { fieldDisplayName: "Takeoff Quantity", fieldName: EstimateItem.nameof("takeoffQuantity"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.takeoffQuantity, width: DefaultWidth.number, align: "right", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
         { fieldDisplayName: "Takeoff Unit", fieldName: EstimateItem.nameof("takeoffUnit"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "center", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.UnitComboBox, minLengthOrValue: EstimateItemDto.constraints.takeOffUnit.minLength, maxLengthOrValue: EstimateItemDto.constraints.takeOffUnit.maxLength, iconValueMap: undefined },
         { fieldDisplayName: "Description", fieldName: EstimateItem.nameof("description"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.description, align: "left", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: EstimateItemDto.constraints.description.minLength, maxLengthOrValue: EstimateItemDto.constraints.description.maxLength, iconValueMap: undefined },

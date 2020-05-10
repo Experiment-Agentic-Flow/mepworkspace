@@ -36,7 +36,10 @@ export class DefaultViewRecManager implements ViewRecManager {
         this._viewRecs = viewRecs;
     }
 
-
+    public get orderFieldName(): string {
+        return undefined;
+    }
+  
     createBlankItem(recTypeId: string, pseudo: boolean): ViewRec | undefined {
         return undefined;
     }

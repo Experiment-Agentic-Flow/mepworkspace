@@ -39,7 +39,8 @@ describe('SearchComponent', () => {
     setIsSearchingStatus() {},
     showNoItemDetails() {
       return of();
-    }
+    },
+    resetPageOnSearch() {}
   };
 
   const contentDataFacade: ContentDataFacade = <any>{
@@ -130,6 +131,7 @@ describe('SearchComponent', () => {
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const showNoItemDetailsSpy = spyOn(service, 'showNoItemDetails');
+    const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
 
     component.resetForm();
 
@@ -143,6 +145,7 @@ describe('SearchComponent', () => {
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
     expect(showNoItemDetailsSpy).toHaveBeenCalledWith(false);
     expect(spy).toHaveBeenCalled();
+    expect(resetPageOnSearchSpy).toHaveBeenCalledWith(true);
   });
 
   it('should clear content data results in the grid', () => {
@@ -178,15 +181,17 @@ describe('SearchComponent', () => {
     expect(noDataGridTextSpy).toHaveBeenCalledWith('');
   });
 
-  it('should call showGridSpinner and setIsSearchingStatus with true when onSearch is called', () => {
+  it('should call showGridSpinner, setIsSearchingStatus and resetPageOnSearchSpy with true when onSearch is called', () => {
     const service = TestBed.get(ContentDataService);
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
 
     component.onSearch();
 
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
     expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(true);
+    expect(resetPageOnSearchSpy).toHaveBeenCalledWith(true);
   });
 
   it('should call showItemDetails, showDetailsSpinner and showNoItemDetails with false when onSearch is called', () => {
@@ -235,5 +240,49 @@ describe('SearchComponent', () => {
     component.triggerClickOnSearchBtn();
 
     expect(searcBtnClickSpy).toHaveBeenCalled();
+  });
+
+  it('should set searchItem.searchTerm when an item is searched', () => {
+    const itemToSearch = 'pipe';
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'onItemToSearch$').and.returnValue(of(itemToSearch));
+
+    fixture = TestBed.createComponent(SearchComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.searchItem.searchTerm).toEqual(itemToSearch);
+  });
+
+  it('should focus search window when an item is searched', (done) => {
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'searchItemStatus$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(SearchComponent);
+    component = fixture.componentInstance;
+    component.searchTermTextBoxInstance = <any>{ instance: { focus() {} } };
+    const focusSpy = spyOn(component.searchTermTextBoxInstance.instance, 'focus');
+    fixture.detectChanges();
+
+    setTimeout(() => {
+      expect(focusSpy).toHaveBeenCalled();
+      done();
+    }, 1000);
+  });
+
+  it('should not focus search window when an item is not searched', (done) => {
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'searchItemStatus$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(SearchComponent);
+    component = fixture.componentInstance;
+    component.searchTermTextBoxInstance = <any>{ instance: { focus() {} } };
+    const focusSpy = spyOn(component.searchTermTextBoxInstance.instance, 'focus');
+    fixture.detectChanges();
+
+    setTimeout(() => {
+      expect(focusSpy).not.toHaveBeenCalled();
+      done();
+    }, 1000);
   });
 });

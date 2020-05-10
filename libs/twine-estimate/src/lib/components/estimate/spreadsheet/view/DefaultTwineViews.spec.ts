@@ -64,7 +64,7 @@ describe('DefaultTwineViews', () => {
         let costType = laborCostType;
         let columnNames: string[] = [
             EstimateItem.composeWbsItemFieldName(keyWbsType, CostItem.nameof("code")),
-            //EstimateItem.nameof("code"),
+            EstimateItem.nameof("code"),
             EstimateItem.nameof("description"),
             EstimateItem.nameof("takeoffQuantity"),
             EstimateItem.nameof("takeoffUnit"),

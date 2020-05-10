@@ -8,7 +8,7 @@ import { ColumnInfo } from '../field/ColumnInfo';
 import { Key  } from '@grapecity/wijmo'
 import { FormatItemEventArgs, CellEditEndingEventArgs , CellRangeEventArgs, Column as WijmoColumn, FlexGrid, Row as WijmoRow, CellType, GridPanel } from '@grapecity/wijmo.grid'
 import { TwineException } from "../services/TwineException";
-
+import { StopWatch } from './StopWatch';
 import "../common/wijmo/flexgrid/FlexGridExtensions";
 
 export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
@@ -27,7 +27,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         if (_flexGrid) {
         
             _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
-                this._viewState.draggedColumn();
+                this.reloadColumnsFromGrid();
+                this._viewState.gridColumnsWereReordered(this.columns);
             })
         
             _flexGrid.selectionChanging.addHandler(
@@ -36,18 +37,18 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     let row = s.rows[rowIndex];
                     if (row && ViewRow.isDummyRow(row))
                         e.cancel = true;
-                });;
+                });
 
             _flexGrid.resizedColumn.addHandler(
               (s: FlexGrid, e: CellRangeEventArgs) => {
-                  this.reloadColumnsFromGrid();
-                    this._viewState.viewStateColumns.resizedColumns(this._viewState.columns);
-                });;
+                    this.reloadColumnsFromGrid();
+                    this._viewState.gridColumnsWereResized(this.columns);
+                });
           
             _flexGrid.formatItem.addHandler(
                 (s: FlexGrid, e: FormatItemEventArgs) => {
                     this.itemFormatter(this._viewState, e.panel, e.row, e.col, e.cell);
-                });;
+                });
 
             _flexGrid.cellEditEnding.addHandler(
                 (s: FlexGrid, e: CellEditEndingEventArgs) => {
@@ -59,7 +60,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     let cancel = this._viewState.viewStateCellEdit.cellEditEnding(this.lastActiveEditorValue, viewRec, column);
                     if (cancel)
                         e.stayInEditMode = true;  // TODO: figure out how to indicate error to user
-                });;
+                });
         
             _flexGrid.cellEditEnded.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
@@ -67,6 +68,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     const viewRec = s.rows[e.row].dataItem as ViewRec;
 
                     this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
+                    // TODO: Hook up w/ facade/svc to update here? Old TWINE uses UpdateToEstimate for update operation
                 });
 
             _flexGrid.beginningEdit.addHandler(
@@ -151,7 +153,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
     // this must be called when the grid columns are changed outside of
     // our control (for example, when user uses grids native UI to reorder or resize columns)
-    reloadColumnsFromGrid() {
+    private reloadColumnsFromGrid() {
         let wijmoColumns = new Array<WijmoColumn>();
         this._flexGrid.columns.forEach(c => wijmoColumns.push(c));
         this._wijmoColumns = wijmoColumns;
@@ -221,6 +223,13 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     updateRows(rows: Array<WijmoRow>) {
 
         if (rows) {
+            let watch = new StopWatch();
+            watch.begin('FGUW.updateRows');
+            StopWatch.log(`Grid has ${this._flexGrid.rows.length} rows`);
+            if (this._flexGrid.rows.length) {
+                StopWatch.log(`1st row id=${this._flexGrid.rows[0].dataItem.id}`);
+            }
+            
             this._flexGrid.rows.beginUpdate();
             this._flexGrid.rows.clear();
             //rows.forEach((row) => { this._flexGrid.rows.push(row); });
@@ -243,6 +252,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
             }
 
             this._flexGrid.rows.endUpdate();
+            StopWatch.log(`updated ${rows.length} rows`)
+            watch.end();
         }
 
         //this.invalidate(false);
