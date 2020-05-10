@@ -149,7 +149,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     }
 
     invalidate(fullUpdate?: boolean): void {
-        this._flexGrid.invalidate(fullUpdate);
+        if (this._flexGrid)
+            this._flexGrid.invalidate(fullUpdate);
     }
 
     isGroupRow(row: ViewRow) {
@@ -160,7 +161,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     // our control (for example, when user uses grids native UI to reorder or resize columns)
     private reloadColumnsFromGrid() {
         let wijmoColumns = new Array<WijmoColumn>();
-        this._flexGrid.columns.forEach(c => wijmoColumns.push(c));
+        if (this._flexGrid)
+            this._flexGrid.columns.forEach(c => wijmoColumns.push(c));
         this._wijmoColumns = wijmoColumns;
         let columns = new Array<ColumnInfo>();
         wijmoColumns.forEach(wjColumn => {
@@ -227,9 +229,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
     updateRows(rows: Array<WijmoRow>) {
 
-        if (rows) {
+        if (rows && this._flexGrid)  {
             let watch = new StopWatch();
             watch.begin('FGUW.updateRows');
+            
             StopWatch.log(`Grid has ${this._flexGrid.rows.length} rows`);
             if (this._flexGrid.rows.length) {
                 StopWatch.log(`1st row id=${this._flexGrid.rows[0].dataItem.id}`);
@@ -266,7 +269,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
    removeRowsByIndexes(rowIndexes: number[]) {
 
-        if (rowIndexes) {
+        if (rowIndexes && this._flexGrid) {
             rowIndexes = rowIndexes.sort((i1: number, i2: number) => i1 - i2);
             
             this._flexGrid.rows.beginUpdate();
@@ -284,7 +287,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
     updateFooterRow(row: WijmoRow) {
 
-        if (row) {
+        if (row && this._flexGrid) {
             this._flexGrid.columnFooters.rows.beginUpdate();
             this._flexGrid.columnFooters.rows.clear();
             this._flexGrid.columnFooters.rows.push(row);
@@ -293,11 +296,12 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     }    
 
     setFrozenColumns(count: number) {
-        this._flexGrid.frozenColumns = count;
+        if (this._flexGrid)
+            this._flexGrid.frozenColumns = count;
     }
 
     getFrozenColumns(): number {
-        return this._flexGrid.frozenColumns;
+        return this._flexGrid ? this._flexGrid.frozenColumns : 0;
     }
 
     isCurrentGridItem(recTypeId: string, id: string): boolean {
@@ -310,17 +314,24 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     }
 
     get currentItem(): ViewRec {
+        if (!this._flexGrid)
+            return undefined;
+
         return (this._flexGrid.selectedItems == null || this._flexGrid.selectedItems.length === 0)
             ? null
             : this._flexGrid.selectedItems[0];
     }
 
     set currentItem(value: ViewRec) {
-        this._flexGrid.collectionView.currentItem = value;
+        if (this._flexGrid)
+            this._flexGrid.collectionView.currentItem = value;
     }
 
     getSelectedRows(): WijmoRow [] {
         const rows: WijmoRow[] = [];
+        if (!this._flexGrid)
+            return rows;
+        
         this.grid.selectedRanges.forEach(range => {
             if (range.topRow != range.bottomRow) {
                 for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
@@ -340,6 +351,9 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     
     getSelectedColumns(): WijmoColumn [] {
         const columns: WijmoColumn[] = [];
+        if (!this._flexGrid)
+            return columns;
+        
         this.grid.selectedRanges.forEach(range => {
             if (range.leftCol != range.rightCol) {
                 for (let ix = range.leftCol; ix <= range.rightCol; ix++) {
@@ -383,7 +397,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     */
     autoSizeColumnHeaders() {
         // Don't use flexGrid.autoSizeColumn(pos) since column will be quite wide; use below, or better yet, wider width (> 40px)
-        this._flexGrid.autoSizeRow(0, true);
+        if (this._flexGrid)
+            this._flexGrid.autoSizeRow(0, true);
     }
 /*
     private static findElementDescendentByClassName(element: Element, className: string): Element  {
