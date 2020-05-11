@@ -4,7 +4,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 import { SystemwbsesFacade, WbsTypeEntity } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../common/MoreMenuComponent';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { TwineCommon } from '../../utils/common/common';
 import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';

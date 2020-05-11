@@ -12,9 +12,9 @@ import { EstimateFieldInfoTemplates } from "../spreadsheet/data/EstimateFieldInf
 import { ViewState  } from "../spreadsheet/view/ViewState";
 //import { ViewState } from "./ViewState";
 import { EstimateDataSource, EstimateDataSourceParts } from "../spreadsheet/data/EstimateDataSource";
-import { WbsDto as WbsItemDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
-import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
+import { WbsDto as WbsItemDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
 
 import { DefaultTwineViews } from "../spreadsheet/view/DefaultTwineViews";

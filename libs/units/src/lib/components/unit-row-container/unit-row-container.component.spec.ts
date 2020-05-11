@@ -13,7 +13,7 @@ import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
 import { UnitType as UnitTypeVM } from 'libs/units/src/lib/models/viewmodel/unittype';
 import { UnitSystem as UnitSystemVM } from 'libs/units/src/lib/models/viewmodel/unitsystem';
 import { Key } from '@grapecity/wijmo';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
+import { UnitDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';

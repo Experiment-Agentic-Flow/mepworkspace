@@ -8,7 +8,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 import { SystemwbsesFacade, WbsTypeEntities } from '@hcworkspace/twine-persist';
-import { WbsHierarchyDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbshierarchy';
+import { WbsHierarchyDto } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';

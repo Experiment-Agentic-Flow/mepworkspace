@@ -4,17 +4,17 @@ import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 // TODO: Add common to paths
 import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
-import { LibraryDataDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/librarydata";
-import { LibraryDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/library";
-import { CostCenterDto } from "libs/twine-persist/src/lib/costcenters/models/dto/costcenter";
+import { LibraryDataDto } from "@hcworkspace/twine-persist";
+import { LibraryDto } from "@hcworkspace/twine-persist";
+import { CostCenterDto } from "@hcworkspace/twine-persist";
 import { Cost as CostVM } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
 import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
 import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
-import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
+import { WbsTypeDto } from "@hcworkspace/twine-persist"
 import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { WbsTypeService } from '@hcworkspace/twine-persist';
 import { WbsService } from '@hcworkspace/twine-persist';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
@@ -28,11 +28,11 @@ import { forkJoin, throwError } from 'rxjs';
 import { catchError } from "rxjs/operators";
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
-import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
+import { WbsDto } from '@hcworkspace/twine-persist';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
-import { ItemFieldNames } from 'libs/twine-persist/src/lib/costlibraries/models/dto/item';
-import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
+import { ItemFieldNames } from '@hcworkspace/twine-persist';
+import { UnitDto } from "@hcworkspace/twine-persist";
 import { UnitService } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 

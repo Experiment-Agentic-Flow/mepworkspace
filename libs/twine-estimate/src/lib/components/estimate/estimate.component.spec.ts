@@ -19,18 +19,18 @@ import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
 import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { of } from 'rxjs';
-import { CostDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/cost';
-import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
+import { CostDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
 //import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { FieldListComponent } from './field-list/field-list.component';
 import { SearchPipe } from './pipes/search.pipe';
-import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
-import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { CosttypeService } from '@hcworkspace/twine-persist';
+import { WbsTypeService } from '@hcworkspace/twine-persist';
 import { WbsService } from '@hcworkspace/twine-persist';
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
-import { EstimateItemService } from 'libs/twine-persist/src/lib/estimate-items/services/estimate-items.service';
+import { EstimateService } from '@hcworkspace/twine-persist';
+import { EstimateItemService } from '@hcworkspace/twine-persist';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;

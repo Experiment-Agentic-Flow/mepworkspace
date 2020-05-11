@@ -16,7 +16,7 @@ import { Key } from "@grapecity/wijmo";
 import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
-import { ItemFieldNames } from 'libs/twine-persist/src/lib/costlibraries/models/dto/item';
+import { ItemFieldNames } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({

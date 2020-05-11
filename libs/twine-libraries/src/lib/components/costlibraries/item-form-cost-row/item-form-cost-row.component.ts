@@ -17,7 +17,7 @@ import { JsonPatch } from '@hcworkspace/twine-persist';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
-import { ItemDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
+import { ItemDto } from "@hcworkspace/twine-persist";
 import { TranslocoService } from '@ngneat/transloco';
 import { CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 

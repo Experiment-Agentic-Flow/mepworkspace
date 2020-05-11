@@ -26,7 +26,7 @@ import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/mod
 import { Key } from "@grapecity/wijmo"
 import { SimpleChange } from "@angular/core"
 import { CostType as CostTypeVM } from "libs/twine-libraries/src/lib/models/viewmodel/costtype"
-import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto"
+import { UnitDto } from "@hcworkspace/twine-persist"
 import { of } from "rxjs"
 import { MoreKeys } from "../../../common/MoreMenuComponent"
 import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs"

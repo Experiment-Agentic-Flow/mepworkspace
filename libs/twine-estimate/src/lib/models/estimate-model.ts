@@ -1,6 +1,6 @@
 import { Subject } from "rxjs";
-import { WbsDto } from "libs/twine-persist/src/lib/wbses/models/dto/wbs";
-import { ItemDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
+import { WbsDto } from "@hcworkspace/twine-persist";
+import { ItemDto } from "@hcworkspace/twine-persist";
 import { ElementRef } from "@angular/core";
 import { TextInputLogic } from "@hcworkspace/twine-libraries";
 import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/twine-persist";

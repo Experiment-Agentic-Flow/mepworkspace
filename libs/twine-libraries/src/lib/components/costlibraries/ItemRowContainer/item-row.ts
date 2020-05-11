@@ -5,7 +5,7 @@ import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/vi
 import { WbsType } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
 import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Subject } from "rxjs";
-import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
+import { UnitDto } from "@hcworkspace/twine-persist";
 
 export class GrandCostItem {
     public displayNameUnitCost: string;
