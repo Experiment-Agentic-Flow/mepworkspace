@@ -1,4 +1,4 @@
-import { CostTypeDto } from "libs/twine-persist/src/lib/costtypes/models/dto/costtype";
+import { CostTypeDto } from "@hcworkspace/twine-persist";
 import { DefaultRouterStateSerializer } from "@ngrx/router-store";
 
 export class CostType {
