@@ -1,6 +1,7 @@
-import { Injectable, Inject } from '@angular/core';
-import { TakeoffFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { Injectable } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
+import { TakeoffFacade } from '@hcworkspace/takeoff';
 
 @Injectable({
   providedIn: 'root'
