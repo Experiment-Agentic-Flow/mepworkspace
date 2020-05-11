@@ -15,6 +15,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    //'./src/**/pricedItems/specs/ungrouped-priced-items-tests/spec01**.e2e-spec.ts'
   ],
 
   suites: {
@@ -25,7 +26,8 @@ exports.config = {
     Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
     MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     Common: './src/**/common/specs/*.e2e-spec.ts',
-    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    ScheduleItems: './src/**/estimate-setup/*.e2e-spec.ts',
+   // UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
   },
 

@@ -82,6 +82,6 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
 
     it('Test 9 ensure that select group box is not displayed or enabled when grouped by all columns', async () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Vendor, 5);
-        await expect(groupingDropDownList.isGroupSelectBoxDisplayed(6)).toBeTruthy();
+        await expect(groupingDropDownList.isGroupSelectBoxDisplayed(6)).toBeFalsy();
     });
 })
