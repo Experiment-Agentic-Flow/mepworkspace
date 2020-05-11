@@ -1,6 +1,6 @@
 import { CostLibrariesLoaded, CostLibraryCreated, CostLibraryCreateError, GotLibraryForSpreadsheet, CostLibraryDeleted, UpdateCostLibrary } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
-import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
+import { LibraryDataDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/librarydata';
 import { JsonPatch } from '../../CrudService';
 describe('Costlibraries Reducer', () => {
   const getCostlibrariesId = it => it['id'];
