@@ -5,9 +5,9 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { LicenseFacade } from '../../license/license.facade';
+import { LicenseFacade } from '../../../../persist/src/lib/+state/license/license.facade';
 
 
 describe('TakeoffService', () => {

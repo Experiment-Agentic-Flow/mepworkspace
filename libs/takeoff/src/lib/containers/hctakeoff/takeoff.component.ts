@@ -4,7 +4,6 @@ import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import {
-  TakeoffFacade,
   PicklistsFacade,
   EstimatesFacade
 } from '@hcworkspace/persist';
@@ -17,8 +16,9 @@ import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
-import { TicksheetService } from '../../services/ticksheet.service';
+import { InstructionsService } from '../../services/instructions.service';
 import { CanvasCommand, AuditTrailRecord, TOOL_CATEGORY, TakeoffViewModel, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-takeoff',
@@ -127,7 +127,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private router: Router,
-    private ticksheetService: TicksheetService,
+    private ticksheetService: InstructionsService,
     private picklistFacade: PicklistsFacade,
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,

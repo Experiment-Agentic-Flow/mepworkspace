@@ -5,7 +5,7 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateItemService } from './estimate-items.service';
-import { EstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 import { EstiateItemDeleteRequest } from '../../+state/estimate-items/estimate-items.actions';
 
 const config: TwinePersistConfig = <any>{ takeoffURI: 'https://dev-takeOffTest' };
@@ -18,7 +18,7 @@ describe(EstimateItemService.name, () => {
     auditType: string = 'Takeoff',
     primaryPayload: string = '[]',
     secondaryPayload: string = ''
-  ): EstimateItemDto => ({
+  ): MEPAuditViewEstimateItemDto => ({
     groupId,
     groupOrder,
     itemId,
@@ -117,4 +117,6 @@ describe(EstimateItemService.name, () => {
     expect(testRequest.request.url).toEqual(url);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl-SX');
   });
+
+  // TODO: Update
 });
