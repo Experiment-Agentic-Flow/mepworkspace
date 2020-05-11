@@ -8,13 +8,7 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import {
-  TwinePersistConfig,
-  AppconfigFacade,
-  TwinePersistConfigService,
-  SettingsServiceFacade,
-  CustomerFacade
-} from '@hcworkspace/twine-persist';
+import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, SettingsServiceFacade, CustomerFacade } from '@hcworkspace/twine-persist';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
@@ -39,7 +33,7 @@ export class AppComponent implements OnInit {
   customerError$ = this.customerFacade.error$;
   isSignOut = false;
 
-  selectedURL: string;
+  estimateURL: string;
 
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
@@ -75,7 +69,7 @@ export class AppComponent implements OnInit {
     private customerFacade: CustomerFacade,
     private location: Location
   ) {
-    this.selectedURL = '/estimates';
+    this.estimateURL = '/estimates';
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
@@ -176,9 +170,9 @@ export class AppComponent implements OnInit {
   }
 
   loadMenuItems() {
-    var isSelected = false;
+    let isSelected = false;
 
-    if (this.location.path().match(this.selectedURL)) {
+    if (this.location.path().match(this.estimateURL)) {
       isSelected = true;
     }
 
@@ -212,7 +206,6 @@ export class AppComponent implements OnInit {
   // }
 
   clickMenu(menuText) {
-    
     let match = this.menuItems.firstOrDefault(mi => mi.text == menuText);
 
     if (match) {
