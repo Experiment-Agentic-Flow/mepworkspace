@@ -1,5 +1,4 @@
-import { select, Store } from '@ngrx/store';
-import { getTakeoffLists } from './item-manager.selectors';
+import { ItemManagerFacade } from './item-manager.facade';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerService } from './../../services/item-manager.service';
 import { Injectable } from '@angular/core';
@@ -19,7 +18,7 @@ export class ItemManagerEffects {
       private translocoService: TranslocoService,
       private itemManagerService: ItemManagerService,
       private regionService: MepFeatureApi,
-      private store$: Store<ItemManagerPartialState>) {}
+      private itemManagerFacade: ItemManagerFacade) {}
 
   loadFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadFolder.type),
@@ -105,21 +104,22 @@ export class ItemManagerEffects {
 
   addTakeoffList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.addTakeoffList),
-      withLatestFrom(this.store$.pipe(select(getTakeoffLists)), this.regionService.region$),
-      switchMap(([action, takeoffLists, region]) => {
+      withLatestFrom(this.itemManagerFacade.takeoffLists$, this.regionService.region$),
+      concatMap(([action, takeoffLists, region]) => {
           const exists = takeoffLists.filter( t => t.name === action.payload).length;
           return exists ?
-              of(ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.duplicateTakeofflistError'))) :
+              //of(ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.duplicateTakeofflistError'))) :
+              of(ItemManagerActions.addTakeoffListFailed('itemManager.duplicateTakeofflistError')) :
               this.itemManagerService.saveTakeoffList(action.payload, region).pipe(
-                 switchMap(res => [
+                 concatMap(res => [
                    ItemManagerActions.addTakeoffListSuccess(res),
                    ItemManagerActions.setSelectedItem(res.id)
                ])
            )
       }),
-      catchError(_ => {
+      catchError(x => {
          return of(
-           ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
+           ItemManagerActions.addTakeoffListFailed(x)
          );
        }),
   ));
