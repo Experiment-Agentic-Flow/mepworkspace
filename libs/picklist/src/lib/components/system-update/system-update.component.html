@@ -108,7 +108,7 @@
         <div class="schedule-items-display" *ngIf="scheduleItemLists.length > 0">
           <div class="vi-divider"></div>
 
-          <div class="materials-disp">Schedule Lists:</div>
+          <div class="materials-disp">{{t('systems.scheduleItemLists')}}:</div>
 
           <div style="padding: 0 0 8px 8px">
             <div class="multi-col-container">
@@ -127,8 +127,7 @@
 
         <div class="click-drag-area " cdkDropList (cdkDropListDropped)="moveSelectedScheduleItems($event)"
           (click)="moveSelectedScheduleItems($event)">
-          Click or drag here to assign<br/>
-          to this system
+          {{t('systems.dragItemInfo')}}
         </div>
       </div>
     </div>

@@ -741,14 +741,15 @@ export class ViewTable {
         if (viewRecs == null || viewRecs.length == 0)
             return [];
 
-        if (noSorts && grandTotalRowInfo == undefined && noConditions) {
+        let addOrderField = this._orderFieldName;      
+
+        if (noSorts && grandTotalRowInfo == undefined && noConditions && ! addOrderField) {
             return this.createRows();
         }
 
         const numericTextAsNumber = true;// give user control of this somehow, maybe even on a per-sort basis
         const didSeps: boolean[] = [];
 
-        let addOrderField = this._orderFieldName;
 
         const tableBuild = new TableBuild(viewRecTypeId, sorts, addOrderField, grandTotalRowInfo);
         // TableCreation might create a modified copy of the sort sent in if there is an orderfield

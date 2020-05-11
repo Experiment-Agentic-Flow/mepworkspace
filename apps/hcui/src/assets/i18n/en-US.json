@@ -230,6 +230,9 @@
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
     "itemLists": "Item Lists",
+    "scheduleItemTitle":"Assign your schedule to a system",
+    "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo":"Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
