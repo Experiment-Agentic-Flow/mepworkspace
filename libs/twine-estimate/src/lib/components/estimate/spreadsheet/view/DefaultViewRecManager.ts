@@ -1,6 +1,5 @@
 import { ViewRec, ViewGroupRec } from './ViewRec';
 import { ViewRecManager } from './ViewRecManager';
-import { ViewRow } from "./ViewRow";
 import { DataType } from '../field/DataType'
 
 export class DefaultViewRecManager implements ViewRecManager {
@@ -12,8 +11,11 @@ export class DefaultViewRecManager implements ViewRecManager {
     public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     public recordTypeIdGetter: (dataItem: object) => string;
     public fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => boolean;
-    public totalingFieldNames: string[];
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
+    public totalingFieldNames: string[] = [];
+    public descriptionOrNameFieldName: string; 
+    public orderFieldName: string;
+    
     private _viewRecs: ViewRec[];
 
     constructor(
@@ -34,10 +36,6 @@ export class DefaultViewRecManager implements ViewRecManager {
 
     public setViewRecs(viewRecs: ViewRec[]) {
         this._viewRecs = viewRecs;
-    }
-
-    public get orderFieldName(): string {
-        return undefined;
     }
   
     createBlankItem(recTypeId: string, pseudo: boolean): ViewRec | undefined {

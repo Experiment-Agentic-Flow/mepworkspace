@@ -966,7 +966,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   afterAll(() => {
-    TestBed.resetTestingModule();
+    //TestBed.resetTestingModule();
   });
   
 });
