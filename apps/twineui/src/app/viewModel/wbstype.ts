@@ -1,5 +1,5 @@
 import { WbsVM } from './wbs';
-import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { WbsTypeEntity } from '@hcworkspace/twine-persist';
 import { WbsHierarchyVM as WbsHierarchy } from "../viewModel/wbshierarchy";
 

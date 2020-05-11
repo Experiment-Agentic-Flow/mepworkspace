@@ -1,8 +1,8 @@
 import { WbsTypeVM } from './wbstype';
 import { WbsDto } from '../dto/wbs';
 import { WbsEntity } from '@hcworkspace/twine-persist';
-import { TextInputLogic } from '@hcworkspace/twine-libraries';
-import { TextInputComponent } from '@hcworkspace/twine-libraries';
+import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
+import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 
