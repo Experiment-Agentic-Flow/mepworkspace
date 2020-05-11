@@ -12,6 +12,7 @@ import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, Setting
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'twine-root',
@@ -32,6 +33,8 @@ export class AppComponent implements OnInit {
   customerError$ = this.customerFacade.error$;
   isSignOut = false;
 
+  estimateURL: string;
+
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -48,10 +51,8 @@ export class AppComponent implements OnInit {
 
   //toggle menu width
   navMenuWidth() {
-    if (this.isMenuExpanded)
-      this.menuWidth = this.menuWidths[0];
-    else
-      this.menuWidth = this.menuWidths[1];
+    if (this.isMenuExpanded) this.menuWidth = this.menuWidths[0];
+    else this.menuWidth = this.menuWidths[1];
   }
 
   constructor(
@@ -65,72 +66,68 @@ export class AppComponent implements OnInit {
     private readonly modalUrlService: ModalUrlService,
     private appConfigFacade: AppconfigFacade,
     private settingsServiceFacade: SettingsServiceFacade,
-    private customerFacade: CustomerFacade
+    private customerFacade: CustomerFacade,
+    private location: Location
   ) {
-
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.showVerticalMenu = false;
-        this.isModal = this.modalUrlService.isModal(event.url);
-      });
+    this.estimateURL = '/estimates';
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
+      this.showVerticalMenu = false;
+      this.isModal = this.modalUrlService.isModal(event.url);
+    });
   }
 
   ngOnInit() {
     this.removeApstrinic();
-    this.authFacade.sessionToken$.pipe(
-      takeWhile(() => this.alive),
-      filter(token => token != null && token.accessToken != null && token.accessToken.trim() != ""),
-      withLatestFrom(this.authFacade.isLogRocketEnabled$),
-      watch('LR setup')
-    ).subscribe(([x, lr]) => {
-
-      this.userName = x.name;
-      this.userEmail = x.email;
-      if (lr && this.env.logRocketProjectId) {
-        LogRocket.init(this.env.logRocketProjectId);
-        LogRocket.startNewSession();
-        LogRocket.identify(
-          this.userName,
-          {
+    this.authFacade.sessionToken$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(token => token != null && token.accessToken != null && token.accessToken.trim() != ''),
+        withLatestFrom(this.authFacade.isLogRocketEnabled$),
+        watch('LR setup')
+      )
+      .subscribe(([x, lr]) => {
+        this.userName = x.name;
+        this.userEmail = x.email;
+        if (lr && this.env.logRocketProjectId) {
+          LogRocket.init(this.env.logRocketProjectId);
+          LogRocket.startNewSession();
+          LogRocket.identify(this.userName, {
             name: this.userName,
             email: this.userEmail
-          }
-        );
-      }
-      //register logged in user's name and email with gainsight
-      if (window['aptrinsic']) {
-        window['aptrinsic']('identify',
-          {
-            id: this.userEmail,  // Required for logged in app users
-            email: this.userEmail,
-            signupDate: 1516234662215,  //UTC in milliseconds
-          },
-          {
-            id: 'Trimble - TWINE',  //Required
-            name: 'Trimble - TWINE',
           });
-      }
+        }
+        //register logged in user's name and email with gainsight
+        if (window['aptrinsic']) {
+          window['aptrinsic'](
+            'identify',
+            {
+              id: this.userEmail, // Required for logged in app users
+              email: this.userEmail,
+              signupDate: 1516234662215 //UTC in milliseconds
+            },
+            {
+              id: 'Trimble - TWINE', //Required
+              name: 'Trimble - TWINE'
+            }
+          );
+        }
 
-      this.settingsServiceFacade.loadAll();
-    });
+        this.settingsServiceFacade.loadAll();
+      });
 
     this.showBusy$ = this.store.select(state => state.isBusy);
 
     this.menuItems = [];
 
-    this.menuData = [
-      { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
-    ];
+    this.menuData = [{ text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }];
 
-    this.translation.langChanges$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((lang) => {
-        this.loadMenuItems();
-        localStorage.setItem('languageId', lang);
-      });
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(lang => {
+      this.loadMenuItems();
+      localStorage.setItem('languageId', lang);
+    });
 
-    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMenuItems();
@@ -173,12 +170,31 @@ export class AppComponent implements OnInit {
   }
 
   loadMenuItems() {
-    this.menuItems = [
-    ];
+    let isSelected = false;
+
+    if (this.location.path().match(this.estimateURL)) {
+      isSelected = true;
+    }
+
+    this.menuItems = [];
 
     this.featureMenuItems = [
-      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' },
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_CostLib', id: 'left-nav-menu-item-cost-library' }
+      {
+        text: this.translation.translate('estimates.title'),
+        link: '/estimates',
+        icon: 'folder_project',
+        selected: isSelected,
+        featureName: 'Twine_Estimate',
+        id: 'left-nav-menu-item-estimate'
+      },
+      {
+        text: this.translation.translate('libraries.costLibraries.title'),
+        link: '/libraries',
+        icon: 'monetization_on',
+        selected: !isSelected,
+        featureName: 'Twine_CostLib',
+        id: 'left-nav-menu-item-cost-library'
+      }
     ];
   }
 
@@ -194,8 +210,8 @@ export class AppComponent implements OnInit {
 
     if (match) {
       //de-select all
-      this.menuItems.forEach(mi => mi.selected = false);
-      this.featureMenuItems.forEach(mi => mi.selected = false);
+      this.menuItems.forEach(mi => (mi.selected = false));
+      this.featureMenuItems.forEach(mi => (mi.selected = false));
 
       //select this one
       match.selected = true;
@@ -205,8 +221,8 @@ export class AppComponent implements OnInit {
 
     if (match) {
       //de-select all
-      this.featureMenuItems.forEach(mi => mi.selected = false);
-      this.menuItems.forEach(mi => mi.selected = false);
+      this.featureMenuItems.forEach(mi => (mi.selected = false));
+      this.menuItems.forEach(mi => (mi.selected = false));
       //select this one
       match.selected = true;
     }
