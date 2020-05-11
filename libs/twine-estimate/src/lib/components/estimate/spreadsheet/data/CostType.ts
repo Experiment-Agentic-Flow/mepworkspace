@@ -192,6 +192,11 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
             else if (!sparse)
                 this[key] = defaultCostType[key];
         });
+
+        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
+        if (this.isMaterialCostType && (this.conversionFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0) {
+            this.conversionFlags = this.conversionFlags | CostTypeFlags.QuantityIsNotTotalizable;
+        }
     }
 
 
