@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import {TakeoffList} from '../../models/takeoff-list.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
@@ -16,11 +15,14 @@ export class ItemManagerFacade {
   partList$ = this.store.pipe(select(itemManagerQuery.getPartList));
   selectedItemFilters$ = this.store.pipe(select(itemManagerQuery.getPartFilters));
   selectedItemFilter$ = this.store.pipe(select(itemManagerQuery.getSelectedPartFilter));
-  takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
   activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
+
+  public get takeoffLists$() {
+    return this.store.pipe(select(itemManagerQuery.getTakeoffLists));
+  }
 
   loadFolder(parentId, origin, region) {
     this.store.dispatch(ItemManagerActions.loadFolder(parentId, origin, region));

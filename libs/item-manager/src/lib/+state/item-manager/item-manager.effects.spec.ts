@@ -43,7 +43,11 @@ describe('Item Manager Effects', () => {
       takeoffLists: []
     }
     const itemManagerService = {};
-    const itemManagerFacade = {};
+    const itemManagerFacade = {
+      get takeoffLists$() {
+        return of([]);
+      }
+    };
     const stateService = {};
     const translocoService = {
       config: {
@@ -210,8 +214,13 @@ describe('Item Manager Effects', () => {
     const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);
     featureService.region$ = of('region');
 
+    const itemManagerFacade: ItemManagerFacade = TestBed.get(ItemManagerFacade);
+
+    spyOnProperty(itemManagerFacade, 'takeoffLists$', 'get').and.returnValue(of([<any>{}]));
+
     let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
     const service: ItemManagerService = TestBed.get(ItemManagerService);
+
     service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
     subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
 
@@ -228,6 +237,9 @@ describe('Item Manager Effects', () => {
   it('should set the created takeoffList as the currently selected item', () => {
     const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);
     featureService.region$ = of('');
+
+    const itemManagerFacade: ItemManagerFacade = TestBed.get(ItemManagerFacade);
+    spyOnProperty(itemManagerFacade, 'takeoffLists$', 'get').and.returnValue(of([<any>{}]));
 
     let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
     const service: ItemManagerService = TestBed.get(ItemManagerService);
