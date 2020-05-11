@@ -3,7 +3,7 @@ import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { UnitSystem as UnitSystemVM } from 'libs/units/src/lib/models/viewmodel/unitsystem';
 import { UnitType as UnitTypeVM } from 'libs/units/src/lib/models/viewmodel/unittype';
-import { UnitDto } from 'libs/twine-persist/src/lib/models/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';

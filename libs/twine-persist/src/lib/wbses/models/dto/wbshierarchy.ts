@@ -1,4 +1,4 @@
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/models/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 export class WbsHierarchyDto {
   static constraints = {

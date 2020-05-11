@@ -21,7 +21,7 @@ import {
 } from './systemwbses.actions';
 import { map, mergeMap, mapTo } from 'rxjs/operators';
 import { WbsTypeService } from '../../wbses/services/wbstype.service';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/models/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 @Injectable()
 export class SystemwbsesEffects {

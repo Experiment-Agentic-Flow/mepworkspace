@@ -18,10 +18,10 @@ import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { CostDto } from "libs/twine-persist/src/lib/models/dto/cost";
+import { CostDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/cost";
 import { nameof } from "../../../utils/nameof";
 import { TwineCommon } from "../../../utils/common/common";
-import { ItemFieldNames } from "libs/twine-persist/src/lib/models/dto/item";
+import { ItemFieldNames } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({

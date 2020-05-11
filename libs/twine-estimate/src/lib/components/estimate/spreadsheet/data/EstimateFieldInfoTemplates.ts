@@ -9,12 +9,12 @@ import { WbsTypeLike as WbsType } from './WbsLike';
 import { CostType } from './CostType';
 import { CostItem } from './CostItem';
 import { CostCenter } from './CostCenter';
-import { ItemDto as EstimateItemDto } from 'libs/twine-persist/src/lib/models/dto/item';
-import { WbsDto as WbsItemDto } from 'libs/twine-persist/src/lib/models/dto/wbs';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/models/dto/wbstype';
-import { CostTypeDto } from 'libs/twine-persist/src/lib/models/dto/costtype';
-import { CostDto as CostItemDto } from 'libs/twine-persist/src/lib/models/dto/cost';
-import { CostCenterDto } from 'libs/twine-persist/src/lib/models/dto/costcenter';
+import { ItemDto as EstimateItemDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/item';
+import { WbsDto as WbsItemDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
+import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
+import { CostDto as CostItemDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/cost';
+import { CostCenterDto } from 'libs/twine-persist/src/lib/costcenters/models/dto/costcenter';
 
 
 // just to deal with a problem that shows up a run-time

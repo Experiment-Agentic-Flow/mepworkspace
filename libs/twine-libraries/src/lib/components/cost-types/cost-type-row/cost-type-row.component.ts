@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
-import { CostTypeDto } from '../../../../../../twine-persist/src/lib/models/dto/costtype';
+import { CostTypeDto } from '../../../../../../twine-persist/src/lib/costtypes/models/dto/costtype';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';

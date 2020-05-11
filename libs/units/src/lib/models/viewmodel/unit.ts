@@ -1,4 +1,4 @@
-import { UnitDto } from '../../../../../twine-persist/src/lib/models/dto/unit-dto';
+import { UnitDto } from '../../../../../twine-persist/src/lib/units/models/dto/unit-dto';
 
 export class Unit {
   id: string;

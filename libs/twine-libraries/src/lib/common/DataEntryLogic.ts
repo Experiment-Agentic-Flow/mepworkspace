@@ -4,7 +4,7 @@ import { DataType } from '@grapecity/wijmo';
 import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
 import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { SearchProvider, UnitSearchProvider, SuggestionSelection } from "./autoComplete/SearchProviders"
-import { UnitDto } from 'libs/twine-persist/src/lib/models/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 //TODO: restore this at some point
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 

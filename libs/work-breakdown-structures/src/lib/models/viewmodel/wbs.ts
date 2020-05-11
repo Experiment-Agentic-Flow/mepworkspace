@@ -1,5 +1,5 @@
 import { WbsType as WbsTypeVM } from './wbstype';
-import { WbsDto } from '../../../../../twine-persist/src/lib/models/dto/wbs';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
 import { WbsEntity } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';

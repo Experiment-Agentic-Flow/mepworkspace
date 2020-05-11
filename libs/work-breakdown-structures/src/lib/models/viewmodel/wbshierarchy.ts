@@ -1,5 +1,5 @@
 import { WbsType } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
-import { WbsHierarchyDto  } from "libs/twine-persist/src/lib/models/dto/wbshierarchy";
+import { WbsHierarchyDto  } from "libs/twine-persist/src/lib/wbses/models/dto/wbshierarchy";
 
 export class WbsHierarchy {
     id: string;

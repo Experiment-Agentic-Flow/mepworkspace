@@ -7,7 +7,7 @@ import { EstimateFieldsLoader } from './EstimateFieldsLoader'
 import { RepositoryById } from '../util/RepositoryById'
 import { TypeId } from './TypeId'
 import { CostTypeFlags } from 'libs/twine-libraries/src/lib/models/viewmodel/cost';
-import { CostTypeDto  } from 'libs/twine-persist/src/lib/models/dto/costtype';
+import { CostTypeDto  } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
 import { FieldPath } from "../field/FieldPath";
 import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
 import { DxToastComponent } from 'devextreme-angular'

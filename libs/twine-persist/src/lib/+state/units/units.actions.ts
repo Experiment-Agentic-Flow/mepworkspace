@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 
-import { UnitDto } from 'libs/twine-persist/src/lib/models/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { JsonPatch } from '../../CrudService';
 
 export enum UnitsActionTypes {

@@ -1,6 +1,6 @@
 import { WbsTypeEntities, SystemwbsesPartialState, WbsTypeEntity, WbsEntities, SYSTEMWBSES_FEATURE_KEY } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/models/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 // TODO: Fix it
 describe('Systemwbses Selectors', () => {

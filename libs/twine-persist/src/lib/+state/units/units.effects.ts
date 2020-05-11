@@ -17,7 +17,7 @@ import {
   UnitRestored,
   UnitsError
 } from './units.actions';
-import { UnitDto } from 'libs/twine-persist/src/lib/models/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { map, mergeMap } from 'rxjs/operators';
 import { UnitService } from '../../units/service/units.service';
 

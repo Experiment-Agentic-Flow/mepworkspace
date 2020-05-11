@@ -1,12 +1,12 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from "@angular/core"
 import { Observable, Subscription, Subject } from "rxjs";
-import { CostDto } from "libs/twine-persist/src/lib/models/dto/cost";
+import { CostDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/cost";
 import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
-import { ItemDto, ItemFieldNames } from "libs/twine-persist/src/lib/models/dto/item";
+import { ItemDto, ItemFieldNames } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
 
 import { DataType } from '@grapecity/wijmo'
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'

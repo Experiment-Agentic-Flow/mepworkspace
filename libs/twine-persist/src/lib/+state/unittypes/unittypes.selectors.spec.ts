@@ -1,5 +1,5 @@
 import { unittypesQuery } from './unittypes.selectors';
-import { UnitTypeDto } from 'libs/twine-persist/src/lib/models/dto/unittype';
+import { UnitTypeDto } from 'libs/twine-persist/src/lib/units/models/dto/unittype';
 
 describe('Unittypes Selectors', () => {
   const ERROR_MSG = 'No Error Available';
