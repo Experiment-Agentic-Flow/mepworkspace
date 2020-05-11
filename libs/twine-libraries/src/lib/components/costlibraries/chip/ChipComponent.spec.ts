@@ -1,18 +1,22 @@
-import { HttpClientModule } from "@angular/common/http"
-import { FormsModule } from "@angular/forms"
-import { ComponentFixture, TestBed, async } from "@angular/core/testing"
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
-import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChipItem } from "./ChipComponent";
+import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChipItem } from './ChipComponent';
 
-import { TestHelper } from "../../../../test/TestHelper"
+import { TestHelper } from '../../../../test/TestHelper';
 // import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
-import { TwineCommonModule } from "../../../common/twine-common.module"
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TwineCommonModule } from '../../../common/twine-common.module';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key } from '@grapecity/wijmo';
 // import { LocalizationManager } from "common/localization/LocalizationManager"
 // import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
+import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
+import { EventEmitter } from '@angular/core';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 describe(`Filter ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
@@ -20,9 +24,7 @@ describe(`Filter ${ChipComponent.name}`, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [
-        ChipComponent
-      ],
+      declarations: [ChipComponent],
       imports: [
         FormsModule,
         HttpClientModule,
@@ -38,31 +40,37 @@ describe(`Filter ${ChipComponent.name}`, () => {
     fixture = TestBed.createComponent(ChipComponent);
     comp = fixture.componentInstance;
     let config = new FilterChipConfig();
-    comp.item = config.createChipItem("chip1", "Chip")
+    comp.item = config.createChipItem('chip1', 'Chip');
     fixture.detectChanges();
   });
 
-  it("should have right icon and colors", () => {
+  it('should have right icon and colors', () => {
     const helper = new TestHelper(fixture.debugElement);
 
-    expect(comp.bgColor).toBe(chipColors.background, "Chip has wrong default background color");
-    expect(comp.textColor).toBe(chipColors.text, "Chip has wrong default text color");
+    expect(comp.bgColor).toBe(chipColors.background, 'Chip has wrong default background color');
+    expect(comp.textColor).toBe(chipColors.text, 'Chip has wrong default text color');
     helper.cantHaveIds([`${comp.id}-chip-left-icon`]);
 
     comp.item.select();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.selected, "Chip has wrong selected background color");
-    expect(comp.textColor).toBe("white", "Chip has wrong selected text color");
+    expect(comp.bgColor).toBe(chipColors.selected, 'Chip has wrong selected background color');
+    expect(comp.textColor).toBe('white', 'Chip has wrong selected text color');
     helper.mustHaveIds([`${comp.id}-chip-left-icon`]);
 
     comp.onFocus();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.focused, "Chip has wrong focused background color");
+    expect(comp.bgColor).toBe(chipColors.focused, 'Chip has wrong focused background color');
 
     comp.onFocusOut();
     comp.onMouseEnter();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.focused, "Chip has wrong hover background color");
+    expect(comp.bgColor).toBe(chipColors.focused, 'Chip has wrong hover background color');
+  });
+
+  it('it should do deselect', () => {
+    comp.item.deselect();
+    fixture.detectChanges();
+    expect(comp.item.deselect).toBeTruthy();
   });
 });
 
@@ -72,15 +80,8 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [
-        ChipComponent
-      ],
-      imports: [
-        FormsModule,
-        HttpClientModule,
-        MatIconModule,
-        TwineCommonModule
-      ]
+      declarations: [ChipComponent],
+      imports: [FormsModule, HttpClientModule, MatIconModule, TwineCommonModule]
     });
   }));
 
@@ -88,11 +89,11 @@ describe(`Input ${ChipComponent.name}`, () => {
     fixture = TestBed.createComponent(ChipComponent);
     comp = fixture.componentInstance;
     let config = new InputChipConfig(false);
-    comp.item = config.createChipItem("chip1", "Chip")
+    comp.item = config.createChipItem('chip1', 'Chip');
     fixture.detectChanges();
   });
 
-  it("can cancel edit by focusout when no error", () => {
+  it('can cancel edit by focusout when no error', () => {
     comp.edit();
     fixture.detectChanges();
 
@@ -101,7 +102,7 @@ describe(`Input ${ChipComponent.name}`, () => {
     expect(comp.isEditing).toBeFalsy();
   });
 
-  it("can cancel edit by clearing text", () => {
+  it('can cancel edit by clearing text', () => {
     comp.edit();
     fixture.detectChanges();
 
@@ -113,7 +114,7 @@ describe(`Input ${ChipComponent.name}`, () => {
     expect(comp.isEditing).toBeFalsy();
   });
 
-  it("can save change shorter than max", () => {
+  it('can save change shorter than max', () => {
     comp.edit();
     fixture.detectChanges();
 
@@ -127,7 +128,7 @@ describe(`Input ${ChipComponent.name}`, () => {
     expect(comp.isEditing).toBeFalsy();
   });
 
-  it("cannot save change longer than max", () => {
+  it('cannot save change longer than max', () => {
     comp.edit();
     fixture.detectChanges();
 
@@ -147,7 +148,19 @@ describe(`Input ${ChipComponent.name}`, () => {
     expect(comp.isEditing).toBeFalsy();
   });
 
-  it("cannot save duplicate cost center", () => {
+  it('can edit', () => {
+    comp.onAllowEditingWhileAdding = undefined;
+    comp.edit();
+  });
+
+  it('can edit1', () => {
+    // const fun = new Function();
+    // comp.onAllowEditingWhileAdding.emit({onResult:fun});
+    comp.onAllowEditingWhileAdding = new EventEmitter();
+    comp.edit();
+  });
+
+  it('cannot save duplicate cost center', () => {
     comp.edit();
     fixture.detectChanges();
 
@@ -159,6 +172,131 @@ describe(`Input ${ChipComponent.name}`, () => {
 
     fixture.detectChanges();
     expect(t1.textInput.errorCode).toBe('costCenterAlreadyExists');
+  });
+
+  it('can check onKeyDown', () => {
+    let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    comp.onKeyDown(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    //expect(event.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('can check onKeyDown1', () => {
+    let event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    comp.onKeyDown(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    //expect(event.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('can check onKeyDown2', () => {
+    let event = { keyCode: Key.F1, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    comp.onKeyDown(event);
+    //expect(event.preventDefault).not.toHaveBeenCalled();
+    //expect(event.stopPropagation).toHaveBeenCalled();
+  });
+
+  it('can check onMenuKeyUp', () => {
+    let mi: [string, string] = ['0', '1'];
+
+    let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const spy = spyOn(comp, 'menuItemClicked');
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    comp.onMenuKeyUp(event, mi);
+    expect(spy).toHaveBeenCalledWith(mi);
+  });
+
+  it('can check onMenuKeyUp1', () => {
+    let mi: [string, string] = ['0', '1'];
+    let event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const spy = spyOn(comp, 'menuItemClicked');
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    comp.onMenuKeyUp(event, mi);
+    expect(spy).toHaveBeenCalledWith(mi);
+  });
+
+  it('can check onMenuKeyUp2', () => {
+    let mi: [string, string] = ['0', '1'];
+    let event = { keyCode: Key.F1, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const spy = spyOn(comp, 'menuItemClicked');
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    comp.onMenuKeyUp(event, mi);
+    expect(spy).not.toHaveBeenCalledWith(mi);
+  });
+
+  it('it should do onRightButton', () => {
+    const spy = spyOn(comp, 'onRightBtnClick');
+    comp.onRightBtnKeyDown({ keyCode: Key.Enter } as KeyboardEvent);
+    expect(spy).toBeTruthy();
+  });
+
+  it('it should do onRightButton1', () => {
+    const spy = spyOn(comp, 'onRightBtnClick');
+    comp.onRightBtnKeyDown({ keyCode: Key.Space } as KeyboardEvent);
+    expect(spy).toBeTruthy();
+  });
+
+  it('it should do onRightButton2', () => {
+    const spy = spyOn(comp, 'onRightBtnClick');
+    comp.onRightBtnKeyDown({ keyCode: Key.F1 } as KeyboardEvent);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('it should do OnEditFocus', () => {
+    comp.editInputFocus = true;
+    comp.onEditorFocus();
+    fixture.detectChanges();
+    expect(comp.editInputFocus).toBeTruthy();
+  });
+
+  it('it should do onRightBtnClick', () => {
+    const spy = spyOn(comp, 'remove');
+    comp.onRightBtnClick();
+    expect(spy).toBeTruthy();
+  });
+
+  it('it should do onMouseLeave', () => {
+    fixture.detectChanges();
+    comp.onMouseLeave();
+    expect(comp.onMouseLeave).toBeTruthy();
+  });
+
+  it('it should do onRightBtnFocus', () => {
+    fixture.detectChanges();
+    comp.onRightBtnFocus();
+    expect(comp.onRightBtnFocus).toBeTruthy();
+  });
+
+  it('can remove', () => {
+    fixture.detectChanges();
+    comp.remove();
+    expect(comp.remove).toBeTruthy();
+  });
+
+  it('can menuitemclicked', () => {
+    let mi: [string, string] = ['0', '1'];
+    fixture.detectChanges();
+    comp.menuItemClicked(mi);
+    expect(comp.menuItemClicked).toBeTruthy();
+  });
+
+  it('it should do onRightBtnFocusOut', () => {
+    fixture.detectChanges();
+    comp.onRightBtnFocusOut();
+    expect(comp.onRightBtnFocusOut).toBeTruthy();
+  });
+
+  it('should do afterviewchecked', () => {
+    comp.isEditing = true;
+    comp.ngAfterViewChecked();
   });
 });
 

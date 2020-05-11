@@ -9,13 +9,13 @@ import { WbsTypeLike as WbsType } from './WbsLike';
 import { CostType } from './CostType';
 import { CostItem } from './CostItem';
 import { CostCenter } from './CostCenter';
-import { ItemDto as EstimateItemDto } from 'apps/twineui/src/app/dto/item';
-import { WbsDto as WbsItemDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
-import { CostDto as CostItemDto } from 'apps/twineui/src/app/dto/cost';
-import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
-import { KnownCategory } from 'libs/twine-estimate/src/lib/models/estimate-model';
+import { ItemDto as EstimateItemDto } from '@hcworkspace/twine-persist';
+import { WbsDto as WbsItemDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
+import { CostDto as CostItemDto } from '@hcworkspace/twine-persist';
+import { CostCenterDto } from '@hcworkspace/twine-persist';
+
 
 // just to deal with a problem that shows up a run-time
 // class FieldHelper {
@@ -42,7 +42,7 @@ enum DefaultFormat {
 
 enum DefaultWidth {
     description = 400,
-    itemCode = 80,
+    itemCode = 120,
 
     // This is sized also so columns labels with  "Subcontractor" won't clip to "Subcontracto" :)
     number = 110,
@@ -69,10 +69,11 @@ export class EstimateFieldInfoTemplates {
         { fieldDisplayName: "Parent Id", fieldName: EstimateItem.nameof("parentItemId"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.id, align: "left", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false,iconValueMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined },
         { fieldDisplayName: "Formula Id", fieldName: EstimateItem.nameof("formulaId"), dataType: DataType.Number, /*wordWrap: false, */ format: "", width: DefaultWidth.id, align: "left", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, iconValueMap: undefined, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined },
 
+        { fieldDisplayName: "Takeoff Order", fieldName: EstimateItem.nameof("order"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.number, align: "right", templateTableTypeId: "", templateTestProperty: "", readOnly: true, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
         { fieldDisplayName: "Takeoff Quantity", fieldName: EstimateItem.nameof("takeoffQuantity"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.takeoffQuantity, width: DefaultWidth.number, align: "right", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
         { fieldDisplayName: "Takeoff Unit", fieldName: EstimateItem.nameof("takeoffUnit"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "center", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.UnitComboBox, minLengthOrValue: EstimateItemDto.constraints.takeOffUnit.minLength, maxLengthOrValue: EstimateItemDto.constraints.takeOffUnit.maxLength, iconValueMap: undefined },
         { fieldDisplayName: "Description", fieldName: EstimateItem.nameof("description"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.description, align: "left", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: EstimateItemDto.constraints.description.minLength, maxLengthOrValue: EstimateItemDto.constraints.description.maxLength, iconValueMap: undefined },
-        { fieldDisplayName: "Code", fieldName: EstimateItem.nameof("code"), dataType: DataType.String, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.itemCode, align: "right", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: EstimateItemDto.constraints.code.minLength, maxLengthOrValue: EstimateItemDto.constraints.code.maxLength, iconValueMap: undefined },
+        { fieldDisplayName: "Item Code", fieldName: EstimateItem.nameof("code"), dataType: DataType.String, /*wordWrap: false, */ format: DefaultFormat.number, width: DefaultWidth.itemCode, align: "right", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: EstimateItemDto.constraints.code.minLength, maxLengthOrValue: EstimateItemDto.constraints.code.maxLength, iconValueMap: undefined },
         { fieldDisplayName: "Grand Unit Cost", fieldName: EstimateItem.nameof("totalUnitCost"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.unitCostRate, width: DefaultWidth.currency, align: "right", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
         { fieldDisplayName: "Grand Total", fieldName: EstimateItem.nameof("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.total, width: DefaultWidth.currency, align: "right", templateTableTypeId: "", templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
         // regular cost fields

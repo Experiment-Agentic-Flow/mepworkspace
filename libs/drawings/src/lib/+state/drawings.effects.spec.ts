@@ -9,7 +9,7 @@ import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { DrawingsEffects } from './drawings.effects';
 import {
   LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError,
-  ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingOrder, EditDrawingOrderError
+  ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingOrder, EditDrawingOrderError, LoadDrawingScales, DrawingScalesLoaded, DrawingScalesLoadError
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
@@ -18,6 +18,7 @@ import { ScalesService } from '../services/scales.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { StateService } from '../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -45,8 +46,8 @@ describe('DrawingsEffects', () => {
       estimateIdSelector() { return 'estimate-id'; }
     };
 
-    const translocoServiceStub: TranslocoService = <any> {
-      translate() {},
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -54,6 +55,15 @@ describe('DrawingsEffects', () => {
       },
       langChanges$: of()
     };
+
+    const initialState = {
+      estimates: {
+        estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
+        selectedId: 'id112'
+      },
+
+      drawings: [{ selectedId: '123' }]
+    }
 
     TestBed.configureTestingModule({
       imports: [
@@ -72,6 +82,7 @@ describe('DrawingsEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useValue: {} },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        provideMockStore({ initialState }),
         provideMockActions(() => actions$)
       ]
     });
@@ -104,7 +115,7 @@ describe('DrawingsEffects', () => {
       stateService.selectedEstimateId$ = of('estimate-id');
 
       const drawingsService: DrawingsService = TestBed.get(DrawingsService);
-      drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A'}, { id: 'B' }]);
+      drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const emissions = [];
       subject.loadDrawings$.subscribe(v => emissions.push(v));
@@ -118,7 +129,8 @@ describe('DrawingsEffects', () => {
           imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
           isDigitalDrawing: false,
 
-          order: 1000000 }]))
+          order: 1000000
+        }]))
       ]);
     });
 
@@ -170,7 +182,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should emit a ConvertDrawingError when an error occurs', () => {
-      actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf','estimate-id') });
+      actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
@@ -291,6 +303,28 @@ describe('DrawingsEffects', () => {
 
       expect(subject.editDrawingOrder$).toBeObservable(hot('a', { a: new EditDrawingOrderError('drawing-a', 1) }));
       expect(toastSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadScales$', () => {
+    it('should call load drawing scales', () => {
+      const scalesService: ScalesService = TestBed.get(ScalesService);
+      const subject: DrawingsEffects = TestBed.get(DrawingsEffects);
+      scalesService.getScalesForTenant = jasmine.createSpy('loadDrawingScales');
+      actions$ = hot('-a-|', { a: new LoadDrawingScales() });
+      subject.loadDrawingScales$.subscribe();
+      getTestScheduler().flush();
+      expect(scalesService.getScalesForTenant).toHaveBeenCalled();
+    });
+
+    it('should handle errors by returning a DrawingScalesLoadError action and notify the user', () => {
+      const scalesService: ScalesService = TestBed.get(ScalesService);
+      const subject: DrawingsEffects = TestBed.get(DrawingsEffects);
+      scalesService.getScalesForTenant = () => throwError('error loading drawing scales');
+      actions$ = hot('a', { a: new LoadDrawingScales() });
+      expect(subject.loadDrawingScales$).toBeObservable(
+        hot('a', { a: new DrawingScalesLoadError('error loading drawing scales') })
+      );
     });
   });
 });

@@ -27,7 +27,7 @@ export class EstimateViewManager implements ViewRecManager {
     public fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => boolean;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
     public totalingFieldNames: string[];
-
+    public descriptionOrNameFieldName: string; 
     public estimate: Estimate;
     public viewRecParent: ViewRecParent | undefined;
     public viewRecTypeId: string;
@@ -35,6 +35,11 @@ export class EstimateViewManager implements ViewRecManager {
             public updateToEstimate: UpdateToEstimate) {
         
         this.viewRecTypeId = EstimateItem.typeId;
+    }
+
+    public get orderFieldName(): string {
+        // all the Twine records that can end up in a grid have an order field 
+        return FieldPath.nameof<EstimatingEntity>("order");
     }
 
     public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string): boolean {

@@ -1,7 +1,8 @@
 import { ViewColumnInfo, ViewInfo } from "./ViewInfo";
 import { ColumnInfo } from "../field/ColumnInfo";
-import { ViewRec } from "./ViewRec"
-import { ViewTable } from "./ViewTable"
+import { FieldInfo } from "../field/FieldInfo";
+//import { ViewRec } from "./ViewRec"
+//import { ViewTable } from "./ViewTable"
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {
@@ -12,9 +13,9 @@ interface ViewState {
     columnsChanged: (byUser: boolean) => void;
     setFrozenColumn: (index: number) => void;
     getFrozenColumn: () => number;
-    updateColumns: (columns: ColumnInfo[]) => void;
+    //updateColumns: (columns: ColumnInfo[]) => void;
     
-    viewTable: ViewTable;
+    //viewTable: ViewTable;
 }
 
 
@@ -43,9 +44,7 @@ export class ViewStateColumns {
             }
         } else if (columnIndex >= 0 && columnIndex < this.columns.length) {
             let column = this.columns[columnIndex];
-            if (column) {
-                selectedIndexes.push(columnIndex);
-            }
+            selectedIndexes.push(columnIndex);
         }
 
         return selectedIndexes;
@@ -92,6 +91,7 @@ export class ViewStateColumns {
             let lastHiddenIndex = hideIndexes[hideIndexes.length - 1];
             newSelectedColumnIndex = lastHiddenIndex < this.columns.length ? lastHiddenIndex + 1 : lastHiddenIndex;
             hideIndexes.forEach(index => this.columns[index].hidden = true);
+            
             this.viewState.columnsChanged(true);
         }
 
@@ -102,7 +102,10 @@ export class ViewStateColumns {
         let columnIndexes = this.getColumnIndexes(-1);
         let unhideIndexes = new Array<number>();
 
-        columnIndexes.forEach(index => { if (index >= 0 && index < this.columns.length) unhideIndexes.push(index) });
+        columnIndexes.forEach(index => {
+            if (index >= 0 && index < this.columns.length)
+                unhideIndexes.push(index)
+        });
         return this.unhideColumns(unhideIndexes);
     }
 
@@ -134,13 +137,17 @@ export class ViewStateColumns {
         let validIndexes = Array<number>();
         let newSelectedColumnIndex = -1;
 
-        columnIndexes.forEach((index) => { if (index >= 0 && index < this.columns.length) validIndexes.push(index) });
+        columnIndexes.forEach((index) => {
+            if (index >= 0 && index < this.columns.length)
+                validIndexes.push(index);
+        });
 
         if (validIndexes && validIndexes.length) {
             let lastShownIndex = validIndexes[validIndexes.length - 1];
             newSelectedColumnIndex = lastShownIndex;
 
             validIndexes.forEach(index => this.columns[index].hidden = false);
+    
             this.viewState.columnsChanged(true);
         }
 
@@ -152,7 +159,10 @@ export class ViewStateColumns {
         let newSelectedColumnIndex = -1;
 
         // create an array of indexes that are in the correct range
-        columnIndexes.forEach((index) => { if (index >= 0 && index < this.columns.length) removeIndexes.push(index); });
+        columnIndexes.forEach((index) => {
+            if (index >= 0 && index < this.columns.length)
+                removeIndexes.push(index);
+        });
 
         // sort in reverse order, so we can romove from end to beginning
         removeIndexes.sort((n1, n2) => n2 - n1);
@@ -181,6 +191,7 @@ export class ViewStateColumns {
         return newSelectedColumnIndex;
     }
 
+/*
     public insertedColumns(columns: ColumnInfo[], index: number, right: boolean) {
         if (!right)
             columns = columns.reverse();
@@ -193,20 +204,22 @@ export class ViewStateColumns {
 
         this.viewState.columnsChanged(true);
     }
+*/
 
-    resizedColumns(columns: ColumnInfo[]): void {
 
-        for (let ix = 0; ix < columns.length; ++ix) {
-            let newWidth = columns[ix].width;
-            this.viewInfo.columns[ix].width = newWidth;
-        }
-        
-        this.viewState.updateColumns(this.viewInfo.columns);
-      
-        this.viewState.columnsChanged(true);
+    public insertedColumns(fieldInfos: FieldInfo[], insertedAtIndex: number) {
+        let index = insertedAtIndex;
+
+        fieldInfos.forEach(fieldInfo => {
+            let vci = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align); 
+            this.viewInfo.insertColumn(vci, index);
+            ++index;
+        });
+
+        this.viewState.columnsChanged(true);  
     }
 
-    
+   
     reorderColumns(columns: ColumnInfo[]) {
         let newColumns: ViewColumnInfo[] = [];
         let oldColumns = this.viewInfo.columns.slice(0);
@@ -221,12 +234,27 @@ export class ViewStateColumns {
 
         if (this.viewInfo) {
             this.viewInfo.columns = newColumns;
-            //this._viewInfo.changedByUser = true;
 
             this.viewState.columnsChanged(true);
         }
     }
 
+    resizeColumns(columns: ColumnInfo[]) {
+        let changed = false;
+        for (let ix = 0; ix < columns.length; ++ix) {
+            let newWidth = columns[ix].width;
+            if (this.viewInfo.columns[ix].width != newWidth) {
+                this.viewInfo.columns[ix].width = newWidth;
+                changed = true;
+            }
+        }
+        
+
+        if (changed) {
+            this.viewState.columnsChanged(true);
+        }
+    }
+  
     public setFrozenColumn(column: ColumnInfo) {
         const index = this.getColumnIndexFromFieldName(column.fieldName);
 
@@ -246,6 +274,49 @@ export class ViewStateColumns {
         }
 
         return colIndex;
+    }
+
+    
+    // trying to move complex logic out of the HTML and put some better error checking in 
+    public columnToLeftIsHidden(which: number | ColumnInfo): boolean {
+        let columns = this.columns || [];
+        let index = -1;
+
+        if (typeof which == "number")
+            index = which;
+        else {
+            let column = which as ColumnInfo;
+            index = this.getColumnIndexFromFieldName(column.fieldName);
+        }
+
+        // to left
+        index--;
+
+        if (index < 0 || index >= columns.length)
+            return false;
+
+        return columns[index].hidden;
+    }
+
+    // trying to move complex logic out of the HTML and put some better error checking in 
+    public columnToRightIsHidden(which: number | ColumnInfo): boolean {
+        let columns = this.columns || [];
+        let index = -1;
+
+        if (typeof which == "number")
+            index = which;
+        else {
+            let column = which as ColumnInfo;
+            index = this.getColumnIndexFromFieldName(column.fieldName);
+        }
+
+        // to right
+        index++;
+
+        if (index < 0 || index >= columns.length)
+            return false;
+
+        return columns[index].hidden;
     }
 
 }

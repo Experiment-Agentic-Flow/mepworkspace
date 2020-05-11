@@ -11,7 +11,7 @@ import { WbsItemsContainerComponent } from '../../wbs-items-container/wbs-items-
 import { WbsItemsFacade, SystemwbsesFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TwineCommonModule, TextInputComponent } from '@hcworkspace/twine-libraries';

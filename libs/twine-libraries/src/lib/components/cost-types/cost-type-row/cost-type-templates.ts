@@ -1,6 +1,6 @@
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
-import { AdjustmentMethod, CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostTypeDto } from "@hcworkspace/twine-persist";
+import { AdjustmentMethod, CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 
 export type CostTypeTemplate = CostTypeDto;
 
@@ -80,7 +80,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",
@@ -230,7 +230,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",
@@ -259,7 +259,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",

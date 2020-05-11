@@ -21,7 +21,7 @@ describe("Min length validations", () => {
   });
 
   it("Test01 - On entering single character, Error message for minimum length has to be displayed in the CL name field", async () => {
-    await costLibraryCreationPage.enterCostLibraryname(jsonCommon.textInput.singleChar);
+    await costLibraryCreationPage.enterCostLibraryname(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
@@ -36,12 +36,12 @@ describe("Min length validations", () => {
   });
 
   it("Test04 - Ensure that the min length error message is retained until the user enters the third character in the CL name field", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.singleChar, protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1), protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test05 - As soon as the user enters the third character min length error message has to disappear from the CL name field", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ARROW_RIGHT, jsonCommon.textInput.singleChar, protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ARROW_RIGHT, generateUniqueName(1), protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomWhite()).toBe(true);
   });
 
