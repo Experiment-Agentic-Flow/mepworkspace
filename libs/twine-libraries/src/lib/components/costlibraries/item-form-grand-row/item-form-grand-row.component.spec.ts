@@ -26,7 +26,7 @@ import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
-import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
 import { Observable, of, Subscription, throwError } from "rxjs";
 import { nameof } from "../../../utils/nameof";
 

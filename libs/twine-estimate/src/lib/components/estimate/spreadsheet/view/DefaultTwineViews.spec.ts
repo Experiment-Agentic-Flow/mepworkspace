@@ -4,7 +4,7 @@ import { ViewSortInfo, ViewConditionInfo,  GroupMode } from './ViewInfo';
 import { FieldInfo } from '../field/FieldInfo';
 import { EstimateFieldsLoader } from '../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
-import { CostType as CostTypeVM } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostType as CostTypeVM } from "@hcworkspace/twine-libraries";
 import { CostTypeTemplates } from '@hcworkspace/twine-libraries';
 import { ConditionCriteria } from '../field/ConditionInfo';
 import { DataType } from '../field/DataType';

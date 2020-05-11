@@ -31,7 +31,7 @@ import { Cost as CostVM } from 'libs/twine-libraries/src/lib/models/viewmodel/co
 import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
+import { WbsType as WbsTypeVM } from '@hcworkspace/work-breakdown-structures';
 import { ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
 import { WbsService } from '@hcworkspace/twine-persist';
 import { of, throwError } from 'rxjs';
@@ -46,7 +46,7 @@ import { LibraryDataDto } from '@hcworkspace/twine-persist';
 import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 import { Key } from '@grapecity/wijmo';
 import { Router } from '@angular/router';
-import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
 import { ItemRow } from '../../components/costlibraries/ItemRowContainer/item-row';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';

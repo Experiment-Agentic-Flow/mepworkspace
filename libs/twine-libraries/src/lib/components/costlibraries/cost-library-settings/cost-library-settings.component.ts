@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from
 import { HttpErrorResponse } from "@angular/common/http";
 import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
 import { LibraryDataDto } from "@hcworkspace/twine-persist";
-import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
 import { CostCenter as CostCenterVM } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
 import { CostCenterDto } from "@hcworkspace/twine-persist";
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
