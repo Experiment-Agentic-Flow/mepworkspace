@@ -65,7 +65,6 @@ export class BaseGridWrapper {
     }
 
     this._flexGrid.rows.endUpdate();
-    this._flexGrid.invalidate(true);
   }
 
   removeRowsByIndexes(rowIndexes: number[]) {

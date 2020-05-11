@@ -225,9 +225,9 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         if (rows) {
             let watch = new StopWatch();
             watch.begin('FGUW.updateRows');
-            StopWatch.log(`Grid has ${this._flexGrid.rows.length} rows`);
+            StopWatch.log(`Grid had ${this._flexGrid.rows.length} rows`);
             if (this._flexGrid.rows.length) {
-                StopWatch.log(`1st row id=${this._flexGrid.rows[0].dataItem.id}`);
+                StopWatch.log(`1st row: id=${this._flexGrid.rows[0].dataItem.id}`);
             }
             
             this._flexGrid.rows.beginUpdate();
@@ -252,7 +252,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
             }
 
             this._flexGrid.rows.endUpdate();
-            StopWatch.log(`updated ${rows.length} rows`)
+            StopWatch.log(`updated ${rows.length} rows, 1st row height=${this._flexGrid.rows[0].renderHeight}`)
             watch.end();
         }
 
