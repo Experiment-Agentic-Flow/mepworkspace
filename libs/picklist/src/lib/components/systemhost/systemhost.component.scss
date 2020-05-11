@@ -104,12 +104,14 @@
 }
 
 #btnCancelSystem {
-  max-width: 150px;
+  min-width: 77px;
+  max-width: 200px;
   height: 32px;
   margin-right: 16px;
 }
 
 #btnSaveSystem {
+  min-width: 128px;
   max-width: 200px;
   padding: 0px;
 }
@@ -140,6 +142,7 @@ button:disabled {
 }
 
 #btnCreateNewSystem {
+  min-width: 143px;
   max-width: 200px;
   height: 32px;
 }
