@@ -1,16 +1,16 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
 import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
-import { LibraryDataDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/librarydata";
-import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { LibraryDataDto } from "@hcworkspace/twine-persist";
+import { WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
 import { CostCenter as CostCenterVM } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
-import { CostCenterDto } from "libs/twine-persist/src/lib/costcenters/models/dto/costcenter";
+import { CostCenterDto } from "@hcworkspace/twine-persist";
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
+import { CostCenterService } from '@hcworkspace/twine-persist';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { Key } from '@grapecity/wijmo';
 import { BaseModalData } from "../../../common/modals/bs-base-modal"

@@ -2,7 +2,7 @@ import { EstimatingEntity } from './TwineRec'
 import { Estimate } from './Estimate'
 import { EstimateItem } from './EstimateItem'
 import { WbsType} from './WbsType'
-import { WbsTypeDto} from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype'
+import { WbsTypeDto} from '@hcworkspace/twine-persist'
 
 import { FieldInfo, FieldValueRec } from '../field/FieldInfo'
 import { RepositoryById } from '../util/RepositoryById'

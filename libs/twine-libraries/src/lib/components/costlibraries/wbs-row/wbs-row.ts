@@ -4,8 +4,8 @@ import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/model
 import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
 import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 import { Subject, Subscription } from "rxjs";
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-import { JsonPatch } from "libs/twine-persist/src/lib/CrudService";
+import { CostLibraryItemService } from "@hcworkspace/twine-persist";
+import { JsonPatch } from "@hcworkspace/twine-persist";
 import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
 import { TranslocoService } from '@ngneat/transloco';

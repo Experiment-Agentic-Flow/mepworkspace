@@ -1,12 +1,12 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from "@angular/core"
 import { Observable, Subscription, Subject } from "rxjs";
-import { CostDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/cost";
+import { CostDto } from "@hcworkspace/twine-persist";
 import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
-import { ItemDto, ItemFieldNames } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
+import { ItemDto, ItemFieldNames } from "@hcworkspace/twine-persist";
 
 import { DataType } from '@grapecity/wijmo'
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
@@ -16,8 +16,8 @@ import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
 //import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils"
 //import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostLibraryItemService } from '@hcworkspace/twine-persist';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
 import { takeUntil } from "rxjs/operators";

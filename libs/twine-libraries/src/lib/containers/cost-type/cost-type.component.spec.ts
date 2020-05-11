@@ -10,7 +10,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../../../../twine-persist/src/lib/costtypes/models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { CostType as CostTypeVM } from '../../models/viewmodel/costtype';
 import { TwineCommonModule } from '../../common/twine-common.module';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
@@ -18,7 +18,7 @@ import {
   EditingCostTypeRow
 } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarEntry } from '../../common/snackbar/SnackbarEntry';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';

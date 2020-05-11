@@ -7,7 +7,7 @@ import { watch } from 'rxjs-watcher';
 import { AuthState } from '@hcworkspace/data-models/estimate-models';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { TeklaLicenseApi } from '@hcworkspace/teklalicense';
-import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
+import { FeatureFacade } from '@hcworkspace/twine-persist';
 
 @Injectable({
   providedIn: 'root'
