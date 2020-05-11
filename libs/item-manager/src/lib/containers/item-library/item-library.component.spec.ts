@@ -1310,4 +1310,43 @@ describe('ItemLibraryComponent', () => {
       expect(contentComponent.activeElement).toBeUndefined();
     });
   })
+
+  describe('populateNavItems', () => {
+
+    it('should call itemManagerFacade.setHeader passing an empty string ', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+          
+      itemManagerFacadeStub.setHeader = jasmine.createSpy('setHeader');
+
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+
+      mockFolderInfo.isItemList = false;   
+
+      component.populateNavItems(mockFolderInfo);
+
+      expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('');
+     
+      }));
+
+      it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+            
+        itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
+  
+        const fixture = TestBed.createComponent(ItemLibraryComponent);
+        const component = fixture.componentInstance;
+  
+        component.populateNavItems(mockFolderInfo);
+  
+        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
+          { name: 'Mock Root', path: '/itemmanager/' }, 
+          { name: 'Mock Parent', path: '/itemmanager/mock parent' },
+          { name: 'Mock Folder', path: '/itemmanager/mock' },
+        ]);
+      }));
+  });
+
+
+
 });

@@ -131,7 +131,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   populateChildFolders(childFolders: ItemManagerObject[]) {
-    console.log("populatechildfolders");
     this.childFolders = _.cloneDeep(childFolders);
 
     // Determine the folders vs item lists
