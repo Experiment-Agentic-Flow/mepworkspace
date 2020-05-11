@@ -29,6 +29,7 @@ export class EstimateDataSourceParts {
 
     constructor()
     {
+        // These can be done in above
         this.estimateItems = [];
         this.wbsTypes = [];
         this.systemWbsTypes = [];

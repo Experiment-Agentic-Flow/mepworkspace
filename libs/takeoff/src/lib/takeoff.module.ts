@@ -30,9 +30,12 @@ import { takeoffReducer } from './+state/takeoff.reducer';
 import { TakeoffEffects } from './+state/takeoff.effects';
 
 export const takeoffRoutes: Route[] = [
-  {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
+  { path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }
 ];
 
+export const ticksheetRoutes: Route[] = [
+  { path: '', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard] }
+];
 
 @NgModule({
   imports: [
@@ -78,4 +81,4 @@ export const takeoffRoutes: Route[] = [
   providers: [SettingsService, MEPCanvasProvider],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
-export class TakeoffModule {}
+export class TakeoffModule { }

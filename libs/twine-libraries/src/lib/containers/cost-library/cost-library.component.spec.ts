@@ -21,17 +21,17 @@ import { ItemFormCostRowComponent } from '../../components/costlibraries/item-fo
 import { ItemFormGrandRowComponent } from '../../components/costlibraries/item-form-grand-row/item-form-grand-row.component';
 import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row';
 
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
 import { CostLibrarySettingsComponent } from '../../components/costlibraries/cost-library-settings/cost-library-settings.component';
-import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
-import { LibraryDataVM } from 'apps/twineui/src/app/viewModel/librarydata';
-import { ItemVM, ItemVM as Item } from 'apps/twineui/src/app/viewModel/item';
+import { CostCenterDto } from 'libs/twine-persist/src/lib/costcenters/models/dto/costcenter';
+import { LibraryData as LibraryDataVM } from 'libs/twine-libraries/src/lib/models/viewmodel/librarydata';
+import { Item as ItemVM, Item } from 'libs/twine-libraries/src/lib/models/viewmodel/item';
 import { NoneCondition, StartWithCondition } from "../../common/filters/filter-conditions"
-import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
-import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
+import { Cost as CostVM } from 'libs/twine-libraries/src/lib/models/viewmodel/cost';
+import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
 import { WbsService } from '@hcworkspace/twine-persist';
 import { of, throwError } from 'rxjs';
@@ -42,16 +42,16 @@ import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/c
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { RowHelper } from '../../utils/row-helper/row-helper';
 import { JsonPatch, CrudService } from 'libs/twine-persist/src/lib/CrudService';
-import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
+import { LibraryDataDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/librarydata';
 import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 import { Key } from '@grapecity/wijmo';
 import { Router } from '@angular/router';
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 import { ItemRow } from '../../components/costlibraries/ItemRowContainer/item-row';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
+import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
 import { cold } from '@nrwl/nx/testing';
 
 describe(CostLibraryComponent.name, () => {
@@ -966,7 +966,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   afterAll(() => {
-    TestBed.resetTestingModule();
+    //TestBed.resetTestingModule();
   });
   
 });

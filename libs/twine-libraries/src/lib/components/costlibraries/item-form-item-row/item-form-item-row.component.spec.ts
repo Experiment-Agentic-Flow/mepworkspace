@@ -17,22 +17,22 @@ import { ItemFormItemRowComponent } from './item-form-item-row.component';
 import { TestHelper } from '../../../../test/TestHelper';
 
 import { ItemRow, ItemUpdate } from "../ItemRowContainer/item-row";
-import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { Item, Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { WbsType } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
 import { DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Observable, of } from "rxjs";
 import { DataType } from '@grapecity/wijmo'
 import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
-import { ItemDto, ItemFieldNames } from "apps/twineui/src/app/dto/item";
+import { ItemDto, ItemFieldNames } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
