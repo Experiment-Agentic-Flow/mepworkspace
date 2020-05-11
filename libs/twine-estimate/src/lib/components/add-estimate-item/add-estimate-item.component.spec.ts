@@ -18,11 +18,11 @@ import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersis
 import { Key } from '@grapecity/wijmo';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { ElementRef } from '@angular/core';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
-import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
+import { ItemDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/item';
+import { LibraryDataDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/librarydata';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -112,7 +112,7 @@ describe('AddEstimateItemComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
-
+  
   it('should create', () => {
     expect(component).toBeTruthy();
   });
