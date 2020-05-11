@@ -6,12 +6,12 @@ import { FieldInfo, FieldValueRec } from '../field/FieldInfo'
 import { EstimateFieldsLoader } from './EstimateFieldsLoader'
 import { RepositoryById } from '../util/RepositoryById'
 import { TypeId } from './TypeId'
-import { CostTypeFlags } from 'libs/twine-libraries/src/lib/models/viewmodel/cost';
-import { CostTypeDto  } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
+import { CostTypeFlags } from '@hcworkspace/twine-libraries';
+import { CostTypeDto  } from '@hcworkspace/twine-persist';
 import { FieldPath } from "../field/FieldPath";
 import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
 import { DxToastComponent } from 'devextreme-angular'
-import { CostType as CostTypeVM } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostType as CostTypeVM } from "@hcworkspace/twine-libraries";
 
 // This is just an idea of how to direct recalc and generate field display names
 // NOTE: IsDefaultCost is for when we are pushing grand total changes into the costItem totals and we need a default place

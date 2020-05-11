@@ -5,8 +5,8 @@ import { Subject, combineLatest } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
 import { Key } from '@grapecity/wijmo';
-import { CostCenterDto } from 'libs/twine-persist/src/lib/costcenters/models/dto/costcenter';
-import { ItemDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/item';
+import { CostCenterDto } from '@hcworkspace/twine-persist';
+import { ItemDto } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',

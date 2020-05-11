@@ -17,7 +17,7 @@ import { CosttypeService } from '@hcworkspace/twine-persist';
 import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
 import { EditingCostTypeRow } from './editing-cost-type-row';
 import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
-import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { CostTypeTemplates } from './cost-type-templates';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
