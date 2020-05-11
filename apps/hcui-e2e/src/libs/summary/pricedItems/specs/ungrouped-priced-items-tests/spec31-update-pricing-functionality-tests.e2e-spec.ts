@@ -35,7 +35,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.045,
             netPrice: 11.54,
-            catalog: 'e2e'
         },
         {
             fittingEntryId: '2711',
@@ -50,7 +49,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.428,
             netPrice: 1.10,
-            catalog: 'e2e'
         },
         {
             fittingEntryId: "2729",
@@ -65,7 +63,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.510,
             netPrice: 263.90,
-            catalog: 'e2e'
         },
     ]
 

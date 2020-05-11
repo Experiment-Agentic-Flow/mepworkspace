@@ -105,8 +105,8 @@ export async function deleteAllEstimates() {
 }
 
 export async function deleteEstimate(...estimateNames) {
-    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-    await browser.waitForAngularEnabled(true);
+    // const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    // await browser.waitForAngularEnabled(true);
 
     const estimatesPage = new EstimatesPage();
     await estimatesPage.navigate();
@@ -122,7 +122,7 @@ export async function deleteEstimate(...estimateNames) {
         await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
     }
 
-    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+    //await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
 export async function saveEditedEstimate(estimateName: string) {
