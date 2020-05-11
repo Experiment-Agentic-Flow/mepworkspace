@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
+import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { WbsItemsFacade, WbsService, CostLibraryItemService } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';

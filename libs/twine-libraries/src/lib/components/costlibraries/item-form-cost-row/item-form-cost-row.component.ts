@@ -1,25 +1,25 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
 import { ItemRow } from "../ItemRowContainer/item-row";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 //import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { Observable, Subscription } from "rxjs";
 import { DataType } from '@grapecity/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "../common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
-import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from "@hcworkspace/twine-persist";
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
-import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { ItemDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
 import { TranslocoService } from '@ngneat/transloco';
-import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 
 @Component({
     selector: "item-form-cost-row",

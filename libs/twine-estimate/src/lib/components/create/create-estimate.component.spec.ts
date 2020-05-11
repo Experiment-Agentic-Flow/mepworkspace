@@ -9,7 +9,7 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 
 import { CreateEstimateComponent } from './create-estimate.component';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AuthFacade } from '@hcworkspace/persist';
 import { MEPEstimateDto, EstimatesFacade, UnitsFacade, EstimateError, TwinePersistConfigService, CreateMEPEstimateDto } from '@hcworkspace/twine-persist';

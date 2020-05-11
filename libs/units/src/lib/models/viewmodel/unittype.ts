@@ -1,6 +1,6 @@
-import { UnitTypeDto } from '../dto/unittype';
+import { UnitTypeDto } from '../../../../../twine-persist/src/lib/units/models/dto/unittype';
 
-export class UnitTypeVM {
+export class UnitType {
   id: string;
   typeName: string;
   localizedTypeName: string;
@@ -21,8 +21,8 @@ export class UnitTypeVM {
     return dto;
   }
 
-  static fromDto(dto: UnitTypeDto): UnitTypeVM {
-    const vm = new UnitTypeVM();
+  static fromDto(dto: UnitTypeDto): UnitType {
+    const vm = new UnitType();
     vm.loadFromDto(dto);
     return vm;
   }

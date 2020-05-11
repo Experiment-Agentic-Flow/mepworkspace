@@ -1,6 +1,6 @@
 import { EventEmitter } from "@angular/core"
 import { Observable } from "rxjs"
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
 
 export interface PlacesServiceClient {
     getPlaces(input: string): Observable<any>;

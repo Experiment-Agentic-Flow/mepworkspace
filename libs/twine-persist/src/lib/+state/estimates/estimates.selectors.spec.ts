@@ -1,5 +1,5 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MEPEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto } from '../../estimates/models/dto/estimate';
 import { EstimateError } from '../../models/model';
 
 describe('Estimates Selectors', () => {
