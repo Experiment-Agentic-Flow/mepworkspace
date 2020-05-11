@@ -17,7 +17,7 @@ import { WbsCreationComponentConsts, WbsCreateHierarchyLevel } from '../../model
 import { PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
 import { FocusHelper } from 'libs/twine-libraries/src/lib/utils/focus-helper/focus-helper';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 export const enum StepIndicators {
   none = 0,

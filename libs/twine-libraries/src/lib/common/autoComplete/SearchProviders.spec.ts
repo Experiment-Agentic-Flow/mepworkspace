@@ -1,5 +1,5 @@
 import { UnitSearchProvider, UnitSearchType, SuggestionSelection } from "./SearchProviders"
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 
 describe("UnitSearchProvider", () => {
   let subject: UnitSearchProvider;

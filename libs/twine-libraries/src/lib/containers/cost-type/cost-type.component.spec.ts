@@ -10,8 +10,8 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
-import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
+import { CostTypeDto } from '../../../../../twine-persist/src/lib/costtypes/models/dto/costtype';
+import { CostType as CostTypeVM } from '../../models/viewmodel/costtype';
 import { TwineCommonModule } from '../../common/twine-common.module';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import {

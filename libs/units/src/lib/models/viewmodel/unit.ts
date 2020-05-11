@@ -1,6 +1,6 @@
-import { UnitDto } from '../dto/unit-dto';
+import { UnitDto } from '../../../../../twine-persist/src/lib/units/models/dto/unit-dto';
 
-export class UnitVM {
+export class Unit {
   id: string;
   unit: string;
   abbreviations: string;
@@ -43,8 +43,8 @@ export class UnitVM {
     return dto;
   }
 
-  static fromDto(dto: UnitDto): UnitVM {
-    const vm = new UnitVM();
+  static fromDto(dto: UnitDto): Unit {
+    const vm = new Unit();
     vm.loadFromDto(dto);
     return vm;
   }
@@ -102,7 +102,7 @@ export class UnitOfMeasureToFrom {
 
   */
 
-  fromDefinition(definition: string, uomsCheck: UnitVM[]): boolean {
+  fromDefinition(definition: string, uomsCheck: Unit[]): boolean {
     this.toCode = '';
     this.toFactor = 1;
     this.fromFactor = 1;

@@ -1,5 +1,5 @@
 import { DateTime } from "@grapecity/wijmo";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
+import { CostCenterDto } from "libs/twine-persist/src/lib/costcenters/models/dto/costcenter";
 
 export interface CostLibraryDto {
   id: string;

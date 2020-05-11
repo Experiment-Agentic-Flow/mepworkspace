@@ -18,7 +18,7 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsTypeService } from '../../wbses/services/wbstype.service';
 import { JsonPatch } from '../../CrudService';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 describe('  ', () => {
   let actions: Observable<any>;

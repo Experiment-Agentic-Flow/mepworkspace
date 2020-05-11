@@ -12,9 +12,9 @@ import { EstimateFieldInfoTemplates } from "../spreadsheet/data/EstimateFieldInf
 import { ViewState  } from "../spreadsheet/view/ViewState";
 //import { ViewState } from "./ViewState";
 import { EstimateDataSource, EstimateDataSourceParts } from "../spreadsheet/data/EstimateDataSource";
-import { WbsDto as WbsItemDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { WbsDto as WbsItemDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
+import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
 import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
 
 import { DefaultTwineViews } from "../spreadsheet/view/DefaultTwineViews";
@@ -24,7 +24,7 @@ import { FieldInfo } from "../spreadsheet/field/FieldInfo";
 import { FieldPath } from "../spreadsheet/field/FieldPath";
 import { TestPlace } from "../spreadsheet/data/testplace";
 import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
-import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { ViewRow } from "../spreadsheet/view/ViewRow";
 import { StopWatch } from '../spreadsheet/view/StopWatch';
 

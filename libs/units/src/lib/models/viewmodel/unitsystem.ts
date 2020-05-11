@@ -1,6 +1,6 @@
-import { UnitSystemDto } from '../dto/unitsystem';
+import { UnitSystemDto } from '../../../../../twine-persist/src/lib/units/models/dto/unitsystem';
 
-export class UnitSystemVM {
+export class UnitSystem {
   id: string;
   systemName: string;
   localizedSystemName: string;
@@ -18,8 +18,8 @@ export class UnitSystemVM {
     return dto;
   }
 
-  static fromDto(dto: UnitSystemDto): UnitSystemVM {
-    const vm = new UnitSystemVM();
+  static fromDto(dto: UnitSystemDto): UnitSystem {
+    const vm = new UnitSystem();
     vm.loadFromDto(dto);
     return vm;
   }

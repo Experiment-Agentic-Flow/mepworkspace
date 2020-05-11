@@ -1,10 +1,10 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
-import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+import { LibraryDataDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/librarydata";
+import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { CostCenter as CostCenterVM } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
+import { CostCenterDto } from "libs/twine-persist/src/lib/costcenters/models/dto/costcenter";
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
