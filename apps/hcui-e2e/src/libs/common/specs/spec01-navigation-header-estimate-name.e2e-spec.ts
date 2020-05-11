@@ -41,7 +41,7 @@ describe('Spec01 - Navigation header displays selected estimate name tests', () 
         expect(await indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
-    it('FAILING !!! - Test04 Should display the selected estimate name in the central navigation header when the takeoff route is active - *HON-2459*', async () => {
+    it('Test04 Should display the selected estimate name in the central navigation header when the takeoff route is active - *HON-2459*', async () => {
         await secondaryNavigationPage.clickTakeoffLink();
         expect(await indexPage.isEstimateNameDisplayed()).toBeTruthy();
     });
