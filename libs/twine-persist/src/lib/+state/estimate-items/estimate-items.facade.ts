@@ -4,8 +4,9 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimateItemsPartialState } from './estimate-items.reducer';
 import { estimateItemsQuery } from './estimate-items.selectors';
-import { AddEstimateItem, SelectEstimateItems, ClearEstimateItemsState, DeleteEstimateItem, EstiateItemDeleteRequest } from './estimate-items.actions';
-import { EstimateItemDto } from '../../models/dto/estimate-item';
+import { AddEstimateItem, SelectEstimateItems, ClearEstimateItemsState, DeleteEstimateItem, EstiateItemDeleteRequest, UpdateEstimateItem } from './estimate-items.actions';
+import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
+import { JsonPatch } from '../../CrudService';
 
 @Injectable()
 export class EstimateItemsFacade {
@@ -14,7 +15,7 @@ export class EstimateItemsFacade {
 
   constructor(private store: Store<EstimateItemsPartialState>) { }
 
-  addEstimateItem(estimateItem: EstimateItemDto) {
+  addEstimateItem(estimateItem: MEPAuditViewEstimateItemDto) {
     this.store.dispatch(new AddEstimateItem(estimateItem));
   }
 
@@ -32,5 +33,10 @@ export class EstimateItemsFacade {
       estimateId: estimateId
     };
     this.store.dispatch(new DeleteEstimateItem(request));
+  }
+
+  // The bonus stuff
+  updateEstimateItem(id: string, patch: JsonPatch){
+    this.store.dispatch(new UpdateEstimateItem(id, patch));
   }
 }

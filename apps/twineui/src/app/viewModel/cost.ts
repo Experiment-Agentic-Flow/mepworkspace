@@ -92,7 +92,7 @@ export enum CostTypeFlags {
   None = 0,
     ConversionZeroIsOne = 1,
     ConversionDoNotRecalc = 2,
-    QuantityIsTotalizable = 4,
+    QuantityIsNotTotalizable = 4,
     HasRate = 8,
    
     IsDefaultCostType = 64,      // future use, if we allow users UI to this

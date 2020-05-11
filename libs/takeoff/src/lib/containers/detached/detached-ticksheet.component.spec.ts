@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, EstimatesFacade, TakeoffFacade, PicklistsFacade, TicksheetService } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, PicklistsFacade, TicksheetService } from '@hcworkspace/persist';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { of, BehaviorSubject } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -14,7 +14,7 @@ import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import * as helper from '@angular/common';
 import { Currency } from '@hcworkspace/utils-common';
-import { StateService } from '@hcworkspace/takeoff';
+import { StateService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION, TakeoffDataModel, CanvasObject, CANVAS_OBJECT_TYPE, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
@@ -316,16 +316,16 @@ describe('DetachedTicksheetComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     const component = fixture.componentInstance;
-    const objects = 
-      [ 
+    const objects =
+      [
         { rawShape: JSON.stringify({ type: CANVAS_OBJECT_TYPE.circle, id: 'abc' }) },
-        { rawShape: JSON.stringify({ type: CANVAS_OBJECT_TYPE.line, id: 'def' }) } 
+        { rawShape: JSON.stringify({ type: CANVAS_OBJECT_TYPE.line, id: 'def' }) }
       ]
 
     // Act
     const result = component.extractRawShape(objects);
     fixture.detectChanges();
-    
+
     // Assert
     expect(result.length).toEqual(2);
     expect(result.find(obj=>obj.id === 'abc')).toBeTruthy();
@@ -423,11 +423,11 @@ describe('DetachedTicksheetComponent', () => {
     const component = fixture.componentInstance;
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
-  
+
     // Act
     component.navigateSummary();
     fixture.detectChanges();
-  
+
     // Assert
     expect(routerSpy).toHaveBeenCalledWith(['summary']);
   })
@@ -442,7 +442,7 @@ describe('DetachedTicksheetComponent', () => {
     // Act
     component.onTicksheetCanvasEvent(cmdRequestStub);
     fixture.detectChanges();
-    
+
     // Assert
     expect(processSpy).toHaveBeenCalled();
   })

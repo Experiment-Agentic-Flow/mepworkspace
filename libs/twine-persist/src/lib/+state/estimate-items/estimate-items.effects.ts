@@ -5,7 +5,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { EstimateItemsPartialState } from './estimate-items.reducer';
 import {
   EstimateItemsActionTypes, SelectEstimateItems, EstimateItemsSelected, SelectEstimateItemsError, AddEstimateItem, EstimateItemAdded, AddEstimateItemError,
-  DeleteEstimateItem, EstimateItemDeleted, DeleteEstimateItemError, EstiateItemDeleteRequest
+  DeleteEstimateItem, EstimateItemDeleted, DeleteEstimateItemError, UpdateEstimateItem, EstimateItemUpdated, EstimateItemUpdateError
 } from './estimate-items.actions';
 import { EstimateItemService } from '../../estimate-items/services/estimate-items.service';
 import { map } from 'rxjs/operators';
@@ -52,6 +52,19 @@ export class EstimateItemsEffects {
     onError: (action: DeleteEstimateItem, error) => {
       console.error('Error', error);
       return new DeleteEstimateItemError(error);
+    }
+  });
+
+  @Effect()
+  updateCostLibrary$ = this.dataPersistence.pessimisticUpdate(EstimateItemsActionTypes.UpdateEstimateItem, {
+    run: (action: UpdateEstimateItem) => {
+      return this.estimateItemService.update(action.id, action.patch).pipe(
+        map(() => new EstimateItemUpdated())
+      );
+    },
+    onError: (action: UpdateEstimateItem, error) => {
+      console.error('Error', error);
+      return new EstimateItemUpdateError(error);
     }
   });
 
