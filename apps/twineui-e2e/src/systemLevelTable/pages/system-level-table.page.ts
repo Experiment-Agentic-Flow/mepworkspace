@@ -199,7 +199,7 @@ export class SystemLevelTablePage {
 
   public async clickUnitsTable() {
     await this.unitsTableSubmenu.click();
-    await browser.sleep(7000);
+    await browser.sleep(15000);
   };
 
   public async clickWBSMoreButton(indexNumber: number) {
@@ -327,6 +327,7 @@ export class SystemLevelTablePage {
   };
 
   public async getCantDeleteWBSModalTitle(): Promise<string> {
+    await browser.sleep(2000);
     return await this.cantDeleteWBSModalTitle.getText();
   };
 
