@@ -1,4 +1,4 @@
-import { CostTypeFlags } from 'apps/twineui/src/app/viewModel/cost';
+import { CostTypeFlags } from '@hcworkspace/twine-libraries';
 import { WbsTypeFlags } from './WbsTypeFlags';
 import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
 import { CostType } from './CostType'

@@ -53,12 +53,14 @@ describe('DirectlaborComponent', () => {
 
   @Component({ template: '', selector: 'mep-blendedrate' })
   class BlendedRateMockComponent {
-    @Input() currencySymbol$;;
+    @Input() currencySymbol$;
+    @Input() getValidValue: (newValue: any) => number;
   }
 
   @Component({ template: '', selector: 'mep-crewrate' })
   class CrewRateMockComponent {
     @Input() currencySymbol$;
+    @Input() getValidValue: (newValue: any) => number;
   }
 
   closeoutFacadeStub = <any> {
@@ -162,6 +164,31 @@ describe('DirectlaborComponent', () => {
     fixture.detectChanges();
 
     expect(translationSpy).toHaveBeenCalledTimes(2);
+  });
+
+  describe('onGetValidValue()', () => {
+
+    it('should return 0 if input is null', () => {
+      const mockInputValue = null;
+      const result = component.onGetValidValue(mockInputValue);
+      fixture.detectChanges();
+      expect(result).toEqual(0);
+    });
+
+    it('should return 0 if input is non-numeric', () => {
+      const mockInputValue = 'string';
+      const result = component.onGetValidValue(mockInputValue);
+      fixture.detectChanges();
+      expect(result).toEqual(0);
+    });
+
+    it('should return 0 if input is negative', () => {
+      const mockInputValue = -42;
+      const result = component.onGetValidValue(mockInputValue);
+      fixture.detectChanges();
+      expect(result).toEqual(0);
+    });
+
   });
 
 });

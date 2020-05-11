@@ -5,10 +5,11 @@ import "../common/extensions/ObjectExtensions";
 import { ViewState } from './ViewState';
 import { DefaultViewRecManager } from './DefaultViewRecManager';
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './ViewRec';
-import { ViewSortInfo, ViewConditionInfo, GroupMode } from './ViewInfo';
+import { ViewInfo, ViewSortInfo, ViewConditionInfo, GroupMode, ViewColumnInfo } from './ViewInfo';
 import { ConditionCriteria } from '../field/ConditionInfo';
 import { DataType } from '../field/DataType';
 import { FieldPath } from '../field/FieldPath';
+import { FormatGridValue } from "../pipes/FormatGridValuePipe";
 
 import { TestBed } from '@angular/core/testing';
 import { ViewInfoLoader } from "../services/ViewInfoLoader"
@@ -48,6 +49,7 @@ class SimpleRec implements ViewRec {
 
 
 describe('ViewState', () => {
+    let viewState: ViewState;
     let recs: SimpleRec[];
     let sorts: ViewSortInfo[];
     let sortName: ViewSortInfo;
@@ -56,7 +58,7 @@ describe('ViewState', () => {
     let condQty10: ViewConditionInfo;
  
     beforeEach(() => {
-        //TestBed.configureTestingModule({})
+        viewState = new ViewState(undefined);
   
         recs = [];
         recs.push({ id: "1", name: "hello5", quantity: 10, unitCost: 5 });
@@ -73,12 +75,11 @@ describe('ViewState', () => {
     });
 
     it('should be created', () => {
-        const viewState: ViewState = new ViewState(undefined);
         expect(viewState).toBeTruthy();
     });
 
     it('should be recalc total == unitcost * quantity', () => {
-        const viewState: ViewState = new ViewState(undefined);
+
         let vrm = new DefaultViewRecManager("dummy");
         vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
         vrm.setViewRecs(recs);
@@ -89,22 +90,88 @@ describe('ViewState', () => {
 
         viewState.userChangedField(recs[0], FieldPath.nameof<SimpleRec>("quantity"), 100);
 
-        expect(recs[0].total).toEqual(300);
+        expect(recs[0].total).toBe(300);
     });
 
     it('setViewInfo', () => {
-        const viewState: ViewState = new ViewState(undefined);
         let vrm = new DefaultViewRecManager("dummy");
         vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
         vrm.setViewRecs(recs);
 
         viewState.viewRecManager = vrm;
-        viewState.setFieldValue(recs[0], FieldPath.nameof<SimpleRec>("quantity"), 8);
-        viewState.setFieldValue(recs[0], FieldPath.nameof<SimpleRec>("unitCost"), 3);
 
-        viewState.userChangedField(recs[0], FieldPath.nameof<SimpleRec>("quantity"), 100);
+        let viewInfo = new ViewInfo("test", "test", "test", undefined, [], [sortName, sortQuantity], [condQty10]);
 
-        expect(recs[0].total).toEqual(300);
+        let refresh = viewState.setViewInfo(viewInfo);
+
+        expect(refresh).toBeTruthy();
+    });
+    
+    
+    it('viewHasGrouping', () => {
+        let vrm = new DefaultViewRecManager("dummy");
+        vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
+        vrm.setViewRecs(recs);
+
+        viewState.viewRecManager = vrm;
+        
+        let viewInfo = new ViewInfo("test", "test", "test", undefined, [], [sortName, sortQuantity], [condQty10]);
+        viewState.setViewInfo(viewInfo);
+
+        expect(viewState.viewHasGrouping).toBeFalsy();
+
+        viewInfo = new ViewInfo("test", "test", "test", undefined, [], [sortName, sortQuantityHeadTotals], [condQty10]);
+        viewState.setViewInfo(viewInfo);
+
+        expect(viewState.viewHasGrouping).toBeTruthy();
+
+    });
+
+
+    it('getFormattedText', () => {
+        let vrm = new DefaultViewRecManager("dummy");
+        vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
+        vrm.setViewRecs(recs);
+
+        viewState.viewRecManager = vrm;
+        viewState.setFieldValue(recs[0], FieldPath.nameof<SimpleRec>("quantity"), 88);
+
+        let value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>("quantity"), DataType.Number, "N0");
+        expect(value).toBe("88");
+      
+        viewState.viewRecManager.fieldValueFormatter = FormatGridValue.format;
+        value = viewState.getFormattedText(recs[0], FieldPath.nameof<SimpleRec>("quantity"), DataType.Number, "N0");
+        expect(value).toBe("88");
+ 
+    });
+  
+    it('getFormattedGridFooterText', () => {
+        let vrm = new DefaultViewRecManager("dummy");
+        vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
+        vrm.setViewRecs(recs);
+
+        viewState.viewRecManager = vrm;
+
+        recs[0].name = "Earl";
+        recs[0].quantity = 88;
+        
+        let value1 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, undefined);
+        expect(value1).toBe("");
+
+        let columnQty = new ViewColumnInfo(FieldPath.nameof<SimpleRec>("quantity"), "Quantity", DataType.Number, 20, "", "N0");
+        let value2 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
+        expect(value2).toBe("");
+        
+        let columnName = new ViewColumnInfo(FieldPath.nameof<SimpleRec>("name"), "Name", DataType.String);
+        viewState.viewRecManager.descriptionOrNameFieldName = FieldPath.nameof<SimpleRec>("name");
+        let value3 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnName);
+        expect(value3).toBe("Earl");
+
+        viewState.viewRecManager.descriptionOrNameFieldName = undefined;
+        viewState.viewRecManager.totalingFieldNames = [FieldPath.nameof<SimpleRec>("quantity")];
+        let value4 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
+        expect(value4).toBe("88");
+
     });
     
     

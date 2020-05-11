@@ -15,6 +15,7 @@ import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcwork
 })
 export class CrewrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
+  @Input() getValidValue: (newValue: any) => number;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   updatedLaborPayload: LaborPayloadModel;
   dataSource;
@@ -96,7 +97,17 @@ export class CrewrateComponent implements OnInit, OnDestroy {
    }
   }
 
+  ensureValidCost = (newData, newValue) => {
+    newData.cost = this.getValidValue(newValue);
+  }
 
+  ensureValidBurden = (newData, newValue) => {
+    newData.burden = this.getValidValue(newValue);
+  }
+
+  ensureValidFringe = (newData, newValue) => {
+    newData.fringe = this.getValidValue(newValue);
+  }
 
   onKeyPress(e) {
     if (e.event.keyCode === 46) {
