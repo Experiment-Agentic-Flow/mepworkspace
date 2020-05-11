@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { UnitSystemDto } from 'libs/twine-persist/src/lib/models/dto/unitsystem';
+import { UnitSystemDto } from 'libs/twine-persist/src/lib/units/models/dto/unitsystem';
 
 export enum UnitsystemsActionTypes {
   LoadUnitsystems = '[Unitsystems] Load Unitsystems',

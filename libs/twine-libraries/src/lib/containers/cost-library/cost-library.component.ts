@@ -4,9 +4,9 @@ import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 // TODO: Add common to paths
 import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
-import { LibraryDataDto } from "libs/twine-persist/src/lib/models/dto/librarydata";
-import { LibraryDto } from "libs/twine-persist/src/lib/models/dto/library";
-import { CostCenterDto } from "libs/twine-persist/src/lib/models/dto/costcenter";
+import { LibraryDataDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/librarydata";
+import { LibraryDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/library";
+import { CostCenterDto } from "libs/twine-persist/src/lib/costcenters/models/dto/costcenter";
 import { Cost as CostVM } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
 import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
@@ -28,11 +28,11 @@ import { forkJoin, throwError } from 'rxjs';
 import { catchError } from "rxjs/operators";
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
-import { WbsDto } from 'libs/twine-persist/src/lib/models/dto/wbs';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
-import { ItemFieldNames } from 'libs/twine-persist/src/lib/models/dto/item';
-import { UnitDto } from "libs/twine-persist/src/lib/models/dto/unit-dto";
+import { ItemFieldNames } from 'libs/twine-persist/src/lib/costlibraries/models/dto/item';
+import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 import { TranslocoService } from '@ngneat/transloco';
 

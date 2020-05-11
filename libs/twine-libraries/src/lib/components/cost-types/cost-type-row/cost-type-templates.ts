@@ -1,5 +1,5 @@
 import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
-import { CostTypeDto } from "libs/twine-persist/src/lib/models/dto/costtype";
+import { CostTypeDto } from "libs/twine-persist/src/lib/costtypes/models/dto/costtype";
 import { AdjustmentMethod, CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 
 export type CostTypeTemplate = CostTypeDto;

@@ -20,7 +20,7 @@ import { SimpleChange } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
-import { CostCenterDto } from 'libs/twine-persist/src/lib/models/dto/costcenter';
+import { CostCenterDto } from 'libs/twine-persist/src/lib/costcenters/models/dto/costcenter';
 import { HttpErrorResponse } from '@angular/common/http';
 
 describe(CostLibrarySettingsComponent.name, () => {

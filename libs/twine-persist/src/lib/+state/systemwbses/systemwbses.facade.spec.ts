@@ -13,8 +13,8 @@ import { SystemwbsesFacade } from './systemwbses.facade';
 
 
 import { SystemwbsesState, initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
-import { WbsDto } from 'libs/twine-persist/src/lib/models/dto/wbs';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/models/dto/wbstype';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { LoadSystemwbses, ClearSelectedWbsTypes, ClearWbsTypeError, ClearDeletedWbsType, DeleteWbsType, UpdateWbsType, CreateWbsType, SelectWbsTypes, ClearWbsTypeUpdateError, ClearUpdatedWbsType } from './systemwbses.actions';
 import { JsonPatch } from '../../CrudService';
 

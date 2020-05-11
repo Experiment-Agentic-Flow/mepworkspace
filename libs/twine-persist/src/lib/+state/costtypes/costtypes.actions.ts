@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 //import { CostType } from './costtypes.reducer';
 //import { CostType } from './costtypes.reducer';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../models/dto/costtype';
+import { CostTypeDto } from '../../costtypes/models/dto/costtype';
 import { JsonPatch } from '../../CrudService';
 import { HttpErrorResponse } from '@angular/common/http';
 

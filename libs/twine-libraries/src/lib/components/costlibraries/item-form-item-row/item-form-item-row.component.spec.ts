@@ -26,13 +26,13 @@ import { DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-import { UnitDto } from "libs/twine-persist/src/lib/models/dto/unit-dto";
+import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Observable, of } from "rxjs";
 import { DataType } from '@grapecity/wijmo'
 import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
-import { ItemDto, ItemFieldNames } from "libs/twine-persist/src/lib/models/dto/item";
+import { ItemDto, ItemFieldNames } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;

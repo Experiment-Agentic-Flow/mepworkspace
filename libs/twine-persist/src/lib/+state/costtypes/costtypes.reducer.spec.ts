@@ -15,7 +15,7 @@ import {
   CostTypeEditError
 } from './costtypes.actions';
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
-import { CostTypeDto } from 'libs/twine-persist/src/lib/models/dto/costtype';
+import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
 import { JsonPatch } from '../../CrudService';
 import { HttpErrorResponse } from '@angular/common/http';
 

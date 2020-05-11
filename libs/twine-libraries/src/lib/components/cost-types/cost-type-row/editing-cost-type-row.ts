@@ -3,7 +3,7 @@ import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
 import { TextInputComponent } from "../../../common/textinput/TextInputComponent";
 import { CostTypeTemplates, CostTypeTemplate } from "./cost-type-templates";
 import { Pipe, PipeTransform } from "@angular/core";
-import { CostTypeDto } from "libs/twine-persist/src/lib/models/dto/costtype";
+import { CostTypeDto } from "libs/twine-persist/src/lib/costtypes/models/dto/costtype";
 
 export class EditingCostTypeRow {
   costType: CostTypeVM;

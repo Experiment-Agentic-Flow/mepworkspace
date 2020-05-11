@@ -1,5 +1,5 @@
 import { CostLibrariesAction, CostLibrariesActionTypes } from './costlibraries.actions';
-import { CostCenterDto } from 'libs/twine-persist/src/lib/models/dto/costcenter';
+import { CostCenterDto } from 'libs/twine-persist/src/lib/costcenters/models/dto/costcenter';
 
 export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 

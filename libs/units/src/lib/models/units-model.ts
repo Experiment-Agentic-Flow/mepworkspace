@@ -1,7 +1,7 @@
 import { UnitOfMeasureToFrom } from "libs/units/src/lib/models/viewmodel/unit";
 import { Unit as UnitVM } from "libs/units/src/lib/models/viewmodel/unit";
 import { TextInputLogic, TextInputLogicMode, TextInputComponent } from "@hcworkspace/twine-libraries";
-import { UnitDto } from "libs/twine-persist/src/lib/models/dto/unit-dto";
+import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
 
 export class EditingUnitRow {
   unit: UnitVM;

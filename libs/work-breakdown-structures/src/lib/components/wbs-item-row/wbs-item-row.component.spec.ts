@@ -17,7 +17,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import { EditingWbsRow } from '../../models/wbs-model';
 import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/models/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { ElementRef } from '@angular/core';
 
 describe('WbsItemsRowComponent', () => {
