@@ -6,7 +6,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { TwineLocComponent } from './TwineLocComponent';
-import { SnackbarComponent } from "@hcworkspace/twine-libraries";
+import { SnackbarComponent } from "libs/twine-libraries/src/lib/common/snackbar/SnackbarComponent";
 import "libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HttpClientModule } from '@angular/common/http';
@@ -27,12 +27,12 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as LogRocket from 'logrocket';
 import { reducers, metaReducers, AppState, ClearToken } from './+state/app.reducer';
-import { HeaderComponent } from '@hcworkspace/twine-libraries';
-import { IconButtonComponent } from '@hcworkspace/twine-libraries';
-import { UserAvatarComponent } from '@hcworkspace/twine-libraries';
-import { PrimaryButtonComponent } from '@hcworkspace/twine-libraries';
+import { HeaderComponent } from 'libs/twine-libraries/src/lib/common/HeaderComponent';
+import { IconButtonComponent } from 'libs/twine-libraries/src/lib/common/buttons/IconButtonComponent';
+import { UserAvatarComponent } from 'libs/twine-libraries/src/lib/common/UserAvatarComponent';
+import { PrimaryButtonComponent } from 'libs/twine-libraries/src/lib/common/buttons/PrimaryButtonComponent';
 import { Storage } from './+state/app.reducer';
-import { SpinnerComponent } from '@hcworkspace/twine-libraries';
+import { SpinnerComponent } from 'libs/twine-libraries/src/lib/common/spinner/spinner.component';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 
 interface TestSchema {
