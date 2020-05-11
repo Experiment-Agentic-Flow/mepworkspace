@@ -12,7 +12,7 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { UnittypesEffects } from './unittypes.effects';
 import { LoadUnittypes, UnittypesLoaded, UnittypesLoadError } from './unittypes.actions';
 import { UnitTypeService } from '../../units/service/unittype.service';
-import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
+import { UnitTypeDto } from 'libs/twine-persist/src/lib/units/models/dto/unittype';
 import { HttpClientModule } from '@angular/common/http';
 
 describe('UnittypesEffects', () => {

@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders  } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
-import { MEPEstimateDto, CreateMEPEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 
 @Injectable({
   providedIn: 'root'
