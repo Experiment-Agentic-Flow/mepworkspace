@@ -1,4 +1,4 @@
-export class EstimateItemDto {
+export class MEPAuditViewEstimateItemDto {
   groupId: string;
   groupOrder: number = 0;
   itemId: string;

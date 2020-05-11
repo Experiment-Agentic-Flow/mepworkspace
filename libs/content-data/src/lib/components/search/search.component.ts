@@ -91,6 +91,8 @@ export class SearchComponent implements OnInit {
     this.facade.cancelLoadItemDetails();
     this.facade.clearContentData();
     this.facade.clearSelectedId();
+    //page should be reset on clear or/and on search because dataSource is not reinitialized
+    this.contentDataService.resetPageOnSearch(true);
   }
 
   ngOnDestroy() {
