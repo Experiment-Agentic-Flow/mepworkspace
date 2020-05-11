@@ -18,7 +18,7 @@ import { TestHelper } from '../../../../test/TestHelper';
 
 import { ItemRow, ItemUpdate } from "../ItemRowContainer/item-row";
 import { Item, Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
-import { WbsType } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { WbsType } from "@hcworkspace/work-breakdown-structures";
 import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";

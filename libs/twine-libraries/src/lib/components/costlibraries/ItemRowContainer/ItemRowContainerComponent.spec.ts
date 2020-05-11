@@ -22,14 +22,14 @@ import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-
 import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
 import { Cost as CostItem, Cost as CostVM } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
-import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype"
+import { WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures"
 import { Key } from "@grapecity/wijmo"
 import { SimpleChange } from "@angular/core"
 import { CostType as CostTypeVM } from "libs/twine-libraries/src/lib/models/viewmodel/costtype"
 import { UnitDto } from "@hcworkspace/twine-persist"
 import { of } from "rxjs"
 import { MoreKeys } from "../../../common/MoreMenuComponent"
-import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs"
+import { Wbs as WbsVM } from "@hcworkspace/work-breakdown-structures"
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;

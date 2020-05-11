@@ -18,7 +18,7 @@ import { CostCenterService } from '@hcworkspace/twine-persist';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
 import { SimpleChange } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
-import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
+import { WbsType as WbsTypeVM } from '@hcworkspace/work-breakdown-structures';
 import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
 import { CostCenterDto } from '@hcworkspace/twine-persist';
 import { HttpErrorResponse } from '@angular/common/http';

@@ -5,7 +5,7 @@ import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 import { CostCenter, CostCenter as CostCenterVM } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
-import { WbsType, WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { WbsType, WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
 import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"

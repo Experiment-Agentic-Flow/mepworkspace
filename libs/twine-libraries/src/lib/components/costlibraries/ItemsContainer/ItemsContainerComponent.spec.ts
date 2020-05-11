@@ -15,10 +15,10 @@ import { WbsRowComponent } from "../wbs-row/wbs-row"
 import { Component } from "@angular/core";
 import { Item, Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
-import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
 import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
 import { CostCenter, CostCenter as CostCenterVM } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
-import { WbsType, WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { WbsType, WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
 import { of } from "rxjs";
 import { CostCenterService } from "@hcworkspace/twine-persist";
 import { RouterTestingModule } from '@angular/router/testing';

@@ -24,7 +24,7 @@ import { FieldInfo } from "../spreadsheet/field/FieldInfo";
 import { FieldPath } from "../spreadsheet/field/FieldPath";
 import { TestPlace } from "../spreadsheet/data/testplace";
 import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
-import { CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostTypeFlags } from "@hcworkspace/twine-libraries";
 import { ViewRow } from "../spreadsheet/view/ViewRow";
 import { StopWatch } from '../spreadsheet/view/StopWatch';
 
