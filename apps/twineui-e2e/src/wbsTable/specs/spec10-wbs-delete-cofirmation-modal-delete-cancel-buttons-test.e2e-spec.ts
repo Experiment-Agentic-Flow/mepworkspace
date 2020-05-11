@@ -44,7 +44,7 @@ describe("WBS Hierarchy Confirm Delete validations", () => {
 
   it("Test01 - Delete button on the Confirm Delete WBS should not be enabled upon typing something other than 'delete'", async () => {
     await browser.sleep(2000);
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters , generateUniqueName(2) );
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters , generateUniqueName(2));
     expect(await wbsItemsPage.isDeleteButtonOnTheConfirmDeleteWBSHierarchyModalEnabled()).toBe(false);
   });
 
@@ -79,7 +79,7 @@ describe("WBS Hierarchy Confirm Delete validations", () => {
 
   it("Test07 - Pressing the enter key after typing 'delete' into the type delete text input field should delete the WBS Table", async () => {
     await wbsItemsPage.deleteWBSHierarchyByPressingEnterKeyAfterTypingInDeleteText();
-    await browser.sleep(2000);
+    await browser.sleep(4000);
     expect(await wbsItemsPage.retrieveCount()).toBe(0);
   });
 });

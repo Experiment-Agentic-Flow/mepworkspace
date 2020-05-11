@@ -414,8 +414,6 @@ export class CostLibraryCreationPage {
   };
 
   public async getCostCenterErrorString(): Promise<string> {
-    // await this.costCenterInputText.click();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     return await this.costCenterError.getText();
   };
 
