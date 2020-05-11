@@ -4,8 +4,8 @@ import { ViewSortInfo, ViewConditionInfo,  GroupMode } from './ViewInfo';
 import { FieldInfo } from '../field/FieldInfo';
 import { EstimateFieldsLoader } from '../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
-import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
-import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
+import { CostType as CostTypeVM } from "@hcworkspace/twine-libraries";
+import { CostTypeTemplates } from '@hcworkspace/twine-libraries';
 import { ConditionCriteria } from '../field/ConditionInfo';
 import { DataType } from '../field/DataType';
 import { TestBed } from '@angular/core/testing';
@@ -64,7 +64,7 @@ describe('DefaultTwineViews', () => {
         let costType = laborCostType;
         let columnNames: string[] = [
             EstimateItem.composeWbsItemFieldName(keyWbsType, CostItem.nameof("code")),
-            EstimateItem.nameof("code"),
+            //EstimateItem.nameof("code"),
             EstimateItem.nameof("description"),
             EstimateItem.nameof("takeoffQuantity"),
             EstimateItem.nameof("takeoffUnit"),

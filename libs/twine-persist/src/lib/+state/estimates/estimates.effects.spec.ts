@@ -12,7 +12,7 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { EstimatesEffects } from './estimates.effects';
 import { LoadEstimates, EstimatesLoaded, EstimatesLoadError, SelectEstimate, EstimateSelected, SelectEstimateError, CreateEstimate, CreateEstimateError, EstimateCreated, UpdateEstimate, EstimateUpdated, UpdateEstimateError, DeleteEstimate, EstimateDeleted, DeleteEstimateError } from './estimates.actions';
 import { EstimateService } from '../../estimates/services/estimate.service';
-import { MEPEstimateDto, CreateMEPEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 describe('EstimatesEffects', () => {
   let actions: Observable<any>;

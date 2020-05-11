@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { EstimateItemsPartialState } from './estimate-items.reducer';
 import { estimateItemsQuery } from './estimate-items.selectors';
 import { AddEstimateItem, SelectEstimateItems, ClearEstimateItemsState, DeleteEstimateItem, EstiateItemDeleteRequest, UpdateEstimateItem } from './estimate-items.actions';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../../estimate-items/models/dto/estimate-item';
 import { JsonPatch } from '../../CrudService';
 
 @Injectable()
