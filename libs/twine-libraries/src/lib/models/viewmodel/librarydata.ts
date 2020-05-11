@@ -5,10 +5,10 @@ import { WbsHierarchy } from "../../../../../work-breakdown-structures/src/lib/m
 import { CostCenter as CostCenterVM } from "./costcenter";
 import { CostType as CostTypeVM } from "./costtype";
 import { Wbs as WbsVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbs";
-import { LibraryDataDto } from "../../../../../twine-persist/src/lib/costlibraries/models/dto/librarydata";
-import { ItemDto } from "../../../../../twine-persist/src/lib/costlibraries/models/dto/item";
-import { CostTypeDto } from "../../../../../twine-persist/src/lib/costtypes/models/dto/costtype";
-import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
+import { LibraryDataDto } from "@hcworkspace/twine-persist";
+import { ItemDto } from "@hcworkspace/twine-persist";
+import { CostTypeDto } from "@hcworkspace/twine-persist";
+import { UnitDto } from "@hcworkspace/twine-persist";
 
 export class LibraryData {
   id: string;

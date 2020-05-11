@@ -15,9 +15,9 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { WbsCreationComponentConsts, WbsCreateHierarchyLevel } from '../../models/wbs-model';
 import { PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
-import { FocusHelper } from 'libs/twine-libraries/src/lib/utils/focus-helper/focus-helper';
+import { FocusHelper } from '@hcworkspace/twine-libraries';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
 
 export const enum StepIndicators {
   none = 0,

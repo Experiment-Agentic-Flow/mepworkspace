@@ -1,11 +1,11 @@
 import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
-import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
-import { WbsType } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
+import { WbsType } from "@hcworkspace/work-breakdown-structures";
 import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Subject } from "rxjs";
-import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
+import { UnitDto } from "@hcworkspace/twine-persist";
 
 export class GrandCostItem {
     public displayNameUnitCost: string;

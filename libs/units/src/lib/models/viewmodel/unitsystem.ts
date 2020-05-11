@@ -1,4 +1,4 @@
-import { UnitSystemDto } from '../../../../../twine-persist/src/lib/units/models/dto/unitsystem';
+import { UnitSystemDto } from '@hcworkspace/twine-persist';
 
 export class UnitSystem {
   id: string;

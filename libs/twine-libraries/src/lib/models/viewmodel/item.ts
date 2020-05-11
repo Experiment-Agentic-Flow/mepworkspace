@@ -1,6 +1,6 @@
 import { Cost as CostVM } from "./cost";
 import { Wbs as WbsVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbs";
-import { ItemDto } from "../../../../../twine-persist/src/lib/costlibraries/models/dto/item";
+import { ItemDto } from "@hcworkspace/twine-persist";
 import { WbsType as WbsTypeVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbstype";
 import { CostType as CostTypeVM } from "./costtype";
 import { CostCenter as CostCenterVM } from "./costcenter";

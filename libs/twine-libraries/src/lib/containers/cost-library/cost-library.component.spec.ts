@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 
 import { CostLibraryComponent } from './cost-library.component';
 import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
@@ -23,7 +23,7 @@ import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row'
 
 import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
 import { CostLibrarySettingsComponent } from '../../components/costlibraries/cost-library-settings/cost-library-settings.component';
-import { CostCenterDto } from 'libs/twine-persist/src/lib/costcenters/models/dto/costcenter';
+import { CostCenterDto } from '@hcworkspace/twine-persist';
 import { LibraryData as LibraryDataVM } from 'libs/twine-libraries/src/lib/models/viewmodel/librarydata';
 import { Item as ItemVM, Item } from 'libs/twine-libraries/src/lib/models/viewmodel/item';
 import { NoneCondition, StartWithCondition } from "../../common/filters/filter-conditions"
@@ -31,27 +31,27 @@ import { Cost as CostVM } from 'libs/twine-libraries/src/lib/models/viewmodel/co
 import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
+import { WbsType as WbsTypeVM } from '@hcworkspace/work-breakdown-structures';
 import { ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
 import { WbsService } from '@hcworkspace/twine-persist';
 import { of, throwError } from 'rxjs';
-import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
-import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
+import { UnitService } from '@hcworkspace/twine-persist';
+import { WbsTypeService } from '@hcworkspace/twine-persist';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
+import { CosttypeService } from '@hcworkspace/twine-persist';
+import { CostCenterService } from '@hcworkspace/twine-persist';
 import { RowHelper } from '../../utils/row-helper/row-helper';
-import { JsonPatch, CrudService } from 'libs/twine-persist/src/lib/CrudService';
-import { LibraryDataDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/librarydata';
+import { JsonPatch, CrudService } from '@hcworkspace/twine-persist';
+import { LibraryDataDto } from '@hcworkspace/twine-persist';
 import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 import { Key } from '@grapecity/wijmo';
 import { Router } from '@angular/router';
-import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
 import { ItemRow } from '../../components/costlibraries/ItemRowContainer/item-row';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
-import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { WbsDto } from '@hcworkspace/twine-persist';
+import { UnitDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { cold } from '@nrwl/nx/testing';
 
 describe(CostLibraryComponent.name, () => {

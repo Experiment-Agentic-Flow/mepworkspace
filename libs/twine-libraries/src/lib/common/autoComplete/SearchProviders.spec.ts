@@ -1,5 +1,5 @@
 import { UnitSearchProvider, UnitSearchType, SuggestionSelection } from "./SearchProviders"
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
+import { UnitDto } from '@hcworkspace/twine-persist';
 
 describe("UnitSearchProvider", () => {
   let subject: UnitSearchProvider;

@@ -11,10 +11,10 @@ import { Key } from '@grapecity/wijmo';
 
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper";
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { EstimatesComponent } from './estimates.component';
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
-import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
+import { EstimateService } from '@hcworkspace/twine-persist';
+import { nameof } from '@hcworkspace/twine-libraries';
 import { MEPEstimateDto, EstimatesFacade, EstimateError } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 

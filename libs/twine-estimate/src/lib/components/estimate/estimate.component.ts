@@ -38,13 +38,13 @@ import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
 
 import { StopWatch } from './spreadsheet/view/StopWatch';
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
-import { EstimateItemService } from 'libs/twine-persist/src/lib/estimate-items/services/estimate-items.service';
-import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
-import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
-import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
-import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
+import { EstimateService } from '@hcworkspace/twine-persist';
+import { EstimateItemService } from '@hcworkspace/twine-persist';
+import { CosttypeService } from '@hcworkspace/twine-persist';
+import { WbsTypeService } from '@hcworkspace/twine-persist';
+import { WbsService } from '@hcworkspace/twine-persist';
+import { WbsDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
 
 // = Old TWINE's PageComponent

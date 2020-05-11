@@ -1,4 +1,4 @@
-import { CostCenterDto } from "../../../../../twine-persist/src/lib/costcenters/models/dto/costcenter";
+import { CostCenterDto } from "@hcworkspace/twine-persist";
 
 export class CostCenter {
     id: string;

@@ -3,7 +3,7 @@ import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
 import { ItemRow } from "../ItemRowContainer/item-row";
-import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
 //import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { Observable, Subscription } from "rxjs";
 import { DataType } from '@grapecity/wijmo';
@@ -12,12 +12,12 @@ import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostLibraryItemService } from "@hcworkspace/twine-persist";
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
-import { ItemDto } from "libs/twine-persist/src/lib/costlibraries/models/dto/item";
+import { ItemDto } from "@hcworkspace/twine-persist";
 import { TranslocoService } from '@ngneat/transloco';
 import { CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 
