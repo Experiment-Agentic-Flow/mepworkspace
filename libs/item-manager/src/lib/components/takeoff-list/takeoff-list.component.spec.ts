@@ -7,7 +7,7 @@ import { TakeoffListComponent } from './takeoff-list.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { ActivatedRoute } from '@angular/router';
 
-fdescribe('TakeoffListComponent', () => {
+describe('TakeoffListComponent', () => {
 
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
@@ -137,7 +137,7 @@ fdescribe('TakeoffListComponent', () => {
 
   });
 
-  fdescribe('populateNavItems', () => {
+  describe('populateNavItems', () => {
 
     it('should call itemManagerFacade.setHeader passing in the name ', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
