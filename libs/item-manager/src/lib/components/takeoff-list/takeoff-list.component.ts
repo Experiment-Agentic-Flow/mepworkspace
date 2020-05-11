@@ -31,11 +31,12 @@ export class TakeoffListComponent implements OnInit {
     );
 
     this.breadCrumbData$ = combineLatest(this.itemManagerFacade.takeoffLists$,this.selectedItemId$).pipe(take((1)));
+  }
 
+  ngOnInit() {
     this.breadCrumbData$.subscribe(([takeOffLists, selectedId]) => {
       this.populateNavItems(takeOffLists,selectedId);
     });
-    
   }
 
   populateNavItems(takeOffLists: TakeoffList[], selectedId: string, ) {
@@ -117,9 +118,6 @@ export class TakeoffListComponent implements OnInit {
     // }
 
     return <PartViewModel[]>items;
-  }
-
-  ngOnInit() {
   }
 
   onDragChange(e) {

@@ -320,16 +320,19 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists}
     this.itemManagerFacade.setSelectedArea(this.activeArea);
 
-    this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(takeWhile( () => this.alive));
-      
-    this.currentFolderInfo$.pipe(
+    this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(takeWhile( () => this.alive),
       distinctUntilChanged((previous, current) => {
         return previous.parentFolders === current.parentFolders &&
           previous.childFolders === current.childFolders &&
           previous.isItemList === current.isItemList &&
           previous.name === current.name
-      })).subscribe((breadCrumbData) => {
-      this.populateNavItems(breadCrumbData);
+      })    
+    );
+  }
+
+  ngOnInit() {
+    this.currentFolderInfo$.subscribe((folderInfo) => {
+      this.populateNavItems(folderInfo);
     });
   }
 
@@ -348,11 +351,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.collectionView = new wjcCore.CollectionView(newMockData);
   }
 
-  ngOnInit() {
-  }
-  
-
-  populateNavItems(breadCrumbData: {parentFolders: ItemManagerObject[], isItemList: boolean, name: string, childFolders: ItemManagerObject[]}) {
+  populateNavItems(breadCrumbData: ItemManagerObject) {
     let crumbs = [];
     this.itemManagerFacade.setHeader(breadCrumbData.isItemList ? breadCrumbData.name : "");
     for (let i = breadCrumbData.parentFolders.length - 1; i >= 0; i--) {
