@@ -8,7 +8,6 @@ export class ViewRow extends wjRow {
         // When adding wjRow to grid, height must be known (38 px is based on observation). Otherwise, FlexGrid will render them in 2 passes:
         // One using a height smaller than 38 to quickly display row data, another using actual height of each row and hence the visual delay. 
         // Grid's autoSizeRows() doesn't help in that it isn't async and may take a while to complete.
-        // If needed, derived classes may set their own heights.
         this.height = 38;
     }
 
