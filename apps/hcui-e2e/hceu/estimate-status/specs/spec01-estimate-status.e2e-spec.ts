@@ -65,30 +65,11 @@ describe('Verify Estimate Status for UK specific user', () => {
     await duplicateEstimate(duplicateestimateName);
     await secondaryNavigationPage.clickEstimateLink(duplicateestimateName);
     expect(await estimatesPage.getEstimateStatusValue(duplicateestimateName)).toContain("Draft");
-    await deleteEstimate(duplicateestimateName);
   });
-
-  it('Test 008 Ensure UK user is able to Edit Estimate Status to Won shows transfer warning', async () => {
-    await estimatesPage.clickEstimateStatusOptions(estimateName);
-    await estimatesPage.setEstimateStatusOptions("Won");
-    expect(await estimatesPage.isEstimateTransferPopUpDisplayed()).toBe(true);
-  });
-
-  it('Test 009 Ensure UK user clicking Dont Transfer does not transfer Estimate to Contract Management', async () => {
-    await estimatesPage.clickEstimateDontTransferButton();
-    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Lost");
-  });
-
-  /* Temporarily commenting this case as we do not have a proper Contract Management environment to transfer
-  it('Test 010 Ensure UK user clicking Transfer transfers Estimate to Contract Management', async () => {
-    await estimatesPage.clickEstimateStatusOptions(estimateName);
-    await estimatesPage.setEstimateStatusOptions("Won");
-    await estimatesPage.clickEstimateTransferButton();
-    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Won");
-  });*/
 
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
+    await deleteEstimate(duplicateestimateName);
     done();
   });
 
