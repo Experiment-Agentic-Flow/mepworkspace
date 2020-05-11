@@ -1,4 +1,5 @@
 import { browser, by, element, $, $$, protractor, ElementFinder, Key } from 'protractor/built';
+import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 
 export enum RentalEquipmentGridColumns {
   Description = "equipment",

@@ -71,7 +71,7 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
     },
     {
       id: '3',
-      fittingEntryId: "064",
+      fittingEntryId: "063",
       systemName: 'Heating Hot Water (Return)',
       materialName: 'Brass',
       manufacturerName: 'Uponor',
@@ -88,7 +88,7 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
     },
     {
       id: '4',
-      fittingEntryId: "064",
+      fittingEntryId: "063",
       systemName: 'Heating Hot Water (Return)',
       materialName: 'Brass',
       manufacturerName: 'Uponor',
