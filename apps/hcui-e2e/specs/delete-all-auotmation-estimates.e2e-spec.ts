@@ -40,7 +40,7 @@ describe('Delete all automation estimates', () => {
 
             await estimateHelper.deleteAllAuotmationEstimates();
             
-            expect(await estimateHelper.verifyDeleteAllAuotmationEstimates()).toBe(0);
+            expect(await this.filterEstimateAndReturnCount('Automation Estimate')).toBe(0);
              
     });
 

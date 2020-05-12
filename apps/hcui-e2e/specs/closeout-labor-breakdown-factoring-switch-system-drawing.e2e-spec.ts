@@ -1,65 +1,42 @@
 import { browser } from 'protractor/built';
+import { CloseoutBreakdownFactoringPage } from '../../../common_e2e_files/pages/closeout/closeout-breakdown-factoring.page';
 import { CloseoutHelper } from '../specHelperFiles/closeout.helper';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
-
-
+export var _hcui_navigationHelperUtil: HCUI_NavigationHelperUtil = new HCUI_NavigationHelperUtil();
 
 describe('Closeout Labor Breakdown Factoring Switch - System Drawing', () => {
-
-    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-    const closeoutHelper = new CloseoutHelper();
-    const retryHelper = new RetryHelper();
-
+    
     beforeAll(async () => {
-
-        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
-
+        await _hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
     });
      
     afterEach(async () => {
-
         await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
                 console.log('\n log: ' + require('util').inspect(browserLog));
-        });
-            
+        });            
     });
 
-    afterAll(async () => {        
-
-        await hcui_navigationHelperUtil.navigateToLogout();
-
+    afterAll(async () => {
+        await _hcui_navigationHelperUtil.navigateToLogout();
     });
 
     it('Test01 should display Drawing Breakdown',
         async () => {
-
-            await closeoutHelper.closeoutLaborBreakdownFactoringSwitchSystemDrawing();
-
-            expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringSwitchSystemDrawing()).toBe('Drawing Breakdown');
-             
+            await new CloseoutHelper().closeoutLaborBreakdownFactoringSwitchSystemDrawing();
+            expect(await new CloseoutBreakdownFactoringPage().returnDrawingBreakdownText()).toBe('Drawing Breakdown');             
     });
     
     let myReporter = {          
-        specDone: function(result) {
-                
+        specDone: function(result) {                
             if (result.status === 'failed') {
-
-                let application = 'hcui-e2e';
-
-                let folder = 'specs';
-                
-                let specName = 'closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts';
-
-                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
+                new RetryHelper().retryHelperAddFailedSpecFile('closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts', 'hcui-e2e', 'specs');
             };
         },
-    };
-    
-    jasmine.getEnv().addReporter(myReporter);
-        
+    };    
+    jasmine.getEnv().addReporter(myReporter);        
 });

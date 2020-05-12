@@ -1,15 +1,11 @@
-import {ElementArrayFinder, ElementFinder} from 'protractor/built/element'; 
-import {browser, by, element, $, $$, protractor} from 'protractor/built';
+
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-
-
 
 export class TakeoffSideMenuPage {
 
-
-
     // buttons
-    startTakeoffButton = element(by.id('btnAddItem'));
+    startTakeoffButton = element(by.id('btnAddNewTakeoff'));    
     setScaleButton = element(by.id('btnSetScale2'));
     nextSummaryButton = element(by.id('btnNavigateSummary'));
 
@@ -17,7 +13,7 @@ export class TakeoffSideMenuPage {
     picklistLink = element(by.id('groupedSystemsSelectBox')).element(by.css('[class="fas fa-caret-down fa-lg"]'));
 
     // dropdown menus
-    setScaleDropdownEditorIcon = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(0);
+    setScaleDropdownEditorIcon = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(1);
     oneEigthEqualOneFootScaleDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(6);
     copperTypeLPressDropdownItem = element(by.css('[title="Copper, Type L, Press-Potable Water, Cold"]'));
     itemDescriptionDropdown = element(by.css('[ng-reflect-bind-label="itemName"]'));
@@ -26,13 +22,9 @@ export class TakeoffSideMenuPage {
 
     // dropdown menu for item description - Copper, Type L, Press-Potable Water, Cold
     unionPxPM2960DropdownItem = element.all(by.css('[class="ng-option ng-option-child"]')).get(33);
-    sizeOfOneAndOneHalfDropdownItem = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(4);
+    sizeOfOneAndOneHalfDropdownItem = element(by.css('[ng-reflect-ng-item-label="1-1/2"]'));
     
-    
-    
-    static timeout = 10000;
-
-
+    static timeout = 60000;
 
     public async getTextFromStartTakeoffButton(): Promise<any> {
 

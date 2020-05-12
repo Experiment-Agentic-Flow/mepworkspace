@@ -1,11 +1,7 @@
-import {browser, by, element, $, $$, protractor} from 'protractor/built';
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
 
-
-
 export class HeaderPage {
-
-
 
     estimateName = element(by.css('[data-test="selected-estimate-name"]'));
     companyName = element(by.css('[class="company-name"]'));
@@ -16,11 +12,7 @@ export class HeaderPage {
     menuOnTakeoffScreenButton = element(by.id('verticalMenuOpen'));
     closeoutLinkOnMenuOnTakeoffScreen = element(by.css('[data-test="closeout-link"]'));
 
-    
-
-    static timeout = 15000;
-
-
+    static timeout = 60000;
 
     public async getEstimateName(): Promise<any> {
 

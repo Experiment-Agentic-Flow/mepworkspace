@@ -1,12 +1,7 @@
-import {ElementArrayFinder, ElementFinder} from 'protractor/built/element'; 
-import {browser, by, element, $, $$} from 'protractor/built'; 
+import {by, element } from 'protractor/built'; 
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-
-
  
 export class UploadDrawingsPage {
- 
-
  
     selectFilesButton = element(by.css('input[type=file]'));
     fileUploaderFileName = element(by.className('dx-fileuploader-file-name'));
@@ -16,14 +11,12 @@ export class UploadDrawingsPage {
     drawingScale = element.all(by.css('[data-test="drawing-scale"]'));    
     drawingUploadDateTime = element(by.css('[data-test="drawing-upload-date"]'));
     allDrawingsInTheDrawingList = element(by.id('drawing-list')).all(by.className('dx-item dx-list-item'));
-    nextSelectSystemsButton = element(by.id('select-systems-button'));
+    nextSelectSystemsButton = element(by.id('btnNextSystems'));
     continueWithoutDrawingsLink = element(by.id('no-drawings-systems-link'));
+    nextScheduleItemsButton = element(by.id('select-systems-button'));
 
-    
-
-    static timeout = 10000;
-    
-    
+    static timeout = 60000;
+        
     public async uploadFile(filePath : string) : Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
@@ -134,6 +127,15 @@ export class UploadDrawingsPage {
 
         await this.continueWithoutDrawingsLink.click();
 
-    };    
+    };
+
+    public async clickNextScheduleItemsButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.nextScheduleItemsButton);
+
+        await this.nextScheduleItemsButton.click();
+
+    };
      
 }; // end UploadDrawingsPage

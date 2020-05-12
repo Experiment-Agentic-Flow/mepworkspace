@@ -1,11 +1,7 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-
-
  
 export class CloseoutPage {
-    
-
     
     // tabs
     laborTab = element(by.id('btnShowLaborPanel'));
@@ -24,11 +20,7 @@ export class CloseoutPage {
     indirectLaborStartButton = element(by.id('btnIndirectLaborStart'));
     breakdownFactoringStartButton = element(by.id('breakBtn'));
     
-    
-    
-    static timeout = 5000;
-
-
+    static timeout = 60000;
     
     public async returnLaborTabName(): Promise<any> {
 

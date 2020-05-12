@@ -40,7 +40,7 @@ describe('Delete estimate', () => {
 
             await estimateHelper.deleteEstimate();
             
-            expect(await estimateHelper.verifyDeleteEstimate()).toBe(0);
+            expect(await this.filterEstimateAndReturnCount(EstimateHelper.estimateName)).toBe(0);
              
     });
 

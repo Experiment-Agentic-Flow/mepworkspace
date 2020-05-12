@@ -2,6 +2,7 @@ import { browser } from 'protractor/built';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { EstimateHelper } from '../specHelperFiles/Estimate.helper';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+import { HeaderPage } from '../../../common_e2e_files/pages/ui-common/header.page';
 
 
 
@@ -11,6 +12,7 @@ describe('Verify Company Name', () => {
     const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
     const estimateHelper = new EstimateHelper();
     const retryHelper = new RetryHelper();
+    const headerPage = new HeaderPage();
 
     beforeAll(async () => {
 
@@ -40,7 +42,7 @@ describe('Verify Company Name', () => {
 
             await estimateHelper.findCompanyName();
             
-            expect(await estimateHelper.verifyCompanyName()).toBe('Trimble QA');
+            expect(await headerPage.getCompanyName()).toBe('Trimble QA');
              
     });
 

@@ -2,7 +2,7 @@ import { browser } from 'protractor/built';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { EstimateHelper } from '../specHelperFiles/Estimate.helper';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
-
+import { HeaderPage } from '../../../common_e2e_files/pages/ui-common/header.page';
 
 
 
@@ -11,6 +11,7 @@ describe('Verify User Name', () => {
     const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
     const estimateHelper = new EstimateHelper();
     const retryHelper = new RetryHelper();
+    const headerPage = new HeaderPage();
 
     beforeAll(async () => {
 
@@ -40,7 +41,7 @@ describe('Verify User Name', () => {
 
             await estimateHelper.findUserName();
             
-            expect(await estimateHelper.verifyFindUserName()).toBe('R Olson');
+            expect(await headerPage.getUserName()).toBe('R Olson');
              
     });
 

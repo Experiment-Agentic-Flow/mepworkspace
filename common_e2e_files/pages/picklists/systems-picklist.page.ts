@@ -1,35 +1,34 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { browser, by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-import { AnnotationHelper } from '../../utils/annotationHelper.util';
-
-
  
 export class SystemsPicklistPage {
-    
-
     
     // buttons and icons
     addSystemsButton = element(by.id('btnAddSystem'));
     saveButton = element(by.css('[aria-label="Save"]'));
     saveSystemButton = element(by.id('btnSaveSystem')).element(by.css('[class="dx-button-text"]'));    
-    trashCanIcon = element.all(by.css('[class="picklist-remove"]'));
+    trashCanIcon = element.all(by.css('[class="ticons ticons-trash_outline"]'));    
     cancelAddSystemButton = element(by.id('btnCancelSystem'));
-    editPencilIcon2 = element.all(by.css('[class="edit-pencil"]'));
-    editPencilIcon = element.all(by.id('editImage'));
-    
+    editPencilIcon2 = element(by.css('[class="color-swatch"]'));
+    saveChangesButton = element(by.id('btnSaveSystem'));    
+    editPencilIcon = element.all(by.id('editImage'));    
     addPicklistButton = element(by.id('btnAddMaterialNew'));
-    createNewSystemButton = element(by.css('[class="system-select-create"]'));
+    createNewSystemButton = element(by.id('btnCreateNewSystem'));
     nextBeginTakeoffButton = element(by.id('btnBeginTakeoff'));
     nextSystemsButton = element(by.id('btnNextSystems'));
-    removeThisSystemButton = element(by.id('btnRemoveSystemNew'));
-    removeSystemOnPopupButton = element(by.css('[aria-label="Remove"]')).element(by.css('[class="dx-button-text"]'));
+    removeThisSystemButton = element(by.id('btnRemoveSystemTop'));
+     removePopupButtonHover = element(by.css('[class="dx-button dx-button-normal dx-button-mode-contained dx-widget modal-delete-button dx-button-has-text dx-dialog-button"]'));
+    removeSystemOnPopupButton = element(by.css('[aria-label="Remove"]')).element(by.css('[class="dx-button-content"]')).element(by.css('[class="dx-button-text"]'));
     cancelRemoveSystemOnPopupButton = element(by.css('[aria-label="Cancel"]')).element(by.css('[class="dx-button-text"]'));
     mepBusySpinner = element(by.css('[ng-reflect-mep-busy="true"]'));
+    addThisSystemButton = element(by.id('btnSaveSystem'));
+    btnCancelSystemButton = element(by.id('btnCancelSystem'));
+    nextScheduleItemsButton = element(by.id('select-systems-button'));
 
     /* Add Systems */
     
     // System select name dropdown items
-    potableWaterColdAddSystem = element(by.cssContainingText('.system-select-name', 'Potable Water, Cold'));
+    potableWaterColdAddSystem = element.all(by.cssContainingText('.system-select-name', 'Potable Water, Cold'));
     heatingHotWaterReturnAddSystem = element(by.cssContainingText('.system-select-name', 'Heating Hot Water (Return)'));
     condenserWaterAddSystem = element(by.cssContainingText('.system-select-name', 'Condenser Water'));
     condensateSteamAddSytem = element(by.cssContainingText('.system-select-name', 'Condensate (Steam)'));
@@ -43,14 +42,16 @@ export class SystemsPicklistPage {
     testSystemNameSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Test System Name '));
     allStaticEstimateNames = element.all(by.css('[class="static-estimate-name"]'));    
     jobItemsSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Job Items '));
+    noSystemsText = element(by.id('no-systems-txt'));
 
     // Added Picklists displayed after system has been added
-    copperTypeLPressAddedPicklist = element(by.cssContainingText('.picklist-element', ' Copper, Type L, Press '));
+    copperTypeLPressAddedPicklist = element(by.cssContainingText('.material-element', ' Copper, Type L, Press '));
     PEXCrimpExpansionRingPlasticFittingsAddedPicklist = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion Ring, Plastic Fittings '));
-    PEXCrimpExpansionRingBrassFittingsAddedPicklist = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion Ring, Brass Fittings '));
-    copperTypeL955SolderedAddedPicklist = element.all(by.cssContainingText('.picklist-element', ' Copper, Type L, 95/5 Solder '));
-    forgedSteel3000ThreadAddedPicklist = element(by.cssContainingText('.picklist-element', ' Forged Steel, 3000#, Thread '));
+    PEXCrimpExpansionRingBrassFittingsAddedPicklist = element(by.cssContainingText('.material-element', ' PEX, Crimp/Expansion Ring, Brass Fittings '));
+    copperTypeL955SolderedAddedPicklist = element.all(by.cssContainingText('.material-element', ' Copper, Type L, 95/5 Solder '));
+    forgedSteel3000ThreadAddedPicklist = element(by.cssContainingText('.material-element', ' Forged Steel, 3000#, Thread '));
     pvcSch40SolventCement = element.all(by.cssContainingText('.picklist-element', ' PVC, SCH 40, Solvent Cement '));
+    carbonSteelStdWtButtWeldPicklist = element(by.cssContainingText('.material-element', ' Carbon Steel, Std Wt, Butt Weld '));
     
     // Color displayed on Systems page    
     colorDisplayedPotableWaterColdSystem = element(by.id('trigger'));  // light green now instead of blue
@@ -59,34 +60,29 @@ export class SystemsPicklistPage {
     /* Edit section */
 
     // Systems editable fields
-    systemNameEditField = element(by.css('[class="system-select-holder"]')).element(by.css('[class="dx-texteditor-input"]'));
+    systemNameEditField = element(by.css('[class="dx-texteditor-input-container"]')).element(by.css('[class="dx-texteditor-input"]'));
     pickListDropdownEditorIcon = element.all(by.css('[class="dx-dropdowneditor-icon"]'));
 
     // Picklist items that you can select from when adding or editing a system
-    copperTypeL955SolderPicklistDropdown = element(by.id('Copper, Type L, 95/5 Solder'));
-    forgedSteel3000ThreadPicklistDropdown = element(by.id('Forged Steel, 3000#, Thread'));
-
+    copperTypeL955SolderPicklistDropdown = element.all(by.css('[class="dx-template-wrapper dx-item-content dx-list-item-content"]'));
+    forgedSteel3000ThreadPicklistDropdown = element.all(by.css('[class="dx-template-wrapper dx-item-content dx-list-item-content"]'));
+    
     // Picklist items selected by default
     picklistItems = element.all(by.css('[class="dx-texteditor-input"]'));
-    
+     
     // Edit Color selectors    
-    //colorSelectorPopupNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105); height: 32px; width: 32px;"]'));
     colorSelectorPopupNavyBlue = element(by.id('#000B69'));    
     
     /* Create New System */
-    nameTextBoxCreateNewSystem = element(by.css('[name="name"]'));
-    USCustomaryUnitsFeetInchesRadioButton = element.all(by.css('[class="dx-item-content"]')); // need get(0)
-    metricCentimetersMetersRadioButton = element.all(by.css('[class="dx-item-content"]')); // need get(1)    
+    nameTextBoxCreateNewSystem = element(by.css('[class="ng-input"]')).element(by.tagName('input'));
+    USCustomaryUnitsFeetInchesRadioButton = element.all(by.css('[class="dx-item-content"]'));
+    metricCentimetersMetersRadioButton = element.all(by.css('[class="dx-item-content"]'));
     saveSystemButtonCreateNewSystem = element.all(by.css('[aria-label="Save System"]'));
     systemNameIsRequiredNewSystem = element.all(by.css('[class="dx-item-content dx-validationsummary-item-content"]'));
     unitsIsRequiredNewSystem = element.all(by.css('[class="dx-item-content dx-validationsummary-item-content"]'));
+    addSystemXXXLink = element(by.css('[class="ng-tag-label"]'));
     
-
-    
-    // static variables
-    static timeout = 20000;
-
-
+    static timeout = 60000;
     
     public async clickAddSystemsButton(): Promise<any> {
 
@@ -102,7 +98,7 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterColdAddSystem);
 
-        await this.potableWaterColdAddSystem.click();
+        await this.potableWaterColdAddSystem.get(0).click();
 
     };
 
@@ -140,6 +136,13 @@ export class SystemsPicklistPage {
     public async clickEditPencilIcon(rowNumber): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.editPencilIcon2);
+
+        await browser.actions().mouseMove(this.editPencilIcon2).perform();
+
+        // slight delay so the edit pencil can be interactable
+        await browser.sleep(50);
+
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.editPencilIcon);
        
         await this.editPencilIcon.get(rowNumber).click();
@@ -233,7 +236,7 @@ export class SystemsPicklistPage {
 
         return result;
 
-    };
+    };    
 
     public async clickCancelAddSystemButton(): Promise<any> {
 
@@ -267,7 +270,29 @@ export class SystemsPicklistPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.copperTypeL955SolderPicklistDropdown);
 
-        this.copperTypeL955SolderPicklistDropdown.click();        
+        // the purpose of this is to scroll down in the list so that copper Type L 95/5 Solder is visible to select
+        await browser.actions().mouseMove(this.copperTypeL955SolderPicklistDropdown.get(20)).perform();
+
+        let index = 0;
+
+        let count = await this.copperTypeL955SolderPicklistDropdown.count();        
+        
+        // the purpose of the for loop is to find copper Type L 95/5 Solder and get the index so it can be clicked
+        for(let i = 0; i < count; i++) {
+            
+            index = await this.copperTypeL955SolderPicklistDropdown.get(i).getText().then(function (test) {
+                
+                if(test == 'Copper, Type L, 95/5 Solder') {                    
+                    index = i;
+                };
+
+                return index;
+
+            });
+            
+        };
+
+        this.copperTypeL955SolderPicklistDropdown.get(index).click();
 
     };
 
@@ -315,12 +340,32 @@ export class SystemsPicklistPage {
 
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.forgedSteel3000ThreadPicklistDropdown);
-       
-        await this.forgedSteel3000ThreadPicklistDropdown.click();
+
+        await browser.actions().mouseMove(this.forgedSteel3000ThreadPicklistDropdown.get(35)).perform();
+
+        let index = 0;
+
+        let count = await this.forgedSteel3000ThreadPicklistDropdown.count();        
+        
+        for(let i = 0; i < count; i++) {
+            
+            index = await this.forgedSteel3000ThreadPicklistDropdown.get(i).getText().then(function (test) {
+                
+                if(test == 'Forged Steel, 3000#, Thread') {                    
+                    index = i;
+                };
+
+                return index;
+
+            });
+            
+        };
+
+        this.forgedSteel3000ThreadPicklistDropdown.get(index).click();
 
     };
 
-    public async returnForgedSteel3000ThreadAddedPicklistt(): Promise<any> {
+    public async returnForgedSteel3000ThreadAddedPicklist(): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.forgedSteel3000ThreadAddedPicklist);
@@ -339,27 +384,15 @@ export class SystemsPicklistPage {
         await this.createNewSystemButton.click();
 
     };
-    
-    public async sendKeysOneCharAtATime(estimateName, element): Promise<any> {
-
-
-        for (let i = 0; i < estimateName.length; i++) {
-            
-            await element.sendKeys(estimateName.charAt(i));
-
-        };
-
-    };
 
     public async enterNameTextBoxCreateNewSystem(name): Promise<any> {
         
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.nameTextBoxCreateNewSystem);
-       
-        await this.nameTextBoxCreateNewSystem.clear();
-
-        await this.sendKeysOneCharAtATime(name, this.nameTextBoxCreateNewSystem);
-
+               
+        await this.nameTextBoxCreateNewSystem.click();
+        await this.nameTextBoxCreateNewSystem.sendKeys(name);
+        
     };
 
     public async selectUSCustomaryUnitsFeetInchesRadioButton(): Promise<any> {
@@ -467,6 +500,10 @@ export class SystemsPicklistPage {
     public async clickRemoveSystemOnPopupButton(): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.removePopupButtonHover);
+
+        await browser.actions().mouseMove(this.removePopupButtonHover).perform();
+
         await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.removeSystemOnPopupButton);
        
         await this.removeSystemOnPopupButton.click();
@@ -481,15 +518,6 @@ export class SystemsPicklistPage {
         let result = await this.jobItemsSystemDisplayed.getText();
 
         return result;
-
-    };
-
-    public async clickCancelRemoveSystemOnPopupButton(): Promise<any> {
-
-        const browserWaitHelper = new BrowserWaitHelper();
-        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.cancelRemoveSystemOnPopupButton);
-      
-        await this.cancelRemoveSystemOnPopupButton.click();
 
     };
 
@@ -519,6 +547,82 @@ export class SystemsPicklistPage {
         let result = await true;
 
         return result;
+
+    };
+
+    public async clickAddThisSystemButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.addThisSystemButton);
+      
+        await this.addThisSystemButton.click();
+
+    };
+
+    public async clickBtnCancelSystemButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.btnCancelSystemButton);
+      
+        await this.btnCancelSystemButton.click();
+
+    };
+
+    public async clickAddSystemXXXLink(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.addSystemXXXLink);
+      
+        await this.addSystemXXXLink.click();
+
+    };
+
+    public async clickNextScheduleItemsButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.nextScheduleItemsButton);
+      
+        await this.nextScheduleItemsButton.click();
+
+    };
+
+    public async clickNextSystemsButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.nextSystemsButton);
+      
+        await this.nextSystemsButton.click();
+
+    };
+
+    public async returnNoSystemsText(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.noSystemsText);
+      
+        let result = await this.noSystemsText.getText();
+
+        return result;
+
+    };
+
+    public async returnCarbonSteelStdWtButtWeldPicklist(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.carbonSteelStdWtButtWeldPicklist);
+
+        let result = await this.carbonSteelStdWtButtWeldPicklist.getText();
+
+        return result;
+
+    };
+
+    public async clickSaveChangesButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.saveChangesButton);
+      
+        await this.saveChangesButton.click();
 
     };
 
