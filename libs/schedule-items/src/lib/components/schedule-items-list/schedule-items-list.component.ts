@@ -29,6 +29,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   scheduleItems: ScheduleItem[];
   quantityTypes: LocalizedQuantityType[] = [];
   lookupColumnOptions;
+  rowToFocus;
+  columnToFocus;
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
 
