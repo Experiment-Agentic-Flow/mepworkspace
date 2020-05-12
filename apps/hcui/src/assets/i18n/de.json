@@ -119,7 +119,11 @@
       "quantity": "Menge",
       "price": "Preis",
       "discount": "Rabatt",
-      "net": "Netto"
+      "net": "Netto",
+      "priceUnit": "Price Unit",
+      "pricedItems": "Preisliche Artikeln",
+      "labor": "Arbeit",
+      "total": "Gesamtsumme"
     },
     "footer": {
       "summaryLabor": "Zusammenfassung",
@@ -256,7 +260,8 @@
     "saveError": "Zeitplanelement konnte nicht gespeichert werden",
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
-    "nextSystems": "Next: Systems"
+    "nextSystems": "Next: Systems",
+    "scheduleItems": "Schedule Items"
   },
   "closeout": {
     "totalHours": "Gesamtstunden",
