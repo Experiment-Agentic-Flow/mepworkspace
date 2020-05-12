@@ -1,5 +1,5 @@
 import { estimateItemsQuery } from "./estimate-items.selectors";
-import { EstimateItemDto } from "../../models/dto/estimate-item";
+import { MEPAuditViewEstimateItemDto } from "../../estimate-items/models/dto/estimate-item";
 import { EstimateError } from "../../models/model";
 
 describe('EstimateItems Selectors', () => {
@@ -12,7 +12,7 @@ describe('EstimateItems Selectors', () => {
     auditType: string = 'Takeoff',
     primaryPayload: string = '[]',
     secondaryPayload: string = ''
-  ): EstimateItemDto => ({
+  ): MEPAuditViewEstimateItemDto => ({
     groupId,
     groupOrder,
     itemId,

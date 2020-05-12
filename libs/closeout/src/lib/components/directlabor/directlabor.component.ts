@@ -40,6 +40,15 @@ export class DirectlaborComponent implements OnInit {
     this.saveLabor.emit(e);
   }
 
+  onGetValidValue(newValue): number {
+    // handle bad input values https://jira.trimble.tools/browse/HON-3628
+    let validValue = newValue;
+    if ( !newValue || typeof(newValue) !== 'number' || newValue < 0 ) {
+      validValue = 0;
+    }
+    return validValue;
+  }
+
   //  ** begin aptrinsic
 
   aptrinsicSwitchLabor(e) {

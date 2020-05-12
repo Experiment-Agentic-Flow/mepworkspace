@@ -8,12 +8,16 @@ import { StateService } from "@hcworkspace/estimates";
 export class EstimatesStateService extends StateService {
 
   isUkLicense$: Observable<boolean>;
+  isCHLicense$: Observable<boolean>;
   featureScheduleItems$: Observable<boolean>;
+  featureMCAALabor$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
+    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.featureScheduleItems$ = licenseFacade.featureScheduleItems$;
+    this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
   }
 
 }

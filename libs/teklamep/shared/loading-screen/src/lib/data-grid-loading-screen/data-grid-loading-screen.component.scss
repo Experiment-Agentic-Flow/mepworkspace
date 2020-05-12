@@ -1,0 +1,72 @@
+@import '../../../../styles/colors.scss';
+
+::ng-deep .dx-scrollable-content {
+  display: block;
+}
+
+::ng-deep .dx-scrollable-scroll {
+  width: 8px !important;
+}
+
+.container {
+  width: 100%;
+  max-width: none;
+  display: flex;
+  flex-direction: row;
+  height: 81px;
+  padding: 12px 0px 8px 0px;
+  border-bottom: 1px solid $col_gray_1;
+  .image-container {
+    padding: 0px 20px 0px 11px;
+    margin: 0;
+    .image-element {
+      width: 60px;
+      height: 60px;
+      border-radius: 5px;
+    }
+  }
+  .loading-container {
+    height: 100%;
+    width: 100%;
+  }
+  .first-element {
+    width: 55%;
+    height: 12px;
+    margin: 0px 0px 4px 0px;
+  }
+  .second-element {
+    @extend .first-element;
+    width: 65%;
+  }
+  .third-element {
+    @extend .first-element;
+    width: 40%;
+  }
+  .fourth-element {
+    @extend .first-element;
+    width: 50%;
+  }
+}
+
+// animations
+@keyframes placeHolderShimmer {
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
+}
+
+.image-element,
+.second-element,
+.first-element {
+  animation-duration: 1.5s;
+  animation-fill-mode: forwards;
+  animation-iteration-count: infinite;
+  animation-name: placeHolderShimmer;
+  animation-timing-function: linear;
+  background: $col_gray_1;
+  background: linear-gradient(90deg, $col_gray_1 8%, $col_gray_half 18%, $col_gray_1 33%);
+  background-size: 500px 80px;
+}

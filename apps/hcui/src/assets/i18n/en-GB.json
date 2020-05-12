@@ -9,6 +9,7 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
+  "ok": "Ok",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -169,11 +170,16 @@
       "noVendor": "No vendor",
       "noQuoteRequest": "No quote request",
       "sendForQuote": "Send for quote",
-      "additionalAttachments" : "Additional Attachments",
+      "additionalAttachments": "Additional Attachments",
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
+  },
+  "error": {
+    "errorPageTitle": "Oops! Something went wrong.",
+    "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
+    "errorPageButtonText": "Log Out"
   },
   "drawings": {
     "title": "Upload your drawings",
@@ -225,6 +231,9 @@
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
     "itemLists": "Item Lists",
+    "scheduleItemTitle":"Assign your schedule to a system",
+    "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo":"Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
@@ -533,6 +542,7 @@
     "UK": "United Kingdom",
     "US": "United States",
     "CA": "Canada",
+    "CH": "Switzerland",
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",
@@ -546,16 +556,20 @@
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
+    "addNewTakeoffList": "Add New Takeoff List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
+    "editTakeoffList": "Edit Takeoff List",
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
+    "editTakeoffListName": "Edit Takeoff List Name",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
     "itemListName": "Item List Name",
     "addFolder": "Add Folder",
     "addItemList": "Add Item List",
+    "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
@@ -580,7 +594,15 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1" : "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
-    "trialExpiredLn2" : "You may need to disable pop-up blocker to see the request new license tab."
+    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }

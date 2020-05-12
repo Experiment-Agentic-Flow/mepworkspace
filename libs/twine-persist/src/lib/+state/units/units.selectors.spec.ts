@@ -1,6 +1,6 @@
 import { UnitsState } from './units.reducer';
 import { unitsQuery } from './units.selectors';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 
 describe('Units Selectors', () => {
   const ERROR_MSG = { id: '', message: 'No Error Available', type: '' };

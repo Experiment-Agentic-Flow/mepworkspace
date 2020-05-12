@@ -5,6 +5,9 @@ import { DeleteAllEstimatesUtil } from "../../estimateLandingPage/utils/delete-a
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { UnitsTablePage } from "../../unitsTable/pages/units-table.page";
+import { EstimateGridPage } from "../../estimateGrid/pages/estimate-grid.page";
+import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
+import { browser } from "protractor";
 
 const estimateLandingPage = new EstimateLandingPage();
 const estimateCreationPage = new EstimateCreationPage();
@@ -12,6 +15,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const unitsTablePage = new UnitsTablePage();
 const systemLevelTablePage = new SystemLevelTablePage();
+const estimateGridPage = new EstimateGridPage();
 
 const jsonEstimateCreationData = require('../../estimateCreationWizard/testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
@@ -19,22 +23,19 @@ const jsonCommon = require('../../common/testData/data.json');
 describe("Create button validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandUnits();
-    await systemLevelTablePage.clickUnitsTable();
-    await unitsTablePage.getUnitsList();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await estimateLandingPage.clickCreateEstimateButton();
+    await estimateCreationPage.getEstimateName();
   });
 
   afterAll(async () => {
-    await estimateCreationPage.clickEscButton();
-    await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test02 - Clicking the create button should take the user to Estimate page @smoke", async () => {
+  it("Test01 - Clicking the create button should take the user to Estimate page @smoke", async () => {
     await estimateCreationPage.clickCreateButton();
-    // expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName.toLocaleUpperCase());
+    await browser.sleep(4000);
+    expect(await estimateGridPage.getEstimateName()).toBe(EstimateCreationGlobals.estimateName);
   });
 
 });
