@@ -8,6 +8,9 @@ import { Observable, race, merge, of } from 'rxjs';
 import { NavigationService } from './services/navigation.service';
 import * as LogRocket from 'logrocket';
 import { ProductSetupService } from './services/product-setup.service';
+import { TranslocoService } from '@ngneat/transloco';
+import { locale, loadMessages } from 'devextreme/localization';
+import { DxLoadMessages } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-root',
@@ -34,7 +37,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly store: Store<AppState>,
     public navigationService: NavigationService,
     private customerFacade: CustomerFacade,
-    private productSetup: ProductSetupService
+    private productSetup: ProductSetupService,
+    private translation: TranslocoService
   ) {
     this.router.events
       .pipe(
@@ -50,23 +54,46 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
+
     this.router.events
       .pipe(
         takeWhile(() => this.alive),
         filter(event => event instanceof NavigationStart),
-        map(event => {
-          const navEvent: NavigationStart = <any>event;
-          return navEvent;
-        }),
+        map((event: NavigationStart) => event),
         withLatestFrom(customerFacade.sku$)
       )
       .subscribe(([navEvent, sku]) => {
+        this.itemManager = navEvent.url.startsWith('/itemmanager');
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
           this.productSetup.setGenericPage();
         } else {
           const product = this.productSetup.getProduct(sku);
           this.productSetup.setFavicon(product);
         }
+      });
+
+      this.translation.langChanges$
+      .pipe(
+        takeWhile(() => this.alive)
+      )
+      .subscribe(lang => {
+        //Devextreme localization setting language will manage calendar Month, Day localization automatically
+        //https://js.devexpress.com/Demos/WidgetsGallery/Demo/Localization/UsingIntl/Angular/Light/
+        locale(lang);
+      })
+
+    /* Added this handler because appropriate lang .json file will be lazy loading. 
+      Sometimes eventhough we change language. 
+      Because of lazy loading it wont provide right result(when we use translate method from translocoService)
+      This event trigger only once at first time loading. after that it will get from cache 
+    */
+    this.translation.events$
+      .pipe(
+        filter(e => e.type === 'translationLoadSuccess'),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        this.loadDxMessages();
       });
 
     this.menuItems$ = navigationService.menuItems$;
@@ -132,7 +159,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onCurrentRouteChanged(route) {
     this.isMenuHidden = this.hideMenu(route);
-    this.itemManager = route.startsWith('/itemmanager');
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
   }
@@ -152,5 +178,15 @@ export class AppComponent implements OnInit, OnDestroy {
   hideMenu(route: string) {
     // Show menu only on takeoff and ticksheet pages
     return !(route === '/takeoff' || route === '/ticksheet');
+  }
+
+  loadDxMessages(){
+    let dxLoadMessages = new DxLoadMessages(this.translation.getActiveLang());
+    //For "Today" button text in dxDateBox control i am overriding with our transloco localization text 
+    dxLoadMessages.addMessage('dxCalendar-todayButtonText', this.translation.translate('calendar.today'));
+    
+    //In the Devextreme control some of button, label inner text wont provide to change text directly. For those devextreme provide custom test via load message
+    //https://supportcenter.devexpress.com/Ticket/Details/T586314/cannot-translate-the-today-button-in-dxdatebox 
+    loadMessages(dxLoadMessages.messages);
   }
 }

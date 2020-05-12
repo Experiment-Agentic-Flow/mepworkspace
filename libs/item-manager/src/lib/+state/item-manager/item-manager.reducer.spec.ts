@@ -1,40 +1,265 @@
-import { ItemManagerState, Entity, initialState, itemManagerReducer } from './item-manager.reducer';
+import {AreaType} from '../../models/area-type';
+import {TakeoffList} from '../../models/takeoff-list.model';
+import { ItemManagerState, initialState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
+import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
+import { ActiveArea } from '../../models/active-area';
+import { Breadcrumb } from 'libs/share/src/lib/models/breadcrumb.model';
 
 describe('Item Manager Reducer', () => {
-
-  let createManagedItems;
+  let testFolder: ItemManagerObject;
+  let testFolderWithParts: ItemManagerObject;
 
   beforeEach(() => {
-    createManagedItems = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
-    });
+  testFolder = {
+      id: 'abc123',
+      name: 'name',
+      parentId: null,
+      sortOrder: 1,
+      isItemList: false,
+      partList: [
+        {
+          id: 'id',
+          name: 'name',
+          material: 'material',
+          itemType: 'itemType',
+          jointType: 'jointType',
+          size: 'size',
+          manufacturer: 'manufacturer',
+          costs: null,
+          //price: number;
+          //netPrice: number;
+          //multiplier: number;
+          trimbleLabor: 1,
+          mcaaLabor: 1,
+          quantityType: 'quantityType',
+          context: 'context',
+          catalog: 'catalog',
+          estimateId: 'estimateId',
+          version: 'version'
+          }
+      ],
+      parentFolders: [],
+      childFolders: [],
+      version: null,
+      origin: null,
+      discriminator: null
+
+    };
+
+    testFolderWithParts = {
+      id: 'abc123',
+      name: 'name',
+      parentId: null,
+      sortOrder: 1,
+      isItemList: false,
+      partList: [
+        {
+          id: 'id',
+          name: 'name',
+          material: 'material',
+          itemType: 'itemType',
+          jointType: 'jointType',
+          size: 'size',
+          manufacturer: 'manufacturer',
+          costs: null,
+          //price: number;
+          //netPrice: number;
+          //multiplier: number;
+          trimbleLabor: 1,
+          mcaaLabor: 1,
+          quantityType: 'quantityType',
+          context: 'context',
+          catalog: 'catalog',
+          estimateId: 'estimateId',
+          version: 'version'
+          }
+      ],
+      parentFolders: [],
+      childFolders: [],
+      version: null,
+      origin: null,
+      discriminator: null
+
+    };
   });
 
-  describe('Managed Items', () => {
+  describe('Item Manager Reducer', () => {
 
-    describe('managedItemsLoadSuccess', () => {
-      it('should update the managed items to be a new list using the payload as the source', () => {
-        const initialState: ItemManagerState = <any>{};
-        const payload = [{id: "abc-123", name: "name-abc-123"}];
-        const action = ItemManagerActions.managedItemsLoadSuccess(payload);
+    describe('Load Folder', () => {
+      it('should load the contents for a given folder id', () => {
+        const folderId = "temp-folder-id";
+        const action = ItemManagerActions.loadFolder(folderId, Origin.ItemManager, Discriminator.US);
+
+        // let testFolder = {id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false};
+        let testFolder2 = {...testFolder, id: 'def456'};
+        const initialState : ItemManagerState = <any>{
+          id: folderId,
+          childFolders: [testFolder, testFolder2]
+        };
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.childFolders.length).toBe(2);
+        expect(newState.childFolders).toEqual([testFolder, testFolder2]);
+      });
+    });
+
+    describe('Save Folder', () => {
+      it('should add a folder to the list of child folders', () => {
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+        };
+        const action = ItemManagerActions.saveFolderSuccess(testFolder);
+
+        // Act
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
 
-        expect(newState.managedItems).not.toBe(payload);
-        expect(newState.managedItems).toEqual([{id: "abc-123", name: "name-abc-123"}]);
-        expect(newState.managedItemsLoaded).toBe(true);
+        // Assert
+        expect(newState.childFolders.length).toBe(1);
+        expect(newState.childFolders[0]).toEqual(testFolder);
       });
-    })
-
-  });
-
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as any;
-      const result = itemManagerReducer(initialState, action);
-
-      expect(result).toBe(initialState);
     });
+
+    describe('Edit Folder', () => {
+      it('should rename a folder in the list of child folders', () => {
+        let initialState: ItemManagerState = <any>{
+          childFolders: [],
+        };
+        const initialAction = ItemManagerActions.saveFolderSuccess(testFolder);
+        initialState = itemManagerReducer(initialState, initialAction);
+
+        testFolder.name = "new name";
+        const secondAction = ItemManagerActions.editFolderSuccess(testFolder);
+        const newState: ItemManagerState = itemManagerReducer(initialState, secondAction);
+
+        // Assert
+        expect(newState.childFolders.length).toBe(1);
+        expect(newState.childFolders[0]).toEqual(testFolder);
+        expect(newState.childFolders[0].name === "new name");
+      });
+    });
+
+    describe ('Item List', () =>{
+      it('should load item list', () => {
+        let initialState: ItemManagerState = <any> {
+              partList: []
+          };
+
+          const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
+          const newState = itemManagerReducer(initialState, initialAction);
+
+          expect(newState.partList.length).toBe(1);
+      })
+    });
+
+    describe ('Takeoff Lists', () =>{
+      it('should load Takeoff lists and set takeOffListsLoaded to true', () => {
+        let mockTakeoffLists: TakeoffList[] = [
+          {
+            id: '1001',
+            name: 'List1'
+          },
+          {
+            id: '1002',
+            name: 'List2'
+          },
+          {
+            id: '1003',
+            name: 'List3'
+          }
+        ];
+        let initialState: ItemManagerState = <any> {
+              takeoffLists: [],
+              takeOffListsLoaded: false
+          };
+
+          const initialAction = ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffLists);
+          const newState = itemManagerReducer(initialState, initialAction);
+
+          expect(newState.takeoffLists.length).toBe(mockTakeoffLists.length);
+          expect(newState.takeoffListsLoaded).toEqual(true);
+      });
+
+      it('should add new takeoff list', () => {
+        let initialState: ItemManagerState = <any> {
+          takeoffLists: []
+        };
+
+        let mockTakeoffList: TakeoffList = {
+            id: '1001',
+            name: 'List1'
+          };
+
+        const initialAction = ItemManagerActions.addTakeoffListSuccess(<any> mockTakeoffList);
+        const newState = itemManagerReducer(initialState, initialAction);
+        expect(newState.takeoffLists.length).toBe(1);
+      });
+
+    });
+
+    describe('Set Selected Area', () => {
+      it('should set the active area into store', () => {
+        const selectedArea: ActiveArea = {id: '', isItemList: false, type:  AreaType.TakeoffLists};
+        const initialState : ItemManagerState = <any>{
+          activeArea : null
+        };
+
+        const action = ItemManagerActions.setActiveArea(selectedArea);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.activeArea).toBe(selectedArea);
+      });
+    });
+
+    describe('setBreadCrumbs', () => {
+      it('should set the breadcrumbs into store', () => {
+        const breadcrumbs: Breadcrumb[] = [
+          {name: "breadcrumb1", path: "/mockpath"}
+        ];
+        const initialState : ItemManagerState = <any>{
+          activeArea : null
+        };
+
+        const action = ItemManagerActions.setBreadCrumbs(breadcrumbs);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.breadCrumbs).toBe(breadcrumbs);
+      });
+    });
+
+    describe('setHeader', () => {
+      it('should set the header into store', () => {
+        const header = "mock header"
+        const initialState : ItemManagerState = <any>{
+          activeArea : null
+        };
+
+        const action = ItemManagerActions.setHeader(header);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.header).toBe(header);
+      });
+    });
+
+    describe('Set Selected Item', () => {
+      it('should set the selected item into store', () => {
+        const selectedId: string = '10001';
+        const initialState : ItemManagerState = <any>{
+          selectedItemId: undefined
+        };
+
+        const action = ItemManagerActions.setSelectedItem(selectedId);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.selectedItemId).toBe(selectedId);
+      });
+    });
+
+
+
+    describe('Unknown Action', () => {
+      it('should return the initial state', () => {
+        const initialState: ItemManagerState = <any>{};
+        const action = {} as any;
+        const newState = itemManagerReducer(initialState, action);
+        expect(newState).toBe(initialState);
+      });
+    });
+
   });
 });

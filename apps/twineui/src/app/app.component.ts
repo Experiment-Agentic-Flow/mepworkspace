@@ -1,6 +1,6 @@
-import { Component, Renderer2, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Storage, AppState } from './+state/app.reducer';
+import { AppState, ClearToken } from './+state/app.reducer';
 import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
@@ -8,12 +8,11 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade } from '@hcworkspace/twine-persist';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
-import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
+import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, SettingsServiceFacade, CustomerFacade } from '@hcworkspace/twine-persist';
+import { FeatureFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
-import * as wijmo from '@grapecity/wijmo';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'twine-root',
@@ -28,6 +27,13 @@ export class AppComponent implements OnInit {
   featureMenuItems: any[] = [];
   showBusy$: Observable<boolean>;
   featureFlagData$ = this.featureFacade.featureFlagData$;
+  featureFlagAcquired$ = this.featureFacade.featureFlagsAcquired$;
+  authSessionAcquired$ = this.authFacade.sessionAcquired$;
+  customerLoaded$ = this.customerFacade.loaded$;
+  customerError$ = this.customerFacade.error$;
+  isSignOut = false;
+
+  estimateURL: string;
 
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
@@ -45,92 +51,83 @@ export class AppComponent implements OnInit {
 
   //toggle menu width
   navMenuWidth() {
-    if (this.isMenuExpanded)
-      this.menuWidth = this.menuWidths[0];
-    else
-      this.menuWidth = this.menuWidths[1];
+    if (this.isMenuExpanded) this.menuWidth = this.menuWidths[0];
+    else this.menuWidth = this.menuWidths[1];
   }
 
   constructor(
     private authFacade: AuthFacade,
     private readonly credentialsService: CredentialService,
     private router: Router,
-    private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
+    @Inject(TwinePersistConfigService) private env: TwinePersistConfig,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
-    private appConfigFacade: AppconfigFacade
+    private appConfigFacade: AppconfigFacade,
+    private settingsServiceFacade: SettingsServiceFacade,
+    private customerFacade: CustomerFacade,
+    private location: Location
   ) {
-
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.showVerticalMenu = false;
-        this.isModal = this.modalUrlService.isModal(event.url);
-      });
+    this.estimateURL = '/estimates';
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
+      this.showVerticalMenu = false;
+      this.isModal = this.modalUrlService.isModal(event.url);
+    });
   }
 
   ngOnInit() {
-
-    this.authFacade.sessionToken$.pipe(
-      takeWhile(() => this.alive),
-      filter(token => token !== null),
-      withLatestFrom(this.authFacade.isLogRocketEnabled$),
-      watch('LR setup')
-    ).subscribe(([x, lr]) => {
-
-      this.userName = x.name;
-      this.userEmail = x.email;
-      if (lr && this.env.logRocketProjectId) {
-        LogRocket.init(this.env.logRocketProjectId);
-        LogRocket.startNewSession();
-        LogRocket.identify(
-          this.userName,
-          {
+    this.removeApstrinic();
+    this.authFacade.sessionToken$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(token => token != null && token.accessToken != null && token.accessToken.trim() != ''),
+        withLatestFrom(this.authFacade.isLogRocketEnabled$),
+        watch('LR setup')
+      )
+      .subscribe(([x, lr]) => {
+        this.userName = x.name;
+        this.userEmail = x.email;
+        if (lr && this.env.logRocketProjectId) {
+          LogRocket.init(this.env.logRocketProjectId);
+          LogRocket.startNewSession();
+          LogRocket.identify(this.userName, {
             name: this.userName,
             email: this.userEmail
-          }
-        );
-      }
-      //register logged in user's name and email with gainsight
-      if (window['aptrinsic']) {
-        window['aptrinsic']('identify',
-          {
-            id: this.userEmail,  // Required for logged in app users
-            email: this.userEmail,
-            signupDate: 1516234662215,  //UTC in milliseconds
-          },
-          {
-            id: 'Trimble - TWINE',  //Required
-            name: 'Trimble - TWINE',
           });
-      }
-    }
-    );
+        }
+        //register logged in user's name and email with gainsight
+        if (window['aptrinsic']) {
+          window['aptrinsic'](
+            'identify',
+            {
+              id: this.userEmail, // Required for logged in app users
+              email: this.userEmail,
+              signupDate: 1516234662215 //UTC in milliseconds
+            },
+            {
+              id: 'Trimble - TWINE', //Required
+              name: 'Trimble - TWINE'
+            }
+          );
+        }
+
+        this.settingsServiceFacade.loadAll();
+      });
 
     this.showBusy$ = this.store.select(state => state.isBusy);
 
-    // Uncomment if needed.
-    // this.renderer.listen('window', 'storage', event => {
-    //   this.store.dispatch(new Storage(event.key));
-    // });
-
     this.menuItems = [];
 
-    this.menuData = [
-      { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
-    ];
+    this.menuData = [{ text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }];
 
-    this.translation.langChanges$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((lang) => {
-        this.loadMenuItems();
-        localStorage.setItem('languageId', lang);
-      });
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(lang => {
+      this.loadMenuItems();
+      localStorage.setItem('languageId', lang);
+    });
 
-    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMenuItems();
@@ -150,8 +147,20 @@ export class AppComponent implements OnInit {
       this.isMenuExpanded = isMenuExpand;
       this.navMenuWidth();
     });
+  }
 
-    wijmo.setLicenseKey("Trimble Information Technology,dev-twine.trimbleplatform.ninja,586478718625317#B0MlbTxQUW6kUYHVzUwVGOGtydSxmcD3meydUaNZmMUdkMvEENihTRMhURwdDcy8UR0VWbkpmZRRmWopkTWlmZ4siQx56MixmV73EOw5mQsV7NH3CbVRGOwsENKplTtJUZkZTWDlGW9w6dih6bNhkTnhDOykWMJV5SBxkSFJDbR3mYZJWeP3EOmhnaQJEMKNUVBpFWmh6L4d6TnVHcrJWatJ6N4QUZGFnNTVXdBdDVxgmUtdUUqdnZ9dWSIF7UCBVWMVFcGtWZplGdvclcxY5NsN7ThdTMvdHayMlVMR5KWRUZUFXdoRDVw5GdKdjS8NGR9hkd5BVMzpWcUpncNp5MYVkI0IyUiwiIFVENxcTMCZjI0ICSiwCM4ATO7AjNxEjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICO4AjMxEDIzEzMwAjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLl9Wa7RXL6VGZiojIz5GRiwiI9d6bs3mboNWZUBibvlGdh5mcvZmbJBSZsJWbpJHViojIh94QiwiI7EzM5IjN8EzN8cDN6gTNiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34TUSVFNIp5MWJ7KtN4RShHbwZlcQpnVxNjRXhzTI54USF7Q8E4d6Fnb8I4QM5GTNhjdGZHNlVEOJN5V6lmV9hVQwFkVPd5YqhTWkN4dyMTTIR5LeJTU");
+  ngAfterViewChecked() {
+    this.removeApstrinic();
+  }
+
+  private removeApstrinic() {
+    if (!this.env.showAptrinsic) {
+      let element = document.getElementById('apt-widget');
+
+      if (element) {
+        element.remove();
+      }
+    }
   }
 
   ngOnDestroy() {
@@ -161,12 +170,31 @@ export class AppComponent implements OnInit {
   }
 
   loadMenuItems() {
-    this.menuItems = [
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
-    ];
+    let isSelected = false;
+
+    if (this.location.path().match(this.estimateURL)) {
+      isSelected = true;
+    }
+
+    this.menuItems = [];
 
     this.featureMenuItems = [
-      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' }
+      {
+        text: this.translation.translate('estimates.title'),
+        link: '/estimates',
+        icon: 'folder_project',
+        selected: isSelected,
+        featureName: 'Twine_Estimate',
+        id: 'left-nav-menu-item-estimate'
+      },
+      {
+        text: this.translation.translate('libraries.costLibraries.title'),
+        link: '/libraries',
+        icon: 'monetization_on',
+        selected: !isSelected,
+        featureName: 'Twine_CostLib',
+        id: 'left-nav-menu-item-cost-library'
+      }
     ];
   }
 
@@ -182,8 +210,8 @@ export class AppComponent implements OnInit {
 
     if (match) {
       //de-select all
-      this.menuItems.forEach(mi => mi.selected = false);
-      this.featureMenuItems.forEach(mi => mi.selected = false);
+      this.menuItems.forEach(mi => (mi.selected = false));
+      this.featureMenuItems.forEach(mi => (mi.selected = false));
 
       //select this one
       match.selected = true;
@@ -193,8 +221,8 @@ export class AppComponent implements OnInit {
 
     if (match) {
       //de-select all
-      this.featureMenuItems.forEach(mi => mi.selected = false);
-      this.menuItems.forEach(mi => mi.selected = false);
+      this.featureMenuItems.forEach(mi => (mi.selected = false));
+      this.menuItems.forEach(mi => (mi.selected = false));
       //select this one
       match.selected = true;
     }
@@ -216,6 +244,9 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
+    localStorage.clear();
+    this.store.dispatch(new ClearToken());
+    this.isSignOut = true;
     this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
   }
 

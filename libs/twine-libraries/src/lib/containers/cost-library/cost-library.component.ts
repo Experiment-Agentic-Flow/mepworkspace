@@ -3,23 +3,23 @@ import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 // TODO: Add common to paths
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-import { LibraryDto } from "apps/twineui/src/app/dto/library";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { CostVM } from "apps/twineui/src/app/viewModel/cost";
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
-import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
-import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+import { LibraryDataDto } from "@hcworkspace/twine-persist";
+import { LibraryDto } from "@hcworkspace/twine-persist";
+import { CostCenterDto } from "@hcworkspace/twine-persist";
+import { Cost as CostVM } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
+import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
+import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { WbsTypeDto } from "@hcworkspace/twine-persist"
+import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
+import { JsonPatch } from '@hcworkspace/twine-persist';
+import { WbsTypeService } from '@hcworkspace/twine-persist';
+import { WbsService } from '@hcworkspace/twine-persist';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
+import { CosttypeService } from '@hcworkspace/twine-persist';
+import { CostCenterService } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
 import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
 import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
@@ -28,12 +28,12 @@ import { forkJoin, throwError } from 'rxjs';
 import { catchError } from "rxjs/operators";
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsDto } from '@hcworkspace/twine-persist';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
-import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
-import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
+import { ItemFieldNames } from '@hcworkspace/twine-persist';
+import { UnitDto } from "@hcworkspace/twine-persist";
+import { UnitService } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -55,7 +55,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   //readonly breadcrumbItems: [string, string][] = [];
 
   costLibraryId: string;
-  private sub: any;
+  sub: any;
 
   // Use settings panel to rename or remove
   readonly wbsTypeChipConfig = new FilterChipConfig();
@@ -82,7 +82,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private unitService: UnitService,
-    private chipPanelService: ChipPanelService, 
+    private chipPanelService: ChipPanelService,
     private translation: TranslocoService) {
     this.library = new LibraryDataVM();
 
@@ -175,7 +175,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           data => {
             ccDto.id = data.id;
             let ccVM = CostCenterVM.fromDto(ccDto);
-            this.library.costCenters.push(ccVM);
+            this.library.addCostCenter(ccVM);
             // Tell CC panel
             this.chipPanelService.chipAdded.emit({ panelId: "panelCostCenters", vm: ccVM });
             // and items
@@ -343,7 +343,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       );
   }
 
-  private pendingAddWbsTypeIds: string[] = [];
+  pendingAddWbsTypeIds: string[] = [];
 
   onRemoveWbsType(id: string) {
     const ids: string[] = [];
@@ -434,7 +434,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // public for testing
   costCenterAdded(dto: CostCenterDto) {
     let vm = CostCenterVM.fromDto(dto);
-    this.library.costCenters.push(vm);
+    this.library.addCostCenter(vm);
     // Required for update
     this._chipCostCenters = undefined;
 
@@ -467,7 +467,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.library.costCenters.length > 1) {
       this.costCenterService.delete(id).subscribe(
         () => {
-          this.library.costCenters.remove(cc);
+          this.library.removeCostCenter(cc);
           // Don't update here; subtle bug happened: Last chip "a" is displayed instead of "b" when re-enabling pricing
           //this._chipCostCenters = undefined;
           this.itemsContainerComponent.costCenterDeleted(cc.name);
@@ -481,7 +481,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Deleting the last CC will convert items' cost entries to default, AND disable pricing
       this.costCenterService.delete(id).subscribe(
         () => {
-          this.library.costCenters.remove(cc);
+          this.library.removeCostCenter(cc);
           // But update here
           this._chipCostCenters = undefined;
           this.chipPanelService.chipRemoved.emit({ panelId: "panelCostCenters", dataId: cc.id });
@@ -491,6 +491,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         error => console.log("Error deleting cost center", error)
       );
     }
+  }
+
+  onCostCenterRenamed(dto: CostCenterDto) {
+    const vm = this.library.costCenters.mustFind(cc => cc.id == dto.id);
+    const oldName = vm.name;
+    vm.name = dto.name;
+    this.itemsContainerComponent.costCenterRenamed(vm, oldName);
+    this.getLastModified();
+    this.chipPanelService.chipRenamed.emit({ panelId: "panelCostCenters", dataId: dto.id, newName: dto.name });
   }
 
   validateCostCenterInputKey() {
@@ -515,115 +524,115 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   // WBS stuff
-  private async AddWbsType(wbsTypeIn: WbsTypeDto) {
-    let wbsType: WbsTypeDto;
+  // private async AddWbsType(wbsTypeIn: WbsTypeDto) {
+  //   let wbsType: WbsTypeDto;
 
-    try {
-      let wbstype$ = this.wbsTypeService.add(wbsTypeIn);
-      wbsType = await wbstype$.toPromise();
-    } catch (err) {
-      console.log(err.message);
-    }
+  //   try {
+  //     let wbstype$ = this.wbsTypeService.add(wbsTypeIn);
+  //     wbsType = await wbstype$.toPromise();
+  //   } catch (err) {
+  //     console.log(err.message);
+  //   }
 
-    return wbsType;
-  }
+  //   return wbsType;
+  // }
 
-  private async AddWbs(wbsIn: WbsDto) {
-    let wbs: WbsDto;
+  // private async AddWbs(wbsIn: WbsDto) {
+  //   let wbs: WbsDto;
 
-    try {
-      let wbs$ = this.wbsService.add(wbsIn);
-      wbs = await wbs$.toPromise();
-    } catch (err) {
-      console.log(err.message);
-    }
+  //   try {
+  //     let wbs$ = this.wbsService.add(wbsIn);
+  //     wbs = await wbs$.toPromise();
+  //   } catch (err) {
+  //     console.log(err.message);
+  //   }
 
-    return wbs;
-  }
+  //   return wbs;
+  // }
 
-  private async UpdateLibraryWbs(library: LibraryDto) {
+  // private async UpdateLibraryWbs(library: LibraryDto) {
 
-    try {
-      let patch = new JsonPatch();
-      patch.replace("workBreakdownTypeIds", library.workBreakdownTypeIds);
-      let library$ = this.costLibraryService.update(this.library.id, patch);
-      await library$.toPromise();
-    } catch (err) {
-      console.log(err.message);
-    }
-  }
+  //   try {
+  //     let patch = new JsonPatch();
+  //     patch.replace("workBreakdownTypeIds", library.workBreakdownTypeIds);
+  //     let library$ = this.costLibraryService.update(this.library.id, patch);
+  //     await library$.toPromise();
+  //   } catch (err) {
+  //     console.log(err.message);
+  //   }
+  // }
 
-  private async importChildren(wbsTypes: WbsTypeDto[], parentLevel: number, parent: WbsDto, nChildren: number) {
-    for (let ix = 0; ix < nChildren; ix++) {
-      let wbs = new WbsDto();
-      wbs.code = parent.code + (ix + 1);
-      wbs.name = wbsTypes[parentLevel + 1].name + " " + parent.code + (ix + 1);
-      wbs.parentWorkBreakDownId = parent.id;
-      wbs.workBreakDownTypeId = wbsTypes[parentLevel + 1].id;
-      wbs = await this.AddWbs(wbs);
+  // private async importChildren(wbsTypes: WbsTypeDto[], parentLevel: number, parent: WbsDto, nChildren: number) {
+  //   for (let ix = 0; ix < nChildren; ix++) {
+  //     let wbs = new WbsDto();
+  //     wbs.code = parent.code + (ix + 1);
+  //     wbs.name = wbsTypes[parentLevel + 1].name + " " + parent.code + (ix + 1);
+  //     wbs.parentWorkBreakDownId = parent.id;
+  //     wbs.workBreakDownTypeId = wbsTypes[parentLevel + 1].id;
+  //     wbs = await this.AddWbs(wbs);
 
-      if (parentLevel + 2 < wbsTypes.length) {
-        await this.importChildren(wbsTypes, parentLevel + 1, wbs, nChildren);
-      }
-    }
-  }
+  //     if (parentLevel + 2 < wbsTypes.length) {
+  //       await this.importChildren(wbsTypes, parentLevel + 1, wbs, nChildren);
+  //     }
+  //   }
+  // }
 
-  importTestData() {
-    this.wbsTypeService.get().subscribe(
-      data => {
-        let wbsTypes = data as WbsTypeDto[];
-        if (wbsTypes.length == 0) {
-          let ok = confirm("Click OK to create 4-level CSI system wbs test data");
-          if (ok)
-            this.importTestWbses();
-        } else {
-          alert("System wbs data already exists");
-        }
-      },
-      error => {
+  // importTestData() {
+  //   this.wbsTypeService.get().subscribe(
+  //     data => {
+  //       let wbsTypes = data as WbsTypeDto[];
+  //       if (wbsTypes.length == 0) {
+  //         let ok = confirm("Click OK to create 4-level CSI system wbs test data");
+  //         if (ok)
+  //           this.importTestWbses();
+  //       } else {
+  //         alert("System wbs data already exists");
+  //       }
+  //     },
+  //     error => {
 
-      });
-  }
+  //     });
+  // }
 
-  private async importTestWbses() {
-    //create a 4 level csi type hierarchy
-    var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
-    var wbsTypes: WbsTypeDto[] = [];
-    for (let ix = 0; ix < hier4.length; ix++) {
-      let wbstype = new WbsTypeDto();
-      wbstype.order = ix + 1;
-      wbstype.code = hier4[ix];
-      wbstype.name = hier4[ix];
-      if (ix > 0)
-        wbstype.parentWorkBreakDownTypeId = wbsTypes[ix - 1].id;
+  // private async importTestWbses() {
+  //   //create a 4 level csi type hierarchy
+  //   var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
+  //   var wbsTypes: WbsTypeDto[] = [];
+  //   for (let ix = 0; ix < hier4.length; ix++) {
+  //     let wbstype = new WbsTypeDto();
+  //     wbstype.order = ix + 1;
+  //     wbstype.code = hier4[ix];
+  //     wbstype.name = hier4[ix];
+  //     if (ix > 0)
+  //       wbstype.parentWorkBreakDownTypeId = wbsTypes[ix - 1].id;
 
-      wbstype = await this.AddWbsType(wbstype);
-      wbsTypes[ix] = wbstype;
-    }
+  //     wbstype = await this.AddWbsType(wbstype);
+  //     wbsTypes[ix] = wbstype;
+  //   }
 
-    //create heir4 wbses
-    let level = 1;
-    for (let ix = 0; ix < 3; ix++) {
-      let wbs = new WbsDto();
-      wbs.code = "" + (ix + 1);
-      wbs.name = wbsTypes[level].name + " " + (ix + 1);
-      wbs.workBreakDownTypeId = wbsTypes[level].id;
-      wbs = await this.AddWbs(wbs);
+  //   //create heir4 wbses
+  //   let level = 1;
+  //   for (let ix = 0; ix < 3; ix++) {
+  //     let wbs = new WbsDto();
+  //     wbs.code = "" + (ix + 1);
+  //     wbs.name = wbsTypes[level].name + " " + (ix + 1);
+  //     wbs.workBreakDownTypeId = wbsTypes[level].id;
+  //     wbs = await this.AddWbs(wbs);
 
-      await this.importChildren(wbsTypes, level, wbs, 3);
-    }
+  //     await this.importChildren(wbsTypes, level, wbs, 3);
+  //   }
 
-    let library = new LibraryDto();
-    library.id = this.library.id;
-    library.name = this.library.name;
-    library.notes = this.library.notes;
-    library.workBreakdownTypeIds = [];
-    library.workBreakdownTypeIds.push(wbsTypes[0].id);
-    await this.UpdateLibraryWbs(library);
+  //   let library = new LibraryDto();
+  //   library.id = this.library.id;
+  //   library.name = this.library.name;
+  //   library.notes = this.library.notes;
+  //   library.workBreakdownTypeIds = [];
+  //   library.workBreakdownTypeIds.push(wbsTypes[0].id);
+  //   await this.UpdateLibraryWbs(library);
 
-    //this.library.wbsTypes.push(csiWbsType);
-    //library.systemWbsTypes.push(csiWbsType);
-  }
+  //   //this.library.wbsTypes.push(csiWbsType);
+  //   //library.systemWbsTypes.push(csiWbsType);
+  // }
 
   // Filtering stuff
   toggleFilter() {
@@ -634,7 +643,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.itemsFiltered(result);
   }
 
-  private dataItemCode: FilterSource;
+  dataItemCode: FilterSource;
   private dataCostCategory: FilterSource;
   // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
   private costTypesWithNone: CostTypeVM[] = [];

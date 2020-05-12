@@ -1,26 +1,117 @@
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { ItemManagerService } from './../../services/item-manager.service';
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
-
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
+import {map, catchError, concatMap, withLatestFrom, tap, switchMap} from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ItemManagerEffects {
-  constructor(private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>, private dataPersistence: DataPersistence<ItemManagerPartialState>, 
-    private translocoService: TranslocoService) {}
+  constructor(
+      private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>,
+      private dataPersistence: DataPersistence<ItemManagerPartialState>,
+      private translocoService: TranslocoService,
+      private itemManagerService: ItemManagerService,
+      private regionService: MepFeatureApi) {}
 
-  @Effect() loadManagedItems$ = this.dataPersistence.fetch(ItemManagerActions.loadManagedItems.type, {
-    run: (action: any, state: ItemManagerPartialState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return ItemManagerActions.managedItemsLoadSuccess([])
-    },
-    onError: (_: any, error) => {
-      return ItemManagerActions.managedItemsLoadError(this.translocoService.translateObject('itemManager.loadError'));
-    }
+  loadFolder$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadFolder.type),
+    concatMap( action => {
+      return this.itemManagerService.loadFolder(action.folderId, action.origin, action.discriminator).pipe(
+        map( retrievedFolder => {
+          return ItemManagerActions.loadFolderSuccess(retrievedFolder);
+        }),
+        catchError(_ => {
+          return of(
+            // ItemManagerActions.saveFolderUndo(action.payload.id)),
+            ItemManagerActions.loadFolderError(this.translocoService.translateObject('itemManager.loadError'))
+          );
+        })
+      )
+    })
+  ));
 
-  });
+  saveFolder$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.saveFolder.type),
+    concatMap( action => {
+      return this.itemManagerService.saveFolder(action.payload).pipe(
+        map(savedFolder => {
+          return ItemManagerActions.saveFolderSuccess(savedFolder);
+        }),
+        catchError(_ => {
+          return of(
+            // ItemManagerActions.saveFolderUndo(action.payload.id)),
+            ItemManagerActions.saveFolderError(this.translocoService.translateObject('itemManager.saveError'))
+          );
+        })
+      );
+    })
+  ));
 
+  editFolder$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.editFolder.type),
+    concatMap( action => {
+      return this.itemManagerService.editFolder(action.payload).pipe(
+        map(editedFolder => {
+          return ItemManagerActions.editFolderSuccess(editedFolder);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.editFolderError(this.translocoService.translateObject('itemManager.editError'))
+          );
+        })
+      );
+    })
+  ));
 
+  loadItemList$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadItemList.type),
+    concatMap( action => {
+      return this.itemManagerService.loadItemList(action.listId, action.origin, action.discriminator).pipe(
+        map( retrievedItemList => {
+          return ItemManagerActions.loadItemListSuccess(retrievedItemList);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.loadItemListError(this.translocoService.translateObject('itemManager.loadItemListError'))
+          );
+        })
+      )
+    })
+  ));
+
+  loadTakeoffLists$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.loadTakeoffLists.type),
+    concatMap(action => {
+      return this.itemManagerService.loadTakeoffLists().pipe(
+        map(takeoffLists => {
+          return ItemManagerActions.loadTakeoffListsSuccess(takeoffLists);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.loadTakeoffListsFailed(this.translocoService.translateObject('itemManager.loadTakeoffListsError'))
+          );
+        })
+      );
+    })
+  ));
+
+  addTakeoffList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.addTakeoffList),
+      withLatestFrom(this.regionService.region$),
+      concatMap(([action, region]) => this.itemManagerService.saveTakeoffList(action.payload, region)),
+      switchMap(res => [
+          ItemManagerActions.addTakeoffListSuccess(res),
+          ItemManagerActions.setSelectedItem(res.id)
+      ]),
+      catchError(_ => {
+         return of(
+           ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
+         );
+       })
+  ));
 }

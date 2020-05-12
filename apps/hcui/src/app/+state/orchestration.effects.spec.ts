@@ -8,11 +8,12 @@ import { hot, getTestScheduler } from "jasmine-marbles";
 import {
   EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected,
   CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate,
-  ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff, LicenseFacade, EstimateDuplicated
+  ApiErrorEstimates, ApiErrorCloseout, LicenseFacade, EstimateDuplicated
 } from "@hcworkspace/persist";
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 import { EstimateViewModel, DuplicateEstimateViewModel, Customer } from "@hcworkspace/data-models/estimate-models";
+import { ApiErrorTakeoff } from "@hcworkspace/takeoff";
 
 
 describe('Orchestration effects', () => {
@@ -88,7 +89,7 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(true);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
@@ -109,7 +110,7 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(false);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
@@ -163,10 +164,10 @@ describe('Orchestration effects', () => {
 
   describe('Redirects', () => {
     it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
-      
+
       const authFacade = TestBed.get(AuthFacade);
       authFacade.isAuthenticated$ = of(false);
-      
+
       const credentialsServiceStub = TestBed.get(MepCredentialService);
       spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url')
 
@@ -282,7 +283,7 @@ describe('Orchestration effects', () => {
   });
 
   describe('api errors', () => {
-   
+
     it('should redirect to api error on estimates api error', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');

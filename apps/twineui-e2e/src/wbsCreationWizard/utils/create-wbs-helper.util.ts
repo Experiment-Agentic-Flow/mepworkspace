@@ -1,10 +1,13 @@
 import { WBSCreationPage } from "../pages/wbs-creation.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { NavigateToSLTFromWBSUtil } from "../../wbsTable/util/navigation-helper.util";
+import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
+import { WBSGlobals } from "../../globals/wbs-global";
 
 const wbsCreationPage = new WBSCreationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 const navigateToSLTFromWBSUtil = new NavigateToSLTFromWBSUtil();
+const wbsItemsPage = new WBSItemsPage();
 
 export class CreateNewWBSUtil {
 
@@ -13,24 +16,33 @@ export class CreateNewWBSUtil {
     await systemLevelTablePage.selectWBSFromNewTable();
     await wbsCreationPage.editWBSName();
     await wbsCreationPage.editWBSHierarchyLevels(levelsToBeApplied);
+    await wbsCreationPage.getExistingWBSLevelNamesList();
     await wbsCreationPage.clickCreateButton();
   };
 
-  public async createNewWBSAndEnableTableSharing(levelsToBeApplied: number): Promise<void> {
+  public async createNewWBSAndEnableTableSharing(levelsToBeApplied: number, setsToBeDefined: number = 0, noOfChildsToBeAddedUnderAParent: number = 0) {
 
     await systemLevelTablePage.wbsTableNames.count().then(async (wbsTablesCount) => {
       if (wbsTablesCount <= 2) {
         for (let i = wbsTablesCount; i < 3; i++) {
-          await systemLevelTablePage.clickNewTableButton();
-          await systemLevelTablePage.selectWBSFromNewTable();
-          await wbsCreationPage.editWBSName();
-          await wbsCreationPage.editWBSHierarchyLevels(levelsToBeApplied);
-          await wbsCreationPage.clickCreateButton();
+          await this.createNewWBS(levelsToBeApplied);
+          await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(setsToBeDefined, levelsToBeApplied, noOfChildsToBeAddedUnderAParent);
+          await wbsItemsPage.clickGearIcon();
+          await wbsItemsPage.clickTableSharingToggle();
           await navigateToSLTFromWBSUtil.clickBreadcrumb();
-          await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
         };
       }
     });
+  };
+
+  public async createRequiredNoOfWBSesAndEnableTableSharing(noOfWBSes: number, levelsToBeApplied: number, setsToBeDefined: number = 0, noOfChildsToBeAddedUnderAParent: number = 0) {
+    for (let i = 0; i < noOfWBSes; i++) {
+      await this.createNewWBS(levelsToBeApplied);
+      await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(setsToBeDefined, levelsToBeApplied, noOfChildsToBeAddedUnderAParent);
+      await wbsItemsPage.clickGearIcon();
+      await wbsItemsPage.clickTableSharingToggle();
+      await navigateToSLTFromWBSUtil.clickBreadcrumb();
+    };
   };
 
 };

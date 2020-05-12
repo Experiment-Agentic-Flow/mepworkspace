@@ -16,12 +16,14 @@ export class TakeoffPage {
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
     setScaleDropdownEditorIcon = browser.element(by.id('drawingScalePanel')).element(by.css('[class="dx-dropdowneditor-icon"]'));
     setScaleButton = browser.element(by.id('btnSetScale2'));
-    lastScaleInSetScaleDropDownList = browser.element.all(by.css('[class="dx-item-content dx-list-item-content"]')).last();
+    firstScaleInSetScaleDropDownList = browser.element.all(by.css('[class="dx-item dx-list-item"]')).first();
     fullScreenLink = browser.element(by.id('pnlTicksheet')).element(by.css('div[class="row ticksheetfooter"]')).all(by.tagName('div')).get(2).element(by.tagName('span')).element(by.css('a[href="/ticksheet"]'))
     startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     takeoffMaterial = browser.element.all(by.css('.total-value')).last();
     takeoffLabour = browser.element.all(by.css('.total-title')).first();
+    takeoffLabourHrs =browser.element.all(by.css('.total-value')).first();
+    estimateSetupLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
     async enterDrawingName(drawingName: string): Promise<void> {
         await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
@@ -31,12 +33,12 @@ export class TakeoffPage {
 
     async clickSetScaleEditorIcon(): Promise<void> {
         await this.setScaleDropdownEditorIcon.click();
-        await browserWaitUntilElementIsClickable(this.lastScaleInSetScaleDropDownList, 120000);
+        await browserWaitUntilElementIsClickable(this.firstScaleInSetScaleDropDownList, 120000);
     }
 
     async selectLastScaleInSetScaleDropDownList(): Promise<void> {
-        await this.lastScaleInSetScaleDropDownList.click();
-        await browserWaitUntilInvisibilityOf(this.lastScaleInSetScaleDropDownList, 120000);
+        await this.firstScaleInSetScaleDropDownList.click();
+        await browserWaitUntilInvisibilityOf(this.firstScaleInSetScaleDropDownList, 120000);
     }
 
     async clickSetScaleButton(): Promise<void> {
@@ -59,6 +61,10 @@ export class TakeoffPage {
 
     async clickMenuButton(): Promise<void> {
         await this.menuButton.click();
+    }
+
+    async clickEstimateSetupLink(): Promise<void> {
+        await this.estimateSetupLink.click();
     }
 
     async clickDrawingsLink(waitForLoad = true) {
@@ -117,6 +123,15 @@ export class TakeoffPage {
 
     async getTakeoffLabour(): Promise<string> {
         return await this.takeoffLabour.getText();
+    }
+
+    async getTakeoffLabourHrs(): Promise<string> {
+        return await this.takeoffLabourHrs.getText();
+    }
+
+    async validateTotalPriceLabourInTakeoff(totalPrice,totalLabour){
+        expect(await this.getTakeoffMaterial()).toContain(totalPrice);
+        expect(await this.getTakeoffLabourHrs()).toContain(totalLabour);
     }
 }
 

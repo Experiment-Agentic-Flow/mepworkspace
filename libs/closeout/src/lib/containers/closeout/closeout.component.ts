@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
 import { FinalPricingPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, LaborRateType } from '@hcworkspace/data-models/estimate-models';
+import { watch } from 'rxjs-watcher';
 
 @Component({
   selector: 'mep-closeout',
@@ -72,7 +73,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute, private estimatesFacade: EstimatesFacade, private translocoService: TranslocoService, private aptrinsic: AptrinsicService ) { }
 
   ngOnInit() {
-    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive),
+    watch('equipment', 900)
+    ).subscribe(x => {
+
       this.updatedEquipmentPayload = _.cloneDeep(x);
       this.equipmentState = x;
     });
@@ -298,7 +302,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   onDataChange(e) {
     this.aptriniscHandleDataChange(e);
-    this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
+    this.closeoutFacade.updateTotals(this.finalPricingPayloadModel);
   }
 
   onFocusInAction(e: any) {
@@ -496,6 +500,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   // ** end aptrinsic
 
   ngOnDestroy() {
+    // Ensure pricing data is not preserved on state when going estimate1 -> estimates -> new estimate
+    this.closeoutFacade.resetFinalPricing();
     this.alive = false;
   }
 

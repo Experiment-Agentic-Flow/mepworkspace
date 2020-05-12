@@ -5,6 +5,7 @@ import { ScheduleItem } from "../models/schedule-item.model";
 import { ScheduleItemsConfig } from "../config/schedule-items.config";
 import { ScheduleItemType } from "../models/schedule-item-type.model";
 import { PickListViewModel } from "../models/picklist.model";
+import { tap, mapTo } from "rxjs/operators";
 
 @Injectable()
 export class ScheduleItemsService {
@@ -29,8 +30,8 @@ export class ScheduleItemsService {
     return this.httpClient.post<ScheduleItem>(this.config.scheduleItemsURI + '/addscheduleitem', scheduleItem);
   }
 
-  saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
-    return this.httpClient.put<ScheduleItem>(this.config.scheduleItemsURI + '/editscheduleitem', scheduleItem);
+  saveScheduleItem(scheduleItem: ScheduleItem): Observable<boolean> {
+    return this.httpClient.put<boolean>(this.config.scheduleItemsURI + '/editscheduleitem', scheduleItem);
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<ScheduleItemType> {

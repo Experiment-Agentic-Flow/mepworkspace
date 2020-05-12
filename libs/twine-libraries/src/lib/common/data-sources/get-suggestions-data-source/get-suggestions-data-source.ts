@@ -41,7 +41,6 @@ export class GetSuggestionsDataSourceComponent implements OnChanges {
      * @param value The string value to get suggestions for.
      */
     updateSuggestionsFor(value: string) {
-        
         this._suggestions = this.getSuggestions(value);
         this._cdr.markForCheck();
     }

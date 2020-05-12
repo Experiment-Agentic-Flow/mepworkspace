@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
 import { throwError, Observable, Subscription } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from '@grapecity/wijmo';

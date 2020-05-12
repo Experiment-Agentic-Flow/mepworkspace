@@ -13,12 +13,11 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, switchMap, take } from 'rxjs/operators';
-import { combineLatest, Observable, of } from 'rxjs';
+import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/operators';
+import { combineLatest, Observable, of, EMPTY } from 'rxjs';
 import {
   EstimatesFacade,
-  PicklistsFacade,
-  TakeoffFacade,
+  PicklistsFacade
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
@@ -31,8 +30,9 @@ import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 import { PricingViewModel, CustomSizeData, TakeoffPartView, FlatSystemsView, NewJobItemViewModel,
-  CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+  CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND, UniqueTakeoffs, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -85,7 +85,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   selectedPicklist$ = this.picklistFacade.takeoffPicklist$;
   selectedPicklistId = null;
   selectedItem$ = this.picklistFacade.selectedTakeoffItem$;
-  selectedItem = null;
   selectedSize$ = this.picklistFacade.selectedItemSize$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
   isLoadingParts = false;
@@ -158,6 +157,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isUKLicense = false;
   currentTarget = null;
   featureFlagData$ = this.ticksheetStateService.featureFlagData$;
+  estimateId: string;
+  isEUContent = false;
 
   constructor(
     private estimatesService: EstimatesFacade,
@@ -270,16 +271,26 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(result => (this.isUKLicense = result));
 
-    this.contentDataFacade.takeOffItemPrice$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-      if (result != null) {
-        //get price result and map LuckinsPriceVM to PricingVM
-        this.picklistFacade.selectedItemSizeLoaded(<PricingViewModel>{
-          fittingId: result.tsiItemCode,
-          price: result.price,
-          labor: result.labor,
-          itemSize: result.itemSize,
-          key: 0 // row index is always 0 (the first item from take-off list)
-        });
+    this.ticksheetStateService.isEUContent$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(result => (this.isEUContent = result));
+
+    this.contentDataFacade.luckinsItemPrice$.pipe(takeWhile(() => this.alive)).subscribe(result => {
+      if(this.isEUContent && result != null) {
+          //get price result and map LuckinsPriceVM to PricingVM
+          this.picklistFacade.selectedItemSizeLoaded(<PricingViewModel>{
+            fittingId: result.tsiItemCode,
+            price: result.price,
+            labor: result.labor,
+            itemSize: result.itemSize,
+            key: 0 // row index is always 0 (the first item from take-off list)
+          });
+
+          this.estimatesService.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs> {
+            fittingEntryId: result.tsiItemCode,
+            unitLabor: result.labor,
+            unitPrice: result.price
+          });
       }
     });
 
@@ -307,11 +318,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
 
-      this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
-        if(result != null) {
-          this.selectedItem = result;
+    // load the takeoff list per estimate only for EU (UK/CH) users
+    if(this.isEUContent) {
+      this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
+        result => {
+          this.estimateId = result;
+          this.estimatesService.loadUniqueLuckinsTakeoffItems(this.estimateId);
         }
-      });
+      );
+    }
   }
 
   bindHotkeys() {
@@ -421,7 +436,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.contentDataFacade.loadAll(catalogBody);
     } else {
       this.contentDataService.setIsSearchingStatus(false);
-      if(this.isUKLicense){
+      if(this.isEUContent){
         this.contentDataService.setNoDataGridText("Use keywords to search the LUCKINSlive database");
       } else {
         this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
@@ -1089,24 +1104,52 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
+    return this.picklistFacade.selectedTakeoffItem$.pipe(
+      take(1),
+      filter(result => result !== null),
+      switchMap(result => {
+          if(this.isEUContent && result.catalog === Catalog.Luckins) {
+            return this.isExistingTakeoff(result.fittingEntryId).pipe(
+              take(1),
+              map(isExisting => ({ result, isExisting })));
+          } else {
+            this.picklistFacade.selectItemSize(sizeId, rowIndex);
+            return EMPTY;
 
-    if (this.isUKLicense && this.selectedItem && this.selectedItem.catalog === Catalog.Luckins) {
-      console.log('fetching price for Luckins items..');
-      this.fetchPriceForLuckinsItems(this.selectedItem.fittingEntryId);
-    } else {
-      this.picklistFacade.selectItemSize(sizeId, rowIndex);
-    }
+          }
+      }))
+      .subscribe(({ result, isExisting }) => {
+        if(isExisting) {
+          this.getPriceAndLaborForUkItem(result.fittingEntryId);
+        } else {
+          console.log('fetching price for Luckins items..');
+          this.fetchPriceForLuckinsItems(result.fittingEntryId);
+        }
+    });
+  }
 
-    // this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
-    //   if(result != null) {
-    //     if (this.isUKLicense && result.catalog === Catalog.Luckins) {
-    //       console.log('fetching price for Luckins items..');
-    //       this.fetchPriceForLuckinsItems(result.fittingEntryId);
-    //     } else {
-    //       this.picklistFacade.selectItemSize(sizeId, rowIndex);
-    //     }
-    //   }
-    // });
+  getPriceAndLaborForUkItem(id: string) {
+    this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
+      take(1)).subscribe(takeoff => {
+        if(!(takeoff === null)) {
+          const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
+          if(!(usedTakeoff === null)) {
+            this.updateNewRunPriceAndLabor(usedTakeoff.unitPrice, usedTakeoff.unitLabor);
+          }
+        }
+    });
+  }
+
+  isExistingTakeoff(id: string): Observable<boolean> {
+   return this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
+      take(1),
+      map((result: UniqueTakeoffs[]) => {
+        if(!(result == null) && result.some(x => x.fittingEntryId === id)) {
+          return true;
+        } else {
+          return false;
+        }
+    }));
   }
 
   isManuallyChanged(cell) {
@@ -1114,7 +1157,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.isUKLicense) {
+    if (this.isEUContent) {
       this.contentDataFacade.unloadPricing();
     }
 
@@ -1210,7 +1253,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     options.laborUnits = this.laborUnit;
 
     if (options.systemId) {
-      this.takeoffFacade.updateRun(options, null, this.isUKLicense);
+      this.takeoffFacade.updateRun(options, null, this.isEUContent);
     }
   }
 
@@ -1231,7 +1274,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       options.type = event.type;
       options.fittingEntryId = options.itemId = event.fittingEntryId;
       options.quantity = 0;
-      if (event.Catalog === Catalog.Custom) {
+      if (event.catalog === Catalog.Custom) {
         options.customItem = true;
       } else {
         options.customItem = false;
@@ -1250,12 +1293,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       if (this.autoAssignedSize !== 'sizeNotFound') {
         options.sizeId = this.autoAssignedSize;
-        if(!this.isUKLicense) {
+        if(this.isEUContent) {
+          // fetch price for Luckins item when size changed
+          this.loadPriceBasedOnSize(this.autoAssignedSize, 0);
+        } else{
           this.picklistFacade.selectItemSize(this.autoAssignedSize, 0);
         }
       }
 
-      this.takeoffFacade.updateRun(options, null, this.isUKLicense);
+      options.laborUnits = this.laborUnit;
+
+      this.takeoffFacade.updateRun(options, null, this.isEUContent);
     } else {
       if (event.name && this.selectedPicklistId) {
         this.createCustomItem(event.name, this.selectedPicklistId);
@@ -1283,7 +1331,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       }
       options.sizeId = value;
       this.loadPriceBasedOnSize(options.sizeId, 0);
-      this.takeoffFacade.updateRun(options, null, this.isUKLicense);
+      this.takeoffFacade.updateRun(options, null, this.isEUContent);
     }
   }
 
@@ -1292,7 +1340,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       unitPrice: unitPrice,
       unitLabor: unitLabor
     };
-    this.takeoffFacade.updateRun(options, null, this.isUKLicense);
+    this.takeoffFacade.updateRun(options, null, this.isEUContent);
   }
 
   addNewTakeoffQuantityChanged(event) {
@@ -1301,7 +1349,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       userQuantityEdit: true
     };
     options.quantity = event ? event : 0;
-    this.takeoffFacade.updateRun(options, null, this.isUKLicense);
+    this.takeoffFacade.updateRun(options, null, this.isEUContent);
   }
 
   cancelNewTakeoff() {
@@ -1311,7 +1359,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   endNewTakeoff(event) {
     event.drawingId = this.activeDrawing ? this.activeDrawing.id : this.selectedEstimateId;
 
-   // this.picklistFacade.resetSelectedSize();
+    if(this.isEUContent) {
+      this.picklistFacade.resetSelectedSize();
+    }
     this.takeoffFacade.endNewRun(true, event);
   }
 
@@ -1320,13 +1370,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if(this.isEditing) {
       var targetRow = event.target.closest('.dx-data-row');
       var targetDropdown = event.target.closest('.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper');
+      var targetNgSelect = event.target.closest('.ticksheetItemSelect.ng-select, .ng-dropdown-panel.ticksheetItemSelect');
       // make sure click is not in row or in one of the dropdowns in editable row
       if(!(targetRow != null && targetRow.getAttribute('aria-rowindex') == (this.editIndex + 1))
-        && targetDropdown == null && !(event.target.id == "delete-selected-row") ) {
+        && targetDropdown == null && targetNgSelect == null && !(event.target.id == "delete-selected-row") ) {
           if(this.isGettingPricing){
             this.cancelEdit({cancelBubble: false});
           } else{
-          this.saveData();
+            this.saveData();
           }
 
       }

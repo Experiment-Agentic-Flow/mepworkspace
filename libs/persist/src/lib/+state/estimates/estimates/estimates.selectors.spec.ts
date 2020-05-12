@@ -1,6 +1,6 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
-import { MeasurementSystem, PhysicalDrawing, Estimate, draft, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, PhysicalDrawing, draft, UniqueTakeoffs, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -17,6 +17,7 @@ describe('Estimates Selectors', () => {
       estimateid: string,
       estimatorName: string,
       dueDate: Date,
+      isPricingLoaded: boolean = undefined,
       physicalDrawings: PhysicalDrawing[] = []): Estimate => (
         {
           id,
@@ -30,14 +31,22 @@ describe('Estimates Selectors', () => {
           currency: Currency.USD,
           mcaaLaborChosen: false,
           region: 'US',
-          status: draft
+          status: draft,
+          isFinalPricingLoaded: isPricingLoaded
         });
+
+    const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>
+      <any>{
+        fittingEntryId: fittingEntryId,
+        unitPrice: price,
+        unitLabor: labor
+    };
 
     storeState = {
       estimates: {
         estimateList: [
-          createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(),
+          createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date(), true),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), false,
             <any>[
               { id: 'drawing1', name: 'name-drawing1' },
               { id: 'drawing2', name: 'name-drawing2' }
@@ -53,6 +62,10 @@ describe('Estimates Selectors', () => {
           estimate1: 'estimate1-id',
           estimate2: 'estimate2-id'
         },
+        uniqueLuckinsTakeoffItems: [
+          createTakeoff('123', 1, 2),
+          createTakeoff('456', 5, 0)
+        ],
         successOnEstimateTransfer: true,
         errorOnEstimateTransfer: false
       }
@@ -100,6 +113,22 @@ describe('Estimates Selectors', () => {
         expect(result).toEqual({ });
       });
 
+      it('getLuckinsTakeoffItems() should return list of unique takeoff items for UK estimates across all drawings', () => {
+        const results = estimatesQuery.getLuckinsTakeoffItems(storeState);
+
+        expect(results.length).toEqual(2);
+      });
+
+      it('getLuckinsTakeoffItems() should return an empty list if the estimate is not loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false
+          }
+        };
+
+        const result = estimatesQuery.getLuckinsTakeoffItems(updatedState);
+        expect(result).toEqual([]);
+      });
     });
 
 
@@ -241,5 +270,30 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getCurrentLaborUnits(storeState);
       expect(result).toBe(LaborUnits.TrimbleLabor);
     })
+
+    it('getIsFinalPricingLoaded() return true when the final pricing has been set on an estimate', () => {
+      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
+      const result = isFinalPricingLoaded('PRODUCT-AAA');
+      expect(result).toEqual(true);
+    });
+
+    it('getIsFinalPricingLoaded() return false when the final pricing has not been set on an estimate', () => {
+      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
+
+      const result = isFinalPricingLoaded('PRODUCT-BBB');
+      expect(result).toEqual(false);
+    });
+
+    it('getIsFinalPricingLoaded() should return undefined in case the estimate is not found', () => {
+      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
+      const result = isFinalPricingLoaded('estimateId');
+      expect(result).toEqual(undefined);
+    });
+
+    it('getIsFinalPricingLoaded() should return undefined in case the isFinalPricingLoaded is undefined', () => {
+      const isFinalPricingLoaded = estimatesQuery.getIsFinalPricingLoaded(storeState);
+      const result = isFinalPricingLoaded('PRODUCT-CCC');
+      expect(result).toEqual(undefined);
+    });
   });
 });

@@ -2,9 +2,9 @@ import { TextInputLogicMode } from "./textinput/TextInputLogic";
 import { TextInputLogic } from "./textinput/TextInputLogic";
 import { DataType } from '@grapecity/wijmo';
 import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { SearchProvider, UnitSearchProvider, SuggestionSelection } from "./autoComplete/SearchProviders"
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from '@hcworkspace/twine-persist';
 //TODO: restore this at some point
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 
@@ -219,7 +219,7 @@ export class DataEntryLogic {
         return errorCode === "";
     }
 
-    setupUints(units: UnitDto[]) {
+    setUpUnits(units: UnitDto[]) {
         const provider = new UnitSearchProvider();
         this.autoCompleteProvider = provider;
 

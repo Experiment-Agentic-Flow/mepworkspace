@@ -2,8 +2,8 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders  } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
-import { TwinePersistConfig } from '@hcworkspace/twine-persist';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
+import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 
 @Injectable({
   providedIn: 'root'
@@ -13,16 +13,16 @@ export class EstimateService {
     this.apiUri = env.estimateURI;
   }
   
-  get(): Observable<EstimateDto[]> {
-    return this.client.get<EstimateDto[]>(`${this.apiUri}/list`, { headers: this.getHeaders });
+  get(): Observable<MEPEstimateDto[]> {
+    return this.client.get<MEPEstimateDto[]>(`${this.apiUri}/list`, { headers: this.getHeaders });
   }
 
-  getById(id: string): Observable<EstimateDto> {
-    return this.client.get<EstimateDto>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
+  getById(id: string): Observable<MEPEstimateDto> {
+    return this.client.get<MEPEstimateDto>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
   }
 
-  add(value: CreateEstimateDto): Observable<EstimateDto> {
-    return this.client.post<EstimateDto>(this.apiUri, value, { headers: this.getHeaders });
+  add(value: CreateMEPEstimateDto): Observable<MEPEstimateDto> {
+    return this.client.post<MEPEstimateDto>(this.apiUri, value, { headers: this.getHeaders });
   }
 
   delete(id: string): Observable<boolean> {
@@ -30,8 +30,8 @@ export class EstimateService {
   }
 
   // EstimateProcessor uses add for update!
-  update(value: EstimateDto): Observable<EstimateDto> {
-    return this.client.post<EstimateDto>(this.apiUri, value, { headers: this.getHeaders });
+  update(value: MEPEstimateDto): Observable<MEPEstimateDto> {
+    return this.client.post<MEPEstimateDto>(this.apiUri, value, { headers: this.getHeaders });
   }
 
   private get getHeaders(): HttpHeaders {

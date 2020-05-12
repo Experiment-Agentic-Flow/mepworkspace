@@ -5,6 +5,8 @@
 @import '../../../trimbleStyles/buttons.scss';
 @import '../../../trimbleStyles/inputs.scss';
 @import './assets/icons/trimble-icons.css';
+@import '@grapecity/wijmo.styles/wijmo.css';
+@import './styles/hcui-wijmo-overrides/wijmo-overrides.scss';
 
 a.action-link {
   text-decoration:  underline;
@@ -601,4 +603,32 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
 .select-css option {
   font-weight:normal;
   height: 32px;
+}
+
+/* Busy Spinner */
+.mep-busy-background {
+  top: 0px;
+  left: 0px;
+  bottom: 0px;
+  right: 0px;
+  position: fixed;
+  background-color: #EEEEEE;
+  opacity: 0.4;
+  z-index:10000;
+}
+
+.mep-busy-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  bottom: 5px;
+  right: 5px;
+  z-index: 10001;
+  background-image: url('/assets/images/yellowSpinner.gif');
+  background-repeat: no-repeat;
+  background-position-x: 50%;
+  background-size: contain;
+  max-height: 96px;
+  max-width: 96px;
+  transform: translate(-50%, -50%);
 }

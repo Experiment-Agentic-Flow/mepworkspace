@@ -4,8 +4,8 @@ import { select, Store } from '@ngrx/store';
 
 import { systemwbsesQuery } from './systemwbses.selectors';
 import { SystemwbsesPartialState } from './systemwbses.reducer';
-import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType, DeleteWbsType, ClearWbsTypeError, ClearDeletedWbsType, ClearUpdatedWbsType, ClearWbsTypeUpdateError } from './systemwbses.actions';
-import { WbsTypeDto } from '../../../../../../apps/twineui/src/app/dto/wbstype';
+import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType, DeleteWbsType, ClearWbsTypeError, ClearDeletedWbsType, ClearUpdatedWbsType, ClearWbsTypeUpdateError, ClearSystemwbsesState } from './systemwbses.actions';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { JsonPatch } from '../../CrudService';
 
 
@@ -23,8 +23,8 @@ export class SystemwbsesFacade {
 
   constructor(private store: Store<SystemwbsesPartialState>) {}
 
-  loadAllSystemWbses() {
-    this.store.dispatch(new LoadSystemwbses());
+  loadAllSystemWbses(type: string = 'parent') {
+    this.store.dispatch(new LoadSystemwbses(type));
   }
 
   createWbs(wbsType: WbsTypeDto[]) {
@@ -61,5 +61,9 @@ export class SystemwbsesFacade {
 
   clearWbsTypeUpdateError(){
     this.store.dispatch(new ClearWbsTypeUpdateError());
+  }
+
+  clearSystemwbsesState(){
+    this.store.dispatch(new ClearSystemwbsesState());
   }
 }

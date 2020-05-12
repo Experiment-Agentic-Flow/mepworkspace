@@ -1,26 +1,40 @@
 import { element, by, browser, protractor } from "protractor";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { async } from "q";
 import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { SortTableUtil } from "../../common/utils/sort-table-helper.util";
 import { SortTableGlobals } from "../../globals/sort-table-global";
+import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/navigation-helper.util";
+import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
 const jsonCommon = require('../../common/testData/data.json');
+
 const sortTableUtil = new SortTableUtil();
+const wbsItemsPage = new WBSItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
+const createEstimateUtil = new CreateEstimateUtil();
+const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 
 export class EstimateGridPage {
   static timeout = 30000;
-
+  estimateName = element(by.id("estimate-name"));
   addItems = element(by.xpath("//span[contains(text(),'+ ADD ITEMS')]"));
   availableViewsCombobox = element(by.id("allDetailsViewComboboxButton"));
   availableViewsComboboxSel = element(by.id("allDetailsViewComboboxSel"));
   availableViewsComboboxList = element(by.id("allDetailsViewComboboxList"));
   availableViewsCount = element(by.id("available-views"));
+  twineViewsSectionHeader = element(by.css("div[id='system-views'] span"));
+  twineViewsOptions = element.all(by.css("div[id='views-dropdown-list'] a"));
   systemViewsSection = element(by.id("views-dropdown-list"));
   systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
+  expandCollapseIconTwineViews = element(by.id("unit-expand-collapse-icon"));
+  gridColumnHeaders = element.all(by.xpath("//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate']"));
   itemDescriptionColHeader = element(by.id("headerItemDescription"));
   itemDesSortIndicator = element(by.css("div[id='headerItemDescription'] span"))
   takeoffQuantityColHeader = element(by.id("headerTakeoffQuantity"));
@@ -67,16 +81,34 @@ export class EstimateGridPage {
   takeoffItemDescriptionBar = element.all(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
   descriptionError = element.all(by.css("span[id*='Error']"));
   addButtonAddEstItemDialog = element(by.id("estimate-add-item-add-buttonButton"));
-  itemDescriptionEstGrid = element.all(by.id("cellItemDescription"));
+  itemDescriptionEstGrid = element.all(by.id("celldescription"));
   unitColHeader = element(by.id("headerUnit"));
   unitCell = element.all(by.id("cellUnit"));
   sortColumnAToZ = element(by.xpath("//div[contains(text(),'Sort Column A-Z')]"));
   sortColumnZToA = element(by.xpath("//div[contains(text(),'Sort Column Z-A')]"));
+  verticalCue = element.all(by.css("div[class='col-auto h-100 align-items-center']"));
+  noWBSAvailable = element(by.xpath("//span[contains(text(),'No WBS available')]"));
+
+  public async getEstimateName(): Promise<string> {
+    return await this.estimateName.getText();
+  };
 
   public async clickAddItemsButton() {
     await this.addItems.click();
     await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
     await browser.sleep(5000);
+  };
+
+  public async createNewEstimateAndClickAddItemsButton() {
+    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await createEstimateUtil.createNewEstimate();
+    await this.clickAddItemsButton();
+  };
+
+  public async navigateToNewlyCreatedEstimateAndClickAddItemsButton() {
+    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
+    await this.clickAddItemsButton();
   };
 
   public async getAvailableViewsComboboxSelectedValue(): Promise<string> {
@@ -102,13 +134,113 @@ export class EstimateGridPage {
     return await Number.parseInt(results[1].trim());
   };
 
-  public async getListOfSystemViewsOptions(): Promise<string[]> {
-    EstimateGridGlobals.availableSystemViews = [];
-    await this.systemViewsOptions.each(async (option) => {
+  public async getTwineViewsSectionHeaderText(): Promise<string> {
+    return await this.twineViewsSectionHeader.getText();
+  };
+
+  public async isListOfTwineViewsDisplayed(): Promise<boolean> {
+    const results: boolean[] = [];
+    await this.twineViewsOptions.each(async (view) => {
+      const result = await view.isDisplayed();
+      results.push(result);
+    });
+    return results.every(result => (result === true));
+  };
+
+  public async getListOfViewsUnderTwineViews(): Promise<string[]> {
+    EstimateGridGlobals.availableTwineViews = [];
+    await this.twineViewsOptions.each(async (option) => {
       const text = await option.getText();
-      await EstimateGridGlobals.availableSystemViews.push(text);
+      await EstimateGridGlobals.availableTwineViews.push(text);
     })
-    return EstimateGridGlobals.availableSystemViews;
+    return EstimateGridGlobals.availableTwineViews;
+  };
+
+  public async expandTwineViews() {
+    const result = await this.expandCollapseIconTwineViews.getAttribute("class");
+
+    if (result === "ticons ticons-chevron_right") {
+      await this.expandCollapseIconTwineViews.click();
+    }
+  };
+
+  public async collapseTwineViews() {
+    const result = await this.expandCollapseIconTwineViews.getAttribute("class");
+
+    if (result === "ticons ticons-chevron_down") {
+      await this.expandCollapseIconTwineViews.click();
+    }
+  };
+
+  public async isTwineViewsCollapsed(): Promise<boolean> {
+    const result = await this.expandCollapseIconTwineViews.getAttribute("class");
+
+    if (result === "ticons ticons-chevron_right") {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isTwineViewsExpanded(): Promise<boolean> {
+    const result = await this.expandCollapseIconTwineViews.getAttribute("class");
+
+    if (result === "ticons ticons-chevron_down") {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async scrollRight() {
+    const latestColumnHeader = element.all(by.xpath("//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']")) .last();
+    return await browser.executeScript("return arguments[0].offsetLeft;", latestColumnHeader.getWebElement()).then((offset) => {
+      browser.executeScript("arguments[0].scrollLeft = arguments[1];", element(by.css("div[wj-part='root']")).getWebElement(), offset);
+    });
+  };
+
+  public async scrolldown() {
+    const latestItemDescription = await this.itemDescriptionEstGrid.last();
+    return await browser.executeScript("return arguments[0].offsetTop;", latestItemDescription.getWebElement()).then((offset) => {
+      browser.executeScript("arguments[0].scrollTop = arguments[1];", element(by.css("div[wj-part='root']")).getWebElement(), offset);
+    });
+  };
+
+  public async zoomOut() {
+    await browser.executeScript("document.body.style.zoom='33%'").then(() => {
+      browser.waitForAngular();
+    });
+  };
+
+  public async zoomIn() {
+    await browser.executeScript("document.body.style.zoom='100%'").then(() => {
+      browser.waitForAngular();
+    });
+  };
+
+  public async getGridColumnHeaders(): Promise<string[]> {
+    const arr = await [];
+    await this.zoomOut();
+    await this.gridColumnHeaders.each(async (header) => {
+      const text = await header.getAttribute("title");
+      await arr.push(text);
+    });
+    await console.log(arr);
+    return await arr;
+  };
+
+  public async selectATwineView(viewToBeSelected: string) {
+    await this.clickAvailableViewsCombobox();
+    await this.expandTwineViews();
+    await this.twineViewsOptions.filter(async (view) => {
+      const twineView = await view.getText();
+      return await twineView === viewToBeSelected;
+    }).click();
+    await browser.sleep(2000);
   };
 
   public async selectAnyOfTheSystemViewsFromAvailableViewsComboboxList(indexNumber: number) {
@@ -211,6 +343,57 @@ export class EstimateGridPage {
     return await arr;
   };
 
+  public async getEstimateGridColumnHeaders(): Promise<string[]> {
+    const arr = await [];
+    await this.gridColumnHeaders.each(async (item) => {
+      const text = await item.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async clickContextMenuOption(indexNumber: number) {
+    await this.contextMenuItems.get(indexNumber).click();
+  };
+
+  public async isTakeOffQuantityColumnHeaderDisplayed(): Promise<boolean> {
+    return await this.takeoffQuantityColHeader.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isVerticalCueDisplayed(indexNumber: number): Promise<boolean> {
+    return await this.verticalCue.get(indexNumber).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async verifyTheBackgroundColourOfVerticalCue(indexNumber: number): Promise<boolean> {
+    await this.isVerticalCueDisplayed(indexNumber);
+
+    const result = await this.verticalCue.get(indexNumber).getAttribute("background-color");
+
+    if (result === jsonEstimateGridData.colorCodeRgb.verticalCue) {
+      return true;
+    }
+
+    else if (result === jsonEstimateGridData.colorCodeRgba.verticalCue) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async clickVerticalCueInTheColumnHeader(indexNumber: number) {
+    await this.verticalCue.get(indexNumber).click();
+  };
+
   public async clickItemDescSortIndicator() {
     await this.itemDesSortIndicator.click();
   };
@@ -252,6 +435,14 @@ export class EstimateGridPage {
 
   public async getSelectedWBSNameAddEstItemDialog(): Promise<string> {
     return await this.selectedWBSAddEstDialog.getText();
+  };
+
+  public async isNoWBSAvailableForTheSelectedCLDisplayed(): Promise<boolean> {
+    return await this.noWBSAvailable.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async isWBSTreeInTheLeftPaneCollapsed(): Promise<boolean> {
@@ -312,6 +503,18 @@ export class EstimateGridPage {
     return await arr;
   };
 
+  public async getParentWorkBreakdownsOfASelectedWBSHeader(wbsName, ParentWBSTypeIndex): Promise<string[]> {
+    await wbsItemsPage.getWorkBreakDownsThatBelongsToASpecificWBSTypeUnderAWBSHeader(wbsName, ParentWBSTypeIndex);
+    EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane = await [];
+
+    for (let i = 0; i < WBSGlobals.workBreakdownsOfSpecificWBSType.length; i++) {
+      const text = await WBSGlobals.workBreakdownsOfSpecificWBSType[i].join(' - ');
+      await text.replace(",", " - ");
+      await EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane.push(text);
+    }
+    return await EstimateGridGlobals.parentWorkBreakdownsCodeAndDesLeftPane;
+  };
+
   public async getCLItemDesFromMiddlePane() {
     const arr = await [];
     await this.clItemDescMiddlePane.each(async (item) => {
@@ -340,7 +543,7 @@ export class EstimateGridPage {
   };
 
   public async getWBSDropdownListItemsAddEstItemDialog(): Promise<any> {
-    return await this.wbsDropdownListAddEstItemDialog.getText();
+    return await this.wbsDropdownListItemsAddEstItemDialog.getText();
   };
 
   public async selectACLFromCLDropDownListAddEstItemDialog(libraryName) {
@@ -353,7 +556,10 @@ export class EstimateGridPage {
   };
 
   public async selectAWBSFromWBSDropDownListAddEstItemDialog(wbsName) {
-    await this.clickWBSDropdownAddEstItemDialog();
+    const result = await this.wbsDropdownListAddEstItemDialog.isDisplayed();
+    if (result === false) {
+      await this.clickWBSDropdownAddEstItemDialog();
+    }
     await this.wbsDropdownListItemsAddEstItemDialog.filter(async (wbs) => {
       const onlineWBS = await wbs.getText();
       return await onlineWBS === wbsName;
@@ -480,21 +686,23 @@ export class EstimateGridPage {
     await browser.executeScript(dragAndDrop, this.clItemRowsInSelectedState.first(), this.takeoffItemsPane);
   };
 
-  public async getACLItemRowCodeDescFromLeftPane(indexNumber: number): Promise<string> {
+  public async getACLItemRowCodeDescFromMiddlePane(indexNumber: number): Promise<string> {
     const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
     const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
     const result = await textAfterRemovingNewLine.split(" ");
-    await result.pop();
+    if (result.length > 1) {
+      await result.pop();
+    }
     return await result.join(" ");
   };
 
   public async selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(indexNumber: number) {
-    EstimateGridGlobals.clItemSelectedThroughDoubleClick = await this.getACLItemRowCodeDescFromLeftPane(indexNumber);
+    EstimateGridGlobals.clItemSelectedThroughDoubleClick = await this.getACLItemRowCodeDescFromMiddlePane(indexNumber);
     await browser.actions().doubleClick(this.clItemRowMiddlePane.get(indexNumber)).perform();
   };
 
   public async dragAndDropACLItemFromTheMiddlePane(indexNumber: number) {
-    EstimateGridGlobals.droppedCLItem = await this.getACLItemRowCodeDescFromLeftPane(indexNumber);
+    EstimateGridGlobals.droppedCLItem = await this.getACLItemRowCodeDescFromMiddlePane(indexNumber);
     await browser.executeScript(dragAndDrop, this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane);
   };
 

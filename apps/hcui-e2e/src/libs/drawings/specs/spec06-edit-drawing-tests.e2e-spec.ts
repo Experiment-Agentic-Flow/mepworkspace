@@ -34,7 +34,7 @@ describe('Spec06 - Edit drawing tests', () => {
         expect(await drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(true);
         expect(await drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBe(false);
         
-        await drawingsPage.clickEditDrawingButton(1);
+        //await drawingsPage.clickEditDrawingButton(1);
         await drawingsPage.clickEditDrawingButton(1);
         
         expect(await drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(false);

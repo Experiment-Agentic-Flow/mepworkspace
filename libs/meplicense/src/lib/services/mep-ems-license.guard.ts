@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { UrlTree, CanActivate, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
+import { filter, switchMap, withLatestFrom, tap } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { MepLicenseApi } from './../../lib/publicapi/MepLicenseApi'
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 @Injectable({
   providedIn: 'root'
@@ -11,13 +12,16 @@ import { MepLicenseApi } from './../../lib/publicapi/MepLicenseApi'
 
 export class MepEmsLicenseGuard implements CanActivate {
 
-  constructor(private appApi: MepLicenseApi, private router: Router) {  
+  constructor(private appApi: MepLicenseApi, private router: Router) {
   }
- 
+
   waitForSession(): Observable<boolean> {
     return this.appApi.sessionAcquired$.pipe(
       watch('licensed session', 60),
-      filter(acq => acq)
+      filter(acq => acq),
+      tap(() =>
+        this.appApi.fetchInitialFeatureFlags()
+      )
     )
   }
 

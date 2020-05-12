@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, map, distinctUntilChanged, mapTo } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { Observable, BehaviorSubject,merge } from 'rxjs';
+import { Observable, merge } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { Router } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
@@ -26,23 +26,24 @@ export class PicklistComponent implements OnInit, OnDestroy {
   hasUnassignedScheduleItems: boolean;
 
   selectedScheduleItems: PickListSetupViewModel[];
-  
+
   constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService,
     private scheduleItemsFacade: ScheduleItemsFacade) {
+
     this.nextLocation$ = navService.menuItems$.pipe(
-      map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
+      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
     );
-    
+
     const hasFinishedDeleting$ = this.picklistFacade.allPicklists$.pipe(
       distinctUntilChanged((previous, latest) => latest.length === previous.length),
       mapTo(true)
     )
-    
+
     const hasFinishedCreating$ = this.creating$.pipe(
-      distinctUntilChanged(), 
+      distinctUntilChanged(),
       map(creating => !creating),
     );
-    const hasUserCancelled$ = this.picklistFacade.isModifyingSystem$.pipe(   
+    const hasUserCancelled$ = this.picklistFacade.isModifyingSystem$.pipe(
       map(modifying => !modifying)
     );
 
@@ -86,7 +87,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystem(system);
   }
 
-  
+
   onSaveNewSystem(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
     this.onSaveSystem(system);
@@ -157,10 +158,11 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   removeDroppedScheduleItems() {
 
-    
+
   }
 
   ngOnDestroy() {
+    this.picklistFacade.setIsModifyingSystem(false);
     this.alive = false;
   }
 }

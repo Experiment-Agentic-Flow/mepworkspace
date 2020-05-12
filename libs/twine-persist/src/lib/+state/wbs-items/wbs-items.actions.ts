@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
 import { JsonPatch } from '../../CrudService';
 
 export enum WbsItemsActionTypes {
@@ -14,7 +14,8 @@ export enum WbsItemsActionTypes {
   WbsItemDeleted = '[WbsItems] WbsItems Deleted',
   WbsItemDeleteError = '[WbsItems] WbsItems Delete Error',
   ClearUpdatedWbsItem = "[WbsItems] Clear Updated WbsItems",
-  ClearCreatedWbsItem = "[WBsItems] Clear Created WbsItems"
+  ClearCreatedWbsItem = "[WBsItems] Clear Created WbsItems",
+  ClearWbsItemsState = "[WbsItems] Clear WbsItems State"
 }
 
 export class LoadWbsItems implements Action {
@@ -80,7 +81,11 @@ export class ClearCreatedWbsItem implements Action{
   constructor() {}
 }
 
-export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated | WbsItemDelete | WbsItemDeleted | WbsItemDeleteError | WbsItemEdit | WbsItemEdited | ClearUpdatedWbsItem | ClearCreatedWbsItem;
+export class ClearWbsItemsState implements Action{
+  readonly type = WbsItemsActionTypes.ClearWbsItemsState;
+}
+
+export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated | WbsItemDelete | WbsItemDeleted | WbsItemDeleteError | WbsItemEdit | WbsItemEdited | ClearUpdatedWbsItem | ClearCreatedWbsItem | ClearWbsItemsState;
 
 export const fromWbsItemsActions = {
   LoadWbsItems,
@@ -94,5 +99,6 @@ export const fromWbsItemsActions = {
   WbsItemDeleted,
   WbsItemDeleteError,
   ClearUpdatedWbsItem,
-  ClearCreatedWbsItem
+  ClearCreatedWbsItem,
+  ClearWbsItemsState
 };

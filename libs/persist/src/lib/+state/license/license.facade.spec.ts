@@ -13,7 +13,7 @@ import { LicenseEffects } from './license.effects';
 import { LicenseFacade } from './license.facade';
 
 import { License } from '@hcworkspace/meplicense';
-import { LicenseLoaded } from './license.actions';
+import { LicenseLoaded, RequestInitialFeatureFlags } from './license.actions';
 import {
   LicenseState,
   initialStateLicense,
@@ -63,7 +63,7 @@ describe('LicenseFacade', () => {
       }
 
       const featureAPI: MepFeatureService = <any>{
-        get mepFeatureFlags$() { return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_MCAA_Labor', 'truEst_Schedule_Items']); }
+        get mepFeatureFlags$() { return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_MCAA_Labor', 'truEst_Schedule_Items', 'truest_SwissLicense']); }
       }
 
       @NgModule({
@@ -118,6 +118,42 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([{ feature_flag: true }]);
     });
 
+    it('isCHLicenseFlag$ should return whether the current user has the TruEst_SwissLicense feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_SwissLicense: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.isCHLicenseFlag$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('showSwissRegion$ should return whether the current user has the TruEst_Dev_ShowSwissRegion feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_Dev_ShowSwissRegion: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.showSwissRegion$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
     it('featureMCAALabor$ should return whether the current user has the TruEst_MCAA_Labor feature flag', () => {
       const mockStore = TestBed.get(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
@@ -150,6 +186,42 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureScheduleItems$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureAppSettings$ should return true when current user has the TruEst_Application_Settings feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Application_Settings: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureAppSettings$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('flagsLoaded$ should return true when a FeatureFlagSuccess action was dipatched', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Application_Settings: true });
+        }
+        if (selector === licenseQuery.getFlagsLoaded) {
+          return of(true);
+        };
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.flagsLoaded$.subscribe(data => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
@@ -213,6 +285,53 @@ describe('LicenseFacade', () => {
       } catch (err) {
         done.fail(err);
       }
+    });
+
+    it('isUkLicenseFlag$ should return whether the current user has the TruEst_UKLicense feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_UKLicense: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.isUkLicenseFlag$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('isEUContent$ should return whether the current user has the TruEst_UKLicense or TruEst_SwissLicense feature flags', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_UKLicense: true, TruEst_SwissLicense: false});
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.isEUContent$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('fetchInitialFeatureFlags() should dispatch a RequestInitialFeatureFlags action', () => {
+      facade = TestBed.get(LicenseFacade);
+      store = TestBed.get(Store);
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.fetchInitialFeatureFlags();
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(RequestInitialFeatureFlags));
     });
   });
 });

@@ -7,6 +7,7 @@ import { of, ReplaySubject } from "rxjs";
 import { By } from "@angular/platform-browser";
 import { take } from "rxjs/operators";
 import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 
 describe('ManageDrawingComponent', () => {
 
@@ -19,6 +20,7 @@ describe('ManageDrawingComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         {
           provide: StateService, useValue: {
             selectedEstimateId$: of(),
@@ -28,7 +30,7 @@ describe('ManageDrawingComponent', () => {
             canDeleteDrawing: () => { }
           }
         }],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         ManageDrawingsComponent,
         BusyStubDirective
@@ -73,7 +75,7 @@ describe('ManageDrawingComponent', () => {
   it('should set the datasource to the list of physical drawings for the current estimate', async () => {
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(true);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -84,13 +86,13 @@ describe('ManageDrawingComponent', () => {
     const emits = [];
     component.dataSource$.subscribe(value => emits.push(value));
 
-    expect(emits[0]).toEqual(['drawing1', 'drawing2']);
+    expect(emits[0]).toEqual([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
   });
 
   it('should only emit the list of physical drawings once the selected estimate is loaded', async () => {
     const stateService = TestBed.get(StateService);
 
-    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = new ReplaySubject(1);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -108,13 +110,13 @@ describe('ManageDrawingComponent', () => {
 
     stateService.selectedEstimateLoaded$.next(true);
 
-    expect(emits[1]).toEqual(['drawing1', 'drawing2']);
+    expect(emits[1]).toEqual([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
   });
 
-  it('should emit the physical drawings list when the save button is clicked', fakeAsync( async () => {
+  it('should emit the physical drawings list when the save button is clicked', fakeAsync(async () => {
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -124,9 +126,12 @@ describe('ManageDrawingComponent', () => {
     fixture.detectChanges();
 
     const saveButton = fixture.debugElement.query(By.css('[data-test="save-changes"]')).nativeElement;
-    const instance = { saveEditData: () => Promise.resolve({}) };
+    const instance = {
+      saveEditData: () => Promise.resolve({}),
+      hasEditData: () => { return false }
+    };
     const dataSource = { items: () => { } };
-    dataSource.items = jasmine.createSpy().and.returnValue(['drawing1', 'drawing2']);
+    dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
 
     component.dataGrid.instance = <any>instance;
 
@@ -134,7 +139,7 @@ describe('ManageDrawingComponent', () => {
     await saveButton.click();
     flush();
 
-    expect(saveSpy).toHaveBeenCalledWith(['drawing1', 'drawing2']);
+    expect(saveSpy).toHaveBeenCalledWith([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
   }));
 
   it('should emit OnClose when the cancel button is clicked', async () => {
@@ -157,7 +162,7 @@ describe('ManageDrawingComponent', () => {
     expect(cancelSpy).toHaveBeenCalled();
   });
 
-  describe('Validation', ()=> {
+  describe('Validation', () => {
 
     it('should pass when editing a row that remains unique', () => {
       // Arrange
@@ -169,25 +174,25 @@ describe('ManageDrawingComponent', () => {
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = () => {}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
       const eventData = {
-          isValid: false,
-          key: 'id-2',
-          newData: { name: 'edited-name' },
-          oldData: { name: 'name-2', code: 'code' },
+        isValid: false,
+        key: 'id-2',
+        newData: { name: 'edited-name' },
+        oldData: { name: 'name-2', code: 'code' },
       };
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(true);
     });
-  
+
     it('should fail when modifying the name to one that already exists and the codes are the same, including whitespaces', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
@@ -197,8 +202,8 @@ describe('ManageDrawingComponent', () => {
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -208,10 +213,10 @@ describe('ManageDrawingComponent', () => {
         newData: { name: ' drawing-1 ' },
         oldData: { name: 'drawing-2', code: 'code' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
@@ -222,8 +227,8 @@ describe('ManageDrawingComponent', () => {
       stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -232,10 +237,10 @@ describe('ManageDrawingComponent', () => {
         key: 'id-1',
         newData: { name: '', code: '' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
@@ -246,8 +251,8 @@ describe('ManageDrawingComponent', () => {
       stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -256,10 +261,10 @@ describe('ManageDrawingComponent', () => {
         key: 'id-1',
         newData: { name: '  ', code: '' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
@@ -273,8 +278,8 @@ describe('ManageDrawingComponent', () => {
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -284,10 +289,10 @@ describe('ManageDrawingComponent', () => {
         newData: { code: ' code ' },
         oldData: { name: 'drawing-X', code: '' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
     });
@@ -301,8 +306,8 @@ describe('ManageDrawingComponent', () => {
       ]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
-      stateService.loadEstimate = ()=>{}
-  
+      stateService.loadEstimate = () => { }
+
       const fixture = TestBed.createComponent(ManageDrawingsComponent);
       const subject = fixture.componentInstance;
 
@@ -312,15 +317,15 @@ describe('ManageDrawingComponent', () => {
         newData: { code: ' ' },
         oldData: { name: 'drawing-X', code: '1' },
       }
-  
+
       // Act
       subject.onRowValidating(eventData);
-  
+
       // Assert
       expect(eventData.isValid).toEqual(false);
-    });    
+    });
   });
-  
+
   it('should trim white space from front and end of name value on row updating', () => {
     // Arrange
     const stateService: StateService = TestBed.get(StateService);
@@ -398,6 +403,39 @@ describe('ManageDrawingComponent', () => {
     expect(emits.name).toEqual('New drawing 3');
   });
 
+  it('should delete the correct drawing regardless of the current sort order', async ()=> {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([
+      { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
+      { id: 'id-2', name: 'Drawing-2', code: 'code-2' },
+      { id: 'id-3', name: 'Drawing-3', code: 'code-3' },
+    ]);
+    stateService.selectedEstimateLoaded$ = of(true);
+    stateService.canDeleteDrawing = () => of(true);
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const mockGridInstance = {
+      deleteRow: jasmine.createSpy('deleteRow'),
+      saveEditData: () => Promise.resolve({})
+    };
+
+    component.dataGrid = <any>{ instance: mockGridInstance };
+
+    const data = { row: { rowIndex: 0, data: { id: 'id-3', name: 'Drawing-3', code: 'code-3' } } } // Grid event args when ordered by name desc. i.e rowIndex 0 = drawing 3 not drawing 1.
+    await component.deleteRow(data, {});
+
+    const emits = [];
+    component.localPhysicalDrawings$.subscribe(drawings => emits.push(drawings));
+
+    expect(mockGridInstance.deleteRow).toHaveBeenCalledWith(0);
+    expect(emits[0]).toEqual([
+      { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
+      { id: 'id-2', name: 'Drawing-2', code: 'code-2' }
+    ]);
+  });
+
   it('should delete the given grid row when delete button is clicked on drawing w/o takeoff', async () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of([
@@ -416,11 +454,12 @@ describe('ManageDrawingComponent', () => {
 
     const component = fixture.componentInstance;
     const fakeEvent = {
-      stopPropagation: function() {}
+      stopPropagation: function () { }
     };
     const instance = {
       getDataSource: () => { },
-      deleteRow() { }
+      deleteRow() { },
+      saveEditData: () => Promise.resolve({})
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
@@ -429,7 +468,7 @@ describe('ManageDrawingComponent', () => {
 
     const spy = spyOn(component, 'checkIfDrawingInUse').and.callThrough();
 
-    const data = { row: { rowIndex: 1 } };
+    const data = { row: { rowIndex: 1, data: { id: 'id-2', name: 'Drawing-2', code: 'code-2' } } };
     await component.deleteRow(data, fakeEvent);
     expect(component.checkIfDrawingInUse).toHaveBeenCalled();
 
@@ -457,11 +496,12 @@ describe('ManageDrawingComponent', () => {
 
     const component = fixture.componentInstance;
     const fakeEvent = {
-      stopPropagation: function() {}
+      stopPropagation: function () { }
     };
     const instance = {
       getDataSource: () => { },
-      deleteRow() { }
+      deleteRow() { },
+      saveEditData: () => Promise.resolve({})
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
@@ -470,7 +510,7 @@ describe('ManageDrawingComponent', () => {
 
     const spy = spyOn(component, 'checkIfDrawingInUse').and.callThrough();
 
-    const data = { row: { rowIndex: 1 } };
+    const data = { row: { rowIndex: 1, data: { id: 'id-2', name: 'Drawing-2', code: 'code-2' } } };
     await component.deleteRow(data, fakeEvent);
     expect(component.checkIfDrawingInUse).toHaveBeenCalled();
 
@@ -497,19 +537,20 @@ describe('ManageDrawingComponent', () => {
 
     const component = fixture.componentInstance;
     const fakeEvent = {
-      stopPropagation: function() {}
+      stopPropagation: function () { }
     };
     const instance = {
       getDataSource: () => { },
       deleteRow() { },
-      saveEditData: () => Promise.resolve({})
+      saveEditData: () => Promise.resolve({}),
+      hasEditData: () => { return false }
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
     instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
     component.dataGrid.instance = <any>instance;
 
-    const data = { row: { rowIndex: 1 } };
+    const data = { row: { rowIndex: 1, data: { id: 'id-2', name: 'Drawing-2', code: 'code-2' } } };
     await component.deleteRow(data, fakeEvent);
     await component.deleteRow(data, fakeEvent);
 
@@ -518,33 +559,4 @@ describe('ManageDrawingComponent', () => {
     flush();
     expect(spy).toHaveBeenCalledTimes(2);
   }));
-
-  it('should ONLY save when there are no validation errors', async () => {
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
-    stateService.loadEstimate = () => {}
-
-    const fixture = TestBed.createComponent(ManageDrawingsComponent);
-    fixture.detectChanges();
-
-    const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ 
-      instance: { 
-        saveEditData() { return Promise.resolve() } } 
-    };
-    subject.onSave = <any>{ emit: jasmine.createSpy('emit') }
-    fixture.detectChanges();
-
-    // Act
-    subject.isValid = false;
-    await subject.save();
-
-    subject.isValid=true;
-    await subject.save();
-
-    // Assert
-    expect(subject.onSave.emit).toHaveBeenCalledTimes(1);
-  });
-  
 });

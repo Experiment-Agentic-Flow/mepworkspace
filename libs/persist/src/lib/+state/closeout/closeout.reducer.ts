@@ -27,6 +27,12 @@ export interface CloseoutState {
   subLoaded: boolean;
   finalPricingLoaded: boolean;
   breakdownLoaded: boolean;
+  rentalEquipmentAdjusted: boolean;
+  generalExpenseAdjusted: boolean;
+  subcontractorAdjusted: boolean;
+  finalMaterialUpdated: boolean;
+  finalLaborUpdated: boolean;
+  finalTotalsUpdated: boolean;
   error?: any; // last error (if any)
 }
 
@@ -57,7 +63,13 @@ export const initialCloseoutState: CloseoutState = {
   generalExpenseLoaded: false,
   subLoaded: false,
   finalPricingLoaded: false,
-  breakdownLoaded: false
+  breakdownLoaded: false,
+  rentalEquipmentAdjusted: false,
+  generalExpenseAdjusted: false,
+  subcontractorAdjusted: false,
+  finalMaterialUpdated: false,
+  finalLaborUpdated: false,
+  finalTotalsUpdated: false
 };
 
 export class PricedItemCopy {
@@ -127,6 +139,17 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.TotalLaborLoaded: {
+      state = {
+        ...state,
+        labor: action.payload.labor,
+        breakdown: action.payload.breakdown,
+        laborLoaded: true,
+        breakdownLoaded: true
+      };
+      break;
+    }
+
     case CloseoutActionTypes.LaborLoadError: {
       state = {
         ...state,
@@ -254,6 +277,139 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+
+    case CloseoutActionTypes.UpdateRentalEquipmentPricingModel: {
+      state = {
+        ...state,
+        rentalEquipmentAdjusted: false
+      }
+      break;
+    }
+
+    case CloseoutActionTypes.RentalEquipmentUpdated: {
+
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal
+      }
+      state.finalPricing.rentalEquipmentPricing = {
+        ...state.finalPricing.rentalEquipmentPricing,
+        adjustment: action.payload.adjustment,
+        subtotal: action.payload.subtotal,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        rentalEquipmentAdjusted: true
+      }
+      break;
+    }
+
+    case CloseoutActionTypes.MaterialPricingUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal,
+      }
+      state.finalPricing.materialPricing = {
+        ...state.finalPricing.materialPricing,
+        tax: action.payload.tax,
+        overhead: action.payload.overhead,
+        markup: action.payload.markup,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        finalMaterialUpdated: true
+      }
+      break;
+    }
+
+    case CloseoutActionTypes.LaborPricingUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal,
+      }
+      state.finalPricing.laborPricing = {
+        ...state.finalPricing.laborPricing,
+        tax: action.payload.tax,
+        overhead: action.payload.overhead,
+        markup: action.payload.markup,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        finalLaborUpdated: true
+      }
+
+      break;
+    }
+
+    case CloseoutActionTypes.ResetFinalPricing: {
+      state = {
+        ...state,
+        finalPricing: null,
+        finalTotalsUpdated: false
+      }
+      break;
+    }
+
+    case CloseoutActionTypes.FinalPricingTotalsUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal,
+        footerTax: action.payload.tax,
+        footerMarkup: action.payload.markup,
+        footerOverhead: action.payload.overhead
+      }
+      state = {
+        ...state,
+        finalTotalsUpdated: true
+      }
+
+      break;
+    }
+
+    case CloseoutActionTypes.GeneralExpenseUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal
+      }
+
+      state.finalPricing.generalExpensePricing = {
+        ...state.finalPricing.generalExpensePricing,
+        adjustment: action.payload.adjustment,
+        subtotal: action.payload.subtotal,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        generalExpenseAdjusted: true
+      }
+
+      break;
+    }
+
+    case CloseoutActionTypes.SubContractorUpdated: {
+      state.finalPricing = {
+        ...state.finalPricing,
+        footerProjectTotal: action.payload.projectTotal
+      }
+
+      state.finalPricing.subContractorsPricing = {
+        ...state.finalPricing.subContractorsPricing,
+        adjustment: action.payload.adjustment,
+        subtotal: action.payload.subtotal,
+        total: action.payload.total
+      }
+      state = {
+        ...state,
+        subcontractorAdjusted: true
+      }
+
+      break;
+    }
+
+
     case CloseoutActionTypes.FinalPricingLoadError: {
       state = {
         ...state,
@@ -302,3 +458,6 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
   }
   return state;
 }
+
+
+

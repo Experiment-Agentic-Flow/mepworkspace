@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientModule, HttpHeaders } from "@angular/common/http"
 
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
-import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateItemService } from './estimate-items.service';
-import { EstimateItemDto } from 'apps/twineui/src/app/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
+import { EstiateItemDeleteRequest } from '../../+state/estimate-items/estimate-items.actions';
 
 const config: TwinePersistConfig = <any>{ takeoffURI: 'https://dev-takeOffTest' };
 
@@ -17,7 +18,7 @@ describe(EstimateItemService.name, () => {
     auditType: string = 'Takeoff',
     primaryPayload: string = '[]',
     secondaryPayload: string = ''
-  ): EstimateItemDto => ({
+  ): MEPAuditViewEstimateItemDto => ({
     groupId,
     groupOrder,
     itemId,
@@ -26,11 +27,6 @@ describe(EstimateItemService.name, () => {
     secondaryPayload
   });
 
-  let headers = new HttpHeaders({
-    'Content-Type': 'application/json',
-    'Accept-Language': 'en-US',
-    'X-Application': 'TWINE'
-  });
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule, HttpClientTestingModule],
     providers: [{ provide: TwinePersistConfigService, useFactory: () => config }]
@@ -95,4 +91,32 @@ describe(EstimateItemService.name, () => {
     expect(testRequest.request.url).toEqual(`${config.takeoffURI}/records`);
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl-SX');
   });
+
+  it('can delete', () => {
+    const service: EstimateItemService = TestBed.get(EstimateItemService);
+    const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX')
+
+    let results = [];
+    const request: EstiateItemDeleteRequest = {
+      itemId: '1',
+      estimateId: '2'
+    };
+    service.delete(request).subscribe(result => {
+      results.push(result);
+    })
+
+    const url = `${config.takeoffURI}/records/${request.estimateId}/${request.itemId}`;
+    const testRequest = httpTestingController.expectOne(url);
+    testRequest.flush({ isDeleted: true });
+
+    expect(results).toBeDefined();
+    expect(results.length).toBe(1);
+    expect(results[0].isDeleted).toBeTruthy();
+    expect(testRequest.request.method).toEqual('DELETE');
+    expect(testRequest.request.url).toEqual(url);
+    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl-SX');
+  });
+
+  // TODO: Update
 });

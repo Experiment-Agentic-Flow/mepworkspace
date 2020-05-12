@@ -4,13 +4,13 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 import { SystemwbsesFacade, WbsTypeEntity } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../common/MoreMenuComponent';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { TwineCommon } from '../../utils/common/common';
 import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -82,7 +82,7 @@ export class SystemlevelTablesComponent implements OnInit {
           createdBy: '',
           lastModified: '',
           action: 'newPage',
-          route: '/libraries/units/unitstable',
+          route: '/units/unitstable',
           isOnline: false,
           focused: false,
           translationNeeded: true
@@ -128,7 +128,7 @@ export class SystemlevelTablesComponent implements OnInit {
               lastModified: wbsType.lastModified ? wbsType.lastModified.toString() : "",
               action: 'newPage',
               isOnline: wbsType.isOnline,
-              route: `/libraries/wbs/${wbsType.rootWorkBreakDownTypeId}`,
+              route: `/wbs/${wbsType.rootWorkBreakDownTypeId}`,
               focused: false,
               translationNeeded: false
             });
@@ -251,7 +251,7 @@ export class SystemlevelTablesComponent implements OnInit {
     let item = new DropdownItem(this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'));
     item.action = () => {
       this.systemWbsesFacade.clearSelectedWbsTypes();
-      this.router.navigate([`/libraries/wbs/create`]);
+      this.router.navigate([`/wbs/create`]);
     };
     this.menuItems.push(item);
   }
@@ -416,7 +416,6 @@ export class SystemlevelTablesComponent implements OnInit {
       let selectedId = splitRoute[3];
 
       this.systemWbsesFacade.clearSelectedWbsTypes();
-      this.systemWbsesFacade.selectWbsTypes(selectedId);
     }
 
     this.router.navigate([table.route]);

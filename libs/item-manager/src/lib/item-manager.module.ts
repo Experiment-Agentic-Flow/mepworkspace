@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -9,26 +9,96 @@ import { ItemManagerEffects } from './+state/item-manager/item-manager.effects';
 import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
-import { ItemListComponent } from './components/item-list/item-list.component';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { ShareModule } from '@hcworkspace/share';
+import { DxPopupModule, DxTreeListModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
-import { ModalAddNewComponent } from './components/modal-add-new/modal-add-new.component';
-import { NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
+import { ItemManagerConfig } from './config/item-manager.config'
+import { ItemManagerService } from './services/item-manager.service';
+import { FormsModule } from '@angular/forms';
+import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
+import { ItemLibraryComponent } from './containers/item-library/item-library.component';
+import { RouterModule, Routes } from '@angular/router';
+import { TakeoffListManagementGuard } from './services/takeoff-list.guard';
+import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
+import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
+import { ItemManagerListComponent } from './components/item-list/item-list.component';
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { ItemFilterComponent } from './components/item-filter/item-filter.component';
+import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 
+export const itemManagerRoutes: Routes = [
+  {
+    path: '',
+    data: { itemManagerRouteEnabled: true },
+    component: ItemManagerComponent,
+    children: [
+      {
+        path: 'takeofflists/:id',
+        pathMatch: 'full',
+        component: TakeoffListComponent,
+        canActivate: [TakeoffListManagementGuard],
+        resolve: [TakeoffListsResolverService]
+      },
+      {
+        path: 'takeofflists',
+        component: TakeoffListsComponent,
+        data: { itemSelected: 'false' },
+        canActivate: [TakeoffListManagementGuard],
+        resolve: [TakeoffListsResolverService]
+      },
 
+      {
+        path: ':folderId',
+        pathMatch: 'full',
+        component: ItemLibraryComponent
+      },
+      {
+        path: 'lists/:listId',
+        pathMatch: 'full',
+        component: ItemManagerListComponent
+      },
+
+      {
+        path: '',
+        component: ItemLibraryComponent,
+        data: { itemSelected: 'false' }
+      },
+    ]
+  }
+];
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(fromItemManager.ITEMMANAGER_FEATURE_KEY, fromItemManager.itemManagerReducer),
-    UiCommonModule,
+    ShareModule,
     AuthenticateModule,
     TranslocoModule,
+    DxPopupModule,
+    DxTreeListModule,
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
-    NgbModalModule
+    FormsModule,
+    RouterModule,
+    WjGridModule
   ],
-  providers: [ItemManagerFacade],
-  entryComponents: [ModalAddNewComponent],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ModalAddNewComponent]
+  providers: [ItemManagerFacade, ItemManagerService, TakeoffListsResolverService],
+  declarations: [
+    ItemManagerComponent,
+    ContentPaneComponent,
+    ItemManagerListComponent,
+    ItemManagerModalComponent,
+    ItemLibraryComponent,
+    TakeoffListsComponent,
+    TakeoffListComponent,
+    ItemFilterComponent
+  ]
 })
-export class ItemManagerModule {}
+export class ItemManagerModule {
+
+  static forRoot(config: ItemManagerConfig): ModuleWithProviders {
+    return {
+      ngModule: ItemManagerModule,
+      providers: [{ provide: ItemManagerConfig, useValue: config }]
+    };
+  }
+}

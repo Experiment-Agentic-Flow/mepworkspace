@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
+import { Estimate, DuplicateEstimateViewModel, UniqueTakeoffs, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
-import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -36,9 +36,13 @@ export class EstimatesFacade {
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
+  uniqueLuckinsTakeoffItems$ = this.store.select(estimatesQuery.getLuckinsTakeoffItems);
+
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
+
+  isFinalPricingLoaded$ = this.store.select(estimatesQuery.getIsFinalPricingLoaded);
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
@@ -93,7 +97,6 @@ export class EstimatesFacade {
     this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 
-
   setEstimateCreatePopupVisibleStatus(status: boolean) {
     this.EstimateCreatePopupVisible.next(status)
   }
@@ -115,11 +118,27 @@ export class EstimatesFacade {
     this.EstimateDuplicateSpinnerVisible.next(status);
   }
 
-  transferWonEstimate(estimateId: string) {
-    this.store.dispatch(new TransferWonEstimate(estimateId));
+  loadUniqueLuckinsTakeoffItems(estimateId: string) {
+    this.store.dispatch(new LoadUniqueLuckinsTakeoffItems(estimateId));
+  }
+
+  addUniqueLuckinsTakeoffItem(newTakeoff: UniqueTakeoffs) {
+    this.store.dispatch(new AddNewLuckinsTakeoffItem(newTakeoff));
+  }
+
+  transferWonEstimate(estimate: Estimate, previousStatus: estimateStatus) {
+    this.store.dispatch(new TransferWonEstimate(estimate, previousStatus));
   }
 
   reloadEstimate(estimate: Estimate) {
     this.store.dispatch(new ReloadEstimate(estimate));
+  }
+
+  editEstimateStatus(estimate: Estimate) {
+    this.store.dispatch(new EditEstimateStatus(estimate));
+  }
+
+  loadEstimateFinalPricing(estimateId) {
+    this.store.dispatch(new LoadEstimateFinalPricing(estimateId));
   }
 }

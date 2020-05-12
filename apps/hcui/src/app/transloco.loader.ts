@@ -18,8 +18,20 @@ export class HttpLoader implements TranslocoLoader {
 
 export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: HttpLoader };
 
-const browserLang = getBrowserCultureLang();
-const availableLangs = ['en-US', 'en-GB'];
+let browserLang = getBrowserCultureLang();
+
+switch (browserLang) {
+  case 'de-CH':
+  case 'de-DE':
+    browserLang = 'de';
+    break;
+  case 'fr-CH':
+  case 'fr-FR':
+    browserLang = 'fr';
+    break;
+}
+
+const availableLangs = ['en-US', 'en-GB', 'de', 'fr'];
 
 export const defaultsTranslocoConfig = {
   availableLangs: availableLangs,
@@ -32,4 +44,3 @@ export const defaultsTranslocoConfig = {
   prodMode: environment.production,
   scopeStrategy: 'shared'
 };
-

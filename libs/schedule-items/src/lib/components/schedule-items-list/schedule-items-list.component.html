@@ -3,19 +3,18 @@
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid [showRowLines]="true" [showBorders]="true" (onExporting)="onExporting($event)"
       [allowColumnResizing]="true" [columnMinWidth]="40" noDataText="{{ t('noItems') }}"
       (onRowPrepared)="onRowPrepared($event)"
+      (onCellPrepared)="onCellPrepared($event)"
       (onEditingStart)="onEditingStart($event)">
 
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-      <dxo-editing mode="cell" 
-        [allowUpdating]="true"
-        [allowDeleting]="false">
+      <dxo-editing mode="cell" [allowUpdating]="true" [allowDeleting]="false">
         <dxo-texts confirmDeleteMessage=""></dxo-texts>
       </dxo-editing>
 
-      
       <!-- Column Definitions -->
       <dxi-column dataField="symbol" headerCellTemplate="symbolHeader" cellTemplate="defaultCell"
+        caption="{{ t('symbol') }}"
         [cssClass]="'editable-cell'" [width]="150"
         [editorOptions]="{maxLength: 20, placeholder: t('symbolPlaceholder') }">
 
@@ -27,11 +26,13 @@
       </dxi-column>
 
       <dxi-column dataField="description" headerCellTemplate="descHeader" cellTemplate="defaultCell"
+        caption="{{ t('description') }}"
         [cssClass]="'editable-cell'" [width]="280"
         [editorOptions]="{maxLength: 100, placeholder: t('descriptionPlaceholder') }">
       </dxi-column>
       
-      <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" [width]="150" [cssClass]="'editable-cell'"
+      <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" [width]="150" [cssClass]="'editable-cell'" 
+        caption="{{ t('itemType') }}"
         calculateDisplayValue="itemTypeName" [setCellValue]="setItemTypeValue" [editorOptions]="lookupColumnOptions">
         <dxo-lookup [dataSource]="itemTypes"
           valueExpr="id" displayExpr="name" searchMode="startswith">
@@ -40,6 +41,7 @@
       </dxi-column>
 
       <dxi-column dataField="laborHours" headerCellTemplate="laborHeader" cellTemplate="defaultCell"
+        caption="{{ t('labor') }}"
         [cssClass]="'editable-cell'" [width]="100"
         [editorOptions]="{format: '#0.000', step:0, onKeyPress: onKeyPress }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
@@ -48,6 +50,7 @@
       </dxi-column>
 
       <dxi-column dataField="unitPrice" headerCellTemplate="priceHeader" cellTemplate="defaultCell"
+        caption="{{ t('price') }}"
         [cssClass]="'editable-cell'" [width]="100" [editorOptions]="{format: '#0.00', step:0, onKeyPress: onKeyPress }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0.00" max="99999.00" ignoreEmptyValue="false"
@@ -55,6 +58,7 @@
       </dxi-column>
 
       <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" [cssClass]="'editable-cell'" 
+        caption="{{ t('quantityIs') }}"
         calculateDisplayValue="quantityTypeName" [showEditorAlways]="false" [editorOptions]="{ placeholder: '' }">
         <dxo-lookup [dataSource]="quantityTypes" valueExpr="id" displayExpr="description">
         </dxo-lookup>
@@ -64,7 +68,7 @@
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
         [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="40" [minWidth]="40">
         <div *dxTemplate="let data of 'trashTemplate'">
-          <div class="grid-icons">
+          <div class="grid-icons delete-cell">
             <i class="ticons ticons-trash_outline" id="delete-item-{{data.rowIndex}}" title="{{ t('deleteItem') }}"
               (click)="deleteRow(data, $event)">
             </i>
@@ -91,7 +95,6 @@
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>
-
     </dx-data-grid>
   </div>
 </div>

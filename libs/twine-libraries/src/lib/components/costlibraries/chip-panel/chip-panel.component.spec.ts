@@ -1,150 +1,309 @@
-// import { HttpClientModule } from "@angular/common/http"
-// import { FormsModule } from "@angular/forms"
-// import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-// import { NgModule } from "@angular/core"
-// import { DomSanitizer } from "@angular/platform-browser"
-// import { MatIconModule, MatIconRegistry } from "@angular/material"
-// import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
+import { HttpClientModule } from "@angular/common/http"
+import { FormsModule } from "@angular/forms"
+import { ComponentFixture, TestBed, async } from "@angular/core/testing"
+import { MatIconModule } from "@angular/material"
+import { ChipPanelComponent } from "./chip-panel.component"
+import { ChipComponent, ChipItem, ChipTypes, BaseChipConfig, InputChipConfig } from "../chip/ChipComponent"
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { RouterTestingModule } from "@angular/router/testing"
+// import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
+import { TwineCommonModule } from "../../../common/twine-common.module"
+import { EventEmitter, SimpleChange } from "@angular/core"
+import { ChipPanelService } from "./chip-panel-service"
 
-// import { TestHelper } from "../../test/TestHelper"
-// import { ChipPanelComponent } from "./ChipPanelComponent"
-// import { ChipComponent, ChipItem, ChipTypes, Type1ChipConfig } from "./ChipComponent"
-// import { CommonComponentsModule } from "common/components/CommonComponentsModule"
-// import { TextInputLogic } from "common/components/TextInputLogic"
-// import { NameSearchProvider } from "common/components/autoComplete/SearchProviders"
-// import { EstimateWbsDto } from "app/estimating/dto/EstimateWbs"
+describe(ChipPanelComponent.name,
+  () => {
+    let component: ChipPanelComponent;
+    let fixture: ComponentFixture<ChipPanelComponent>;
 
-// describe(ChipPanelComponent.name,
-//     () => {
-//         let comp: ChipPanelComponent;
-//         let fixture: ComponentFixture<ChipPanelComponent>;
-//         let myWbses: EstimateWbsDto[] = [];
+    beforeEach(async(() => {
+      const panelServiceStub = <any>{
+        // chipAdded : new EventEmitter(true) 
+        // doneAdding () {return undefined},
+        // chipRemoved () {return undefined},
+      };
 
-//         beforeEach(async(() => {
-//             TestBed.configureTestingModule({
-//                 declarations: [
-//                     ChipPanelComponent,
-//                     ChipComponent
-//                 ],
-//                 imports: [
-//                     FormsModule,
-//                     HttpClientModule,
-//                     MatIconModule,
-//                     CommonComponentsModule
-//                 ],
-//                 providers: [
-//                 ]
-//             });
-//         }));
+      TestBed.configureTestingModule({
+        declarations: [
+          ChipPanelComponent,
+          ChipComponent
+        ],
+        imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TwineCommonModule,
+          TranslocoLocaleModule.init(),],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        ]
+      });
+    }));
 
-//         beforeEach(() => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(ChipPanelComponent);
+      component = fixture.componentInstance;
 
-//             // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
-//             // loader to get the SVG, but that doesn't run in karma so the icons are empty.
-//             // This results in some logged errors getting an icon by name.  Not sure how
-//             // to fix, but it doesn't break the test so ignoring it for now.
-//             WizardSvgIconCollection.register(
-//                 TestBed.get(MatIconRegistry) as MatIconRegistry,
-//                 TestBed.get(DomSanitizer) as DomSanitizer);
+    });
 
-//             let wbs = new EstimateWbsDto();
-//             wbs.id = 1;
-//             wbs.name = "Wbs1";
-//             myWbses.push(wbs);
-//             wbs = new EstimateWbsDto();
-//             wbs.id = 2;
-//             wbs.name = "Wbs with a very LOOOOOOOOOONG name";
-//             myWbses.push(wbs);
-//             wbs = new EstimateWbsDto();
-//             wbs.id = 3;
-//             wbs.name = "Some Wbs";
-//             myWbses.push(wbs);
+    it('should create', () => {
+      expect(component).toBeTruthy();
 
-//             fixture = TestBed.createComponent(ChipPanelComponent);
-//             comp = fixture.componentInstance;
-//             comp.id = "panel";
-//             comp.config = new Type1ChipConfig(true, true);
-//             comp.multiple = true;
-//             fixture.detectChanges();
-//         });
+      component.multiple = true;
+      component.config = new InputChipConfig(false);
+      let obj = new ChipItem('2', 'west', component.config);
+      component.items.push(obj);
+      component.id = "3";
+      let newItem = { id: '1', name: 'west' }
 
-//         it("should have required UI items",
-//             () => {
-//                 expect(comp.config.isReadOnly).toBeTruthy();
-//                 expect(comp.multiple).toBeFalsy();
-//                 expect(comp.adding).toBeFalsy();
-//                 expect(comp.itemsSearch).toBeUndefined();
+      const panelService = TestBed.get(ChipPanelService)
+      panelService.chipAdded.emit({ panelId: "2", vm: newItem });
+      expect(component.items.length).toBe(1);
+      panelService.chipAdded.emit({ panelId: "3", vm: newItem });
+      expect(panelService.chipAdded).toBeDefined();
+      expect(component.items.length).toBe(2);
 
-//                 const helper = new TestHelper(fixture.debugElement);
-//                 // Must have these
-//                 helper.mustHaveIds([comp.id + "-add-button", comp.id + "-title"]);
-//             });
+      const spy = spyOn(component, 'doneAdding')
+      panelService.doneAdding.emit("3");
+      expect(panelService.doneAdding).toBeDefined();
+      expect(component.items.length).toBe(2);
+      panelService.doneAdding.emit("2");
+      expect(spy).toHaveBeenCalled();
 
-//         it("should be able to click add button",
-//             () => {
-//                 setupProvider();
-//                 comp.add();
-//                 fixture.detectChanges();
+      panelService.chipRemoved.emit({ panelId: "2", dataId: '1' });
+      expect(panelService.chipRemoved).toBeDefined();
+      expect(component.items.length).toBe(2);
 
-//                 expect(comp.adding).toBeTruthy();
+      panelService.chipRemoved.emit({ panelId: "3", dataId: '1' });
+      expect(component.items.length).toBe(1);
 
-//                 // Must have these
-//                 // TODO: Uncomment when editor is resolve
-//                 //const helper = new TestHelper(fixture.debugElement);
-//                 //helper.mustHaveIds([comp.id + "-editor"]);
-//             });
+      panelService.chipRenamed.emit({ panelId: "2", dataId: '1', newName: 'newValue' });
+      expect(component.items.length).toBe(1);
+      panelService.chipRenamed.emit({ panelId: "3", dataId: '1', newName: 'newValue' });
+      expect(panelService.chipAdded).toBeDefined();
+      expect(component.items.length).toBe(1);
+      expect(component.id).toEqual('3');
+    });
 
-//         // (ED - 021219)  This component changed a bit.  Not sure if this test is still relevent.  If it is, it probably needs adjusting.
-//         //it("should show toggle single button for multi-row", () => {
-//         //    comp.multiRowUpdator.isMultiRow = true;
-//         //    fixture.detectChanges();
+    it('add', () => {
+      component.onBeginAdd = new EventEmitter();
+      const spy = spyOn(component.onBeginAdd, 'emit')
+      component.add();
+      expect(spy).toHaveBeenCalled();
+      expect(component.expando.isExpanded).toBeTruthy();
+    });
 
-//         //    expect(comp.isMultiRow).toBeTruthy();
-//         //    // Must have these
-//         //    const helper = new TestHelper(fixture.debugElement);
-//         //    helper.mustHaveIds([comp.id + "-toggle-s"]);
-//         //});
+    it('doneAdding', () => {
+      component.onEndAdd = new EventEmitter();
+      const spy = spyOn(component.onEndAdd, 'emit')
+      component.doneAdding();
+      expect(spy).toHaveBeenCalled();
+    });
 
-//         // (ED - 021219)  This component changed a bit.  Not sure if this test is still relevent.  If it is, it probably needs adjusting.
-//         //it("should be able to toggle to single row", () => {
-//         //    comp.items = [{ width: 100, config: comp.config } as ChipItem, { width: 150, config: comp.config } as ChipItem];
-//         //    comp.multiRowUpdator.updateMultiRow(200, comp.items);
-//         //    fixture.detectChanges();
+    it('should remove chip item', () => {
+      component.isAdding;
+      fixture.detectChanges();
+      component.config = new InputChipConfig(false);
+      let obj = new ChipItem('1', 'west', component.config);
+      component.items.push(obj);
+      let obj1 = new ChipItem('2', 'east', component.config);
+      component.items.push(obj1);
+      component.removeChip('3');
+      expect(component.items.length).toBe(2);
+      component.removeChip('2');
+      expect(component.items.length).toBe(1);
+    });
 
-//         //    expect(comp.isMultiRow).toBeTruthy();
+    it('should save chip item', () => {
+      component.config = new InputChipConfig(false);
+      component.items = [{ id: '1', text: 'east', config: component.config } as ChipItem, { id: '2', text: 'west', config: component.config } as ChipItem];
+      component.saveChip('1');
+      expect(component.items.length).toBe(2)
+      expect(console.log).toBeTruthy();
+      component.saveChip('3');
+      expect(component.items.length).toBe(2)
+    });
 
-//         //    comp.toggle();
-//         //    fixture.detectChanges();
-//         //    expect(comp.isMultiRow).toBeFalsy();
+    it('should select chip item', () => {
+      component.id = '3'
+      let selections = [{ name: 'east', id: '1' }, { name: 'north', id: '3' }];
+      component.config = new InputChipConfig(false);
+      component.items = [{ id: '1', text: 'east', config: component.config, isSelected: false } as ChipItem];
+      component.config = new InputChipConfig(false);
+      component.selectChips(selections);
+      expect(component.items[0].isSelected).toBe(false);
+    })
 
-//         //    // Must have these
-//         //    const helper = new TestHelper(fixture.debugElement);
-//         //    helper.mustHaveIds([comp.id + "-toggle-m"]);
-//         //});
+    it('should addChip chip item', () => {
+      let values = [{ name: '', id: '2' }, { name: 'east', id: '1' }, { name: undefined }, { name: 'north', id: '3' }];
+      component.config = new InputChipConfig(false);
+      component.items = [{ id: '1', text: 'east', config: component.config } as ChipItem, { id: '2', text: 'west', config: component.config } as ChipItem];
+      component.addChip(undefined);
+      expect(component.items.length).toBe(2);
 
-//         it("should be able to shift-click multiple chips", () => {
-//             fixture.debugElement.styles.width = "600px";
+      component.addChip(values[0]);
+      expect(component.items.length).toBe(2);
 
-//             myWbses.forEach(wbs => {
-//                 comp.addChip(wbs, false);
-//                 fixture.detectChanges();
-//             });
+      component.addChip(values[1]);
+      expect(values[1].name).toEqual(component.items[0].text);
+      expect(component.items.length).toBe(2);
 
-//             comp.isExpanded = true;
-//             fixture.detectChanges();
+      component.addChip(values[3], false);
+      expect(component.items.length).toBe(3);
+    });
 
-//             comp.chipClicked([comp.items[0].id, { shiftKey: true } as MouseEvent]);
-//             comp.chipClicked([comp.items[2].id, { shiftKey: true } as MouseEvent]);
-//             fixture.detectChanges();
+    it('should select the chip', () => {
+      component.config = new InputChipConfig(false);
+      let obj = new ChipItem('1', 'west', component.config);
+      component.items.push(obj);
+      let obj1 = new ChipItem('2', 'east', component.config);
+      component.items.push(obj1);
+      component.onSelect = new EventEmitter();
+      const spy = spyOn(component.onSelect, 'next')
+      component.chipClicked([component.items[0].id, { shiftKey: true } as MouseEvent]);
+      component.chipClicked([component.items[1].id, { shiftKey: true } as MouseEvent]);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled()
+      expect(component.items[1].isSelected).toBeTruthy();
+    })
 
-//             expect(comp.items[1].isSelected).toBeTruthy();
-//         });
-        
-//         // Helpers
-//         function setupProvider() {
-//             comp.searchLogic = new TextInputLogic();
-//             let searchProvider = new NameSearchProvider<EstimateWbsDto>();
-//             comp.searchProvider = searchProvider;
-//             searchProvider.setItems(myWbses);
-//         }
-//     });
+    it('chip selection', () => {
+      component.multiple = true;
+      component.config = new InputChipConfig(false);
+      let obj = new ChipItem('1', 'west', component.config);
+      component.items.push(obj);
+      let obj1 = new ChipItem('2', 'east', component.config);
+      component.items.push(obj1);
+      component.onSelect = new EventEmitter();
+      const spy = spyOn(component.onSelect, 'next')
+      component.chipClicked([component.items[1].id, { shiftKey: true } as MouseEvent]);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled()
+      expect(component.items[1].isSelected).toBe(true);
+    })
+
+    it('else part with chip selection', () => {
+      component.config = new InputChipConfig(false);
+      let obj = new ChipItem('1', 'west', component.config);
+      component.items.push(obj);
+      let obj1 = new ChipItem('2', 'east', component.config);
+      obj1.isSelected = true;
+      component.items.push(obj1);
+      component.onSelect = new EventEmitter();
+      const spy = spyOn(component.onSelect, 'next')
+      component.multiple = true;
+      component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
+      expect(spy).toHaveBeenCalled();
+      expect(component.items[1].isSelected).toBe(false);
+    })
+
+    it('ngOnChanges', () => {
+      component.config = new InputChipConfig(false);
+      let item = [{id:'1', name: 'east', text: 'east'}, {id:'5', name: 'test', text: 'test'}]
+      component.items = [{ id: '1', text: 'east', config: component.config, isSelected: true, leftIcon: 'icon' } as ChipItem, { id: '2', text: 'west', config: component.config } as ChipItem, { id: '3', text: 'west', config: component.config, isSelected: true } as ChipItem];
+      fixture.detectChanges();
+      component.ngOnChanges(
+        {
+        itemsSource: new SimpleChange(null, item, false),
+      });
+      expect(component.items.length).toBe(2);
+      let selectedItems = component.items.filter(i=> i.isSelected)
+      component.ngOnChanges(
+        {
+        itemsSource: new SimpleChange([], item, false),
+      });
+      expect(selectedItems[0].id).toEqual(component.items[0].id);
+      expect(selectedItems.length).toBe(2);
+      component.ngOnChanges(
+        {
+        itemsSource: new SimpleChange(item, item, false),
+      });
+      expect(component.items.length).toBe(2);
+      component.ngOnChanges(
+        {
+        itemsSource: new SimpleChange(undefined, undefined, false),
+      });
+      expect(component.items.length).toBe(2);
+    })
+
+
+    //         it("should have required UI items",
+    //             () => {
+    //                 expect(comp.config.isReadOnly).toBeTruthy();
+    //                 expect(comp.multiple).toBeFalsy();
+    //                 expect(comp.adding).toBeFalsy();
+    //                 expect(comp.itemsSearch).toBeUndefined();
+
+    //                 const helper = new TestHelper(fixture.debugElement);
+    //                 // Must have these
+    //                 helper.mustHaveIds([comp.id + "-add-button", comp.id + "-title"]);
+    //             });
+
+    //         it("should be able to click add button",
+    //             () => {
+    //                 setupProvider();
+    //                 comp.add();
+    //                 fixture.detectChanges();
+
+    //                 expect(comp.adding).toBeTruthy();
+
+    //                 // Must have these
+    //                 // TODO: Uncomment when editor is resolve
+    //                 //const helper = new TestHelper(fixture.debugElement);
+    //                 //helper.mustHaveIds([comp.id + "-editor"]);
+    //             });
+
+    //         // (ED - 021219)  This component changed a bit.  Not sure if this test is still relevent.  If it is, it probably needs adjusting.
+    //         //it("should show toggle single button for multi-row", () => {
+    //         //    comp.multiRowUpdator.isMultiRow = true;
+    //         //    fixture.detectChanges();
+
+    //         //    expect(comp.isMultiRow).toBeTruthy();
+    //         //    // Must have these
+    //         //    const helper = new TestHelper(fixture.debugElement);
+    //         //    helper.mustHaveIds([comp.id + "-toggle-s"]);
+    //         //});
+
+    //         // (ED - 021219)  This component changed a bit.  Not sure if this test is still relevent.  If it is, it probably needs adjusting.
+    //         //it("should be able to toggle to single row", () => {
+    //         //    comp.items = [{ width: 100, config: comp.config } as ChipItem, { width: 150, config: comp.config } as ChipItem];
+    //         //    comp.multiRowUpdator.updateMultiRow(200, comp.items);
+    //         //    fixture.detectChanges();
+
+    //         //    expect(comp.isMultiRow).toBeTruthy();
+
+    //         //    comp.toggle();
+    //         //    fixture.detectChanges();
+    //         //    expect(comp.isMultiRow).toBeFalsy();
+
+    //         //    // Must have these
+    //         //    const helper = new TestHelper(fixture.debugElement);
+    //         //    helper.mustHaveIds([comp.id + "-toggle-m"]);
+    //         //});
+
+    //         it("should be able to shift-click multiple chips", () => {
+    //             fixture.debugElement.styles.width = "600px";
+
+    //             myWbses.forEach(wbs => {
+    //                 comp.addChip(wbs, false);
+    //                 fixture.detectChanges();
+    //             });
+
+    //             comp.isExpanded = true;
+    //             fixture.detectChanges();
+
+    //             comp.chipClicked([comp.items[0].id, { shiftKey: true } as MouseEvent]);
+    //             comp.chipClicked([comp.items[2].id, { shiftKey: true } as MouseEvent]);
+    //             fixture.detectChanges();
+
+    //             expect(comp.items[1].isSelected).toBeTruthy();
+    //         });
+
+    //         // Helpers
+    //         function setupProvider() {
+    //             comp.searchLogic = new TextInputLogic();
+    //             let searchProvider = new NameSearchProvider<EstimateWbsDto>();
+    //             comp.searchProvider = searchProvider;
+    //             searchProvider.setItems(myWbses);
+    //         }
+  });
+
+
+  
