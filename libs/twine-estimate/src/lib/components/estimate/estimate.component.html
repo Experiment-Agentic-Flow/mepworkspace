@@ -17,7 +17,7 @@
         <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;" tabindex="0" 
           (click)="deleteRows()" (keyup)="onKeyUpDelete($event)"></i>
       </div>
-      <div class="col-auto pr-3" style="font-size:24px">
+      <div class="col-auto pr-3" style="font-size:24px" *ngIf="devConfig.showFilter">
         <i ngClass="ticons ticons-filter" (click)="filterClicked()" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <!-- TODO: Bring back twine-menu from old TWINE -->
@@ -51,7 +51,7 @@
           [autoRowHeights]="true"> -->
 
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)" 
-          [autoRowHeights]="true" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)">
+          [autoRowHeights]="false" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)">
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;"
             [name]="column.fieldName"

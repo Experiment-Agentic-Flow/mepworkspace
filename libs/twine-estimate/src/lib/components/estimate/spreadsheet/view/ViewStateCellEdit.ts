@@ -11,7 +11,7 @@ import { Undefined } from "../util/undefined";
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {
     getViewInfo: () => ViewInfo;
-    applyUserChange: (recTypeId: string, viewRec: ViewRec, fieldName: string, editValue: any, method: string) => void;
+    applyUserChange: (recTypeId: string, viewRec: ViewRec, fieldName: string, editValue: any, method: string) => boolean;
     fieldChangeAllowed: (viewRec: ViewRec, fieldName: string) => boolean;
     getFieldValue: (viewRec: ViewRec, fieldName: string) => any;
     viewTable: ViewTable;
@@ -38,13 +38,13 @@ export class ViewStateCellEdit {
 
         if (column == undefined) {
             //OTM Logger.assert(false, "null column");
-            return null;
+            return undefined;
         }
 
         const dataType = column.dataType;
         const fieldName = column.fieldName;
 
-        let value: any = null;
+        let value: any = undefined;
 
         switch (dataType) {
             case DataType.Number:
@@ -67,9 +67,10 @@ export class ViewStateCellEdit {
                     value = value.substr(0, column.maxLengthOrValue);
                 }
                 break;
+            
 
             case DataType.Date:
-                value = LocaleFormats.parseDate(valueText, column.format);
+                value = Date.parse(valueText);//LocaleFormats.parseDate(valueText, column.format);
                 break;
 
             default:
@@ -82,21 +83,21 @@ export class ViewStateCellEdit {
 
 
 
-    public cellEditEnded(stringValue: string, viewRec: ViewRec, column: ColumnInfo) {
+    public cellEditEnded(stringValue: string, viewRec: ViewRec, column: ColumnInfo): boolean {
 
         if (viewRec == undefined)
-            return;
+            return false;
 
         if (column == undefined)
-            return;
+            return false;
 
         const editValue = this.gridEditTextToFieldValue(column, stringValue);
         if (editValue == undefined)
-            return;
+            return false;
 
         const method = "CellEdit";//// TODO: need standard way to name change methods
         const recTypeId = this.viewState.viewTable.viewRecTypeId; // TODO, make this better
-        this.viewState.applyUserChange(recTypeId, viewRec, column.fieldName, editValue, method)
+        return this.viewState.applyUserChange(recTypeId, viewRec, column.fieldName, editValue, method);
     }
 
     // A return value of true means the grid should remain in edit mode - for example, user may have entered data 
@@ -125,17 +126,17 @@ export class ViewStateCellEdit {
     // 
     cellBeginningEdit(viewRec: ViewRec, column: ColumnInfo, element?: HTMLInputElement): boolean {
         if (viewRec == undefined)
-            return false;
+            return true;
 
         if (column == undefined)
-            return false;
+            return true;
 
         if (column.readOnly || column.locked || column.nonEditable)
-            return false;
+            return true;
         
-        if (element) {
+        // if (element) {
         
-        }
+        // }
 
         return ! this.viewState.fieldChangeAllowed(viewRec, column.fieldName);
     }
@@ -143,7 +144,7 @@ export class ViewStateCellEdit {
     // Get the text to display in an editable cell on the grid.  
     // The grid could be displaying "$(12.34)" and we want the editing cell 
     // to show "-12.34".  Or "2.000" should show "2".  Excel does this, as does WinEst
-    //getGridEditText(row: ViewRow, column: Column): string {
+    // getGridEditText(row: ViewRow, column: Column): string {
     public getGridEditText(viewRec: ViewRec, column: ColumnInfo, blankIfDefault = false): string {
 
         if (column == undefined)
@@ -192,7 +193,7 @@ export class ViewStateCellEdit {
                 break;
 
             case DataType.Date:
-                let isUndefinedOrNull = (value === null || typeof value === "undefined");
+                //let isUndefinedOrNull = (value === null || typeof value === "undefined");
                 let emptyDate = new Date(0);
                 let date: Date;
 
@@ -201,13 +202,11 @@ export class ViewStateCellEdit {
                 else
                     date = emptyDate;
 
-
                 if (blankIfDefault && date.toString() == emptyDate.toString())
                     cellText = "";
                 else {
-
                     format = "";//TODO
-                    cellText = LocaleFormats.getFormattedDateText(date, format); // TODO: use Intl?
+                    cellText = date.toISOString();//LocaleFormats.getFormattedDateText(date, format);
                 }
                 break;
 

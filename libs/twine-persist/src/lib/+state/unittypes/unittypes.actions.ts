@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
+import { UnitTypeDto } from 'libs/twine-persist/src/lib/units/models/dto/unittype';
 
 export enum UnittypesActionTypes {
   LoadUnittypes = '[Unittypes] Load Unittypes',

@@ -23,7 +23,7 @@ const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 
 export class EstimateGridPage {
   static timeout = 30000;
-
+  estimateName = element(by.id("estimate-name"));
   addItems = element(by.xpath("//span[contains(text(),'+ ADD ITEMS')]"));
   availableViewsCombobox = element(by.id("allDetailsViewComboboxButton"));
   availableViewsComboboxSel = element(by.id("allDetailsViewComboboxSel"));
@@ -85,6 +85,10 @@ export class EstimateGridPage {
   sortColumnZToA = element(by.xpath("//div[contains(text(),'Sort Column Z-A')]"));
   verticalCue = element.all(by.css("div[class='col-auto h-100 align-items-center']"));
   noWBSAvailable = element(by.xpath("//span[contains(text(),'No WBS available')]"));
+
+  public async getEstimateName(): Promise<string> {
+    return await this.estimateName.getText();
+  };
 
   public async clickAddItemsButton() {
     await this.addItems.click();
