@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../../estimate-items/models/dto/estimate-item';
 import { JsonPatch } from '../../CrudService';
 
 export enum EstimateItemsActionTypes {

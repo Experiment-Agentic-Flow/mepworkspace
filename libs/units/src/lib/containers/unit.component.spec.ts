@@ -8,12 +8,12 @@ import { TwineCommonModule, SnackbarService, TextInputComponent } from '@hcworks
 import { StoreModule, Store } from '@ngrx/store';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
-import { UnitVM } from 'apps/twineui/src/app/viewModel/unit';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
-import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
-import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
-import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
+import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
+import { UnitDto } from '@hcworkspace/twine-persist';
+import { UnitSystemDto } from '@hcworkspace/twine-persist';
+import { UnitTypeDto } from '@hcworkspace/twine-persist';
+import { UnitType as UnitTypeVM } from 'libs/units/src/lib/models/viewmodel/unittype';
+import { UnitSystem as UnitSystemVM } from 'libs/units/src/lib/models/viewmodel/unitsystem';
 import { ChangeDetectorRef } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';

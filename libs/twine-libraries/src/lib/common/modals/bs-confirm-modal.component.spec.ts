@@ -11,7 +11,7 @@ import { InputLabelComponent } from "../inputlabel/InputLabelComponent";
 import { TextInputComponent } from "../textinput/TextInputComponent"
 import { TextInputErrorComponent } from "../textinput/TextInputErrorComponent"
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
-import { CostCenterDto } from "../../../../../../apps/twineui/src/app/dto/costcenter";
+import { CostCenterDto } from "@hcworkspace/twine-persist";
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 

@@ -1,7 +1,7 @@
-import { CostTypeDto } from "../dto/costtype"
+import { CostTypeDto } from "@hcworkspace/twine-persist"
 import { DefaultRouterStateSerializer } from "@ngrx/router-store";
 
-export class CostTypeVM {
+export class CostType {
     // Must match server's
     static iconNames = {
         Labor: "user",
@@ -84,8 +84,8 @@ export class CostTypeVM {
         return dto;
     }
 
-    static fromDto(dto: CostTypeDto): CostTypeVM {
-        const vm = new CostTypeVM();
+    static fromDto(dto: CostTypeDto): CostType {
+        const vm = new CostType();
         vm.loadFromDto(dto);
         return vm;
     }

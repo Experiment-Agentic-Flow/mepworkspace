@@ -3,7 +3,8 @@
     [ngClass]="{ 'disabled-picklist-edit' : used }">
 
     <dx-select-box id="materialSelector" class="dropdown-list" [items]="tenantPicklistsForEstimate" [value]=selectedPicklistId
-      displayExpr='name' valueExpr='tid' [disabled]=used [searchEnabled]="true" [deferRendering]="false"     
+      placeholder="{{'estimates.select' | transloco}}"
+      displayExpr='name' valueExpr='tid' [disabled]=used [searchEnabled]="true" [deferRendering]="false"      
       (selectedItemChange)="onPicklistChanged($event)">
       <div *dxTemplate="let data of 'item'">
         <div id={{data.name}}>{{data.name}}</div>

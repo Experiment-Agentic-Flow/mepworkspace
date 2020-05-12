@@ -1,13 +1,13 @@
-import { CostCenterDto } from "../dto/costcenter";
+import { CostCenterDto } from "@hcworkspace/twine-persist";
 
-export class CostCenterVM {
+export class CostCenter {
     id: string;
     libraryId: string;
     name: string;    
     order: number;
 
-    static fromDto(dto: CostCenterDto): CostCenterVM {
-        const vm = new CostCenterVM();
+    static fromDto(dto: CostCenterDto): CostCenter {
+        const vm = new CostCenter();
         vm.id = dto.id;
         vm.name = dto.name;
         vm.libraryId = dto.libraryId;
