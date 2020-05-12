@@ -31,7 +31,6 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   @Output() focus = new EventEmitter();
   @Output() OnFocusOutEvent = new EventEmitter();
   @Output() OnValidateSelectedValue = new EventEmitter<any>();
-  @Input() isCreateView = false;
 
   get selectedItem() {
     return this._selectedItem;
