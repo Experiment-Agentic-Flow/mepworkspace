@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, BehaviorSubject } from 'rxjs';
 import * as _ from 'lodash';
@@ -62,12 +62,13 @@ export class ViewComponent implements OnInit, OnDestroy {
   showBusySpinner$ = this.showBusySpinner.asObservable();
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
-    private translocoService: TranslocoService, private stateService: StateService) {
+    private translocoService: TranslocoService, private stateService: StateService, private router: Router ) {
     this.translationEstimates = translocoService.translateObject('estimates');
     this.stateService.featureScheduleItems$.pipe(
       takeWhile( () => this.alive) ).subscribe( flagSet => {
         this.scheduledItemsFlag = flagSet;
       })
+
   }
 
   ngOnInit() {
@@ -229,6 +230,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     const estimate = this.allEstimatesCopy.find(item => item.id === estimateId);
     //if status is Won and is UK license, show transfer popup
     if (statusKey === this.wonStatus && this.isUKLicense) {
+      this.estimatesFacade.loadEstimateFinalPricing(estimateId);
       this.isPopupTransferVisible = true;
     }
 
@@ -248,8 +250,18 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimatesFacade.transferWonEstimate(estimate, previousStatus);
   }
 
-  setPreviousStatus() {
+  doNotTransfer() {
     this.isPopupTransferVisible = false;
+
+    //reset isFinalPricingLoaded, so the spinner will start on the next request
+    const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
+    estimate.isFinalPricingLoaded = undefined;
+  }
+
+  onFinalPricingClick(id: string){
+    this.isPopupTransferVisible = false;
+    this.estimatesFacade.selectEstimate(id);
+    this.router.navigateByUrl('/closeout');
   }
 
   //called when the dx-popup is shown

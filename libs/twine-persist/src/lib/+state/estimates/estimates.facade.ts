@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { EstimatesPartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate } from './estimates.actions';
-import { MEPEstimateDto, CreateMEPEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 @Injectable()
 export class EstimatesFacade {

@@ -1,10 +1,10 @@
-import { CostCenterVM } from "./costcenter";
-import { CostTypeVM } from "./costtype";
-import { WbsVM } from "./wbs";
-import { CostDto } from "../dto/cost";
-import { WbsTypeVM } from "./wbstype";
+import { CostCenter as CostCenterVM } from "./costcenter";
+import { CostType as CostTypeVM } from "./costtype";
+import { Wbs as WbsVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { CostDto } from "@hcworkspace/twine-persist";
+import { WbsType as WbsTypeVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbstype";
 
-export class CostVM {
+export class Cost {
     code: string;
     conversion: number;
     unit: string;
@@ -34,9 +34,9 @@ export class CostVM {
         dto: CostDto,
         systemWbsTypes: WbsTypeVM[],
         systemCostTypes: CostTypeVM[] | undefined,
-        costCenters: CostCenterVM[] | undefined): CostVM {
+        costCenters: CostCenterVM[] | undefined): Cost {
 
-        const vm = new CostVM();
+        const vm = new Cost();
 
         Object.keys(dto).forEach(key =>{
             if ( ! key.endsWith("Id"))

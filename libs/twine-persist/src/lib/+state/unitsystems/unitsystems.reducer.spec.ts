@@ -1,6 +1,6 @@
 import { UnitsystemsLoaded, ClearUnitSystems } from './unitsystems.actions';
 import { UnitsystemsState, initialStateUnitSystems, unitSystemReducer } from './unitsystems.reducer';
-import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
+import { UnitSystemDto } from 'libs/twine-persist/src/lib/units/models/dto/unitsystem';
 
 describe('Unitsystems Reducer', () => {
   const getUnitsystemsId = it => it['id'];

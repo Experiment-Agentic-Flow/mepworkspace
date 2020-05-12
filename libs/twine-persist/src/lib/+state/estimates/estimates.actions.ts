@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { MEPEstimateDto, CreateMEPEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 export enum EstimatesActionTypes {
   LoadEstimates = '[Estimates] Load Estimates',
