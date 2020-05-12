@@ -30,4 +30,6 @@ describe("existing cost center validations", () => {
     expect(await itemsPage.costCenterChips.first().getAttribute("title")).toBe(CLCreationGlobals.costCenterTextInputBar);
   });
 
+  // Rename this spec file to cost container default state validation
+
 });

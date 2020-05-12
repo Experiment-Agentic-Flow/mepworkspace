@@ -60,6 +60,8 @@ describe("duplicate cost center vaidation", () => {
     expect(await ItemsPageGlobals.costCenterChipCountBeforeAdditionDeletion).toEqual(itemsPage.retrieveCostCenterChipCountAfterAdditionDeletion());
   });
 
+  // Mark Test 5 as manual
+
   it("Test06 - User should be allowed to access other components in the page when there is an error message in cost center name field", async () => {
     await itemsPage.clickGearIcon();
     expect(await itemsPage.isSettingsPanelDisplayed()).toBe(true);
@@ -72,5 +74,5 @@ describe("duplicate cost center vaidation", () => {
     expect(await itemsPage.isErrorDisplayedInCostCenter()).toBe(false);
   });
 
-  //Removing the existing cost center from the settings panel should get rid of the duplicate cost center error
+  // Removing the existing cost center from the settings panel should get rid of the duplicate cost center error
 });

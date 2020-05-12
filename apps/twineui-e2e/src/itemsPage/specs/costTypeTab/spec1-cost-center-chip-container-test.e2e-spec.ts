@@ -30,4 +30,6 @@ describe("cost center chip container validation", () => {
   it("Test01 - Verify the cost center container label text", async () => {
     expect(await itemsPage.getCostCenterContainerLabelText()).toBe(jsonItems.expectedText.costcenters);
   });
+
+  // Remove this spec file
 });

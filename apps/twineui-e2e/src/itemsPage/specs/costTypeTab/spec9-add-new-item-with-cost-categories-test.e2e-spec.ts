@@ -46,14 +46,11 @@ describe("add new item with cost categories", () => {
     expect(await itemsPage.isNoCostFieldsDisplayed(0)).toBe(true);
   });
 
-  it("Test05 - The user should be able to select all the cost categories", async () => {
-    await itemsPage.clickCostCategoryCombobox(0);
-    await itemsPage.assignUnAssignAllCostCategories();
-    await browser.sleep(2000);
-    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
-  });
+  // Remove the above four specs and do what is needed for the spec in the before all part
 
   it("Test06 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected", async () => {
     expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
+
+  // Move the above spec to a different spec file "Verify the order of cost categories in the cost type tab"
 });

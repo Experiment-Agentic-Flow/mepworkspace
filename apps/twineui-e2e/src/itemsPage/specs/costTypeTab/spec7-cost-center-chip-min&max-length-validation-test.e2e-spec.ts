@@ -1,7 +1,7 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
 import { ItemsPageGlobals } from "../../../globals/items-page-global";
-import { generateRandomDecimalValue } from "../../../common/utils/name-helper.util";
+import { generateRandomDecimalValue, generateUniqueName } from "../../../common/utils/name-helper.util";
 import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
@@ -39,9 +39,10 @@ describe("cost center chip min&max length validation", () => {
 
   it("Test02 - Cost center name field should accept only 30 characters ", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await itemsPage.costCenterTextBox.sendKeys(jsonItems.inputText.input30Characters, protractor.Key.TAB);
+    const a = generateUniqueName(40);
+    await itemsPage.costCenterTextBox.sendKeys(generateUniqueName(40), protractor.Key.TAB);
     await browser.sleep(4000);
-    expect(await itemsPage.getCostCenterText(2)).toBe(jsonItems.inputText.input30Characters);
+    expect(await itemsPage.getCostCenterText(2)).toBe(a);
   });
 
   it("Test03 - Cost center name field must accept no more than 30 characters long", async () => {
@@ -53,10 +54,6 @@ describe("cost center chip min&max length validation", () => {
   it("Test04 - Verify the max length error string", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await itemsPage.getCostCenterErrorString()).toBe(jsonItems.errorString.maxLength30char);
-  });
-
-  it("Test05 - Keystroke should be stopped upon reaching the max length plus one", async () => {
-    expect(await itemsPage.isKeystrokeStopOnReachingMaxLengthPlusOneCharInCostCenterField(2)).toBe(true);
   });
 
   it("Test06 - On clearing the 31st character max length error message has to disappear ", async () => {

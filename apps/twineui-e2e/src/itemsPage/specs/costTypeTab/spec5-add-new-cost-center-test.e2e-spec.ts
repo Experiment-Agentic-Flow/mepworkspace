@@ -21,6 +21,8 @@ const jsonCommon = require('../../../common/testData/data.json');
 
 describe("add new cost center validations", () => {
 
+  // Rename this file to Add cost center button validation
+
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
@@ -37,19 +39,7 @@ describe("add new cost center validations", () => {
     expect(await itemsPage.isCostCenterTextBoxDisplayed()).toBe(true);
   });
 
-  it("Test02 - User should be able to see a textbox with cursor focus upon hitting ENTER key over + Add cost center icon", async () => {
-    await itemsPage.clickCostCenterFieldLabelText();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER);
-    await itemsPage.isCostCenterTextBoxDisplayed();
-    expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
-  });
-
-  it("Test03 - User should be able to see a textbox with cursor focus upon hitting SPACE key over + Add cost center icon", async () => {
-    await itemsPage.clickCostCenterFieldLabelText();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.SPACE);
-    expect(await itemsPage.isCostCenterTextBoxDisplayed()).toBe(true);
-    // expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
-  });
+  // Remove everything except spec 1
 
   it("Test04- User should be able to add a new cost center by hitting ENTER after he/she completes typing text", async () => {
     await itemsPage.costCenterTextBox.sendKeys(jsonItems.inputText.costCenter1, protractor.Key.ENTER);
@@ -68,13 +58,7 @@ describe("add new cost center validations", () => {
     expect(await itemsPage.getCostCenterText(2)).toBe(jsonItems.inputText.costCenter2);
   });
 
-  it("Test07- User should be able to add a new cost center by clicking away from the textbox after he/she completes typing text", async () => {
-    await itemsPage.clickAddCostCenterButton();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-    await itemsPage.clickCostCenterFieldLabelText();
-    await browser.sleep(3000);
-    expect(await itemsPage.getCostCenterText(3)).toBe(jsonCommon.textInput.delete);
-  });
+  // Create a separate spec file for 4, 5 and 6 and name it as adding new cost center from cost center container and its impact on cost type tab
 
   it("Test08- User should not be able to add blank cost center", async () => {
     await itemsPage.retrieveCostCenterChipCountBeforeAdditionDeletion();
@@ -82,5 +66,7 @@ describe("add new cost center validations", () => {
     await browser.driver.switchTo().activeElement().sendKeys("  ", protractor.Key.ENTER);
     expect(ItemsPageGlobals.costCenterChipCountBeforeAdditionDeletion).toEqual(itemsPage.retrieveCostCenterChipCountAfterAdditionDeletion());
   });
+
+  // Mark spec 8 as manual test
 
 });
