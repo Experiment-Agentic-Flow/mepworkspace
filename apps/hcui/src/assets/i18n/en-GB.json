@@ -119,7 +119,11 @@
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
-      "net": "Net"
+      "net": "Net",
+      "priceUnit": "Price Unit",
+      "pricedItems": "Priced Items",
+      "labor": "Labour",
+      "total": "Total"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -256,7 +260,8 @@
     "saveError": "Schedule item could not be saved",
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
-    "nextSystems": "Next: Systems"
+    "nextSystems": "Next: Systems",
+    "scheduleItems": "Schedule Items"
   },
   "closeout": {
     "totalHours": "Total Hours",
