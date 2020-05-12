@@ -44,16 +44,18 @@
       </button>
 
       <!-- Based on bs-dropdown's; changes must be in sync -->
-      <ul id="{{id}}List" class="dropdown-menu dropdown-list " role="menu"
+      <ul id="{{id}}List" class="dropdown-menu dropdown-list" role="menu"
         [ngClass]="{'dropdown-menu-left': alignMenuLeft}" [style.width]="menuWidth" [style.height]="menuHeight"
         style="max-height: 440px;">
 
-        <div id="create-view" *ngIf="isCreateView" class="row align-items-center"
-          style="height: 40px; border-bottom: 1px solid #D8D8D8;">
-          <div class="col-auto pl-3 pr-2"><i class="ticons ticons-add"
-              style="font-size: 24px; color: #6A6976;line-height:inherit !important;"></i></div>
-          <div class="col" style="color: #363545;	font-family: Open Sans;	font-size: 14px;	line-height: 19px;">Create
-            View</div>
+        <div id="create-view" class="row align-items-center" style="height: 40px; border-bottom: 1px solid #D8D8D8;" (click)="restrictDropDownClose($event)">
+          <div class="col pl-3" style="color: #363545; font-family: Open Sans;	font-size: 14px; line-height: 19px;">
+            {{t('manageCurrentView')}}
+          </div>
+          <div class="col-auto pr-2">
+            <!--https://stackoverflow.com/questions/51871908/bootstrap-4-nested-dropdown-->
+            <i class="ticons ticons-chevron_right" style="font-size: 24px; color: #6A6976; line-height:inherit !important; cursor: pointer;"></i>
+          </div>
         </div>
 
         <div id="available-views" class="row available-views pl-3 mt-2 mb-2" style="user-select: none"

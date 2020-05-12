@@ -417,7 +417,8 @@
       "views": "Views",
       "totalViews": "Total Views",
       "userDefinedViews": "User-Defined Views",
-      "edited": "EDITED"
+      "edited": "EDITED",
+      "manageCurrentView": "Manage Current View"
     }
   }
 }
