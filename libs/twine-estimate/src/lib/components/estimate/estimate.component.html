@@ -6,7 +6,7 @@
           (onItem)="changeView($event)" [selectedValue]="selectedEstimateView" height="43px" width="100%"
           menuWidth="180%" menuHeight="370px" [keyPath]="'viewId'" [textPath]="'viewName'" fontIcon="true"
           fontSize="12px" itemFontSize="14px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
-          isCssNoBorder="true">
+          isCssNoBorder="true" [edited]="viewStatePreMep.getViewInfo().changedByUser">
         </hcworkspace-bscomponent-combobox>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
