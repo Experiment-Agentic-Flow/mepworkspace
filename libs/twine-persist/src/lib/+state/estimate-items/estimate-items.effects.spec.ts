@@ -13,7 +13,7 @@ import { EstimateItemsEffects } from './estimate-items.effects';
 import { EstimateItemService } from '../../estimate-items/services/estimate-items.service';
 import { hot, cold } from '@nrwl/nx/testing';
 import { SelectEstimateItems, EstimateItemsSelected, SelectEstimateItemsError, AddEstimateItem, EstimateItemAdded, AddEstimateItemError } from './estimate-items.actions';
-import { EstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../../estimate-items/models/dto/estimate-item';
 
 describe('EstimateItemsEffects', () => {
   let actions: Observable<any>;
@@ -53,7 +53,7 @@ describe('EstimateItemsEffects', () => {
 
   describe('addEstimateIem$', () => {
     it('should work', () => {
-      const data = new EstimateItemDto();
+      const data = new MEPAuditViewEstimateItemDto();
       const serviceStub = TestBed.get(EstimateItemService);
       spyOn(serviceStub, 'add').and.returnValue(of([data]));
       actions = hot('-a-|', { a: new AddEstimateItem(data) });
@@ -65,7 +65,7 @@ describe('EstimateItemsEffects', () => {
       const response = cold("#", null, { error: 'Error' })
       spyOn(serviceStub, 'add').and.returnValue(response);
 
-      actions = hot('-a-|', { a: new AddEstimateItem(new EstimateItemDto) });
+      actions = hot('-a-|', { a: new AddEstimateItem(new MEPAuditViewEstimateItemDto) });
       expect(effects.addEstimateIem$).toBeObservable(hot('-a-|', { a: new AddEstimateItemError({ error: 'Error' }) }));
     });
   });
