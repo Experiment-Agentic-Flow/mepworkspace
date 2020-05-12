@@ -1,29 +1,20 @@
-import { ElementArrayFinder, ElementFinder } from 'protractor/built/element'; 
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-
-
  
 export class MenuPage {
  
-
- 
     drawingsLink = element(by.id('Drawings'));
     systemsLink = element(by.id('Systems'));
-    takeoffLink = element(by.id('Takeoff'));
+    takeoffLink = element(by.id('takeoff-link'));
     ticksheetLink = element(by.css('[ng-reflect-router-link="//ticksheet"]'));
-    closeoutLink = element(by.id('Closeout'));
+    closeoutLink = element(by.id('closeout-link'));    
     itemsLlink = element(by.css('[ng-reflect-router-link="//item"]'));
     backToEstimatesLink = element(by.id('btnBackEstimates'));
     signOutLink = element(by.id('user'));
     viewAllEstimatesLine = element(by.css('[ng-reflect-router-link="/estimates"]'));
-    summaryLink = element(by.id('Summary'));
-    
+    summaryLink = element(by.id('summary-link'));
 
-
-    static timeout = 10000;
-        
-    
+    static timeout = 60000;
 
     public async clickDrawingsLink(): Promise<any> {
 
@@ -64,7 +55,7 @@ export class MenuPage {
     public async clickCloseoutLink(): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
-        //await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.closeoutLink);
+        await browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.closeoutLink);
 
         await this.closeoutLink.click();
 

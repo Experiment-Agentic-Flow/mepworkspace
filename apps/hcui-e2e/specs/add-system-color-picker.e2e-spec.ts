@@ -1,66 +1,43 @@
 import { browser } from 'protractor/built';
-import { SystemsHelper } from '../specHelperFiles/systems.helper';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+import { SystemsHelper } from '../specHelperFiles/systems.helper';
+import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
 
-
-
+export var _hcui_navigationHelperUtil: HCUI_NavigationHelperUtil = new HCUI_NavigationHelperUtil();
 
 describe('Add System Color picker', () => {
-    
-    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-    const systemsHelper = new SystemsHelper();
-    const retryHelper = new RetryHelper();
 
     beforeAll(async () => {
-
-        await hcui_navigationHelperUtil.navigateToAddSystem();
-
+        await _hcui_navigationHelperUtil.navigateToAddSystem();
     });
      
     afterEach(async () => {
-
         await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
                 console.log('\n log: ' + require('util').inspect(browserLog));
-        });
-            
+        });            
     });
 
-    afterAll(async () => {        
-
-        await hcui_navigationHelperUtil.navigateToLogout();
-
+    afterAll(async () => {
+        await _hcui_navigationHelperUtil.navigateToLogout();
     });
 
     it('Test01 should change the color for Potable Water Cold to Navy Blue',
-        async () => {
-            
-            await systemsHelper.addSystemColor();
-
+        async () => {            
+            await new SystemsHelper().addSystemColor();
             // rgba(0, 11, 105, 1) = Navy Blue
-            expect(await systemsHelper.verifyAddSystemColor()).toBe('rgba(0, 11, 105, 1)');
-             
+            expect(await new SystemsPicklistPage().returnNewColorDisplayedPotableWaterColdNavyBlue()).toBe('rgba(0, 11, 105, 1)');
     });
     
     let myReporter = {          
-        specDone: function(result) {
-                
+        specDone: function(result) {                
             if (result.status === 'failed') {
-
-                let application = 'hcui-e2e';
-
-                let folder = 'specs';
-                
-                let specName = 'add-system-color-picker.e2e-spec.ts';
-
-                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
+                new RetryHelper().retryHelperAddFailedSpecFile('add-system-color-picker.e2e-spec.ts', 'hcui-e2e', 'specs');
             };
         },
-    };
-        
-    jasmine.getEnv().addReporter(myReporter);
-        
+    };        
+    jasmine.getEnv().addReporter(myReporter);        
 });

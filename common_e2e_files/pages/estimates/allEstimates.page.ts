@@ -1,12 +1,7 @@
-import { browser, by, element, $, $$, ElementArrayFinder } from 'protractor/built';
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-import { CreateEstimatePage } from '../estimates/createEstimate.page';
 
-
- 
 export class AllEstimatesPage {
-    
-
     
     createEstimateButton = element(by.id('estimate-create-button'));
     filterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
@@ -15,13 +10,9 @@ export class AllEstimatesPage {
     areYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));    
     allDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
     editButton = element(by.css('[data-test="estimate-edit"]'));
-    acceptCookieForTermsOfService = element(by.css('[class="btn btn-primary"]'));
-    
-        
+    acceptCookieForTermsOfService = element(by.css('[aria-label="Accept"]'));
 
-    static timeout = 10000;
-
-    
+    static timeout = 60000;
 
     public async clickCreateEstimateButton(): Promise<any> {        
  
@@ -93,9 +84,6 @@ export class AllEstimatesPage {
         const browserWaitHelper = new BrowserWaitHelper();
 
         await browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.acceptCookieForTermsOfService);
-
-        // this causes the screen to scroll to the bottom of the page
-        await browser.executeScript('window.scrollTo(0,10000)');
 
         await this.acceptCookieForTermsOfService.click();
 

@@ -1,68 +1,45 @@
 import { browser } from 'protractor/built';
 import { LogonHelper } from '../specHelperFiles/logon.helper';
+import { LogonPage } from '../../../common_e2e_files/pages/authenticate/logon.page';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+
+export var _hcui_navigationHelperUtil: HCUI_NavigationHelperUtil = new HCUI_NavigationHelperUtil();
 
 // get the data from the json file
 let json = require('../../../common_e2e_files/test-data/logonTestData.json');
 
-// read the data from json file
-let usr = json.HCUI_invalidLogon.HCUI_emailAddress;
-let pwd = json.HCUI_invalidLogon.HCUI_password;
-let expectedValue = json.HCUI_invalidLogon.HCUI_expectedResult;
-
-
-
 describe('HoneycombUI Logon Page', () => {
 
-    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-    const logonHelper = new LogonHelper();
-    const retryHelper = new RetryHelper();
-
     beforeAll(async () => {
-
-        await hcui_navigationHelperUtil.navigateToLogonPage();
-
+        await _hcui_navigationHelperUtil.navigateToLogonPage();
     });
      
     afterEach(async () => {
-
         await browser.manage()
             .logs()
             .get('browser')
             .then(function (browserLog) {
                 console.log('\n log: ' + require('util').inspect(browserLog));
-        });
-            
+        });            
+    });
+
+    afterAll(async () => {
+        await _hcui_navigationHelperUtil.navigateToLogout();
     });
 
     it('Test01 should attempt to logon to Honeycomb web site with invalid credentials',
-        async () => {
-            
-            // Logon as an invalid user            
-            await logonHelper.invalidLogon(usr, pwd);
-
-            // Validate that the "Sorry, unable to sign in." text displays
-            expect(await logonHelper.verifyInvalidLogon()).toBe(expectedValue);
-             
+        async () => {       
+            await new LogonHelper().logon(json.HCUI_invalidLogon.HCUI_emailAddress, json.HCUI_invalidLogon.HCUI_password);
+            expect(await new LogonPage().returnFailedLogonMessage()).toBe(json.HCUI_invalidLogon.HCUI_expectedResult);             
     });
 
     let myReporter = {          
-        specDone: function(result) {
-    
+        specDone: function(result) {    
             if (result.status === 'failed') {
-
-                let application = 'hcui-e2e';
-
-                let folder = 'specs';
-
-                let specName = 'invalid-logon.e2e-spec.ts';
-                
-                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
+                new RetryHelper().retryHelperAddFailedSpecFile('invalid-logon.e2e-spec.ts', 'hcui-e2e', 'specs');
             };
         },
-    };
-    
+    };    
     jasmine.getEnv().addReporter(myReporter);
-
 });

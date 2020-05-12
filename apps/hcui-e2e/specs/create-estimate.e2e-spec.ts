@@ -1,6 +1,7 @@
 import { browser } from 'protractor/built';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { EstimateHelper } from '../specHelperFiles/Estimate.helper';
+import { HeaderPage } from '../../../common_e2e_files/pages/ui-common/header.page';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
@@ -11,6 +12,7 @@ describe('Create estimate', () => {
     const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
     const estimateHelper = new EstimateHelper();
     const retryHelper = new RetryHelper();
+    const headerPage =  new HeaderPage();
 
     beforeAll(async () => {
 
@@ -41,9 +43,9 @@ describe('Create estimate', () => {
             // need the captial E EstimateHelper to use the static variable estimateName
             let estimateNameUsedInTest = await EstimateHelper.estimateName;
 
-            await estimateHelper.createEstimate();
+            await estimateHelper.findUserName();
             
-            await expect(await estimateHelper.verifyCreateEstimate()).toBe(estimateNameUsedInTest);
+            await expect(await headerPage.getEstimateName()).toBe(estimateNameUsedInTest);
              
     });
 

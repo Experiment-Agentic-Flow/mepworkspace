@@ -40,7 +40,7 @@ describe('Edit estimate', () => {
 
             await estimateHelper.editEstimate();
             
-            expect(await estimateHelper.verifyEditEstimate()).toBe(1);
+            expect(await this.filterEstimateAndReturnCount(EstimateHelper.estimateName + ' Edited Name')).toBe(1);
              
     });
 

@@ -1,14 +1,10 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-
-
  
 export class CreateEstimatePage {
     
-
-    
     createYourFirstEstimatePageButton = element(by.css('[aria-label="Create your first estimate"]'));
-    createEstimateButton = element(by.id('estimate-create-button')).element(by.css('[class="btn btn-primary"]'));
+    createEstimateButton = element(by.id('estimate-create-button'));    
     estimateNameTextbox = element(by.css('[name="name"]'));
     estimateIDTextbox = element(by.css('[name="estimateid"]'));
     bidDateTimeCalendarIcon = element(by.css('[class="dx-dropdowneditor-icon"]'));
@@ -19,11 +15,7 @@ export class CreateEstimatePage {
     createEstimateButtonOnPopup = element(by.id('btnCreateNewEstimate'));
     dateTimeValue = element(by.css('[class="dx-texteditor-container"]'));
     
-
-    
-    static timeout = 10000;
-
-
+    static timeout = 60000;
     
     public async clickCreateYourFirstEstimatePageButton(): Promise<any> {
 
@@ -34,24 +26,14 @@ export class CreateEstimatePage {
 
     };
 
-    public async sendKeysOneCharAtATime(estimateName, element): Promise<any> {
-
-        for (let i = 0; i < estimateName.length; i++) {
-
-            await element.sendKeys(estimateName.charAt(i));
-
-        };
-
-    };
-
     public async enterNameInEstimateNameTextbox(estimateName): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateNameTextbox);
 
+        await this.estimateNameTextbox.click();
         await this.estimateNameTextbox.clear();
-
-        await this.sendKeysOneCharAtATime(estimateName, this.estimateNameTextbox);
+        await this.estimateNameTextbox.sendKeys(estimateName);
 
     };
 
@@ -60,9 +42,9 @@ export class CreateEstimatePage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.estimateIDTextbox);
 
+        await this.estimateIDTextbox.click();
         await this.estimateIDTextbox.clear();
-
-        await this.sendKeysOneCharAtATime(estimateId, this.estimateIDTextbox);
+        await this.estimateIDTextbox.sendkeys(estimateId);
 
     };
 

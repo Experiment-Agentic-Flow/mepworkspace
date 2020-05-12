@@ -1,11 +1,7 @@
 import { browser, by, element, $, $$, protractor } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
 
-
- 
 export class CloseoutBreakdownFactoringPage {   
-
-    
     
     // text    
     definingBreakdownsText = element(by.css('[class="breakdown-header"]'));    
@@ -19,7 +15,7 @@ export class CloseoutBreakdownFactoringPage {
     switchBreakdownButton = element(by.id('btnSwitchBreakdown'));
 
     // Dropdowns
-    breakdownDropdown = element(by.css('[class="dx-dropdowneditor-icon"]'));
+    breakdownDropdown = element(by.css('[aria-label="Select"]'));
 
     // Breakdown list
     systemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
@@ -32,12 +28,8 @@ export class CloseoutBreakdownFactoringPage {
 
     // Other
     openSpaceOnPage = element(by.css('[class="breakdown-sidebar"]'));
-    
-
         
-    static timeout = 15000;
-
-
+    static timeout = 60000;
 
     public async returnDefiningBreakdownsText(): Promise<any> {
 

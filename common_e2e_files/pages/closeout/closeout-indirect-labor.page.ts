@@ -1,19 +1,16 @@
-import { browser, by, element, $, $$, protractor } from 'protractor/built';
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
 
-
- 
-export class CloseoutIndirectLaborPage {   
-
-    
+export class CloseoutIndirectLaborPage {    
     
     // Description    
     generalFormenDescription = element(by.css('[aria-rowindex="1"]')).element(by.css('[data-test-field="description"]'));
     projectManagerDescription = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="description"]'));
     estimatorDescription = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[data-test-field="description"]'));
     estimatorDescription2 = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[class="dx-texteditor-input"]'));
-    newAddIndirectLaborDescription = element(by.css('[aria-rowindex="4"]')).element(by.css('[data-test-field="description"]'));
-
+    newAddIndirectLaborDescription = element(by.css('[aria-rowindex="1"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[data-test-field="description"]'));
+    newAddIndirectLaborDescription2 = element(by.css('[aria-rowindex="1"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[class="dx-texteditor-input"]'));
+    
     // Buttons
     addIndirectLaborButton = element(by.id('btnAddLabor'));
     deleteEstimatorTrashCan = element.all(by.id('deleteIndirectLaborImage')).get(2);
@@ -23,22 +20,16 @@ export class CloseoutIndirectLaborPage {
 
     // Hours
     generalForemanHours = element(by.css('[aria-rowindex="1"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[data-test-field="hours"]'));
-    generalForemanHours2 = element(by.css('[aria-rowindex="1"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[class="dx-texteditor-input"]'));
-    
+    generalForemanHours2 = element(by.css('[aria-rowindex="1"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[class="dx-texteditor-input"]'));    
     projectManagerHours = element(by.css('[aria-rowindex="2"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[data-test-field="hours"]'));
-    projectManagerHours2 = element(by.css('[aria-rowindex="2"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[class="dx-texteditor-input"]'));
-    
+    projectManagerHours2 = element(by.css('[aria-rowindex="2"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[class="dx-texteditor-input"]'));    
     estimatorHours = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[data-test-field="hours"]'));
     estimatorHours2 = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="2"]')).element(by.css('[class="dx-texteditor-input"]'));
 
     // Totals
     totalIndirectLaborHours = element(by.css('[class="closeout-footer-hours"]')).element(by.css('[class="closeout-footer-value"]'));
 
-
-    
-    static timeout = 5000;
-
-
+    static timeout = 60000;
 
     public async returnGeneralFormenDescription(): Promise<any> {
 
@@ -127,9 +118,13 @@ export class CloseoutIndirectLaborPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
 
-        this.estimatorDescription.click();
+        await this.estimatorDescription.click();
 
-        this.estimatorDescription2.sendKeys(value);
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription2);
+
+        await this.estimatorDescription2.clear();
+        
+        await this.estimatorDescription2.sendKeys(value);
 
     };
 
@@ -195,4 +190,15 @@ export class CloseoutIndirectLaborPage {
 
     };
 
+    public async enterValueInNewAddIndirectLaborDescription(value): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.newAddIndirectLaborDescription2);
+
+        this.newAddIndirectLaborDescription2.click();
+
+        this.newAddIndirectLaborDescription2.sendKeys(value);
+
+    };
+    
 }; // end CloseoutIndirectLaborPage

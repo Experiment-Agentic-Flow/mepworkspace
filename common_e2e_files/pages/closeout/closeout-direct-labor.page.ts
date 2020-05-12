@@ -1,12 +1,7 @@
-import { browser, by, element, $, $$, protractor } from 'protractor/built';
+import { browser, by, element, protractor } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-
-
  
-export class CloseoutDirectLaborPage {   
-
-    
-    
+export class CloseoutDirectLaborPage {       
 
     // titles    
     descriptionTitle = element(by.css('[aria-label="Column Description"]'));
@@ -31,8 +26,7 @@ export class CloseoutDirectLaborPage {
 
     // Rate table dropdown fields
     averageCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Average crew rate"]'));
-    calculatedCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Calculated crew rate"]'));
-    
+    calculatedCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Calculated crew rate"]'));    
     
     // Direct Labor Foreman text boxes
     foremanTitleTextBox = element(by.css('[aria-rowindex="1"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[data-test-field="description"]'));
@@ -64,11 +58,8 @@ export class CloseoutDirectLaborPage {
     averageRatePerManHour = element(by.css('[class="closeout-footer-hours"]')).element(by.css('[class="closeout-footer-value"]'));
     totalHours = element.all(by.css('[class="closeout-footer-labor"]')).get(0).element(by.css('[class="closeout-footer-value"]'));
     totalLaborCost = element.all(by.css('[class="closeout-footer-labor"]')).get(1).element(by.css('[class="closeout-footer-value"]'));
-
     
-    static timeout = 5000;
-
-
+    static timeout = 60000;
 
     public async returnDescriptionTitleName(): Promise<any> {
 
@@ -163,7 +154,12 @@ export class CloseoutDirectLaborPage {
 
         await this.foremanQuantityTextBox.click();
 
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox2);
+
+        await this.foremanQuantityTextBox2.clear();
         await this.foremanQuantityTextBox2.sendKeys(value);
+
+        await this.clickOutsideGrid();
                     
     };
     
@@ -240,12 +236,19 @@ export class CloseoutDirectLaborPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanCostTextBox);
         
         await this.foremanCostTextBox.click();
-
+        
         await this.clickOutsideGrid();
+        await browser.sleep(1000);
 
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanCostTextBox);
+                
         await this.foremanCostTextBox.click();
-
+        
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanCostTextBox2);
+                
         await this.foremanCostTextBox2.sendKeys(value);
+        
+        await this.clickOutsideGrid();
 
     };
 
@@ -257,10 +260,17 @@ export class CloseoutDirectLaborPage {
         await this.foremanBurdenTextBox.click();
 
         await this.clickOutsideGrid();
+        await browser.sleep(1000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanBurdenTextBox);
 
         await this.foremanBurdenTextBox.click();
 
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanBurdenTextBox2);
+        
         await this.foremanBurdenTextBox2.sendKeys(value);
+
+        await this.clickOutsideGrid();
 
     };
 
@@ -272,10 +282,17 @@ export class CloseoutDirectLaborPage {
         await this.foremanFringeTextBox.click();
 
         await this.clickOutsideGrid();
+        await browser.sleep(1000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanFringeTextBox);
 
         await this.foremanFringeTextBox.click();
 
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanFringeTextBox2);
+
         await this.foremanFringeTextBox2.sendKeys(value);
+
+        await this.clickOutsideGrid();
 
     };
 
@@ -307,10 +324,17 @@ export class CloseoutDirectLaborPage {
         await this.journeymanQuantityTextBox.click();
 
         await this.clickOutsideGrid();
+        await browser.sleep(1000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanQuantityTextBox);
 
         await this.journeymanQuantityTextBox.click();
 
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanQuantityTextBox2);
+
         await this.journeymanQuantityTextBox2.sendKeys(value);
+
+        await this.clickOutsideGrid();
 
     };
 
@@ -322,10 +346,17 @@ export class CloseoutDirectLaborPage {
         await this.journeymanCostTextBox.click();
 
         await this.clickOutsideGrid();
+        await browser.sleep(1000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanCostTextBox);
 
         await this.journeymanCostTextBox.click();
 
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanCostTextBox2);
+
         await this.journeymanCostTextBox2.sendKeys(value);
+
+        await this.clickOutsideGrid();
 
     };
 
@@ -338,11 +369,17 @@ export class CloseoutDirectLaborPage {
         await this.journeymanBurdenTextBox.click();
 
         await this.clickOutsideGrid();
+        await browser.sleep(1000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanBurdenTextBox);
 
         await this.journeymanBurdenTextBox.click();
 
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanBurdenTextBox2);
+
         await this.journeymanBurdenTextBox2.sendKeys(value);
 
+        await this.clickOutsideGrid();
 
     };
 
@@ -354,10 +391,17 @@ export class CloseoutDirectLaborPage {
         await this.journeymanFringeTextBox.click();
 
         await this.clickOutsideGrid();
+        await browser.sleep(1000);
+
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanFringeTextBox);
 
         await this.journeymanFringeTextBox.click();
 
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanFringeTextBox2);
+
         await this.journeymanFringeTextBox2.sendKeys(value);
+
+        await this.clickOutsideGrid();
 
     };
 
