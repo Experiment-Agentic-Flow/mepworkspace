@@ -596,8 +596,9 @@ describe('Product Selector Advanced ', async () => {
       expect(await page.getNoSelectionText()).toBe(noSelectTextForValve);
     });
 
-    it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
+    fit('Test if the correct properties show on the detail part after clicking on a valve', async () => {
       const firstGridElement = page.getElementFromGridContainer().get(0);
+      await browser.driver.sleep(sleepTime * 4);
       await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
       await firstGridElement.click();
@@ -612,8 +613,9 @@ describe('Product Selector Advanced ', async () => {
       }
     });
 
-    it('Test if Type from available area matches the one from the detail area', async () => {
+    fit('Test if Type from available area matches the one from the detail area', async () => {
       const firstGridElement = page.getElementFromGridContainer().get(0);
+      await browser.driver.sleep(sleepTime * 4);
       await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
       await firstGridElement.click();
@@ -765,10 +767,11 @@ describe('Product Selector Advanced ', async () => {
       }
     });
 
-    it('Test if properties from third group in the detail area are correct', async () => {
+    fit('Test if properties from third group in the detail area are correct', async () => {
       const beginIndex = 8;
       const endIndex = 11;
       const firstGridElement = page.getElementFromGridContainer().get(0);
+      await browser.driver.sleep(sleepTime * 4);
       await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
       await firstGridElement.click();
@@ -784,10 +787,11 @@ describe('Product Selector Advanced ', async () => {
       }
     });
 
-    it('Test if properties from fourth group in the detail area are correct', async () => {
+    fit('Test if properties from fourth group in the detail area are correct', async () => {
       const beginIndex = 11;
       const endIndex = 14;
       const firstGridElement = page.getElementFromGridContainer().get(0);
+      await browser.driver.sleep(sleepTime * 4);
       await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
       await firstGridElement.click();
