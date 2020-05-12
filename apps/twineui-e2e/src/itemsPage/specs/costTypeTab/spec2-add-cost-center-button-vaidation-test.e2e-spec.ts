@@ -33,5 +33,6 @@ describe("add cost center button validation", () => {
     expect(await itemsPage.getCostCenterButtonText()).toBe(jsonItems.buttonText.addCostCenter);
   });
 
+  //Remove this spec file
 
 });

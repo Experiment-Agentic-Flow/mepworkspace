@@ -53,6 +53,8 @@ describe("cost center chip container expand collapse validations", () => {
     expect(await itemsPage.getCostCenterText(3)).toBe(jsonItems.inputText.costCenter3);
   });
 
+  // Remove the first four specs and do the prework in the before all part
+
   it("Test05 - User should be able to view expand/collapse icon when the number of cost centers exceeds the width of the container", async () => {
     expect(await itemsPage.isCCContainerExpanded()).toBe(true);
   });
@@ -66,6 +68,8 @@ describe("cost center chip container expand collapse validations", () => {
     await itemsPage.clickAddCostCenterButton();
     expect(await itemsPage.isCCContainerExpanded()).toBe(true);
   });
+
+  // Add one more Test for Clicking expand/collapse icon on cost center container should expand the container
 
   it("Test08 - Verify whether the user is able to expand/collapse the cost center container when there is an error in the add cost center text input field", async () => {
     await itemsPage.clickAddCostCenterButton();

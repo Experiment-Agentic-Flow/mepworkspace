@@ -39,6 +39,8 @@ describe("cost type tab labor field validations", () => {
     expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 
+  // Remove test 1
+
   it("Test02 - Verify the fields of Labor in cost tab", async () => {
     expect(await itemsPage.getLaborFieldLabelTexts()).toEqual(ItemsPageGlobals.laborFieldLabelTexts);
   });
@@ -47,8 +49,20 @@ describe("cost type tab labor field validations", () => {
     expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
   });
 
+  // make sure that the Grand unit cost is updated
+
   it("Test04 - Verify the change in unit cost when the user edits a field", async () => {
     await itemsPage.editLaborConversionField(3);
     expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
   });
+
+  // make sure that the Grand unit cost is updated
+
+  // Caculate productivity for a given ubnit cost and rate
+
+  // After adding cost center the cost type tab info should be nullified
+
+  // Add separate spec file for grand unit cost with no cost centers attached
+
+  // Add separate spec file for grand unit cost with two different cost centers
 });
