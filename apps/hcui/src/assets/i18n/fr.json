@@ -9,6 +9,7 @@
   "labor": "Main d'œuvre",
   "start": "Lancer",
   "continue": "Continuer",
+  "ok": "Ok",
   "estimates": {
     "createEstimate": "Créer des estimations",
     "filterEstimates": "Filtrer les estimations",
@@ -63,7 +64,9 @@
     "contractManagementTransfer": "Contract Management transfer",
     "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
     "statusLabel": "Status",
-    "WonTransferred": "Won (transferred)"
+    "WonTransferred": "Won (transferred)",
+    "finalPricingNotification1": "But first, please complete the ",
+    "finalPricingNotification2": "Final Pricing section."
   },
   "menu": {
     "drawings": "Dessins",
@@ -554,16 +557,20 @@
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
+    "addNewTakeoffList": "Add New Takeoff List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
+    "editTakeoffList": "Edit Takeoff List",
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
+    "editTakeoffListName": "Edit Takeoff List Name",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
     "itemListName": "Item List Name",
     "addFolder": "Add Folder",
     "addItemList": "Add Item List",
+    "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
@@ -587,5 +594,8 @@
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",
     "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }
