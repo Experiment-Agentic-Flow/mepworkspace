@@ -72,6 +72,7 @@ describe('CloseoutComponent', () => {
     saveLabor() { },
     DirectLaborTotalsShow() { },
     LaborLandingShow () {},
+    resetFinalPricing(){},
     get laborTotals() { return; },
     get equipment() { return; },
     get generalExpenses() { return; },
@@ -658,5 +659,22 @@ describe('CloseoutComponent', () => {
     expect(emitsSymbol.length).toBe(1);
     expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
+  });
+
+  it('ngOnDestroy() should set alive to false and call resetFinalPricing()', () => {
+    // Arrange
+    const fixture = TestBed.createComponent(CloseoutComponent);
+    const component = fixture.componentInstance;
+    component.alive = true;
+    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const resetSpy = spyOn(closeoutFacadeStub, 'resetFinalPricing');
+
+    // Act
+    component.ngOnDestroy();
+    fixture.detectChanges();
+
+    // Assert
+    expect(resetSpy).toHaveBeenCalled();
+    expect(component.alive).toEqual(false);
   });
 });

@@ -1,30 +1,30 @@
-import { Injectable } from "@angular/core";
-//import { FlexGridUpdatableWrapper } from "./FlexGridUpdatableWrapper";
-import { EstimateItemColumn, /*EstimateItem, */ /*EstimateCostType,*/ InsertEstimateItemColumn } from "../../../models/estimate-model";
-import { ContextMenuCommand, EstimateItemsCommandNames } from "./TwineContextMenu";
-import * as wijmo from '@grapecity/wijmo';
-import { Subject } from "rxjs";
+// import { Injectable } from "@angular/core";
+// //import { FlexGridUpdatableWrapper } from "./FlexGridUpdatableWrapper";
+// import { EstimateItemColumn, /*EstimateItem, */ /*EstimateCostType,*/ InsertEstimateItemColumn } from "../../../models/estimate-model";
+// import { ContextMenuCommand, EstimateItemsCommandNames } from "./TwineContextMenu";
+// import * as wijmo from '@grapecity/wijmo';
+// import { Subject } from "rxjs";
 
-import { ViewState as ViewStatePreMep } from "../spreadsheet/view/ViewState";
-import { FieldInfo } from "../spreadsheet/field/FieldInfo";
-import { DataType } from "../spreadsheet/field/DataType";
-import { FlexGridUpdatableWrapper } from "../spreadsheet/view/FlexGridUpdatableWrapper";
-import { ViewColumnInfo } from "../spreadsheet/view/ViewInfo";
+// import { ViewState as ViewStatePreMep } from "../spreadsheet/view/ViewState";
+// import { FieldInfo } from "../spreadsheet/field/FieldInfo";
+// import { DataType } from "../spreadsheet/field/DataType";
+// import { FlexGridUpdatableWrapper } from "../spreadsheet/view/FlexGridUpdatableWrapper";
+// import { ViewColumnInfo } from "../spreadsheet/view/ViewInfo";
 
-@Injectable({ providedIn: "root" })
-export class ViewState {
-  private _gridWrapper: FlexGridUpdatableWrapper;
+// @Injectable({ providedIn: "root" })
+// export class ViewState {
+//   private _gridWrapper: FlexGridUpdatableWrapper;
 
-  data: any[] = [];
-  estimateColumns: EstimateItemColumn[] = [];
-  //estimateviews: EstimateView[] = [];
-  //selectedEstimateView: Views;
-  currentSort: any = {};
-  columnsSourceChanged: Subject<Array<EstimateItemColumn>> = new Subject();
-  showInsertColumnModal = (): void => { };
+//   data: any[] = [];
+//   estimateColumns: EstimateItemColumn[] = [];
+//   //estimateviews: EstimateView[] = [];
+//   //selectedEstimateView: Views;
+//   currentSort: any = {};
+//   columnsSourceChanged: Subject<Array<EstimateItemColumn>> = new Subject();
+//   showInsertColumnModal = (): void => { };
 
-  public viewRecFieldInfos: FieldInfo[];
-  public viewStatePreMep: ViewStatePreMep;
+//   public viewRecFieldInfos: FieldInfo[];
+//   public viewStatePreMep: ViewStatePreMep;
 
   // DVR==================================================================
   //
@@ -74,71 +74,71 @@ export class ViewState {
   //   }
   // }
 
-  insertColumns: InsertEstimateItemColumn[] = [];
-  private insertColumnIndex: number = -1;
+//   insertColumns: InsertEstimateItemColumn[] = [];
+//   private insertColumnIndex: number = -1;
 
 
-  initialize(grid: FlexGridUpdatableWrapper) {
-    this._gridWrapper = grid;
-  }
+//   initialize(grid: FlexGridUpdatableWrapper) {
+//     this._gridWrapper = grid;
+//   }
 
-  // DVR==================================================================
+//   // DVR==================================================================
   //
   //  most of the functionality here has been replaced by pre-mep view stuff
   //
 
 
-  init() {
-    this._gridWrapper = undefined;
-    this.data = [];
-    //this.estimates = [];
-    this.estimateColumns = [];
-    /*
-    this.estimateviews = [
-      new EstimateView(Views.TakeOffView, 'Takeoff View'),
-      new EstimateView(Views.AllDetailsView, 'All Details View')
-    ];
-    */
-    this.currentSort = {};
-    //this._costTypes = [];
-    //this._estimates = [];
-    //this._wbsItems = [];
-    //this._wbsTypes = [];
-    this.insertColumns = [];// [...this.getEstimateColumns().map(column => new InsertEstimateItemColumn(column, true))];
-    this.insertColumnIndex = -1;
-  }
+//   init() {
+//     this._gridWrapper = undefined;
+//     this.data = [];
+//     //this.estimates = [];
+//     this.estimateColumns = [];
+//     /*
+//     this.estimateviews = [
+//       new EstimateView(Views.TakeOffView, 'Takeoff View'),
+//       new EstimateView(Views.AllDetailsView, 'All Details View')
+//     ];
+//     */
+//     this.currentSort = {};
+//     //this._costTypes = [];
+//     //this._estimates = [];
+//     //this._wbsItems = [];
+//     //this._wbsTypes = [];
+//     this.insertColumns = [];// [...this.getEstimateColumns().map(column => new InsertEstimateItemColumn(column, true))];
+//     this.insertColumnIndex = -1;
+//   }
 
-  refreshColumns() {
-    let columns = [...this.getEstimateColumns()];
-    this.estimateColumns = columns;
-    this.refreshInsertColumns();
-  }
+  // refreshColumns() {
+  //   let columns = [...this.getEstimateColumns()];
+  //   this.estimateColumns = columns;
+  //   this.refreshInsertColumns();
+  // }
 
 
-  private refreshInsertColumns() {
-    let insertColumns = [];
+//   private refreshInsertColumns() {
+//     let insertColumns = [];
 
-    if (this.viewRecFieldInfos && this.viewRecFieldInfos.length > 0) {
-      this.viewRecFieldInfos.forEach(fi => {
-        let vi = new ViewColumnInfo(fi.fieldName, fi.fieldDisplayName, fi.dataType, fi.width, fi.align, fi.format);
-        let ic = new InsertEstimateItemColumn();
-        ic.loadFromPreMepColumns(vi);
-        ic.isAdded = (this.estimateColumns.findIndex(ec => ec.binding === ic.binding) > -1);
+//     if (this.viewRecFieldInfos && this.viewRecFieldInfos.length > 0) {
+//       this.viewRecFieldInfos.forEach(fi => {
+//         let vi = new ViewColumnInfo(fi.fieldName, fi.fieldDisplayName, fi.dataType, fi.width, fi.align, fi.format);
+//         let ic = new InsertEstimateItemColumn();
+//         ic.loadFromPreMepColumns(vi);
+//         ic.isAdded = (this.estimateColumns.findIndex(ec => ec.binding === ic.binding) > -1);
+// /*
+//         if (fi.iconMap &&
+//           fi.iconMap.length > 0 &&
+//           fi.iconMap[0].iconName &&
+//           fi.iconMap[0].value) {
+//           ic.category = fi.iconMap[0].iconName;
+//           ic.icon = fi.iconMap[0].value.toString();
+//         }
+// */
+//         insertColumns.push(ic);
+//       })
+//     }
 
-        if (fi.iconMap &&
-          fi.iconMap.length > 0 &&
-          fi.iconMap[0].iconName &&
-          fi.iconMap[0].value) {
-          ic.category = fi.iconMap[0].iconName;
-          ic.icon = fi.iconMap[0].value.toString();
-        }
-
-        insertColumns.push(ic);
-      })
-    }
-
-    this.insertColumns = insertColumns;
-  }
+//     this.insertColumns = insertColumns;
+//   }
 
   // DVR==================================================================
   //
@@ -227,106 +227,106 @@ export class ViewState {
   //     this.data = [...tempData];
   //   }
 
-  getEstimateColumns(): EstimateItemColumn[] {
-    let columns: EstimateItemColumn[] = [];
+//   getEstimateColumns(): EstimateItemColumn[] {
+//     let columns: EstimateItemColumn[] = [];
 
-    // override with existing view info stuff from preMep
-    let viewInfo = this.viewStatePreMep.getViewInfo();
-    if (viewInfo) {
-      viewInfo.columns.forEach(column => {
-        let ec = new EstimateItemColumn();
-        ec.loadFromPreMepColumns(column);
-        columns.push(ec);
-      });
-      return columns;
-    }
-  }
+//     // override with existing view info stuff from preMep
+//     let viewInfo = this.viewStatePreMep.getViewInfo();
+//     if (viewInfo) {
+//       viewInfo.columns.forEach(column => {
+//         let ec = new EstimateItemColumn();
+//         ec.loadFromPreMepColumns(column);
+//         columns.push(ec);
+//       });
+//       return columns;
+//     }
+//   }
 
-  sortColumn(colIndex: number, ascending = true) {
-    let collectionView = new wijmo.CollectionView(this.data);
-    let desc = new wijmo.SortDescription(this.estimateColumns[colIndex].binding, ascending);
-    collectionView.sortDescriptions.push(desc);
-    this._gridWrapper.grid.itemsSource = collectionView;
-    this.onSortedColumn({ col: colIndex });
-  }
+//   sortColumn(colIndex: number, ascending = true) {
+//     let collectionView = new wijmo.CollectionView(this.data);
+//     let desc = new wijmo.SortDescription(this.estimateColumns[colIndex].binding, ascending);
+//     collectionView.sortDescriptions.push(desc);
+//     this._gridWrapper.grid.itemsSource = collectionView;
+//     this.onSortedColumn({ col: colIndex });
+//   }
 
-  onSortedColumn(event: any) {
-    let column = this._gridWrapper.grid.columns[event.col];
-    if (column.currentSort) {
-      this.currentSort = {};
-      this.currentSort[column.binding] = (column.currentSort !== '-');
-    }
-  }
+//   onSortedColumn(event: any) {
+//     let column = this._gridWrapper.grid.columns[event.col];
+//     if (column.currentSort) {
+//       this.currentSort = {};
+//       this.currentSort[column.binding] = (column.currentSort !== '-');
+//     }
+//   }
 
-  hideColumn(colIndex: number) {
-    this.estimateColumns[colIndex].hidden = true;
-  }
+//   hideColumn(colIndex: number) {
+//     this.estimateColumns[colIndex].hidden = true;
+//   }
 
-  removeColumn(colIndex: number) {
-    let column = this.estimateColumns[colIndex];
-    let insertColumn = this.insertColumns.find(ic => ic.binding === column.binding);
+//   removeColumn(colIndex: number) {
+//     let column = this.estimateColumns[colIndex];
+//     let insertColumn = this.insertColumns.find(ic => ic.binding === column.binding);
 
-    if (insertColumn) {
-      insertColumn.isAdded = false;
-    }
+//     if (insertColumn) {
+//       insertColumn.isAdded = false;
+//     }
 
-    this.estimateColumns.removeAtIndex(colIndex);
-  }
+//     this.estimateColumns.removeAtIndex(colIndex);
+//   }
 
-  draggedColumn() {
-    if (this._gridWrapper &&
-      this._gridWrapper.grid &&
-      this._gridWrapper.grid.columns &&
-      this._gridWrapper.grid.columns.length > 0) {
-      let estimateItemColumns: EstimateItemColumn[] = [];
-      this._gridWrapper.grid.columns.forEach(c => {
-        let column = this.estimateColumns.find(ec => ec.binding === c.binding);
-        if (column) {
-          estimateItemColumns.push(column);
-        }
-      })
-      // In the above foreach, the column value will be empty all the time, because the binding value is null for all gridWrapper.grid.columns 
-      // which leads to the bug- Hide and remove option are not part of the context menu after rearranging the columns via drag and drop 
-      //this.estimateColumns = estimateItemColumns;
-    }
-  }
+//   draggedColumn() {
+//     if (this._gridWrapper &&
+//       this._gridWrapper.grid &&
+//       this._gridWrapper.grid.columns &&
+//       this._gridWrapper.grid.columns.length > 0) {
+//       let estimateItemColumns: EstimateItemColumn[] = [];
+//       this._gridWrapper.grid.columns.forEach(c => {
+//         let column = this.estimateColumns.find(ec => ec.binding === c.binding);
+//         if (column) {
+//           estimateItemColumns.push(column);
+//         }
+//       })
+//       // In the above foreach, the column value will be empty all the time, because the binding value is null for all gridWrapper.grid.columns 
+//       // which leads to the bug- Hide and remove option are not part of the context menu after rearranging the columns via drag and drop 
+//       //this.estimateColumns = estimateItemColumns;
+//     }
+//   }
 
-  unhideColumn(colIndex: number, type: string = 'left') {
-    // not allowing column sorting while we work on View UI
-    //this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
+//   unhideColumn(colIndex: number, type: string = 'left') {
+//     // not allowing column sorting while we work on View UI
+//     //this.estimateColumns[colIndex].allowSorting = (!this.estimateColumns[colIndex].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
 
-    let newColIndex = (type === 'right' ? (colIndex + 1) : (colIndex - 1));
-    if (newColIndex >= 0 && newColIndex < this.estimateColumns.length) {
-      this.estimateColumns[newColIndex].hidden = false;
-    }
-  }
+//     let newColIndex = (type === 'right' ? (colIndex + 1) : (colIndex - 1));
+//     if (newColIndex >= 0 && newColIndex < this.estimateColumns.length) {
+//       this.estimateColumns[newColIndex].hidden = false;
+//     }
+//   }
 
-  columnFilter(item: ContextMenuCommand): boolean {
-    //TODO: In future we need unhide option in content menu we can uncomment this one.
-    // if (item.name === EstimateItemsCommandNames.UnhideColumnLeft || item.name === EstimateItemsCommandNames.UnhideColumnRight) {
-    //   let newColIndex: number
+   //columnFilter(item: ContextMenuCommand): boolean {
+//     //TODO: In future we need unhide option in content menu we can uncomment this one.
+//     // if (item.name === EstimateItemsCommandNames.UnhideColumnLeft || item.name === EstimateItemsCommandNames.UnhideColumnRight) {
+//     //   let newColIndex: number
 
-    //   if (item.name === EstimateItemsCommandNames.UnhideColumnLeft) {
-    //     newColIndex = colIndex - 1;
-    //   }
-    //   else {
-    //     newColIndex = colIndex + 1;
-    //   }
+//     //   if (item.name === EstimateItemsCommandNames.UnhideColumnLeft) {
+//     //     newColIndex = colIndex - 1;
+//     //   }
+//     //   else {
+//     //     newColIndex = colIndex + 1;
+//     //   }
 
-    //   return newColIndex >= 0 && newColIndex < this.estimateColumns.length && this.estimateColumns[newColIndex].hidden;
-    // }
-    // else 
+//     //   return newColIndex >= 0 && newColIndex < this.estimateColumns.length && this.estimateColumns[newColIndex].hidden;
+//     // }
+//     // else 
 
-    if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
-      return this.estimateColumns && (this.estimateColumns.filter(column => !column.hidden).length > 2);
-    }
-    // TODO: dont remove the code. will need in future. 
-    // else if (item.name === EstimateItemsCommandNames.InsertColumnLeft || item.name === EstimateItemsCommandNames.InsertColumnRight) {
-    //   return this.insertColumns && (this.insertColumns.filter(ic => !ic.isAdded).length > 0);
-    // }
+//     if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
+//       return this.estimateColumns && (this.estimateColumns.filter(column => !column.hidden).length > 2);
+//     }
+//     // TODO: dont remove the code. will need in future. 
+//     // else if (item.name === EstimateItemsCommandNames.InsertColumnLeft || item.name === EstimateItemsCommandNames.InsertColumnRight) {
+//     //   return this.insertColumns && (this.insertColumns.filter(ic => !ic.isAdded).length > 0);
+//     // }
 
-    return true;
-  }
+   //  return true;
+   //}
 
 
 
@@ -389,35 +389,35 @@ export class ViewState {
   //     return columns;
   //   }
 
-  insertColumn(_colIndex: number, _type: string = 'left') {
-    if (this.showInsertColumnModal) {
-      let colIndex = _colIndex;
+//   insertColumn(_colIndex: number, _type: string = 'left') {
+//     if (this.showInsertColumnModal) {
+//       let colIndex = _colIndex;
 
-      if (_type === 'right') {
-        colIndex = colIndex + 1;
-      }
+//       if (_type === 'right') {
+//         colIndex = colIndex + 1;
+//       }
 
-      this.insertColumnIndex = colIndex;
-      this.showInsertColumnModal();
-    }
-  }
+//       this.insertColumnIndex = colIndex;
+//       this.showInsertColumnModal();
+//     }
+//   }
 
-  onInsertColumn(...insertColumns: InsertEstimateItemColumn[]) {
-    if (this.insertColumnIndex > -1 && this.estimateColumns) {
-      insertColumns.forEach(column => { column.disabledColumn = false; });
-      if (this.insertColumnIndex < this.estimateColumns.length) {
-        this.estimateColumns.splice(this.insertColumnIndex, 0, ...insertColumns);
-      }
-      else {
-        this.estimateColumns = [...this.estimateColumns, ...insertColumns]
-      }
+//   onInsertColumn(...insertColumns: InsertEstimateItemColumn[]) {
+//     if (this.insertColumnIndex > -1 && this.estimateColumns) {
+//       insertColumns.forEach(column => { column.disabledColumn = false; });
+//       if (this.insertColumnIndex < this.estimateColumns.length) {
+//         this.estimateColumns.splice(this.insertColumnIndex, 0, ...insertColumns);
+//       }
+//       else {
+//         this.estimateColumns = [...this.estimateColumns, ...insertColumns]
+//       }
 
-      //this.data = this.setUpGridData();
-    }
-  }
+//       //this.data = this.setUpGridData();
+//     }
+//   }
 
-  // Blank rows
-  static maxBlankRows: number = 100;
+//   // Blank rows
+//   static maxBlankRows: number = 100;
 
 
   // DVR==================================================================
@@ -457,25 +457,25 @@ export class ViewState {
   //   //return estimateItem;
   //   }
 
-  getFormattedGridText(row: { dataItem: object }, column: { binding: string, dataType: DataType, format: string }) {
-    let text = "";
-    try {
-      if (row != undefined && column != undefined) {
-        text = this.viewStatePreMep.getFormattedGridText(row.dataItem, column.binding, column.dataType, column.format);
-      }
-      else {
-        if (row == undefined && column == undefined)
-          console.log("getFormattedGridText had undefined row and column");
-        else if (row == undefined)
-          console.log("getFormattedGridText had undefined row");
-        else if (column == undefined)
-          console.log("getFormattedGridText had undefined column");
-      }
-    } catch {
-      alert("getFormattedGridText")
-    }
+//   getFormattedGridText(row: { dataItem: object }, column: { binding: string, dataType: DataType, format: string }) {
+//     let text = "";
+//     try {
+//       if (row != undefined && column != undefined) {
+//         text = this.viewStatePreMep.getFormattedGridText(row.dataItem, column.binding, column.dataType, column.format);
+//       }
+//       else {
+//         if (row == undefined && column == undefined)
+//           console.log("getFormattedGridText had undefined row and column");
+//         else if (row == undefined)
+//           console.log("getFormattedGridText had undefined row");
+//         else if (column == undefined)
+//           console.log("getFormattedGridText had undefined column");
+//       }
+//     } catch {
+//       alert("getFormattedGridText")
+//     }
 
-    return text;
-  }
+//     return text;
+//   }
 
-}
+//}

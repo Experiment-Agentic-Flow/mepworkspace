@@ -52,7 +52,8 @@ describe('SearchButtonsComponent', () => {
     },
     setIsSearchingStatus() {},
     showGridSpinner: () => {},
-    showNoItemDetails() {}
+    showNoItemDetails() {},
+    resetPageOnSearch() {}
   };
 
   beforeEach(async(() => {
@@ -195,6 +196,7 @@ describe('SearchButtonsComponent', () => {
     const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const showNoItemDetails = spyOn(service, 'showNoItemDetails');
+    const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
 
     component.resetData();
 
@@ -208,5 +210,6 @@ describe('SearchButtonsComponent', () => {
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
     expect(showNoItemDetails).toHaveBeenCalledWith(false);
     expect(component.btnSelectItem.disabled).toEqual(true);
+    expect(resetPageOnSearchSpy).toHaveBeenCalledWith(true);
   });
 });

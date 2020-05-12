@@ -24,6 +24,7 @@ describe('ItemManagerComponent', () => {
       childFolders$: of([]),
       currentFolderInfo$: of({}),
       activeArea$: of({}),
+      breadCrumbs$: of(""),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -50,7 +51,7 @@ describe('ItemManagerComponent', () => {
         { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
-      .compileComponents();
+    .compileComponents();
   }));
 
   it('should create', () => {
@@ -174,102 +175,7 @@ describe('ItemManagerComponent', () => {
     }));
   });
 
-  describe('ngOnInit', () => {
-    it('should call populateBreadcrumbs passing in the currentFolderInfo from the itemManagerFacade', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLibrary });
-      const mockFolderInfo = <any>{
-        id: "mock",
-        name: "Mock Folder",
-      };
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.populateNavItems = jasmine.createSpy('populateNavItems');
-      fixture.detectChanges();
-      tick(100);
-
-      expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo, { id: '', isItemList: false, type: AreaType.ItemLibrary });
-    }));
-
   
-  });
-
- 
-  
-  
-  describe('populateNavItems', () => {
-    it('should populate breadcrumbArray from parentFolders', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.TakeoffLists };
-      const mockFolderInfo = <ItemManagerObject>{
-        id: "mock",
-        name: "Mock Folder",
-        childFolders: [],
-        parentFolders: [
-          {
-            id: "mock",
-            name: "Mock Folder",
-            isItemList: false
-          },
-          {
-            id: "mock parent",
-            name: "Mock Parent",
-            isItemList: false
-          },
-          {
-            id: "mock root",
-            name: "Mock Root",
-            isItemList: false
-          }
-        ]
-      };
-  
-      component.breadcrumbArray = [];
-      component.populateNavItems(mockFolderInfo, selectedArea);
-  
-      expect(component.breadcrumbArray.length).toEqual(3);
-  
-      expect(component.breadcrumbArray[2]).toEqual({
-        path: "/itemmanager/mock",
-        name: "Mock Folder"
-      });
-  
-      expect(component.breadcrumbArray[1]).toEqual({
-        path: "/itemmanager/mock parent",
-        name: "Mock Parent"
-      });
-  
-      expect(component.breadcrumbArray[0]).toEqual({
-        path: "/itemmanager/",
-        name: "Mock Root"
-      });
-    }); 
-
-    it('should populate breadcrumbArray with mock data if areatype is takeofflist', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.TakeoffList };
-      const mockFolderInfo = <ItemManagerObject>{
-        id: "mock",
-        name: "Mock Folder",
-        childFolders: [],
-        parentFolders: []
-      };
-  
-      component.breadcrumbArray = [];
-      component.populateNavItems(mockFolderInfo, selectedArea);
-  
-     
-      expect(component.breadcrumbArray).toEqual([
-        { name: "Takeoff lists", path: '' }, 
-        { name: "PVC, DWH, SCH 40, Solvent Cement", path: '' }
-      ]);
-    }); 
-  });
-
   describe('onActivate', () => {
     it('should set the activeComponent to the current child component', () => {
       const childComponent = {
@@ -312,6 +218,51 @@ describe('ItemManagerComponent', () => {
       component.deleteButtonClick();
 
       expect(component.activeComponent.deleteItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('newFolderButtonClick', () => {
+    it('should call addItem on the activeComponent with the argument "folder"', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        editItem() { }
+      };
+
+      component.activeComponent.addItem = jasmine.createSpy('addItem');
+      component.newFolderButtonClick();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('folder');
+    });
+  });
+
+  describe('newItemListButtonClick', () => {
+    it('should call addItem on the activeComponent with the argument "itemList"', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        editItem() { }
+      };
+
+      component.activeComponent.addItem = jasmine.createSpy('addItem');
+      component.newItemListButtonClick();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
+    });
+  });
+
+  describe('addNewButtonClick', () => {
+    it('should call addItem on the activeComponent with the argument ""', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        editItem() { }
+      };
+
+      component.activeComponent.addItem = jasmine.createSpy('addItem');
+      component.addNewButtonClick();
+
+      expect(component.activeComponent.addItem).toHaveBeenCalledWith('');
     });
   });
 });

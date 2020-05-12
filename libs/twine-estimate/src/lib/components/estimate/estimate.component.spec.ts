@@ -13,26 +13,47 @@ import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate
 import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeoff-items.component';
-import { BsComponentModalComponent } from '../../../../../twine-libraries/src/lib/common/modals/bs-component-modal.component';
-import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, EstimateDto, EstimateError, EstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
 import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { of } from 'rxjs';
-import { CostDto } from 'apps/twineui/src/app/dto/cost';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { CostDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
 //import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { FieldListComponent } from './field-list/field-list.component';
 import { SearchPipe } from './pipes/search.pipe';
+import { CosttypeService } from '@hcworkspace/twine-persist';
+import { WbsTypeService } from '@hcworkspace/twine-persist';
+import { WbsService } from '@hcworkspace/twine-persist';
+import { EstimateService } from '@hcworkspace/twine-persist';
+import { EstimateItemService } from '@hcworkspace/twine-persist';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
 
   beforeEach(async(() => {
+
+    const wbsTypeServiceStub =<any>{
+      get() { return of([]); }
+    }
+    const wbsServiceStub =<any>{
+      get() { return of([]); }
+    }
+    const costtypeServiceStub =<any>{
+      getAllCostTypes() { return of([]); }
+    }
+    const estimateServiceStub =<any>{
+      getById(id: string) { return of({ id: id }); }
+    }
+    const estimateItemServiceStub =<any>{
+      // IF return undefined, UI MUST handle it properly
+      getById(id: string) { return of({auditList: []}); }
+    }
 
     const appConfigFacadeStub = {
       setNavMenuExpand() { }
@@ -157,7 +178,12 @@ describe('EstimateComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
+        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
+        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
+        { provide: CosttypeService, useFactory: () => costtypeServiceStub },
+        { provide: EstimateService, useFactory: () => estimateServiceStub },
+        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub }
       ]
     }).compileComponents();
   }));
@@ -187,7 +213,7 @@ describe('EstimateComponent', () => {
     // component.estimateAddItemPopup.hide();
     fixture.detectChanges();
   });
-
+  
   it('should create', () => {
     expect(component).toBeTruthy();
   });

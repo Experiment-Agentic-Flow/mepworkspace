@@ -17,7 +17,7 @@
         <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;" tabindex="0" 
           (click)="deleteRows()" (keyup)="onKeyUpDelete($event)"></i>
       </div>
-      <div class="col-auto pr-3" style="font-size:24px">
+      <div class="col-auto pr-3" style="font-size:24px" *ngIf="devConfig.showFilter">
         <i ngClass="ticons ticons-filter" (click)="filterClicked()" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <!-- TODO: Bring back twine-menu from old TWINE -->
@@ -51,9 +51,10 @@
           [autoRowHeights]="true"> -->
 
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)" 
-          [autoRowHeights]="true" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)">
+          [autoRowHeights]="false" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)">
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;"
+            [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly"
             [header]="column.label" [allowSorting]="false"
             [allowDragging]="true" [width]="column.width"
@@ -66,7 +67,7 @@
                 (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)">
                 <div *ngIf="columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
                   [ngClass]="['col-auto', 'h-100', 'align-items-center']"
-                  style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)"
+                  style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumnLeft(i)"
                   >
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
@@ -86,7 +87,7 @@
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
                 <div [id]="column.fieldName + 'unhideright'" *ngIf="columnToRightIsHidden(i)"
-                  (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;"
                   >
                   <i class="ticons ticons-chevron_left" style="color: white; font-size: 8px;"></i>
@@ -162,7 +163,7 @@
 
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
       [class]="['h-100', 'p-4']" #estimateAddItemPopup>
-      <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
+      <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
         (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')" #estimateAddItem></hcworkspace-add-estimate-item>
     </hcworkspace-bs-component-modal>
     <hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']"

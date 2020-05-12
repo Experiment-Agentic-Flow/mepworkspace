@@ -135,8 +135,12 @@ export class FieldPath {
         return { record: dataItem, fieldName: fieldName };
     }
 
-    static makeObjectPath(string1: string, string2: string, string3?: string, string4?: string): string {
-        let path = string1 + "." + string2;
+   static makeObjectPath(string1: string, string2: string, string3?: string, string4?: string): string {
+        let path = string1;
+
+        if (string2 != undefined)
+            path += "." + string2;
+
         if (string3 != undefined)
             path += "." + string3;
 
@@ -146,6 +150,13 @@ export class FieldPath {
         return path;
     }
 
+    static getObjectPathLength(path: string): number {
+        if (path == undefined)
+            return 0;
+
+        return path.split(".").length;
+    }
+  
     // this is a little trick to allow you to write something like 
     //    if (fieldName == FieldPath.nameof<SomeClass>("total"))
     // rather than 

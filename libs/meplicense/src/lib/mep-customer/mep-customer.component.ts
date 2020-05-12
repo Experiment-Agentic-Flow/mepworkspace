@@ -14,7 +14,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   customers: Customer[];
   customers$ = this.appApi.allCustomer$;
   selectedCustomer$ = this.appApi.selectedCustomer$;
-  
+
   constructor(private appApi : MepLicenseApi) {
     this.onValueChanged = this.onValueChanged.bind(this);
 

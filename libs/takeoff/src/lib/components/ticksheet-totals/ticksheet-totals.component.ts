@@ -1,6 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { TakeoffFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-ticksheet-totals',

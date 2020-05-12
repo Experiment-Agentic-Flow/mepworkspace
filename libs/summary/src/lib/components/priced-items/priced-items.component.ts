@@ -20,6 +20,7 @@ import SelectBox from "devextreme/ui/select_box";
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
+import { DxoExportComponent } from 'devextreme-angular/ui/nested';
 
 interface GroupRowInfo {
   key: string[],
@@ -101,12 +102,15 @@ export class PricedItemsComponent implements OnDestroy {
   countryCode: string;
 
   isUKLicense = false;
+  isEUContent = false;
 
   takeoffSummaryModel: TakeoffSummaryModel;
   selectedPricedItems = new Array<PricedItem>();
+  isExportButtonEnabled = false;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
-
+  //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is right or wrong  
+  @ViewChild('pricedItemsGridExport', {static: false}) dataGridExport: DxoExportComponent;
   @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
   private vendorQuoteList: Set<string> = new Set();
 
@@ -218,14 +222,20 @@ export class PricedItemsComponent implements OnDestroy {
       if (isUKLicense) {
         this.isUKLicense = true;
         this.countryCode = "en-GB";
+      } else {
+        this.countryCode = "en-US";
+      }
+    });
 
-        //price update routine for UK side
+    this.stateService.isEUContent$.pipe(take(1)).subscribe(result => {
+      this.isEUContent = result;
+
+      if(this.isEUContent) {
+        //price update routine for EU content
         this.checkForLuckinsPriceUpdate();
         this.saveSummaryOnLuckinsPriceUpdateSuccess();
 
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'material');
-      } else {
-        this.countryCode = "en-US";
       }
     });
   }
@@ -275,7 +285,7 @@ export class PricedItemsComponent implements OnDestroy {
     e.component.beginUpdate();
     e.component.columnOption('priceUnit', 'visible', true);
     e.component.columnOption('laborFactor', 'visible', false);
-    e.fileName = `Priced items ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+    e.fileName = `${this.translocoService.translateObject('summary.grid.pricedItems')} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
   };
 
   onExported(e) {
@@ -377,7 +387,7 @@ export class PricedItemsComponent implements OnDestroy {
   isPriceChanged$(cell): Observable<boolean> {
     const res = cell.column.dataField === 'price' && cell.data.isPriceChanged
       //in case price was changed and if there is a UK license, return isLuckinsPriceUpdateSuccess$ else return (status === PriceUpdateStatus.Success)
-      ? (this.isUKLicense ? this.stateService.isLuckinsPriceUpdateSuccess$
+      ? (this.isEUContent ? this.stateService.isLuckinsPriceUpdateSuccess$
         : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status === PriceUpdateStatus.Success))
       )
       //the price was not changed so return false
@@ -511,7 +521,7 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   applyPricingUpdate() {
-    if (this.isUKLicense) {
+    if (this.isEUContent) {
       this.stateService.applyPriceUpdateForLuckinsItems();
     } else {
       this.summaryFacade.applyPricingUpdate();
@@ -647,7 +657,7 @@ export class PricedItemsComponent implements OnDestroy {
     if (this.gridStateKey$) { this.gridStateKey$.complete(); }
     this.alive = false;
 
-    if (this.isUKLicense) {
+    if (this.isEUContent) {
       this.stateService.luckinsCancelCheckForPriceUpdate();
     }
   }

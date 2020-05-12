@@ -1,5 +1,13 @@
-import { CostTypeFlags } from 'apps/twineui/src/app/viewModel/cost';
+import { CostTypeFlags } from '@hcworkspace/twine-libraries';
 import { WbsTypeFlags } from './WbsTypeFlags';
+import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
+import { CostType } from './CostType'
+import { WbsLink } from './WbsLink'
+import { WbsItem } from './WbsItem'
+import { WbsType } from './WbsType'
+import { CostItem } from './CostItem'
+import { Undefined } from '../util/undefined';
+import { EstimateItem } from './EstimateItem'
 
 // Data from winest - a table 
 
@@ -5882,4 +5890,137 @@ import { WbsTypeFlags } from './WbsTypeFlags';
 
         return json;
     }
+
+       static getEstItemsMockEstimate(estimateId: string, maxItems: number): Array<EstimateItem> {
+        let estimateItems = new Array<EstimateItem>();
+
+        const jsonEstItems = MockEstimate.getEstimateItems1();
+        
+        let orderedItems = 0;
+
+        for (let ix = 0; ix < jsonEstItems.length; ix++) {
+            if (jsonEstItems[ix].order)
+                orderedItems++;
+        }
+  
+        if (orderedItems != jsonEstItems.length) {
+            for (let ix = 0; ix < jsonEstItems.length; ix++) {
+                jsonEstItems[ix].order = ix + 1;
+            }
+        }
+
+        for (let ix = 0; ix < jsonEstItems.length; ix++) {
+            let estimateItem = new EstimateItem(
+                estimateId,
+                jsonEstItems[ix].id.toString());
+            estimateItem.order = jsonEstItems[ix].order + 1;
+            estimateItem.description = jsonEstItems[ix].description;
+            estimateItem.itemCode = jsonEstItems[ix].itemCode;
+
+            let value = jsonEstItems[ix]["takeoffQuantity"];
+            estimateItem.takeoffQuantity = value ? value : 0;
+            estimateItem.takeoffUnit = jsonEstItems[ix].takeoffUnit;
+
+            value = jsonEstItems[ix].totalUnitCost;
+            estimateItem.totalUnitCost = value ? value : 0;
+
+            value = jsonEstItems[ix]["total"];
+            estimateItem.total = value ? value : 0;
+
+            estimateItems.push(estimateItem);
+          
+            if (maxItems && estimateItems.length >= maxItems)
+              break;
+        }
+
+        return estimateItems;
+    }
+
+    static getWbsTypesMockEstimate(estimateId: string): Array<WbsType> {
+        let wbsTypes = new Array<WbsType>();
+
+        const jsonWbsTypes = MockEstimate.getWbsTypes1();
+        for (let i = 0; i < jsonWbsTypes.length; i++) {
+            let flags: WbsTypeFlags = jsonWbsTypes[i].wbsTypeFlags;
+            if (flags & WbsTypeFlags.NoCodeField)
+                flags |= WbsTypeFlags.NameKey;
+            else
+                flags |= WbsTypeFlags.CodeKey;
+
+            let wbsType = new WbsType(
+                estimateId,
+                jsonWbsTypes[i].id.toString(),
+                jsonWbsTypes[i].name,
+                jsonWbsTypes[i].code,
+                flags,
+                jsonWbsTypes[i].parentWbsTypeId.toString());
+            wbsTypes.push(wbsType);
+        }
+
+        return wbsTypes;
+    }
+
+    static getWbsItemsMockEstimate(estimateId: string): Array<WbsItem> {
+        let wbsItems = new Array<WbsItem>();
+
+        const jsonWbsItems = MockEstimate.getWbsItems1();
+        for (let i = 0; i < jsonWbsItems.length; i++) {
+            let jsonWbsItem = jsonWbsItems[i];
+            let parentId = Undefined.toValue(jsonWbsItem["parentWbsItemId"], 0);
+            let wbsItem = new WbsItem(estimateId, jsonWbsItem.id.toString(), jsonWbsItem.name, "", parentId.toString());
+
+            for (let prop in jsonWbsItem) {
+                if (jsonWbsItem.hasOwnProperty(prop))
+                    wbsItem[prop] = jsonWbsItem[prop];
+            }
+
+            wbsItems.push(wbsItem);
+        }
+
+        return wbsItems;
+    }
+
+    static getWbsLinkMockEstimate(estimateId: string): Array<WbsLink> {
+        // for now read mock data
+        let wbsLinks = new Array<WbsLink>();
+        const jsonWbsLinks = MockEstimate.getWbsLinks1();
+        for (let i = 0; i < jsonWbsLinks.length; i++) {
+            let link = new WbsLink(
+                estimateId, 
+                jsonWbsLinks[i].itemId.toString(),
+                jsonWbsLinks[i].wbsItemId.toString());
+            wbsLinks.push(link);
+        }
+
+        return wbsLinks;
+    }
+
+    static getCostTypesMockEstimate(estimateId: string): Array<CostType> {
+        
+        return CostTypeTemplates.getMockCostTypes().map(ct => {
+            let costType = new CostType("", "", "", "");
+            costType.fromDto(ct);
+            return costType;
+        });
+    }
+
+    static getCostItemsMockEstimate(estimateId: string): Array<CostItem> {
+        let costItems = new Array<CostItem>();
+
+        const jsonCostItems = MockEstimate.getCostItems1();
+        for (let i = 0; i < jsonCostItems.length; i++) {
+            let jsonCostItem = jsonCostItems[i];
+            let costItem = new CostItem(estimateId, jsonCostItem.id.toString());
+
+            for (let prop in jsonCostItem) {
+                if (jsonCostItem.hasOwnProperty(prop))
+                    costItem[prop] = jsonCostItem[prop];
+            }
+
+            costItems.push(costItem);
+        }
+
+        return costItems;
+    }
+
 }

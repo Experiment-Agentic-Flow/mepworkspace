@@ -541,7 +541,7 @@ export class ItemsPage {
 
   public async clickWBSTab() {
     await this.wbsTab.click();
-    await browser.sleep(2000);
+    await browser.sleep(4000);
   };
 
   public async clickCostsTab() {
@@ -1100,7 +1100,7 @@ export class ItemsPage {
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN);
     }
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    await browser.sleep(3000);
+    await browser.sleep(4000);
   };
 
   public async getExpectedWBSTypeDropdownSuggestions(wbsName: string, totalNoOfLevelsApplied: number, wbsTypeIndex: number): Promise<string[]> {
@@ -1241,12 +1241,12 @@ export class ItemsPage {
     return await this.gearPanelError.getText();
   };
 
-  public async clickTableSharingToggle() {
+  public async clickLibrarySharingToggle() {
     await this.sharingToggle.click();
     await browser.sleep(2000);
   };
 
-  public async isCLTableShared(): Promise<boolean> {
+  public async isCLShared(): Promise<boolean> {
     let result = await this.statusText.getText();
 
     if (result === jsonCommon.clStatus.online) {
@@ -1469,17 +1469,17 @@ export class ItemsPage {
     await browser.sleep(2000);
   };
 
-  public async addCostCenterInContainer() {
+  public async addNewCCViaContainer() {
     await this.addCostCenter.click();
     await browser.sleep(1000);
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.ENTER);
     await browser.sleep(1500);
-  }
+  };
 
   public async doubleClickCostCenterChip(indexNumber: number) {
     await browser.actions().doubleClick(this.settingsPanelCostCenterChips.get(indexNumber)).perform();
     await browser.sleep(6000);
-  }
+  };
 
   public async isCCEditBarBlueInColor(): Promise<boolean> {
     let result = await this.costCenterEditBar.getCssValue("border-bottom-color");

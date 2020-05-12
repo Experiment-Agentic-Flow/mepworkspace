@@ -9,6 +9,7 @@
   "labor": "Main d'œuvre",
   "start": "Lancer",
   "continue": "Continuer",
+  "ok": "Ok",
   "estimates": {
     "createEstimate": "Créer des estimations",
     "filterEstimates": "Filtrer les estimations",
@@ -63,7 +64,9 @@
     "contractManagementTransfer": "Contract Management transfer",
     "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
     "statusLabel": "Status",
-    "WonTransferred": "Won (transferred)"
+    "WonTransferred": "Won (transferred)",
+    "finalPricingNotification1": "But first, please complete the ",
+    "finalPricingNotification2": "Final Pricing section."
   },
   "menu": {
     "drawings": "Dessins",
@@ -119,7 +122,11 @@
       "quantity": "Quantité",
       "price": "Prix",
       "discount": "Réduction",
-      "net": "Net"
+      "net": "Net",
+      "priceUnit": "Price Unit",
+      "pricedItems": "Éléments tarifés",
+      "labor": "Main d'œuvre",
+      "total": "Total"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",
@@ -175,6 +182,11 @@
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
   },
+  "error": {
+    "errorPageTitle": "Oops! Something went wrong.",
+    "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
+    "errorPageButtonText": "Log Out"
+  },
   "drawings": {
     "title": "Télécharger vos dessins",
     "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
@@ -225,6 +237,9 @@
     "removeSystemQuestion": "Êtes-vous sûr de vouloir supprimer ce système ? ",
     "saveChanges": "Enregistrer les changements",
     "itemLists": "Listes des élements",
+    "scheduleItemTitle":"Assign your schedule to a system",
+    "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo":"Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
@@ -256,7 +271,8 @@
     "saveError": "Les éléments de schémas ne peuvent pas être enregistrés",
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
-    "nextSystems": "Next: Systems"
+    "nextSystems": "Next: Systems",
+    "scheduleItems": "Éléments du schéma"
   },
   "closeout": {
     "totalHours": "Heures totales",
@@ -546,16 +562,20 @@
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
+    "addNewTakeoffList": "Add New Takeoff List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
+    "editTakeoffList": "Edit Takeoff List",
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
+    "editTakeoffListName": "Edit Takeoff List Name",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
     "itemListName": "Item List Name",
     "addFolder": "Add Folder",
     "addItemList": "Add Item List",
+    "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
@@ -574,5 +594,13 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product."
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }

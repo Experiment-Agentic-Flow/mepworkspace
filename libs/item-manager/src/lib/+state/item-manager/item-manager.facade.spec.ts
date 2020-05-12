@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import {AreaType} from '../../models/area-type';
+import { AreaType } from '../../models/area-type';
 import { ItemManagerFacade } from './item-manager.facade';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerState, ItemManagerPartialState, initialState, itemManagerReducer } from './item-manager.reducer';
+import { ItemManagerState, ItemManagerPartialState } from './item-manager.reducer';
 import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 
 interface TestSchema {
@@ -29,7 +29,7 @@ describe('ItemManagerFacade', () => {
       origin: null,
       discriminator: null
 
-    }
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -63,6 +63,31 @@ describe('ItemManagerFacade', () => {
       const subject = new ItemManagerFacade(storeStub);
       subject.editFolder(mockFolder);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editFolder(mockFolder));
+    });
+  });
+
+  describe('setBreadcrumbs', () => {
+    it('should dispatch an action to set breadcrumbs', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const breadCrumbData = [
+        {
+          name: "test",
+          path: "/itemmanager"
+        }
+      ];
+      subject.setBreadcrumbs(breadCrumbData);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setBreadCrumbs(breadCrumbData));
+    });
+  });
+
+  describe('setHeader', () => {
+    it('should dispatch an action to set the header', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const header = "Mock header";
+      subject.setHeader(header);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setHeader(header));
     });
   });
 
@@ -103,4 +128,16 @@ describe('ItemManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setSelectedItem('10001'));
     });
   });
+
+  describe('Add Takeoff list', () => {
+    it('should dispatch an action to add takeoff lists', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const takeoffListName = 'take-off-list';
+
+      subject.addTakeoffList(takeoffListName);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.addTakeoffList(takeoffListName));
+    });
+  });
+
 });

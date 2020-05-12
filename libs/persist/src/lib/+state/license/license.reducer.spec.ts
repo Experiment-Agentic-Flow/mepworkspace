@@ -1,13 +1,9 @@
-import { LicenseSingleLoaded } from './license.actions';
+import { LicenseSingleLoaded, InitialFeatureFlagSuccess, FeatureFlagSuccess } from './license.actions';
 import { License } from '@hcworkspace/meplicense';
-import {
-  LicenseState,
-  initialStateLicense,
-  licenseReducer
-} from './license.reducer';
+import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 describe('License Reducer', () => {
-  const getLicenseId = it => it['licenseId'];
   let createLicense;
 
   beforeEach(() => {
@@ -40,5 +36,45 @@ describe('License Reducer', () => {
 
       expect(result).toBe(initialStateLicense);
     });
+  });
+
+  it('should populate featureData from payload and set flagsLoaded true on InitialFeatureFlagSuccess action', () => {
+    const expectedFlags: FeatureToggleData = <any>{
+      IndirectLabor: false,
+      TruestEventLog: true,
+      TruEst_Application_Settings: true
+    };
+
+    const action = new InitialFeatureFlagSuccess(expectedFlags);
+    const initialState = <any>{
+      flagsLoaded: false,
+      featureData: null
+    };
+
+    const result: LicenseState = licenseReducer(initialState, action);
+
+    expect(result.flagsLoaded).toBeTruthy();
+    expect(result.featureData).toBeDefined();
+    expect(result.featureData).toEqual(expectedFlags);
+  });
+
+  it('should populate featureData from payload and set flagsLoaded true on FeatureFlagSuccess action', () => {
+    const expectedFlags: FeatureToggleData = <any>{
+      IndirectLabor: true,
+      TruestEventLog: false,
+      TruEst_Application_Settings: true
+    };
+
+    const action = new FeatureFlagSuccess(expectedFlags);
+    const initialState = <any>{
+      flagsLoaded: false,
+      featureData: null
+    };
+
+    const result: LicenseState = licenseReducer(initialState, action);
+
+    expect(result.flagsLoaded).toBeTruthy();
+    expect(result.featureData).toBeDefined();
+    expect(result.featureData).toEqual(expectedFlags);
   });
 });

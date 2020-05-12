@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
 import { ContentDataService } from '../../services/content-data.service';
 import { ContentDataFacade } from '../../+state/content-data.facade';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-search-item',
@@ -10,10 +10,10 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
   styleUrls: ['./search-item.component.scss']
 })
 export class SearchItemComponent implements OnInit {
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
+  isEUContent$ = this.contentDataStateService.isEUContent$;
   selectedItemDetails: LuckinsFittingViewModel;
 
-  constructor(private licenseFacade: LicenseFacade, private contentDataFacade: ContentDataFacade, private contentDataService: ContentDataService) {}
+  constructor(private contentDataStateService: StateService, private contentDataFacade: ContentDataFacade, private contentDataService: ContentDataService) {}
 
   ngOnInit() {}
 

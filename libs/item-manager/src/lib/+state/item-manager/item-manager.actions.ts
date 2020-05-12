@@ -81,19 +81,33 @@ export const loadTakeoffListsFailed = createAction(
     (payload: any) => ({payload})
 );
 
+export const addTakeoffList = createAction (
+    '[Item Manager] Add TakeoffList',
+    (payload: string) => ({payload})
+);
+
+export const addTakeoffListSuccess = createAction (
+    '[Item Manager] Add TakeoffList Success',
+    (payload: ItemManagerObject) => ({payload})
+);
+
+export const addTakeoffListFailed = createAction (
+    '[Item Manager] Add TakeoffList Error',
+    (payload: any) => ({payload})
+);
 
 export const editTakeoffList = createAction (
-    '[ItemManager] Edit TakeoffList',
+    '[Item Manager] Edit TakeoffList',
     (payload: ItemManagerObject) => ({payload})
 );
 
 export const editTakeoffListSuccess = createAction (
-    '[ItemManager] Edit TakeoffList Success',
+    '[Item Manager] Edit TakeoffList Success',
     (payload: ItemManagerObject) => ({payload})
 );
 
-export const editTakeoffListError = createAction (
-    '[ItemManager] Edit TakeoffList Error',
+export const editTakeoffListFailed = createAction (
+    '[Item Manager] Edit TakeoffList Error',
     (payload: any) => ({payload})
 );
 
@@ -105,6 +119,16 @@ export const setActiveArea = createAction(
 export const setSelectedItem = createAction(
     '[Item Manager] Set Selected Item',
     (payload: any) => ({payload})
+);
+
+export const setBreadCrumbs = createAction(
+  '[Item Manager] Set Breadcrumbs',
+  (payload: any) => ({payload})
+);
+
+export const setHeader = createAction(
+  '[Item Manager] Set Header',
+  (payload: any) => ({payload})
 );
 
 const allItemManagerActions = union({
@@ -125,7 +149,12 @@ const allItemManagerActions = union({
   loadTakeoffListsSuccess,
   loadTakeoffListsFailed,
   setActiveArea,
-  setSelectedItem
+  setSelectedItem,
+  setBreadCrumbs,
+  setHeader,
+  addTakeoffList,
+  addTakeoffListSuccess,
+  addTakeoffListFailed,
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
