@@ -224,7 +224,6 @@ export class ViewStateColumns {
                 newColumns.push(columnOld);
                 oldColumns.remove(columnOld);
             }
-
         });
 
         if (this.viewInfo) {
