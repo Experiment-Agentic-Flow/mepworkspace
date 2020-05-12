@@ -5,18 +5,18 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { TestHelper } from '../../../../test/TestHelper';
 import { TwineCommonModule } from '../../../common/twine-common.module';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 
 import { WbsRowComponent } from './wbs-row';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { WbsType as WbsTypeVM } from '@hcworkspace/work-breakdown-structures';
+import { Item as ItemVM } from 'libs/twine-libraries/src/lib/models/viewmodel/item';
+import { Wbs as WbsVM } from '@hcworkspace/work-breakdown-structures';
 import { Key } from '@grapecity/wijmo';
 import { SimpleChange } from '@angular/core';
 import { Subject, of, Subscription } from 'rxjs';
 import { compose } from '@ngrx/store';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
-import { WbsHierarchyVM } from 'apps/twineui/src/app/viewModel/wbshierarchy';
+import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/work-breakdown-structures';
 import { CostLibraryItemService } from '@hcworkspace/twine-persist';
 import { cold } from 'jasmine-marbles';
 

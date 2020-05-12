@@ -141,6 +141,24 @@ exports.config = {
         // './src/**/specs/wbsTab/spec8-items-page-attribute-cl-item-to-wbs-test.e2e-spec.ts',
         // './src/**/specs/wbsTab/spec9-items-page-wbs-filter-test.e2e-spec.ts',
 
+        /***************************** CL Settings Panel *****************************/
+        // './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec3-cl-name-settings-panel-max-length-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec4-cl-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec5-duplicate-cl-name-settings-panel-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec6-edit-cl-name-settings-panel-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec7-settings-panel-toggle-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec8-cost-center-modal-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec9-cost-center-modal-ok-buttons-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec10-cost-center-remove-modal-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec11-cost-center-remove-modal-remove-button-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec12-wbs-remove-modal-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec13-wbs-remove-modal-remove-button-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec14-unable-to-disable-multi-dimensional-pricing-modal-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec15-settings-panel-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec16-settings-panel-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
         /***************************** CL Settings Panel Row *****************************/
         // './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
         // './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
@@ -213,7 +231,6 @@ exports.config = {
         // './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
 
         /***************************** Add Item To Estimate Dialog *****************************/
-
         // './src/**/specs/addEstimateItemDialog/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec2-cl-and-wbs-selection-and-its-impact-in-the-left-pane-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec3-cl-dropdown-deleted-cost-center-and-cl-test.e2e-spec.ts',
@@ -242,6 +259,17 @@ exports.config = {
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
 
+        /***************************** Views *****************************/
+
+        './src/**/specs/views/spec1-views-dropdown-test.e2e-spec.ts',
+        './src/**/specs/views/spec2-all-details-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec3-labor-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec4-materials-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec5-equipment-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec6-subcontractor-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec7-incomplete-takeoff-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec8-unit-prices-view-test.e2e-spec.ts'
+
         /***************************** Estimate Creation Wizard *****************************/
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
@@ -254,6 +282,7 @@ exports.config = {
         // "./src/**/spec8-estimate-project-size-min&max-length-test.e2e-spec.ts",
         // "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
         // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts",
+        // "./src/**/spec11-create-button-validations-test.e2e-spec.ts",
 
         /***************************** Units Table *****************************/
 
@@ -311,7 +340,29 @@ exports.config = {
         // './src/**/spec21-cannot-delete-wbs-hierarchy-modal-test.e2e-spec.ts',
         // './src/**/spec22-cannot-delete-wbs-hierarchy1-test.e2e-spec.ts',
         // './src/**/spec23-cannot-delete-wbs-hierarchy2-test.e2e-spec.ts',
-        // './src/**/spec24-cannot-delete-wbs-hierarchy3-test.e2e-spec.ts'
+        // './src/**/spec24-cannot-delete-wbs-hierarchy3-test.e2e-spec.ts',
+        
+        /***************************** Cost Type Table *****************************/
+
+        // './src/**/spec1-validate-cost-types-breadcrumb-test.e2e-spec.ts',
+        // './src/**/spec2-validate-cost-type-table-add-button-test.e2e-spec.ts',
+        // './src/**/spec3-validate-mandatory-fields-test.e2e-spec.ts',
+        // './src/**/spec4-add-new-cost-category-test.e2e-spec.ts',
+        // './src/**/spec5-cost-category-name-field-min-length-test.e2e-spec.ts',
+        // './src/**/spec6-cost-category-name-max-length-test.e2e-spec.ts',
+        // './src/**/spec7-cost-category-name-allowed-characters-test.e2e-spec.ts',
+        // './src/**/spec8-duplicate-cost-category-name-test.e2e-spec.ts',
+        // './src/**/spec9-validate-cost-type-dropdown-test.e2e-spec.ts',
+        // './src/**/spec10-cost-category-more-menu-test.e2e-spec.ts',
+        // './src/**/spec11-delete-cost-category-test.e2e-spec.ts',
+        // './src/**/spec12-duplicate-cost-category-test.e2e-spec.ts',
+        // './src/**/spec13-cannot-change-cost-type-test.e2e-spec.ts',
+        // './src/**/spec14-can-delete-a-ct-which-is-in-use-by-one-or-more-cl-item-test.e2e-spec.ts',
+        // './src/**/spec15-deleting-a-cc-which-is-in-use-by-cl-item-and-its-impact-test.e2e-spec.ts',
+        // './src/**/spec16-can-change-cost-type-after-removing-its-association-with-a-cl-test.e2e-spec.ts',
+        // './src/**/spec17-edit-the-cc-name-which-is-in-use-by-a-cl-item-test.e2e-spec.ts',
+        // './src/**/spec18-cannot-change-cost-category-test.e2e-spec.ts',
+
     ],
 
     suites: {

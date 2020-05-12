@@ -2,10 +2,11 @@ import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestr
 import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, SettingsServiceFacade, UserAppDataViewModel } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take } from 'rxjs/operators';
 import { Subject, combineLatest } from 'rxjs';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
 import { Key } from '@grapecity/wijmo';
-import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
+import { CostCenterDto } from '@hcworkspace/twine-persist';
+import { ItemDto } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -269,7 +270,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.subjectCount.next(++this.count);
       }
     }
-    this.userAppData.value = { estimateTakeoffItemsPickWindow: this.addEstimateItemUserAppData };
+    if (!this.userAppData.value)
+      this.userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+
+    this.userAppData.value.estimateTakeoffItemsPickWindow = this.addEstimateItemUserAppData;
     this.settingsServiceFacade.saveUserAppSettings(this.userAppData);
   }
 
@@ -523,6 +527,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onAddTakeOffItems(event) {
     if (this.takeOffList && this.takeOffList.length > 0) {
+      this.takeOffList.forEach(item => {
+        if (item.costs) {
+          let costObj = {};
+          for (let key in item.costs) {
+            let cost = item.costs[key];
+            if (cost.costCenterId && item.costCenterId) {
+              if (cost.costCenterId == item.costCenterId) {
+                const ctCode = ItemDto.removeCostCenterFromCostKey(key);
+                costObj[ctCode] = cost;
+              }
+            } else {
+              costObj[key] = cost;
+            }
+          }
+          item.costs = costObj;
+        }
+      })
+
       this.okClicked.emit(this.takeOffList);
       this.takeOffList = [];
     }

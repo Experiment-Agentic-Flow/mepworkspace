@@ -1,0 +1,57 @@
+@import '../../../../../shared/styles/colors.scss';
+.body-class {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  background-color: $col_gray_light;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+
+  .filter-list {
+    flex: 0 1 auto;
+    padding-bottom: 16px;
+  }
+
+  .height-fitting {
+    max-height: calc(100% - 108px);
+  }
+
+  .height-flowpath {
+    max-height: calc(100% - 84px);
+  }
+
+  .selectable-properties {
+    flex: 1 1 auto;
+    display: flex;
+    height: inherit;
+
+    .tree-view {
+      height: inherit;
+      ::ng-deep.dx-treeview-toggle-item-visibility {
+        left: 0px;
+      }
+    }
+
+    .minw-250 {
+      min-width: 250px;
+    }
+
+    .no-padding-left {
+      padding-left: 0px;
+    }
+
+    .no-padding-right {
+      padding-right: 0px;
+    }
+
+    .properties-table {
+      height: inherit;
+    }
+  }
+
+  .selector-buttons {
+    flex: 0 1 auto;
+    padding-top: 16px;
+  }
+}

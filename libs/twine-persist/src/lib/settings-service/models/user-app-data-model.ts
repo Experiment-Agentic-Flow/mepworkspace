@@ -30,6 +30,7 @@ export class UserAppDataViewModel {
 }
 export interface UserDataModelValue {
   estimateTakeoffItemsPickWindow: EstimateTakeOffItemsPickWindow;
+  settings: object;
 }
 
 export interface EstimateTakeOffItemsPickWindow {

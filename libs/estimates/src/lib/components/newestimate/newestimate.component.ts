@@ -9,7 +9,8 @@ import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import moment = require('moment');
 import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade, AuthFacade, LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-newestimate',
@@ -41,6 +42,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   estimates: Estimate[];
   buttonText: string;
   isUkLicense: boolean;
+  isCHLicense: boolean;
 
   translationEstimates: any;
   localizationLanguage = "en-US";
@@ -64,7 +66,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
+    private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
     private customerFacade: CustomerFacade) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
@@ -72,10 +74,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
-    this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
+    this.mcaaLaborFeatureFlag$ = estimateStateService.featureMCAALabor$;
 
-    licenseFacade.isUkLicenseFlag$.pipe(
+    estimateStateService.isUkLicense$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
+
+    estimateStateService.isCHLicense$.pipe(
+      take(1)).subscribe(result => this.isCHLicense = result);
 
     customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => this.region = companySettings.region);
 
@@ -216,13 +221,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
 
-    if (this.isUkLicense) {
-      this.estimateViewModel.currency = Currency.GBP;
-      this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-    } else {
-      this.estimateViewModel.currency = Currency.USD;
-    }
+    this.setEstimateCurrency();
 
     if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {
       this.estimateViewModel.mcaaLaborChosen = true;
@@ -289,12 +288,26 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     })
   }
 
+  setEstimateCurrency() {
+    if (this.isUkLicense) {
+      this.estimateViewModel.currency = Currency.GBP;
+      this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+    } else if (this.isCHLicense) {
+      this.estimateViewModel.currency = Currency.CHF;
+      this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+    } else {
+      this.estimateViewModel.currency = Currency.USD;
+    }
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
 
   ngAfterViewInit() {
-    if (this.isUkLicense) {
+    if (this.isUkLicense || this.isCHLicense) {
       this.estimateForm.instance.itemOption("laborUnits", "visible", false);
       this.estimateForm.instance.itemOption("measurementSystem", "visible", false);
     }
