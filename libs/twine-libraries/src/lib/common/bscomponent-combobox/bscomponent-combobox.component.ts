@@ -1,5 +1,5 @@
-import { Component, OnInit, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { BsBaseItem, BaseDropdown } from '../BaseDropdown';
+import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { BsBaseItem, BaseDropdown, DropdownItem } from '../BaseDropdown';
 import { Key } from '@grapecity/wijmo';
 
 @Component({
@@ -26,6 +26,10 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   @Input() inheritBackground: boolean = false;
   @Input() disabled: boolean = false;
   @Input() isCssNoBorder: boolean = false;
+
+  moreMenuItems: DropdownItem[] = [
+    new DropdownItem('Set As Default View'), new DropdownItem('Change View Name'), new DropdownItem('Duplicate View'), new DropdownItem('Delete View')
+  ];
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
@@ -190,6 +194,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       this.OnValidateSelectedValue.emit(this);
     }
   }
+
   toggleExpandView() {
     event.stopPropagation();
     this.isExpanded = !this.isExpanded;
@@ -239,6 +244,15 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     }
   }
   
+  onClickMcv() {
+    const ul = document.getElementById('mcv-moreList');
+    if (!ul.classList.contains('show')) {
+      ul.classList.add('show');
+    } else {
+      ul.classList.remove('show');
+    }
+  }
+
   private  _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;

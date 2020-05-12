@@ -52,13 +52,14 @@
           <div class="col pl-3" style="color: #363545; font-family: Open Sans;	font-size: 14px; line-height: 19px;">
             {{t('manageCurrentView')}}
           </div>
-          <div class="col-auto pr-2">
+          <div class="col-auto pr-2 dropdown-submenu">
             <!--https://stackoverflow.com/questions/51871908/bootstrap-4-nested-dropdown-->
             <i class="ticons ticons-chevron_right" style="font-size: 24px; color: #6A6976; line-height:inherit !important; cursor: pointer;"></i>
+            <!--<more-menu [id]="'mcv-more'" [items]="moreMenuItems" [alignMenuRight]="true" (click)="onClickMcv()"></more-menu>-->
           </div>
         </div>
 
-        <div id="available-views" class="row available-views pl-3 mt-2 mb-2" style="user-select: none"
+        <div id="available-views" class="row available-views pl-3 mt-2 mb-2" style="user-select: none;"
           (click)="restrictDropDownClose($event)">
           <span style="font-weight: 700; cursor:default;">{{ t('totalViews') }}: {{visibleItems?.length}} </span>
         </div>
@@ -110,4 +111,5 @@
       [isBubbleErrorToolTip]="isBubbleErrorToolTip" [focused]="focused" [hoverErrorIcon]="hoverErrorIcon">
     </text-input-error>
   </div>
+  <!--<div class="col"></div>-->
 </div>
