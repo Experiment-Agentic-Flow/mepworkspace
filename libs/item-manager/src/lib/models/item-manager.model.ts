@@ -4,6 +4,11 @@ export interface IItemManagerObject {
   parentId: string; //Parent Folder Id, can be null
 }
 
+export interface BreadCrumb{
+  name: string;
+  path: string;
+}
+
 export enum Origin {
   ItemManager = "ItemManager",
   TakeoffList = "TakeoffList",
