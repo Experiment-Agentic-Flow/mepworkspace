@@ -1,7 +1,7 @@
 import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
@@ -17,22 +17,22 @@ import { ItemFormItemRowComponent } from './item-form-item-row.component';
 import { TestHelper } from '../../../../test/TestHelper';
 
 import { ItemRow, ItemUpdate } from "../ItemRowContainer/item-row";
-import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { Item, Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { WbsType } from "@hcworkspace/work-breakdown-structures";
+import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
 import { DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
-import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { MockCostLibraryItemService } from "@hcworkspace/twine-persist";
+import { CostLibraryItemService } from "@hcworkspace/twine-persist";
+import { UnitDto } from "@hcworkspace/twine-persist";
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Observable, of } from "rxjs";
 import { DataType } from '@grapecity/wijmo'
 import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
-import { ItemDto, ItemFieldNames } from "apps/twineui/src/app/dto/item";
+import { ItemDto, ItemFieldNames } from "@hcworkspace/twine-persist";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;

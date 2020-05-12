@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstiateItemDeleteRequest } from '../../+state/estimate-items/estimate-items.actions';
 import { JsonPatch } from '../../CrudService';
 

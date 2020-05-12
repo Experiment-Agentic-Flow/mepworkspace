@@ -1,12 +1,12 @@
-import { CostVM } from "./cost";
-import { WbsVM } from "./wbs";
-import { ItemDto } from "../dto/item";
-import { WbsTypeVM } from "./wbstype";
-import { CostTypeVM } from "./costtype";
-import { CostCenterVM } from "./costcenter";
-import { LibraryDataVM } from "./librarydata"
+import { Cost as CostVM } from "./cost";
+import { Wbs as WbsVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { ItemDto } from "@hcworkspace/twine-persist";
+import { WbsType as WbsTypeVM } from "../../../../../work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { CostType as CostTypeVM } from "./costtype";
+import { CostCenter as CostCenterVM } from "./costcenter";
+import { LibraryData as LibraryDataVM } from "./librarydata"
 
-export class ItemVM {
+export class Item {
     static readonly KeyCostCenterId = "costs.costCenterId";
     
     id: string;
@@ -37,9 +37,9 @@ export class ItemVM {
         systemWbsTypes: WbsTypeVM[],
         systemWbses: WbsVM[],
         systemCostTypes: CostTypeVM[],
-        costCenters: CostCenterVM[]): ItemVM {
+        costCenters: CostCenterVM[]): Item {
             
-        const vm = new ItemVM();
+        const vm = new Item();
         
         vm.code = dto.code;
         vm.description = dto.description;

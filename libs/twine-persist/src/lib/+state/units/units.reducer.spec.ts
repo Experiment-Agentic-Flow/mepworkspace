@@ -1,6 +1,6 @@
 import { UnitsLoaded, UnitEdited, UnitDeleted, UnitCreated, UnitRestored, UnitsError, ClearUnitsError, ClearUnits, ClearDeletedUnit, ClearCreatedUnit, ClearRestoredUnit } from './units.actions';
 import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { select } from '@ngrx/store';
 
 describe('Units Reducer', () => {

@@ -1,5 +1,5 @@
 import { estimateItemsQuery } from "./estimate-items.selectors";
-import { MEPAuditViewEstimateItemDto } from "../../models/dto/estimate-item";
+import { MEPAuditViewEstimateItemDto } from "../../estimate-items/models/dto/estimate-item";
 import { EstimateError } from "../../models/model";
 
 describe('EstimateItems Selectors', () => {

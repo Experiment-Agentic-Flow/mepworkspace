@@ -2,10 +2,10 @@ import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, O
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { DropdownItem } from '../../../common/BaseDropdown';
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+import { Item, Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { MoreKeys } from '../../../common/MoreMenuComponent';
@@ -13,10 +13,10 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { Subject, Observable, Subscription } from "rxjs";
 import { Key } from "@grapecity/wijmo";
-import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
+import { WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
-import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
+import { ItemFieldNames } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({

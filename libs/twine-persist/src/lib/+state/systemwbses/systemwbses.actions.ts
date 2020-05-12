@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { JsonPatch } from '../../CrudService';
 
 export enum SystemwbsesActionTypes {
