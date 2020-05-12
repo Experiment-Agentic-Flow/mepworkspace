@@ -18,6 +18,7 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   EquipmentLoadError,
   ApiErrorCloseout,
   UpdateTotals,
+  LoadTotalLabor,
   ResetFinalPricing} from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
@@ -32,7 +33,6 @@ export class CloseoutFacade {
   loadedLabor$ = this.store.pipe(select(closeoutQuery.getLoadedLabor));
   labor$ = this.store.pipe(select(closeoutQuery.getLabor));
   crewRateList$ = this.store.pipe(select(closeoutQuery.getCrewRateList));
-  //selectedLaborTotal$ = this.store.pipe(select(closeoutQuery.getSelectedLaborTotal));
 
   loadedEquipment$ = this.store.pipe(select(closeoutQuery.getLoadedEquipment));
   equipment$ = this.store.pipe(select(closeoutQuery.getEquipment));
@@ -93,6 +93,11 @@ export class CloseoutFacade {
   loadLabor() {
     this.store.dispatch(new LoadLabor());
   }
+
+  loadTotalLabor() {
+    this.store.dispatch(new LoadTotalLabor());
+  }
+
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
     this.store.dispatch(new CreateLaborPayloadModel(laborPayloadModel));

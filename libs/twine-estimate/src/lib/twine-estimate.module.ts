@@ -15,7 +15,7 @@ import { EstimateWbsItemContainerComponent } from './components/add-estimate-ite
 import { EstimateClItemRowComponent } from './components/add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
+import { ModalUrlService } from '@hcworkspace/twine-libraries';
 import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
 // import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 

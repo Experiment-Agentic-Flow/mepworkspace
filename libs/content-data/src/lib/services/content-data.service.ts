@@ -4,7 +4,6 @@ import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
@@ -13,6 +12,7 @@ import { DataFilter } from '../models/data-filter.model';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { TicksheetService } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
@@ -60,6 +60,9 @@ export class ContentDataService {
 
   private isSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isSearchingStatus$ = this.isSearching.asObservable();
+
+  private isPageResetOnSearch: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isPageResetOnSearch$ = this.isPageResetOnSearch.asObservable();
 
   setIsSearchingStatus(status: boolean) {
     this.isSearching.next(status);
@@ -109,6 +112,10 @@ export class ContentDataService {
 
   setNoDataGridText(text: string) {
     this.noDataGridTextSource.next(text);
+  }
+
+  resetPageOnSearch(status: boolean) {
+    this.isPageResetOnSearch.next(status);
   }
 
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
