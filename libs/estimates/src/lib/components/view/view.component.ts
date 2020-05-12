@@ -86,23 +86,37 @@ export class ViewComponent implements OnInit, OnDestroy {
     )
     .subscribe(([allEstimates, loaded]) => {
       if (loaded) {
-
-        //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
-        const updatedEstimateCardList = [...allEstimates];
-        updatedEstimateCardList.sort((a, b) => {
-          return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
-        });
-        this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateCardList);
-
-        this.allEstimatesCards.forEach(item => {
-          if (item.status === this.wonStatus && this.isUKLicense) {
-            item.isEstimateTransferred = true;
-          }
-        });
-
         this.allEstimatesCopy = allEstimates;
-
+        this.setupEstimateCardList();
         this.showBusySpinner.next(false);
+      }
+    });
+  }
+
+  setupEstimateCardList() {
+    //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
+    const updatedEstimateList = [...this.allEstimatesCopy];
+    updatedEstimateList.sort((a, b) => {
+      return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
+    });
+
+    //this goes first because we want to remove any deleted estimates so the copy array for displaying card estimates is updated in the same session
+    if (this.allEstimatesCards && this.allEstimatesCards.length != updatedEstimateList.length) {
+      this.allEstimatesCards.forEach(item => {
+        const estimateIndex = updatedEstimateList.findIndex(el => item.id === el.id);
+        //if an index is not found, we consider this estimate was deleted so we remove that from the estimate card list as well
+        if (estimateIndex === -1) {
+          this.allEstimatesCards.splice(this.allEstimatesCards.indexOf(item), 1);
+        }
+      });
+    }
+
+    //using object.assign we reasign only the estimate which has changes - this helps to not render all the estimate cards every time an estimate is changed
+    this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateList);
+
+    this.allEstimatesCards.forEach(item => {
+      if (item.status === this.wonStatus && this.isUKLicense) {
+        item.isEstimateTransferred = true;
       }
     });
   }

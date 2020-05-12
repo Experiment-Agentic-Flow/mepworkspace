@@ -209,7 +209,7 @@ describe('ViewComponent', () => {
   it('should set popup visible to false when onEstimateDuplicate() is called', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
-    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');    
+    const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
     const setSpinnerSpy = spyOn(service, 'setEstimateDuplicateSpinnerVisibleStatus');
     const duplicateSpy = spyOn(service, 'duplicateEstimate');
     const estimate = <any>{ duplicate: true, originalId: '12', user: 'user' };
@@ -600,5 +600,31 @@ describe('ViewComponent', () => {
       { createdDate: new Date(2001, 1, 3) },
       { createdDate: new Date(2001, 1, 2) },
       { createdDate: new Date(2001, 1, 1) }])
+  });
+
+  it('should delete estimate from estimate card list when an estimate is deleted', () => {
+    const testFixture = TestBed.createComponent(ViewComponent);
+    const component = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    component.allEstimatesCopy = [
+      <any>{ status: 'Draft', id: 'id1' },
+      <any>{ status: 'Lost', id: 'id2' }];
+
+    component.setupEstimateCardList();
+
+    expect(component.allEstimatesCards.length).toEqual(component.allEstimatesCopy.length);
+    expect(component.allEstimatesCards).toEqual([
+      <any>{ status: 'Draft', id: 'id1' },
+      <any>{ status: 'Lost', id: 'id2' }]
+    );
+
+    component.allEstimatesCopy.splice(1, 1);
+    component.setupEstimateCardList();
+
+    expect(component.allEstimatesCards.length).toEqual(component.allEstimatesCopy.length);
+    expect(component.allEstimatesCards).toEqual([
+      <any>{ status: 'Draft', id: 'id1' }]
+    );
   });
 });
