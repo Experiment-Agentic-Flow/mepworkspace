@@ -37,7 +37,7 @@ describe('Product Selector Advanced ', async () => {
       .window()
       .maximize();
   });
-  fdescribe('Product Selector Advanced - valve category', async () => {
+  describe('Product Selector Advanced - valve category', async () => {
     const noSelectTextForValve = 'Select a valve to preview';
     const ariaChecked = 'aria-checked';
     const valveProperties = [
@@ -596,7 +596,7 @@ describe('Product Selector Advanced ', async () => {
       expect(await page.getNoSelectionText()).toBe(noSelectTextForValve);
     });
 
-    fit('Test if the correct properties show on the detail part after clicking on a valve', async () => {
+    it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
       const firstGridElement = page.getElementFromGridContainer().get(0);
       await browser.driver.sleep(sleepTime * 4);
       await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
@@ -613,7 +613,7 @@ describe('Product Selector Advanced ', async () => {
       }
     });
 
-    fit('Test if Type from available area matches the one from the detail area', async () => {
+    it('Test if Type from available area matches the one from the detail area', async () => {
       const firstGridElement = page.getElementFromGridContainer().get(0);
       await browser.driver.sleep(sleepTime * 4);
       await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
@@ -767,7 +767,7 @@ describe('Product Selector Advanced ', async () => {
       }
     });
 
-    fit('Test if properties from third group in the detail area are correct', async () => {
+    it('Test if properties from third group in the detail area are correct', async () => {
       const beginIndex = 8;
       const endIndex = 11;
       const firstGridElement = page.getElementFromGridContainer().get(0);
@@ -787,7 +787,7 @@ describe('Product Selector Advanced ', async () => {
       }
     });
 
-    fit('Test if properties from fourth group in the detail area are correct', async () => {
+    it('Test if properties from fourth group in the detail area are correct', async () => {
       const beginIndex = 11;
       const endIndex = 14;
       const firstGridElement = page.getElementFromGridContainer().get(0);
@@ -997,17 +997,6 @@ describe('Product Selector Advanced ', async () => {
 
     it('Test if pump page is running', async () => {
       expect(await browser.getCurrentUrl()).toContain(categoryParams);
-    });
-
-    it('Test the number of labels in the detail area for pumps', async () => {
-      const fifthGridElement = page.getElementFromGridContainer().get(4);
-      await browserWaitHelper.waitForElementToBeClickable(fifthGridElement);
-
-      await fifthGridElement.click();
-      await browser.driver.sleep(sleepTime);
-      expect(await page.getLabelsFromDetailArea().count()).toBe(
-        numberOfPumpLabels
-      );
     });
 
     it('Test if it turns light blue when mouse is over', async () => {
