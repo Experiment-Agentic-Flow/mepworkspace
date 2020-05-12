@@ -596,12 +596,12 @@ describe('Product Selector Advanced ', async () => {
       expect(await page.getNoSelectionText()).toBe(noSelectTextForValve);
     });
 
-    it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
+    fit('Test if the correct properties show on the detail part after clicking on a valve', async () => {
       const firstGridElement = page.getElementFromGridContainer().get(0);
       await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
       await firstGridElement.click();
-      await browser.driver.sleep(sleepTime);
+      await browser.driver.sleep(sleepTime * 2);
       const index = await page.getLabelsFromDetailArea().count();
       for (let i = 0; i < index; i++) {
         const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
@@ -609,6 +609,7 @@ describe('Product Selector Advanced ', async () => {
           labelsFromDetailArea,
           valveProperties[i]
         );
+        await browser.driver.sleep(sleepTime * 2);
       }
     });
 
