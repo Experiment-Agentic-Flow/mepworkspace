@@ -107,11 +107,11 @@ describe('TakeoffListsComponent', () => {
 
       expect(component.modalParameters.action).toEqual("create");
       expect(component.modalParameters.type).toEqual("");
-      expect(component.modalParameters.title).toEqual("itemManager.createTakeoffList");
+      expect(component.modalParameters.title).toEqual("itemManager.addNewTakeoffList");
       expect(component.modalParameters.label).toEqual("itemManager.takeoffListName");
       expect(component.modalParameters.placeholder).toEqual("itemManager.takeoffListName");
       expect(component.modalParameters.cancel).toEqual("cancel");
-      expect(component.modalParameters.submit).toEqual("itemManager.createTakeoffList");
+      expect(component.modalParameters.submit).toEqual("itemManager.addTakeoffList");
       expect(component.modalParameters.sender).toEqual(component);
 
     });

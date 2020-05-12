@@ -130,11 +130,6 @@ export class GrandTotalRowInfo {
         this.showAsFirstRow = showAsFirstRow;
     }
 
-    // jsonAble(): object {
-    //     return Transfer.jsonAble(this);//, ["viewInfo"]);
-    // }
-
-    
     toDto(): object
     {
         let dto: any = {};
@@ -225,9 +220,6 @@ export class GroupOverrideDescripOrName {
         this.fieldNameTestUnassigned = fieldNameTestUnassigned;
     }
 
-    // jsonAble(): object {
-    //     return Transfer.jsonAble(this);//, ["viewInfo"]);
-    // }
 }
 
 // something like a WinEst sort
@@ -304,28 +296,6 @@ export class ViewSortInfo implements SortInfo {
         this.grouping = dto.grouping || GroupMode.None;
         // TODO: more
     }    
-
-    // jsonAble(): object {
-    //     let skip = ["viewInfo"];
-    //     let temp: object = {};
-
-    //     Object.keys(this).forEach(k => {
-    //         if (skip.indexOf(k) < 0) {
-    //             let value = this[k];
-    //             let type = typeof value;
-
-    //             if (type === "string" || type === "number" || type === "boolean") {
-    //                 temp[k] = value;
-    //             } else if (k == "groupHeadDescripOrName" || k == "groupTailDescripOrName") {
-    //                 temp[k] = value;
-    //             } else if (k == "groupHeadOverrides" || k == "groupTailOverrides") {
-    //                 temp[k] = value;
-    //             }
-    //         }
-    //     });
-
-    //     return temp;
-    // }
 }
 
 
@@ -390,11 +360,6 @@ export class ViewConditionInfo implements ConditionInfo {
         // TODO: more?
     }    
     
-
-    // jsonAble(): object {
-    //     return Transfer.jsonAble(this, ["viewInfo"]);
-    // }
-
     static conditionsMatch(cond1: ViewConditionInfo, cond2: ViewConditionInfo): boolean {
         if (cond1.fieldName != cond2.fieldName)
             return false;
@@ -453,7 +418,7 @@ export class ViewInfo {
     id: string;
 
     name: string;
-    key: string; // possible way to identify certain kinds of views that we want to be able to find even if we can't find the name
+    key: string; // possible way to identify certain kinds of views that we want to be able to find independent of the name
     type: ViewInfoType;
     group: string;  // possible way for customer to organize into sets of views?  Could used a dotted or slash paths to for a hierarchy?
     readOnly: boolean;
@@ -501,40 +466,6 @@ export class ViewInfo {
 
         this.grandTotalRowInfo = grandTotalRowInfo;
     }
-
-    // jsonAble(): object {
-    //     const nameof = <T>(name: keyof T) => name;
-    //     let temp = { };
-    //     let skip: string[] = [];
-
-    //     Object.keys(this).forEach(k => {
-    //         if (skip.indexOf(k) < 0) {
-    //             let value = this[k];
-    //             let type = typeof value;
-
-    //             if (type === "string" || type === "number" || type === "boolean") {
-    //                 temp[k] = value;
-    //             }
-    //         }
-    //     });
-
-
-    //     let columns: object[] = [];
-    //     this.columns.forEach(column => columns.push(column.jsonAble()));
-    //     temp[nameof<ViewInfo>("columns")] = columns;
-
-    //     let sorts: object[] = [];
-    //     this.sorts.forEach(sort => sorts.push(sort.jsonAble()));
-    //     temp[nameof<ViewInfo>("sorts")] = sorts;
-
-    //     let conditions: object[] = [];
-    //     this.conditions.forEach(condition => conditions.push(condition.jsonAble()));
-    //     temp[nameof<ViewInfo>("conditions")] = conditions;
-
-    //     temp[nameof<ViewInfo>("grandTotalRowInfo")] = this.grandTotalRowInfo ? this.grandTotalRowInfo.jsonAble() : {};
- 
-    //     return temp;
-    // }
 
     toDto(): object
     {
@@ -845,9 +776,7 @@ export class ViewInfo {
 
         viewInfo.id = view.id;
         return viewInfo;
-    }
-
-    
+    }  
   }
 
 

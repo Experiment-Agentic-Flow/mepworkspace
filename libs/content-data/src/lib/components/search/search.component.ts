@@ -3,9 +3,9 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { LicenseFacade } from '@hcworkspace/persist';
-import { watch } from 'rxjs-watcher';
 import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+
 @Component({
   selector: 'mep-search',
   templateUrl: './search.component.html',
@@ -16,14 +16,14 @@ export class SearchComponent implements OnInit {
   @ViewChild('searchTermTextBox', { static: true }) searchTermTextBoxInstance: DxSelectBoxComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   manufacturers: [];
-  isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
+  isEUContent$ = this.contentDataStateService.isEUContent$;
   private alive = true;
   searchItemStatus: boolean;
 
   constructor(
     private contentDataService: ContentDataService,
     private facade: ContentDataFacade,
-    private licenseFacade: LicenseFacade
+    private contentDataStateService: StateService
   ) {}
 
   ngOnInit() {
@@ -91,6 +91,8 @@ export class SearchComponent implements OnInit {
     this.facade.cancelLoadItemDetails();
     this.facade.clearContentData();
     this.facade.clearSelectedId();
+    //page should be reset on clear or/and on search because dataSource is not reinitialized
+    this.contentDataService.resetPageOnSearch(true);
   }
 
   ngOnDestroy() {

@@ -18,10 +18,10 @@ export class PriceUpdateInformationBoxComponent {
   priceUpdateDate$ = combineLatest([
     this.applicationStateService.datePriceUpdateAvailable$,
     this.applicationStateService.luckinsDatePriceUpdateAvailable$,
-    this.applicationStateService.isUKLicense$
+    this.applicationStateService.isEUContent$
   ]).pipe(
-    map(([bdsDatePriceUpdateAvailable, luckinsDatePriceUpdateAvailable, isUKLicense]) => {
-      if (isUKLicense) {
+    map(([bdsDatePriceUpdateAvailable, luckinsDatePriceUpdateAvailable, isEUContent]) => {
+      if (isEUContent) {
         return luckinsDatePriceUpdateAvailable;
       } else {
         return bdsDatePriceUpdateAvailable;
@@ -32,10 +32,10 @@ export class PriceUpdateInformationBoxComponent {
   isPriceUpdateAvailable$ = combineLatest([
     this.applicationStateService.isPriceUpdateAvailable$,
     this.applicationStateService.isLuckinsPriceUpdateAvailable$,
-    this.applicationStateService.isUKLicense$
+    this.applicationStateService.isEUContent$
   ]).pipe(
-    map(([isBdsPriceUpdateAvailable, isLuckinsPriceUpdateAvailable, isUKLicense]) => {
-      if (isUKLicense) {
+    map(([isBdsPriceUpdateAvailable, isLuckinsPriceUpdateAvailable, isEUContent]) => {
+      if (isEUContent) {
         return isLuckinsPriceUpdateAvailable;
       } else {
         return isBdsPriceUpdateAvailable;

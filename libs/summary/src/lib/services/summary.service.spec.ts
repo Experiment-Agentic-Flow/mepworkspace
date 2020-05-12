@@ -53,7 +53,7 @@ describe('Summary Services', () => {
   describe('getSummary', () => {
     it('should call httpClient get with correct URL.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.summaryURI = 'http://summary.service';
+      config.summaryV2_URI = 'http://summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -67,7 +67,7 @@ describe('Summary Services', () => {
 
     it('should return an observable that emits the result.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.summaryURI = 'http://summary.service';
+      config.summaryV2_URI = 'http://summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -86,7 +86,7 @@ describe('Summary Services', () => {
   describe('putSummary', () => {
     it('should call httpClient get with correct URL.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.summaryURI = 'http://summary.service';
+      config.summaryV2_URI = 'http://summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -101,7 +101,7 @@ describe('Summary Services', () => {
 
     it('should return an observable that emits.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.summaryURI = 'http://summary.service';
+      config.summaryV2_URI = 'http://summary.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 

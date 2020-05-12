@@ -64,17 +64,11 @@ export class DefaultTwineViews {
     ];
 
     debugColumnFieldNames.forEach(fieldName => {
-      if (fieldName == EstimateItem.nameof("order")) {
-        let column = new ViewColumnInfo(fieldName, "Order", DataType.Number, 50, "right", "");
-        columns.push(column);
-      } else {
         let fieldInfo = this.findField(fieldName);
         if (fieldInfo) {
-          let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
-          columns.push(column);
+            let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
+            columns.push(column);
         }
-
-      }
     });
 
     fieldNames.forEach(fieldName => {
@@ -104,8 +98,8 @@ export class DefaultTwineViews {
     });
 
     // TODO: fix this in ViewTable, this is just temp
-    let orderSort = new ViewSortInfo(EstimateItem.typeId, EstimateItem.nameof("order"), "Order", DataType.Number, GroupMode.None);
-    sorts.push(orderSort);
+    //let orderSort = new ViewSortInfo(EstimateItem.typeId, EstimateItem.nameof("order"), "Takeoff Order", DataType.Number, GroupMode.None);
+    //sorts.push(orderSort);
 
     return sorts;
   }
@@ -168,7 +162,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code"),
+      //FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -182,7 +176,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionIsTrue = [
@@ -213,7 +207,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code"),
+      //FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -227,7 +221,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionIsTrue = [
@@ -259,13 +253,14 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code"),
+      //FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
+      
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
+      this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unit")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("conversion")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantity")),
       this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("rate")), // material price
@@ -275,7 +270,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionIsTrue = [
@@ -306,7 +301,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code"),
+      //FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -319,7 +314,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionIsTrue = [
@@ -445,7 +440,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code"),
+      FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -481,10 +476,17 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("total")
     ];
 
-    let sortFieldNames = [
-      // no sorts, only default Order sort will be applies
-      //this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      // FieldPath.nameof<EstimateItem>("code")
+      let sortFieldNames = [
+          // Takeoff view always sorts by the "order" field, which is usually the order items were
+          // added to the estimate.  Setting of the order field is something that
+          // should be handled by the service, with the correct order be return to the client after items are added,
+          // or delivered by SignalR or whatever tech we use..
+          // However, since we do not have a service that does these things, at the moment this is being handled on the client.
+          // BUT:  all views, every view, is always actually sorted by order at the very end.  That is to say
+          // the order field is a final sort in all cases.  This is actually enforced by the ViewTable if you specify
+          // the "orderFieldName", which we do.  So in fact, the Takeoff View has no sort specified here
+          // because it the order sort will happen already.
+        //EstimateItem.nameof("order")
     ];
 
     //let groupSort = this.createWbsSortWithHeadingTotals(keyWbsTypeCode);
@@ -543,8 +545,8 @@ export class DefaultTwineViews {
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
 
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unit")),
+      this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("conversion")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantity")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("rate")), // material price
@@ -600,7 +602,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code"),
+      FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -615,7 +617,7 @@ export class DefaultTwineViews {
 
     let sortFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      //  FieldPath.nameof<EstimateItem>("code")
+      FieldPath.nameof<EstimateItem>("code")
     ];
 
     let conditionZeroFieldNames = [
@@ -660,8 +662,8 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("total")
     ];
 
-    let sortFieldNames = [
-      //this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
+      let sortFieldNames = [
+      // this is the final sort, after we generat the hierachical sort
       FieldPath.nameof<EstimateItem>("code")
     ];
 
@@ -750,7 +752,7 @@ export class DefaultTwineViews {
     // view = this.createTotalsByHierachyView();
     // if (view)
     //     this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
-  }
+    }
 
 
 }

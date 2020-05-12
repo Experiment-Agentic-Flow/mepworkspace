@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
-import { EstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../../estimate-items/models/dto/estimate-item';
+import { JsonPatch } from '../../CrudService';
 
 export enum EstimateItemsActionTypes {
   SelectEstimateItems = '[EstimateItems] Select Estimate Items',
@@ -12,7 +13,10 @@ export enum EstimateItemsActionTypes {
   AddEstimateItemError = '[EstimateItem] Add Estimate Item Error',
   DeleteEstimateItem = '[EstimateItem] Delete Estimate Item',
   EstimateItemDeleted = '[EstimateItem] Estimate Item Deleted',
-  DeleteEstimateItemError = '[EstimateItem] Delete Estimate Item Error'
+  DeleteEstimateItemError = '[EstimateItem] Delete Estimate Item Error',
+  UpdateEstimateItem = '[EstimateItem] Update Estimate Item',
+  EstimateItemUpdated = '[EstimateItem] Estimate Item Updated',
+  UpdateEstimateItemError = '[EstimateItem] Update Estimate Item Error'
 }
 
 export class SelectEstimateItems implements Action {
@@ -32,7 +36,7 @@ export class SelectEstimateItemsError implements Action {
 
 export class AddEstimateItem implements Action {
   readonly type = EstimateItemsActionTypes.AddEstimateItem;
-  constructor(public payload: EstimateItemDto) { }
+  constructor(public payload: MEPAuditViewEstimateItemDto) { }
 }
 
 export class EstimateItemAdded implements Action {
@@ -69,6 +73,20 @@ export class DeleteEstimateItemError implements Action {
   constructor(public payload: any) { }
 }
 
+export class UpdateEstimateItem implements Action {
+  readonly type = EstimateItemsActionTypes.UpdateEstimateItem;
+  constructor(public id: string, public patch: JsonPatch) {}
+}
+
+export class EstimateItemUpdateError implements Action {
+  readonly type = EstimateItemsActionTypes.UpdateEstimateItemError;
+  constructor(public payload: any) {}
+}
+
+export class EstimateItemUpdated implements Action {
+  readonly type = EstimateItemsActionTypes.EstimateItemUpdated;
+}
+
 export type EstimateItemsAction = 
 SelectEstimateItems | 
 EstimateItemsSelected | 
@@ -79,7 +97,10 @@ AddEstimateItemError |
 ClearEstimateItemsState |
 DeleteEstimateItem |
 EstimateItemDeleted |
-DeleteEstimateItemError;
+DeleteEstimateItemError |
+UpdateEstimateItem |
+EstimateItemUpdated |
+EstimateItemUpdateError;
 
 export const fromEstimateItemsActions = {
   SelectEstimateItems,
@@ -91,5 +112,8 @@ export const fromEstimateItemsActions = {
   ClearEstimateItemsState,
   DeleteEstimateItem,
   EstimateItemDeleted,
-  DeleteEstimateItemError
+  DeleteEstimateItemError,
+  UpdateEstimateItem,
+  EstimateItemUpdated,
+  EstimateItemUpdateError
 };

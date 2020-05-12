@@ -149,7 +149,13 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   }
 
   onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
+    if(this.visibleItems.indexOf(item)==0 && event.keyCode=== Key.Up){
+      let innerElement= document.getElementById('system-views');
+        if(innerElement) { innerElement.focus();}
+    }
+    else{
     super.onKeyUp(event, item);
+    }
   }
 
   onFocusOut() {
@@ -223,6 +229,15 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     event.stopPropagation();
   }
 
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode === Key.Down) {
+      if(!this.isExpanded){
+        let innerElement= document.getElementById('system-views');
+        if(innerElement) { innerElement.focus(); }
+      }
+    }
+  }
+  
   private  _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;

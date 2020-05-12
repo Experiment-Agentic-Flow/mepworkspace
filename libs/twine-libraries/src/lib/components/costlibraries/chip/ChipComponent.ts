@@ -132,16 +132,17 @@ export class InputChipItem extends ChipItem {
     this.textInput.validatorKey = () => this.validateNameKey();
   }
 
-  validateNameBlur(): boolean {
-    //return !this.textInput.hasError;
-    if (!this.textInput.hasValue || this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'chipNameCannotBeBlank';
-      return false;
-    }
-    if (this.textInput.hasError) return false;
+  // Uncomment it when needed
+  // validateNameBlur(): boolean {
+  //   //return !this.textInput.hasError;
+  //   if (!this.textInput.hasValue || this.textInput.value.trim() == '') {
+  //     this.textInput.errorCode = 'chipNameCannotBeBlank';
+  //     return false;
+  //   }
+  //   if (this.textInput.hasError) return false;
 
-    return true;
-  }
+  //   return true;
+  // }
 
   validateNameKey(): boolean {
     const ml = (this.config as InputChipConfig).maxLength;

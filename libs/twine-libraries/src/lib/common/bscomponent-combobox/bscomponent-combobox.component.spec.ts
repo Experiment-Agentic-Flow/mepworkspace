@@ -59,4 +59,20 @@ describe('BscomponentComboboxComponent', () => {
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
   });
+  
+  it('Should expend the inner view drop down on down arrow',()=>{
+    component.isExpanded=false;
+    let element=document.getElementById('system-views')
+    component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(element.focus).toBeTruthy();
+  })
+
+  it('Should shift focus on key up and down',()=>{
+    component.onTabSelectItem({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+    
+    component.onTabSelectItem({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+    let element=document.getElementById('system-views');
+    expect(element.focus).toBeTruthy();
+  })
 });
