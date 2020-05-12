@@ -9,6 +9,7 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
+  "ok": "Ok",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -63,7 +64,9 @@
     "contractManagementTransfer": "Contract Management transfer",
     "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
     "statusLabel": "Status",
-    "WonTransferred": "Won (transferred)"
+    "WonTransferred": "Won (transferred)",
+    "finalPricingNotification1": "But first, please complete the ",
+    "finalPricingNotification2": "Final Pricing section."
   },
   "menu": {
     "drawings": "Drawings",
@@ -169,7 +172,7 @@
       "noVendor": "No vendor",
       "noQuoteRequest": "No quote request",
       "sendForQuote": "Send for quote",
-      "additionalAttachments" : "Additional Attachments",
+      "additionalAttachments": "Additional Attachments",
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
@@ -557,16 +560,20 @@
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
+    "addNewTakeoffList": "Add New Takeoff List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
+    "editTakeoffList": "Edit Takeoff List",
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
+    "editTakeoffListName": "Edit Takeoff List Name",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
     "itemListName": "Item List Name",
     "addFolder": "Add Folder",
     "addItemList": "Add Item List",
+    "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
@@ -591,12 +598,15 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1" : "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
-    "trialExpiredLn2" : "You may need to disable pop-up blocker to see the request new license tab."
+    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
   },
   "customer": {
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",
     "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }

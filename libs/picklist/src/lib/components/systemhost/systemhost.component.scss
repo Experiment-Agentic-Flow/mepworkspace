@@ -220,7 +220,8 @@ button:disabled {
   justify-content: flex-end;
 
   & .dx-button {
-    width: 172px;
+    min-width: 172px;
+    max-width: 200px;
   }
 
   & #btnCancelSystem {
