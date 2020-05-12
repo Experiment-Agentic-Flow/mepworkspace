@@ -596,24 +596,20 @@ describe('Product Selector Advanced ', async () => {
       expect(await page.getNoSelectionText()).toBe(noSelectTextForValve);
     });
 
-    fit('Test if the correct properties show on the detail part after clicking on a valve', async () => {
+    it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
       const firstGridElement = page.getElementFromGridContainer().get(0);
-      const alert = page.getAlert();
+      await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
-      await browserWaitHelper.verifyElementPresence(alert);
-      // await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
-
-      // await firstGridElement.click();
-      // await browser.driver.sleep(sleepTime * 2);
-      // const index = await page.getLabelsFromDetailArea().count();
-      // for (let i = 0; i < index; i++) {
-      //   const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
-      //   await browserWaitHelper.verifyElementTextPresence(
-      //     labelsFromDetailArea,
-      //     valveProperties[i]
-      //   );
-      //   await browser.driver.sleep(sleepTime * 2);
-      // }
+      await firstGridElement.click();
+      await browser.driver.sleep(sleepTime);
+      const index = await page.getLabelsFromDetailArea().count();
+      for (let i = 0; i < index; i++) {
+        const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
+        await browserWaitHelper.verifyElementTextPresence(
+          labelsFromDetailArea,
+          valveProperties[i]
+        );
+      }
     });
 
     it('Test if Type from available area matches the one from the detail area', async () => {
