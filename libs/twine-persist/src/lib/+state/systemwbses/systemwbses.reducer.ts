@@ -1,5 +1,5 @@
 import { SystemwbsesAction, SystemwbsesActionTypes } from './systemwbses.actions';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
 
@@ -40,7 +40,7 @@ export interface WbsEntity {
   workBreakDownTypeId: string;
   lastModified: Date;
   lastModifiedBy: string;
-  cretaedBy: string;
+  createdBy: string;
   created: Date;
 }
 
@@ -172,6 +172,13 @@ export function systemwbsesReducer(
       state = {
         ...state,
         updated: undefined
+      }
+      break;
+    }
+
+    case SystemwbsesActionTypes.ClearSystemwbsesState: {
+      state = {
+        ...initialSystemWbsesState
       }
       break;
     }

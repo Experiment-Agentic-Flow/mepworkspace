@@ -56,3 +56,37 @@ export interface FinalPricingPayloadModel
         adjustment: number;
         total: number;
     }
+
+    export interface FinalPricingAdjustmentRequest
+    {
+        estimateId: string;
+        subtotal: number;
+        adjustment: number;
+        projectTax: number;
+        projectMarkup: number;
+        projectOverhead: number;
+        materialTotal: number;
+        laborTotal: number;
+        adjustableTotalOne: number;
+        adjustableTotalTwo: number;
+    }
+
+
+    export interface FinalPricingAdjustmentResponse
+    {
+        adjustment: number;
+        subtotal: number;
+        total: number;
+        projectTotal: number;
+    }
+
+    export interface FinalPricingTOMmodel
+    {
+        tax: number;
+        overhead: number;
+        markup: number;
+        total: number;
+        projectTotal: number;
+    }
+
+

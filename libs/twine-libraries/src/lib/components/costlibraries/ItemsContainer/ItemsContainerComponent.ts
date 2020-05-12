@@ -1,27 +1,27 @@
 import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked } from "@angular/core"
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { WbsTypeVM as WbsType, WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+// import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostCenter, CostCenter as CostCenterVM } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
+import { WbsType, WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
+import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
 import { LocalizationManager } from "../../../common/localization/LocalizationManager"
 import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { CostLibraryItemService } from '@hcworkspace/twine-persist';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { CostDto } from "apps/twineui/src/app/dto/cost";
+import { JsonPatch } from '@hcworkspace/twine-persist';
+import { CostDto } from "@hcworkspace/twine-persist";
 import { nameof } from "../../../utils/nameof";
 import { TwineCommon } from "../../../utils/common/common";
-import { ItemFieldNames } from "apps/twineui/src/app/dto/item";
+import { ItemFieldNames } from "@hcworkspace/twine-persist";
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -504,7 +504,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
             itemRow.addCostCenterToShow(costCenter);
             itemRow.loadItemRowCostItems();
             itemRow.loadItemRowGrandCostItems();
-        },
+            },
             error => {
                 // TODO: show error state
                 console.log("error updating cost " + error);
@@ -514,6 +514,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     public costCenterRenamed(costCenter: CostCenter, oldName: string) {
         this.itemRows.forEach(itemRow => {
             this.costCenterRenameInItem(itemRow, costCenter, oldName);
+            this.updateCostCenterForCostGrandRows(itemRow, costCenter, true);
         });
     }
 
@@ -522,50 +523,25 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         const newName = costCenter.name;
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
-        const patch = new JsonPatch();
-
+        
         // figure out which cost types are in use for this item
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
             if (!costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
-
-        // create patches for each rename - dictionary keys are not renamable, so
-        // we create a new entry using the old one and delete the old one
+        
         costTypesInUse.forEach(costType => {
-            const costKey = FieldUtils.composeCostKey(costType, oldName);
-            const costs = itemRow.item.costs[costKey];
-            if (costs) {
-                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-                const costPathNew = FieldUtils.composeCostPath(costType, newName);
-                //const costsDto = costs.toDto();
-                //patch.remove(costPathOld);            
-                //patch.add(costPathNew, costsDto);
+            const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+            const costKeyNew = FieldUtils.composeCostKey(costType, newName);
 
-                //TODO test this
-                patch.move(costPathNew, costPathOld);
-            }
+            // move the data in the viewmodels
+            itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+            delete (itemRow.item.costs[costKeyOld]);
         });
 
-        // send all the updates in one go.  The service should return success when it has saved everything successfully
-        this.itemService.update(item.id, patch).subscribe(nullReturned => {
-            costTypesInUse.forEach(costType => {
-                const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
-                const costKeyNew = FieldUtils.composeCostKey(costType, newName);
-
-                // move the data in the viewmodels
-                itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
-                delete (itemRow.item.costs[costKeyOld]);
-            });
-
-            itemRow.loadItemRowCostItems();
-            itemRow.loadItemRowGrandCostItems();
-        },
-            error => {
-                // TODO: show error state
-                console.log("error updating cost " + error);
-            });
+        itemRow.loadItemRowCostItems();
+        itemRow.loadItemRowGrandCostItems();
     }
 
     public costCenterDeleted(name: string) {
@@ -646,14 +622,27 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
         this.itemRows.forEach(itemRow => {
             this.costCenterSwitchInItem(itemRow, costCenter, oldName);
-            Object.keys(itemRow.item.costs).forEach(key => {
-                itemRow.costItemUpdatedSubject.next({ item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId });
-            });
+            this.updateCostCenterForCostGrandRows(itemRow, costCenter, false);
+        });
+    }
 
-            itemRow.grandCostItems.forEach(gci => {
+    private updateCostCenterForCostGrandRows(itemRow: ItemRow, costCenter: CostCenterVM, rename: boolean) {
+        Object.keys(itemRow.item.costs).forEach(key => {
+            if (!rename) {
+                itemRow.costItemUpdatedSubject.next({ item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId });
+            } else {
+                let tokens = FieldUtils.splitCostKey(key);
+                if (tokens.length > 1 && tokens[1] === costCenter.name) {
+                    itemRow.costItemUpdatedSubject.next({ item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId });
+                }
+            }
+        });
+
+        itemRow.grandCostItems.forEach(gci => {
+            if (!rename || (rename && gci.costCenter.id == costCenter.id)) {
                 gci.costCenter = costCenter;
                 itemRow.grandCostItemUpdatedSubject.next({ item: gci, fieldName: Item.KeyCostCenterId });
-            });
+            }
         });
     }
 

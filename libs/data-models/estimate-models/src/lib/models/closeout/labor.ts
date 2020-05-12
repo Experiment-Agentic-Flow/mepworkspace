@@ -1,3 +1,5 @@
+import { BreakdownPayloadModel } from "./breakdown";
+
  
 
     export enum LaborRateType {
@@ -114,4 +116,11 @@
           Object.assign(this, indirecLaborcrewItem);
       
         }
+      }
+
+      export interface AllLaborPayloadModel
+      {
+  
+          labor: LaborPayloadModel;
+          breakdown: BreakdownPayloadModel;
       }

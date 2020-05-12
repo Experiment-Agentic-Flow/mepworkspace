@@ -28,31 +28,23 @@ import { Route } from '@angular/router';
 import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
-import { WbsCreateComponent } from './components/costlibraries/wbs-create/wbs-create.component';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
-import { WbsComponent } from './containers/wbs/wbs.component';
-import { WbsItemsContainerComponent } from './components/wbses/wbs-items-container/wbs-items-container.component';
-import { WbsItemRowComponent } from './components/wbses/wbs-item-row/wbs-item-row.component';
-import { WbsSettingsComponent } from './components/wbses/wbs-settings/wbs-settings.component';
-import { WbsSettingsLevelComponent } from './components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { UnitComponent } from './containers/units/unit.component';
-import { UnitRowContainerComponent } from './components/units/unit-row-container/unit-row-container.component';
-import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/unit-row-expanded.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from './utils/modal-url-service';
+import { TwineFeatureGuard } from '../../../../apps/twineui/src/app/services/twine-feature.guard';
+import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
+
+const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
 export const librariesRoutes: Route[] = [
-  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard] },
-  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard] },
-  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: LibrariesComponent, canActivate: [...authGuards] },
+  { path: 'cost', component: LibrariesComponent, canActivate:  [...authGuards] },
+  { path: 'costs/create', component: CreateComponent, canActivate:  [...authGuards] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate:  [...authGuards] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate:  [...authGuards] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate:  [...authGuards] },
+  { path: 'units', component: LibrariesComponent, canActivate:  [...authGuards] },
 ];
 
 @NgModule({
@@ -85,21 +77,12 @@ export const librariesRoutes: Route[] = [
     LibrariesComponent,
     SystemlevelTablesComponent,
     ViewCostLibrariesComponent,
-    WbsCreateComponent,
-    WbsRowComponent,
-    WbsComponent,
-    WbsItemsContainerComponent,
-    WbsItemRowComponent,
-    WbsSettingsComponent,
-    WbsSettingsLevelComponent,
-    UnitComponent,
-    UnitRowContainerComponent,
-    UnitRowExpandedComponent
+    WbsRowComponent
   ],
   providers: [CreateComponent]
 })
 export class TwineLibrariesModule {
   constructor(modalUrlService: ModalUrlService) {
-    modalUrlService.register(["libraries/costs/create", "libraries/wbs/create"]);
+    modalUrlService.register(["libraries/costs/create"]);
   }
 }

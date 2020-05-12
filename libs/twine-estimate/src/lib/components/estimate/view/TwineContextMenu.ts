@@ -1,11 +1,12 @@
-﻿import { format } from "@grapecity/wijmo"
-import { Menu } from "@grapecity/wijmo.input"
-import { CellType, HitTestInfo } from "@grapecity/wijmo.grid"
-import { UiCommand } from "libs/twine-libraries/src/lib/common/ui-commands/UiCommand"
-import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
-import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
-import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
-import { Key } from '@grapecity/wijmo'
+﻿import { format } from "@grapecity/wijmo";
+import { Menu } from "@grapecity/wijmo.input";
+import { CellType, HitTestInfo } from "@grapecity/wijmo.grid";
+//import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
+import { Key } from '@grapecity/wijmo';
+import { UiCommand, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
+
+import { FlexGridUpdatableWrapper } from '../spreadsheet/view/FlexGridUpdatableWrapper';
+
 
 export class EstimateItemsCommandNames {
     static get InsertColumnLeft(): string { return "estimateItems.InsertColumnLeft"; }
@@ -89,6 +90,8 @@ export class TwineContextMenu {
     private menu: Menu;
     public gridWrapper: FlexGridUpdatableWrapper;
 
+    filter: (commandName: ContextMenuCommand) => boolean;
+
     constructor(
         private _commandRouter: CommandRouter,
         private _commandInfo: CommandInfo) {
@@ -135,11 +138,6 @@ export class TwineContextMenu {
         gridWrapper.grid.hostElement.addEventListener("contextmenu", (e: MouseEvent) => {
             this.hittest = gridWrapper.grid.hitTest(e); // Store it for later use
 
-            if (this.hittest.col === 0) {
-                this.menu.hide();
-                return;
-            }
-
             if (this.hittest.cellType & CellType.Cell) {
                 console.log(format('contextmenu: Cell {row}, {col}, Type={cellType}', this.hittest));
             }
@@ -156,11 +154,11 @@ export class TwineContextMenu {
 
             // apply a filter to show/hide items depending on the cell type
             this.menu.collectionView.filter = (item: ContextMenuCommand) => {
-                return item.visible && (this._commandRouter.filter == undefined || this._commandRouter.filter(this.hittest.col, item));
+                return item.visible && (this.filter == undefined || this.filter(item));
             }
 
 
-            if (this.menu.collectionView.items.length === 0) {
+            if (!this.menu.collectionView.items || this.menu.collectionView.items.length === 0) {
                 this.menu.hide();
             }
         });

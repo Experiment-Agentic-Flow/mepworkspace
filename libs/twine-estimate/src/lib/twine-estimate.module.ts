@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries'
+import { TwineCommonModule, CostLibraryWithCostCenterResolverService, UserAppDataResolverService } from '@hcworkspace/twine-libraries'
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
@@ -15,7 +15,7 @@ import { EstimateWbsItemContainerComponent } from './components/add-estimate-ite
 import { EstimateClItemRowComponent } from './components/add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
+import { ModalUrlService } from '@hcworkspace/twine-libraries';
 import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
 // import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
@@ -23,11 +23,25 @@ import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { InsertColumnComponent } from './components/estimate/insert-column/insert-column.component';
+import { FieldListComponent } from './components/estimate/field-list/field-list.component';
+import { SystemWbsesResolverService } from '@hcworkspace/work-breakdown-structures';
+import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.guard';
+import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
+import { SearchPipe } from './components/estimate/pipes/search.pipe';
+
+const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
 export const estimatingRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard] },
-  { path: 'create', component: CreateEstimateComponent, canActivate: [MepAuthGuard] },
-  { path: ':estimateId', component: EstimateComponent, canActivate: [MepAuthGuard] }
+    { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
+    { path: 'create', component: CreateEstimateComponent, canActivate: [...authGuards] },
+    {
+      path: ':estimateId', component: EstimateComponent, canActivate: [...authGuards], resolve: {
+      costLibrariesWithCostCenters: CostLibraryWithCostCenterResolverService,
+      userAppData: UserAppDataResolverService,
+      systemWbses: SystemWbsesResolverService
+    }
+  }
 ];
 
 @NgModule({
@@ -50,7 +64,10 @@ export const estimatingRoutes: Route[] = [
     EstimateWbsItemRowComponent,
     EstimateWbsItemContainerComponent,
     EstimateClItemRowComponent,
-    TakeoffItemsComponent
+    TakeoffItemsComponent,
+    InsertColumnComponent,
+    FieldListComponent,
+    SearchPipe
     // SpreadsheetComponent
   ]
 })

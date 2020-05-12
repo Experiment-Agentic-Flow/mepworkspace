@@ -1,0 +1,23 @@
+@import '../../../styles.scss';
+
+.takeoff-lists-view-container {
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  padding: 32px;
+  height: 100%;
+}
+
+.heading {
+  color: $col_trimble_gray;
+  font-family: $primary-font;
+  font-size: 12px;
+  line-height: 17px;
+  margin-bottom: 5px;
+}
+
+.list-icon {
+  background: url("apps/hcui/src/assets/images/takeoffListManagement.svg") no-repeat;
+  height: 24px;
+  width: 24px;
+}

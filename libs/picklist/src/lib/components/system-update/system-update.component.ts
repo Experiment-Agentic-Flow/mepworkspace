@@ -3,6 +3,7 @@ import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } f
 import { custom } from 'devextreme/ui/dialog';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-system-update',
@@ -29,6 +30,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   initialModel: SystemSetupViewModel;
   numAdded: number = 0;
   invalidValidationGroup = null;
+  isCancelInProgress = false; // ensure save button not available until cancel operation completes
 
   // Reused filtered lists (by schedule/job item)
   get itemLists(): PickListSetupViewModel[] {
@@ -39,7 +41,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     return this.systemForEstimate.pickLists.filter(x => x.jobItem);
   };
 
-  constructor(private aptrinsicService: AptrinsicService) {
+  constructor(private aptrinsicService: AptrinsicService, private translation: TranslocoService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
@@ -114,11 +116,11 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     this.isHovering = true;
     this.scrolledRemoveBtn = false;
     this.systemForEstimate = this.initialModel;
+    this.isCancelInProgress = true;
 
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
-    this.cancelUpdate.emit(null);
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
+    this.cancelUpdate.emit(this.synchronizeTrackPicklists);
   }
 
   addMaterial(event) {
@@ -146,15 +148,15 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
   removeSystemForEstimate() {
     const result = custom({
-      title: "Remove System",
-      message: "Are you sure you want to remove this system?",
+      title: this.translation.translate('systems.removeSystemTitle'),
+      message: this.translation.translate('systems.removeSystemQuestion'),
       buttons: [{
-        text: "Cancel",
+        text: this.translation.translate('cancel'),
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Remove",
+        text: this.translation.translate('remove'),
         elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;
@@ -215,5 +217,11 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     }
 
     this.moveScheduleItems.emit(this.systemForEstimate);
+  }
+
+  // Callback to use after things like onCancel retreives system/picklist values
+  synchronizeTrackPicklists = (isCancelInProgress) => {
+    this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
+    if (isCancelInProgress === false) { this.isCancelInProgress = isCancelInProgress; }
   }
 }

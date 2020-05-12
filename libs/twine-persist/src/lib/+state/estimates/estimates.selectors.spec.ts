@@ -1,6 +1,6 @@
-import { EstimateError } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { EstimateDto } from 'apps/twineui/src/app/dto/estimate';
+import { MEPEstimateDto } from '../../estimates/models/dto/estimate';
+import { EstimateError } from '../../models/model';
 
 describe('Estimates Selectors', () => {
 
@@ -14,7 +14,7 @@ describe('Estimates Selectors', () => {
     modifiedDate: Date = undefined,
     customPayload: string = '',
     isDeleted: boolean = true
-  ): EstimateDto => ({
+  ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
     estimatorName,

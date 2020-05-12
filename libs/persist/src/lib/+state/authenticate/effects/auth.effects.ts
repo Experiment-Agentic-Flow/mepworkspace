@@ -32,7 +32,7 @@ export class AuthEffects {
   getSession$ = this.dataPersistence.pessimisticUpdate(AuthActionTypes.GetSession, {
     run: (action: GetSession, state: any) => {
       const authState = { ...state[AUTH_FEATURE_KEY] };
-      return this.credentialSerivce.isSessionValid(authState.accessToken).pipe(map(data => {
+      return this.credentialSerivce.isSessionValid().pipe(map(data => {
         return new SessionAcquired();
       }));
     },
@@ -56,13 +56,12 @@ export class AuthEffects {
       // don't have sign up date
       // userFields.plan = licenseState.license.productSku;
       userFields.subscriptionId = licenseState.license.productSku;
-      userFields.regionName = customerState.companySettings.region;
+      userFields.RegionNameCustom = customerState.companySettings.region;
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;
       accountFields.name = customerState.customer.accountName;
       accountFields.Program = customerState.customer.sku;
-      accountFields.regionName = customerState.companySettings.region;
 
       this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
     },

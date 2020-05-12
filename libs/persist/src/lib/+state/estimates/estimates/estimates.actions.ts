@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel, DrawingView } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, DuplicateEstimateViewModel, DrawingView, UniqueTakeoffs, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 
 
 export enum EstimatesActionTypes {
@@ -35,9 +35,16 @@ export enum EstimatesActionTypes {
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
   FetchThumbNails = "[Estimates]  FetchThumbNails",
   ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
+  LoadUniqueLuckinsTakeoffItems = "[Estimates] Load Unique Luckins Takeoff Items",
+  UniqueLuckinsTakeoffItemsLoaded = "[Estimates] Unique Luckins Takeoff Items Loaded",
+  AddNewLuckinsTakeoffItem = "[Estimates] Add New Luckins Takeoff Item",
+  NewLuckinsTakeoffItemAdded = "[Estimates] New Luckins Takeoff Item Added",
   TransferWonEstimate = "[Estimates] TransferWonEstimate",
   EstimateTransferError = "[Estimates] EstimateTransferError",
-  ReloadEstimate = "[Estimates] ReloadEstimate"
+  ReloadEstimate = "[Estimates] ReloadEstimate",
+  EditEstimateStatus = "[Estimates] EditEstimateStatus",
+  LoadEstimateFinalPricing = '[Estimates] Load Estimate Final Pricing',
+  EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded'
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -56,6 +63,21 @@ export class FetchThumbNails implements Action {
 export class ThumbNailsLoaded implements Action {
   readonly type = EstimatesActionTypes.ThumbNailsLoaded;
   constructor(public payload: DrawingView[]) { }
+}
+
+export class LoadUniqueLuckinsTakeoffItems implements Action {
+  readonly type = EstimatesActionTypes.LoadUniqueLuckinsTakeoffItems;
+  constructor(public estimateId: string) { }
+}
+
+export class UniqueLuckinsTakeoffItemsLoaded implements Action {
+  readonly type = EstimatesActionTypes.UniqueLuckinsTakeoffItemsLoaded;
+  constructor(public uniqueLuckinsTakeoffItems: UniqueTakeoffs[]) { }
+}
+
+export class AddNewLuckinsTakeoffItem implements Action {
+  readonly type = EstimatesActionTypes.AddNewLuckinsTakeoffItem;
+  constructor(public takeoffItem: UniqueTakeoffs) { }
 }
 
 export class EstimateLaborUpdated implements Action {
@@ -180,14 +202,19 @@ export class SelectPhysicalDrawing implements Action {
   constructor(public drawingId: string) {}
 }
 
+export class NewLuckinsTakeoffItemAdded implements Action {
+  readonly type = EstimatesActionTypes.NewLuckinsTakeoffItemAdded;
+  constructor(public takeoffItem: UniqueTakeoffs) {}
+}
+
 export class TransferWonEstimate implements Action {
   readonly type = EstimatesActionTypes.TransferWonEstimate;
-  constructor(public estimateId: string) {}
+  constructor(public estimate: Estimate, public previousStatus: estimateStatus) {}
 }
 
 export class EstimateTransferError implements Action {
   readonly type = EstimatesActionTypes.EstimateTransferError;
-  constructor(public payload: any, public estimateId: string) {}
+  constructor(public payload: any, public estimate: Estimate) {}
 }
 
 export class ReloadEstimate implements Action {
@@ -195,6 +222,20 @@ export class ReloadEstimate implements Action {
   constructor(public estimate: Estimate) {}
 }
 
+export class EditEstimateStatus implements Action {
+  readonly type = EstimatesActionTypes.EditEstimateStatus;
+  constructor(public payload: Estimate) { }
+}
+
+export class LoadEstimateFinalPricing implements Action {
+  readonly type = EstimatesActionTypes.LoadEstimateFinalPricing;
+  constructor(public payload: any) { }
+}
+
+export class EstimateFinalPricingLoaded implements Action {
+  readonly type = EstimatesActionTypes.EstimateFinalPricingLoaded;
+  constructor(public payload: boolean, public estimateId: any) { }
+}
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -223,10 +264,16 @@ export type EstimatesAction =
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
+  | LoadUniqueLuckinsTakeoffItems
+  | UniqueLuckinsTakeoffItemsLoaded
+  | AddNewLuckinsTakeoffItem
+  | NewLuckinsTakeoffItemAdded
   | TransferWonEstimate
   | EstimateTransferError
   | ReloadEstimate
-  ;
+  | EditEstimateStatus
+  | LoadEstimateFinalPricing
+  | EstimateFinalPricingLoaded;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -255,7 +302,14 @@ export const fromEstimatesActions = {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
+  LoadUniqueLuckinsTakeoffItems,
+  UniqueLuckinsTakeoffItemsLoaded,
+  AddNewLuckinsTakeoffItem,
+  NewLuckinsTakeoffItemAdded,
   TransferWonEstimate,
   EstimateTransferError,
-  ReloadEstimate
+  ReloadEstimate,
+  EditEstimateStatus,
+  LoadEstimateFinalPricing,
+  EstimateFinalPricingLoaded
 };

@@ -6,12 +6,14 @@ import { StateService } from '@hcworkspace/content-data';
 
 @Injectable({ providedIn: 'root' })
 export class ContentDataStateService extends StateService {
-  
+
   isUkLicense$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
+    this.isEUContent$ = licenseFacade.isEUContent$;
   }
 
 }

@@ -20,7 +20,6 @@ describe("Validate the difference between Takeoff View and All Details View", ()
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
-    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.addSampleCostLibraryItemsToEstimateGrid(1);
     await estimateGridPage.pushAddedItemsToTheTakeoffOrderList();
   });
@@ -44,14 +43,14 @@ describe("Validate the difference between Takeoff View and All Details View", ()
   it("Test03 - User should be allowed to change the view", async () => {
     await estimateGridPage.clickAvailableViewsCombobox();
     await estimateGridPage.selectAnyOfTheSystemViewsFromAvailableViewsComboboxList(1);
-    expect(await estimateGridPage.getAvailableViewsComboboxSelectedValue()).toBe(jsonEstimateGridData.availableViews.systemViews[1])
+    expect(await estimateGridPage.getAvailableViewsComboboxSelectedValue()).toBe(jsonEstimateGridData.availableViews.twineViews[1])
   });
 
   it("Test04 - User should be allowed to add items to the estimate grid irrespective of the view in which the user is currently in", async () => {
     await estimateGridPage.addSampleCostLibraryItemsToEstimateGrid(4);
     await estimateGridPage.pushAddedItemsToTheTakeoffOrderList();
     await estimateGridPage.getListOfItemDescriptionFromEstGrid();
-    const arrLength = EstimateGridGlobals.listOfItemDescriptionEstGrid.length;
+    const arrLength = await EstimateGridGlobals.listOfItemDescriptionEstGrid.length;
     expect(await EstimateGridGlobals.listOfItemDescriptionEstGrid[arrLength - 1]).toBe(EstimateGridGlobals.listOfTakeoffItemDescription[0]);
   });
 

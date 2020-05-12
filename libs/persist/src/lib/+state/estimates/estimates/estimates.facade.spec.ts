@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -22,8 +22,9 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, Estimate, draft, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, draft, UniqueTakeoffs, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
+import { StateService } from '../../../application-services/state.service';
 
 
 interface TestSchema {
@@ -58,7 +59,8 @@ describe('EstimatesFacade', () => {
           currency: null,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: true
     });
   });
 
@@ -67,6 +69,12 @@ describe('EstimatesFacade', () => {
       get allLogs$() {return;},
       loadUserLogs() {},
       saveLog(op, msg) {}
+    }
+
+    const stateServiceStub: StateService = <any>{
+      getFinalPricing: () => {},
+      createLuckinsCustomer: () => {},
+      createContractManagementDb: () => {}
     }
 
     beforeEach(() => {
@@ -80,7 +88,8 @@ describe('EstimatesFacade', () => {
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
           { provide: PersistConfigService, useValue: {} },
-          { provide: LogsFacade, useFactory: () => logsFacade }
+          { provide: LogsFacade, useFactory: () => logsFacade },
+          { provide: StateService, useFactory: () => stateServiceStub },
         ]
       })
       class CustomFeatureModule { }
@@ -298,10 +307,33 @@ describe('EstimatesFacade', () => {
       expect(emits).toEqual([Currency.USD]);
     });
 
+    it('loadUniqueLuckinsTakeoffItems should dispatch a LoadUniqueLuckinsTakeoffItems action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.loadUniqueLuckinsTakeoffItems('123');
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(LoadUniqueLuckinsTakeoffItems));
+    });
+
+    it('addUniqueLuckinsTakeoffItem should dispatch a AddNewLuckinsTakeoffItem action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+      const newItem: UniqueTakeoffs = {
+        fittingEntryId: '123',
+        unitPrice: 2,
+        unitLabor: 1
+      };
+
+      facade.addUniqueLuckinsTakeoffItem(newItem);
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(AddNewLuckinsTakeoffItem));
+    });
+
     it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.transferWonEstimate('estimateId');
+      facade.transferWonEstimate(<any>{ id: 'estimateId', status: 'Won' }, 'Pending');
 
       const action = dispatchSpy.calls.first().args[0];
 
@@ -334,6 +366,44 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits[0]).toEqual('Draft');
+    });
+
+    it('editEstimateStatus should dispatch a EditEstimateStatus action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.editEstimateStatus(<any>{ id: 'estimateId' });
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(EditEstimateStatus));
+    });
+
+    it('loadEstimateFinalPricing should dispatch a LoadEstimateFinalPricing action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.loadEstimateFinalPricing('estimateId');
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(LoadEstimateFinalPricing));
+    });
+
+    it('isFinalPricingLoaded$ should return the value for the specified estimate id', () => {
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === estimatesQuery.getIsFinalPricingLoaded) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+      const emits = [];
+
+      subject.isFinalPricingLoaded$.subscribe(result => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(true);
     });
   });
 });

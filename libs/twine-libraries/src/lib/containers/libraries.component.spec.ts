@@ -15,11 +15,36 @@ import { ViewCostLibrariesComponent } from '../components/costlibraries/viewcost
 import { costLibrariesFacadeStub } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
+import { of } from 'rxjs';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
   let fixture: ComponentFixture<LibrariesComponent>;
+
+  const systemWbsesFacadeStub = <any>{
+    get allSystemWbses$() {
+      return of([]);
+    },
+    get isSystemWbsesLoaded$(){
+      return of([]);
+    },
+    get deletedWbsType$() {
+      return of([]);
+    },
+    get getUpdated$() {
+      return of(undefined);
+    },
+    get getSelectedWbsTypes$() {
+      return of(undefined);
+    },
+    clearSelectedWbsTypes() { },
+    clearDeletedWbsType() { },
+    loadAllSystemWbses() { },
+    selectWbsTypes() { },
+    deleteWbsType() { },
+    updateWbsType() { }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -40,12 +65,12 @@ describe(LibrariesComponent.name, () => {
         StoreModule.forRoot({})
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         CreateComponent,
         { provide: Store },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        { provide: SystemwbsesFacade },
-        { provide: TwinePersistConfigService, useValue: {  } }
+        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+        { provide: TwinePersistConfigService, useValue: {} }
       ]
     }).compileComponents();
   }));
@@ -56,8 +81,8 @@ describe(LibrariesComponent.name, () => {
     fixture.detectChanges();
   });
 
-//comment for checkin
-  xit('should create', () => {
+  //comment for checkin
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 });

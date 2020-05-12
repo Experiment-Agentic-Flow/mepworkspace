@@ -84,6 +84,14 @@ const getCurrency = createSelector(
   }
 );
 
+const getLuckinsTakeoffItems = createSelector(
+  getEstimatesState,
+  getLoaded,
+  (state: EstimatesState, isLoaded) => {
+    return isLoaded ? state.uniqueLuckinsTakeoffItems : [];
+  }
+);
+
 const getSelectedPhysicalDrawingId = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedPhysicalDrawingId
@@ -135,6 +143,14 @@ const getCurrentLaborUnits = createSelector(
   }
 );
 
+const getIsFinalPricingLoaded = createSelector(
+  getAllEstimates,
+  (estimates: Estimate[]) => (id:string) => {
+    const estimate = estimates.find(estimate => estimate.id === id);
+    return estimate && estimate.isFinalPricingLoaded != undefined ? estimate.isFinalPricingLoaded : undefined;
+  }
+);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -151,6 +167,8 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
   getEstimateSetupNavigationUrl,
+  getLuckinsTakeoffItems,
   getCurrentStatus,
-  getCurrentLaborUnits
+  getCurrentLaborUnits,
+  getIsFinalPricingLoaded
 };

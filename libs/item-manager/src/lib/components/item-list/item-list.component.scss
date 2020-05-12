@@ -1,0 +1,76 @@
+@import '@grapecity/wijmo.styles/wijmo.css';
+@import '../../../../../../trimbleStyles/colors.scss';
+
+.item-grid-holder {
+  height: 100%;
+  width: 100%;
+  line-height: 0;
+}
+
+.grid-actions-pane {
+  border-top: 1px solid $col_gray_2;
+  height: 40px;
+  line-height: initial;
+  display: flex;
+}
+
+::ng-deep .wj-flexgrid {
+  height: calc(100% - 41px);
+  line-height: initial;
+}
+
+::ng-deep #item-list .wj-cell .count-length-display {
+  display: flex;
+  width: 100%;
+
+  & span {
+    margin: auto 0;
+  }
+
+  & i {
+    margin-left: auto;
+    font-size: 24px;
+  }
+}
+
+.grid-text-input {
+  border:none;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid-text-display {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .wj-cells .wj-cell.wj-state-selected {
+  background-color: white;
+  color: #000;
+}
+
+.wj-grid-select {
+  height: 100%;
+  width: calc(100% + 16px);
+  border: none;
+  margin: 0 -8px;
+  padding-left: 8px;
+  -o-appearance: none;
+  -ms-appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+
+  & ~ i {
+    font-size: 24px;
+  }
+
+  & option {
+    height: 40px;
+    border: 1px solid $col_gray_2;
+    border-top: none;
+  }
+}
+

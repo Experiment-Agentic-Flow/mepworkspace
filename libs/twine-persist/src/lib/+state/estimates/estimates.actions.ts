@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { EstimateDto, CreateEstimateDto } from 'apps/twineui/src/app/dto/estimate';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 export enum EstimatesActionTypes {
   LoadEstimates = '[Estimates] Load Estimates',
@@ -33,7 +33,7 @@ export class EstimatesLoadError implements Action {
 
 export class EstimatesLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoaded;
-  constructor(public payload: EstimateDto[]) { }
+  constructor(public payload: MEPEstimateDto[]) { }
 }
 
 export class SelectEstimate implements Action {
@@ -48,17 +48,17 @@ export class SelectEstimateError implements Action {
 
 export class EstimateSelected implements Action {
   readonly type = EstimatesActionTypes.EstimateSelected;
-  constructor(public payload: EstimateDto) { }
+  constructor(public payload: MEPEstimateDto) { }
 }
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: CreateEstimateDto) { }
+  constructor(public payload: CreateMEPEstimateDto) { }
 }
 
 export class EstimateCreated implements Action {
   readonly type = EstimatesActionTypes.EstimateCreated;
-  constructor(public payload: EstimateDto) { }
+  constructor(public payload: MEPEstimateDto) { }
 }
 
 export class CreateEstimateError implements Action {
@@ -68,12 +68,12 @@ export class CreateEstimateError implements Action {
 
 export class UpdateEstimate implements Action {
   readonly type = EstimatesActionTypes.UpdateEstimate;
-  constructor(public payload: EstimateDto) { }
+  constructor(public payload: MEPEstimateDto) { }
 }
 
 export class EstimateUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateUpdated;
-  constructor(public payload: EstimateDto) { }
+  constructor(public payload: MEPEstimateDto) { }
 }
 
 export class UpdateEstimateError implements Action {

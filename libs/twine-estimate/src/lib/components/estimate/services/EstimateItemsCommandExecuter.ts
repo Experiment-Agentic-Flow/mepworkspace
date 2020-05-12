@@ -1,4 +1,6 @@
-import { CommandExecuter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandExecuter";
+import { CommandExecuter } from "@hcworkspace/twine-libraries";
+import { ViewState } from "../spreadsheet/view/ViewState";
+import { ColumnInfo } from "../spreadsheet/field/ColumnInfo";
 
 export class EstimateItemsCommandNames {
     static get HideColumn(): string { return "estimateItems.HideColumn"; }
@@ -7,17 +9,20 @@ export class EstimateItemsCommandNames {
     static get InsertColumnRight(): string { return "estimateItems.InsertColumnRight"; }
     static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
     static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
-    static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft";}
-    static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight";}
+    static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft"; }
+    static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight"; }
 }
 
 export class EstimateItemsExecuter extends CommandExecuter {
-    constructor(
-        private estimateComponent: any) {
+    constructor(private _viewState: ViewState) {
         super("estimateItems", EstimateItemsCommandNames);
     }
 
     public executeInsertColumnLeft(arg?: any): boolean {
+        if (typeof arg != "number")
+            arg = -1;
+
+        this._viewState.invokeColumnInsert(arg, false);
         return true;
     }
 
@@ -26,6 +31,10 @@ export class EstimateItemsExecuter extends CommandExecuter {
     }
 
     public executeInsertColumnRight(arg?: any): boolean {
+        if (typeof arg != "number")
+            arg = -1;
+
+        this._viewState.invokeColumnInsert(arg, true);
         return true;
     }
 
@@ -37,7 +46,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.hideColumn(arg);
+        this._viewState.viewStateColumns.hideColumn(arg);
         return true;
     }
 
@@ -49,7 +58,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.removeColumn(arg);
+        this._viewState.viewStateColumns.removeColumn(arg);
         return true;
     }
 
@@ -61,7 +70,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.sortColumn(arg);
+        this._viewState.viewStateColumns.sortColumnAscending(arg);
         return true;
     }
 
@@ -73,7 +82,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.sortColumn(arg, false);
+        this._viewState.viewStateColumns.sortColumnDescending(arg);
         return true;
     }
 
@@ -85,23 +94,44 @@ export class EstimateItemsExecuter extends CommandExecuter {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.unhideColumn(arg);
+        this._viewState.viewStateColumns.unhideColumnToTheLeft(arg);
         return true;
     }
 
     public queryUnhideColumnLeft(arg?: any): boolean {
-        return true;
+        // check to see if there are any hidden columns to the left
+        let columnToLeft: ColumnInfo;
+        if (arg-1 < 0 || arg-1 >= this._viewState.columns.length)
+            return false;
+        
+        columnToLeft = this._viewState.columns[arg-1];
+
+        
+        if (columnToLeft && columnToLeft.hidden)
+            return true; 
+
+        return false;
     }
 
     public executeUnhideColumnRight(arg?: any): boolean {
         if (typeof arg != "number")
             arg = -1;
 
-        this.estimateComponent.unhideColumn(arg, 'right');
+        this._viewState.viewStateColumns.unhideColumnToTheRight(arg);
         return true;
     }
 
     public queryUnhideColumnRight(arg?: any): boolean {
-        return true;
+        // check to see if there are any hidden columns to the left
+        let columnToRight: ColumnInfo;
+        if (arg+1 < 0 || arg+1 >= this._viewState.columns.length)
+            return false;
+        
+        columnToRight = this._viewState.columns[arg+1];
+
+        if (columnToRight && columnToRight.hidden)
+            return true; 
+
+        return false;
     }
 }

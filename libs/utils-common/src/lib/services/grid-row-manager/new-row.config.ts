@@ -26,4 +26,10 @@ export class NewRowConfig<T> {
    * Column sorting will be disabled when this option is enabled.
    */
   autoAddNewRow = false;
+
+  /**
+   * If blank, no Gainsight events are fired.
+   * If set, relevant (aptrinsic) events are fired, with the event name prefixed with the aptrinsicPrefix value.
+  */
+  aptrinsicPrefix = '';
 }

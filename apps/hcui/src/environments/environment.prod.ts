@@ -17,7 +17,6 @@ export const environment = {
     picklistURI : "https://services.trimbleplatform.com/estimates/picklist",
     systemURI : "https://services.trimbleplatform.com/estimates/system",
     honeycombProductSKU : "HON-LCC-PROD-D",
-    takeoffURI : "https://services.trimbleplatform.com/takeoffs",
     takeoffV2_URI: "https://services.trimbleplatform.com/takeoffs/V2",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
@@ -25,7 +24,6 @@ export const environment = {
     drawingScalesURI : "https://services.trimbleplatform.com/canvasutilities",
     closeoutURI : "https://services.trimbleplatform.com/closeouts",
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
-    summaryURI : "https://services.trimbleplatform.com/summaries/summary",
     summaryV2_URI: "https://services.trimbleplatform.com/takeoffs/V2/summary",
     pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
     mcaaWebLemURI : "https://services.trimbleplatform.com/mcaaweblems",
@@ -44,17 +42,18 @@ export const environment = {
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
     ],
     trialproductSKUs: [
-      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: ' TRIAL', regions: ['US', 'CA'] },
-      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: ' TRIAL', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
     ],
 
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-prd.trimblepaas.com/account",
-    useTakeoffV2: true,
     companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
+    applicationSettingsURI: "https://services.trimbleplatform.ninja/applicationsettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
+    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+    itemManagerURI: "https://services.trimbleplatform.com/inventories/folder"
 };
 

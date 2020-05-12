@@ -1,6 +1,6 @@
-import { EstimateItemDto } from "apps/twineui/src/app/dto/estimate-item";
 import { estimateItemsQuery } from "./estimate-items.selectors";
-import { EstimateError } from "../estimates/estimates.reducer";
+import { MEPAuditViewEstimateItemDto } from "../../estimate-items/models/dto/estimate-item";
+import { EstimateError } from "../../models/model";
 
 describe('EstimateItems Selectors', () => {
   let storeState;
@@ -12,7 +12,7 @@ describe('EstimateItems Selectors', () => {
     auditType: string = 'Takeoff',
     primaryPayload: string = '[]',
     secondaryPayload: string = ''
-  ): EstimateItemDto => ({
+  ): MEPAuditViewEstimateItemDto => ({
     groupId,
     groupOrder,
     itemId,

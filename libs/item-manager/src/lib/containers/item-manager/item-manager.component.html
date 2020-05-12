@@ -1,37 +1,48 @@
-<div class="item-manager" (click)="resetActiveElement()">
+<div class="item-manager" *transloco="let t; read: 'itemManager'">
 
-  <div class="item-manager-action-bar" *transloco="let t; read: 'itemManager'">
+  <div class="item-manager-action-bar">
 
-    <div class="dropdown" id="itemMgrAddNewDropDown">
-      <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
+    <ng-container class="dropdown"  *ngIf="(showAddNewButtonNoDropDown$ | async)">
+      <button class="btn btn-primary add-new-button" id="itemMgrAddNew" type="button" (click)="addNewButtonClick()" >
+        {{ t('addNew') }}
+      </button>
+    </ng-container>
+
+    <ng-container class="dropdown" *ngIf="(showAddNewButtonWithDropDown$ | async) === true">
+      <button class="btn btn-primary add-new-button" id="itemMgrAddNewDropDown" type="button" data-toggle="dropdown">
         {{ t('addNew') }}
       </button>
 
       <div class="dropdown-menu">
-        <a class="dropdown-item" (click)="openModal('folder')">{{t('folder')}}</a>
-        <a class="dropdown-item" (click)="openModal('itemList')">{{t('itemList')}}</a>
+        <a id="addNewFolderOption" class="dropdown-item" (click)="newFolderButtonClick()">{{t('folder')}}</a>
+        <a id="addNewItemListOption" class="dropdown-item" (click)="newItemListButtonClick()">{{t('itemList')}}</a>
         <!-- leaving this for eventual accubid/import menu items -->
         <!-- <div class="dropdown-divider"></div> -->
         <!-- <a class="dropdown-item" routerLink="/itemmanager">Library from Accubid</a> -->
         <!-- <a class="dropdown-item" routerLink="/itemmanager">Import from Excel</a> -->
       </div>
+    </ng-container>
+
+    <div class="breadcrumbs">
+      <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
+    </div>
+    <div class="item-header">
+      {{selectedFilter}} {{(header$ | async)== selectedFilter ? "" : header$ | async}}
     </div>
 
-    <mep-navigation-breadcrumbs></mep-navigation-breadcrumbs>
-
-    <div class="button-container" *ngIf="activeElement">
-      <button class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
-      <button class="t-button delete-button" (click)="deleteButtonClick()">Delete</button>
+    <div class="button-container" *ngIf="selectedItemId$ | async">
+      <button id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
+      <button id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">Delete</button>
     </div>
   </div>
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar></mep-navigation-sidebar>
+      <mep-item-filter *ngIf="itemFilters.length>0" [filterData]="itemFilters" [selectedFilter]="selectedFilter" (filterSelected)="setSelectedFilter($event)"></mep-item-filter>
+      <mep-navigation-sidebar *ngIf="navDataItems" [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
-      <itemmanager-content-pane [folders]="folders" [itemLists]="itemLists" (onClickElement)="setActiveElement($event)" [activeElement]="activeElement"></itemmanager-content-pane>
+      <router-outlet (activate)="onActivate($event)"></router-outlet>
     </div>
   </div>
-  
 </div>

@@ -10,7 +10,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade, AuthFacade, LicenseFacade, PersistConfigService, CustomerFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade, PersistConfigService, CustomerFacade } from '@hcworkspace/persist';
+import { StateService } from '../../application-services/state.service';
 
 
 describe('NewestimateComponent', () => {
@@ -29,9 +30,10 @@ describe('NewestimateComponent', () => {
       mcaaAuthDetails$: of({})
     }
 
-    const licenseFacadeStub = {
+    const stateServiceStub = {
       featureMCAALabor$: EMPTY,
-      isUkLicenseFlag$: EMPTY
+      isUkLicense$: EMPTY,
+      isCHLicense$: EMPTY
     }
 
     const logsFacade: LogsFacade = <any>{
@@ -44,10 +46,10 @@ describe('NewestimateComponent', () => {
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{createEstimateButton: "Create estimate", saveEstimateButton: "Save estimate"} },
-      getActiveLang() {return ""},
+      getActiveLang() {return "en-US"},
       translate() {},
       config: {
-        availableLangs: ['en-GB', 'en-US'],
+        availableLangs: ['en-GB', 'en-US', 'de-CH', 'fr-CH'],
         defaultLang: 'en-US',
         reRenderOnLangChange: false
       },
@@ -65,7 +67,7 @@ describe('NewestimateComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade },
@@ -103,7 +105,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -145,7 +148,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -194,8 +198,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
-
+      status: draft,
+      isFinalPricingLoaded: false
     };
     const allEstimates = [est];
 
@@ -242,7 +246,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -295,7 +300,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -355,8 +361,8 @@ describe('NewestimateComponent', () => {
   });
 
   it('should set GBP Currency and UK Labour Units when UK Feature Flag is set on Form Submit', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isUkLicense$ = of(true);
 
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
@@ -377,8 +383,8 @@ describe('NewestimateComponent', () => {
   });
 
   it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isUkLicense$ = of(false);
 
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
@@ -438,8 +444,8 @@ describe('NewestimateComponent', () => {
           mcaaTokenExpired: false,
           invalidMcaaToken: false
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -456,8 +462,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: undefined,
           mcaaTokenExpired: undefined
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -475,8 +481,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: undefined
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(true);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(true);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -498,8 +504,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: undefined
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(true);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(true);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -522,8 +528,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: undefined
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(true);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(true);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -545,8 +551,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: undefined
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(true);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(true);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -569,8 +575,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: false
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(true);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(true);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -592,8 +598,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: true
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(true);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(true);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -617,8 +623,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: undefined,
           mcaaTokenExpired: undefined
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         component.estimateViewModel = new EstimateViewModel('smokey');
@@ -638,8 +644,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: new Date('01/01/2019'),
           mcaaTokenExpired: true
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         component.isExistingEstimate = false;
@@ -659,8 +665,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: new Date('01/01/2019'),
           mcaaTokenExpired: true
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -677,8 +683,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: new Date('01/01/2019'),
           mcaaTokenExpired: true
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         component.isExistingEstimate = true;
@@ -699,8 +705,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: new Date(),
           mcaaTokenExpired: false
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         component.estimateViewModel = new EstimateViewModel("test");
@@ -717,8 +723,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: new Date(),
           mcaaTokenExpired: false
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         component.estimateViewModel = new EstimateViewModel("test");
@@ -742,8 +748,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: undefined
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(false);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(false);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -765,8 +771,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: undefined
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(false);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(false);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -788,8 +794,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: undefined
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(false);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(false);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -813,8 +819,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: false
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(false);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(false);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -836,8 +842,8 @@ describe('NewestimateComponent', () => {
             mcaaLinkDate: undefined,
             mcaaTokenExpired: true
           });
-          const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-          licenseFacade.featureMCAALabor$ = of(true);
+          const stateServiceStub: StateService = TestBed.get(StateService);
+          stateServiceStub.featureMCAALabor$ = of(true);
           const fixture = TestBed.createComponent(NewestimateComponent);
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
@@ -862,8 +868,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: undefined,
           mcaaTokenExpired: undefined
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(false);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(false);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -880,8 +886,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: undefined,
           mcaaTokenExpired: undefined
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(false);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(false);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -904,8 +910,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: undefined,
           mcaaTokenExpired: undefined
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(false);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(false);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -928,8 +934,8 @@ describe('NewestimateComponent', () => {
           mcaaLinkDate: undefined,
           mcaaTokenExpired: false
         });
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featureMCAALabor$ = of(false);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.featureMCAALabor$ = of(false);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -982,8 +988,8 @@ describe('NewestimateComponent', () => {
       });
 
       it('should set GBP Currency and Metric Scale when UK Feature Flag is set on Form Submit', () => {
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(true);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.isUkLicense$ = of(true);
 
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
@@ -1002,8 +1008,8 @@ describe('NewestimateComponent', () => {
       });
 
       it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.isUkLicense$ = of(false);
 
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
@@ -1043,8 +1049,8 @@ describe('NewestimateComponent', () => {
       });
 
       it('should set estimateViewModel.mcaaLaborChosen to true if the user has set the current Labor Unit to MCAA Labor', () => {
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.isUkLicense$ = of(false);
 
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
@@ -1066,8 +1072,8 @@ describe('NewestimateComponent', () => {
 
   describe('UK Labour units', () => {
     it('should set "UK Labour" and "Metric scale" when UK Feature Flag is set on create estimate', () => {
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isUkLicense$ = of(true);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
@@ -1083,8 +1089,8 @@ describe('NewestimateComponent', () => {
     });
 
     it('should not show the "UK Labour" as an option when UK feature flag is disabled', () => {
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isUkLicense$ = of(false);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
@@ -1096,8 +1102,8 @@ describe('NewestimateComponent', () => {
     });
 
     it('should not show Labour Units and Measurement Units option for UK license', () => {
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isUkLicense$ = of(true);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
@@ -1114,8 +1120,8 @@ describe('NewestimateComponent', () => {
     });
 
     it('should show Labour Units and Measurement Units option for US license', () => {
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isUkLicense$ = of(false);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
@@ -1135,9 +1141,9 @@ describe('NewestimateComponent', () => {
         mcaaTokenExpired: true
       });
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureMCAALabor$ = of(true);
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.isUkLicense$ = of(true);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
@@ -1159,9 +1165,9 @@ describe('NewestimateComponent', () => {
         mcaaTokenExpired: true
       });
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureMCAALabor$ = of(true);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.isUkLicense$ = of(false);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
@@ -1178,4 +1184,44 @@ describe('NewestimateComponent', () => {
     });
   });
 
+  it('should set CHF Currency, MetricScale and TrimbleLabor when CH Feature Flag is set on Form Submit', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isUkLicense$ = of(false);
+    stateServiceStub.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateViewModel = new EstimateViewModel('swissUser');
+    component.estimateViewModel.name = 'swissEstimate';
+    component.estimateViewModel.estimateid ='testEstimateId';
+    component.estimateForm = <any>{ instance: { itemOption() { }, resetValues() { }, validate() { return { isValid: true } } } };
+
+    fixture.detectChanges();
+
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.currency).toEqual(Currency.CHF);
+    expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
+    expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.TrimbleLabor);
+  });
+
+
+  it('should not show Labour Units and Measurement Units option for CH license', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isUkLicense$ = of(false);
+    stateServiceStub.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        itemOption: jasmine.createSpy('itemOption')
+      }
+    }
+    fixture.detectChanges();
+
+    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(2);
+    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
+    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("measurementSystem", "visible", false);
+  });
 });

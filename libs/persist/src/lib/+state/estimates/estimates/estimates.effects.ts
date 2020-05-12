@@ -18,7 +18,6 @@ import {
   EstimateDeleted,
   EstimateCreateError,
   EstimateDeleteError,
-  EstimateSelected,
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
@@ -31,12 +30,21 @@ import {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
+  LoadUniqueLuckinsTakeoffItems,
+  UniqueLuckinsTakeoffItemsLoaded,
+  ApiErrorEstimates,
+  AddNewLuckinsTakeoffItem,
+  NewLuckinsTakeoffItemAdded,
   TransferWonEstimate,
   ReloadEstimate,
-  EstimateTransferError
+  EstimateTransferError,
+  EditEstimateStatus,
+  LoadEstimateFinalPricing,
+  EstimateFinalPricingLoaded
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
+import { StateService } from '../../../application-services/state.service';
 
 @Injectable()
 export class EstimatesEffects {
@@ -189,17 +197,33 @@ export class EstimatesEffects {
   });
 
   @Effect()
+  getUniqueLuckinsTakeoffItems$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadUniqueLuckinsTakeoffItems, {
+    run: (action: LoadUniqueLuckinsTakeoffItems) => {
+      return this.restestimateService.getUniqueTakeoffForUkEstimate(action.estimateId).pipe(
+        map(data => {
+          return new UniqueLuckinsTakeoffItemsLoaded(data);
+        })
+      );
+    },
+    onError: (action: LoadUniqueLuckinsTakeoffItems, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'Load Takeoff List');
+      return new ApiErrorEstimates(error);
+    }
+  });
+
+  @Effect()
   transferWonEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.TransferWonEstimate, {
-    run: (action: TransferWonEstimate, state: any) => {
-      return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
+    run: (action: TransferWonEstimate) => {
+      return this.restestimateService.transferEstimateToContractManagement(action.estimate.id).pipe(
         map(result => {
-          const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
           if (result === true) {
             this.toastService.success('The estimate has been successfully transferred');
-            estimate.status = 'Won';
-            return new EditEstimate(estimate);
+            return new EditEstimateStatus(action.estimate);
           } else {
             this.toastService.error('The estimate has not been transferred');
+            const estimate = action.estimate;
+            estimate.status = action.previousStatus;
             return new ReloadEstimate(estimate);
           }
         })
@@ -207,16 +231,67 @@ export class EstimatesEffects {
     },
     onError: (action: TransferWonEstimate, error: any) => {
       console.error('Error', error);
-      return new EstimateTransferError(error, action.estimateId);
+      const estimate = action.estimate;
+      estimate.status = action.previousStatus;
+      estimate.isFinalPricingLoaded = undefined;
+      return new EstimateTransferError(error, estimate);
+    }
+  });
+
+  @Effect()
+  addNewTakeoffItem$ = this.dataPersistence.fetch(EstimatesActionTypes.AddNewLuckinsTakeoffItem, {
+    run: (action: AddNewLuckinsTakeoffItem, state: any) => {
+      const isExistingItem = state.estimates.uniqueLuckinsTakeoffItems.some(x => x.fittingEntryId === action.takeoffItem.fittingEntryId);
+      if(!isExistingItem) {
+        return new NewLuckinsTakeoffItemAdded(action.takeoffItem);
+      }
     }
   });
 
   @Effect()
   errorOnTransferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateTransferError, {
-    run: (action: EstimateTransferError, state: any) => {
-      const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
+    run: (action: EstimateTransferError) => {
       this.toastService.error('The estimate has not been transferred');
-      return new ReloadEstimate(estimate);
+      return new ReloadEstimate(action.estimate);
+    }
+  });
+
+  @Effect()
+  editEstimateStatus$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimateStatus, {
+    run: (action: EditEstimateStatus) => {
+      // devnote: createEstimate handles save and update
+      return this.restestimateService.createEstimate(action.payload).pipe(
+        map(data => {
+            this.toastService.success('The estimate has been successfully updated');
+            return new EstimateEdited(data);
+        })
+      )
+    },
+    onError: (action: EditEstimateStatus, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'EditEstimateStatus');
+      return new EditEstimateError(error);
+    }
+  });
+
+  @Effect()
+  loadEstimateFinalPricing$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimateFinalPricing, {
+    run: (action: LoadEstimateFinalPricing) => {
+      return this.persistStateService.getFinalPricing(action.payload).pipe(
+        map(data => {
+          if(data && data.footerProjectTotal > 0) {
+            return new EstimateFinalPricingLoaded(true, action.payload);
+          }
+          else {
+            return new EstimateFinalPricingLoaded(false, action.payload);
+          }
+        })
+      )
+    },
+    onError: (action: LoadEstimateFinalPricing, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadEstimateFinalPricing failed for estimate id ' + action.payload);
+      return new ApiErrorEstimates(error);
     }
   });
 
@@ -224,7 +299,8 @@ export class EstimatesEffects {
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
     private estimatseFacade: EstimatesFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private persistStateService: StateService
     ) { }
 
   errorMessage = { customText: '', error: '' }

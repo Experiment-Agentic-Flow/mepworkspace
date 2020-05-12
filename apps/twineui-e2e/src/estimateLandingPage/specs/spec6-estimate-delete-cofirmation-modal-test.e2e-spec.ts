@@ -21,6 +21,7 @@ describe("Estimate Confirm Delete modal validations", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
+    await leftNavigationPage.selectEstimatesFromLeftNav();
   });
 
   afterAll(async () => {

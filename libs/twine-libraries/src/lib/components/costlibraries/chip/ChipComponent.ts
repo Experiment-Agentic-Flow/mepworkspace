@@ -124,23 +124,25 @@ export class InputChipItem extends ChipItem {
   constructor(id: string, text: string, config: BaseChipConfig) {
     super(id, text, config);
     //In future it may be required
-    this.textInput.validatorKey = () => this.validateNameKey();
     // this.textInput.validatorBlur = () => this.validateNameBlur();
     this.textInput.value = this.text;
     // Other will show my error
     this.textInput.showError = false;
+
+    this.textInput.validatorKey = () => this.validateNameKey();
   }
 
-  validateNameBlur(): boolean {
-    //return !this.textInput.hasError;
-    if (!this.textInput.hasValue || this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'chipNameCannotBeBlank';
-      return false;
-    }
-    if (this.textInput.hasError) return false;
+  // Uncomment it when needed
+  // validateNameBlur(): boolean {
+  //   //return !this.textInput.hasError;
+  //   if (!this.textInput.hasValue || this.textInput.value.trim() == '') {
+  //     this.textInput.errorCode = 'chipNameCannotBeBlank';
+  //     return false;
+  //   }
+  //   if (this.textInput.hasError) return false;
 
-    return true;
-  }
+  //   return true;
+  // }
 
   validateNameKey(): boolean {
     const ml = (this.config as InputChipConfig).maxLength;

@@ -53,7 +53,7 @@ describe("Max length validations - Cost center", () => {
     expect(costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
+  it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error in the cost center name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
