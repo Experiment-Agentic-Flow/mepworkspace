@@ -9,6 +9,7 @@
   "labor": "Main d'œuvre",
   "start": "Lancer",
   "continue": "Continuer",
+  "ok": "Ok",
   "estimates": {
     "createEstimate": "Créer des estimations",
     "filterEstimates": "Filtrer les estimations",
@@ -63,7 +64,9 @@
     "contractManagementTransfer": "Contract Management transfer",
     "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
     "statusLabel": "Status",
-    "WonTransferred": "Won (transferred)"
+    "WonTransferred": "Won (transferred)",
+    "finalPricingNotification1": "But first, please complete the ",
+    "finalPricingNotification2": "Final Pricing section."
   },
   "menu": {
     "drawings": "Dessins",
@@ -591,5 +594,8 @@
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",
     "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }

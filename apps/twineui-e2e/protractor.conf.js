@@ -189,6 +189,17 @@ exports.config = {
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
 
+        /***************************** Views *****************************/
+
+        './src/**/specs/views/spec1-views-dropdown-test.e2e-spec.ts',
+        './src/**/specs/views/spec2-all-details-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec3-labor-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec4-materials-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec5-equipment-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec6-subcontractor-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec7-incomplete-takeoff-view-test.e2e-spec.ts',
+        './src/**/specs/views/spec8-unit-prices-view-test.e2e-spec.ts'
+
         /***************************** Estimate Creation Wizard *****************************/
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
