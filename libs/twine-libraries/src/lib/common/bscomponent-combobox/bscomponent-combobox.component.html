@@ -23,8 +23,7 @@
               [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}</span>
           </div>
 
-          <!-- TODO: LOC -->
-          <div *ngIf="edited" id='edited'>EDITED</div>
+          <div *ngIf="edited" id='edited'>{{ t('edited') }}</div>
 
           <div id="error-icon" *ngIf="hasError && isBubbleErrorToolTip"
             style="cursor: pointer; padding-right: 8px; padding-top: 4px">
