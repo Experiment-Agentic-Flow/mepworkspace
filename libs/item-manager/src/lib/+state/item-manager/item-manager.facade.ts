@@ -4,7 +4,7 @@ import {TakeoffList} from '../../models/takeoff-list.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject } from '../../models/item-manager.model';
+import { ItemManagerObject, BreadCrumb } from '../../models/item-manager.model';
 import { ActiveArea } from '../../models/active-area';
 
 @Injectable()
@@ -19,6 +19,9 @@ export class ItemManagerFacade {
   takeoffLists$ = this.store.pipe(select(itemManagerQuery.getTakeoffLists));
   activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
+  breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
+  header$ = this.store.pipe(select(itemManagerQuery.getHeader));
+  takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -54,6 +57,18 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.setSelectedItem(itemId));
   }
 
+  setBreadcrumbs(breadCrumbs: BreadCrumb[]) {
+    this.store.dispatch(ItemManagerActions.setBreadCrumbs(breadCrumbs));
+  }
+
+  setHeader(header: string) {
+    this.store.dispatch(ItemManagerActions.setHeader(header));
+  }
+
+  editTakeoffList(takeoffList: TakeoffList){
+    //todo
+  }
+  
   addTakeoffList(takeoffList: string) {
     this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
   }
