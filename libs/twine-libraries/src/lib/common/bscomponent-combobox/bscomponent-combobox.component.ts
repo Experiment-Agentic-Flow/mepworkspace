@@ -49,6 +49,8 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     this.findSelectedValue(this._selectedValue);
   }
 
+  @Input() edited: boolean = false;
+
   // Copied from combo-box
   focused = false;
   hoverErrorIcon = false;
