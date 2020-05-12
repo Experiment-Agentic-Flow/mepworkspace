@@ -661,4 +661,30 @@ describe('ViewComponent', () => {
     closeOutLink = fixture.debugElement.query(By.css("#final-pricing-notification"));
     expect(closeOutLink).toBeTruthy();
   });
+
+  it('should delete estimate from estimate card list when an estimate is deleted', () => {
+    const testFixture = TestBed.createComponent(ViewComponent);
+    const component = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    component.allEstimatesCopy = [
+      <any>{ status: 'Draft', id: 'id1' },
+      <any>{ status: 'Lost', id: 'id2' }];
+
+    component.setupEstimateCardList();
+
+    expect(component.allEstimatesCards.length).toEqual(component.allEstimatesCopy.length);
+    expect(component.allEstimatesCards).toEqual([
+      <any>{ status: 'Draft', id: 'id1' },
+      <any>{ status: 'Lost', id: 'id2' }]
+    );
+
+    component.allEstimatesCopy.splice(1, 1);
+    component.setupEstimateCardList();
+
+    expect(component.allEstimatesCards.length).toEqual(component.allEstimatesCopy.length);
+    expect(component.allEstimatesCards).toEqual([
+      <any>{ status: 'Draft', id: 'id1' }]
+    );
+  });
 });
