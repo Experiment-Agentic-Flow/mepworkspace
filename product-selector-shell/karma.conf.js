@@ -16,12 +16,12 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../coverage/libs/ps/product-selector-shell'),
       thresholds: {
-        emitWarning: true,
+        emitWarning: false,
         global: {
-          statements: 97,
-          branches: 85,
-          functions: 98,
-          lines: 97
+          statements: 99,
+          branches: 98,
+          functions: 99,
+          lines: 99
         }
       }
     }
