@@ -78,7 +78,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
   @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
 
-  // TODO: I18N
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
     //public _viewState: ViewState,
