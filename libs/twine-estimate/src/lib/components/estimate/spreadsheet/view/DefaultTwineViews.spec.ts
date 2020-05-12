@@ -46,7 +46,7 @@ describe('DefaultTwineViews', () => {
         subsCostType = costTypes.firstOrDefault(ct => ct.isSubcontractorCostType);
         otherCostType = costTypes.firstOrDefault(ct => ct.isOtherCostType);
 
-        defaultTwineViews = new DefaultTwineViews(allFields, costTypes, keyWbsType);
+        defaultTwineViews = new DefaultTwineViews(null,allFields, costTypes, keyWbsType);
     });
 
     it('should be created', () => {

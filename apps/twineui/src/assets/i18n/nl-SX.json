@@ -416,7 +416,57 @@
     "views": {
       "views": "nl - Views",
       "totalViews": "nl - Total Views",
-      "userDefinedViews": "nl - User-Defined Views"
+      "userDefinedViews": "nl - User-Defined Views",
+      "twineViews":{
+        "takeoff":"nl - Takeoff",
+        "allDetails":"nl - All Details",
+        "labor":"nl - Labor",
+        "materials":"nl - Materials",
+        "equipment":"nl - Equipment",
+        "subcontractor":"nl - Subcontrator",
+        "incompleteTakeoff":"nl - Incompolete Takeoff",
+        "unitPrices":"nl - Unit Prices"
+      },
+      "twineViewColumns":{
+          "uniFormat3Code":"nl - UniFormat: UnitFormat 3 Code",
+          "itemCode":"nl - Item Code",
+          "itemDecsription":"nl - Item Description",
+          "takeOffQuantity":"nl - TakeOff Quantity",
+          "unit":"nl - Unit",
+          "laborProductivity":"nl - Labor Productivity",
+          "laborUnitCost":"nl - Labor Unit Cost",
+          "laborHours":"nl - Labor Hours",
+          "laborRate":"nl - Labor Rate",
+          "laborTotal":"nl - Labor Total",
+          "subcontratorProductivity":"nl - Subcontrator Productivity",
+          "subcontratorUnitCost":"nl - Subcontrator Unit Cost",
+          "subcontratorHours":"nl - Subcontrator Hours",
+          "subcontratorTotal":"nl - Subcontrator Total",
+          "materialUnitCost":"nl - Material Unit Cost",
+          "materialWaste":"nl - Material Waste",
+          "materialUnit":"nl - Material Unit",
+          "materialConversion":"nl - Material Conversion",
+          "materialQuantity":"nl - Material Quantity",
+          "materialPrice":"nl - Material Price",
+          "materialTotal":"nl - Material Total",
+          "equipmentProductivity":"nl - Equipment Productivity",
+          "equipmentUnitCost":"nl - Equipment Unit Cost",
+          "equipmentHours":"nl - Equipment Hours",
+          "equipmentRate":"nl - Equipment Rate",
+          "equipmentTotal":"nl - Equipment Total",
+          "otherUnitCost":"nl - Other Unit Cost",
+          "otherTotal":"nl - Other Total",
+          "grandUnitCost":"nl - Grand Unit Cost",
+          "grandTotal":"nl - Grand Total"
+      }
+    },
+    "contextMenu":{
+      "insertColumnLeft":"nl - Insert Column Left",
+      "insertColumnRight":"nl - Insert Column Right",
+      "hideColumn":"nl - Hide Column",
+      "removeColumn":"nl - Remove Column",
+      "sortColumnAZ":"nl - Sort Column A-Z",
+      "sortColumnZA":"nl - Sort Column Z-A"
     }
   }
 }

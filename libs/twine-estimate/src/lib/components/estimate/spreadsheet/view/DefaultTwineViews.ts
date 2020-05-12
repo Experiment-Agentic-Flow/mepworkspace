@@ -8,6 +8,9 @@ import { WbsTypeLike as WbsType } from '../data/WbsLike';
 import { FieldPath } from '../field/FieldPath';
 import { FieldInfo } from '../field/FieldInfo';
 import { DataType } from '../field/DataType';
+import { TranslocoService } from "@ngneat/transloco";
+import { takeUntil, filter } from "rxjs/operators";
+import { Subject } from "rxjs";
 
 export class DefaultTwineViews {
   private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
@@ -18,8 +21,9 @@ export class DefaultTwineViews {
   private otherCostType: CostType;
   private namedViews: { name: string, creator: () => ViewInfo }[] = [];
    private labelOverride: { [fieldName: string]: string; } = {};
+   private unsubscribe = new Subject<void>();
 
-  constructor(public masterEstimateItemFieldList: FieldInfo[], public costTypes: CostType[], public keyWbsType?: WbsType) {
+  constructor(private translation: TranslocoService,public masterEstimateItemFieldList: FieldInfo[], public costTypes: CostType[], public keyWbsType?: WbsType) {
     if (this.masterEstimateItemFieldList) {
       //console.log(`\tDisplay Name\tInternal Field Name\tWidth\talign\tFormat\t`);
       this.masterEstimateItemFieldList.forEach(fieldInfo => {
@@ -35,10 +39,22 @@ export class DefaultTwineViews {
 
     // The twine views columns  are created with the label set to the fieldDisplayname (which is the default thing to do for a column)
     // but we want some columns names to be different
-    this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = "Unit";
-    this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = "Item Description";
+   
+    //this.initializeNamedViewsMap();
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.initializeNamedViewsMap();
+      this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('estimates.views.twineViewColumns.unit');
+      this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('estimates.views.twineViewColumns.itemDecsription');
+    });
 
-    this.initializeNamedViewsMap();
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.initializeNamedViewsMap();
+        this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('estimates.views.twineViewColumns.unit');
+        this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('estimates.views.twineViewColumns.itemDecsription');
+      });
   }
 
   private findField(fieldName: string): FieldInfo {
@@ -200,7 +216,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-
+    view.name=this.translation.translate('estimates.views.twineViews.labor');
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
   }
@@ -246,6 +262,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.equipment');
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -293,6 +310,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.materials');
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -336,6 +354,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.subcontractor');
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -377,6 +396,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.other');
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -428,6 +448,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.unitPrices');
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -514,6 +535,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.takeoff');
 
     view.key = ViewInfoKeys.ItemTakeoff;
     view.sortsNotUserChangeable = true;
@@ -585,6 +607,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.allDetails');
 
     return view;
   }
@@ -632,6 +655,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.incompleteTakeoff');
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -689,6 +713,7 @@ export class DefaultTwineViews {
 
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
+    view.name=this.translation.translate('estimates.views.twineViews.labor');
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -712,6 +737,8 @@ export class DefaultTwineViews {
 
   private initializeNamedViewsMap() {
     let view = this.createTakeoffView();
+    //added below line since the method gets called in two more places and the view details are getting inserted each time. This leads to multiple records of same view.
+    this.namedViews=[];
     if (view)
       this.namedViews.push({ name: view.name, creator: () => { return this.createTakeoffView() } });
 
