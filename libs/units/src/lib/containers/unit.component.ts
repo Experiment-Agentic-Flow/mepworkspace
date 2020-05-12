@@ -1,9 +1,9 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { UnitVM } from 'apps/twineui/src/app/viewModel/unit';
+import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
-import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
-import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitSystem as UnitSystemVM } from 'libs/units/src/lib/models/viewmodel/unitsystem';
+import { UnitType as UnitTypeVM } from 'libs/units/src/lib/models/viewmodel/unittype';
+import { UnitDto } from '@hcworkspace/twine-persist';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';

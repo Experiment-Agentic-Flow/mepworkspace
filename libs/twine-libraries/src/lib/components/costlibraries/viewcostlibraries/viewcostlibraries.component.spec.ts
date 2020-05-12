@@ -10,7 +10,7 @@ import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persi
 import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

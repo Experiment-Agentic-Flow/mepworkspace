@@ -1,15 +1,15 @@
-import { WbsVM } from './wbs';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
+import { Wbs as WbsVM } from './wbs';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { WbsTypeEntity } from '@hcworkspace/twine-persist';
-import { WbsHierarchyVM as WbsHierarchy } from "../viewModel/wbshierarchy";
+import { WbsHierarchy } from './wbshierarchy';
 
-export class WbsTypeVM {
+export class WbsType {
     id: string;
     code: string;
     name: string;
     order: number;
     parentId: string; // Only need this if the hierarchy is not built at the service.
-    parent: WbsTypeVM;
+    parent: WbsType;
     rootWorkBreakDownTypeId: string;
     wbsHierarchy: WbsHierarchy;
     wbsHierarchyId: string;
@@ -21,8 +21,8 @@ export class WbsTypeVM {
     isOnline: boolean;
     lastModifiedBy: string;
 
-  static fromDto(dto: WbsTypeDto | WbsTypeEntity): WbsTypeVM {
-    const vm = new WbsTypeVM();
+  static fromDto(dto: WbsTypeDto | WbsTypeEntity): WbsType {
+    const vm = new WbsType();
 
     vm.id = dto.id;
     vm.code = dto.code;
@@ -43,7 +43,7 @@ export class WbsTypeVM {
     return vm;
   }
 
-  static buildHierarchy(wbsTypes: WbsTypeVM[]) {
+  static buildHierarchy(wbsTypes: WbsType[]) {
     wbsTypes.forEach(wbsType => {
       if (wbsType.parentId) {
         //@ts-ignore
