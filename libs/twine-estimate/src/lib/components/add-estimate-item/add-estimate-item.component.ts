@@ -7,6 +7,7 @@ import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData 
 import { Key } from '@grapecity/wijmo';
 import { CostCenterDto } from '@hcworkspace/twine-persist';
 import { ItemDto } from '@hcworkspace/twine-persist';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -379,6 +380,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.takeOffList.push(...items.map(item => {
       let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
         ...item,
+        id: Guid.create().toString(),
         code: `${code}${item.code}`.trim()
       });
       result.descriptionLogic.setInitialValue(result.description);
