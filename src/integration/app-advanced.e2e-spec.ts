@@ -1189,14 +1189,8 @@ describe('Product Selector Advanced ', async () => {
 
       await fisrtGridElement.click();
       await browser.driver.sleep(sleepTime);
-      const index = await page.getLabelsFromDetailArea().count();
-      for (let i = 0; i < index; i++) {
-        const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
-        await browserWaitHelper.verifyElementTextPresence(
-          labelsFromDetailArea,
-          pumpProperties[i]
-        );
-      }
+      const count = await page.getLabelsFromDetailArea().count();
+      expect(count).toBe(pumpProperties.length);
     });
 
     it('Test if Unknown from pump detail area is light gray', async () => {
