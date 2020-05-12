@@ -7,6 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-manage-drawings',
@@ -35,7 +36,11 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.selectedEstimateId = new BehaviorSubject('');
     this.selectedEstimateLoaded$ = this.stateService.selectedEstimateLoaded$;
     this.localPhysicalDrawings$ = new BehaviorSubject(undefined);
-    this.stateService.physicalDrawings$.pipe(takeWhile(() => this.alive)).subscribe(pd => {
+    this.stateService.physicalDrawings$.pipe(
+      takeWhile(() => this.alive), 
+      map(items => { return _.cloneDeep(items); })
+    )
+    .subscribe(pd => {
       this.localPhysicalDrawings$.next(pd);
     });
     this.showBusy$ = new BehaviorSubject(true);
@@ -130,6 +135,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   cancel() {
+    //this.dataGrid.instance.cancelEditData();
     this.onClose.emit();
   }
 

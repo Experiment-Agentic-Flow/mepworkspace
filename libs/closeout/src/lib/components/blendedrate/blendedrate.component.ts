@@ -15,6 +15,7 @@ import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/data-model
 })
 export class BlendedrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
+  @Input() getValidValue: (newValue: any) => number;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborModel: LaborPayloadModel;
   percentSymbol = '%';
@@ -60,6 +61,18 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
         args.element.querySelector('.dx-texteditor-input').select();
       }
     //}
+  }
+
+  ensureValidCost = (newData, newValue) => {
+    newData.cost = this.getValidValue(newValue);
+  }
+
+  ensureValidBurden = (newData, newValue) => {
+    newData.burden = this.getValidValue(newValue);
+  }
+
+  ensureValidFringe = (newData, newValue) => {
+    newData.fringe = this.getValidValue(newValue);
   }
 
   multiplyOneHundred(num){

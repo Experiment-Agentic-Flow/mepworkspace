@@ -1,6 +1,6 @@
 import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
-import { EstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 describe('Estimates Reducer', () => {
   let createEstimate = (
@@ -11,7 +11,7 @@ describe('Estimates Reducer', () => {
     modifiedDate: Date = undefined,
     customPayload: string = '',
     isDeleted: boolean = true
-  ): EstimateDto => ({
+  ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
     estimatorName,

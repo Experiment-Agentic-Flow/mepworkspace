@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { take, map } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search-buttons',
@@ -61,6 +61,9 @@ export class SearchButtonsComponent implements OnInit {
     this.contentDataService.showItemDetails(false);
     this.contentDataService.showDetailsSpinner(false);
     this.contentDataService.showNoItemDetails(false);
+    //page should be reset on closing the dialog and when an item is selected from search screen because dataSource is not recreated
+    this.contentDataService.resetPageOnSearch(true);
+
     this.btnSelectItem.disabled = true;
   }
 }
