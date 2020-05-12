@@ -538,4 +538,17 @@ describe('ContentDataService', () => {
     });
     expect(emits[0]).toEqual(item);
   });
+
+  it('should set value to isPageResetOnSearch$ when resetPageOnSearch is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const status = true;
+
+    service.resetPageOnSearch(status);
+
+    const emits = [];
+    service.isPageResetOnSearch$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(status);
+  });
 });

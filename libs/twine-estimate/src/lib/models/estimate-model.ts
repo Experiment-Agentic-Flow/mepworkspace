@@ -1,8 +1,8 @@
 import { Subject } from "rxjs";
-import { WbsDto } from "apps/twineui/src/app/dto/wbs";
-import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { WbsDto } from "@hcworkspace/twine-persist";
+import { ItemDto } from "@hcworkspace/twine-persist";
 import { ElementRef } from "@angular/core";
-import { TextInputLogic } from "libs/twine-libraries/src/lib/common/textinput/TextInputLogic";
+import { TextInputLogic } from "@hcworkspace/twine-libraries";
 import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/twine-persist";
 import { EstimateItem as EstimateItem } from "../components/estimate/spreadsheet/data/EstimateItem";
 import { Guid } from "../components/estimate/spreadsheet/util/guid";
