@@ -511,13 +511,13 @@ describe('ViewComponent', () => {
     expect(spyOnTransferWonEstimate).toHaveBeenCalledWith(estimate, previousStatus);
   });
 
-  it('should set isPopupTransferVisible to false on setPreviousStatus', () => {
+  it('should set isPopupTransferVisible false and isFinalPricing undefined on doNotTransfer', () => {
     const stateService: StateService = TestBed.get(StateService);
     spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
 
     const estimateId = 'e123g5';
     const status = 'Draft'
-    const estimate: Estimate = <any>{ status: status, id: estimateId };
+    const estimate: Estimate = <any>{ status: status, id: estimateId, isFinalPricingLoaded: true };
     const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
@@ -527,10 +527,11 @@ describe('ViewComponent', () => {
     testFixture.detectChanges();
 
     component.onStatusChanged('Won', estimateId);
-    component.setPreviousStatus();
+    component.doNotTransfer();
 
     expect(component.isPopupTransferVisible).toEqual(false);
     expect(estimate.status).toEqual(status);
+    expect(estimate.isFinalPricingLoaded).toEqual(undefined);
   });
 
   it('should set isCardClicked to true on openStatusDropDown', () => {

@@ -236,8 +236,12 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimatesFacade.transferWonEstimate(estimate, previousStatus);
   }
 
-  setPreviousStatus() {
+  doNotTransfer() {
     this.isPopupTransferVisible = false;
+
+    //reset isFinalPricingLoaded, so the spinner will start on the next request
+    const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
+    estimate.isFinalPricingLoaded = undefined;
   }
 
   onFinalPricingClick(id: string){
