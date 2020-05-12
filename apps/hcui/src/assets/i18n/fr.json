@@ -9,6 +9,7 @@
   "labor": "Main d'œuvre",
   "start": "Lancer",
   "continue": "Continuer",
+  "ok": "Ok",
   "estimates": {
     "createEstimate": "Créer des estimations",
     "filterEstimates": "Filtrer les estimations",
@@ -591,5 +592,8 @@
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",
     "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }
