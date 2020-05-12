@@ -15,15 +15,17 @@ import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
 import { EstimateItem, EstimateItemGroupRow } from '../spreadsheet/data/EstimateItem';
 import { Estimate } from "../spreadsheet/data/Estimate";
 import { Transition } from "./transition";
+import { TranslocoService } from "@ngneat/transloco";
 
 
 describe('transition', () => {
     let estimate: Estimate;
     let transition: Transition;
     beforeEach(() => {
-        let vil = new ViewInfoLoader();
+        let trans:TranslocoService;
+        let vil = new ViewInfoLoader(trans);
         let el = new EstimateLoader(undefined, undefined, undefined);
-        transition = new Transition(new ViewStatePreMep(vil), el, vil);
+        transition = new Transition(new ViewStatePreMep(vil), el,trans, vil);
       
     });
 

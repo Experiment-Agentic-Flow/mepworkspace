@@ -416,7 +416,83 @@
     "views": {
       "views": "Views",
       "totalViews": "Total Views",
-      "userDefinedViews": "User-Defined Views"
-    }
-  }
+      "userDefinedViews": "User-Defined Views",
+      "twineViews":{
+        "takeoff":"Takeoff",
+        "allDetails":"All Details",
+        "labor":"Labor",
+        "materials":"Materials",
+        "equipment":"Equipment",
+        "subcontractor":"Subcontrator",
+        "incompleteTakeoff":"Incompolete Takeoff",
+        "unitPrices":"Unit Prices",
+        "other":"Other"
+      },
+      "twineViewColumns":{
+          "uniFormat3Code":"UniFormat: UnitFormat 3 Code",
+          "itemCode":"Item Code",
+          "itemDecsription":"Item Description",
+          "takeoffQuantity":"TakeOff Quantity",
+          "unit":"Unit",
+          "laborProductivity":"Labor Productivity",
+          "laborUnitCost":"Labor Unit Cost",
+          "laborHours":"Labor Hours",
+          "laborRate":"Labor Rate",
+          "laborTotal":"Labor Total",
+          "subcontratorProductivity":"Subcontrator Productivity",
+          "subcontratorUnitCost":"Subcontrator Unit Cost",
+          "subcontratorHours":"Subcontrator Hours",
+          "subcontratorTotal":"Subcontrator Total",
+          "materialUnitCost":"Material Unit Cost",
+          "materialWaste":"Material Waste",
+          "materialUnit":"Material Unit",
+          "materialConversion":"Material Conversion",
+          "materialQuantity":"Material Quantity",
+          "materialPrice":"Material Price",
+          "materialTotal":"Material Total",
+          "equipmentProductivity":"Equipment Productivity",
+          "equipmentUnitCost":"Equipment Unit Cost",
+          "equipmentHours":"Equipment Hours",
+          "equipmentRate":"Equipment Rate",
+          "equipmentTotal":"Equipment Total",
+          "equipment":"Equipment",
+          "total":"Total",
+          "otherUnitCost":"Other Unit Cost",
+          "otherTotal":"Other Total",
+          "grandUnitCost":"Grand Unit Cost",
+          "grandTotal":"Grand Total"
+      },
+      "allDetailsColumns":{
+
+      },
+      "laborColumns":{
+
+      },
+      "materialsColumns":{
+
+      },
+      "equipmentColumns":{
+
+      },
+      "subcontractorColumns":{
+
+      },
+      "incompleteTakeoffColumns":{
+
+      },
+      "unitPricesColumns":{
+
+      }
+    },
+      "contextMenu":{
+        "insertColumnLeft":"Insert Column Left",
+        "insertColumnRight":"Insert Column Right",
+        "hideColumn":"Hide Column",
+        "removeColumn":"Remove Column",
+        "sortColumnAZ":"Sort Column A-Z",
+        "sortColumnZA":"Sort Column Z-A",
+        "unhideColumnRight":"Unhide Column Right",
+        "unhideColumnLeft":"Unhide Column Left"
+      }
+  } 
 }

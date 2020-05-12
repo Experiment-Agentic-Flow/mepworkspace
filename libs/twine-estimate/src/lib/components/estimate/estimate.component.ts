@@ -3,7 +3,7 @@ import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item
 import { ActivatedRoute, Params } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade } from "@hcworkspace/twine-persist";
 import { EstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
-import { takeUntil } from "rxjs/operators";
+import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 //import { EstimateItemVM } from "../../models/viewmodel/estimate-item";
 import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode } from "@grapecity/wijmo.grid";
@@ -36,6 +36,7 @@ import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
+import { TranslocoService } from "@ngneat/transloco";
 
 
 
@@ -79,7 +80,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public viewStatePreMep: ViewState,
     public viewInfoLoader: ViewInfoLoader,
     public estimateLoader: EstimateLoader,
-    private _commandRouter: CommandRouter,
+    private _commandRouter: CommandRouter, private translation: TranslocoService,
     private _commandInfo: CommandInfo,
     private readonly estimatesFacade: EstimatesFacade,
     private readonly estimateItemsFacade: EstimateItemsFacade,
@@ -92,9 +93,21 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
 
 
-    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.viewInfoLoader)
+    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
-    this.initialize()
+    //this.initialize()
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.initialize();
+      this.initializeMenuItems();
+    });
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.initialize();
+        this.initializeMenuItems();
+      });
   }
 
   get selectionMode(): SelectionMode {
@@ -102,6 +115,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
+    //added below line since the method gets called in two more places and records get inserted which leads to multiple entries of same record.
+    this.estimateviews = [];
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
@@ -121,6 +136,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.selectedEstimateView)
       this.changeView(this.selectedEstimateView);
 
+  }
+
+  //the below set of lines are called in two places, so created a method instead of repeating it. 
+  initializeMenuItems(){
+    this._commandInfo.createEntries();
+    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+    this.menuItems = [];
+    this.menu.createItems();
+    this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
+    setTimeout(() => {
+      this.menuItems = this.getMenuItems();
+    }, 1);
   }
 
   ngOnInit() {
@@ -252,15 +279,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this._commandInfo.createEntries();
-    this.menu.createItems();
-    this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
     if (this._commandRouter) {
       this._commandRouter.addCommandExecuter(this.commandExecuter);
     }
-    setTimeout(() => {
-      this.menuItems = this.getMenuItems();
-    }, 1);
+    // commented below lines since they are added on contructors- translation
+    //this._commandInfo.createEntries();
+    //this.menu.createItems();
+    //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
+    // setTimeout(() => {
+    //   this.menuItems = this.getMenuItems();
+    // }, 1);
   }
 
   menu: TwineContextMenu;

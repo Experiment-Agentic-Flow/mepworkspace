@@ -8,6 +8,7 @@ import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TwineException } from '../services/TwineException'
 import { TypeId } from './TypeId'
 import { DisplayCategory } from "../util/displaycategory";
+import { TranslocoService } from '@ngneat/transloco';
 
 export class EstimateFieldsLoader {
 

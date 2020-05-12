@@ -26,6 +26,7 @@ import { TestPlace } from "../spreadsheet/data/testplace";
 import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
 import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
 import { ViewRow } from "../spreadsheet/view/ViewRow";
+import { TranslocoService } from "@ngneat/transloco";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed 
@@ -45,7 +46,7 @@ export class Transition {
     private wbsItemDtos: WbsItemDto[];
 
     constructor(public viewStatePreMep: ViewState,
-        public estimateLoader: EstimateLoader,
+        public estimateLoader: EstimateLoader,private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
         this.estimateViewManager = new EstimateViewManager(undefined);
@@ -67,7 +68,7 @@ export class Transition {
 
         this.viewStatePreMep.viewRecFieldInfos = this.allFields;
 
-        this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, []);
+        this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.translation,this.allFields, []);
 
         this.estimateDataSourceParts = new EstimateDataSourceParts();
         this.estimateDataSourceParts.estimateItems = undefined;
@@ -184,7 +185,7 @@ export class Transition {
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
                     let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
-                    this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
+                    this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.translation,this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
 
                     let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
