@@ -4,15 +4,10 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
-import { async } from "q";
 import { WBSService } from "../../wbsTable/util/wbs-service-helper.util";
 import { WBSGlobals } from "../../globals/wbs-global";
-import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
-import { AngularWaitBarrier } from "blocking-proxy/built/lib/angular_wait_barrier";
 
 const wbsService = new WBSService();
-const wbsItemsPage = new WBSItemsPage();
-
 const jsonCommon = require('../../common/testData/data.json');
 const jsonItems = require('../../itemsPage/testData/data.json');
 
@@ -85,17 +80,16 @@ export class ItemsPage {
   wbsTab = element(by.css("div[class='tab-headers'] [id*='-tab2']"));
   wbsTabLabel = element.all(by.css("div[class='hierarchy-name']"));
   removeConfDialog = element(by.id("dialog-bs-confirm"));
-  costCenterChips = element.all(by.css("chip > div[id*='panelCostCenters-']"));
   ccChipContainerLabel = element(by.id("panelCostCenters-title"));
   costCenterTextBox = element(by.id("panelCostCenters-editor"));
   costTypeTab = element(by.css("div[class='tab-headers'] [id*='-tab1']"));
-  costFieldPlaceholder = element.all(by.css("div[class='nocost-text']")).get(0);
+  costFieldPlaceholder = element.all(by.css("div[class='nocost-text']"));
   wbsCombobox = element.all(by.className("wbs-cell"));
   wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
   wbsDropdownListItems = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
   wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='panelWbsTypes-']"));
   settingsPanel = element(by.id("panel"));
-  costTabLaborFieldLabels = element(by.css("label[class*='magic-label'][id*=':cost:Labor:']"));
+  costTabLaborFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:Labor:']"));
   laborConversion = element(by.css("input[id*='cost:Labor:conversion']"));
   laborRate = element(by.css("input[id*='cost:Labor:rate']"));
   laborUnitCost = element(by.css("input[id*='cost:Labor:unitCost']"));
@@ -119,14 +113,10 @@ export class ItemsPage {
   addWBSSuggestionOptions = element.all(by.css("li[id*='panelWbsTypes-editor-input-suggestions-option-']"));
   expandCollapseWBSContainer = element(by.id("panelWbsTypes-expando-expandoRowButton"));
   wbsChipsWBSContainer = element.all(by.css("div[id*='panelWbsTypes-'][class='chip-text useEllipses']"));
-
-
-
   addCostCenter = element(by.id("panelCostCentersAddButton"));
+  expandCollapseCCContainer = element(by.id("panelCostCenters-expando-expandoRowButton"));
   costCenterEditBar = element(by.id("center-editorBar"));
   costCenterEditBarTextInput = element(by.id("center-editor"));
-  costCenterError = element(by.id("center-editorError")); 
-
 
 
   public async getBreadCrumbCLNameText(): Promise<string> {
@@ -177,8 +167,8 @@ export class ItemsPage {
     });
   };
 
-  public async isNoCostFieldsDisplayed(): Promise<boolean> {
-    return await this.costFieldPlaceholder.isDisplayed().then(() => {
+  public async isNoCostFieldsDisplayed(indexNumber: number): Promise<boolean> {
+    return await this.costFieldPlaceholder.get(indexNumber).isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -191,6 +181,34 @@ export class ItemsPage {
     }, () => {
       return false;
     });
+  };
+
+  public async clickCCContainerExpandCollapseIcon() {
+    await this.expandCollapseCCContainer.click();
+  };
+
+  public async isCCContainerExpanded(): Promise<boolean> {
+    const result = await this.expandCollapseCCContainer.getAttribute("class");
+
+    if (result === "ticons expando-row-btn ticons-unfold_less") {
+      return true;
+    }
+
+    else {
+      return true;
+    }
+  };
+
+  public async isCCContainerCollapsed(): Promise<boolean> {
+    const result = await this.expandCollapseCCContainer.getAttribute("class");
+
+    if (result === "ticons expando-row-btn ticons-unfold_more") {
+      return true;
+    }
+
+    else {
+      return true;
+    }
   };
 
   public async isCostCategoryComboboxListDisplayed(indexNumber: number): Promise<boolean> {
@@ -600,11 +618,11 @@ export class ItemsPage {
   public async verifyCostCenterChipIsInSelectedState(indexNumber: number): Promise<boolean> {
     const result = await this.costCenterChips.get(indexNumber).getCssValue("background-color");
 
-    if (result === jsonCommon.colorCodeRgb.defaultChipBgColor) {
+    if (result === jsonCommon.colorCodeRgb.selectedChipBgColor) {
       return true;
     }
 
-    else if (result === jsonCommon.colorCodeRgba.defaultChipBgColor) {
+    else if (result === jsonCommon.colorCodeRgba.selectedChipBgColor) {
       return true;
     }
 
@@ -629,8 +647,25 @@ export class ItemsPage {
     }
   };
 
+  public async verifyCostCenterChipIsInEnabledState(indexNumber: number): Promise<boolean> {
+    const result = await this.costCenterChips.get(indexNumber).getCssValue("background-color");
+
+    if (result === jsonCommon.colorCodeRgb.defaultChipBgColor) {
+      return true;
+    }
+
+    else if (result === jsonCommon.colorCodeRgba.defaultChipBgColor) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
   public async clickCostCenterFieldLabelText() {
     await this.ccChipContainerLabel.click();
+    await browser.sleep(2000);
   };
 
   public async clickAddCostCenterButton() {
@@ -644,13 +679,21 @@ export class ItemsPage {
 
   public async addNewCostCenter(indexNumber: number) {
     await this.clickAddCostCenterButton();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonItems.inputText.costCenter1, protractor.Key.ENTER);
+    await this.costCenterTextBox.sendKeys(jsonItems.inputText.costCenter1, protractor.Key.ENTER);
+    await browser.sleep(6000);
     return ItemsPageGlobals.costCenterName = await this.costCenterChips.get(indexNumber).getAttribute("title");
-
   };
 
   public async isCostCenterTextBoxDisplayed(): Promise<boolean> {
     return await this.costCenterTextBox.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isErrorDisplayedInCostCenter(): Promise<boolean> {
+    return await this.costCenterError.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -663,10 +706,6 @@ export class ItemsPage {
     }, () => {
       return false;
     });
-  };
-
-  public async getCostCenterErrorString(): Promise<string> {
-    return await this.costCenterError.getText();
   };
 
   public async isCostCenterFieldBorderBottomBlue(): Promise<boolean> {
@@ -699,6 +738,10 @@ export class ItemsPage {
     else {
       return false;
     }
+  };
+
+  public async getCostTabDescription(indexNumber: number): Promise<string> {
+    return await this.costFieldPlaceholder.get(indexNumber).getText();
   };
 
   async retrieveCostCenterChipCountBeforeAdditionDeletion(): Promise<number> {

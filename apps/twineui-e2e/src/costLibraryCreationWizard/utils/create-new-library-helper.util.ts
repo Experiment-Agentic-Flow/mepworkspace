@@ -31,6 +31,23 @@ export class CreateNewLibraryUtil {
     });
   };
 
+  public async createNewLibraryWithAUserDefinedWBSCostCenter(wbsName: string = WBSGlobals.wbsName): Promise<void> {
+
+    await costLibraryCardsPage.costLibraryCards.count().then(async (cardsCount) => {
+      if (cardsCount <= 1) {
+        for (let i = cardsCount; i < 2; i++) {
+          await costLibraryCardsPage.clickAddCostLibraryButton();
+          await costLibraryCreationPage.getCostLibraryName();
+          await costLibraryCreationPage.selectDeselectDesiredWBSChip(wbsName);
+          await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
+          await costLibraryCreationPage.addNewCC();
+          await costLibraryCreationPage.clickCostLibraryCreateButton();
+          await browser.sleep(3000);
+        };
+      }
+    });
+  };
+
   public async createNewLibraryWithNoWBSesAndCostCenters() {
     await browser.sleep(2000);
     await costLibraryCardsPage.clickAddCostLibraryButton();

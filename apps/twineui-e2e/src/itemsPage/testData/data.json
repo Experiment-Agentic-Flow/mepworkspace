@@ -30,32 +30,32 @@
     "addItem": "ADD ITEM",
     "addCostCenter": "+ Add Cost Center"
   },
-
   "expectedText": {
-    "trimmedText" : "Twine Est",
+    "trimmedText": "Twine Est",
     "costcenters": "COST CENTERS:"
   },
-
-
   "errorString": {
     "duplicateItemCode": "Duplicate Item Codes are not permitted",
     "duplicateCostCenter": "Duplicate Cost Center names not permitted",
     "maxLength30char": "Name cannot be more than 30 characters long"
-
   },
   "inputText": {
     "wbsTextInputValidSearchTerm": "FORMAT",
-    "wbsSingleCharSearchTerm": "U", 
+    "wbsSingleCharSearchTerm": "U",
     "unitsValidInput": "sq",
     "unitsInValidInput": "HHH",
     "costCenter1": "east",
     "costCenter2": "west",
+    "costCenter3": "California",
     "input30Characters": "abcdefghijklmnopqrstuvwxyzabcd",
     "input40Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmn"
-    "unitsInValidInput": "HHH"
   },
   "wbsTypeDropdown": {
     "reset": "(Unassigned)"
+  },
+  "costTypeTab": {
+    "noCostCenterAssignedDesc1": "No Cost Information Available",
+    "noCostCenterAssignedDesc2": "Try enabling a cost center filter to view information."
   },
   "settingsPanel": {
     "costLibrarySharingToggleOnline": "Online",

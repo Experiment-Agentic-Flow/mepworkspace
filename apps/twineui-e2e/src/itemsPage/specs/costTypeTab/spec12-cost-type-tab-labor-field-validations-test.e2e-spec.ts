@@ -1,5 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { browser, protractor } from "protractor";
 import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
@@ -13,14 +14,17 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
+const jsonItems = require('../../../itemsPage/testData/data.json');
+const jsonCommon = require('../../../common/testData/data.json');
 
-describe("cost type tab material field validations", () => {
+
+describe("cost type tab labor field validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
     await itemsPage.addItem(0);
   });
 
@@ -35,16 +39,16 @@ describe("cost type tab material field validations", () => {
     expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 
-  it("Test02 - Verify the fields of material in cost tab", async () => {
-    expect(await itemsPage.getMaterialFieldLabelTexts()).toEqual(ItemsPageGlobals.materialFieldLabelTexts);
+  it("Test02 - Verify the fields of Labor in cost tab", async () => {
+    expect(await itemsPage.getLaborFieldLabelTexts()).toEqual(ItemsPageGlobals.laborFieldLabelTexts);
   });
 
-  it("Test03 - Verify the calculation of unit cost for material", async () => {
-    expect(await itemsPage.calculateUnitCostForMaterial(3, 7, 2)).toEqual(itemsPage.getMaterialUnitCost());
+  it("Test03 - Verify the calculation of unit cost for labor", async () => {
+    expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
   });
 
-  // it("Test04 - Verify the change in material unit cost when the user edits a field", async () => {
-  //   await itemsPage.editLaborConversionField(3);
-  //   expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
-  // });
+  it("Test04 - Verify the change in unit cost when the user edits a field", async () => {
+    await itemsPage.editLaborConversionField(3);
+    expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
+  });
 });

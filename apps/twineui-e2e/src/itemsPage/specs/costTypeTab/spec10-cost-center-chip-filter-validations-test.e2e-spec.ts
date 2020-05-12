@@ -12,15 +12,15 @@ const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const jsonItems = require('../../../itemsPage/testData/data.json');
 
-
-describe("cost type tab equipment field validations", () => {
+describe("cost center chip filter validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
     await itemsPage.addItem(0);
   });
 
@@ -35,16 +35,18 @@ describe("cost type tab equipment field validations", () => {
     expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 
-  it("Test02 - Verify the fields of equipment in cost tab", async () => {
-    expect(await itemsPage.getEquipmentFieldLabelTexts()).toEqual(ItemsPageGlobals.equipmentFieldLabelTexts);
+  it("Test02 - Verify the description part 1 of cost type tab when there are no cost centers selected", async () => {
+    await itemsPage.clickCostCenterChip(0);
+    expect(await itemsPage.getCostTabDescription(0)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc1);
   });
 
-  it("Test03 - Verify the calculation of unit cost for equipment", async () => {
-    expect(await itemsPage.calculateUnitCostForEquipment(3, 4)).toEqual(itemsPage.getEquipmentUnitCost());
+  it("Test03 - Verify the description part 2 of cost type tab when there are no cost centers selected", async () => {
+    expect(await itemsPage.getCostTabDescription(1)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc2);
   });
 
-  // it("Test04 - Verify the change in equipment unit cost when the user edits a field", async () => {
-  //   await itemsPage.editLaborConversionField(3);
-  //   expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
-  // });
+  it("Test04 - Upon selecting back the cost center chip, cost type field placeholder should disappear", async () => {
+    await itemsPage.clickCostCenterChip(0);
+    expect(await itemsPage.isNoCostFieldsDisplayed(0)).toBe(false);
+  });
+
 });

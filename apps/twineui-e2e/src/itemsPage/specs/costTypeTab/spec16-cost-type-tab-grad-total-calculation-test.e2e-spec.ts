@@ -20,7 +20,7 @@ describe("cost type tab grand total validation", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
     await itemsPage.addItem(0);
   });
 
@@ -54,5 +54,4 @@ describe("cost type tab grand total validation", () => {
   // it("Test06 - Verify the calculation of grand total unit cost", async () => {
   //   expect(await itemsPage).toEqual(itemsPage.getGrandUnitCost());
   // });
-
 });
