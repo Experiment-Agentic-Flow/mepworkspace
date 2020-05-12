@@ -1,11 +1,15 @@
-<div style="padding: 15px" class="vertical-menu-estimates">
-  <a routerLink="/">
-    <i  class="ticons ticons-home"></i>
-      Back to Estimates
-  </a>
+<div id="errorPageContainer" class="flex-container" *transloco="let t; read: 'error'">
+
+  <div id="errorPageCard" class="card card-small">
+    <div id="errorPageCardBody" class="card-body">
+      <div id="errorPageCardTitle" class="card-title card-text">
+        {{t('errorPageTitle')}}
+      </div>
+      <div id="errorPageCardText" class="card-body-text card-text">
+        {{t('errorPageCardMessage')}}
+      </div>
+      <button id="errorPageCardButton" class="error-card-button btn btn-primary" (click)="logout()">
+        {{t('errorPageButtonText')}}
+      </button>
+    </div>
 </div>
-
-<div style="padding: 15px" #divID>{{ errorTextRefined }}</div>
-
- 
- 

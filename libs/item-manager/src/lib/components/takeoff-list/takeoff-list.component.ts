@@ -2,6 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { PartViewModel } from '../../models/item-manager.model';
 import { AreaType } from '../../models/area-type';
+import { ActivatedRoute } from '@angular/router';
+import { Observable, combineLatest } from 'rxjs';
+import { TakeoffList } from '../../models/takeoff-list.model';
+import {  take, map } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+
 
 @Component({
   selector: 'mep-takeoff-list',
@@ -10,14 +16,50 @@ import { AreaType } from '../../models/area-type';
 })
 export class TakeoffListComponent implements OnInit {
   items: PartViewModel[] = [];
+  breadCrumbData$: Observable<any>;
+  selectedItemId$: Observable<string>;
+  
+  constructor(
+    private itemManagerFacade: ItemManagerFacade,
+    private route: ActivatedRoute,
+    private translocoService: TranslocoService) {
 
-  constructor(private itemManagerFacade: ItemManagerFacade) {
     this.items = this.getItems();
     this.onReorder = this.onReorder.bind(this);
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffList });
+
+    this.selectedItemId$ = this.route.paramMap.pipe(
+      map((paramMap) => paramMap.get('id'))
+    );
+
+    this.breadCrumbData$ = combineLatest(this.itemManagerFacade.takeoffLists$,this.selectedItemId$).pipe(take((1)));
   }
 
-  //!!!TODO: Call selector to get items instead...
+  ngOnInit() {
+    this.breadCrumbData$.subscribe(([takeOffLists, selectedId]) => {
+      this.populateNavItems(takeOffLists,selectedId);
+    });
+  }
+
+  populateNavItems(takeOffLists: TakeoffList[], selectedId: string, ) {
+    let crumbs = [];
+
+    this.itemManagerFacade.setHeader("");
+    
+    crumbs.push({
+      name: this.translocoService.translate("itemManager.takeoffLists"),
+      path: '/itemmanager/takeofflists'            
+    });
+
+    let selectedItem = takeOffLists.find(x => x.id === selectedId);
+  
+    if (selectedItem) {
+      crumbs.push({ name: selectedItem.name, path: '' });
+    }
+  
+    this.itemManagerFacade.setBreadcrumbs(crumbs);
+  }
+
   getItems(): PartViewModel[] {
     const items: PartViewModel[] = [
       {
@@ -34,8 +76,8 @@ export class TakeoffListComponent implements OnInit {
         context: '',
         catalog: '',
         estimateId: 'EST001',
-        costs: [],
-        version: ''
+        version: '',
+        costs: []
       },
       {
         id: '2',
@@ -51,8 +93,8 @@ export class TakeoffListComponent implements OnInit {
         context: '',
         catalog: '',
         estimateId: 'EST001',
-        costs: [],
-        version: ''
+        version: '',
+        costs: []
       },
       {
         id: '3',
@@ -68,8 +110,8 @@ export class TakeoffListComponent implements OnInit {
         context: '',
         catalog: '',
         estimateId: 'EST001',
-        costs: [],
-        version: ''
+        version: '',
+        costs: []
       }
     ];
 
@@ -78,9 +120,6 @@ export class TakeoffListComponent implements OnInit {
     }
 
     return <PartViewModel[]>items;
-  }
-
-  ngOnInit() {
   }
 
   onDragChange(e) {

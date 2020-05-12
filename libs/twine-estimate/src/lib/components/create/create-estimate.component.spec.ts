@@ -9,10 +9,10 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 
 import { CreateEstimateComponent } from './create-estimate.component';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from '@hcworkspace/twine-persist';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AuthFacade } from '@hcworkspace/persist';
-import { EstimateDto, EstimatesFacade, UnitsFacade, EstimateError, TwinePersistConfigService, CreateEstimateDto } from '@hcworkspace/twine-persist';
+import { MEPEstimateDto, EstimatesFacade, UnitsFacade, EstimateError, TwinePersistConfigService, CreateMEPEstimateDto } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 
 describe('CreateEstimateComponent', () => {
@@ -112,12 +112,12 @@ describe('CreateEstimateComponent', () => {
     expect(component.name.errorCode).toBeTruthy();
     fixture.detectChanges();
 
-    component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as EstimateDto];
+    component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as MEPEstimateDto];
     component.name.value = "Estimate 1";
     component.name.validateBlur();
     expect(component.name.errorCode).toBeTruthy();
 
-    component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as EstimateDto];
+    component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as MEPEstimateDto];
     component.name.value = "test estimate";
     component.size.value = "test estimate size";
     component.name.validateBlur();
@@ -139,14 +139,14 @@ describe('CreateEstimateComponent', () => {
   });
 
   it("should not create estimate with more than 256 char length", () => {
-    const maxLength = 'a'.repeat(EstimateDto.constraints.name.maxLength + 1)
+    const maxLength = 'a'.repeat(MEPEstimateDto.constraints.name.maxLength + 1)
     component.name.value = maxLength;
     component.name.validateKey();
     expect(component.name.errorCode).toBeTruthy();
   });
 
   it("should create estimate with 256 char length", () => {
-    const maxLength = 'a'.repeat(EstimateDto.constraints.name.maxLength)
+    const maxLength = 'a'.repeat(MEPEstimateDto.constraints.name.maxLength)
     component.name.value = maxLength;
     component.name.validateKey();
     expect(component.name.errorCode).toBeFalsy();
@@ -187,7 +187,7 @@ describe('CreateEstimateComponent', () => {
     expect(component.name.value).toBe("Estimate 1");
     expect(document.getElementById('estimate-name')).toBeUndefined();
 
-    allEstimate.and.returnValue(of([{ name: "Estimate 1" } as EstimateDto]));
+    allEstimate.and.returnValue(of([{ name: "Estimate 1" } as MEPEstimateDto]));
     let element = document.createElement('div');
     spyGetElementById.and.returnValue(element);
     let spyElement = spyOn(element, 'focus');
@@ -204,7 +204,7 @@ describe('CreateEstimateComponent', () => {
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
-    let estimate = new EstimateDto();
+    let estimate = new MEPEstimateDto();
     estimate.id = "3"
     let createdEstimateSpy = spyOnProperty(estimatesFacade, 'createdEstimate$').and.returnValue(of(estimate.id));
     component.ngOnInit();
@@ -259,7 +259,7 @@ describe('CreateEstimateComponent', () => {
 
   it('should create estimate with onOk()', () => {
     const estimateFacade = TestBed.get(EstimatesFacade);
-    let createDto = new CreateEstimateDto('userName', 'name', 'size', 'sqft')
+    let createDto = new CreateMEPEstimateDto('userName', 'name', 'size', 'sqft')
     const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto)
     component.onOk();
     expect(spy).toHaveBeenCalled();

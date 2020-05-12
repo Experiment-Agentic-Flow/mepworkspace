@@ -1,11 +1,12 @@
 import {TakeoffList} from '../../models/takeoff-list.model';
-import {ItemManagerObject, PartViewModel} from './../../models/item-manager.model';
+import {ItemManagerObject, PartViewModel, BreadCrumb} from './../../models/item-manager.model';
 import {
+  addTakeoffListSuccess,
   editFolderSuccess,
   ItemManagerActionsUnion,
   loadFolderSuccess,
   loadTakeoffListsSuccess,
-  saveFolderSuccess, setActiveArea, setSelectedItem, loadItemListSuccess, setSelectedItemFilter
+  saveFolderSuccess, setActiveArea, setSelectedItem, loadItemListSuccess, setSelectedItemFilter, setBreadCrumbs, setHeader
 } from './item-manager.actions';
 import { ActiveArea } from '../../models/active-area';
 
@@ -22,9 +23,12 @@ export interface ItemManagerState  //get response object
   partFilters: string[];
   selectedFilter: string;
   childFolders: ItemManagerObject[];
-  takeoffLists: TakeoffList[];
-  activeArea: ActiveArea;
+  takeoffLists: ItemManagerObject[];
+  activeArea: ActiveArea | null;
   selectedItemId: string;
+  breadCrumbs: BreadCrumb[];
+  header: string;
+  takeoffListsLoaded: boolean;
 }
 
 export interface ItemManagerPartialState {
@@ -43,7 +47,10 @@ export const initialState: ItemManagerState = {
   childFolders:[],
   takeoffLists: [],
   activeArea: null,
-  selectedItemId: null
+  selectedItemId: null,
+  breadCrumbs: null,
+  header: null,
+  takeoffListsLoaded: false
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -112,7 +119,8 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case loadTakeoffListsSuccess.type: {
       state = {
           ...state,
-          takeoffLists: [...action.payload]
+          takeoffLists: [...action.payload],
+          takeoffListsLoaded: true
       };
       break;
     }
@@ -130,6 +138,30 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         selectedItemId: action.payload
+      };
+      break;
+    }
+
+    case setBreadCrumbs.type: {
+      state = {
+        ...state,
+        breadCrumbs: action.payload
+      };
+      break;
+    }
+
+    case setHeader.type: {
+      state = {
+        ...state,
+        header: action.payload
+      };
+      break;
+    }
+
+    case addTakeoffListSuccess.type: {
+      state = {
+        ...state,
+        takeoffLists: [...state.takeoffLists, action.payload],
       };
       break;
     }
