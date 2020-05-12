@@ -375,7 +375,6 @@ export class CostLibraryCreationPage {
   };
 
   public async addNewCC(newName: string = generateUniqueName(4)) {
-    await browser.sleep(3000);
     await this.costCenterInputText.sendKeys(newName);
     await this.getCCTextInputBar();
     await this.clickAddCostCenterOption();

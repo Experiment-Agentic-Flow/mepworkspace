@@ -22,7 +22,7 @@ describe("add cost center button validation", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
   });
 
   afterAll(async () => {

@@ -12,6 +12,8 @@ const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const jsonItems = require('../../../itemsPage/testData/data.json');
+
 
 
 describe("add new item with cost categories", () => {
@@ -20,7 +22,7 @@ describe("add new item with cost categories", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
   });
 
   afterAll(async () => {
@@ -40,14 +42,18 @@ describe("add new item with cost categories", () => {
     expect(await itemsPage.isCostsTabSelected()).toBe(true);
   });
 
-  it("Test04 - The user should be able to select all the cost categories", async () => {
+  it("Test04 - By default, the cost type tab should be blank even when the CL is created with cost center", async () => {
+    expect(await itemsPage.isNoCostFieldsDisplayed(0)).toBe(true);
+  });
+
+  it("Test05 - The user should be able to select all the cost categories", async () => {
     await itemsPage.clickCostCategoryCombobox(0);
     await itemsPage.assignUnAssignAllCostCategories();
     await browser.sleep(2000);
     expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 
-  it("Test05 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected", async () => {
+  it("Test06 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected", async () => {
     expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 });

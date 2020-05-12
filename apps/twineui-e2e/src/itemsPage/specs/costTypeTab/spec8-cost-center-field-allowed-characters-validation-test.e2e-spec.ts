@@ -2,6 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-hel
 import { ItemsPage } from "../../pages/items-page.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { browser, protractor } from "protractor";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
@@ -23,7 +24,7 @@ describe("cost center chip allowed characters validation", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
   });
 
   afterAll(async () => {
@@ -32,19 +33,22 @@ describe("cost center chip allowed characters validation", () => {
 
   it("Test01 - Leading and trailing spaces entered into the cost center name field should get trimmed ", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
+    await itemsPage.costCenterTextBox.sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
+    await browser.sleep(4000);
     expect(await itemsPage.getCostCenterText(1)).toBe(jsonItems.expectedText.trimmedText);
   });
 
   it("Test02 - cost center name field should accept alphanumeric characters ", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(30, "alphanumericCharacters"), protractor.Key.TAB);
-    // expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
+    await itemsPage.costCenterTextBox.sendKeys(generateUniqueName(30, "alphanumericCharacters"), protractor.Key.TAB);
+    await browser.sleep(3000);
+    expect(await itemsPage.getCostCenterText(2)).toBe(ItemsPageGlobals.costCenterName);
   });
 
   it("Test03 - cost center name field should accept all the special characters ", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters, protractor.Key.TAB)
-    // expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
+    await itemsPage.costCenterTextBox.sendKeys(jsonCommon.textInput.specialCharacters, protractor.Key.TAB)
+    await browser.sleep(3000);
+    expect(await itemsPage.getCostCenterText(3)).toBe(ItemsPageGlobals.costCenterName);
   });
 });
