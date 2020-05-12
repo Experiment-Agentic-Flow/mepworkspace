@@ -1,4 +1,4 @@
-import { EstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
+import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { EstimateItem as EstimateItem} from "../../components/estimate/spreadsheet/data/EstimateItem";
 
 

@@ -23,7 +23,11 @@ import { Observable, Subject } from "rxjs";
 import { ViewInfoLoader } from "../services/ViewInfoLoader"
 //import { ViewGroupRow } from "../view/Row"
 import { TwineException } from "../services/TwineException";
-import { ViewRow } from "./ViewRow"
+import { ViewRow, ViewGroupRow } from "./ViewRow"
+
+// this is TEMP
+import { GroupRow as WjGroupRow, Row as WjRow } from '@grapecity/wijmo.grid'
+
 import { ContextMenuCommand } from "../../view/TwineContextMenu";
 
 //import { EstimateWbsItem as EstimateWbsItemBP, EstimateItem as EstimateItemBP, EstimateCostType as EstimateCostTypeBP, EstimateWbsType as EstimateWbsTypeBP } from "libs/twine-estimate/src/lib/models/estimate-model";
@@ -55,14 +59,9 @@ export class ViewState {
     private _fieldChangeMilliPause: number;
     private _fieldChangeOnCurrent: boolean;
     private _fieldChangeInvalidatedTotals: boolean;
-    //private _factory: (id: string, viewRecTypeId: string) => ViewRec;
-    public descriptionOrNameFieldName: string; // This is whatever the user decides.  Primarily, it is the field that gets indented for nested sorts and is a place in the grid's totals footer to put the word "Total"
-    private _hiddenColumnStyle: CSSStyleDeclaration; // This is loaded the first time we need it
-    private _currentSelection: CellRange;
+
     public readOnlyViewInfo: boolean;
     private _recordTypeIdGetter: (dataItem: object) => string; // TODO
-    private _viewInfoSubject = new Subject<ViewInfo>();
-    private _viewInfoObservable = this._viewInfoSubject.asObservable();
     public viewStateCellEdit: ViewStateCellEdit;
     public viewStateColumns: ViewStateColumns;
     public viewStateRows: ViewStateRows;
@@ -70,6 +69,7 @@ export class ViewState {
     public insertColumnManager: InsertColumnManager;
 
     public showInsertColumnModal = (): void => { };
+    
     private insertColumnIndex: number = -1;
     
     constructor(
@@ -81,12 +81,10 @@ export class ViewState {
        this.viewStateColumns = new ViewStateColumns(this);
        this.viewStateRows = new ViewStateRows(this);
 
-        let undefinedParent: ViewRecParent | undefined;
         this.forceNextRowRefresh = true;
         this._viewRecManager = new DefaultViewRecManager(this.viewRecTypeId);
         this._detailItemLevel = -1;
         this.readOnlyViewInfo = false;
-        this._currentSelection = new CellRange();
 
         this._fieldChangeTimer = undefined;
         this._fieldChangeOnCurrent = false;
@@ -105,13 +103,21 @@ export class ViewState {
     initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
      
-        this.refreshGrid();
+        //DW: This brings back previous rows briefly
+        //this.refreshGrid();
+        // Clear previous rows
+        this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory);
     }
 
     // temp
     public filterClicked() {
         //TestPlace.testMe();
     } 
+
+    public get descriptionOrNameFieldName(): string {
+        // This is whatever the user decides.  Primarily, it is the field that gets indented for nested sorts and is a place in the grid's totals footer to put the word "Total"
+        return this.viewRecManager.descriptionOrNameFieldName;
+    }
 
     get viewRecFieldInfos(): FieldInfo[] {
         return this._viewRecFieldInfos;
@@ -131,9 +137,6 @@ export class ViewState {
         this._grid.grid.selection = new CellRange(rowIndex, colIndex);
     }
 
-    get viewInfoChanged$(): Observable<ViewInfo> {
-        return this._viewInfoObservable;
-    }
 
     // ================================================
     //
@@ -185,28 +188,6 @@ export class ViewState {
         return false;
     }
 
-    public formatDataForDisplay(dataItem: object, value: any, fieldName: string, dataType: DataType, format: string): string {
-        if (this.viewRecManager.fieldValueFormatter)
-            return this.viewRecManager.fieldValueFormatter(dataItem, value, fieldName, dataType, format);
-
-        let result: string;
-
-        if (dataType === DataType.Number) {
-            result = LocaleFormats.getFormattedNumberText(value, format, this);
-        } else if (dataType === DataType.String) {
-            result = (value === undefined || value === null) ? "" : value;
-        } else if (dataType === DataType.Boolean) {
-            result = LocaleFormats.getFormattedBooleanText(value, format);
-        } else if (dataType === DataType.Date) { //TODO: Dates are weird....
-            result = LocaleFormats.getFormattedDateText(value, format);
-        } else
-            result = value.toString();
-
-        return result;
-    }
-
-
-
     public getRecTypeId(dataItem: object): string {
         if (this._recordTypeIdGetter)
             return this._recordTypeIdGetter(dataItem);
@@ -218,7 +199,6 @@ export class ViewState {
 
         return "typeId as constructor: " + dataItem.constructor;
     }
-
 
     // this is to process user changes (edits, filldowns, pastes, etc)
     // return true if the change went through.  The change can return false if the new field value is same as 
@@ -269,6 +249,7 @@ export class ViewState {
     set viewRecManager(value: ViewRecManager) {
         this._viewRecManager = value;
         this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
+        this._viewTable.orderFieldName = this._viewRecManager.orderFieldName;      
     }
 
     get viewRecManager(): ViewRecManager {
@@ -320,7 +301,7 @@ export class ViewState {
         return this._viewInfo;
     }
 
-    setViewInfo(viewInfo: ViewInfo) {
+    setViewInfo(viewInfo: ViewInfo): boolean {
         let refreshRows = true;
         try {
             let previousViewInfo = this._viewInfo;
@@ -332,7 +313,7 @@ export class ViewState {
             // TODO if (ViewInfo.columnsMatch(previousViewInfo.columns, viewInfo.columns) && previousViewInfo.freezeColumnsFieldName == viewInfo.freezeColumnsFieldName)
                 this.updateColumns(this._viewInfo.columns);
 
-            this.descriptionOrNameFieldName = viewInfo.descriptionOrNameFieldName;
+            this.viewRecManager.descriptionOrNameFieldName = viewInfo.descriptionOrNameFieldName;
             this._freezeColumnsFieldName = viewInfo.freezeColumnsFieldName;
             this._detailItemLevel = -1;
 
@@ -366,6 +347,7 @@ export class ViewState {
             this.invalidateGrid();
         }
 
+        return refreshRows;
     }
 
     // ========================================================
@@ -548,8 +530,7 @@ export class ViewState {
     }
 
     public clearGridRows() {
-      console.log("invoking clearGridRows");        
-      this.updateRows([]);
+        this.updateRows([]);
         if (this._grid)
             this._grid.invalidate(true);
     }
@@ -693,7 +674,7 @@ export class ViewState {
                     //else if (value === undefined)
                     //    valueString = "<undefined>";
                     else
-                        valueString = this.formatDataForDisplay(viewRec, value, column.fieldName, column.dataType, column.format);
+                        valueString = FormatGridValue.format(viewRec, value, column.fieldName, column.dataType, column.format);
                     
                     rowOfText += valueString + "\t";
                    
@@ -802,13 +783,10 @@ export class ViewState {
         let changed = false;
         // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)
         if (viewRec != undefined) {
-            console.log("DW VS applyUserChange1")
             let recTypesMatch = this.getRecTypeId(viewRec) == recTypeId;
             recTypesMatch = true;// TODO resolve this
             if (recTypesMatch && this.fieldChangeAllowed(viewRec, fieldName)) {
-                console.log("DW VS applyUserChange2")
                 if (this.userChangedField(viewRec, fieldName, value)) {
-                    console.log("DW VS applyUserChange3")
                     changed = true;
                     this.viewRecManager.fieldWasChanged(viewRec, fieldName, method);
 
@@ -823,9 +801,37 @@ export class ViewState {
     }
 
 
+    public columnToLeftIsHidden(which: number | ColumnInfo): boolean {
+        return this.viewStateColumns.columnToLeftIsHidden(which);
+    }
     
+    public columnToRightIsHidden(which: number | ColumnInfo): boolean {
+        return this.viewStateColumns.columnToRightIsHidden(which);
+    }
     
-    public getFormattedGridText(dataItem: object, fieldName: string, dataType: DataType, formatString: string): string {
+    public getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
+        let text = "";
+        try {
+            if (row != undefined && column != undefined) {
+                if (!(ViewRow.isDummyRow(row) || ViewRow.isEmptyBottomRow(row)))
+                    text = this.getFormattedText(row.dataItem, column.fieldName, column.dataType, column.format);
+            }
+            else {
+                if (row == undefined && column == undefined)
+                    console.log("getFormattedGridText had undefined row and column");
+                else if (row == undefined)
+                    console.log("getFormattedGridText had undefined row");
+                else if (column == undefined)
+                    console.log("getFormattedGridText had undefined column");
+            }
+        } catch {
+            alert("getFormattedGridText")
+        }
+    
+        return text;
+    }
+  
+    public getFormattedText(dataItem: object, fieldName: string, dataType: DataType, formatString: string): string {
         let value = this.getFieldValue(dataItem, fieldName);
         let text = "";
         
@@ -837,6 +843,33 @@ export class ViewState {
         return text;
     }
  
+
+  public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
+    let showData = false;
+    if (column) {
+        if (this.viewRecManager.totalingFieldNames.any(fn => fn == column.fieldName)) {
+            showData = true;
+        } else if (this.descriptionOrNameFieldName == column.fieldName)
+            showData = true;            
+    }
+
+    return showData ? this.getFormattedGridText(row, column) : "";
+  }    
+
+  public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
+    let text = "";
+    if (row && !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row)) {
+      // TEMP code, waiting for full spec for row header
+      if (row instanceof ViewGroupRow || row instanceof WjGroupRow)
+        text += row.isCollapsed ? "  +    " : "  -    ";
+      else
+        text += "       ";
+
+      text += (row.index + 1).toString();
+    }
+    return text;
+  }
+    
 
     // this is used to help calculate how much we should indent a detail (non header) row
     public get detailItemLevel(): number {
@@ -991,41 +1024,13 @@ export class ViewState {
     // this is from user interation with the grid control, so the changes were made and
     // we just need to apply those changes to the ViewInfo
     gridColumnsWereReordered(gridColumns: ColumnInfo[]) {
-        let changed = false;
-        let newOrder: ViewColumnInfo[] = []; 
-        gridColumns.forEach(gridColumn => {
-            let match = this._viewInfo.columns.firstOrDefault(c => c.fieldName == gridColumn.fieldName);
-            if (match) {
-                newOrder.push(match);
-            }
-        });
-        
-        for (let ix = 0; ix < newOrder.length; ++ix) {
-            if (this._viewInfo.columns[ix].fieldName != newOrder[ix].fieldName)
-                changed = true;
-        }
-
-        this._viewInfo.columns = newOrder;
-        
-        if (changed)
-            this._viewInfo.changedByUser = true;
-
+      this.viewStateColumns.reorderColumns(gridColumns);
     }
 
     // this is from user interation with the grid control, so the changes were made and
     // we just need to apply those changes to the ViewInfo
     gridColumnsWereResized(gridColumns: ColumnInfo[]): void {
-        let changed = false;
-        for (let ix = 0; ix < gridColumns.length; ++ix) {
-            let newWidth = gridColumns[ix].width;
-            if (this._viewInfo.columns[ix].width != newWidth) {
-                this._viewInfo.columns[ix].width = newWidth;
-                changed = true;
-            }
-        }
-        
-        if (changed)
-            this._viewInfo.changedByUser = true;  
+        this.viewStateColumns.resizeColumns(gridColumns); 
     }
    
     invokeColumnInsert(colIndex: number, toTheRight: boolean) {

@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { EstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../../estimate-items/models/dto/estimate-item';
 import { JsonPatch } from '../../CrudService';
 
 export enum EstimateItemsActionTypes {
@@ -36,7 +36,7 @@ export class SelectEstimateItemsError implements Action {
 
 export class AddEstimateItem implements Action {
   readonly type = EstimateItemsActionTypes.AddEstimateItem;
-  constructor(public payload: EstimateItemDto) { }
+  constructor(public payload: MEPAuditViewEstimateItemDto) { }
 }
 
 export class EstimateItemAdded implements Action {

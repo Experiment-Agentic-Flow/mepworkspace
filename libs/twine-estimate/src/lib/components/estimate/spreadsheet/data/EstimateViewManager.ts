@@ -27,7 +27,7 @@ export class EstimateViewManager implements ViewRecManager {
     public fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => boolean;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
     public totalingFieldNames: string[];
-
+    public descriptionOrNameFieldName: string; 
     public estimate: Estimate;
     public viewRecParent: ViewRecParent | undefined;
     public viewRecTypeId: string;
@@ -44,7 +44,6 @@ export class EstimateViewManager implements ViewRecManager {
 
     public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string): boolean {
         let resolved = FieldPath.resolveRecordAndPropertyPath(entity, fieldName);
-        console.log("DW EVM fieldWasChanged", fieldName, !!resolved, !!this.updateToEstimate)
 
         if (resolved) {
             entity = resolved.record;

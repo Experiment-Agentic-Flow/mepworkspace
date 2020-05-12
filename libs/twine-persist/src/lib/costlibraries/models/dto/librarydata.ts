@@ -1,7 +1,7 @@
 // TODO: Rename file to reflect DTO
 import { ItemDto } from "./item";
-import { WbsDto } from "./wbs";
-import { CostCenterDto } from "./costcenter";
+import { WbsDto } from "../../../wbses/models/dto/wbs";
+import { CostCenterDto } from "../../../costcenters/models/dto/costcenter";
 
 export class LibraryDataDto {
     id: string;
