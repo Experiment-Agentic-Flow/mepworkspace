@@ -4,9 +4,9 @@ import { PartViewModel } from '../../models/item-manager.model';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, combineLatest } from 'rxjs';
 import { TakeoffList } from '../../models/takeoff-list.model';
-import { takeWhile, distinctUntilChanged, take, map } from 'rxjs/operators';
+import {  take, map } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeoffQuery } from 'libs/persist/src/lib/+state/takeoff/takeoff.selectors';
+
 
 @Component({
   selector: 'mep-takeoff-list',
