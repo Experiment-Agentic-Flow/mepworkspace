@@ -208,13 +208,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
           };
           this.itemTypes.push(newItemType);
           e.customItem = newItemType;
-          
-          let curRow = e.element.closest('.dx-row');
-          let curCell = e.element.closest('td');
-          let curColNum = parseInt(curCell.getAttribute('aria-colindex'));
-          let curRowNum = parseInt(curRow.getAttribute('aria-rowindex')) - 1;
-
-          this.gridService.setCellToFocus(curRowNum, curColNum);
         }
         else {
           e.customItem = existingItemType;
