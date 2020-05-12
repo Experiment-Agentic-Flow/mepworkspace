@@ -37,7 +37,7 @@ describe('Product Selector Advanced ', async () => {
       .window()
       .maximize();
   });
-  describe('Product Selector Advanced - valve category', async () => {
+  fdescribe('Product Selector Advanced - valve category', async () => {
     const noSelectTextForValve = 'Select a valve to preview';
     const ariaChecked = 'aria-checked';
     const valveProperties = [
