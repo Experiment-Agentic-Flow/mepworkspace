@@ -12,7 +12,7 @@ import { UnitsFacade } from './units.facade';
 
 import { UnitsLoaded, LoadUnits, CreateUnit, UnitEdit, DeleteUnit, ClearCreatedUnit, RestoreUnit, ClearUnits, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit } from './units.actions';
 import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { JsonPatch } from '../../CrudService';

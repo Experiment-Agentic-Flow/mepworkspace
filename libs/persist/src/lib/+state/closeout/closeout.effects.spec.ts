@@ -14,8 +14,8 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { CloseoutEffects } from './closeout.effects';
 import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from './services/closeout.service';
-import { LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated, UpdateSubContractorsPricingModel, SubContractorUpdated, UpdateTotals, FinalPricingTotalsUpdated, UpdateMaterialPricingModel, MaterialPricingUpdated, UpdateLaborPricingModel, LaborPricingUpdated } from './closeout.actions';
-import { RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingPayloadModel, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated, UpdateSubContractorsPricingModel, SubContractorUpdated, UpdateTotals, FinalPricingTotalsUpdated, UpdateMaterialPricingModel, MaterialPricingUpdated, UpdateLaborPricingModel, LaborPricingUpdated, LoadTotalLabor, TotalLaborLoaded } from './closeout.actions';
+import { RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingPayloadModel, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel, AllLaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -48,6 +48,9 @@ describe('CloseoutEffects', () => {
       return of();
     },
     updateLaborPricing() {
+      return of();
+    },
+    getTotalLabor() {
       return of();
     }
   };
@@ -186,6 +189,16 @@ describe('CloseoutEffects', () => {
 
       expect(effects.updateLaborFinalPricing$).toBeObservable( hot('-a-|', { a: new LaborPricingUpdated(response) }) );
     });
+
+    it('should load total labor', () => {
+
+      const response : AllLaborPayloadModel = <any> {};
+      const closeoutService = TestBed.get(CloseoutService);
+      spyOn(closeoutService, 'getTotalLabor').and.returnValue(of(response));
+
+      actions = hot('-a-|', { a: new LoadTotalLabor() });    
+      expect(effects.loadTotalLabor$).toBeObservable( hot('-a-|', { a: new TotalLaborLoaded(response) }) );
+    })
 
   })
 });

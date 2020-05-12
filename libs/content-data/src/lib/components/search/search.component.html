@@ -18,7 +18,7 @@
     </dxi-item>
 
 
-    <dxi-item *ngIf="!(isUkLicenseFlag$ | async)" dataField="unitsOriginID" cssClass="add-padding-left" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox">
+    <dxi-item *ngIf="!(isEUContent$ | async)" dataField="unitsOriginID" cssClass="add-padding-left" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox">
     </dxi-item>
   </dx-form>
 

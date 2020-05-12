@@ -414,4 +414,22 @@ describe('PicklistComponent', () => {
     });
 
   });
+
+  it('ngOnDestroy() should set alive to false and call setIsModifyingSystem()', () => {
+    // Arrange
+    const fixture = TestBed.createComponent(PicklistComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.alive = true;
+    const pickListFacadeStub = TestBed.get(PicklistsFacade);
+    const setSpy = spyOn(pickListFacadeStub, 'setIsModifyingSystem');
+
+    // Act
+    component.ngOnDestroy();
+    fixture.detectChanges();
+
+    // Assert
+    expect(setSpy).toHaveBeenCalledWith(false);
+    expect(component.alive).toEqual(false);
+  })
 });

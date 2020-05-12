@@ -1,0 +1,188 @@
+@import '../../../../../shared/styles/colors.scss';
+
+.property-label {
+  line-height: 16px;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif;
+  font-size: 12px;
+  margin-bottom: 4px;
+  text-overflow: ellipsis;
+  color: $col_trimble_gray;
+}
+
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item:not(:hover) {
+  background-color: $col_trimble_blue_light !important;
+}
+
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item.selected-tree-item {
+  background-color: $col_trimble_blue_mid !important;
+}
+
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item:not(:hover)
+  * {
+  color: $col_white !important;
+}
+
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item.selected-tree-item
+  * {
+  color: $col_white !important;
+}
+
+.tree {
+  height: calc(100% - 48px);
+
+  ::ng-deep.dx-placeholder {
+    color: $col_gray_3;
+  }
+
+  ::ng-deep.dx-scrollable {
+    border: 1px solid $col_gray_1;
+
+    background-color: $col_white !important;
+    .dx-treeview-node-container {
+      .dx-treeview-node {
+        padding-left: 21px;
+        line-height: 18px;
+        .selected-tree-item {
+          background-color: $col_trimble_blue_mid;
+          color: $col_white !important;
+          font-weight: bold;
+        }
+
+        .selected-tree-item:hover {
+          background-color: $col_trimble_blue_mid;
+          color: $col_white !important;
+        }
+
+        .dx-treeview-item:not(.selected-tree-item):hover {
+          background-color: $col_trimble_blue_light;
+          color: $col_white !important;
+        }
+
+        .dx-treeview-item {
+          padding: 0 8px;
+          min-height: 0;
+          font-size: 12px;
+          font-family: 'Segoe UI', 'Open Sans', sans-serif;
+
+          .dx-treeview-item-content span {
+            vertical-align: unset;
+          }
+        }
+
+        .dx-treeview-toggle-item-visibility {
+          height: 18px;
+          color: $col_trimble_gray;
+        }
+      }
+    }
+
+    .dx-scrollable-scroll {
+      padding: 0;
+      .dx-scrollable-scroll-content {
+        background-color: rgba(191, 191, 191, 1);
+      }
+    }
+
+    .dx-empty-message {
+      position: absolute;
+      font-style: italic;
+      text-align: center;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 75%;
+      white-space: normal;
+      color: $col_gray_3;
+      font-family: Arial, 'Open Sans', sans-serif;
+      font-size: 12px;
+      line-height: 14px;
+    }
+  }
+
+  &.dx-state-focused {
+    ::ng-deep.dx-scrollable {
+      border: 1px solid $col_trimble_blue_mid;
+    }
+  }
+}
+
+::ng-deep .dx-scrollview-scrollbottom-indicator {
+  display: none;
+}
+
+::ng-deep .dx-scrollview-scrollbottom-text {
+  display: none;
+}
+
+.dx-empty-collection {
+  ::ng-deep .dx-treeview-search {
+    border: 1px solid $col_trimble_red !important;
+  }
+}
+
+.tree-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  ::ng-deep.dx-item.dx-treeview-item:not(.dx-treeview-node-is-leaf) {
+    padding-left: 0 !important;
+  }
+
+  ::ng-deep.dx-treeview-node-is-leaf {
+    padding-left: 0 !important;
+    .dx-item.dx-treeview-item {
+      .dx-item-content.dx-treeview-item-content {
+        padding-left: 8px !important;
+      }
+    }
+  }
+
+  ::ng-deep.dx-treeview-toggle-item-visibility {
+    width: 18px;
+    font-size: 19px;
+    line-height: 25px;
+    &:before {
+      width: 27px !important;
+      font-size: 19px;
+      line-height: 25px;
+      color: $col_trimble_gray;
+    }
+  }
+
+  ::ng-deep.dx-item.dx-treeview-item {
+    color: $col_trimble_gray;
+  }
+}
+
+::ng-deep .dx-treeview-with-search > .dx-scrollable {
+  height: calc(100% - 29px) !important;
+}
+
+.show-loading-tree {
+  position: absolute !important;
+  z-index: 1;
+  width: 80%;
+  padding: 0%;
+  top: 49px;
+}
+
+.dx-list-search.dx-state-hover:not(.border-red) {
+  border: 1px solid $col_trimble_blue_light !important;
+}
+
+.dx-list-search.dx-state-focused:not(.border-red) {
+  border: 1px solid $col_trimble_blue_mid !important;
+}

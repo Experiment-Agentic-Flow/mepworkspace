@@ -1,7 +1,7 @@
 import { browser } from "protractor";
 import { HttpService } from '../../summary/pricedItems/utils/http.service';
 
-export type Region = 'UK' | 'US' | 'CA';
+export type Region = 'UK' | 'US' | 'CA' | 'CH';
 interface CustomerInfo {
   selectedId: string,
   list: { accountId: string, accountName: string }[],
@@ -70,6 +70,38 @@ export async function getEstimateRegion(estimateName: string): Promise<string> {
     return estimate.name === estimateName;
   })
   return requiredEstimate.region;
+}
+
+export async function getEstimateCurrency(estimateName: string): Promise<string> {
+  const estimatesInfo = await this.getEstimatesInfo();
+  const requiredEstimate = estimatesInfo.estimateList.find(estimate => {
+    return estimate.name === estimateName;
+  })
+  return requiredEstimate.currency;
+}
+
+export async function getEstimateMesaurementUnit(estimateName: string): Promise<string> {
+  const estimatesInfo = await this.getEstimatesInfo();
+  const requiredEstimate = estimatesInfo.estimateList.find(estimate => {
+    return estimate.name === estimateName;
+  })
+  return requiredEstimate.measurementSystem;
+}
+
+export async function getEstimateLaborUnit(estimateName: string): Promise<string> {
+  const estimatesInfo = await this.getEstimatesInfo();
+  const requiredEstimate = estimatesInfo.estimateList.find(estimate => {
+    return estimate.name === estimateName;
+  })
+  return requiredEstimate.laborUnits;
+}
+
+export async function getEstimateStatus(estimateName: string): Promise<string> {
+  const estimatesInfo = await this.getEstimatesInfo();
+  const requiredEstimate = estimatesInfo.estimateList.find(estimate => {
+    return estimate.name === estimateName;
+  })
+  return requiredEstimate.status;
 }
 
 export async function getLicenseInfo(): Promise<Licenses> {

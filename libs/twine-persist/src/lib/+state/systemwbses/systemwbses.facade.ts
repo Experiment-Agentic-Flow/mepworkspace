@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { systemwbsesQuery } from './systemwbses.selectors';
 import { SystemwbsesPartialState } from './systemwbses.reducer';
 import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType, DeleteWbsType, ClearWbsTypeError, ClearDeletedWbsType, ClearUpdatedWbsType, ClearWbsTypeUpdateError, ClearSystemwbsesState } from './systemwbses.actions';
-import { WbsTypeDto } from '../../../../../../apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { JsonPatch } from '../../CrudService';
 
 
