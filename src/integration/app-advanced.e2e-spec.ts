@@ -1108,7 +1108,7 @@ fdescribe('Product Selector Advanced - pump category', async () => {
     );
   });
 
-  it('Test if Specification from available area matches the one from the detail area - pumps', async () => {
+  fit('Test if Specification from available area matches the one from the detail area - pumps', async () => {
     const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
@@ -1129,7 +1129,8 @@ fdescribe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if Article number from available area matches the one from the detail area - pumps', async () => {
-    const fisrtGridElement = page.getElementFromGridContainer().get(0);
+    await browser.driver.sleep(sleepTime);
+    const fisrtGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
     await browser.driver.sleep(sleepTime);
     await fisrtGridElement.click();
