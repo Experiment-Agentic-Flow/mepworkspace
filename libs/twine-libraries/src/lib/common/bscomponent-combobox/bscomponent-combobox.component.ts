@@ -102,6 +102,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     //this.hasError = !this.selectedItem
   }
 
+  takeoffItem: any;
   viewSections: ViewSection[] = [];
 
   myTl(key: string): string {
@@ -125,11 +126,15 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       this.viewSections.push(section);
 
       let start = 0;
+      // 1st must be Takeoff
+      this.takeoffItem = this.items[start];
+      start++;
+      
       let temp = this.itemsSource.filter(ev => ev.viewId.startsWith('TrimbleSupplied'));
-      temp.forEach(() => {
-        section.items.push(this.items[start]);
+      for (let i = 1; i < temp.length; i++) {
+        section.items.push(this.items[i]);
         start++;
-      });
+      }
       
       temp = this.itemsSource.filter(ev => ev.viewId.startsWith('User'));
       if (temp.length) {

@@ -66,7 +66,18 @@
         </div>
 
         <div class="row pl-3 mt-2">TODO: Add search field here</div>
-        <div class="row pl-3 mt-2 mb-2">TODO: Move Takeoff view out here</div>
+        
+        <div id="takeoff-list" tabindex="-1" class="dropdown-list-li">
+          <div class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
+            [style.font-size]="itemFontSize" [title]="takeoffItem.text" href="javascript:void(0)"
+            (click)="itemClicked(takeoffItem)" (keyup)="onTabSelectItem($event, takeoffItem)" (keypress)="onKeyPress($event)">
+            <i [ngClass]="'ticons ticons-view_column'" style="position: relative; font-size: 24px;"></i>
+            <span>{{takeoffItem.text}}</span>
+            <div class="item-icon ml-1" style="width: 22px;">
+              <i *ngIf="takeoffItem?.text === selectedItem?.text" class="ticons ticons-check"></i>
+            </div>
+          </div>
+        </div>
         
         <div id="views-dropdown-list" class="dropdown-list-li" *ngFor="let section of viewSections"
           [ngClass]="section.isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
@@ -74,7 +85,7 @@
           <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title"
             (keypress)="onKeypressExpandOrCollapse($event)" (click)="toggleExpandView(section)" click-on-enter-or-space
             tabindex="0">
-            <i id="unit-expand-collapse-icon"
+            <i id="{{section.viewType}}-expand-collapse-icon"
               [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
               style="position: relative; font-size: 24px">
             </i>
@@ -92,9 +103,10 @@
                 <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
                   <i [ngClass]="'ticons ticons-' + item.icon"></i>
                 </div>
-                <div class="item-icon mr-1" style="width: 22px;">
+                <span style="padding-left: 22px">{{item.text}}</span>
+                <div class="item-icon ml-1" style="width: 22px;">
                   <i *ngIf="item?.text === selectedItem?.text" class="ticons ticons-check"></i>
-                </div> {{item.text}}
+                </div>
               </a>
             </ng-container>
           </li>

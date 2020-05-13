@@ -29,11 +29,11 @@
   height: auto;
 }
 
+// Commented these 2 out for no double v-scroll
 .dropdown-list-li {
-  max-height: 300px;
+  /*max-height: 300px;*/
   overflow-y: hidden;
 }
-// No double v-scroll
 /*.dropdown-list-li:hover {
   overflow-y: auto;
 }*/
@@ -43,11 +43,11 @@
   line-height: 19px;
   color: #363545;
 }
+
 .item-icon {
   font-size: 20px;
   color: #6a6976;
 }
-
 .item-icon > i {
   line-height: inherit;
 }
