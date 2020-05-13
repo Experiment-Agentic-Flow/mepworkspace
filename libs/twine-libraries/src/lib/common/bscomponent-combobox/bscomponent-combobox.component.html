@@ -65,6 +65,8 @@
           <span style="font-weight: 700; cursor:default;">{{ t('totalViews') }}: {{visibleItems?.length}} </span>
         </div>
 
+        <!-- TODO: Move Takeoff view out here -->
+        
         <div id="views-dropdown-list" class="dropdown-list-li"
           [ngClass]="isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
           <div id="system-views" class="row align-items-center mt-1 mb-1"
@@ -75,7 +77,7 @@
               [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
               style="position: relative; font-size: 24px">
             </i>
-            <span class="dropdown-text  mr-1">TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
+            <span class="dropdown-text mr-1" style="font-weight: 600">TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
           </div>
 
           <!-- TODO: Use data-driven approach to show views in sections, e.g. TWINE/User/etc -->
@@ -105,7 +107,7 @@
         </div>
         <!-- placeholder for now -->
         <div id="system-views" class="row align-items-center mt-1 mb-1 dropdown-text"
-          style="height: 30px; padding-left: 40px;cursor:default; user-select: none;"
+          style="height: 30px; padding-left: 40px;cursor:default; user-select: none; font-weight: 600"
           (click)="restrictDropDownClose($event)">{{ t('userDefinedViews') }} (0)</div>
       </ul>
     </div>
@@ -113,5 +115,4 @@
       [isBubbleErrorToolTip]="isBubbleErrorToolTip" [focused]="focused" [hoverErrorIcon]="hoverErrorIcon">
     </text-input-error>
   </div>
-  <!--<div class="col"></div>-->
 </div>
