@@ -111,7 +111,8 @@ export class ViewState {
 
     // temp
     public filterClicked() {
-        //TestPlace.testMe();
+        
+        TestPlace.testMe();
     } 
 
     public get descriptionOrNameFieldName(): string {
@@ -181,11 +182,11 @@ export class ViewState {
         return true;
     }
 
-    public recalcOnFieldChange(dataItem: object, fieldName: string, oldValue: any, newValue: any): boolean {
+    public recalcOnFieldChange(dataItem: object, fieldName: string, oldValue: any, newValue: any): object {
         if (this.viewRecManager.fieldChangeRecalcer)
             return this.viewRecManager.fieldChangeRecalcer(dataItem, fieldName, oldValue, newValue);
 
-        return false;
+        return {};
     }
 
     public getRecTypeId(dataItem: object): string {
@@ -230,10 +231,10 @@ export class ViewState {
         */
         //Logger.assert(oldType === newType, "Old and new have different types: " + oldType + ", " + newType);
 
-        this.setFieldValue(dataItem, fieldName, newValue);
+        // this.setFieldValue(dataItem, fieldName, newValue);
         
-        // since this is a user change, recalc may need to occur
-        this.recalcOnFieldChange(dataItem, fieldName, oldValue, newValue);
+        // // since this is a user change, recalc may need to occur
+        // this.recalcOnFieldChange(dataItem, fieldName, oldValue, newValue);
         
         return true;
     }
@@ -355,6 +356,10 @@ export class ViewState {
     //  access to the parts of the ViewInfo
     //
 
+    get viewHasBeenEdited(): boolean {
+        return this._viewInfo.changedByUser;        
+    }
+
     get columns(): ColumnInfo[] {
         return this._viewInfo ? this._viewInfo.columns : [];
     }
@@ -367,6 +372,12 @@ export class ViewState {
         //}
     
         return sorts;
+    }
+
+    set sorts (sorts: ViewSortInfo[])  {
+        this._viewInfo.sorts = sorts;
+        this._viewInfo.changedByUser = true;
+        this.refreshGrid();
     }
 
     get conditions(): ViewConditionInfo[] {
@@ -788,7 +799,7 @@ export class ViewState {
             if (recTypesMatch && this.fieldChangeAllowed(viewRec, fieldName)) {
                 if (this.userChangedField(viewRec, fieldName, value)) {
                     changed = true;
-                    this.viewRecManager.fieldWasChanged(viewRec, fieldName, method);
+                    this.viewRecManager.fieldWasChanged(viewRec, fieldName, value, method);
 
                     // tell the view that this record change so that it can do things like retotal the table and 
                     // update the status bar.  That is , assuming the record is in this view - it might not be!
