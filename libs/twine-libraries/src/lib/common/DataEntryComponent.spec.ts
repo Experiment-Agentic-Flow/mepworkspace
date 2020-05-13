@@ -20,7 +20,7 @@ import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/it
 import { TextInputLogic } from "./textinput/TextInputLogic";
 import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules";
 import { SearchProvider, SuggestionSelection } from "./autoComplete/SearchProviders";
-import { UnitDto } from "libs/twine-persist/src/lib/units/models/dto/unit-dto";
+import { UnitDto } from "@hcworkspace/twine-persist";
 import { Component } from "@angular/core";
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';

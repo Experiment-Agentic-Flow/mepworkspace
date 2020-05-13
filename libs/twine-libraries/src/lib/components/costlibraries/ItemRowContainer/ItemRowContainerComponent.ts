@@ -5,7 +5,7 @@ import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
 import { Item, Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
-import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { MoreKeys } from '../../../common/MoreMenuComponent';
@@ -13,10 +13,10 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { Subject, Observable, Subscription } from "rxjs";
 import { Key } from "@grapecity/wijmo";
-import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
-import { ItemFieldNames } from 'libs/twine-persist/src/lib/costlibraries/models/dto/item';
+import { ItemFieldNames } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({

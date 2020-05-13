@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/twine-persist';
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 
 export const CostLibraryCreationComponentConsts = {

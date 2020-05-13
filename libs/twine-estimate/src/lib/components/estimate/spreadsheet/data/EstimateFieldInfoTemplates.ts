@@ -9,12 +9,12 @@ import { WbsTypeLike as WbsType } from './WbsLike';
 import { CostType } from './CostType';
 import { CostItem } from './CostItem';
 import { CostCenter } from './CostCenter';
-import { ItemDto as EstimateItemDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/item';
-import { WbsDto as WbsItemDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
-import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
-import { CostDto as CostItemDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/cost';
-import { CostCenterDto } from 'libs/twine-persist/src/lib/costcenters/models/dto/costcenter';
+import { ItemDto as EstimateItemDto } from '@hcworkspace/twine-persist';
+import { WbsDto as WbsItemDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
+import { CostDto as CostItemDto } from '@hcworkspace/twine-persist';
+import { CostCenterDto } from '@hcworkspace/twine-persist';
 
 
 // just to deal with a problem that shows up a run-time

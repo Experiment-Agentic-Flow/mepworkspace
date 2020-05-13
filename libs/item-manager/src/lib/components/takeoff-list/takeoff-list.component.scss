@@ -1,5 +1,5 @@
 .takeoff-list {
-  height: calc(100% - 184px);
+  height: calc(100% - 72px);
 }
 
 :host ::ng-deep .dx-treelist-headers {
@@ -30,6 +30,26 @@
 :host ::ng-deep .dx-treelist-headers + .dx-treelist-rowsview {
   border-top: 0;
 }
+
+.footer{
+  height: 40px;
+  left: auto;
+  margin-top: 30px;
+}
+
+.searchAuditTextBoxFullScreen {
+  width: 250px;
+  display: block;
+  border: 0px;
+  border-right: 1px solid #E2E2E7;  
+  float: right;
+  height: 40px;
+  border-radius: 0px;
+    & input {
+      border-radius: 0px
+    }
+}
+
 
 :host ::ng-deep .dx-freespace-row {
   height: 0px !important;

@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { EditingCostTypeRow } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 import { TranslocoService } from '@ngneat/transloco';
