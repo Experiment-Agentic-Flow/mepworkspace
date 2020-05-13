@@ -5,7 +5,7 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateItemService } from './estimate-items.service';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstiateItemDeleteRequest } from '../../+state/estimate-items/estimate-items.actions';
 
 const config: TwinePersistConfig = <any>{ takeoffURI: 'https://dev-takeOffTest' };

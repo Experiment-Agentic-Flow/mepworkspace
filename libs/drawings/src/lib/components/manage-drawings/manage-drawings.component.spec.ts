@@ -75,7 +75,7 @@ describe('ManageDrawingComponent', () => {
   it('should set the datasource to the list of physical drawings for the current estimate', async () => {
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(true);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -86,13 +86,13 @@ describe('ManageDrawingComponent', () => {
     const emits = [];
     component.dataSource$.subscribe(value => emits.push(value));
 
-    expect(emits[0]).toEqual(['drawing1', 'drawing2']);
+    expect(emits[0]).toEqual([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
   });
 
   it('should only emit the list of physical drawings once the selected estimate is loaded', async () => {
     const stateService = TestBed.get(StateService);
 
-    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = new ReplaySubject(1);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -110,13 +110,13 @@ describe('ManageDrawingComponent', () => {
 
     stateService.selectedEstimateLoaded$.next(true);
 
-    expect(emits[1]).toEqual(['drawing1', 'drawing2']);
+    expect(emits[1]).toEqual([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
   });
 
   it('should emit the physical drawings list when the save button is clicked', fakeAsync(async () => {
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -131,7 +131,7 @@ describe('ManageDrawingComponent', () => {
       hasEditData: () => { return false }
     };
     const dataSource = { items: () => { } };
-    dataSource.items = jasmine.createSpy().and.returnValue(['drawing1', 'drawing2']);
+    dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
 
     component.dataGrid.instance = <any>instance;
 
@@ -139,7 +139,7 @@ describe('ManageDrawingComponent', () => {
     await saveButton.click();
     flush();
 
-    expect(saveSpy).toHaveBeenCalledWith(['drawing1', 'drawing2']);
+    expect(saveSpy).toHaveBeenCalledWith([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
   }));
 
   it('should emit OnClose when the cancel button is clicked', async () => {

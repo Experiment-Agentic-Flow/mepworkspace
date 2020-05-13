@@ -26,7 +26,7 @@ import { TypeId } from './TypeId';
 //import { Guid } from 'guid-typescript';
 import { Guid } from '../util/guid';
 import { Undefined } from '../util/undefined';
-import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeFlags } from "@hcworkspace/twine-libraries";
 
 export class EstimateBase extends TwineRec {
     id: string;

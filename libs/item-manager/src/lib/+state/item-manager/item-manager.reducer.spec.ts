@@ -4,6 +4,7 @@ import { ItemManagerState, initialState, itemManagerReducer } from './item-manag
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 import { ActiveArea } from '../../models/active-area';
+import { Breadcrumb } from 'libs/share/src/lib/models/breadcrumb.model';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -151,7 +152,7 @@ describe('Item Manager Reducer', () => {
     });
 
     describe ('Takeoff Lists', () =>{
-      it('should load Takeoff lists', () => {
+      it('should load Takeoff lists and set takeOffListsLoaded to true', () => {
         let mockTakeoffLists: TakeoffList[] = [
           {
             id: '1001',
@@ -167,13 +168,15 @@ describe('Item Manager Reducer', () => {
           }
         ];
         let initialState: ItemManagerState = <any> {
-              takeoffLists: []
+              takeoffLists: [],
+              takeOffListsLoaded: false
           };
 
           const initialAction = ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffLists);
           const newState = itemManagerReducer(initialState, initialAction);
 
           expect(newState.takeoffLists.length).toBe(mockTakeoffLists.length);
+          expect(newState.takeoffListsLoaded).toEqual(true);
       });
 
       it('should add new takeoff list', () => {
@@ -203,6 +206,34 @@ describe('Item Manager Reducer', () => {
         const action = ItemManagerActions.setActiveArea(selectedArea);
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
         expect(newState.activeArea).toBe(selectedArea);
+      });
+    });
+
+    describe('setBreadCrumbs', () => {
+      it('should set the breadcrumbs into store', () => {
+        const breadcrumbs: Breadcrumb[] = [
+          {name: "breadcrumb1", path: "/mockpath"}
+        ];
+        const initialState : ItemManagerState = <any>{
+          activeArea : null
+        };
+
+        const action = ItemManagerActions.setBreadCrumbs(breadcrumbs);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.breadCrumbs).toBe(breadcrumbs);
+      });
+    });
+
+    describe('setHeader', () => {
+      it('should set the header into store', () => {
+        const header = "mock header"
+        const initialState : ItemManagerState = <any>{
+          activeArea : null
+        };
+
+        const action = ItemManagerActions.setHeader(header);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.header).toBe(header);
       });
     });
 
