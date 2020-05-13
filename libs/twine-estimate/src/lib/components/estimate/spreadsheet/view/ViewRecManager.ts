@@ -17,6 +17,7 @@ export interface ViewRecManager {
     //viewRecParent: ViewRecParent | undefined;
     totalingFieldNames: string[];
     orderFieldName: string;
+    descriptionOrNameFieldName: string;
     getViewRecs(): ViewRec[];
     viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
     //refreshRows: (viewRecTypeId: string) => Promise<Array<ViewRow>>;
@@ -37,7 +38,6 @@ export interface ViewRecManager {
     fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     recordTypeIdGetter: (dataItem: object) => string;
     fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => boolean;
-    
 }
 
 

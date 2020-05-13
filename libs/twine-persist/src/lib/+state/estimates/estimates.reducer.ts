@@ -1,5 +1,5 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { MEPEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto } from '../../estimates/models/dto/estimate';
 import { EstimateError } from '../../models/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';

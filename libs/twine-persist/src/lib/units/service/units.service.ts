@@ -4,7 +4,7 @@ import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { CrudService } from '../../CrudService';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { Observable } from 'rxjs';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 
 @Injectable({
   providedIn: 'root'

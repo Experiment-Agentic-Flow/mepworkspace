@@ -66,6 +66,31 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('setBreadcrumbs', () => {
+    it('should dispatch an action to set breadcrumbs', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const breadCrumbData = [
+        {
+          name: "test",
+          path: "/itemmanager"
+        }
+      ];
+      subject.setBreadcrumbs(breadCrumbData);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setBreadCrumbs(breadCrumbData));
+    });
+  });
+
+  describe('setHeader', () => {
+    it('should dispatch an action to set the header', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      const header = "Mock header";
+      subject.setHeader(header);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setHeader(header));
+    });
+  });
+
   describe('loadItemList', () => {
     it('should dispatch an action to load an itemList', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
