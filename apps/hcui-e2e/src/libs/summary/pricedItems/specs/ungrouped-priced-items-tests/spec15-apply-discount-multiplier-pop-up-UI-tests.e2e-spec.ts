@@ -17,7 +17,7 @@ describe('Spec15 - Ungrouped Priced Items - Apply discount multiplier pop up UI 
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "1",
+            fittingEntryId: "291",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -32,7 +32,7 @@ describe('Spec15 - Ungrouped Priced Items - Apply discount multiplier pop up UI 
         },
         {
             id: '1',
-            fittingEntryId: "1",
+            fittingEntryId: "291",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -47,7 +47,7 @@ describe('Spec15 - Ungrouped Priced Items - Apply discount multiplier pop up UI 
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "292",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',

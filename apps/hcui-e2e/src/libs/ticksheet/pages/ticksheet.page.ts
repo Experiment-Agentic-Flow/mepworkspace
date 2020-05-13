@@ -6,6 +6,7 @@ import { ManageDrawingListPage } from './manageDrawingList.page';
 import { SystemsPage } from '../../systems/pages/systems.page';
 import { SearchAndCreateNewItemPopUpPage } from './searchAndCreateNewItemPopUp.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
+import { TakeoffLists } from '../../takeofflists/pages/takeofflists.page';
 
 export enum TicksheetGridColumns {
   Picklist,
@@ -70,6 +71,10 @@ export class TicksheetPage {
   checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
   itemGridRow = element.all(by.css('.dx-data-row'));
+
+  getSizeInputBox(rowNumber: number): ElementFinder {
+    return this.getGridCell(rowNumber, TicksheetGridColumns.Size).element(by.css('ng-select[class^="ticksheetItemSelect ng-select"]')).element(by.tagName('input'));
+  }
   
   getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
     return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
@@ -156,31 +161,8 @@ export class TicksheetPage {
 
   async updateQuantity(rowNumber: number, newQuantity: number): Promise<void> {
     await this.getGridCell(rowNumber, TicksheetGridColumns.Quantity).click();
-    await this.quantityInputBoxInTicksheetGrid.click();
     await this.quantityInputBoxInTicksheetGrid.clear();
-    await this.quantityInputBoxInTicksheetGrid.sendKeys(newQuantity);
-    await browserWaitUntilElementIsClickable(this.checkButtonToAcceptTakeoffItem, 120000);
-    await this.checkButtonToAcceptTakeoffItem.click();
-    await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
-  }
-
-  async updateSize(rowNumber: number, newSize: string): Promise<void> {
-    await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
-    const sizeDropDownListDisplayed = await this.isSizeDropDownListDisplayed();
-    if (sizeDropDownListDisplayed === false) {
-      await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
-    }
-    const requiredSize = await this.sizeDropDownListOptions.filter(async (sizeOption) => {
-      const sizeText = await sizeOption.getText();
-      return sizeText === newSize;
-    }).first();
-    await requiredSize.click();
-
-    await browser.wait(ExpectedConditions.or(
-      ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
-      ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
-
-    await this.checkButtonToAcceptTakeoffItem.click();
+    await this.quantityInputBoxInTicksheetGrid.sendKeys(newQuantity + protractor.Key.ENTER);
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
@@ -274,6 +256,18 @@ export class TicksheetPage {
       return sizeText === size;
     }).first();
     await requiredSize.click();
+  }
+
+  async updateSize(rowNumber: number, newSize: string): Promise<void> {
+    await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
+    await this.selectSize(newSize);
+
+    await browser.wait(ExpectedConditions.or(
+      ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
+      ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
+
+    await this.checkButtonToAcceptTakeoffItem.click();
+    await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
   async enterQuantity(quantity: number): Promise<void> {

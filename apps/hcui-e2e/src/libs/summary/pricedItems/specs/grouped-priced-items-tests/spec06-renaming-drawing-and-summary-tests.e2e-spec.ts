@@ -9,7 +9,7 @@ import { browser } from "protractor";
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
 
-describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by drawing Tests', () => {
+describe('Spec06 - Grouped Priced Items - Renaming drawing and grouping by drawing Tests', () => {
   const estimateName = generateUniqueName('GroupedPricedItemsRenamingDrawingAndGroupingTests');
   const pricedItemsPage = new PricedItemsPage();
   const takeoffPage = new TakeoffPage();
