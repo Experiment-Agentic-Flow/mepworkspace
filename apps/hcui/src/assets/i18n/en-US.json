@@ -486,7 +486,10 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
-      "currentDrawing": "Current Drawing"
+      "currentDrawing": "Current DrawingUS",
+      "pan":"PanUS",
+      "zoomIn":"Zoom InUS",
+      "zoomOut":"Zoom OutUS"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -511,7 +514,8 @@
       "unitOfMeasurement": "Unit of Measurement",
       "meters": "Meter",
       "feet": "Feet",
-      "drawNotificationMessage": "Click to draw two points of a known distance."
+      "drawNotificationMessage": "Click to draw two points of a known distance.",
+      "noScale": "No ScaleUS"
     }
   },
   "breakdownFactoring": {
@@ -627,5 +631,12 @@
   },
   "calendar": {
     "today": "Today"
+  },
+  "canvas": {
+    "endRun": "End RunUS",
+    "cancelRun": "Cancel RunUS",
+    "perimeter": "PerimeterUS",
+    "area": "AreaUS",
+    "stickyNoteText": "Enter your noteUS"
   }
 }
