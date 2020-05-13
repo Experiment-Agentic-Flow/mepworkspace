@@ -583,23 +583,6 @@ describe('Product Selector Advanced - valve category', async () => {
     expect(await page.getNoSelectionText()).toBe(noSelectTextForValve);
   });
 
-  it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
-    const firstGridElement = page.getElementFromGridContainer().get(0);
-    await browser.driver.sleep(sleepTime * 4);
-    await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
-
-    await firstGridElement.click();
-    await browser.driver.sleep(sleepTime);
-    const index = await page.getLabelsFromDetailArea().count();
-    for (let i = 0; i < index; i++) {
-      const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
-      await browserWaitHelper.verifyElementTextPresence(
-        labelsFromDetailArea,
-        valveProperties[i]
-      );
-    }
-  });
-
   it('Test if Type from available area matches the one from the detail area', async () => {
     const firstGridElement = page.getElementFromGridContainer().get(0);
     await browser.driver.sleep(sleepTime * 4);
@@ -978,10 +961,10 @@ fdescribe('Product Selector Advanced - pump category', async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
     accessToken = requestResponse.body.access_token;
-    // await browser.driver
-    //   .manage()
-    //   .window()
-    //   .maximize();
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
     await browser.waitForAngularEnabled(true);
     await page.navigateTo(accessToken, 'pump');
     await browser.waitForAngularEnabled(false);
@@ -1150,29 +1133,18 @@ fdescribe('Product Selector Advanced - pump category', async () => {
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime * 4);
+    const text1 = await page
+      .getPropertiesFromGridContainer()
+      .get(8)
+      .getText();
+    await browser.driver.sleep(sleepTime * 4);
+    const text2 = await page
+      .getPropertyValuesFromDetailArea()
+      .get(8)
+      .getText();
     // Article number
-    expect(
-      await page
-        .getPropertiesFromGridContainer()
-        .get(8)
-        .getText()
-    ).toEqual(
-      await page
-        .getPropertyValuesFromDetailArea()
-        .get(8)
-        .getText()
-    );
-  });
-
-  it('Test if correct properties show on detail part after clicking on a pump', async () => {
-    const fisrtGridElement = page.getElementFromGridContainer().get(0);
-    await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
-
-    await fisrtGridElement.click();
-    await browser.driver.sleep(sleepTime);
-    const count = await page.getLabelsFromDetailArea().count();
-    expect(count).toBe(pumpProperties.length);
+    expect(text1).toEqual(text2);
   });
 
   it('Test if Unknown from pump detail area is light gray', async () => {
