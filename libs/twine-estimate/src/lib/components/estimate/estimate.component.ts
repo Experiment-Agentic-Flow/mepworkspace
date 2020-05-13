@@ -112,6 +112,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
+    // TODO: Give views by sections like TWINE/User/etc
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
@@ -121,6 +122,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         viewId = vi.type.toString() + this.viewIdSep + vi.name;
 
       let estimateview = new EstimateView(viewId, vi.name);
+      // TODO: Pick takeoff view if user doesn't have default one
       if (vi.key == ViewInfoKeys.ItemTakeoff)
         this.selectedEstimateView = viewId;
 

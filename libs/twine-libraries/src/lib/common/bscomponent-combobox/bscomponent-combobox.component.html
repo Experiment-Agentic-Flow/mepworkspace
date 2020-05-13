@@ -46,13 +46,14 @@
       <!-- Based on bs-dropdown's; changes must be in sync -->
       <ul id="{{id}}List" class="dropdown-menu dropdown-list" role="menu"
         [ngClass]="{'dropdown-menu-left': alignMenuLeft}" [style.width]="menuWidth" [style.height]="menuHeight"
-        style="max-height: 440px;">
+        style="max-height: 480px;">
 
         <div id="create-view" class="row align-items-center" style="height: 40px; border-bottom: 1px solid #D8D8D8;" (click)="restrictDropDownClose($event)">
           <div class="col pl-3" style="color: #363545; font-family: Open Sans;	font-size: 14px; line-height: 19px;">
             {{t('manageCurrentView')}}
           </div>
-          <div class="col-auto pr-2 dropdown-submenu">
+          <div class="col-auto pr-2">
+            <!--dropdown-submenu-->
             <!--https://stackoverflow.com/questions/51871908/bootstrap-4-nested-dropdown-->
             <i class="ticons ticons-chevron_right" style="font-size: 24px; color: #6A6976; line-height:inherit !important; cursor: pointer;"></i>
             <!--<more-menu [id]="'mcv-more'" [items]="moreMenuItems" [alignMenuRight]="true" (click)="onClickMcv()"></more-menu>-->
@@ -77,6 +78,7 @@
             <span class="dropdown-text  mr-1">TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
           </div>
 
+          <!-- TODO: Use data-driven approach to show views in sections, e.g. TWINE/User/etc -->
           <li id="{{item?.key}}-view" tabindex="-1" *ngIf="!useTemplate && isExpanded" class="dropdown-Row">
             <!-- Default implementation -->
             <ng-container *ngFor="let item of visibleItems;">
