@@ -46,21 +46,26 @@ describe("Plus spinner control validations", () => {
     expect(await WBSGlobals.wbsHierarchyLevels).toEqual(7);
   });
 
-  it("Test06 - WBS level name text input fields should not be incremented by one when the user tries to increment the value beyond 7", async () => {
+  it("Test06 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await WBSGlobals.wbsHierarchyLevels).toEqual(7);
+  });
+
+  it("Test07 - WBS level name text input fields should not be incremented by one when the user tries to increment the value beyond 7", async () => {
     expect(await wbsCreationPage.getExistingWBSLevelNamesList()).toEqual(jsonWBSCreationData.expectedText.defaultWBSLevelNames);
   });
 
-  it("Test07 - On Focus out, max supported levels reached error string should disappear", async () => {
+  it("Test08 - On Focus out, max supported levels reached error string should disappear", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomWhite()).toBe(true);
   });
 
-  it("Test08 - On focus out, previous applicable value should be retained when the user tries to increment the value beyond 7", async () => {
+  it("Test09 - On focus out, previous applicable value should be retained when the user tries to increment the value beyond 7", async () => {
     await wbsCreationPage.getWBSHierarchyLevels();
     expect(await WBSGlobals.wbsHierarchyLevels).toEqual(7);
   });
 
-  it("Test09 - Create button should get enabled once the user rectifies the max supported levels reached error", async () => {
+  it("Test10 - Create button should get enabled once the user rectifies the max supported levels reached error", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 })
