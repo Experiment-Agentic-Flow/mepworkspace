@@ -1,5 +1,5 @@
 // Simple component for testing FlexGrid related functionality w/o using our real components like EstimateComponent
-import { Component, ViewChild } from "@angular/core";
+import { Component, ViewChild, Input } from "@angular/core";
 import { FlexGrid, Row } from "@grapecity/wijmo.grid";
 
 export class BaseGridWrapper {
@@ -16,6 +16,27 @@ export class BaseGridWrapper {
 
   set numberOfDummyRows(value: number) {
       this._numberOfDummyRows = value;
+  }
+
+  static createColumn(binding: string, header: string): any {
+    return {binding: binding, header: header};
+  }
+
+  createDefaultColumns() {
+    this.columns = [{binding: 'id', header: 'ID'}, {binding: 'name', header: 'Name'}, {binding: 'code', header: 'Code'}];
+  }
+
+  static createRow(id: number, name: string, code: string): any {
+    return { id: id, name: name, code: code}
+  }
+
+  static createDefaultRows(num: number): any[] {
+    const reals = [];
+    for (let i = 0; i < num; i++) {
+      reals.push(BaseGridWrapper.createRow(i, 'Name' + i, 'Code' + i))
+    }
+
+    return reals;
   }
 
   initGrid(grid: FlexGrid) {
@@ -75,7 +96,7 @@ export class BaseGridWrapper {
 export class TestGridComponent {
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
 
-  wrapper: BaseGridWrapper;
+  @Input() wrapper: BaseGridWrapper;
 
   ngAfterViewInit(){
     if (this.wrapper) {
