@@ -2,6 +2,7 @@ import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, Simp
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../BaseDropdown';
 import { Key } from '@grapecity/wijmo';
 
+// TODO: Rename as view-manager component and move it to twine-estimate
 @Component({
   selector: 'hcworkspace-bscomponent-combobox',
   templateUrl: './bscomponent-combobox.component.html',
@@ -27,6 +28,8 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   @Input() disabled: boolean = false;
   @Input() isCssNoBorder: boolean = false;
 
+  // TODO: Plug in view manager logic to hide items
+  // TODO: Add Save and Save As
   moreMenuItems: DropdownItem[] = [
     new DropdownItem('Set As Default View'), new DropdownItem('Change View Name'), new DropdownItem('Duplicate View'), new DropdownItem('Delete View')
   ];
