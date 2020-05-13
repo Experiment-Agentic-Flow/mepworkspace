@@ -1,7 +1,7 @@
 import { AreaType } from '../../models/area-type';
 import { ItemManagerObject, BreadCrumb } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { takeWhile, map, delay,  filter, tap } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
@@ -100,14 +100,6 @@ export class ItemManagerComponent implements OnInit {
   }
 
   ngAfterViewInit(): void {
-    const navPane = document.querySelector('.nav-pane');
-    fromEvent(navPane, 'click')
-      .subscribe((event: any) =>  {
-        const hasClickedOnItem = event.target.className.includes('item-text item-text-card');
-        if (!hasClickedOnItem) {
-          this.itemManagerFacade.setSelectedItem(undefined);
-        }
-      });
   }
 
   onActivate(componentReference) {
@@ -118,8 +110,6 @@ export class ItemManagerComponent implements OnInit {
     this.alive = false;
     if (this._activeFolderInfo$) { this._activeFolderInfo$.unsubscribe(); }
   }
-
-  
 
   editButtonClick() {
     this.activeComponent.editItem();
@@ -148,5 +138,13 @@ export class ItemManagerComponent implements OnInit {
 
   addNewButtonClick() {
     this.activeComponent.addItem("");
+  }
+
+  @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])
+  mouseup(event) {
+    if(event && event.value === 'selected') {
+      this.itemManagerFacade.setSelectedItem(undefined);
+      this.activeComponent.clearSelectedItem();
+    }
   }
 }

@@ -3,13 +3,13 @@
   <div class="item-manager-action-bar">
 
     <ng-container class="dropdown"  *ngIf="(showAddNewButtonNoDropDown$ | async)">
-      <button class="btn btn-primary add-new-button" id="itemMgrAddNew" type="button" (click)="addNewButtonClick()" >
+      <button class="btn btn-primary add-new-button" id="itemMgrAddNew" type="button" (click)="addNewButtonClick()" data-dismiss="selected">
         {{ t('addNew') }}
       </button>
     </ng-container>
 
     <ng-container class="dropdown" *ngIf="(showAddNewButtonWithDropDown$ | async) === true">
-      <button class="btn btn-primary add-new-button" id="itemMgrAddNewDropDown" type="button" data-toggle="dropdown">
+      <button class="btn btn-primary add-new-button" id="itemMgrAddNewDropDown" type="button" data-toggle="dropdown" data-dismiss="selected">
         {{ t('addNew') }}
       </button>
 
@@ -37,7 +37,7 @@
   </div>
 
   <div class="item-manager-content">
-    <div class="nav-sidebar">
+    <div class="nav-sidebar" data-dismiss="selected">
       <mep-item-filter *ngIf="itemFilters.length>0" [filterData]="itemFilters" [selectedFilter]="selectedFilter" (filterSelected)="setSelectedFilter($event)"></mep-item-filter>
       <mep-navigation-sidebar *ngIf="navDataItems" [navData]="navDataItems"></mep-navigation-sidebar>
     </div>
