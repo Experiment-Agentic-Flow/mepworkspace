@@ -1,7 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
-import { browser, protractor } from "protractor";
-import { ItemsPageGlobals } from "../../../globals/items-page-global";
+import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
@@ -14,28 +13,27 @@ const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-
-
-describe("add new item with cost categories", () => {
+describe("cost container & cost tab default state validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
+    await itemsPage.addItem(0);
+
   });
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - User should be able to add an item", async () => {
-    await itemsPage.addItem(0);
-    expect(await itemsPage.isAnItemRowExists(ItemsPageGlobals.itemCode)).toBe(true);
+  it("Test01 - Verify whether cost center displayed in items page match with the one the user added during creation", async () => {
+    expect(await itemsPage.costCenterChips.first().getAttribute("title")).toBe(CLCreationGlobals.costCenterTextInputBar);
   });
 
-  it("Test02 - Verify that the added item row is in the expanded state by default", async () => {
-    expect(await itemsPage.isItemRowExpanded(0)).toBe(true);
+  it("Test02 - Verify that the cost center chip added is in enabled state by default ", async () => {
+    expect(await itemsPage.verifyCostCenterChipIsInEnabledState(0)).toBe(true);
   });
 
   it("Test03 - Cost type tab should be in selected state once the user enters an item code", async () => {
@@ -46,11 +44,12 @@ describe("add new item with cost categories", () => {
     expect(await itemsPage.isNoCostFieldsDisplayed(0)).toBe(true);
   });
 
-  // Remove the above four specs and do what is needed for the spec in the before all part
-
-  it("Test06 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected", async () => {
-    expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
+  it("Test05 - Verify the description part 1 of cost type tab when there are no cost centers selected", async () => {
+    await itemsPage.clickCostCenterChip(0);
+    expect(await itemsPage.getCostTabDescription(0)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc1);
   });
 
-  // Move the above spec to a different spec file "Verify the order of cost categories in the cost type tab"
+  it("Test06 - Verify the description part 2 of cost type tab when there are no cost centers selected", async () => {
+    expect(await itemsPage.getCostTabDescription(1)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc2);
+  });
 });

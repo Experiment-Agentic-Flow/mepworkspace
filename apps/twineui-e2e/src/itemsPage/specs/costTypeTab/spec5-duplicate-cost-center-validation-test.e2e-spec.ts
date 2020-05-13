@@ -6,11 +6,9 @@ import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/c
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
-import { CostLibraryCreationPage } from "../../../costLibraryCreationWizard/pages/cost-library-creation.page";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
-const costLibraryCreationPage = new CostLibraryCreationPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
@@ -54,20 +52,12 @@ describe("duplicate cost center vaidation", () => {
     expect(await itemsPage.getCostCenterErrorString()).toBe(jsonItems.errorString.duplicateCostCenter);
   });
 
-  it("Test05 - User should not be able to add new cost center when there is an error message in cost center name field", async () => {
-    await itemsPage.retrieveCostCenterChipCountBeforeAdditionDeletion();
-    await itemsPage.clickAddCostCenterButton();
-    expect(await ItemsPageGlobals.costCenterChipCountBeforeAdditionDeletion).toEqual(itemsPage.retrieveCostCenterChipCountAfterAdditionDeletion());
-  });
-
-  // Mark Test 5 as manual
-
-  it("Test06 - User should be allowed to access other components in the page when there is an error message in cost center name field", async () => {
+  it("Test05 - User should be allowed to access other components in the page when there is an error message in cost center name field", async () => {
     await itemsPage.clickGearIcon();
     expect(await itemsPage.isSettingsPanelDisplayed()).toBe(true);
   });
 
-  it("Test07 - Duplicate error message should disappear once the user rectifies the error", async () => {
+  it("Test06 - Duplicate error message should disappear once the user rectifies the error", async () => {
     await itemsPage.clickCostCenterFieldLabelText();
     await itemsPage.clickCostCenterTextBox();
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.singleNumeric, protractor.Key.ENTER);

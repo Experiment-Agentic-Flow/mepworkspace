@@ -14,13 +14,13 @@ const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
 
-describe("cost type tab subcontractor field validations", () => {
+describe("cost type tab grand total validation without assigning cost centers", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.addItem(0);
   });
 
@@ -35,16 +35,23 @@ describe("cost type tab subcontractor field validations", () => {
     expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 
-  it("Test02 - Verify the fields of subcontractor in cost tab", async () => {
-    expect(await itemsPage.getSubcontractorFieldLabelTexts()).toEqual(ItemsPageGlobals.subcontractorFieldLabelTexts);
+  it("Test02 - Verify the calculation of unit cost for labor", async () => {
+    expect(await itemsPage.calculateLaborUnitCostForGivenProductivityAndRate(2,5)).toEqual(itemsPage.getLaborUnitCost());
   });
 
-  it("Test03 - Verify the calculation of unit cost for subcontractor", async () => {
-    expect(await itemsPage.enterSubcontractorConversion(10)).toEqual(itemsPage.getSubcontractorUnitCost());
+  it("Test03 - Verify the calculation of unit cost for equipment", async () => {
+    expect(await itemsPage.calculateEquipmentUnitCostForGivenProductivityAndRate(3,4)).toEqual(itemsPage.getEquipmentUnitCost());
   });
 
-  // it("Test04 - Verify the change in subcontractor unit cost when the user edits a field", async () => {
-  //   await itemsPage.editLaborConversionField(3);
-  //   expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
-  // });
+  it("Test04 - Verify the calculation of unit cost for material", async () => {
+    expect(await itemsPage.calculateMaterialUnitCostForGivenRateConversionAndWaste(3,7,2)).toEqual(itemsPage.getMaterialUnitCost());
+  });
+
+  it("Test05 - Verify the calculation of unit cost for subcontractor", async () => {
+    expect(await itemsPage.enterSubcontractorConversion(20)).toEqual(itemsPage.getSubcontractorUnitCost());
+  });
+
+  it("Test06 - Verify the calculation of grand total unit cost", async () => {
+    expect(await itemsPage.addAllCostCategoryUnitCosts()).toEqual(itemsPage.getGrandUnitCost());
+  });
 });

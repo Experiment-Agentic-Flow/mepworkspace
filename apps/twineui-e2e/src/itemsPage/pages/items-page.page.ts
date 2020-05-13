@@ -90,11 +90,11 @@ export class ItemsPage {
   wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='panelWbsTypes-']"));
   settingsPanel = element(by.id("panel"));
   costTabLaborFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:Labor:']"));
-  laborConversion = element(by.css("input[id*='cost:Labor:conversion']"));
+  laborProductivity = element(by.css("input[id*='cost:Labor:conversion']"));
   laborRate = element(by.css("input[id*='cost:Labor:rate']"));
   laborUnitCost = element(by.css("input[id*='cost:Labor:unitCost']"));
   costTabEquipmentFieldLabels = element(by.css("label[class*='magic-label'][id*=':cost:Equipment:']"));
-  equipmentConversion = element(by.css("input[id*='cost:Equipment:conversion']"));
+  equipmentProductivity = element(by.css("input[id*='cost:Equipment:conversion']"));
   equipmentRate = element(by.css("input[id*='cost:Equipment:rate']"));
   equipmentUnitCost = element(by.css("input[id*='cost:Equipment:unitCost']"));
   costTabMaterialFieldLabels = element(by.css("label[class*='magic-label'][id*=':cost:Material:']"));
@@ -508,9 +508,10 @@ export class ItemsPage {
     await this.unitsComboboxDropdownIcon.get(indexNumber).click();
   };
 
-  public async assignUnassignACostCategory(indexNumber: number) {
-    await this.clickCostCategoryCombobox(indexNumber);
-    await this.costCategoryDropdownListItem.get(indexNumber).click();
+  public async assignUnassignACostCategory(combobox: number, dropdownListItem: number) {
+    await this.clickCostCategoryCombobox(combobox);
+    await this.costCategoryDropdownListItem.get(dropdownListItem).click();
+    await browser.sleep(4000);
   };
 
   public async assignAnUnit(indexNumber: number) {
@@ -787,29 +788,41 @@ export class ItemsPage {
     return ItemsPageGlobals.laborFieldLabelTexts;
   };
 
-  public async calculateUnitCostForLabor(productivity: number, rate: number) {
-    await this.laborConversion.sendKeys(productivity);
+  public async calculateLaborUnitCostForGivenProductivityAndRate(productivity: number, rate: number) {
+    await this.laborProductivity.sendKeys(productivity);
     await this.laborRate.sendKeys(rate, protractor.Key.ENTER);
     const laborUnitCost = productivity * rate;
     console.log(laborUnitCost);
     return laborUnitCost;
   };
 
+  public async calculateLaborProductivityForGivenUnitCostAndRate(unitCost: number, rate: number) {
+    await this.laborUnitCost.sendKeys(unitCost);
+    await this.laborRate.sendKeys(rate, protractor.Key.ENTER);
+    const laborProductivity = unitCost / rate;
+    console.log(laborProductivity);
+    return laborProductivity;
+  };
+
   public async getLaborUnitCost(): Promise<any> {
     return ItemsPageGlobals.laborUnitCost = await this.laborUnitCost.getAttribute("title");
   };
 
-  public async clearLaborConversionField() {
-    for (let i = 10; i > 0; i--) {
-      await this.laborConversion.sendKeys(protractor.Key.BACK_SPACE);
-      await this.laborConversion.sendKeys(protractor.Key.DELETE);
-    }
+  public async getLaborProductivity(): Promise<any> {
+    return ItemsPageGlobals.laborProductivity = await this.laborProductivity.getAttribute("title");
   };
 
-  public async editLaborConversionField(indexNumber: number) {
-    await this.clearLaborConversionField();
-    await this.laborConversion.sendKeys(indexNumber, protractor.Key.ENTER);
-  };
+  // public async clearLaborConversionField() {
+  //   for (let i = 10; i > 0; i--) {
+  //     await this.laborProductivity.sendKeys(protractor.Key.BACK_SPACE);
+  //     await this.laborProductivity.sendKeys(protractor.Key.DELETE);
+  //   }
+  // };
+
+  // public async editLaborConversionField(indexNumber: number) {
+  //   await this.clearLaborConversionField();
+  //   await this.laborProductivity.sendKeys(indexNumber, protractor.Key.ENTER);
+  // };
 
   public async getEquipmentFieldLabelTexts(): Promise<any> {
     ItemsPageGlobals.equipmentFieldLabelTexts = await new Array();
@@ -821,16 +834,28 @@ export class ItemsPage {
     return ItemsPageGlobals.equipmentFieldLabelTexts;
   };
 
-  public async calculateUnitCostForEquipment(productivity: number, rate: number) {
-    await this.equipmentConversion.sendKeys(productivity);
+  public async calculateEquipmentUnitCostForGivenProductivityAndRate(productivity: number, rate: number) {
+    await this.equipmentProductivity.sendKeys(productivity);
     await this.equipmentRate.sendKeys(rate, protractor.Key.ENTER);
     const equipmentUnitCost = productivity * rate;
     console.log(equipmentUnitCost);
     return equipmentUnitCost;
   };
 
+  public async calculateEquipmentProductivityForGivenUnitCostAndRate(unitCost: number, rate: number) {
+    await this.equipmentUnitCost.sendKeys(unitCost);
+    await this.equipmentRate.sendKeys(rate, protractor.Key.ENTER);
+    const equipmentProductivity = unitCost / rate;
+    console.log(equipmentProductivity);
+    return equipmentProductivity;
+  };
+
   public async getEquipmentUnitCost(): Promise<any> {
     return ItemsPageGlobals.equipmentUnitCost = await this.equipmentUnitCost.getAttribute("title");
+  };
+
+  public async getEquipmentProductivity(): Promise<any> {
+    return ItemsPageGlobals.equipmentProductivity = await this.equipmentProductivity.getAttribute("title");
   };
 
   public async getMaterialFieldLabelTexts(): Promise<any> {
@@ -843,14 +868,23 @@ export class ItemsPage {
     return ItemsPageGlobals.materialFieldLabelTexts;
   };
 
-  public async calculateUnitCostForMaterial(price: number, converstion: number, waste: number) {
+  public async calculateMaterialUnitCostForGivenRateConversionAndWaste(price: number, converstion: number, waste: number) {
     await this.materialRate.sendKeys(price);
     await this.materialConversion.sendKeys(converstion, protractor.Key.ENTER);
     await this.materialWaste.sendKeys(waste);
-    const materialUnitCost = price * converstion *(1 + waste / 100);
+    const materialUnitCost = price * converstion * (1 + waste / 100);
     console.log(materialUnitCost);
     return materialUnitCost;
   };
+
+  // public async calculateMaterialProductivityForGivenUnitCostRateAndWaste(conversion: number, waste: number, unitCost: number) {
+  //   await this.materialConversion.sendKeys(conversion);
+  //   await this.materialWaste.sendKeys(waste);
+  //   await this.materialUnitCost.sendKeys(unitCost, protractor.Key.ENTER);
+  //   const materialProductivity = 
+  //   console.log(materialProductivity);
+  //   return materialProductivity;
+  // };
 
   public async getMaterialUnitCost(): Promise<any> {
     return ItemsPageGlobals.materialUnitCost = await this.materialUnitCost.getAttribute("title");
@@ -870,8 +904,29 @@ export class ItemsPage {
     await this.subcontractorConversion.sendKeys(conversion, protractor.Key.ENTER);
   };
 
+  public async getSubcontractorProductivity(): Promise<any> {
+    return ItemsPageGlobals.subcontractorProductivity = await this.subcontractorConversion.getAttribute("title");
+  };
+
+  public async calculateSubcontractorProductivityForGivenUnitCost(unitCost: number) {
+    await this.subcontractorUnitCost.sendKeys(unitCost, protractor.Key.ENTER);
+    const subcontractorProductivity = unitCost ;
+    console.log(subcontractorProductivity);
+    return subcontractorProductivity;
+  };
+
+
   public async getSubcontractorUnitCost(): Promise<any> {
     return ItemsPageGlobals.subcontractorUnitCost = await this.subcontractorUnitCost.getAttribute("title");
+  };
+
+  public async addAllCostCategoryUnitCosts(): Promise<any> {
+    await this.getLaborUnitCost();
+    await this.getEquipmentUnitCost();
+    await this.getMaterialUnitCost();
+    await this.getSubcontractorUnitCost();
+    const grandUnitCost = ItemsPageGlobals.laborUnitCost + ItemsPageGlobals.equipmentUnitCost + ItemsPageGlobals.materialUnitCost + ItemsPageGlobals.subcontractorUnitCost;
+    return grandUnitCost;
   };
 
   public async getGrandUnitCost(): Promise<any> {
@@ -886,6 +941,38 @@ export class ItemsPage {
   //     expect(this.costCenterChips.count()).toEqual(MyGlobals.costCenterChipCountAfterAdditionDeletion);
   //   })
   // }
+
+  public async addCostCenterFromSettingsPanel() {
+    await this.clickGearIcon();
+    await this.clickMultiPricingToggle();
+    await browser.driver.switchTo().activeElement().sendKeys(jsonItems.inputText.costCenter1, protractor.Key.ENTER);
+    await browser.sleep(2000);
+    await this.clickCostCenterFieldLabelText();
+    // await this.clickConfirmationModalOkRemoveButton();
+  };
+
+  public async addMultipleCostCenterChipsToACostLibrary(noOfCCesToBeAdded: number) {
+    await this.clickAddCostCenterButton();
+    for (let i = 0; i < noOfCCesToBeAdded; i++) {
+
+      if (i > 0) {
+        await this.clickAddCostCenterButton();
+      }
+
+      await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(15), protractor.Key.ENTER);
+      await browser.sleep(3000);
+      // const selectedWBS = await ItemsPageGlobals.addWBSSuggestions[i];
+      // await waitForTextToBePresentInElement(this.wbsChipsWBSContainer.get(i), selectedWBS);
+    }
+  };
+
+  public async isCCContainerExpandCollapseIconDisplayed(): Promise<boolean> {
+    return await this.expandCollapseCCContainer.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
 
 
   public async clickMoreButton(indexNumber: number) {

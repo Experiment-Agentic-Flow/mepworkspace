@@ -1,6 +1,5 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
-import { browser, protractor } from "protractor";
 import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
@@ -28,11 +27,10 @@ describe("cost type tab material field validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - The user should be able to select all the cost categories", async () => {
-    await itemsPage.clickCostCategoryCombobox(0);
-    await itemsPage.assignUnAssignAllCostCategories();
-    await browser.sleep(2000);
-    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
+  it("Test01 - Verify whether user is able to select Material from the cost category dropdown", async () => {
+    await itemsPage.assignUnassignACostCategory(0,2);
+    await itemsPage.getCostsTabFieldLabelTexts();
+    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
   });
 
   it("Test02 - Verify the fields of material in cost tab", async () => {
@@ -40,11 +38,24 @@ describe("cost type tab material field validations", () => {
   });
 
   it("Test03 - Verify the calculation of unit cost for material", async () => {
-    expect(await itemsPage.calculateUnitCostForMaterial(3, 7, 2)).toEqual(itemsPage.getMaterialUnitCost());
+    expect(await itemsPage.calculateMaterialUnitCostForGivenRateConversionAndWaste(3, 7, 2)).toEqual(itemsPage.getMaterialUnitCost());
   });
 
-  // it("Test04 - Verify the change in material unit cost when the user edits a field", async () => {
-  //   await itemsPage.editLaborConversionField(3);
-  //   expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
+  it("Test04 - Make sure that the grand unit cost is updated - Case 1", async () => {
+    expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getMaterialUnitCost());
+  });
+
+  it("Test05 - Verify the change in unit cost when the user edits a field", async () => {
+    expect(await itemsPage.calculateMaterialUnitCostForGivenRateConversionAndWaste(2, 5, 2)).toEqual(itemsPage.getMaterialUnitCost());
+  });
+
+  it("Test06 - Make sure that the grand unit cost is updated - Case 2", async () => {
+    expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getMaterialUnitCost());
+  });
+
+
+  // it("Test06 - Calculate productivity for a given unit cost, rate and waste", async () => {
+  //   expect(await itemsPage.calculateMaterialProductivityForGivenUnitCostRateAndWaste(1,2,3)).toEqual(itemsPage.getEquipmentProductivity());
   // });
+
 });

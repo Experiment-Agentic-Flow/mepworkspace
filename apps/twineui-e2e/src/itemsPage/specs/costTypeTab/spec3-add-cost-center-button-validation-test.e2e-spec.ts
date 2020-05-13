@@ -5,16 +5,14 @@ import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navi
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 
+
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
-const jsonItems = require('../../../itemsPage/testData/data.json');
-
-
-describe("cost center chip container validation", () => {
+describe("add cost center button validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -27,9 +25,9 @@ describe("cost center chip container validation", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Verify the cost center container label text", async () => {
-    expect(await itemsPage.getCostCenterContainerLabelText()).toBe(jsonItems.expectedText.costcenters);
+  it("Test01 - User should be able to see a textbox with cursor focus upon clicking + Add cost center icon", async () => {
+    await itemsPage.clickAddCostCenterButton();
+    expect(await itemsPage.isCostCenterTextBoxDisplayed()).toBe(true);
   });
 
-  // Remove this spec file
 });

@@ -14,7 +14,7 @@ const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
 
-describe("cost type tab grand total validation", () => {
+describe("cost type tab grand total validation without assigning cost centers", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -36,22 +36,22 @@ describe("cost type tab grand total validation", () => {
   });
 
   it("Test02 - Verify the calculation of unit cost for labor", async () => {
-    expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
+    expect(await itemsPage.calculateLaborUnitCostForGivenProductivityAndRate(2,5)).toEqual(itemsPage.getLaborUnitCost());
   });
 
   it("Test03 - Verify the calculation of unit cost for equipment", async () => {
-    expect(await itemsPage.calculateUnitCostForEquipment(3,4)).toEqual(itemsPage.getEquipmentUnitCost());
+    expect(await itemsPage.calculateEquipmentUnitCostForGivenProductivityAndRate(3,4)).toEqual(itemsPage.getEquipmentUnitCost());
   });
 
   it("Test04 - Verify the calculation of unit cost for material", async () => {
-    expect(await itemsPage.calculateUnitCostForMaterial(3,7,2)).toEqual(itemsPage.getMaterialUnitCost());
+    expect(await itemsPage.calculateMaterialUnitCostForGivenRateConversionAndWaste(3,7,2)).toEqual(itemsPage.getMaterialUnitCost());
   });
 
   it("Test05 - Verify the calculation of unit cost for subcontractor", async () => {
-    expect(await itemsPage.enterSubcontractorConversion(10)).toEqual(itemsPage.getSubcontractorUnitCost());
+    expect(await itemsPage.enterSubcontractorConversion(20)).toEqual(itemsPage.getSubcontractorUnitCost());
   });
 
-  // it("Test06 - Verify the calculation of grand total unit cost", async () => {
-  //   expect(await itemsPage).toEqual(itemsPage.getGrandUnitCost());
-  // });
+  it("Test06 - Verify the calculation of grand total unit cost", async () => {
+    expect(await itemsPage.addAllCostCategoryUnitCosts()).toEqual(itemsPage.getGrandUnitCost());
+  });
 });

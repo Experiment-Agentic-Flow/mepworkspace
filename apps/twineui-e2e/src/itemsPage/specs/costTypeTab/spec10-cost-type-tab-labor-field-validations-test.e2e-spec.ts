@@ -1,7 +1,5 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
-import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { browser, protractor } from "protractor";
 import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
@@ -14,9 +12,6 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
-const jsonItems = require('../../../itemsPage/testData/data.json');
-const jsonCommon = require('../../../common/testData/data.json');
-
 
 describe("cost type tab labor field validations", () => {
 
@@ -24,7 +19,7 @@ describe("cost type tab labor field validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.addItem(0);
   });
 
@@ -32,37 +27,38 @@ describe("cost type tab labor field validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - The user should be able to select all the cost categories", async () => {
-    await itemsPage.clickCostCategoryCombobox(0);
-    await itemsPage.assignUnAssignAllCostCategories();
-    await browser.sleep(2000);
-    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
+  it("Test01 - Verify whether user is able to select Labor from the cost category dropdown", async () => {
+    await itemsPage.assignUnassignACostCategory(0,0);
+    await itemsPage.getCostsTabFieldLabelTexts();
+    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
   });
-
-  // Remove test 1
 
   it("Test02 - Verify the fields of Labor in cost tab", async () => {
     expect(await itemsPage.getLaborFieldLabelTexts()).toEqual(ItemsPageGlobals.laborFieldLabelTexts);
   });
 
   it("Test03 - Verify the calculation of unit cost for labor", async () => {
-    expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
+    expect(await itemsPage.calculateLaborUnitCostForGivenProductivityAndRate(2,5)).toEqual(itemsPage.getLaborUnitCost());
   });
 
-  // make sure that the Grand unit cost is updated
-
-  it("Test04 - Verify the change in unit cost when the user edits a field", async () => {
-    await itemsPage.editLaborConversionField(3);
-    expect(await itemsPage.calculateUnitCostForLabor(2,5)).toEqual(itemsPage.getLaborUnitCost());
+  it("Test04 - Make sure that the grand unit cost is updated - Case 1", async () => {
+    expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getLaborUnitCost());
   });
 
-  // make sure that the Grand unit cost is updated
+  it("Test05 - Verify the change in unit cost when the user edits a field", async () => {
+    expect(await itemsPage.calculateLaborUnitCostForGivenProductivityAndRate(3,6)).toEqual(itemsPage.getLaborUnitCost());
+  });
 
-  // Caculate productivity for a given ubnit cost and rate
+  it("Test06 - Make sure that the grand unit cost is updated - Case 2", async () => {
+    expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getLaborUnitCost());
+  });
 
-  // After adding cost center the cost type tab info should be nullified
+  it("Test07 - Calculate productivity for a given unit cost and rate", async () => {
+    expect(await itemsPage.calculateLaborProductivityForGivenUnitCostAndRate(10,5)).toEqual(itemsPage.getLaborProductivity());
+  });
 
-  // Add separate spec file for grand unit cost with no cost centers attached
-
-  // Add separate spec file for grand unit cost with two different cost centers
+  it("Test08 - After adding cost center the cost type tab info should be nullified", async () => {
+    await itemsPage.addCostCenterFromSettingsPanel();
+    expect(await itemsPage.getLaborUnitCost()).toBe(null);
+  });
 });
