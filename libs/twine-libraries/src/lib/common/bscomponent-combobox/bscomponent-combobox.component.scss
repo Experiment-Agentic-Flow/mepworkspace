@@ -33,9 +33,10 @@
   max-height: 300px;
   overflow-y: hidden;
 }
-.dropdown-list-li:hover {
+// No double v-scroll
+/*.dropdown-list-li:hover {
   overflow-y: auto;
-}
+}*/
 
 .dropdown-text {
   font-size: 14px;
@@ -73,4 +74,13 @@
   left: 100%;
   margin-left: .1rem;
   margin-right: .1rem;
+}
+
+//height: 30px; padding-left: 14px;cursor:pointer; user-select: none
+.section-title {
+  height: 30px; 
+  padding-left: 14px; // 40
+  cursor: pointer; 
+  user-select: none; 
+  font-weight: 600;
 }

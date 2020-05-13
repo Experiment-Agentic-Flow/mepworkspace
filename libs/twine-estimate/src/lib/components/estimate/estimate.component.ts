@@ -112,10 +112,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
-    // TODO: Give views by sections like TWINE/User/etc
-    let viewInfos = this.viewInfoLoader.getViewInfoList();
+    let viewInfos = this.viewInfoLoader.getViewInfoList(2);
 
     // temp code - load all the twine views for the combobox
+    // TODO: Switch to use VI after moved to twine-estimate
     viewInfos.forEach(vi => {
       let viewId = this.viewIdSep + vi.name;
       if (vi.type)

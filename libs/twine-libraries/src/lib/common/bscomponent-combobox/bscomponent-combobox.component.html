@@ -3,7 +3,7 @@
 <div class="row" *transloco="let t; read: 'estimates.views'">
   <div class="col">
     <div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor"
-      (keyup)="onKeyUp($event);onKeyDown($event)" style="border: 1px solid #E2E2E7;">
+      (keyup)="onKeyUp($event); onKeyDown($event)" style="border: 1px solid #E2E2E7;">
       <button id="{{id}}Button" class="dropdown-toggle bs-combo pl-3 pr-3"
         [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
         [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
@@ -49,7 +49,7 @@
         style="max-height: 480px;">
 
         <div id="create-view" class="row align-items-center" style="height: 40px; border-bottom: 1px solid #D8D8D8;" (click)="restrictDropDownClose($event)">
-          <div class="col pl-3" style="color: #363545; font-family: Open Sans;	font-size: 14px; line-height: 19px;">
+          <div class="col pl-3" style="color: #363545; font-size: 14px; line-height: 19px;">
             {{t('manageCurrentView')}}
           </div>
           <div class="col-auto pr-2">
@@ -65,25 +65,24 @@
           <span style="font-weight: 700; cursor:default;">{{ t('totalViews') }}: {{visibleItems?.length}} </span>
         </div>
 
-        <!-- TODO: Move Takeoff view out here -->
+        <div class="row pl-3 mt-2">TODO: Add search field here</div>
+        <div class="row pl-3 mt-2 mb-2">TODO: Move Takeoff view out here</div>
         
-        <div id="views-dropdown-list" class="dropdown-list-li"
-          [ngClass]="isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
-          <div id="system-views" class="row align-items-center mt-1 mb-1"
-            style="height: 30px; padding-left: 14px;cursor:pointer; user-select: none"
-            (keypress)="onKeypressExpandOrCollapse($event)" (click)="toggleExpandView()" click-on-enter-or-space
+        <div id="views-dropdown-list" class="dropdown-list-li" *ngFor="let section of viewSections"
+          [ngClass]="section.isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
+          <!--style="height: 30px; padding-left: 14px;cursor:pointer; user-select: none"-->
+          <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title"
+            (keypress)="onKeypressExpandOrCollapse($event)" (click)="toggleExpandView(section)" click-on-enter-or-space
             tabindex="0">
             <i id="unit-expand-collapse-icon"
-              [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+              [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
               style="position: relative; font-size: 24px">
             </i>
-            <span class="dropdown-text mr-1" style="font-weight: 600">TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
+            <span class="dropdown-text mr-1">{{section.title}} ({{section.items.length}})</span>
           </div>
 
-          <!-- TODO: Use data-driven approach to show views in sections, e.g. TWINE/User/etc -->
-          <li id="{{item?.key}}-view" tabindex="-1" *ngIf="!useTemplate && isExpanded" class="dropdown-Row">
-            <!-- Default implementation -->
-            <ng-container *ngFor="let item of visibleItems;">
+          <li id="{{section.viewType}}-list" tabindex="-1" *ngIf="section.isExpanded" class="dropdown-Row">
+            <ng-container *ngFor="let item of section.items">
               <!-- Combo item doesn't have url for router link -->
               <a class="dropdown-item useEllipses centerVertical" tabindex="0"
                 [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign"
@@ -98,17 +97,8 @@
                 </div> {{item.text}}
               </a>
             </ng-container>
-
-            <!-- Custom implementation -->
-            <ng-template *ngIf="useTemplate" [ngTemplateOutlet]="itemTemplate"
-              [ngTemplateOutletContext]="{ item: item }" class=" ml-1">
-            </ng-template>
           </li>
         </div>
-        <!-- placeholder for now -->
-        <div id="system-views" class="row align-items-center mt-1 mb-1 dropdown-text"
-          style="height: 30px; padding-left: 40px;cursor:default; user-select: none; font-weight: 600"
-          (click)="restrictDropDownClose($event)">{{ t('userDefinedViews') }} (0)</div>
       </ul>
     </div>
     <text-input-error *ngIf="dropDownErrorCode" id="{{id}}Error" [code]="dropDownErrorCode" [args]="dropDownErrorArgs"

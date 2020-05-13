@@ -34,7 +34,7 @@ export class ViewInfoLoader {
         this._defaultTwineViews = value;
     }        
 
-    getViewInfoList(): ViewInfo[] {
+    getViewInfoList(numUsers: number): ViewInfo[] {
 
         // TODO: this is all temp code
 
@@ -49,9 +49,16 @@ export class ViewInfoLoader {
                 let vi = this._defaultTwineViews.getViewByName(name);
                 if (vi)
                     list.push(vi);
-            }
-                
+            }   
         });
+
+        //DW:TEST
+        for (let i = 0; i < numUsers; i++) {
+            const uv = new ViewInfo();
+            uv.type = ViewInfoType.User;
+            uv.name = "User View " + i;
+            list.push(uv);
+        }
         return list;
     }        
     

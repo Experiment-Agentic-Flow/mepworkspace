@@ -414,7 +414,7 @@
       "placeHolder": "Provide a brief description..."
     },
     "views": {
-      "views": "Views",
+      "twineViews": "TWINE Views",
       "totalViews": "Total Views",
       "userDefinedViews": "User-Defined Views",
       "edited": "EDITED",
