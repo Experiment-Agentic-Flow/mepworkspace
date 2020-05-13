@@ -1313,10 +1313,10 @@ fdescribe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if we do not see the 3D container when we have not selected an elemen', async () => {
-    const thirdSelectedBox = page.getSelectBoxes().get(2);
-    await browserWaitHelper.waitForElementToBeClickable(thirdSelectedBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await thirdSelectedBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
