@@ -428,9 +428,10 @@ export abstract class TwineRec implements ViewRec {
         return true;
     }
 
-    public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): void {
+    public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): object {
         // nothing to do
         let breakpoint = 0;
+        return {};
     }
 
     // this is to process user changes (edits, filldowns, pastes, etc)
