@@ -1,6 +1,7 @@
-import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, } from '@angular/core';
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../BaseDropdown';
 import { Key } from '@grapecity/wijmo';
+import { TranslocoService } from '@ngneat/transloco';
 
 // TODO: Rename as view-manager component and move it to twine-estimate
 @Component({
@@ -60,7 +61,6 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   // Copied from combo-box
   focused = false;
   hoverErrorIcon = false;
-  isExpanded : boolean = false;
   public get hasError() {
     return this.dropDownErrorCode;
   }
@@ -90,27 +90,60 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     return '#363545';
   }
 
-  constructor(private changeDetectionRef: ChangeDetectorRef) {
+  constructor(private translation: TranslocoService) {
     super();
   }
 
   ngOnInit() {
     this.iconClass = 'combo-icon';
+    // May not needed for view-manager
     this.useTemplate = this.itemTemplate != undefined;
     //DW: TEST
     //this.hasError = !this.selectedItem
   }
 
+  viewSections: ViewSection[] = [];
+
+  myTl(key: string): string {
+    return this.translation.translate('estimates.views.' + key);
+  }
+
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
     //console.log("ngOnChanges", changes);
-    if (changes.itemsSource && changes.itemsSource.currentValue)
+    if (changes.itemsSource && changes.itemsSource.currentValue) {
       this.items = BsBaseItem.sourceToItems(
         this.itemsSource,
         (text: string) => new BsBaseItem(text),
         this.textPath,
         this.keyPath
       );
+
+      let section = new ViewSection();
+      section.viewType = "TrimbleSupplied";
+      section.title = this.myTl('twineViews');
+      this.viewSections.push(section);
+
+      let start = 0;
+      let temp = this.itemsSource.filter(ev => ev.viewId.startsWith('TrimbleSupplied'));
+      temp.forEach(() => {
+        section.items.push(this.items[start]);
+        start++;
+      });
+      
+      temp = this.itemsSource.filter(ev => ev.viewId.startsWith('User'));
+      if (temp.length) {
+        section = new ViewSection();
+        section.viewType = "User";
+        section.title = this.myTl('userDefinedViews');
+
+        this.viewSections.push(section);
+        temp.forEach(() => {
+          section.items.push(this.items[start]);
+          start++;
+        });
+      }
+    }
 
     if (this._selectedSourceItem) {
       this.findSelected(this._selectedSourceItem);
@@ -198,9 +231,9 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     }
   }
 
-  toggleExpandView() {
+  toggleExpandView(section: ViewSection) {
     event.stopPropagation();
-    this.isExpanded = !this.isExpanded;
+    section.isExpanded = !section.isExpanded;
   }
 
   onKeypressExpandOrCollapse(event: KeyboardEvent) {
@@ -240,8 +273,8 @@ export class BscomponentComboboxComponent extends BaseDropdown {
 
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode === Key.Down) {
-      if(!this.isExpanded){
-        let innerElement= document.getElementById('system-views');
+      if(!this.viewSections.any(vs => vs.isExpanded)){
+        let innerElement= document.getElementById('TrimbleSupplied-view');
         if(innerElement) { innerElement.focus(); }
       }
     }
@@ -261,3 +294,9 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   private _selectedValue: string;
 }
 
+class ViewSection {
+  viewType: string;
+  title: string;
+  items: any[] = [];
+  isExpanded = false;
+}

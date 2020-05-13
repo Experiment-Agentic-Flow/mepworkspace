@@ -414,7 +414,7 @@
       "placeHolder": "nl - Provide a brief description..."
     },
     "views": {
-      "views": "nl - Views",
+      "twineViews": "nl - TWINE Views",
       "totalViews": "nl - Total Views",
       "userDefinedViews": "nl - User-Defined Views",
       "edited": "nl - EDITED",
