@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel, UniqueTakeoffs, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
 
@@ -41,6 +41,8 @@ export class EstimatesFacade {
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
+
+  isFinalPricingLoaded$ = this.store.select(estimatesQuery.getIsFinalPricingLoaded);
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
@@ -134,5 +136,9 @@ export class EstimatesFacade {
 
   editEstimateStatus(estimate: Estimate) {
     this.store.dispatch(new EditEstimateStatus(estimate));
+  }
+
+  loadEstimateFinalPricing(estimateId) {
+    this.store.dispatch(new LoadEstimateFinalPricing(estimateId));
   }
 }

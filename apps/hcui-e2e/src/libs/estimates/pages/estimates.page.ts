@@ -25,6 +25,8 @@ export class EstimatesPage {
     estimateDontTransferButton = browser.element(by.css(".no-transfer-button"));
     estimateTransferPopUpMessage = browser.element(by.css(".transfer-message"));
     estimateTransferPopUpTitle = browser.element(by.css(".title-popup"));
+    finalPricingNotification = browser.element(by.id('final-pricing-notification'));
+    linkFinalPricing = browser.element(by.id('closeout-link'));
 
     getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]')) };
     getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
@@ -221,5 +223,17 @@ export class EstimatesPage {
             estimates.push(estName);
         }
         return estimates.includes(estimateName) === true ? true : false;
+    }
+
+    async getEstimateTransferPopupText(): Promise<string> {
+        return await this.estimateTransferPopUpMessage.getText();
+    }
+
+    async getFinalPricingNotificationText(): Promise<string> {
+        return await this.finalPricingNotification.getText();
+    }
+
+    async clickFinalPricingLink(): Promise<void> {
+        await this.linkFinalPricing.click();
     }
 }
