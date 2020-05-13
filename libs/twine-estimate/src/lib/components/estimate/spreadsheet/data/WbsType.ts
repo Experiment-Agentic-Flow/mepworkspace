@@ -270,6 +270,10 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
     // }
 
     public connectWbsItemToEstimateItem(estimateItem: EstimateItem, wbsItem: WbsItem) {
+        if ( ! wbsItem.recalcOnFieldChange) {
+            let breakpoint = 1;    
+        }
+        
         if (estimateItem.wbsItemsByCode == undefined)
             estimateItem.wbsItemsByCode = {};
 
@@ -371,8 +375,9 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
     //     this._wbsItemFields = undefined;
     // }
 
-    public recalcOnFieldChange(fieldNameChanged: string): void {
+    public recalcOnFieldChange(fieldNameChanged: string): object {
         // nothing to do
+        return {};
     }
 
     // // return a list of fields that this type of record has - this is mainly for view editing and also error message nomanclature
