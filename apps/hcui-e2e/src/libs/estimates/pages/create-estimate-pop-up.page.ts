@@ -17,7 +17,6 @@ export enum EstimateMeasurementUnits {
 export class CreateEstimatePopUpPage {
     estimateNameInput = browser.element(by.css('[name="name"]'));
     estimateIdInput = browser.element(by.css('input[name="estimateid"]'));
-    //saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Create estimate'));
     saveEstimateButton = browser.element(by.id('btnCreateNewEstimate'));
     duplicateEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Duplicate'));
     saveEstimateAfterEditButton = browser.element(by.cssContainingText('span.dx-button-text', 'Save estimate'));
