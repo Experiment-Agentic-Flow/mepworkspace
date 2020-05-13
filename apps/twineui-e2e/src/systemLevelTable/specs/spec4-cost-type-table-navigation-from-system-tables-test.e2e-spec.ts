@@ -59,5 +59,10 @@ describe("Cost Type Table navigation from System Tables", () => {
     await systemLevelTablePage.expandUnits();
     expect(await systemLevelTablePage.isCostTypeTableSubmenuDisplayed()).toBe(true);
   });
+ 
+  it("Test05 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await systemLevelTablePage.isCostTypeTableSubmenuDisplayed()).toBe(false);
+  });
 
 });

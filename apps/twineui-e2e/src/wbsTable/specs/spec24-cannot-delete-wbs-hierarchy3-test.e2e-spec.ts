@@ -56,10 +56,4 @@ describe("WBS Hierarchy associated with CL Delete validation 2", () => {
     await wbsItemsPage.clickWBSHierarchyDeleteConfModalDeleteButton();
     expect(await wbsItemsPage.retrieveCount()).toBe(1);
   });
-
-  it("Test02 - User should still stay in the current page on refreshing the application", async () => {
-    await browser.refresh();
-    expect(await wbsItemsPage.retrieveCount()).toBe(1);
-  });
-
 });
