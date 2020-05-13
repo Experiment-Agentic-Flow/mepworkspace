@@ -26,6 +26,7 @@ describe("Duplicate code and description check 1", () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(7);
     await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(1, 3, 1);
+    await wbsItemsPage.getItemCodeAndDescriptionOfAWBSItem(0);
     await wbsItemsPage.clickAddLevel1Button();
   });
 

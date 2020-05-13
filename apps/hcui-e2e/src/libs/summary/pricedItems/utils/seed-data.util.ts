@@ -76,6 +76,25 @@ export class SeedDataUtils {
       });
   }
 
+  createEUEstimate(name: string, estimateId: string): Promise<Estimate> {
+    console.log(`Creating EU estimate ${name}/${estimateId}...`);
+    return this.httpService.post(
+      this.estimatesUrl,
+      {
+        currency: 'GBP',
+        dueDate: '2021-05-01T09:54:00.000Z',
+        estimateid: `${estimateId}`,
+        estimatorName: 'qa.solihull qa.solihull',
+        laborUnits: 'UK Labour',
+        measurementSystem: 'Metric (centimeters, meters)',
+        name: `${name}`,
+        priceUpdateAvailable: false,
+        physicalDrawings: [],
+        region: 'UK',
+        status: 'Draft'
+      });
+  }
+
   private async waitForConvert(convertId: string): Promise<void> {
     console.log(`Wait for conversion...`);
     let r;
@@ -145,7 +164,7 @@ export class SeedDataUtils {
     }
   }
 
-  async createEstimateWithNoDrawingUploadTakeoff(estimateName: string, takeoffItems): Promise<void> {
+  async createEstimateWithNoDrawingUploadTakeoff(estimateName: string, takeoffItems, catalog: string = 'e2e'): Promise<void> {
     await this.setAuthorisationHeaders();
     const estimate = await this.createEstimate(estimateName, '0001');
 
@@ -154,7 +173,29 @@ export class SeedDataUtils {
     for (let i = 0; i < takeoffItems.length; i++) {
       takeoffItems[i].estimateId = estimate.id;
       takeoffItems[i].drawingName = 'No Drawing';
-      takeoffItems[i].catalog = 'e2e';
+      takeoffItems[i].catalog = catalog;
+      takeoffItems[i].id = Guid.create().toString();
+   
+      await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
+        groupId: estimate.id,
+        itemId: takeoffItems[i].id,
+        auditType: 'composite',
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(takeoffItems[i])
+      })
+    }
+  }
+
+  async createEUEstimateWithNoDrawingUploadTakeoff(estimateName: string, takeoffItems, catalog: string = 'luckins'): Promise<void> {
+    await this.setAuthorisationHeaders();
+    const estimate = await this.createEUEstimate(estimateName, estimateName);
+
+    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
+
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.id;
+      takeoffItems[i].drawingName = 'No Drawing';
+      takeoffItems[i].catalog = catalog;
       takeoffItems[i].id = Guid.create().toString();
    
       await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {

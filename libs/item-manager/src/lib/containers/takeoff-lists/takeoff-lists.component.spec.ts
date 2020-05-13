@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { async, TestBed, fakeAsync } from '@angular/core/testing';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
@@ -19,7 +19,9 @@ describe('TakeoffListsComponent', () => {
       addTakeoffList: undefined,
       loadTakeoffLists: jasmine.createSpy('loadTakeoffLists'),
       setSelectedArea: jasmine.createSpy(),
-      takeoffLists$: of()
+      takeoffLists$: of(),
+      setHeader(header: string) {},
+      setBreadcrumbs(breadcrumbs: string) { }
     }
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -105,11 +107,11 @@ describe('TakeoffListsComponent', () => {
 
       expect(component.modalParameters.action).toEqual("create");
       expect(component.modalParameters.type).toEqual("");
-      expect(component.modalParameters.title).toEqual("itemManager.createTakeoffList");
+      expect(component.modalParameters.title).toEqual("itemManager.addNewTakeoffList");
       expect(component.modalParameters.label).toEqual("itemManager.takeoffListName");
       expect(component.modalParameters.placeholder).toEqual("itemManager.takeoffListName");
       expect(component.modalParameters.cancel).toEqual("cancel");
-      expect(component.modalParameters.submit).toEqual("itemManager.createTakeoffList");
+      expect(component.modalParameters.submit).toEqual("itemManager.addTakeoffList");
       expect(component.modalParameters.sender).toEqual(component);
 
     });
@@ -223,20 +225,47 @@ describe('TakeoffListsComponent', () => {
     expect(listComponent.displayName).toEqual('name');
   });
 
-  it('should request to load takeoff lists', () => {
-    const facadeStub :ItemManagerFacade = TestBed.get(ItemManagerFacade);
-    facadeStub.loadTakeoffLists = jasmine.createSpy('loadTakeoffLists');
-
-    const fixture = TestBed.createComponent(TakeoffListsComponent);
-    fixture.detectChanges();
-
-    expect(facadeStub.loadTakeoffLists).toHaveBeenCalled();
-  });
+ 
 
   it('should set the currently active area to be Takeoff Lists', () => {
     const itemManagerFacade = TestBed.get(ItemManagerFacade);
 
     TestBed.createComponent(TakeoffListsComponent);
     expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({id: '', isItemList: false, type:  AreaType.TakeoffLists});
+  });
+
+  describe('populateNavItems', () => {
+
+    it('should call itemManagerFacade.setHeader passing in the name ', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+          
+      itemManagerFacadeStub.setHeader = jasmine.createSpy('setHeader');
+
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+     
+      component.populateNavItems();
+
+      expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('');
+     
+      });
+
+      it('should call itemManagerFacade.setBreadcrumbs passing in an array of breadcrumbs conataining only the root to takeofflists ', () => {
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+          
+        itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
+
+        const fixture = TestBed.createComponent(TakeoffListsComponent);
+        const component = fixture.componentInstance;
+     
+        component.populateNavItems();
+
+     
+        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([ 
+          {name: "itemManager.takeoffLists", path: '/itemmanager/takeofflists' },
+         ]);
+      });
+
+      
   });
 });

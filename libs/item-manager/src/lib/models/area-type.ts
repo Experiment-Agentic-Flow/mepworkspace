@@ -2,5 +2,6 @@
   ItemLibrary,
   AssemblyLibrary,
   TakeoffLists,
-  ItemLists
+  ItemLists,
+  TakeoffList
 }
