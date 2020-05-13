@@ -22,6 +22,9 @@ export class ItemsPageGlobals {
   static costCenterChipCountAfterAdditionDeletion: number;
   static retrievedCount: number;
   static laborUnitCost = "";
+  static laborProductivity = "";
+  static equipmentProductivity = "";
+  static subcontractorProductivity = "";
   static equipmentUnitCost = "";
   static materialUnitCost = "";
   static subcontractorUnitCost = "";

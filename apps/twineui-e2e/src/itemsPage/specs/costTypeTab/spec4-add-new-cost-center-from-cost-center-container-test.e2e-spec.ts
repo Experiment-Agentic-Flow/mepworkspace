@@ -1,7 +1,7 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
-import { browser, protractor } from "protractor";
 import { ItemsPageGlobals } from "../../../globals/items-page-global";
+import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
@@ -12,9 +12,11 @@ const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-describe("cost center chip filter validations", () => {
+
+describe("add new cost center from cost center container and its impact in costs tab", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -22,37 +24,34 @@ describe("cost center chip filter validations", () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
     await itemsPage.addItem(0);
+    await itemsPage.assignUnassignACostCategory(0,0);
   });
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - The user should be able to select all the cost categories", async () => {
-    await itemsPage.clickCostCategoryCombobox(0);
-    await itemsPage.assignUnAssignAllCostCategories();
-    await browser.sleep(2000);
-    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
+
+  it("Test01- User should be able to add a new cost center by hitting ENTER after he/she completes typing text", async () => {
+    await itemsPage.costCenterTextBox.sendKeys(jsonItems.inputText.costCenter1, protractor.Key.ENTER);
+    await browser.sleep(3000);
+    expect(await itemsPage.getCostCenterText(1)).toBe(jsonItems.inputText.costCenter1);
   });
 
-
-
-  it("Test02 - Verify the description part 1 of cost type tab when there are no cost centers selected", async () => {
-    await itemsPage.clickCostCenterChip(0);
-    expect(await itemsPage.getCostTabDescription(0)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc1);
+  it("Test02- Verify that newly created cost center chip is in enabled state", async () => {
+    expect(await itemsPage.verifyCostCenterChipIsInEnabledState(1)).toBe(true);
   });
 
-  it("Test03 - Verify the description part 2 of cost type tab when there are no cost centers selected", async () => {
-    expect(await itemsPage.getCostTabDescription(1)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc2);
+  it("Test03- Verify whether the added cost center chip is displayed in the cost type tab", async () => {
+    await itemsPage.getCostCenterText(1);
+    expect(await itemsPage.getCostsTabFieldLabelTexts()).toContain(ItemsPageGlobals.costCenterName);
   });
 
-  // Move Test 2 and Test 3 to cost center container and cost type tab default setup test
-
-  it("Test04 - Upon selecting back the cost center chip, cost type field placeholder should disappear", async () => {
-    await itemsPage.clickCostCenterChip(0);
-    expect(await itemsPage.isNoCostFieldsDisplayed(0)).toBe(false);
+  it("Test04- User should be able to add a new cost center by hitting TAB after he/she completes typing text", async () => {
+    await itemsPage.clickAddCostCenterButton();
+    await browser.driver.switchTo().activeElement().sendKeys(jsonItems.inputText.costCenter2, protractor.Key.TAB);
+    await browser.sleep(3000);
+    expect(await itemsPage.getCostCenterText(2)).toBe(jsonItems.inputText.costCenter2);
   });
-
-  // Remove this spec file
 
 });

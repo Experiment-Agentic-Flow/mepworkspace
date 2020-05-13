@@ -44,7 +44,7 @@ export class CreateNewLibraryUtil {
           await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
           await costLibraryCreationPage.addNewCC();
           await costLibraryCreationPage.clickCostLibraryCreateButton();
-          await browser.sleep(3000);
+          await browser.sleep(4000);
         };
       }
     });

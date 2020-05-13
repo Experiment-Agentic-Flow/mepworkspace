@@ -39,16 +39,17 @@ describe("cost center chip min&max length validation", () => {
 
   it("Test02 - Cost center name field should accept only 30 characters ", async () => {
     await itemsPage.clickAddCostCenterButton();
-    const a = generateUniqueName(40);
-    await itemsPage.costCenterTextBox.sendKeys(generateUniqueName(40), protractor.Key.TAB);
+    const a = generateUniqueName(30);
+    await itemsPage.costCenterTextBox.sendKeys(generateUniqueName(30), protractor.Key.TAB);
     await browser.sleep(4000);
     expect(await itemsPage.getCostCenterText(2)).toBe(a);
   });
 
   it("Test03 - Cost center name field must accept no more than 30 characters long", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await itemsPage.costCenterTextBox.sendKeys(jsonItems.inputText.input40Characters, protractor.Key.TAB);
-    expect(await itemsPage.isErrorDisplayedInCostCenter()).toBe(true);
+    const a = generateUniqueName(40);
+    await itemsPage.costCenterTextBox.sendKeys(generateUniqueName(40), protractor.Key.TAB);
+    expect(await itemsPage.isErrorDisplayedInCostCenter()).toBe(a);
   });
 
   it("Test04 - Verify the max length error string", async () => {
@@ -56,7 +57,7 @@ describe("cost center chip min&max length validation", () => {
     expect(await itemsPage.getCostCenterErrorString()).toBe(jsonItems.errorString.maxLength30char);
   });
 
-  it("Test06 - On clearing the 31st character max length error message has to disappear ", async () => {
+  it("Test05 - On clearing the 31st character max length error message has to disappear ", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(await itemsPage.isErrorDisplayedInCostCenter()).toBe(false);
   });

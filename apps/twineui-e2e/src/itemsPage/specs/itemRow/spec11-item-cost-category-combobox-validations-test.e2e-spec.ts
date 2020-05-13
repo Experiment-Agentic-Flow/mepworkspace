@@ -63,7 +63,7 @@ describe("Cost category dropdown field validations", () => {
   });
 
   it("Test06 - No cost fields hint has to be displayed when there are no cost categories assigned to an item", async () => {
-    expect(await itemsPage.isNoCostFieldsDisplayed()).toBe(true);
+    expect(await itemsPage.isNoCostFieldsDisplayed(0)).toBe(true);
   });
   
 });
