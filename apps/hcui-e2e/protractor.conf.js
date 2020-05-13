@@ -13,7 +13,7 @@ if (result.error) {
 
 
 exports.config = {
-  allScriptsTimeout: 1200000,
+  allScriptsTimeout: 60000,
   specs: [
   ],
 
@@ -27,8 +27,8 @@ exports.config = {
     Common: './src/**/common/specs/*.e2e-spec.ts',
     EstimateSetup: './src/**/estimate-setup/spces/*.e2e-spec.ts',
     ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
-    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
   },
 
   capabilities: {
@@ -40,7 +40,7 @@ exports.config = {
       args: [
         "--disable-gpu",
         '--start-maximized',
-        'lang=' + process.env.E2E_BROWSER_LOCALE
+        'lang=' + process.env.E2E_BROWSER_LOCALE,
         //'--headless'
       ]
     },

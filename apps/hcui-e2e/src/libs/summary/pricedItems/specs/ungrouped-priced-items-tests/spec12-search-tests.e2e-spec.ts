@@ -15,7 +15,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "261",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -30,7 +30,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "261",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: '',
@@ -45,7 +45,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "262",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -60,7 +60,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         },
         {
             id: '3',
-            fittingEntryId: "1",
+            fittingEntryId: "262",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -75,7 +75,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         },
         {
             id: '4',
-            fittingEntryId: "1",
+            fittingEntryId: "263",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -90,7 +90,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         },
         {
             id: '5',
-            fittingEntryId: "3",
+            fittingEntryId: "264",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -105,7 +105,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         },
         {
             id: '6',
-            fittingEntryId: "2",
+            fittingEntryId: "265",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -120,7 +120,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         },
         {
             id: '7',
-            fittingEntryId: "2",
+            fittingEntryId: "265",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',

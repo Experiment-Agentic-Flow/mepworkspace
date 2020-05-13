@@ -15,7 +15,7 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "331",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: '',
@@ -30,7 +30,7 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "331",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: '',
@@ -45,7 +45,7 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "332",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -60,7 +60,7 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
         },
         {
             id: '3',
-            fittingEntryId: "2",
+            fittingEntryId: "333",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: '',

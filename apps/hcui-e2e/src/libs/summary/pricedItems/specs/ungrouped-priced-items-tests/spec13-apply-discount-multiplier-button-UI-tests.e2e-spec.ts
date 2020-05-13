@@ -18,7 +18,7 @@ describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tes
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "271",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -33,7 +33,7 @@ describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tes
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "271",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -48,7 +48,7 @@ describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tes
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "272",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -63,7 +63,7 @@ describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tes
         },
         {
             id: '3',
-            fittingEntryId: "1",
+            fittingEntryId: "272",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -78,7 +78,7 @@ describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tes
         },
         {
             id: '4',
-            fittingEntryId: "1",
+            fittingEntryId: "273",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -93,7 +93,7 @@ describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tes
         },
         {
             id: '5',
-            fittingEntryId: "3",
+            fittingEntryId: "274",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -108,7 +108,7 @@ describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tes
         },
         {
             id: '6',
-            fittingEntryId: "2",
+            fittingEntryId: "275",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -123,7 +123,7 @@ describe('Spec13 - Ungrouped Priced Items - Apply discount multiplier button Tes
         },
         {
             id: '7',
-            fittingEntryId: "2",
+            fittingEntryId: "275",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',

@@ -392,7 +392,7 @@ export class PricedItemsPage {
 
     async cancelChangesUsingEscapeKey(rowIndex: number, column: PricedItemsGridColumns): Promise<void> {
         await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
-        await this.getGridCell(rowIndex, column).click();
+        //await this.getGridCell(rowIndex, column).click();
         await this.gridEditInputBox.sendKeys(protractor.Key.ESCAPE);
     }
 

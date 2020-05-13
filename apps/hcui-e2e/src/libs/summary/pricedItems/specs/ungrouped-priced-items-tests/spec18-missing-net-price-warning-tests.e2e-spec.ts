@@ -19,7 +19,7 @@ describe('Spec18 - Ungrouped Priced Items - missing net price warning tests', ()
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "14",
+            fittingEntryId: "311",
             manufacturerName: 'Generic Pipes',
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -35,7 +35,7 @@ describe('Spec18 - Ungrouped Priced Items - missing net price warning tests', ()
         },
         {
             id: '1',
-            fittingEntryId: "13",
+            fittingEntryId: "312",
             manufacturerName: 'Anvil',
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -51,7 +51,7 @@ describe('Spec18 - Ungrouped Priced Items - missing net price warning tests', ()
         },
         {
             id: '2',
-            fittingEntryId: "15",
+            fittingEntryId: "313",
             manufacturerName: 'Viega',
             systemName: 'Chilled Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -67,7 +67,7 @@ describe('Spec18 - Ungrouped Priced Items - missing net price warning tests', ()
         },
         {
             id: '3',
-            fittingEntryId: "16",
+            fittingEntryId: "314",
             manufacturerName: 'Viega',
             systemName: 'Chilled Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',

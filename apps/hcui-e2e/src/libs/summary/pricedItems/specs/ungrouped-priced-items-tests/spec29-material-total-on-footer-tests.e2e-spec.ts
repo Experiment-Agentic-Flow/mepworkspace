@@ -20,7 +20,7 @@ describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "361",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -35,7 +35,7 @@ describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "362",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -50,7 +50,7 @@ describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "363",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -65,7 +65,7 @@ describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
         },
         {
             id: '3',
-            fittingEntryId: "2",
+            fittingEntryId: "364",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
