@@ -69,7 +69,7 @@ describe('transition', () => {
     });
 
     it('should get-set-estimate', () => {
-        let trans
+        let trans:TranslocoService;
         let estimate = new Estimate("","",trans);
         transition.estimate = estimate;
         let got = transition.estimate;
