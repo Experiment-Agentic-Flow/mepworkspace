@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, BehaviorSubject } from 'rxjs';
 import * as _ from 'lodash';
@@ -62,12 +62,13 @@ export class ViewComponent implements OnInit, OnDestroy {
   showBusySpinner$ = this.showBusySpinner.asObservable();
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
-    private translocoService: TranslocoService, private stateService: StateService) {
+    private translocoService: TranslocoService, private stateService: StateService, private router: Router ) {
     this.translationEstimates = translocoService.translateObject('estimates');
     this.stateService.featureScheduleItems$.pipe(
       takeWhile( () => this.alive) ).subscribe( flagSet => {
         this.scheduledItemsFlag = flagSet;
       })
+
   }
 
   ngOnInit() {
@@ -86,23 +87,37 @@ export class ViewComponent implements OnInit, OnDestroy {
     )
     .subscribe(([allEstimates, loaded]) => {
       if (loaded) {
-
-        //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
-        const updatedEstimateCardList = [...allEstimates];
-        updatedEstimateCardList.sort((a, b) => {
-          return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
-        });
-        this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateCardList);
-
-        this.allEstimatesCards.forEach(item => {
-          if (item.status === this.wonStatus && this.isUKLicense) {
-            item.isEstimateTransferred = true;
-          }
-        });
-
         this.allEstimatesCopy = allEstimates;
-
+        this.setupEstimateCardList();
         this.showBusySpinner.next(false);
+      }
+    });
+  }
+
+  setupEstimateCardList() {
+    //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
+    const updatedEstimateList = [...this.allEstimatesCopy];
+    updatedEstimateList.sort((a, b) => {
+      return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
+    });
+
+    //this goes first because we want to remove any deleted estimates so the copy array for displaying card estimates is updated in the same session
+    if (this.allEstimatesCards && this.allEstimatesCards.length != updatedEstimateList.length) {
+      this.allEstimatesCards.forEach(item => {
+        const estimateIndex = updatedEstimateList.findIndex(el => item.id === el.id);
+        //if an index is not found, we consider this estimate was deleted so we remove that from the estimate card list as well
+        if (estimateIndex === -1) {
+          this.allEstimatesCards.splice(this.allEstimatesCards.indexOf(item), 1);
+        }
+      });
+    }
+
+    //using object.assign we reasign only the estimate which has changes - this helps to not render all the estimate cards every time an estimate is changed
+    this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateList);
+
+    this.allEstimatesCards.forEach(item => {
+      if (item.status === this.wonStatus && this.isUKLicense) {
+        item.isEstimateTransferred = true;
       }
     });
   }
@@ -215,6 +230,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     const estimate = this.allEstimatesCopy.find(item => item.id === estimateId);
     //if status is Won and is UK license, show transfer popup
     if (statusKey === this.wonStatus && this.isUKLicense) {
+      this.estimatesFacade.loadEstimateFinalPricing(estimateId);
       this.isPopupTransferVisible = true;
     }
 
@@ -234,8 +250,18 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimatesFacade.transferWonEstimate(estimate, previousStatus);
   }
 
-  setPreviousStatus() {
+  doNotTransfer() {
     this.isPopupTransferVisible = false;
+
+    //reset isFinalPricingLoaded, so the spinner will start on the next request
+    const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
+    estimate.isFinalPricingLoaded = undefined;
+  }
+
+  onFinalPricingClick(id: string){
+    this.isPopupTransferVisible = false;
+    this.estimatesFacade.selectEstimate(id);
+    this.router.navigateByUrl('/closeout');
   }
 
   //called when the dx-popup is shown

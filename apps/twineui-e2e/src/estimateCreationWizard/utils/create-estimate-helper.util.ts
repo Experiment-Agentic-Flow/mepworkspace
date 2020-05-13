@@ -15,7 +15,7 @@ export class CreateEstimateUtil {
     await estimateLandingPage.clickCreateEstimateButton();
     await estimateCreationPage.enterEstimateName();
     await estimateCreationPage.clickCreateButton();
-    await browser.sleep(4000);
+    await browser.sleep(5000);
   };
 
   public async createNewEstimateIfThereIsNotOne() {
