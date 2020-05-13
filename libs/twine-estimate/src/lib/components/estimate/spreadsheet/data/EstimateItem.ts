@@ -24,6 +24,7 @@ import { SimpleChanges } from "@angular/core"
 import { Undefined } from '../util/undefined';
 import { DisplayCategory } from "../util/displaycategory";
 import { environment } from "apps/twineui/src/environments/environment";
+import { JsonPatch } from "@hcworkspace/twine-persist";
 
 export class EstimateItemBase extends EstimatingEntity {
      constructor(estimateOrEstimateId: string | Estimate, id: string) {
@@ -146,9 +147,12 @@ export class EstimateItem extends EstimateItemBase {
 
         
         // TODO remove this once we have this sorted out in the correct place
-        if (this.takeoffQuantityMultiplier == 0)
+        if (this.takeoffQuantityMultiplier == 0 || this.takeoffQuantityMultiplier == undefined)
             this.takeoffQuantityMultiplier = 1;
 
+        if (this.takeoffQuantity == undefined)
+            this.takeoffQuantity = 0;
+            
         this.takeoffQuantityAdjusted = this.takeoffQuantity * this.takeoffQuantityMultiplier;
 
         //if (this.order == 0)
@@ -303,6 +307,15 @@ export class EstimateItem extends EstimateItemBase {
         else
             this.workBreakDownIds = {};
     }
+
+    static initializeCalculationValues(estimateItem: EstimateItem) {
+        if ( ! estimateItem.takeoffQuantityMultiplier)
+            estimateItem.takeoffQuantityMultiplier = 1;
+        
+        if (estimateItem.takeoffQuantity)
+            estimateItem.takeoffQuantityAdjusted = estimateItem.takeoffQuantity * estimateItem.takeoffQuantityMultiplier;
+    }   
+
 
     // I think we will need an item code field at some point separate from the "code" field, but for now they are the same
     get itemCode(): string { return this.code;}
@@ -762,22 +775,27 @@ export class EstimateItem extends EstimateItemBase {
     // }
     
 
-    forceTakeoffQuantityToOne(changeMethod: string): void {
+    forceTakeoffQuantityToOne(/*changeMethod: string*/): object {
+        let changes = {};
         // force the takeoff qty to 1
-        if (this.estimate != undefined) {
+        if (true) {//this.estimate != undefined) {
             if (this.takeoffQuantityMultiplier == 0 || this.takeoffQuantityMultiplier == undefined) {
                 this.takeoffQuantityMultiplier = 1;
                 // for the moment this is an action we do for the user but is not part of the DataAccess behaviour on the
                 // server, so we have to tell the server we did this
-                this.estimate.fieldWasChanged(this, EstimateItem.nameof("takeoffQuantityMultiplier"), changeMethod);
+                //this.estimate.fieldWasChanged(this, EstimateItem.nameof("takeoffQuantityMultiplier"), changeMethod);
+                changes[EstimateItem.nameof("takeoffQuantityMultiplier")] = this.takeoffQuantityMultiplier;
             }
 
             this.takeoffQuantityAdjusted = 1;
             this.takeoffQuantity = this.takeoffQuantityAdjusted / this.takeoffQuantityMultiplier;
             // for the moment this is an action we do for the user but is not part of the DataAccess behaviour on the
             // server, so we have to tell the server we did this
-            this.estimate.fieldWasChanged(this, EstimateItem.nameof("takeoffQuantity"), changeMethod);
+            //this.estimate.fieldWasChanged(this, EstimateItem.nameof("takeoffQuantity"), changeMethod);
+            changes[EstimateItem.nameof("takeoffQuantity")] = this.takeoffQuantity;
         }
+
+        return changes;
     }
 
 
@@ -785,220 +803,331 @@ export class EstimateItem extends EstimateItemBase {
     // is as presponsive as possible.  There are are also things done here for the user of the spreadsheet
     // that may or may not be handled on the server, so for those things we explicitly send those changes
     // to the server
-    recalcOnTotalChange(totalUnitPriceChanged: boolean): void {
+    recalcOnTotalChange(totalUnitPriceChanged: boolean): object {
         const changeMethod = "Recalculation"; // TODO: nomenclature
-
+        let changes = {};
+        
         if (this.estimate == undefined)
             throw "estimate item must be connected to an estimate";
+        
+        try {
+            let costItems = this.getCostItemsAsArray();
+            let takeoffQuantityAdjusted = Undefined.toValue(this.takeoffQuantityAdjusted, 0);
 
-        const costItems = this.getCostItemsAsArray();
-        let takeoffQuantityAdjusted = Undefined.toValue(this.takeoffQuantityAdjusted, 0);
+            // these fields are pain in the neck because we need to distribute changes to
+            // all the costItems  
+            const isUnitPrice = totalUnitPriceChanged;
+            let totalsAbs = 0;
+            let defaultCostItem: CostItem | undefined;
+            let total = 0;
 
-        // these fields are pain in the neck because we need to distribute changes to
-        // all the costItems  
-        const isUnitPrice = totalUnitPriceChanged;
-        let totalsAbs = 0;
-        let defaultCostItem: CostItem | undefined;
-        let total = 0;
-
-        // gather up the sum of totals for all the cost items
-        costItems.forEach(costItem => {
-
-            total = Undefined.toValue(costItem.total, 0);
-
-            if (costItem.costType != undefined && costItem.costType.isDefaultType) {
-                defaultCostItem = costItem;
-                //costItems.push(defaultCostItem);
-            }
-
-            totalsAbs += Math.abs(total);
-        });
-
-        let grand = Undefined.toValue(isUnitPrice ? this.totalUnitCost : this.total, 0);
-
-        if (isUnitPrice)
-            grand *= takeoffQuantityAdjusted;
-
-        // special case if takeoff qty is 0 and the user entered a non-zero total or totalunitprice
-        if (grand !== 0 && takeoffQuantityAdjusted === 0) {
-
-            this.forceTakeoffQuantityToOne(changeMethod);
-            takeoffQuantityAdjusted = this.takeoffQuantityAdjusted;
-        }
-
-        // if we had no totals on the cost items, we put all the new total into the default item.
-        if (totalsAbs == 0) {
-
-            // If we did not find the default cost item on this estimateItem, we need to make one
-            if (defaultCostItem == undefined)
-                defaultCostItem = this.createCostItem(this.estimate.getDefaultCostType());
-
-            if (defaultCostItem != undefined) {
-                defaultCostItem.total = grand;
-                // for the moment this is an action we do for the user but is not part of the DataAccess behaviour on the
-                // server, so we have to tell the server we did this
-                this.estimate.fieldWasChanged(defaultCostItem, CostItem.nameof("total"), changeMethod);
-            }
-        } else {
-            // OK, we have some costs in the the costs items, so we can do a weighted distribution
+            // gather up the sum of totals for all the cost items
             costItems.forEach(costItem => {
-                let wasNonNumber = false;
 
-                total = costItem.total;
-                if (total == undefined) {
-                    wasNonNumber = true;
-                    total = 0;
+                total = Undefined.toValue(costItem.total, 0);
+
+                // find the default CostItem
+                if (costItem.costType != undefined && costItem.costType.isDefaultType) {
+                    defaultCostItem = costItem;
                 }
 
-                let factor = total / totalsAbs;
-                let newTotal = factor * grand;
-
-                // don't bother setting an undefined to zero here
-                if (!(newTotal === 0 && wasNonNumber)) {
-                    costItem.total = newTotal;
-                }
+                totalsAbs += Math.abs(total);
             });
+
+            let grand = Undefined.toValue(isUnitPrice ? this.totalUnitCost : this.total, 0);
+
+            if (isUnitPrice)
+                grand *= takeoffQuantityAdjusted;
+
+            // special case if takeoff qty is 0 and the user entered a non-zero total or totalunitprice
+            if (grand !== 0 && takeoffQuantityAdjusted === 0) {
+
+                let result = this.forceTakeoffQuantityToOne(/*changeMethod*/);
+
+                if (result)
+                    changes = { ...changes, ...result };
+
+                takeoffQuantityAdjusted = this.takeoffQuantityAdjusted;
+            }
+
+            // if we had no totals on the cost items, we put all the new total into the default item.
+            if (totalsAbs == 0) {
+                let defaultChange = undefined;
+                // If we did not find the default cost item on this estimateItem, we need to make one
+                if (defaultCostItem == undefined) {
+                    defaultCostItem = this.createCostItem(this.estimate.getDefaultCostType());
+                    defaultChange = defaultCostItem.toDto();
+                    costItems = this.getCostItemsAsArray();
+                }
+
+                if (defaultCostItem != undefined) {
+                    defaultCostItem.total = grand;
+                    defaultCostItem.totalAdjusted = grand;                    
+                    // for the moment this is an action we do for the user but is not part of the DataAccess behaviour on the
+                    // server, so we have to tell the server we did this
+                    //this.estimate.fieldWasChanged(defaultCostItem, CostItem.nameof("total"), changeMethod);
+                    if (defaultChange)
+                        defaultChange[CostItem.nameof("total")] = defaultCostItem.total;
+                }
+
+                if (defaultChange)
+                    EstimateItem.addCostChangesToChanges(changes, defaultCostItem, defaultChange);
+            } else {
+                // OK, we have some costs in the the costs items, so we can do a weighted distribution
+                costItems.forEach(costItem => {
+                    let wasNonNumber = false;
+
+                    total = costItem.total;
+                    if (total == undefined) {
+                        wasNonNumber = true;
+                        total = 0;
+                    }
+
+                    let factor = total / totalsAbs;
+                    let newTotal = factor * grand;
+
+                    // don't bother setting an undefined to zero here
+                    if (!(newTotal === 0 && wasNonNumber)) {
+                        if (costItem.total != newTotal) {
+                            costItem.total = newTotal;
+                            costItem.totalAdjusted = newTotal;
+                            
+                            EstimateItem.addCostChangesToChanges(changes, costItem, { total: costItem.total });
+                        }
+                    }
+                });
+            }
+
+            // now fix up all the unitcosts on the costitems
+            costItems.forEach(costItem => {
+                let unitPrice = costItem.unitCost;
+                let total = costItem.total;
+                let unitPriceAdjusted = costItem.unitCostAdjusted;
+                let totalAdjusted = costItem.totalAdjusted;
+                const wasNonNumber = (!unitPrice && unitPrice !== 0);
+                const wasNonNumberAdjusted = (!unitPriceAdjusted && unitPriceAdjusted !== 0);
+
+                if (takeoffQuantityAdjusted) {
+                    unitPrice = total / takeoffQuantityAdjusted;
+                    unitPriceAdjusted = totalAdjusted / takeoffQuantityAdjusted;
+                }
+                else {
+                    unitPrice = 0;
+                    unitPriceAdjusted = 0;
+                }
+
+                if (!(unitPrice === 0 && wasNonNumber)) {
+                    if (costItem.unitCost != unitPrice) {
+                        costItem.unitCost = unitPrice;
+                        EstimateItem.addCostChangesToChanges(changes, costItem, { unitCost: costItem.unitCost });
+                    }
+                }
+                if (!(unitPriceAdjusted === 0 && wasNonNumberAdjusted)) {
+                    if (costItem.unitCostAdjusted != unitPriceAdjusted) {
+                        costItem.unitCostAdjusted = unitPriceAdjusted;
+                        EstimateItem.addCostChangesToChanges(changes, costItem, { unitCostAdjusted: costItem.unitCostAdjusted });
+                    }
+                }
+
+            });
+        } catch (error) {
+            alert("recalcOnTotalChange");
+            console.log("recalcOnTotalChange: " + JSON.stringify(error));
         }
 
-        // now fix up all the unitcosts on the costitems
-        costItems.forEach(costItem => {
-            let unitPrice = costItem.unitCost;
-            let total = costItem.total;
-            const wasNonNumber = (!unitPrice && unitPrice !== 0);
-
-            if (takeoffQuantityAdjusted)
-                unitPrice = total / takeoffQuantityAdjusted;
-            else
-                unitPrice = 0;
-
-            if (!(unitPrice === 0 && wasNonNumber)) {
-                costItem.unitCost = unitPrice;
-            }
-        });
+        return changes;
     }
 
     public grandTotalChanged(delta: number): void {
         let wbsItems = this.getWbsItemsAsArray();
         wbsItems.forEach(wbsItem => {
-            let oldValue = wbsItem.total;
+            let oldValue = Undefined.toZero(wbsItem.total);
 
-            wbsItem.total += delta;
+            wbsItem.total = oldValue + delta;
             wbsItem.recalcOnFieldChange(FieldPath.nameof<WbsItem>("total"), oldValue, wbsItem.total); //, wbsItem.total - delta, wbsItem.total);
         });
     }
 
-    public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): boolean {
+    public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): object {
         return EstimateItem.recalcOnFieldChange(this, fieldNameChanged, oldValue, newValue)
     }
     
+    private static addCostChangesToChanges(changes: object, costItem: CostItem, costItemChanges: object) {
+        try {
+        
+            if (costItemChanges && costItem) {
+                if (!changes[EstimateItem.nameof("costs")])
+                    changes[EstimateItem.nameof("costs")] = {};
+            
+                if (!changes[EstimateItem.nameof("costs")][costItem.costType.code])
+                    changes[EstimateItem.nameof("costs")][costItem.costType.code] = {};
+            
+                changes[EstimateItem.nameof("costs")][costItem.costType.code] = costItemChanges;
+            }
+        } catch (error) {
+            alert("addCostChangesToChanges");
+            console.log("addCostChangesToChanges: " + JSON.stringify(error));
+        }
+    }  
+
+    private static isForceQuantityCostFieldName(fieldName: string): boolean {
+        return fieldName == CostItem.nameof("quantity") || fieldName == CostItem.nameof("quantityAdjusted") ||
+            fieldName == CostItem.nameof("total") || fieldName == CostItem.nameof("totalAdjusted");
+    }
+
     // The change has already been applied to the record, we just pass in the field that was changed.  As far as I can 
     // see, this is sufficent (and much easier).  If we discover at some point that we need to 
     // pass in an oldValue and newValue, then we will have to rework this
-    public static recalcOnFieldChange(estimateItem: EstimateItem, fieldNameChanged: string, oldValue: any, newValue: any): boolean {
+    public static recalcOnFieldChange(estimateItem: EstimateItem, fieldNameChanged: string, oldValueUnused: any, newValueUnused: any): object {
         const isGroupRow = this instanceof EstimateItemGroupRow;
         let recalcGrandTotal = true;
-
-        // lets see if it is a costItem field 
-        let cifn = estimateItem.getCostItemAndFieldName(fieldNameChanged);
-        if (cifn) {
-            let costItem = cifn.costItem;
-            if (costItem)
-                costItem.recalcFromParentOnFieldChange(estimateItem, cifn.fieldName, "Recalculation", isGroupRow); // TODO: changemethod
-        } else {
-            // we have a non-costitem field
-            let takeoffQuantity = Undefined.toValue(estimateItem.takeoffQuantity, 0);
-            let takeoffQuantityAdjusted = Undefined.toValue(estimateItem.takeoffQuantityAdjusted, 0);
-            let takeoffQuantityMultiplier = Undefined.toValue(estimateItem.takeoffQuantityMultiplier, 1);
-            const costItems = estimateItem.getCostItemsAsArray();
-
-            switch (fieldNameChanged) {
-                case EstimateItem.nameof("takeoffQuantity"): {
-                    estimateItem.takeoffQuantityAdjusted = takeoffQuantity * takeoffQuantityMultiplier;
-
-                    costItems.forEach(costItem => {
-                        costItem.recalcFromTakeoffQuantity(estimateItem.takeoffQuantityAdjusted, isGroupRow);
-                    });
-                    break;
-                }
-
-                case EstimateItem.nameof("takeoffQuantityAdjusted"): {
-                    if (takeoffQuantityMultiplier)
-                        estimateItem.takeoffQuantity = takeoffQuantityAdjusted / takeoffQuantityMultiplier;
-
-                    costItems.forEach(costItem => {
-                        costItem.recalcFromTakeoffQuantity(takeoffQuantityAdjusted, isGroupRow);
-                    });
-                    break;
-                }
-
-                case EstimateItem.nameof("takeoffQuantityMultiplier"): {
-                    estimateItem.takeoffQuantityAdjusted = takeoffQuantity * takeoffQuantityMultiplier;
-                    costItems.forEach(costItem => {
-                        costItem.recalcFromTakeoffQuantity(estimateItem.takeoffQuantityAdjusted, isGroupRow);
-                    });
-                    break;
-                }
-
-                case EstimateItem.nameof("takeoffUnit"): {
-                    // TODO automatically convert to the new unit
-                    break;
-                }
-
-                case EstimateItem.nameof("total"): {
-                    // This is a complicated case
-                    if (!isGroupRow)
-                        estimateItem.recalcOnTotalChange(false);
-                    else {
-                        // TODO redistribution across items
+        let changes = {};
+        try {
+            // lets see if it is a costItem field 
+            let cifn = estimateItem.getCostItemAndFieldName(fieldNameChanged);
+            if (cifn) {
+                let costItem = cifn.costItem;
+                if (costItem) {
+                    if (estimateItem.takeoffQuantityAdjusted == 0 && EstimateItem.isForceQuantityCostFieldName(cifn.fieldName)) {
+                        let result = estimateItem.forceTakeoffQuantityToOne();
+                        if (result)
+                            changes = { ...changes, ...result };
                     }
-                    break;
+                
+                    let result = costItem.recalcFromParentOnFieldChange(estimateItem, cifn.fieldName, "Recalculation", isGroupRow); // TODO: changemethod
+                    EstimateItem.addCostChangesToChanges(changes, costItem, result);
                 }
+            } else {
+                // we have a non-costitem field
+                let takeoffQuantity = Undefined.toValue(estimateItem.takeoffQuantity, 0);
+                let takeoffQuantityAdjusted = Undefined.toValue(estimateItem.takeoffQuantityAdjusted, 0);
+                let takeoffQuantityMultiplier = Undefined.toValue(estimateItem.takeoffQuantityMultiplier, 1);
+                const costItems = estimateItem.getCostItemsAsArray();
 
-                case EstimateItem.nameof("totalUnitCost"): {
-                    if (!isGroupRow)
-                        estimateItem.recalcOnTotalChange(true);
-                    else {
-                        // TODO redistribution across items
+                switch (fieldNameChanged) {
+                    case EstimateItem.nameof("takeoffQuantity"): {
+                        if (estimateItem.takeoffQuantityAdjusted != takeoffQuantity * takeoffQuantityMultiplier) {
+                            estimateItem.takeoffQuantityAdjusted = takeoffQuantity * takeoffQuantityMultiplier;
+                            changes[EstimateItem.nameof("takeoffQuantityAdjusted")] = estimateItem.takeoffQuantityAdjusted;
+                        }
+
+                        costItems.forEach(costItem => {
+                            let result = costItem.recalcFromTakeoffQuantity(estimateItem.takeoffQuantityAdjusted, isGroupRow);
+                            EstimateItem.addCostChangesToChanges(changes, costItem, result);
+                        });
+                        break;
                     }
-                    break;
-                }
 
-                case EstimateItem.nameof("description"):
-                case EstimateItem.nameof("itemCode"): {
-                    recalcGrandTotal = false;
-                    break;
-                }
+                    case EstimateItem.nameof("takeoffQuantityAdjusted"): {
+                        if (takeoffQuantityMultiplier && estimateItem.takeoffQuantity != takeoffQuantityAdjusted / takeoffQuantityMultiplier) {
+                            estimateItem.takeoffQuantity = takeoffQuantityAdjusted / takeoffQuantityMultiplier;
+                            changes[EstimateItem.nameof("takeoffQuantity")] = estimateItem.takeoffQuantity;
+                        }
 
-                default: {
-                    // TODO add more fields
-                    break;
+                        costItems.forEach(costItem => {
+                            let result = costItem.recalcFromTakeoffQuantity(takeoffQuantityAdjusted, isGroupRow);
+                            EstimateItem.addCostChangesToChanges(changes, costItem, result);
+                        });
+                        break;
+                    }
+
+                    case EstimateItem.nameof("takeoffQuantityMultiplier"): {
+                        if (estimateItem.takeoffQuantityAdjusted != takeoffQuantity * takeoffQuantityMultiplier) {
+                            estimateItem.takeoffQuantityAdjusted = takeoffQuantity * takeoffQuantityMultiplier;
+                            changes[EstimateItem.nameof("takeoffQuantityAdjusted")] = estimateItem.takeoffQuantityAdjusted;
+                        }
+
+                        costItems.forEach(costItem => {
+                            let result = costItem.recalcFromTakeoffQuantity(estimateItem.takeoffQuantityAdjusted, isGroupRow);
+                            EstimateItem.addCostChangesToChanges(changes, costItem, result);
+                        });
+                        break;
+                    }
+
+                    case EstimateItem.nameof("takeoffUnit"): {
+                        // TODO automatically convert to the new unit?
+                        break;
+                    }
+
+                    case EstimateItem.nameof("total"): {
+                        // This is a complicated case
+                        if (!isGroupRow) {
+                            let result = estimateItem.recalcOnTotalChange(false);
+                            if (result)
+                                changes = { ...changes, ...result };
+                        } else {
+                            // TODO redistribution across items
+                        }
+                        break;
+                    }
+
+                    case EstimateItem.nameof("totalUnitCost"): {
+                        if (!isGroupRow) {
+                            let result = estimateItem.recalcOnTotalChange(true);
+                            if (result)
+                                changes = { ...changes, ...result };
+                        }
+                        else {
+                            // TODO redistribution across items
+                        }
+                        break;
+                    }
+
+                    case EstimateItem.nameof("description"):
+                    case EstimateItem.nameof("itemCode"): {
+                        recalcGrandTotal = false;
+                        break;
+                    }
+
+                    default: {
+                        // TODO add more fields
+                        break;
+                    }
                 }
             }
+
+            if (recalcGrandTotal) {
+                let result = estimateItem.recalcGrandTotalAndUnitCost(true);
+                if (result)
+                    changes = { ...changes, ...result };
+            }
+
+        } catch (error) {
+            alert("recalcOnFieldChange");
+            console.log("recalcOnFieldChange: " + JSON.stringify(error));
         }
 
-        if (recalcGrandTotal) {
-            estimateItem.recalcGrandTotalAndUnitCost(true);
-        }
-
-
-        return true;
+        return changes;
     }
         
-    recalcGrandTotalAndUnitCost(updateWbsItems: boolean) {
+    recalcGrandTotalAndUnitCost(updateWbsItems: boolean): object {
+        let changes = {};
         let estimateItem = this;
         const costItems = estimateItem.getCostItemsAsArray();
         let totalPre = Undefined.toValue(estimateItem.total, 0);
 
-        estimateItem.totalUnitCost = 0;
-        estimateItem.total = 0;
+        let totalUnitCost = 0;
+        let total = 0;
         costItems.forEach(costItem => {
-            estimateItem.totalUnitCost += Undefined.toValue(costItem.unitCost, 0);
-            estimateItem.total += Undefined.toValue(costItem.total, 0);
+            totalUnitCost += Undefined.toValue(costItem.unitCostAdjusted, 0);
+            total += Undefined.toValue(costItem.totalAdjusted, 0);
         });
+
+        if (estimateItem.totalUnitCost != totalUnitCost) {
+            estimateItem.totalUnitCost = totalUnitCost;
+            changes[EstimateItem.nameof("totalUnitCost")] = totalUnitCost;
+        }
+
+        if (estimateItem.total != total) {
+            estimateItem.total = total;
+            changes[EstimateItem.nameof("total")] = total;
+        }
 
         if (updateWbsItems && estimateItem.total != totalPre) {
             estimateItem.grandTotalChanged(estimateItem.total - totalPre);
         }
+
+        return changes;
     }
 
     // This is a list of all the fields that total on estimateItems.  It gets built the first time
@@ -1209,6 +1338,10 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     private addWbsItemByCode(wbsItem: WbsItem) {
+        if ( ! wbsItem.recalcOnFieldChange) {
+            let breakpoint = 1;    
+        }
+        
         if (!this.wbsItemsByCode)
             this.wbsItemsByCode = {};
 
