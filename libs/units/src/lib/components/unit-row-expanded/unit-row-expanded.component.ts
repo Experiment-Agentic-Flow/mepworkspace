@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { UnitVM } from 'apps/twineui/src/app/viewModel/unit';
+import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
 import { EditingUnitRow } from '../../models/units-model';
 
 @Component({

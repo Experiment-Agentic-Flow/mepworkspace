@@ -1,6 +1,6 @@
 import { UnittypesLoaded, ClearUnitTypes } from './unittypes.actions';
 import { UnittypesState, initialStateUnitType, unitTypeReducer } from './unittypes.reducer';
-import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
+import { UnitTypeDto } from 'libs/twine-persist/src/lib/units/models/dto/unittype';
 
 describe('Unittypes Reducer', () => {
   const getUnittypesId = it => it['id'];

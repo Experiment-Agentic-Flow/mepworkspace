@@ -14,7 +14,7 @@ import { EstimatesState, estimatesReducer, initialEstimatesState } from './estim
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpClientModule } from '@angular/common/http';
-import { MEPEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 interface TestSchema {
   estimates: EstimatesState;

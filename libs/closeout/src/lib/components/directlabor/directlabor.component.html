@@ -36,9 +36,17 @@
       </div>
 
 
-      <mep-blendedrate *ngIf="laborModel.rateType == 1" [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
+      <mep-blendedrate 
+        *ngIf="laborModel.rateType == 1"
+        [currencySymbol$]="currencySymbol$" 
+        (saveLabor)="onSaveLabor($event)"
+        [getValidValue]="onGetValidValue"></mep-blendedrate>
 
-    <mep-crewrate *ngIf="laborModel.rateType == 0" [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-crewrate>
+      <mep-crewrate 
+        *ngIf="laborModel.rateType == 0" 
+        [currencySymbol$]="currencySymbol$"
+        (saveLabor)="onSaveLabor($event)"
+        [getValidValue]="onGetValidValue"></mep-crewrate>
 
     </div>
 

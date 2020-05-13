@@ -541,7 +541,7 @@ export class ItemsPage {
 
   public async clickWBSTab() {
     await this.wbsTab.click();
-    await browser.sleep(2000);
+    await browser.sleep(4000);
   };
 
   public async clickCostsTab() {
@@ -1100,7 +1100,7 @@ export class ItemsPage {
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN);
     }
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    await browser.sleep(3000);
+    await browser.sleep(4000);
   };
 
   public async getExpectedWBSTypeDropdownSuggestions(wbsName: string, totalNoOfLevelsApplied: number, wbsTypeIndex: number): Promise<string[]> {
