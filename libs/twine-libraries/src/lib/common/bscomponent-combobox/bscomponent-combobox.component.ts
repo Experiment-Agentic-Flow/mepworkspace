@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { BsBaseItem, BaseDropdown } from '../BaseDropdown';
+import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { BsBaseItem, BaseDropdown, DropdownItem } from '../BaseDropdown';
 import { Key } from '@grapecity/wijmo';
 
+// TODO: Rename as view-manager component and move it to twine-estimate
 @Component({
   selector: 'hcworkspace-bscomponent-combobox',
   templateUrl: './bscomponent-combobox.component.html',
@@ -27,11 +28,16 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   @Input() disabled: boolean = false;
   @Input() isCssNoBorder: boolean = false;
 
+  // TODO: Plug in view manager logic to hide items
+  // TODO: Add Save and Save As
+  moreMenuItems: DropdownItem[] = [
+    new DropdownItem('Set As Default View'), new DropdownItem('Change View Name'), new DropdownItem('Duplicate View'), new DropdownItem('Delete View')
+  ];
+
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
   @Output() OnFocusOutEvent = new EventEmitter();
   @Output() OnValidateSelectedValue = new EventEmitter<any>();
-  @Input() isCreateView = false;
 
   get selectedItem() {
     return this._selectedItem;
@@ -48,6 +54,8 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     this._selectedValue = value;
     this.findSelectedValue(this._selectedValue);
   }
+
+  @Input() edited: boolean = false;
 
   // Copied from combo-box
   focused = false;
@@ -189,6 +197,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       this.OnValidateSelectedValue.emit(this);
     }
   }
+
   toggleExpandView() {
     event.stopPropagation();
     this.isExpanded = !this.isExpanded;
@@ -238,6 +247,15 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     }
   }
   
+  onClickMcv() {
+    const ul = document.getElementById('mcv-moreList');
+    if (!ul.classList.contains('show')) {
+      ul.classList.add('show');
+    } else {
+      ul.classList.remove('show');
+    }
+  }
+
   private  _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
