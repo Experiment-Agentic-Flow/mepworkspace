@@ -69,7 +69,8 @@ describe('transition', () => {
     });
 
     it('should get-set-estimate', () => {
-        let estimate = new Estimate("");
+        let trans
+        let estimate = new Estimate("","",trans);
         transition.estimate = estimate;
         let got = transition.estimate;
         expect(got == estimate).toBeTruthy();

@@ -15,6 +15,7 @@ import { WbsTypeLike as WbsType } from '../data/WbsLike';
 import { CostType } from '../data/CostType';
 import { CostItem } from '../data/CostItem';
 import { EstimateDataSource } from '../data/EstimateDataSource';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('DefaultTwineViews', () => {
     let defaultTwineViews: DefaultTwineViews;
@@ -30,15 +31,15 @@ describe('DefaultTwineViews', () => {
     let otherCostType: CostType;
 
     beforeEach(() => {
-        estimate = new Estimate("@test", "test estimate");
+        let translation:TranslocoService;
+        estimate = new Estimate("@test", "test estimate",translation);
         EstimateDataSource.buildMockEstimate(estimate);
 
         wbsTypes = estimate.wbsTypes.getAll();
 
         costTypes = estimate.costTypes.getAll();
         keyWbsType = estimate.wbsTypes.getAll()[0];
-
-        allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, costTypes, wbsTypes);
+        allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation,EstimateFieldInfoTemplates.templateFieldsEstimateItems, costTypes, wbsTypes);
 
         laborCostType = costTypes.firstOrDefault(ct => ct.isLaborCostType);
         matCostType = costTypes.firstOrDefault(ct => ct.isMaterialCostType);
