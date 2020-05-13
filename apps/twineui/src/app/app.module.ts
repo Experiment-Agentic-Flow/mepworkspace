@@ -39,7 +39,7 @@ import { MepauthenticateModule, MepAuthApi, WindowToken, windowProvider } from '
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
-import { featureReducer, featureInitialState } from 'libs/twine-persist/src/lib/+state/feature/feature.reducer';
+import { featureReducer, featureInitialState } from '@hcworkspace/twine-persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 //Translation

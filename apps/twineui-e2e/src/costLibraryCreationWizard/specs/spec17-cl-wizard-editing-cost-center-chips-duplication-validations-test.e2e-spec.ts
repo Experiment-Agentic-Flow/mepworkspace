@@ -39,6 +39,7 @@ describe("Cost center edit bar duplicate validation", () => {
   });
 
   it("Test03 - Verify the duplicate error string in the cost center edit bar when the user tries to add a duplicated cost center chip", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await costLibraryCreationPage.getCostCenterErrorString()).toBe(jsonCLCreationData.errorString.duplicateCCName);
   });
 
@@ -47,8 +48,9 @@ describe("Cost center edit bar duplicate validation", () => {
   });
 
   it("Test05 - Upon editing the cost center chips should be case insensitive", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+    // await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    // await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     await browser.driver.switchTo().activeElement().sendKeys(CLCreationGlobals.costCenterChipText.toLocaleLowerCase(), protractor.Key.TAB);
     expect(await costLibraryCreationPage.isCCEditBarRedInColor()).toBe(true);
   });

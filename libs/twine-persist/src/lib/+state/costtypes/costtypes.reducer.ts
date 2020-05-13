@@ -1,6 +1,6 @@
 import { CosttypesAction, CosttypesActionTypes } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from '../../costtypes/models/dto/costtype';
 
 export const COSTTYPES_FEATURE_KEY = 'costtypes';
 

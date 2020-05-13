@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
@@ -29,7 +29,8 @@ describe('Estimates Reducer', () => {
         currency: Currency.USD,
         mcaaLaborChosen: false,
         region: 'US',
-        status: draft
+        status: draft,
+        isFinalPricingLoaded: false
       });
   });
 
@@ -264,5 +265,21 @@ describe('Estimates Reducer', () => {
     const result = estimatesReducer(previousState, new EstimateLaborUpdated());
 
     expect(result.estimateLaborChangeSaving).toEqual(false);
+  });
+
+  it('should load final pricing on EstimateFinalPricingLoaded', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', isFinalPricingLoaded: false }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new EstimateFinalPricingLoaded(true, 'id1'));
+
+    expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+      {
+         id: 'id1', isFinalPricingLoaded: true
+      }
+    ]));
   });
 });

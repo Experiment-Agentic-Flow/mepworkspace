@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem, CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
-import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
+import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Cost as CostItem, CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { AdjustmentMethod } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 
 // this is a minimal class to handle costItems on Libraries
 // will extend this eventually

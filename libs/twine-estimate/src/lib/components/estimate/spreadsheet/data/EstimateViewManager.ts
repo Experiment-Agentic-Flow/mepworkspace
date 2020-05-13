@@ -27,7 +27,7 @@ export class EstimateViewManager implements ViewRecManager {
     public fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => boolean;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
     public totalingFieldNames: string[];
-
+    public descriptionOrNameFieldName: string; 
     public estimate: Estimate;
     public viewRecParent: ViewRecParent | undefined;
     public viewRecTypeId: string;

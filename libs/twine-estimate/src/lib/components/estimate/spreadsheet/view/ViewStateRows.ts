@@ -25,11 +25,6 @@ export class ViewStateRows {
 
     get viewInfo(): ViewInfo { return this.viewState.getViewInfo(); }
 
-    // Why does it return ColumnInfo for rows???
-    get rows(): ColumnInfo[] {
-        return this.viewInfo ? this.viewInfo.columns : [];
-    }
-
     // would this item be displayed on the view (based on the viewInfo Conditions?
     public itemMatchesView(viewRec: ViewRec, typeId: string): boolean {
         let matchesView = false;

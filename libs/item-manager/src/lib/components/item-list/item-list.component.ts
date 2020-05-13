@@ -5,10 +5,11 @@ import { ItemManagerChildComponent } from '../../models/item-manager-child-compo
 import { ActivatedRoute } from '@angular/router';
 import { ActiveArea } from '../../models/active-area';
 import * as wjcCore from '@grapecity/wijmo';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, distinctUntilChanged } from 'rxjs/operators';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { Origin } from '../../models/item-manager.model';
+import { Origin, ItemManagerObject } from '../../models/item-manager.model';
 import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -16,7 +17,7 @@ import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
   styleUrls: ['./item-list.component.scss']
 })
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
-
+  @ViewChild('itemList', { read: ElementRef, static: true }) itemList: WjFlexGrid;
   itemSelected: EventEmitter<any> = new EventEmitter();
   data = [];
 
@@ -283,7 +284,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   region: string;
   _filter: string;
   listId: string;
-  @ViewChild('itemList', { read: ElementRef, static: true }) itemList: WjFlexGrid;
+  activeArea: ActiveArea;
+  currentFolderInfo$: Observable<ItemManagerObject>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
 
@@ -307,27 +309,35 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
         countLength: "Count"
       }
     };
-
-    // Commenting this filtering out instead of deleting in case we need something similar for the end implementation
-    // this.itemManagerFacade.selectedItemFilter$.subscribe(filter=>{
-    //   this.processFilter(filter);
-    // })
-
-    // this.itemManagerFacade.partList$.subscribe(data=>{
-    //   this._partList = data;
-    //   console.log(this._partList);
-    // })
+    
     this.regionService.region$
     .pipe(takeWhile( () => this.alive))
     .subscribe(region => {
     this.region = region;
     });
+
+    let id = this.route.snapshot.paramMap.get('listId');
+    this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists}
+    this.itemManagerFacade.setSelectedArea(this.activeArea);
+
+    this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(takeWhile( () => this.alive),
+      distinctUntilChanged((previous, current) => {
+        return previous.parentFolders === current.parentFolders &&
+          previous.childFolders === current.childFolders &&
+          previous.isItemList === current.isItemList &&
+          previous.name === current.name
+      })    
+    );
+  }
+
+  ngOnInit() {
+    this.currentFolderInfo$.subscribe((folderInfo) => {
+      this.populateNavItems(folderInfo);
+    });
   }
 
   ngAfterViewInit(): void {
-    let id = this.route.snapshot.paramMap.get('listId');
-    this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists} );
-    this.itemManagerFacade.loadItemList(id, Origin.ItemManager, this.region);
+    this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
   }
 
   processFilter(filter) {
@@ -339,32 +349,28 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     )
 
     this.collectionView = new wjcCore.CollectionView(newMockData);
-    // this.collectionView.newItemCreator = function() {
-    //   return {
-    //     id: "",
-    //     itemName: "",
-    //     detailedMaterial: "",
-    //     itemType: "",
-    //     jointType: "",
-    //     size: "No Size",
-    //     manufacturer: "",
-    //     price: 0,
-    //     multiplier: 1.000,
-    //     netPrice: 0,
-    //     trimbleLabor: 0,
-    //     mcaaLabor: 0,
-    //     customLabor: 0.000,
-    //     takeoffList: "",
-    //     countLength: "Count"
-    //   }
-    // };
-    // this.collectionView.addNew();
-
   }
 
-  ngOnInit() {
-  }
+  populateNavItems(breadCrumbData: ItemManagerObject) {
+    let crumbs = [];
+    this.itemManagerFacade.setHeader(breadCrumbData.isItemList ? breadCrumbData.name : "");
+    for (let i = breadCrumbData.parentFolders.length - 1; i >= 0; i--) {
+      crumbs.push({
+        name: breadCrumbData.parentFolders[i].name,
+        path:
+          i == breadCrumbData.parentFolders.length - 1  
+            ? '/itemmanager/' 
+            : '/itemmanager/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
+      });
+    }
 
+    let child = breadCrumbData.childFolders.find(x => x.id === this.activeArea.id);
+    if (child) {
+      crumbs.push({ name: child.name, path: '' });
+    }
+  
+    this.itemManagerFacade.setBreadcrumbs(crumbs);
+  }
 
   addItem() {
 

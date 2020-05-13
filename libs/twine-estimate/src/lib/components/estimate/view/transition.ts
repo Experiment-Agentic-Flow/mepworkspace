@@ -12,9 +12,9 @@ import { EstimateFieldInfoTemplates } from "../spreadsheet/data/EstimateFieldInf
 import { ViewState  } from "../spreadsheet/view/ViewState";
 //import { ViewState } from "./ViewState";
 import { EstimateDataSource, EstimateDataSourceParts } from "../spreadsheet/data/EstimateDataSource";
-import { WbsDto as WbsItemDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { WbsDto as WbsItemDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
 
 import { DefaultTwineViews } from "../spreadsheet/view/DefaultTwineViews";
@@ -24,7 +24,7 @@ import { FieldInfo } from "../spreadsheet/field/FieldInfo";
 import { FieldPath } from "../spreadsheet/field/FieldPath";
 import { TestPlace } from "../spreadsheet/data/testplace";
 import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
-import { CostTypeFlags } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeFlags } from "@hcworkspace/twine-libraries";
 import { ViewRow } from "../spreadsheet/view/ViewRow";
 import { StopWatch } from '../spreadsheet/view/StopWatch';
 
@@ -41,9 +41,9 @@ export class Transition {
     private allFields: FieldInfo[] = [];
     private estimateViewManager: EstimateViewManager;
 
-    wbsTypeDtos: WbsTypeDto[];
-    costTypeDtos: CostTypeDto[];
-    wbsItemDtos: WbsItemDto[];
+    private wbsTypeDtos: WbsTypeDto[];
+    private costTypeDtos: CostTypeDto[];
+    private wbsItemDtos: WbsItemDto[];
 
     constructor(public viewStatePreMep: ViewState,
         public estimateLoader: EstimateLoader,
@@ -57,12 +57,11 @@ export class Transition {
         this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
-
+		this.initialize();
     }
 
     public estimateDataSourceParts = new EstimateDataSourceParts();
 
-    // It's not called. Needed???
     initialize() {
         // lets gets some fields loaded, will reload when we have costtypes or wbstypes yet
         this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, [], []);
@@ -71,14 +70,12 @@ export class Transition {
 
         this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, []);
 
+        this.estimateDataSourceParts = new EstimateDataSourceParts();
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.wbsItems = undefined;
         this.estimateDataSourceParts.costTypes = undefined;
         this.estimateDataSourceParts.systemWbsTypes = undefined;
-
-
-
     }
 
     public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) {
@@ -102,10 +99,14 @@ export class Transition {
             // try to set the focus on the takeoff column of the first row that was added
             // TODO: this needs work
             let rowIndex = this.viewStatePreMep.viewTable.getRowIndexFromId(estimateItems[0].id);
-            let col = this.viewStatePreMep.viewRecFieldInfos.firstOrDefault(f => f.fieldName == EstimateItem.nameof("takeoffQuantity"));
-            let colIndex = 0;
-            if (col)
-                colIndex = this.viewStatePreMep.viewRecFieldInfos.indexOf(col);
+
+            let colIndex = 0
+            for (let ix = 0; ix < this.viewStatePreMep.columns.length; ++ix) {
+                if (this.viewStatePreMep.columns[ix].fieldName == EstimateItem.nameof("takeoffQuantity")) {
+                    colIndex = ix;
+                    break;
+                }
+            }
         
             if (rowIndex >= 0 && colIndex >= 0)
                 this.viewStatePreMep.setSelection(rowIndex, colIndex);
@@ -135,7 +136,7 @@ export class Transition {
             let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
-            if (ct.costTypeFlags & CostTypeFlags.QuantityIsTotalizable)
+            if ((ct.costTypeFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0)
                 fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
         });
 
@@ -151,6 +152,9 @@ export class Transition {
                 this.wbsItemDtos &&
                 this.costTypeDtos &&
                 this.wbsTypeDtos) {
+                
+                //make a local copy of this
+                let estimate = this.estimate;
                     
                 StopWatch.log(`estimatePartAdded: everybody here`);
 
@@ -164,22 +168,23 @@ export class Transition {
                     this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
                     this.estimateDataSourceParts.wbsItems = this.getWbsItems();
 
-                    if (this.estimate.name == "mock estimate")
-                        EstimateDataSource.buildMockEstimate(this.estimate);
+                    if (estimate.name == "mock estimate")
+                        EstimateDataSource.buildMockEstimate(estimate);
                     else
-                        this.estimateLoader.loadMongo(this.estimate, this.estimateDataSourceParts);
+                        this.estimateLoader.loadMongo(estimate, this.estimateDataSourceParts);
             
-                    this.estimate.repairEstimateItemsOrder(this.estimate.estimateItems.getAll());
+                    estimate.repairEstimateItemsOrder(estimate.estimateItems.getAll());
 
                     // now that we have an estimate, we can finalize the viewManager
-                    this.estimateViewManager.estimate = this._estimate;
-                    this.estimateViewManager.viewRecParent = this._estimate;
-                    this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(this._estimate.costTypes.getAll());
+                    this.estimateViewManager.estimate = estimate;
+                    this.estimateViewManager.viewRecParent = estimate;
+                    this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(estimate.costTypes.getAll());
+                    //this.estimateViewManager.updateToEstimate = new UpdateToEstimate();
 
                     this.viewStatePreMep.gridDataHasChanged();
-                    this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, this.estimate.costTypes.getAll(),this.estimate.wbsTypes.getAll());
+                    this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItems, estimate.costTypes.getAll(),estimate.wbsTypes.getAll());
                     //Comments below line cost type views having some problem. will revisit later.
-                    //this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItemsBasedInsertStory, this.estimate.costTypes.getAll(), (this.estimate.wbsTypes.getAll() || []).filter(wt => wt.parentWbsTypeId != null));
+                    //this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItemsBasedInsertStory, estimate.costTypes.getAll(), (estimate.wbsTypes.getAll() || []).filter(wt => wt.parentWbsTypeId != null));
                     //this.allFields.forEach(f => console.log(JSON.stringify(f)));
 
                     this.viewStatePreMep.viewRecFieldInfos = this.allFields;
@@ -190,8 +195,8 @@ export class Transition {
 
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
-                    let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
-                    this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
+                    let keyWbsType = estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
+                    this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.allFields, estimate.costTypes.getAll(), keyWbsType);
 
                     let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
@@ -292,11 +297,7 @@ export class Transition {
             try {
                 this.costTypeDtos.forEach(ct => {
                     let costType = new CostType(this.estimate.id, ct.id, ct.name, ct.code);
-                    costType.defaultObjectKeys().forEach(key => {
-                        if (costType[key] == undefined && ct[key] != undefined)
-                            costType[key] = ct[key];
-                    });
-
+                    costType.fromDto(ct);
                     costTypes.push(costType);
 
                 });
