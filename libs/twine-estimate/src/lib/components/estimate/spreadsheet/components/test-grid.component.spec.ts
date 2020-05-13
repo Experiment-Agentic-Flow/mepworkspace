@@ -30,18 +30,18 @@ describe('TestGridComponent', () => {
   });
 
   it("handles columns", () => {
-    component.wrapper.columns = [createColumn('id', 'ID'), createColumn('name', 'Name'), createColumn('code', 'Code')];
+    component.wrapper.columns = [BaseGridWrapper.createColumn('id', 'ID'), BaseGridWrapper.createColumn('name', 'Name'), BaseGridWrapper.createColumn('code', 'Code')];
     fixture.detectChanges();
     expect(component.flexGrid.columns.length).toBe(3);
 
     // Replace 1 column
-    component.wrapper.columns = [component.wrapper.columns.splice(2, 1), createColumn('desc', 'Description')];
+    component.wrapper.columns = [component.wrapper.columns.splice(2, 1), BaseGridWrapper.createColumn('desc', 'Description')];
     expect(component.flexGrid.columns.length).toBe(3);
   });
 
   it('handles rows', () => {
-    component.wrapper.columns = [ createColumn('id', 'ID'), createColumn('name', 'Name'), createColumn('code', 'Code') ];
-    component.wrapper.data = [createRow(1, 'Name1', 'Code1'), createRow(2, 'Name2', 'Code2')];
+    component.wrapper.columns = [ BaseGridWrapper.createColumn('id', 'ID'), BaseGridWrapper.createColumn('name', 'Name'), BaseGridWrapper.createColumn('code', 'Code') ];
+    component.wrapper.data = [BaseGridWrapper.createRow(1, 'Name1', 'Code1'), BaseGridWrapper.createRow(2, 'Name2', 'Code2')];
     fixture.detectChanges();
     expect(component.flexGrid.rows.length).toBe(2);
 
@@ -61,7 +61,7 @@ describe('TestGridComponent', () => {
 
   it("updates rows w/o using itemsSource", () => {
     // 2 real and 8 dummies
-    const reals = [createRow(3, 'Name3', 'Code3'), createRow(4, 'Name4', 'Code4')];
+    const reals = [BaseGridWrapper.createRow(3, 'Name3', 'Code3'), BaseGridWrapper.createRow(4, 'Name4', 'Code4')];
     component.wrapper.updateRows(reals);
     fixture.detectChanges();
     
@@ -80,12 +80,4 @@ describe('TestGridComponent', () => {
     fixture.detectChanges();
     expect(component.flexGrid.rows.length).toBe(9);
   });
-
-  function createColumn(binding: string, header: string): any {
-    return {binding: binding, header: header};
-  }
-
-  function createRow(id: number, name: string, code: string): any {
-    return { id: id, name: name, code: code}
-  }
 });

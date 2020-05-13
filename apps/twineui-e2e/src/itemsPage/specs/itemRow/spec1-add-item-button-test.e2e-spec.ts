@@ -43,4 +43,5 @@ describe("Add new item validations", () => {
   it("Test04 - Cursor focus should be on the item code field when the user clicks on add item button", async () => {
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
   });
+  
 });
