@@ -486,7 +486,10 @@
       "arrow": "Pfeil",
       "note": "Hinweis",
       "highlighter": "Textmarker",
-      "currentDrawing": "Current Drawing"
+      "currentDrawing": "Current Drawing",
+      "pan":"Pan",
+      "zoomIn":"Zoom In",
+      "zoomOut":"Zoom Out"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Laden Sie Ihre Zeichnungen hoch",
@@ -511,7 +514,8 @@
       "unitOfMeasurement": "Maßeinheit",
       "meters": "Meter",
       "feet": "Füße",
-      "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen."
+      "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
+      "noScale": "No Scale"
     }
   },
   "breakdownFactoring": {
@@ -628,5 +632,12 @@
   },
   "calendar": {
     "today": "Today"
+  },
+  "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "stickyNoteText": "Enter your note"
   }
 }
