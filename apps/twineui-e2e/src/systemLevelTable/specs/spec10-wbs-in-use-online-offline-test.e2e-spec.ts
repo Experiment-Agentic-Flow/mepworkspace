@@ -67,4 +67,10 @@ describe("WBS in use online/offline validations", () => {
     expect(await systemLevelTablePage.isStatusOfAWBSOnline(WBSGlobals.wbsName)).toBe(false);
   });
 
+  it("Test05 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    await systemLevelTablePage.expandWBS();
+    expect(await systemLevelTablePage.isStatusOfAWBSOnline(WBSGlobals.wbsName)).toBe(false);
+  });
+
 });
