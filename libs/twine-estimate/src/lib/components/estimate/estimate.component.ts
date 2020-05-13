@@ -1,7 +1,7 @@
 import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { ActivatedRoute, Params } from "@angular/router";
-import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade } from "@hcworkspace/twine-persist";
+import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto } from "@hcworkspace/twine-persist";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
@@ -59,7 +59,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   private viewIdSep = ".";
   public transition: Transition;
-
+  
   estimateviews: EstimateView[] = [
     // new EstimateView(Views.TakeOffView, 'Takeoff'),
     // new EstimateView(Views.LaborView, 'Labor'),
@@ -100,25 +100,28 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly wbsItemsService: WbsService,
     public readonly devConfig: DevConfig) {
 
-      //this.viewState.initialize(this.flexGrid)
-      this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-      this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
-      this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
+    //this.viewState.initialize(this.flexGrid)
+    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+    this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
+    this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
-      this.transition = new Transition(this.viewStatePreMep, this.estimateLoader,this.translation, this.viewInfoLoader);
+    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader);
 
-    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
+    //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
     //this.initialize()
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.getEstimateData();
       this.initialize();
       this.initializeMenuItems();
+      this.viewStatePreMep.refreshGrid();
     });
 
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
+         this.getEstimateData();
         this.initialize();
         this.initializeMenuItems();
       });
@@ -152,41 +155,45 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+   
+    this.getEstimateData();
+    this.appconfigFacade.setNavMenuExpand(false);
+  }
+
+  getEstimateData(){
     this.route.params
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((params: Params) => {
-        this.takeoffLoading = true;
-        this.viewStatePreMep.clearGridRows();        
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((params: Params) => {
+      this.takeoffLoading = true;
+      this.viewStatePreMep.clearGridRows();
 
-        let estimateId = params['estimateId'];
-        const watch = new StopWatch();
-        watch.begin('EC.ngOnInit');
+      let estimateId = params['estimateId'];
+      const watch = new StopWatch();
+      watch.begin('EC.ngOnInit');
 
-        // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
-        forkJoin([
-          this.costTypeService.getAllCostTypes(),this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
-          this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
-        ])
+      // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
+      forkJoin([
+        this.costTypeService.getAllCostTypes(), this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
+        this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
+      ])
         .pipe(takeUntil(this.unsubscribe))
         .subscribe(([ct, wt, wi, es, ei]) => {
           // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-          StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList? ei.auditList.length : 0} items`);
+          StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
           this.takeoffLoading = false;
-
+          
           this.transition.setCostTypes(ct);
           this.transition.setWbsTypes(wt);
           this.transition.setWbsItems(wi);
-          
-          this.estimate = new Estimate(es.id, es.name);
+
+          this.estimate = new Estimate(es.id, es.name, this.translation);
           this.transition.estimate = this.estimate;
 
           this.estimateItemsLoaded(ei);
 
           watch.end();
         });
-      });
-
-      this.appconfigFacade.setNavMenuExpand(false);
+    });
   }
 
   private estimateItemsLoaded(result: any) {
@@ -213,8 +220,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  //the below set of lines are called in two places, so created a method instead of repeating it. 
-  initializeMenuItems(){
+  //the below set of lines are called in two places, so created a method instead of repeating the code. 
+  initializeMenuItems() {
     this._commandInfo.createEntries();
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.menuItems = [];
@@ -337,7 +344,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this._commandRouter) {
       this._commandRouter.addCommandExecuter(this.commandExecuter);
     }
-    // commented below lines since they are added on contructors- translation
+    // commented below lines since they are added on contructors- for translation
     //this._commandInfo.createEntries();
     //this.menu.createItems();
     //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
@@ -613,7 +620,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     return this.getFormattedGridText(row, column);
     */
-    }
+  }
 
 
   public getRowHeaderText(row: Row | GroupRow): string {
@@ -632,7 +639,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   */
   }
 
-    
+
 
   public toggleCollapseExpand(row: GroupRow | Row) {
 
