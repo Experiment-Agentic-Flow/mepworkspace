@@ -31,7 +31,7 @@ import { ViewState } from "./spreadsheet/view/ViewState";
 import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
-import { EstimateItemColumn } from "../../models/estimate-model";
+//import { EstimateItemColumn } from "../../models/estimate-model";
 import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";

@@ -122,7 +122,11 @@
       "quantity": "Quantité",
       "price": "Prix",
       "discount": "Réduction",
-      "net": "Net"
+      "net": "Net",
+      "priceUnit": "Price Unit",
+      "pricedItems": "Éléments tarifés",
+      "labor": "Main d'œuvre",
+      "total": "Total"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",
@@ -267,7 +271,8 @@
     "saveError": "Les éléments de schémas ne peuvent pas être enregistrés",
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
-    "nextSystems": "Next: Systems"
+    "nextSystems": "Next: Systems",
+    "scheduleItems": "Éléments du schéma"
   },
   "closeout": {
     "totalHours": "Heures totales",
@@ -564,6 +569,8 @@
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
     "editTakeoffListName": "Edit Takeoff List Name",
+    "editName": "Edit Name",
+    "delete": "Delete",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
