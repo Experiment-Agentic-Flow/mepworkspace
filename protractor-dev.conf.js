@@ -4,6 +4,11 @@
 const defaultConfig = require('./protractor.conf.js');
 let devConfig = {
   allScriptsTimeout: 500000,
+  jasmineNodeOpts: {
+    showColors: true,
+    defaultTimeoutInterval: 100000,
+    print: function() {}
+  },
   params: {
     credentials: {
       username: 'test_oh@test.test',
