@@ -20,17 +20,17 @@ describe('Verify Estimate Status for UK specific user', () => {
 
   beforeAll(async (done) => {
     await login();
+    await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
+    await secondaryNavigationPage.clickEstimateLink(estimateName);
     await createNewEstimate(estimateNameWithFinalPricing, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.clickSelectSystemButton();
     await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
     await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
     await tickSheetPage.clickBackToEstimateButton(estimateName);
-    await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await secondaryNavigationPage.clickEstimateLink(estimateName);
     done();
   });
 
-  it('Test 01 Ensure UK user is able to Edit Estimate Status to Won shows transfer warning(Estimate without final pricing)', async () => {
+  it('Test 01 Ensure UK user is able to Edit Estimate Status to Won shows transfer warning text(Estimate without final pricing)', async () => {
     await estimatesPage.clickEstimateStatusOptions(estimateName);
     await estimatesPage.setEstimateStatusOptions("Won");
     expect(await estimatesPage.isEstimateTransferPopUpDisplayed()).toBe(true);
