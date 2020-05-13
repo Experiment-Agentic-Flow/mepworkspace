@@ -1131,33 +1131,18 @@ fdescribe('Product Selector Advanced - pump category', async () => {
   it('Test if Article number from available area matches the one from the detail area - pumps', async () => {
     const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
-
+    await browser.driver.sleep(sleepTime);
     await fisrtGridElement.click();
     const text1 = await page
       .getPropertiesFromGridContainer()
       .get(8)
       .getText();
-    await browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime * 20);
     const text2 = await page
       .getPropertyValuesFromDetailArea()
       .get(8)
       .getText();
     // Article number
-    console.log(text1);
-    console.log(text2);
-    for (
-      let i = 0;
-      i < (await page.getPropertyValuesFromDetailArea().count());
-      i++
-    ) {
-      console.log(
-        await page
-          .getPropertyValuesFromDetailArea()
-          .get(i)
-          .getText()
-      );
-    }
-
     expect(text1).toEqual(text2);
   });
 
