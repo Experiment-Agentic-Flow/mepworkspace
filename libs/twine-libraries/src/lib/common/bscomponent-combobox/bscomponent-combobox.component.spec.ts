@@ -75,4 +75,14 @@ describe('BscomponentComboboxComponent', () => {
     let element=document.getElementById('system-views');
     expect(element.focus).toBeTruthy();
   })
+
+  it('Should show/hide edited for view', () => {
+    expect(component.edited).toBeFalsy();
+    const helper = new TestHelper(fixture.debugElement);
+    helper.cantHaveIds(['edited']);
+
+    component.edited = true;
+    fixture.detectChanges();
+    helper.mustHaveIds(['edited']);
+  });
 });

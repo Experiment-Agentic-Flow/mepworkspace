@@ -50,7 +50,6 @@ export class ViewStateColumns {
         return selectedIndexes;
     }
 
-
     // columnIndex of -1 means just use current grid selection
     public sortColumnAscending(columnIndex: number): void {
         // TODO
@@ -67,10 +66,58 @@ export class ViewStateColumns {
         // this is toggle style sort.  Sort ascending unless already sorting ascending, in which case sord descending
     }
 
+    public insertedColumns(fieldInfos: FieldInfo[], insertedAtIndex: number) {
+        let index = insertedAtIndex;
+
+        fieldInfos.forEach(fieldInfo => {
+            let vci = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align); 
+            this.viewInfo.insertColumn(vci, index);
+            ++index;
+        });
+
+        this.viewState.columnsChanged(true);  
+    }
 
     public removeColumn(columnIndex: number): number {
         let selectedIndexes = this.getColumnIndexes(columnIndex);
         return this.removeColumns(selectedIndexes);
+    }
+
+    public removeColumns(columnIndexes: Array<number>): number {
+        let removeIndexes = new Array<number>();
+        let newSelectedColumnIndex = -1;
+
+        // create an array of indexes that are in the correct range
+        columnIndexes.forEach((index) => {
+            if (index >= 0 && index < this.columns.length)
+                removeIndexes.push(index);
+        });
+
+        // sort in reverse order, so we can romove from end to beginning
+        removeIndexes.sort((n1, n2) => n2 - n1);
+
+        if (removeIndexes.length) {
+            // move selection off of the column we are about to hide (put it one to the right)
+            let lastRemovedIndex = removeIndexes[removeIndexes.length - 1];
+            let frozenColumn = this.viewState.getFrozenColumn();
+
+            newSelectedColumnIndex = lastRemovedIndex < this.columns.length ? lastRemovedIndex + 1 : lastRemovedIndex;
+
+            for (let ix = 0; ix < removeIndexes.length; ix++) {
+                let columnIndex = removeIndexes[ix];
+                if (columnIndex < frozenColumn) {
+                    --frozenColumn;
+
+                    this.viewState.setFrozenColumn(frozenColumn);
+                }
+
+                this.columns.removeAtIndex(columnIndex);
+            }
+
+            this.viewState.columnsChanged(true);
+        }
+
+        return newSelectedColumnIndex;
     }
 
     // columnIndex of -1 means just use current grid selection
@@ -132,7 +179,6 @@ export class ViewStateColumns {
         return this.unhideColumns(unhideIndexes);
     }
 
-
     public unhideColumns(columnIndexes: Array<number>): number {
         let validIndexes = Array<number>();
         let newSelectedColumnIndex = -1;
@@ -154,43 +200,6 @@ export class ViewStateColumns {
         return newSelectedColumnIndex;
     }
 
-    public removeColumns(columnIndexes: Array<number>): number {
-        let removeIndexes = new Array<number>();
-        let newSelectedColumnIndex = -1;
-
-        // create an array of indexes that are in the correct range
-        columnIndexes.forEach((index) => {
-            if (index >= 0 && index < this.columns.length)
-                removeIndexes.push(index);
-        });
-
-        // sort in reverse order, so we can romove from end to beginning
-        removeIndexes.sort((n1, n2) => n2 - n1);
-
-        if (removeIndexes.length) {
-            // move selection off of the column we are about to hide (put it one to the right)
-            let lastRemovedIndex = removeIndexes[removeIndexes.length - 1];
-            let frozenColumn = this.viewState.getFrozenColumn();
-
-            newSelectedColumnIndex = lastRemovedIndex < this.columns.length ? lastRemovedIndex + 1 : lastRemovedIndex;
-
-            for (let ix = 0; ix < removeIndexes.length; ix++) {
-                let columnIndex = removeIndexes[ix];
-                if (columnIndex < frozenColumn) {
-                    --frozenColumn;
-
-                this.viewState.setFrozenColumn(frozenColumn);
-                }
-
-                this.columns.removeAtIndex(columnIndex);
-            }
-
-            this.viewState.columnsChanged(true);
-        }
-
-        return newSelectedColumnIndex;
-    }
-
 /*
     public insertedColumns(columns: ColumnInfo[], index: number, right: boolean) {
         if (!right)
@@ -205,20 +214,6 @@ export class ViewStateColumns {
         this.viewState.columnsChanged(true);
     }
 */
-
-
-    public insertedColumns(fieldInfos: FieldInfo[], insertedAtIndex: number) {
-        let index = insertedAtIndex;
-
-        fieldInfos.forEach(fieldInfo => {
-            let vci = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align); 
-            this.viewInfo.insertColumn(vci, index);
-            ++index;
-        });
-
-        this.viewState.columnsChanged(true);  
-    }
-
    
     reorderColumns(columns: ColumnInfo[]) {
         let newColumns: ViewColumnInfo[] = [];
@@ -229,7 +224,6 @@ export class ViewStateColumns {
                 newColumns.push(columnOld);
                 oldColumns.remove(columnOld);
             }
-
         });
 
         if (this.viewInfo) {
@@ -248,7 +242,6 @@ export class ViewStateColumns {
                 changed = true;
             }
         }
-        
 
         if (changed) {
             this.viewState.columnsChanged(true);
@@ -318,5 +311,4 @@ export class ViewStateColumns {
 
         return columns[index].hidden;
     }
-
 }

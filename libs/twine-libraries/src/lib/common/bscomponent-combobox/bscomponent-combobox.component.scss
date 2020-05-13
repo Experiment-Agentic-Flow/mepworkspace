@@ -50,3 +50,27 @@
 .item-icon > i {
   line-height: inherit;
 }
+
+#edited {
+  width: 48px; 
+  height: 17px; 
+  margin-right: 2px;
+  padding: 0 3px;
+  color: #363546; 
+  font-size: 12px; 
+  font-weight: 600;
+  // TODO: Right values
+  border: 1px solid black;
+  border-radius: 4px;
+}
+
+.dropdown-submenu {
+  position: relative;
+}
+
+.dropdown-submenu .dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-left: .1rem;
+  margin-right: .1rem;
+}

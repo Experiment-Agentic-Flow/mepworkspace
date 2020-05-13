@@ -1,3 +1,4 @@
+import { Column }  from "@grapecity/wijmo.grid";
 import { DataType } from '../field/DataType';
 import { DataEntryMode } from '../field/FieldInfo'
 import { SortInfo, SortCompareMode } from '../field/SortInfo'
@@ -776,8 +777,46 @@ export class ViewInfo {
 
         viewInfo.id = view.id;
         return viewInfo;
-    }  
-  }
+    } 
 
+    // this is from user interation with the grid control, so the changes were made and
+    // we just need to apply those changes to the ViewInfo
+    gridColumnsWereResized(gridColumns: Column[]): void {
+        let changed = false;
+        for (let ix = 0; ix < gridColumns.length; ++ix) {
+            let newWidth = gridColumns[ix].width;
+            if (this.columns[ix].width != newWidth) {
+                this.columns[ix].width = newWidth;
+                changed = true;
+            }
+        }
+        
+        if (changed) {
+            this.changedByUser = true;
+        }
+    }
 
+    // this is from user interation with the grid control, so the changes were made and
+    // we just need to apply those changes to the ViewInfo
+    gridColumnsWereReordered(gridColumns: ColumnInfo[]) {
+        let changed = false;
+        let newOrder: ViewColumnInfo[] = []; 
+        gridColumns.forEach(gridColumn => {
+            let match = this.columns.firstOrDefault(c => c.fieldName == gridColumn.fieldName);
+            if (match) {
+                newOrder.push(match);
+            }
+        });
+        
+        for (let ix = 0; ix < newOrder.length; ++ix) {
+            if (this.columns[ix].fieldName != newOrder[ix].fieldName)
+                changed = true;
+        }
 
+        this.columns = newOrder;
+        
+        if (changed) {
+            this.changedByUser = true;
+        }
+    }
+}
