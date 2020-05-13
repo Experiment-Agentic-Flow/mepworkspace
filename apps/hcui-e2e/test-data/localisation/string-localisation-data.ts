@@ -1,5 +1,5 @@
 export const stringLocalisationData = {
-  en_GB:{
+  en_GB: {
     "estimates": {
       "dateAndTime": "Submit by date & time"
     },
@@ -101,8 +101,7 @@ export const stringLocalisationData = {
       "jobName": "Job name is required"
     }
   },
-  
-  en_US:{
+  en_US: {
     "estimates": {
       "dateAndTime": "Bid date & time"
     },
@@ -204,7 +203,7 @@ export const stringLocalisationData = {
       "jobName": "Job name is required"
     }
   },
-  fr_CH:{
+  fr_FR: {
     "estimates": {
       "dateAndTime": "Date & heure des appels d'offres"
     },
@@ -212,7 +211,7 @@ export const stringLocalisationData = {
       "closeout": "Clôture"
     },
     "systems": {
-      "description": "color-coded"
+      "description": "Attribuez des matériaux à utiliser dans les systèmes, et les lancements seront codés par couleur en fonction du système de matériel sélectionné"
     },
     "ticksheet": {
       "title": {
@@ -296,6 +295,108 @@ export const stringLocalisationData = {
       "indirectLaborText": "Main d'œuvre indirecte (Voir)",
       "rentalEquipmentText": "Location\nÉquipement (Voir)",
       "generalExpensesText": "Général\nFrais (Voir)"
+    },
+    "region": {
+      "description": "This setting ensures that items specific to your region are available for your estimates."
+    },
+    "estimateValidationMessages": {
+      "estimateName": "Estimate name is required",
+      "estimateID": "Estimate ID is required",
+      "jobName": "Job name is required"
+    }
+  },
+  de_DE: {
+    "estimates": {
+      "dateAndTime": "Gebot Datum und Uhrzeit"
+    },
+    "menu": {
+      "closeout": "Zärtlich"
+    },
+    "systems": {
+      "description": "Weisen sie Materialien zu, die in Systeme verwendet werden sollen, und die Starts werden vom System des von Ihnen ausgewählten Materials farblich gekennzeichnet."
+    },
+    "ticksheet": {
+      "title": {
+        "projectDrawings": "Projektzeichnungen"
+      },
+      "grid": {
+        "labor": "Arbeit (Hrs)",
+        "totalLabor": "Gesamtarbeit (Hrs)",
+      },
+      "footer": {
+        "takeoffLabor": "Arbeitszeiten abheben"
+      }
+    },
+    "takeoff": {
+      "takeoffLabor": "Arbeitszeiten abheben"
+    },
+    "summary": {
+      "grid": {
+        "labour": "Arbeit\n(Std)",
+        "totalLabor": "Gesamtsumme\nArbeit (Std)",
+      },
+      "footer": {
+        "summaryLabor": "Zusammenfassung",
+        "nextCloseoutButton": "Nächstes: Ausschreibung"
+      }
+    },
+    "closeout": {
+      "header": {
+        "laborTab": "Arbeit",
+        "rentalEquipment": "Leihausrüstung",
+        "generalExpenses": "Allgemeine Kosten"
+      },
+      "laborTab": {
+        "directLabor": "Direkte Arbeit",
+        "indirectLabor": "Indirekte Arbeit",
+        "totalLaborCost": "Gesamtlohnkosten"
+      },
+      "footer": {
+        "totalLaborHours": "Arbeitsstunden insgesamt",
+        "projectTotal": "Projekt insgesamt"
+      }
+    },
+    "directLabor": {
+      "directLaborTitle": "Direkte Arbeit",
+      "averageCrewRateText": "Verwenden Sie diese Tabelle, um Ihre durchschnittliche Besatzungsstärke pro Mannstunde.",
+      "calculatedCrewRateText": "Verwenden Sie diese Tabelle, um die Anzahl der Vorarbeiter, Gesellen und Auszubildenden zu definieren, die teil Ihrer Crew sein werden. Trimble Estimation berechnet Ihren durchschnittspreis pro Mannstunde basierend auf diese Besatzung.",
+      "totalLaborCost": "Gesamtlohnkosten",
+      "laborButton": "Arbeit",
+    },
+    "breakDownFactoring": {
+      "addBreakdownDescription": "Stellen Sie einen Faktor für die Gesamtarbeit ein. Oder fügen Sie eine Struktur hinzu, um die Faktoren detailliert anzupassen.",
+      "unfactoredLaborHours": "Unfakturierte Arbeitszeiten",
+      "totalLaborFactor": "Gesamtarbeitsfaktor",
+      "laborButton": "Arbeit",
+    },
+    "inDirectLabor": {
+      "addIndirectLaborButtonText": "Indirekte Arbeit hinzufügen",
+      "newIndirectLaborDescription": "[Indirekte Arbeit hinzufügen]",
+      "totalIndirectLaborHours": "Indirekte Arbeitsstunden insgesamt",
+      "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
+      "laborButton": "Arbeit",
+    },
+    "rentalEquipments": {
+      "addRentalEquipmentButtonText": "Leihausrüstung hinzufügen",
+      "newRentalEquipmentDescription": "[Leihausrüstung hinzufügen]",
+      "deleteRentalEquipmentText": "Ausrüstung löschen",
+      "rentalEquipmentInitialCost": "Anfangskosten der Ausrüstung",
+      "totalRentalEquipmentCost": "Gesamtkosten der Ausrüstung",
+      "overheadButton": "Allgemeine Kosten"
+    },
+    "generalExpenses": {
+      "addGeneralExpenseButtonText": "Allgemeine Kosten hinzufügen",
+      "newGeneralExpenseDescription": "[Allgemeine Kosten hinzufügen]",
+      "deleteGeneralExpenseText": "Allgemeine Kosten löschen",
+      "generalExpenseInitialCost": "Allgemeine Kosten Anschaffungskosten",
+      "totalGeneralExpenseCost": "Allgemeine Gesamtkosten",
+    },
+    "finalPricing": {
+      "laborText": "Arbeit",
+      "directLaborText": "Direkte Arbeit (Ansicht)",
+      "indirectLaborText": "Indirekte Arbeit (Ansicht)",
+      "rentalEquipmentText": "Vermietung\nAusrüstung (Ansicht)",
+      "generalExpensesText": "Allgemeines\nKosten (Ansicht)"
     },
     "region": {
       "description": "This setting ensures that items specific to your region are available for your estimates."
