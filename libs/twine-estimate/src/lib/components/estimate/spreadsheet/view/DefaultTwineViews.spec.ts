@@ -39,7 +39,7 @@ describe('DefaultTwineViews', () => {
 
         costTypes = estimate.costTypes.getAll();
         keyWbsType = estimate.wbsTypes.getAll()[0];
-        allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation,EstimateFieldInfoTemplates.templateFieldsEstimateItems, costTypes, wbsTypes);
+        allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation,EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(translation), costTypes, wbsTypes);
 
         laborCostType = costTypes.firstOrDefault(ct => ct.isLaborCostType);
         matCostType = costTypes.firstOrDefault(ct => ct.isMaterialCostType);

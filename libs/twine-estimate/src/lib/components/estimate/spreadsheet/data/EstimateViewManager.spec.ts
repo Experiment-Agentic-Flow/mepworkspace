@@ -10,6 +10,7 @@ import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
 import { UpdateToEstimateSimulate } from '../services/UpdateToEstimate';
+import { TranslocoService } from '@ngneat/transloco';
 
 
 describe('EstimateViewManager', () => {
@@ -17,7 +18,8 @@ describe('EstimateViewManager', () => {
     let estimate: Estimate;
 
     beforeEach(() => {
-        estimate = new Estimate("@test", "test estimate");
+        let trans:TranslocoService;
+        estimate = new Estimate("@test", "test estimate",trans);
         EstimateDataSource.buildMockEstimate(estimate, 10);
 
         estimateViewManager = new EstimateViewManager(new UpdateToEstimateSimulate());
