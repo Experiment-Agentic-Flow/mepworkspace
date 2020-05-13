@@ -29,10 +29,12 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   scheduleItems: ScheduleItem[];
   quantityTypes: LocalizedQuantityType[] = [];
   lookupColumnOptions;
+  rowToFocus;
+  columnToFocus;
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>,
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>,
     private stateService: StateService) {
     this.translator = translocoService.translateObject('scheduleitems');
 
@@ -232,7 +234,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     this.stateService.estimateName$.pipe(
       take(1),
       map(estName => {
-        const fileName = `${estName} - schedule items - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+        const fileName = `${estName} - ${ this.translocoService.translateObject('scheduleitems.scheduleItems') } - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
         return fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal characters with underscores
       })
     )

@@ -46,10 +46,10 @@ describe('NewestimateComponent', () => {
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{createEstimateButton: "Create estimate", saveEstimateButton: "Save estimate"} },
-      getActiveLang() {return ""},
+      getActiveLang() {return "en-US"},
       translate() {},
       config: {
-        availableLangs: ['en-GB', 'en-US'],
+        availableLangs: ['en-GB', 'en-US', 'de-CH', 'fr-CH'],
         defaultLang: 'en-US',
         reRenderOnLangChange: false
       },
@@ -105,7 +105,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -147,7 +148,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -196,8 +198,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
-
+      status: draft,
+      isFinalPricingLoaded: false
     };
     const allEstimates = [est];
 
@@ -244,7 +246,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];
@@ -297,7 +300,8 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: false
     };
 
     const allEstimates = [est];

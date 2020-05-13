@@ -37,6 +37,7 @@ export interface Estimate {
   mcaaLaborChosen: boolean;
   region: Region;
   status: estimateStatus;
+  isFinalPricingLoaded: boolean;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -65,6 +66,7 @@ export class EstimateViewModel implements Estimate {
   mcaaLaborChosen = false;
   region: Region;
   status: estimateStatus;
+  isFinalPricingLoaded: boolean;
 }
 
 export class DuplicateEstimateViewModel {
