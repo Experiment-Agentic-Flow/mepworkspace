@@ -986,7 +986,7 @@ fdescribe('Product Selector Advanced - pump category', async () => {
     await page.navigateTo(accessToken, 'pump');
     await browser.waitForAngularEnabled(false);
 
-    await browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime * 20);
   });
 
   it('Test if pump page is running', async () => {
