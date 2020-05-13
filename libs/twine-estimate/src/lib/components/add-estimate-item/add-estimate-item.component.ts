@@ -2,11 +2,12 @@ import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestr
 import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, SettingsServiceFacade, UserAppDataViewModel } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take } from 'rxjs/operators';
 import { Subject, combineLatest } from 'rxjs';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
 import { Key } from '@grapecity/wijmo';
-import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { CostCenterDto } from '@hcworkspace/twine-persist';
+import { ItemDto } from '@hcworkspace/twine-persist';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -379,6 +380,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.takeOffList.push(...items.map(item => {
       let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
         ...item,
+        id: Guid.create().toString(),
         code: `${code}${item.code}`.trim()
       });
       result.descriptionLogic.setInitialValue(result.description);

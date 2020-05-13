@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from '../models/dto/costtype';
 import { CrudService } from '../../CrudService';
 import { tap } from 'rxjs/operators';
 

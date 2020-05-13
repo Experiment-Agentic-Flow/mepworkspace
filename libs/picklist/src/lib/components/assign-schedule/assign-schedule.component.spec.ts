@@ -7,6 +7,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { PicklistsFacade } from '@hcworkspace/persist';
 import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssignScheduleComponent', () => {
   let component: AssignScheduleComponent;
@@ -80,7 +81,7 @@ describe('AssignScheduleComponent', () => {
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub } ],
       declarations: [ AssignScheduleComponent ],
-      imports: [ DxDataGridModule, DevextremeTestDoublesModule, DragDropModule ]
+      imports: [ DxDataGridModule, DevextremeTestDoublesModule, DragDropModule, TranslocoTestingModule]
     })
     .compileComponents();
   }));

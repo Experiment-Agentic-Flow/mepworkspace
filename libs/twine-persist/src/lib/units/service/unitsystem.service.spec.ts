@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { UnitSystemService } from './unitsystem.service';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
-import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
+import { UnitSystemDto } from 'libs/twine-persist/src/lib/units/models/dto/unitsystem';
 import { of } from 'rxjs';
 
 describe(UnitSystemService.name, () => {
