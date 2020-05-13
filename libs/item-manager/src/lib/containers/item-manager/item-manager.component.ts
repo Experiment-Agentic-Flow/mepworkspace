@@ -116,7 +116,6 @@ export class ItemManagerComponent implements OnInit {
   }
 
   addNewClicked(addOption?: string) {
-    this.activeComponent.clearSelectedItem();
     this.activeComponent.addItem(addOption);
   }
 
@@ -128,20 +127,8 @@ export class ItemManagerComponent implements OnInit {
     this.activeComponent.deleteItem();
   }
 
-  newFolderButtonClick() {
-    this.activeComponent.addItem("folder");
-  }
-
-  newItemListButtonClick() {
-    this.activeComponent.addItem("itemList");
-  }
-
-  addNewButtonClick() {
-    this.activeComponent.addItem("");
-  }
-
   @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])
-  mouseup(event) {
+  mousedown(event) {
     if(event && event.value === 'selected') {
       this.itemManagerFacade.setSelectedItem(undefined);
       this.activeComponent.clearSelectedItem();
