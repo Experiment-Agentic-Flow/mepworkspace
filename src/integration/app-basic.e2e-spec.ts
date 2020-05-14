@@ -442,7 +442,7 @@ describe('Product Selector', () => {
       );
     });
 
-    fit('Test if Diameter is empty', async () => {
+    it('Test if Diameter is empty', async () => {
       const diameterSelectBox = page.getTexteditorInputs().get(3);
       await browserWaitHelper.waitForElementToBeClickable(diameterSelectBox);
       await diameterSelectBox.sendKeys(wrongString);
