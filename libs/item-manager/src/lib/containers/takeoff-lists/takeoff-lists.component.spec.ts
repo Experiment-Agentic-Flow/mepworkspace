@@ -1,4 +1,5 @@
-import { async, TestBed, fakeAsync } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
+import {UniqueItemNameStubDirective} from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { TakeoffListsComponent } from './takeoff-lists.component';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
@@ -11,7 +12,6 @@ import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 
-
 describe('TakeoffListsComponent', () => {
 
   beforeEach(async(() => {
@@ -22,7 +22,7 @@ describe('TakeoffListsComponent', () => {
       takeoffLists$: of(),
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) { }
-    }
+    };
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return {}; },
@@ -45,7 +45,8 @@ describe('TakeoffListsComponent', () => {
       declarations: [
         TakeoffListsComponent,
         ItemManagerModalComponent,
-        MockComponent(GridViewComponent)
+        MockComponent(GridViewComponent),
+        UniqueItemNameStubDirective
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
