@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
+import { async, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
+import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerObject, Origin } from '../../models/item-manager.model';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { ItemLibraryComponent } from './item-library.component';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AreaType } from '../../models/area-type';
-import { ItemSizeSelected } from '@hcworkspace/persist';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
@@ -97,13 +97,13 @@ describe('ItemLibraryComponent', () => {
 
     const regionServiceStub = <any> {
       region$: of()
-    }
+    };
 
     const activatedRouteMock = <any>{
       paramMap: of({
         get() { }
       })
-    }
+    };
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return {}; },
@@ -135,7 +135,8 @@ describe('ItemLibraryComponent', () => {
         ItemLibraryComponent,
         MockComponent(ContentPaneComponent),
         ItemManagerListComponent,
-        ItemManagerModalComponent
+        ItemManagerModalComponent,
+        UniqueItemNameStubDirective
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
