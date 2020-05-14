@@ -28,7 +28,7 @@ const browserWaitHelper = new BrowserWaitHelper();
 let accessToken: string;
 let page: AppPage;
 
-describe('Product Selector Advanced - valve category', async () => {
+fdescribe('Product Selector Advanced - valve category', async () => {
   const noSelectTextForValve = 'Select a valve to preview';
   const ariaChecked = 'aria-checked';
   const valveProperties = [
@@ -938,7 +938,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 });
 
-describe('Product Selector Advanced - pump category', async () => {
+fdescribe('Product Selector Advanced - pump category', async () => {
   const categoryParams = 'category=pump';
   const numberOfPumpLabels = 17;
   const noSelectTextForPump = 'Select a pump to preview';
