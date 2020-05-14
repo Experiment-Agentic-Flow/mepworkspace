@@ -37,8 +37,7 @@
         <div class="row align-items-center">
           <i ngClass="ticons ticons ticons-add_circle" class="col-auto"
             style="line-height: inherit !important; font-size:23px"></i>
-          <span style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;" class="col-auto">Manage
-            Group/Sort</span>
+          <span style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;" class="col-auto">Manage Group/Sort</span>
         </div>
       </div>
     </div>
@@ -183,7 +182,9 @@
       </hcworkspace-insert-column>
     </hcworkspace-bs-component-modal>
   </div>
-  <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()" title= "Manage Grouping/Sorting" style="top: 100px; right: 0;">
+  <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()" title= "Manage Grouping/Sorting" 
+  style="top: 100px; right: 0;">
+  <hcworkspace-group-sort-panel [wbsData]="menuItems"></hcworkspace-group-sort-panel>
   </side-panel>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
