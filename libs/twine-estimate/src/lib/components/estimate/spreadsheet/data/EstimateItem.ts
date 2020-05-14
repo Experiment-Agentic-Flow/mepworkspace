@@ -1431,11 +1431,13 @@ export class EstimateItem extends EstimateItemBase {
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it
         if (environment.production) {
-            let orderField = fields.firstOrDefault(f => f.fieldName == EstimateItem.nameof("order"));
+            let orderField = members.firstOrDefault(f => f.fieldName == EstimateItem.nameof("order"));
             if (orderField) {
                 members.remove(orderField);
             }
         }
+
+        members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
 
         category = new DisplayCategory("", "", members);
         displayCategories.push(category);
@@ -1451,6 +1453,9 @@ export class EstimateItem extends EstimateItemBase {
         // all the wbs name and code fields
         match = FieldPath.makeObjectPath("wbsItemsByCode", "");
         members = fields.filter(f => f.fieldName.startsWith(match) && (f.fieldName.endsWith(".name") || f.fieldName.endsWith(".code")));
+
+        members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+
         category = new DisplayCategory(wbsLabel, 'ticons ticons-wbs_type', members);
         displayCategories.push(category);
 
@@ -1464,11 +1469,12 @@ export class EstimateItem extends EstimateItemBase {
             members = fields.filter(f => f.fieldName.startsWith(match));
  
             // not sure this is ready for prime-time, leave it out for now.
-            let populated = fields.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
+            let populated = members.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
             if (populated) {
                 members.remove(populated);
             }
  
+            members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
             category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
 
             displayCategories.push(category);
