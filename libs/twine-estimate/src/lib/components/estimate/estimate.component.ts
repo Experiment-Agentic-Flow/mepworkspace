@@ -769,38 +769,65 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }*/
 
   // View menu
+  // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn't select current view if these ops need to.
   viewMenuResult: [string, EstimateView];
 
-  onViewMenu(key: string) {
-    switch(key) {
-      case MoreKeys.Duplicate:
-        console.log('TODO: Popup to duplicate view');
+  // Handler for view menu cmds
+  onViewMenu(op: string) {
+    let ev: EstimateView;
 
+    switch(op) {
+      case MoreKeys.Duplicate:
         const tokens = this.selectedEstimateView.split('.');
         const type = tokens[0] === "TrimbleSupplied"? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
         const view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
-        const clone = new ViewInfo();
 
-        Object.assign(clone, view);
-        clone.name = `Copy of ${view.name}`;  // TODO
-        clone.type = ViewInfoType.User;
-        this.viewInfoLoader.addViewInfo(clone);
-
-        const ev = new EstimateView(clone.type.toString() + this.viewIdSep + clone.name, clone.name);
-        this.estimateViews.push(ev);
-        this.viewMenuResult = [MoreKeys.Duplicate, ev];
+        console.log('TODO: Popup to duplicate view');
+        this.onViewPopup(op, view);
         break;
-      case MoreKeys.Delete:
+        // TODO: Finish
+      /*case MoreKeys.Delete:
         console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
+        ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
+        this.estimateViews.remove(ev);
+        this.viewMenuResult = [MoreKeys.Delete, ev];
+        break;
+      case ViewInfoKeys.Rename:
+        console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
         break;
       case ViewInfoKeys.Save:
         console.log(`TODO: Save current view ${this.selectedEstimateView}`)
         break;
       case ViewInfoKeys.SaveAs:
         console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
+        break;*/
+    }
+  }
+
+  // Handler for view popup OK
+  onViewPopup(op: string, view: ViewInfo) {
+    switch (op) {
+      case MoreKeys.Duplicate:
+        const clone = new ViewInfo();
+        Object.assign(clone, view);
+        // TODO: Use input
+        clone.name = `Copy of ${view.name}`;
+        clone.type = ViewInfoType.User;
+        this.viewInfoLoader.addViewInfo(clone);
+
+        // Simulate successful save
+        this.onViewPersit(op, clone);
         break;
-      case ViewInfoKeys.Rename:
-        console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
+    }
+  }
+
+  // Handler for view persist success (facade/svc)
+  onViewPersit(op: string, view: ViewInfo) {
+    switch (op) {
+      case MoreKeys.Duplicate:
+        const ev = new EstimateView(view.type.toString() + this.viewIdSep + view.name, view.name);
+        this.estimateViews.push(ev);
+        this.viewMenuResult = [MoreKeys.Duplicate, ev];
         break;
     }
   }

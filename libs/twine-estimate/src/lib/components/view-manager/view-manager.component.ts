@@ -41,18 +41,11 @@ export class ViewManagerComponent extends BaseDropdown {
 
   moreMenuItems: DropdownItem[] = [];
   @Output() menuClicked = new EventEmitter<string>();
+
   // Result for view managed (dupilcate/delete/etc from EC)
   @Input() set viewManaged(value: [string, EstimateView]) {
-    if (value)
-    switch (value[0]) {
-      case MoreKeys.Duplicate:
-        // User for now
-        const item = new BsBaseItem(value[1].viewName);
-        item.key = value[1].viewId;
-
-        const section = this.findCreateUserViewSection();
-        section.items.push(item);
-        break;
+    if (value) {
+      this.onViewManaged(value);
     }
   }
 
@@ -336,7 +329,7 @@ export class ViewManagerComponent extends BaseDropdown {
     const ul = document.getElementById('mcv-moreList');
     if (!ul.classList.contains('show')) {
       this.findMenu(ViewInfoKeys.Save).visible = this.findMenu(ViewInfoKeys.SaveAs).visible = this.edited;
-      this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
+      //DW this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
       ul.classList.add('show');
     } else {
       ul.classList.remove('show');
@@ -347,7 +340,34 @@ export class ViewManagerComponent extends BaseDropdown {
     this.menuClicked.emit(key);
   }
 
-  private  _selectedSourceItem: any;
+  private onViewManaged(value: [string, EstimateView]) {
+    let item: BsBaseItem;
+
+    // All User for now
+    switch (value[0]) {
+      case MoreKeys.Duplicate:
+        item = new BsBaseItem(value[1].viewName);
+        item.key = value[1].viewId;
+
+        const section = this.findCreateUserViewSection();
+        section.items.push(item);
+        break;
+      case MoreKeys.Delete:
+        if (this.viewSections.length > 1) {
+          const section = this.viewSections[1];
+          item = section.items.firstOrDefault(it => it.key === value[1].viewId);
+          if (item) {
+            section.items.remove(item);
+          }
+        }
+        break;
+      case ViewInfoKeys.Rename:
+        // TODO: Need arg for old/new name
+        break;
+    }
+  }
+
+  private _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
 }
