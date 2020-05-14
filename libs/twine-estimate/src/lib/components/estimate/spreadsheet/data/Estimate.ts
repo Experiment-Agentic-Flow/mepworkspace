@@ -27,6 +27,7 @@ import { TypeId } from './TypeId';
 import { Guid } from '../util/guid';
 import { Undefined } from '../util/undefined';
 import { CostTypeFlags } from "@hcworkspace/twine-libraries";
+import { TranslocoService } from "@ngneat/transloco";
 
 export class EstimateBase extends TwineRec {
     id: string;
@@ -78,7 +79,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     // putting prodUnits here is handy, but might put it somewhere else someday
     public prodUnits: { id: string, name: string }[] = [];
 
-    constructor(estimateId: string, name: string = "") {
+    constructor(estimateId: string, name: string = "",private translation:TranslocoService) {
         super(Estimate.typeId, estimateId);
 
         this.name = name;
@@ -212,7 +213,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     get estimateItemFieldInfos(): FieldInfo[] {
         if (this._estimateItemFieldInfos == null)
-            this._estimateItemFieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.getFieldInfoTemplatesByTypeId(EstimateItem.typeId), this.costTypes.getAll(), this.wbsTypes.getAll());
+            this._estimateItemFieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation,this.getFieldInfoTemplatesByTypeId(EstimateItem.typeId), this.costTypes.getAll(), this.wbsTypes.getAll());
 
         return this._estimateItemFieldInfos;
     }
