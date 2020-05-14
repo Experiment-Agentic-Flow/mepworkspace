@@ -1,11 +1,7 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-
-
  
 export class CloseoutPage {
-    
-
     
     // tabs
     laborTab = element(by.id('btnShowLaborPanel'));
@@ -24,18 +20,16 @@ export class CloseoutPage {
     indirectLaborStartButton = element(by.id('btnIndirectLaborStart'));
     breakdownFactoringStartButton = element(by.id('breakBtn'));
     
-    
-    
-    static timeout = 5000;
-
-
+    static timeout = 60000;
     
     public async returnLaborTabName(): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.laborTab);
 
-        return await this.laborTab.getText();
+        let results = await this.laborTab.getText();
+
+        return results;
 
     };
 
@@ -44,7 +38,9 @@ export class CloseoutPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.rentalEquipmentTab);
 
-        return await this.rentalEquipmentTab.getText();
+        let results = await this.rentalEquipmentTab.getText();
+
+        return results;
 
     };
 
@@ -53,7 +49,9 @@ export class CloseoutPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.generalExpensesTab);
 
-        return await this.generalExpensesTab.getText();
+        let results = await this.generalExpensesTab.getText();
+
+        return results;
 
     };
 
@@ -62,7 +60,9 @@ export class CloseoutPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.subContractorsTab);
 
-        return await this.subContractorsTab.getText();
+        let results = await this.subContractorsTab.getText();
+
+        return results;
 
     };
 
@@ -71,7 +71,9 @@ export class CloseoutPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.finalPricingTab);
 
-        return await this.finalPricingTab.getText();
+        let results = await this.finalPricingTab.getText();
+
+        return results;
 
     };
 
@@ -80,7 +82,9 @@ export class CloseoutPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborTitle);
 
-        return await this.directLaborTitle.getText();
+        let results = await this.directLaborTitle.getText();
+
+        return results;
 
     };
 
@@ -89,7 +93,9 @@ export class CloseoutPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringTitle);
 
-        return await this.breakdownFactoringTitle.getText();
+        let results = await this.breakdownFactoringTitle.getText();
+
+        return results;
 
     };
 
@@ -98,7 +104,9 @@ export class CloseoutPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborTitle);
 
-        return await this.indirectLaborTitle.getText();
+        let results = await this.indirectLaborTitle.getText();
+
+        return results;
 
     };
 
@@ -108,7 +116,6 @@ export class CloseoutPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborStartButton);
 
         await this.directLaborStartButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -118,7 +125,6 @@ export class CloseoutPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborStartButton);
 
         await this.indirectLaborStartButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -128,7 +134,6 @@ export class CloseoutPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringStartButton);
 
         await this.breakdownFactoringStartButton.click();
-        await browser.sleep(5000);
 
     };
  

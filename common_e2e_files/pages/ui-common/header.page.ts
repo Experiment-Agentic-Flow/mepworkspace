@@ -1,11 +1,7 @@
-import {browser, by, element, $, $$, protractor} from 'protractor/built';
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
 
-
-
 export class HeaderPage {
-
-
 
     estimateName = element(by.css('[data-test="selected-estimate-name"]'));
     companyName = element(by.css('[class="company-name"]'));
@@ -16,18 +12,16 @@ export class HeaderPage {
     menuOnTakeoffScreenButton = element(by.id('verticalMenuOpen'));
     closeoutLinkOnMenuOnTakeoffScreen = element(by.css('[data-test="closeout-link"]'));
 
-    
-
-    static timeout = 15000;
-
-
+    static timeout = 60000;
 
     public async getEstimateName(): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.estimateName);
+        
+        let result = await this.estimateName.getText();
 
-        return await this.estimateName.getText();
+        return result;
 
     };
 
@@ -37,7 +31,6 @@ export class HeaderPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userSettings);
 
         await this.userSettings.click();
-        await browser.sleep(5000);
 
     };
 
@@ -46,7 +39,9 @@ export class HeaderPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userName);
 
-        return await this.userName.getText();
+        let result = await this.userName.getText();
+
+        return result;
 
     };
 
@@ -55,7 +50,9 @@ export class HeaderPage {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.companyName);
 
-        return await this.companyName.getText();
+        let result = await this.companyName.getText();
+
+        return result;
 
     };
 
@@ -65,7 +62,6 @@ export class HeaderPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.signOutButton);
 
         await this.signOutButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -75,7 +71,6 @@ export class HeaderPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.signOutPopupButton);
 
         await this.signOutPopupButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -85,7 +80,6 @@ export class HeaderPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.menuOnTakeoffScreenButton);
 
         await this.menuOnTakeoffScreenButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -95,7 +89,6 @@ export class HeaderPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.closeoutLinkOnMenuOnTakeoffScreen);
 
         await this.closeoutLinkOnMenuOnTakeoffScreen.click();
-        await browser.sleep(5000);
 
     };
     
