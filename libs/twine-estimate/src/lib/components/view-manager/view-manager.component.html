@@ -1,6 +1,6 @@
 <!-- Default background to white, use comboClass to override it and set others -->
 <!-- Size is independent from class -->
-<div class="row" *transloco="let t; read: 'estimates.views'">
+<div class="row" *transloco="let t; read: 'estimates.viewManager'">
   <div class="col">
     <div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor"
       (keyup)="onKeyUp($event); onKeyDown($event)" style="border: 1px solid #E2E2E7;">

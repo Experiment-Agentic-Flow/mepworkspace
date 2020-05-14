@@ -129,7 +129,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   initialize() {
     //added below line since the method gets called in two more places and records get inserted which leads to multiple entries of same record.
-    this.estimateviews = [];
+    this.estimateViews = [];
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
@@ -144,7 +144,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (vi.key == ViewInfoKeys.ItemTakeoff)
         this.selectedEstimateView = viewId;
 
-      this.estimateviews.push(estimateview);
+      this.estimateViews.push(estimateview);
     });
 
     // simulate user change of the view
@@ -371,7 +371,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   changeView(value) {
     this.selectedEstimateView = value;
     if (value) {
-      let view = this.estimateviews.firstOrDefault(ev => ev.viewId == value);
+      let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
       let parts = view.viewId.split(this.viewIdSep);
       let type: ViewInfoType = ViewInfoType.TrimbleSupplied;
       if (parts.length > 1)

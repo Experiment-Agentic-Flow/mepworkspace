@@ -137,7 +137,7 @@ export class ViewManagerComponent extends BaseDropdown {
   viewSections: ViewSection[] = [];
 
   myTl(key: string): string {
-    return this.translation.translate('estimates.views.' + key);
+    return this.translation.translate('estimates.viewManager.' + key);
   }
 
   // Its first call is before ngOnInit's

@@ -414,11 +414,7 @@
       "placeHolder": "nl - Provide a brief description..."
     },
     "views": {
-      "twineViews": "nl - TWINE Views",
       "totalViews": "nl - Total Views",
-      "userDefinedViews": "nl - User-Defined Views",
-      "edited": "nl - EDITED",
-      "manageCurrentView": "nl - Manage Current View",
       "twineViews":{
         "takeoff":"nl - Takeoff",
         "allDetails":"nl - All Details",
@@ -515,6 +511,19 @@
       "removeColumn":"nl - Remove Column",
       "sortColumnAZ":"nl - Sort Column A-Z",
       "sortColumnZA":"nl - Sort Column Z-A"
+    },
+    "viewManager": {
+      "twineViews": "TWINE Views",
+      "userDefinedViews": "nl - User-Defined Views",
+      "edited": "nl - EDITED",
+      "manageCurrentView": "nl - Manage Current View",
+      "search": "nl - Search for view...",
+      "save": "nl - Save",
+      "saveAs": "nl - Save As",
+      "default": "nl - Save As Default View",
+      "rename": "nl - Change View Name",
+      "duplicate": "nl - Duplicate View",
+      "delete": "nl - Delete View"
     }
   }
 }
