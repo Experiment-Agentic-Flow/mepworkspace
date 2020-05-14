@@ -429,6 +429,12 @@
         "incompleteTakeoff":"nl - Incompolete Takeoff",
         "unitPrices":"nl - Unit Prices"
       },
+     
+      "footerText":{
+        "totals_for_this_view":"nl - Totals for this View"
+      }
+    },
+    "estimateGrid":{
       "fieldDisplayNames":{
           "uniformat:_uniformat_3_code":"nl - UniFormat: UnitFormat 3 Code",
           "parent_id": "nl - Parent Id",
@@ -500,9 +506,6 @@
         "subcontractor_productivity_unit":"nl - Subcontractor Productivity Unit",
         "subcontractor_unit_cost_-_adjusted":"nl - Subcontractor Unit Cost - Adjusted",
         "other_total_-_adjusted":"nl - Other Total - Adjusted"
-      },
-      "footerText":{
-        "totals_for_this_view":"nl - Totals for this View"
       }
     },
     "contextMenu":{
