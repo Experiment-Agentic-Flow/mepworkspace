@@ -235,12 +235,11 @@ export class CostItem extends CostItemBase {
     }
 
     static initializeCalculationValues(costItem: CostItemBase, takeoffQuantityAdjusted?: number) {
-        if (costItem.conversion)
-            costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(costItem.conversion, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);        
+        costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(costItem.conversion, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);        
 
         if (takeoffQuantityAdjusted != undefined)
             costItem.quantityAdjusted = costItem.conversionAdjusted * takeoffQuantityAdjusted;
-        
+          
         if (costItem.rate) {
             costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);            
             costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
@@ -250,6 +249,8 @@ export class CostItem extends CostItemBase {
     
         if (takeoffQuantityAdjusted != undefined)
             costItem.totalAdjusted = costItem.unitCostAdjusted * takeoffQuantityAdjusted;
+        else
+            costItem.totalAdjusted = 0;            
     }
 
     get typeDisplayName(): string {
