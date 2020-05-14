@@ -9,6 +9,7 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
+  "statusLabel": "Status",  
   "ok": "Ok",
   "estimates": {
     "createEstimate": "Create Estimate",
@@ -122,7 +123,11 @@
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
-      "net": "Net"
+      "net": "Net",
+      "priceUnit": "Price Unit",
+      "pricedItems": "Priced Items",
+      "labor": "Labour",
+      "total": "Total"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -267,7 +272,8 @@
     "saveError": "Schedule item could not be saved",
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
-    "nextSystems": "Next: Systems"
+    "nextSystems": "Next: Systems",
+    "scheduleItems": "Schedule Items"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -567,6 +573,8 @@
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
     "editTakeoffListName": "Edit Takeoff List Name",
+    "editName": "Edit Name",
+    "delete": "Delete",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
@@ -583,6 +591,7 @@
     "installType": "Install Type",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
+    "startTypingToFilter": "Start typing to filter",
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",

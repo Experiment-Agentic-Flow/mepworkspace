@@ -77,7 +77,7 @@ describe('ViewStateCellEdit', () => {
         expect(result).toBe(new Date(0));
         */
     });
-  
+  /*
     it('cellEditEnded', () => {
         let result = viewState.viewStateCellEdit.cellEditEnded("", undefined, columnName);
         let viewRec = { id: "", name: "hello" };
@@ -94,7 +94,7 @@ describe('ViewStateCellEdit', () => {
         expect(viewRec.name).toBe("goodbye");        
 
     });
-
+*/
 
     it('cellEditEnding', () => {
 

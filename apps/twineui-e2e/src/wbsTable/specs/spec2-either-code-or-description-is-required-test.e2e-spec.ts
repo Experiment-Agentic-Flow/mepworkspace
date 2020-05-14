@@ -59,4 +59,9 @@ describe("Blank code field validations", () => {
     expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(true);
   });
 
+  it("Test08 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(false);
+  });
+
 });

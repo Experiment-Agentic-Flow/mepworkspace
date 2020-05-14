@@ -10,7 +10,7 @@ import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
-import { DxPopupModule, DxTreeListModule } from 'devextreme-angular';
+import { DxPopupModule, DxTreeListModule, DxTextBoxModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
@@ -24,6 +24,7 @@ import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.com
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { ItemFilterComponent } from './components/item-filter/item-filter.component';
+import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 
 export const itemManagerRoutes: Routes = [
@@ -36,13 +37,15 @@ export const itemManagerRoutes: Routes = [
         path: 'takeofflists/:id',
         pathMatch: 'full',
         component: TakeoffListComponent,
-        canActivate: [TakeoffListManagementGuard]
+        canActivate: [TakeoffListManagementGuard],
+        resolve: [TakeoffListsResolverService]
       },
       {
         path: 'takeofflists',
         component: TakeoffListsComponent,
         data: { itemSelected: 'false' },
-        canActivate: [TakeoffListManagementGuard]
+        canActivate: [TakeoffListManagementGuard],
+        resolve: [TakeoffListsResolverService]
       },
 
       {
@@ -77,9 +80,10 @@ export const itemManagerRoutes: Routes = [
     EffectsModule.forFeature([ItemManagerEffects]),
     FormsModule,
     RouterModule,
+    DxTextBoxModule,
     WjGridModule
   ],
-  providers: [ItemManagerFacade, ItemManagerService],
+  providers: [ItemManagerFacade, ItemManagerService, TakeoffListsResolverService],
   declarations: [
     ItemManagerComponent,
     ContentPaneComponent,

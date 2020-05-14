@@ -121,6 +121,16 @@ export const setSelectedItem = createAction(
     (payload: any) => ({payload})
 );
 
+export const setBreadCrumbs = createAction(
+  '[Item Manager] Set Breadcrumbs',
+  (payload: any) => ({payload})
+);
+
+export const setHeader = createAction(
+  '[Item Manager] Set Header',
+  (payload: any) => ({payload})
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -140,6 +150,8 @@ const allItemManagerActions = union({
   loadTakeoffListsFailed,
   setActiveArea,
   setSelectedItem,
+  setBreadCrumbs,
+  setHeader,
   addTakeoffList,
   addTakeoffListSuccess,
   addTakeoffListFailed,

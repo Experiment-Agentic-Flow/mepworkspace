@@ -28,21 +28,21 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         
             _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
                 this.reloadColumnsFromGrid();
-                this._viewState.gridColumnsWereReordered(this.columns);
+                this._viewState.getViewInfo().gridColumnsWereReordered(this.columns);
             })
         
+            _flexGrid.resizedColumn.addHandler(
+                (s: FlexGrid, e: CellRangeEventArgs) => {
+                    this.reloadColumnsFromGrid();
+                    this._viewState.getViewInfo().gridColumnsWereResized([this._flexGrid.columns[e.col]]);
+                  });
+                  
             _flexGrid.selectionChanging.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
                     let rowIndex = e.row;
                     let row = s.rows[rowIndex];
                     if (row && ViewRow.isDummyRow(row))
                         e.cancel = true;
-                });
-
-            _flexGrid.resizedColumn.addHandler(
-              (s: FlexGrid, e: CellRangeEventArgs) => {
-                    this.reloadColumnsFromGrid();
-                    this._viewState.gridColumnsWereResized(this.columns);
                 });
           
             _flexGrid.formatItem.addHandler(
@@ -68,8 +68,6 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     const viewRec = s.rows[e.row].dataItem as ViewRec;
 
                     this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
-                    // TODO: Hook up w/ facade/svc to update here? Old TWINE uses UpdateToEstimate for update operation
-                    // DVR: NO, do not hook up to facade here
                 });
 
             _flexGrid.beginningEdit.addHandler(
@@ -167,8 +165,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         let columns = new Array<ColumnInfo>();
         wijmoColumns.forEach(wjColumn => {
             let match = this._columns.firstOrDefault(vc => vc.fieldName == wjColumn.name);
-            if (match)
-                columns.push(match)
+            if (match) {
+                match.width = wjColumn.width;
+                columns.push(match);
+            }
         });
 
         this._columns = columns;
@@ -232,10 +232,9 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         if (rows && this._flexGrid)  {
             let watch = new StopWatch();
             watch.begin('FGUW.updateRows');
-            
-            StopWatch.log(`Grid has ${this._flexGrid.rows.length} rows`);
+            StopWatch.log(`Grid had ${this._flexGrid.rows.length} rows`);
             if (this._flexGrid.rows.length) {
-                StopWatch.log(`1st row id=${this._flexGrid.rows[0].dataItem.id}`);
+                StopWatch.log(`1st row: id=${this._flexGrid.rows[0].dataItem.id}`);
             }
             
             this._flexGrid.rows.beginUpdate();
@@ -260,7 +259,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
             }
 
             this._flexGrid.rows.endUpdate();
-            StopWatch.log(`updated ${rows.length} rows`)
+            StopWatch.log(`updated ${rows.length} rows, 1st row height=${this._flexGrid.rows[0].renderHeight}`)
             watch.end();
         }
 
