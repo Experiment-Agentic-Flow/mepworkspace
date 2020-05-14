@@ -18,7 +18,8 @@ export class SidePanelComponent {
   @Input() width: number;
   @Input() focusOutHide: boolean = false;
   @Output() close = new EventEmitter();
-
+  @Input() title: string;
+  
   @ViewChild('panel', { static: false }) panel: ElementRef;
 
   /**
