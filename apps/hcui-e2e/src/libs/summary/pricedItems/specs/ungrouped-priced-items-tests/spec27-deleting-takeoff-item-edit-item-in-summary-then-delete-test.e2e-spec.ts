@@ -78,7 +78,6 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
         await browser.sleep(1500);
 
         const displayedCellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
-        console.log(displayedCellValuesForRow)
 
         expect(displayedCellValuesForRow).toEqual([
             dataArray[0].itemType,
@@ -92,7 +91,7 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
             formatNumber(dataArray[0].unitPrice * dataArray[0].updatedDiscountMultplier, localisation, '1.2-2'),
             formatNumber(dataArray[0].updatedLabor, localisation, '1.3-3'),
             formatNumber(dataArray[0].unitPrice * dataArray[0].updatedDiscountMultplier * dataArray[0].updatedQuantity, localisation, '1.2-2'),
-            formatNumber(dataArray[0].updatedLabor * dataArray[0].quantity, localisation, '1.3-3')
+            formatNumber(dataArray[0].updatedLabor * dataArray[0].updatedQuantity, localisation, '1.3-3')
         ])
     })
 })
