@@ -169,17 +169,15 @@ describe(CostLibraryComponent.name, () => {
     }
 
     const wbsTypeServiceStub =<any>{
-      get([]) {
-        return of({ items: undefined });
+      get() {
+        return of([]);
       }
     }
-
     const wbsServiceStub =<any>{
-      get([]) {
-        return of({ items: undefined });
+      get() {
+        return of([]);
       }
     }
-
     const costtypeServiceStub =<any>{
       getAllCostTypes() {
         return of({ items: undefined });

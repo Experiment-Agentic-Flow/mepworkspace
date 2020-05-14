@@ -420,8 +420,9 @@ export class WbsItem extends WbsItemBase implements WbsItemLike {
     //     return collision;
     // }
 
-    public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): void {
+    public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): object {
         //const isGroupRow = this instanceof WbsItemGroupRow;
+        let changes = {};
         let quantity = Undefined.toZero(this.quantity);
         const unitCost = Undefined.toZero(this.unitCost);
         const total = Undefined.toZero(this.total);
@@ -431,7 +432,10 @@ export class WbsItem extends WbsItemBase implements WbsItemLike {
             switch (fieldNameChanged) {
                 case FieldPath.nameof<WbsItem>("quantity"): 
                 case FieldPath.nameof<WbsItem>("unitCost"): {
-                    this.total = quantity * unitCost;
+                    if (total != quantity * unitCost) {
+                        this.total = quantity * unitCost;
+                        changes[WbsItem.nameof("total")] = this.total; 
+                    }
                     break;
                 }
 
@@ -439,15 +443,21 @@ export class WbsItem extends WbsItemBase implements WbsItemLike {
                     if (quantity == 0) {
                         quantity = 1;
                         this.quantity = 1;
+                        changes[WbsItem.nameof("quantity")] = this.quantity;
                     }
 
-                    this.unitCost = total / quantity;
+                    if (unitCost != total / quantity) {
+                        this.unitCost = total / quantity;
+                        changes[WbsItem.nameof("unitCost")] = this.unitCost;
+                    }
                     break;
                 }
             }
         //else {
         //
         //}
+
+        return changes;
     }
 
     public fieldChangeRequiresRecalc(fieldName: string): boolean {

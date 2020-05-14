@@ -98,8 +98,8 @@ export class UpdateToEstimate {
     //     this._failedToUpdateItems.push(new FailedToUpdate(pendingChange, error));
     // }
 
-    updateItem(typeId: string, entity: EstimatingEntity, fieldNames: string[], changeMethod: string): void {
-        console.log("DW UE updateItem", entity, fieldNames)
+    updateItem(typeId: string, entity: EstimatingEntity, changes: object, changeMethod: string): void {
+        console.log("DW UE updateItem", entity, JSON.stringify(changes))
         // if (! entity)
         //     throw "updateItem() needs an entity!";
 

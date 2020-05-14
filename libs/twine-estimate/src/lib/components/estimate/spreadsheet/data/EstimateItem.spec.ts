@@ -383,18 +383,18 @@ describe('EstimateItem', () => {
 
         let costItem = costItems.firstOrDefault(ci => ci.total != 0);
 
+
         expect(costItem).toBeTruthy();
      
         let fnUnitCost = EstimateItem.composeCostItemFieldName(costItems[0], CostItem.nameof("unitCost"));
         expect(fnUnitCost).toBeTruthy();
         
         if (costItem) {
-            item.recalcOnFieldChange(fnUnitCost, undefined, 99);
+            costItem.unitCost = 99;
+            item.recalcOnFieldChange(fnUnitCost, undefined, costItem.unitCost);
         }
 
-        let uc: number = item.getFieldValue(fnUnitCost);
 
-        expect(item.getFieldValue(fnUnitCost)).toEqual(uc);
      
         //    (EstimateItem.nameof("takeoffQuantity"), undefined, 0);
 
@@ -417,25 +417,88 @@ describe('EstimateItem', () => {
 
         // Just use all methods to inc. branches
         // TODO: Better way
-        expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, unlikelyvalue)).toBeTruthy();
-        expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, unlikelyvalue)).toBeTruthy();
-        expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, unlikelyvalue)).toBeTruthy();
-        expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffUnit"), undefined, "unlikelyvalue")).toBeTruthy();
-        expect(item.recalcOnFieldChange(EstimateItem.nameof("total"), undefined, unlikelyvalue)).toBeTruthy();
-        expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
-        expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
-        expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
+        // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, unlikelyvalue)).toBeTruthy();
+        // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, unlikelyvalue)).toBeTruthy();
+        // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, unlikelyvalue)).toBeTruthy();
+        // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffUnit"), undefined, "unlikelyvalue")).toBeTruthy();
+        // expect(item.recalcOnFieldChange(EstimateItem.nameof("total"), undefined, unlikelyvalue)).toBeTruthy();
+        // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
+        // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
+        // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
     });
 
     it('recalcOnFieldChange - cost', () => {
         let recs = estimate.estimateItems.getAll();
-        let item = recs[0];
-        let unlikelyvalue = -1.23456789;
+        let laborItem = recs.firstOrDefault(r => r.costItemsByCode["Labor"] != undefined && r.getCostItemsAsArray().length == 1);
+        let laborCostItem = laborItem.costItemsByCode["Labor"];
+      
+        laborCostItem.clearCalculationValues();
+        laborItem.takeoffQuantity = 0;
+        laborItem.takeoffQuantityMultiplier = 1;
+        laborItem.takeoffQuantityAdjusted = 0;
 
-        let costItems = item.getCostItemsAsArray();
+        let fnRate = EstimateItem.composeCostItemFieldName(laborCostItem, CostItem.nameof("rate"));
+        let fnConversion = EstimateItem.composeCostItemFieldName(laborCostItem, CostItem.nameof("conversion"));
+        let fnConversionAdj = EstimateItem.composeCostItemFieldName(laborCostItem, CostItem.nameof("conversionAdjusted"));        
+        let fnQuantity = EstimateItem.composeCostItemFieldName(laborCostItem, CostItem.nameof("quantity"));
+        let fnUnitCost = EstimateItem.composeCostItemFieldName(laborCostItem, CostItem.nameof("unitCost"));
 
-        let fnUnitCost = EstimateItem.composeCostItemFieldName(costItems[0], CostItem.nameof("unitCost"));
-        expect(item.recalcOnFieldChange(fnUnitCost, undefined, unlikelyvalue * unlikelyvalue)).toBeTruthy();
+        // test changing rate
+        laborCostItem.rate = 20;
+        laborItem.recalcOnFieldChange(fnRate, undefined, laborCostItem.rate);
+        laborCostItem.conversion = 5;
+        laborItem.recalcOnFieldChange(fnConversion, undefined, laborCostItem.conversion);
+        expect(laborCostItem.unitCost).toBe(laborCostItem.rate*laborCostItem.conversion);
+
+        // test changing takeoff qty
+        laborItem.takeoffQuantity = 7;
+        laborItem.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, laborItem.takeoffQuantity);
+        expect(laborCostItem.total).toBe(laborItem.takeoffQuantity*laborCostItem.unitCost);
+
+        // test changing takeoff multiplier
+        laborItem.takeoffQuantityMultiplier = 2;
+        laborItem.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, laborItem.takeoffQuantity);
+        expect(laborItem.takeoffQuantityAdjusted).toBe(laborItem.takeoffQuantity*laborItem.takeoffQuantityMultiplier);        
+        expect(laborCostItem.total).toBe(laborItem.takeoffQuantityAdjusted*laborCostItem.unitCost);      
+
+        // test changing takeoff qty adjusted
+        laborItem.takeoffQuantityAdjusted = 10;        
+        laborItem.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, laborItem.takeoffQuantity);
+        expect(laborItem.takeoffQuantity).toBe(laborItem.takeoffQuantityAdjusted/laborItem.takeoffQuantityMultiplier);        
+
+        // test that itm totals align with cost totals
+        expect(laborItem.totalUnitCost).toBe(laborCostItem.unitCost);        
+        expect(laborItem.total).toBe(laborCostItem.total);        
+
+        // test changing conversion
+        /*
+        laborCostItem.conversion = 11;
+        laborItem.recalcOnFieldChange(fnConversion, undefined, laborCostItem.conversion);
+        expect(laborCostItem.unitCost).toBe(laborCostItem.rate * laborCostItem.conversionAdjusted);
+        expect(laborCostItem.total).toBe(laborItem.takeoffQuantityAdjusted * laborCostItem.unitCost);
+        expect(laborCostItem.calculationIsConsistent).toBe(true);
+       
+
+        laborCostItem.conversionAdjusted += 3;
+        laborItem.recalcOnFieldChange(fnConversionAdj, undefined, laborCostItem.conversion);
+        expect(laborCostItem.unitCost).toBe(laborCostItem.rate * laborCostItem.conversionAdjusted);
+        expect(laborCostItem.total).toBe(laborItem.takeoffQuantityAdjusted * laborCostItem.unitCost);
+        expect(laborCostItem.calculationIsConsistent).toBe(true);
+
+
+        // test changing quantity
+        laborCostItem.quantity += 27;
+        laborItem.recalcOnFieldChange(fnQuantity, undefined, laborCostItem.quantity);
+        expect(laborCostItem.conversion).toBe(laborCostItem.quantity * laborItem.takeoffQuantityAdjusted);
+        expect(laborCostItem.unitCost).toBe(laborItem.takeoffQuantityAdjusted * laborCostItem.unitCost);
+        expect(laborCostItem.calculationIsConsistent).toBe(true);
+
+        // test changing unitCost
+        laborCostItem.unitCost += 10;
+        laborItem.recalcOnFieldChange(fnUnitCost, undefined, laborCostItem.unitCost);
+        expect(laborCostItem.unitCost).toBe(laborCostItem.rate * laborCostItem.conversionAdjusted);
+        expect(laborCostItem.calculationIsConsistent).toBe(true);
+        */
     });
 
     
@@ -601,18 +664,18 @@ describe('EstimateItem', () => {
 
         item.takeoffQuantityMultiplier = 0;
         item.takeoffQuantity = 0;
-        item.forceTakeoffQuantityToOne("test");
+        item.forceTakeoffQuantityToOne();
         expect(item.takeoffQuantity).toBeTruthy();
 
         item.takeoffQuantityMultiplier = undefined;
         item.takeoffQuantity = 0;
-        item.forceTakeoffQuantityToOne("test");
+        item.forceTakeoffQuantityToOne();
         expect(item.takeoffQuantity).toBeTruthy();
 
-        item.estimate = undefined;
-        item.takeoffQuantity = 0;
-        item.forceTakeoffQuantityToOne("test");
-         expect(item.takeoffQuantity).toBe(0);
+        // item.estimate = undefined;
+        // item.takeoffQuantity = 0;
+        // item.forceTakeoffQuantityToOne();
+        //  expect(item.takeoffQuantity).toBe(0);
 
     });    
 

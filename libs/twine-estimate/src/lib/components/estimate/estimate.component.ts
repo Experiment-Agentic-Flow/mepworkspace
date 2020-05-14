@@ -31,7 +31,7 @@ import { ViewState } from "./spreadsheet/view/ViewState";
 import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
-import { EstimateItemColumn } from "../../models/estimate-model";
+//import { EstimateItemColumn } from "../../models/estimate-model";
 import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
@@ -59,8 +59,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   private viewIdSep = ".";
   public transition: Transition;
-  
-  estimateviews: EstimateView[] = [
+
+  estimateViews: EstimateView[] = [
     // new EstimateView(Views.TakeOffView, 'Takeoff'),
     // new EstimateView(Views.LaborView, 'Labor'),
     // new EstimateView(Views.AllDetailsView, 'Unit Prices'),
@@ -78,7 +78,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
   @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
   @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
-
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -134,6 +133,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   initialize() {
     //added below line since the method gets called in two more places and records get inserted which leads to multiple entries of same record.
     this.estimateviews = [];
+    // TODO: Give views by sections like TWINE/User/etc
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
@@ -143,10 +143,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
         viewId = vi.type.toString() + this.viewIdSep + vi.name;
 
       let estimateview = new EstimateView(viewId, vi.name);
+      // TODO: Pick takeoff view if user doesn't have default one
       if (vi.key == ViewInfoKeys.ItemTakeoff)
         this.selectedEstimateView = viewId;
 
-      this.estimateviews.push(estimateview);
+      this.estimateViews.push(estimateview);
     });
 
     // simulate user change of the view
@@ -371,7 +372,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   changeView(value) {
     this.selectedEstimateView = value;
     if (value) {
-      let view = this.estimateviews.firstOrDefault(ev => ev.viewId == value);
+      let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
       let parts = view.viewId.split(this.viewIdSep);
       let type: ViewInfoType = ViewInfoType.TrimbleSupplied;
       if (parts.length > 1)
