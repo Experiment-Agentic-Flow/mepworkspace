@@ -53,3 +53,14 @@
   font-weight: 600;
   color: #5E5E5E;
 }
+
+
+.focus-button {
+  color: #6A6976;
+}
+.focus-button:focus {
+  color: #07599B;
+}
+.focus-button:hover {
+  color: #07599B;
+}
