@@ -65,11 +65,18 @@
           <span style="font-weight: 700; cursor:default;">{{ t('totalViews') }}: {{visibleItems?.length}} </span>
         </div>
 
-        <div class="row pl-3 mt-2">TODO: Add search field here</div>
+        <!-- Just the look for now -->
+        <div class="dropdown-list-li">
+          <div class="row align-items-center mt-1 mb-1 section-title" style="font-style: italic; color: #8C8B96; cursor: default"
+            [style.font-size]="itemFontSize">
+            <i [ngClass]="'ticons ticons-search'" style="position: relative; font-size: 24px;"></i>
+            <span>{{t('search')}}</span>
+          </div>
+        </div>
         
-        <div id="takeoff-list" tabindex="-1" class="dropdown-list-li">
+        <div id="takeoff-list" class="dropdown-list-li">
           <div class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
-            [style.font-size]="itemFontSize" [title]="takeoffItem.text" href="javascript:void(0)"
+            [style.font-size]="itemFontSize" [title]="takeoffItem.text"
             (click)="itemClicked(takeoffItem)" (keyup)="onTabSelectItem($event, takeoffItem)" (keypress)="onKeyPress($event)">
             <i [ngClass]="'ticons ticons-view_column'" style="position: relative; font-size: 24px;"></i>
             <span>{{takeoffItem.text}}</span>
