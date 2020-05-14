@@ -96,6 +96,7 @@ describe('Product Selector', () => {
     });
 
     it('Test should check if "Diameter" dropdown is displayed', async () => {
+      await browser.driver.sleep(5 * sleepTime);
       const diameterDropdown = page.getDropDowns().get(2);
       await browserWaitHelper.verifyElementVisibility(diameterDropdown);
     });
@@ -166,6 +167,7 @@ describe('Product Selector', () => {
     });
 
     it('Test should check if translate for "Diameter" placeholder is correct', async () => {
+      browser.driver.sleep(sleepTime * 5);
       expect(await page.getPlaceholderText(3)).toEqual('Search/select');
     });
 
@@ -439,6 +441,7 @@ describe('Product Selector', () => {
     });
 
     it('Test if Diameter is empty', async () => {
+      await browser.driver.sleep(5 * sleepTime);
       const diameterSelectBox = page.getTexteditorInputs().get(3);
       await diameterSelectBox.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
