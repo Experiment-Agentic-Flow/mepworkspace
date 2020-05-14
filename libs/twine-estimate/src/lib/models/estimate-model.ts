@@ -4,7 +4,8 @@ import { ItemDto } from "@hcworkspace/twine-persist";
 import { ElementRef } from "@angular/core";
 import { TextInputLogic } from "@hcworkspace/twine-libraries";
 import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/twine-persist";
-import { EstimateItem as EstimateItem } from "../components/estimate/spreadsheet/data/EstimateItem";
+import { EstimateItem  } from "../components/estimate/spreadsheet/data/EstimateItem";
+import { CostItem  } from "../components/estimate/spreadsheet/data/CostItem";
 import { Guid } from "../components/estimate/spreadsheet/util/guid";
 import { DataType } from "../components/estimate/spreadsheet/field/DataType";
 
@@ -99,7 +100,22 @@ export class AddEstimateTakeOffItem extends ItemDto {
     let costLibraryItemId = this.id;
     let estimateItem = new EstimateItem(estimateId, Guid.createAsString());
     
-    estimateItem.fromDto(this);
+      estimateItem.fromDto(this);
+      
+      EstimateItem.initializeCalculationValues(estimateItem);
+
+    // The cost fields column from the db are not fully populated and calculated.  Do that now  
+      estimateItem.totalUnitCost = 0;
+      estimateItem.total = 0;
+      if (estimateItem.costs) {
+        Object.keys(estimateItem.costs).forEach(costTypeCode => {
+            let cost = estimateItem.costs[costTypeCode];
+            CostItem.initializeCalculationValues(cost, estimateItem.takeoffQuantityAdjusted);
+            estimateItem.totalUnitCost += cost.unitCostAdjusted;
+            estimateItem.total += cost.totalAdjusted;          
+        });
+      }
+
     // estimateItem.fromDto cleared out the estimate, so fix
     estimateItem.estimateId = estimateId;
 
@@ -238,7 +254,7 @@ export class AddEstimateTakeOffItem extends ItemDto {
   //
   //  this class will be replaced by the more generic existing classes in pre-mep/spreadsheet/view and pre-mep/spreadsheet/field
   //
-
+/*
 export class EstimateItemColumn {
   headerName: string;
   binding: string;
@@ -304,6 +320,7 @@ export class EstimateItemColumn {
       this.dataType = column.dataType;
   }
 }
+*/
 /*
 export class InsertEstimateItemColumn extends EstimateItemColumn {
   constructor(init?: Partial<InsertEstimateItemColumn>, isAdded = false) {
@@ -328,7 +345,7 @@ export class InsertColumnCategory {
   focused: boolean = false;
 }
 */
-
+/*
 export class EstimateItemColumnFooter {
   constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) { }
 }
@@ -344,7 +361,7 @@ export function uuidv4() {
     return v.toString(16);
   });
 }
-
+*/
 
 // DVR==================================================================
 //
@@ -367,11 +384,12 @@ export class EstimateView {
     this.viewName = _viewName;
   }
 }
-
+/*
 export class KnownCategory {
   static visibleColumns(): { title: string, icon: string } { return { title: 'Default Columns', icon: 'ticons ticons-view_column' } };
   static wbsType(): { title: string, icon: string } { return { title: 'Work Breakdown Structures(WBS)', icon: 'ticons ticons-wbs_type' } };
 }
+*/
 
 export class AddEstimateItemUserAppData implements EstimateTakeOffItemsPickWindow {
   constructor(init?: Partial<AddEstimateItemUserAppData>) {
