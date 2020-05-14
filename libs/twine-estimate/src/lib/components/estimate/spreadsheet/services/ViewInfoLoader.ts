@@ -23,11 +23,11 @@ export class ViewInfoLoader {
     private settingsSection = "Views";
     private settingsKey = "UserViews";
 
-    constructor(private userSettingsService: SettingsServiceFacade) {
+    constructor(private settingsServiceFacade: SettingsServiceFacade) {
         //OTM private _viewInfoServiceClient: ViewInfoServiceClient,
         //public location: Location) {
         
-        let views = userSettingsService.getUserSetting(this.settingsSection, this.settingsKey);
+        let views = this.settingsServiceFacade.getUserSetting(this.settingsSection, this.settingsKey);
         if (!views)
             views = [];
 
@@ -93,7 +93,7 @@ export class ViewInfoLoader {
         // TEMP: update is add if not found
         this._userDefinedViews.push(viewInfo);
 
-        this.userSettingsService.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
 
     // TODO: this need to talk to the service
@@ -107,7 +107,7 @@ export class ViewInfoLoader {
             this._userDefinedViews.remove(found);
         }
 
-        this.userSettingsService.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
 
     // TODO: this need to talk to the service
@@ -120,7 +120,7 @@ export class ViewInfoLoader {
             this._userDefinedViews.push(found);
         }
 
-        this.userSettingsService.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
  }
 
