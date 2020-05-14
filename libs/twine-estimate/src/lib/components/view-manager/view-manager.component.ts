@@ -1,16 +1,21 @@
 import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, } from '@angular/core';
-import { BsBaseItem, BaseDropdown, DropdownItem } from '../BaseDropdown';
+import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
-import { MoreKeys } from '../MoreMenuComponent';
+import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
+import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
+import { EstimateView } from "../../models/estimate-model";
 
-// TODO: Rename as view-manager component and move it to twine-estimate
 @Component({
-  selector: 'hcworkspace-bscomponent-combobox',
-  templateUrl: './bscomponent-combobox.component.html',
-  styleUrls: ['./bscomponent-combobox.component.scss', '../BaseDropdown.css', '../BsComboBoxComponent.css']
+  selector: 'view-manager',
+  templateUrl: './view-manager.component.html',
+  styleUrls: [
+    './view-manager.component.scss', 
+    '../../../../../twine-libraries/src/lib/common/BaseDropdown.css', 
+    '../../../../../twine-libraries/src/lib/common/BsComboBoxComponent.css'
+  ]
 })
-export class BscomponentComboboxComponent extends BaseDropdown {
+export class ViewManagerComponent extends BaseDropdown {
   // Need true for valid itemTemplate
   @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
 
@@ -37,7 +42,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   moreMenuItems: DropdownItem[] = [];
   @Output() menuClicked = new EventEmitter<string>();
   // Result for view managed (dupilcate/delete/etc from EC)
-  @Input() set viewManaged(value: [string, any]) {
+  @Input() set viewManaged(value: [string, EstimateView]) {
     if (value)
     switch (value[0]) {
       case MoreKeys.Duplicate:
@@ -109,23 +114,21 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     this.iconClass = 'combo-icon';
     // May not needed for view-manager
     this.useTemplate = this.itemTemplate != undefined;
-    //DW: TEST
-    //this.hasError = !this.selectedItem
 
     let menuItem = new DropdownItem(this.myTl('save'));
-    menuItem.key = 'save';
+    menuItem.key = ViewInfoKeys.Save;
     this.moreMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl('saveAs'));
-    menuItem.key = 'saveAs';
+    menuItem.key = ViewInfoKeys.SaveAs;
     this.moreMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl('default'));
-    menuItem.key = 'default';
+    menuItem.key = ViewInfoKeys.Default;
     this.moreMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl('rename'));
-    menuItem.key = 'rename';
+    menuItem.key = ViewInfoKeys.Rename;
     this.moreMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl('duplicate'));
@@ -156,7 +159,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       );
 
       let section = new ViewSection();
-      section.viewType = "TrimbleSupplied";
+      section.viewType = ViewInfoType.TrimbleSupplied;
       section.title = this.myTl('twineViews');
       this.viewSections.push(section);
 
@@ -192,7 +195,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     let section = this.viewSections.find(s => s.viewType == "User");
     if (!section) {
       section = new ViewSection();
-      section.viewType = "User";
+      section.viewType = ViewInfoType.User;
       section.title = this.myTl('userDefinedViews');
       this.viewSections.push(section);
     }
@@ -332,8 +335,8 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   onClickMcv() {
     const ul = document.getElementById('mcv-moreList');
     if (!ul.classList.contains('show')) {
-      this.findMenu('save').visible = this.findMenu('saveAs').visible = this.edited;
-      this.findMenu('rename').visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
+      this.findMenu(ViewInfoKeys.Save).visible = this.findMenu(ViewInfoKeys.SaveAs).visible = this.edited;
+      this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
       ul.classList.add('show');
     } else {
       ul.classList.remove('show');
@@ -350,7 +353,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
 }
 
 class ViewSection {
-  viewType: string;
+  viewType: ViewInfoType;
   title: string;
   items: any[] = [];
   isExpanded = false;

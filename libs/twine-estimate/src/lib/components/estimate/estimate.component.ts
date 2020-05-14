@@ -59,11 +59,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private viewIdSep = ".";
   public transition: Transition;
 
-  estimateViews: EstimateView[] = [
-    // new EstimateView(Views.TakeOffView, 'Takeoff'),
-    // new EstimateView(Views.LaborView, 'Labor'),
-    // new EstimateView(Views.AllDetailsView, 'Unit Prices'),
-  ];
+  estimateViews: EstimateView[] = [];
   selectedEstimateView: string;
   //takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
@@ -797,13 +793,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
       case MoreKeys.Delete:
         console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
         break;
-      case 'save':
+      case ViewInfoKeys.Save:
         console.log(`TODO: Save current view ${this.selectedEstimateView}`)
         break;
-      case 'saveAs':
+      case ViewInfoKeys.SaveAs:
         console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
         break;
-      case 'Rename':
+      case ViewInfoKeys.Rename:
         console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
         break;
     }
