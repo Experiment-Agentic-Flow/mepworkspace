@@ -59,8 +59,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   private viewIdSep = ".";
   public transition: Transition;
-
-  estimateViews: EstimateView[] = [
+  
+  estimateviews: EstimateView[] = [
     // new EstimateView(Views.TakeOffView, 'Takeoff'),
     // new EstimateView(Views.LaborView, 'Labor'),
     // new EstimateView(Views.AllDetailsView, 'Unit Prices'),
@@ -78,6 +78,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
   @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
   @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
+
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -110,10 +111,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     //this.initialize()
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      //MEPTW-1781 -added to refresh the grid whenever the language gets changed
       this.getEstimateData();
       this.initialize();
       this.initializeMenuItems();
-      this.viewStatePreMep.refreshGrid();
     });
 
     this.translation.events$
@@ -133,7 +134,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   initialize() {
     //added below line since the method gets called in two more places and records get inserted which leads to multiple entries of same record.
     this.estimateviews = [];
-    // TODO: Give views by sections like TWINE/User/etc
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
@@ -143,11 +143,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
         viewId = vi.type.toString() + this.viewIdSep + vi.name;
 
       let estimateview = new EstimateView(viewId, vi.name);
-      // TODO: Pick takeoff view if user doesn't have default one
+       // TODO: Pick takeoff view if user doesn't have default one
       if (vi.key == ViewInfoKeys.ItemTakeoff)
         this.selectedEstimateView = viewId;
 
-      this.estimateViews.push(estimateview);
+      this.estimateviews.push(estimateview);
     });
 
     // simulate user change of the view
@@ -156,7 +156,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-   
+   //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
     this.getEstimateData();
     this.appconfigFacade.setNavMenuExpand(false);
   }
@@ -372,7 +372,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   changeView(value) {
     this.selectedEstimateView = value;
     if (value) {
-      let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
+      let view = this.estimateviews.firstOrDefault(ev => ev.viewId == value);
       let parts = view.viewId.split(this.viewIdSep);
       let type: ViewInfoType = ViewInfoType.TrimbleSupplied;
       if (parts.length > 1)
@@ -438,6 +438,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
       //Dont remove commented below. Need for future use.
+      //Commented the below line and added next line to prevent add Estimate component from loading before clicking Add estimate button.
       //this.estimateAddItem.initialize();
       this.showAddItemScreen = true;
       this.estimateAddItemPopup.show();

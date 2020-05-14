@@ -120,9 +120,9 @@ export class EstimateFieldsLoader {
                             if (fieldDisplayName != "") {
                                 let fieldName = FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.fieldName, DataType.String);
                                 if(!fieldName.toString().startsWith("wbsItemsByCode.")){
-                                    fieldDisplayName=fieldDisplayName.toString().split(" ").join("_").toLocaleLowerCase();
-                                    //console.log("estimates.views.fieldDisplayNames." + fieldDisplayName);
-                                    fieldDisplayName=translation.translate("estimates.views.fieldDisplayNames." + fieldDisplayName);
+                                    //generating translation key from the field display name and Passing translation string as Field display name for ticket - MEPTW-1781                                    
+                                    let transLocoKey=fieldDisplayName.toString().split(" ").join("_").toLocaleLowerCase();
+                                    fieldDisplayName=translation.translate("estimates.estimateGrid.fieldDisplayNames." + transLocoKey);
                                 }
                                 let field = new FieldInfo(fieldName.toString(), fieldDisplayName.toString(), ifield.dataType, ifield.align, ifield.width, ifield.format);
                                 fields.push(field);

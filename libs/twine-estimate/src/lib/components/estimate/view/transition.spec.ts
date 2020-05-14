@@ -15,14 +15,38 @@ import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
 import { EstimateItem, EstimateItemGroupRow } from '../spreadsheet/data/EstimateItem';
 import { Estimate } from "../spreadsheet/data/Estimate";
 import { Transition } from "./transition";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { of } from "rxjs";
+import { async, TestBed } from "@angular/core/testing";
+import { RouterTestingModule } from "@angular/router/testing";
 
 
 describe('transition', () => {
     let estimate: Estimate;
     let transition: Transition;
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() { },
+      getActiveLang() {
+          return '';
+      },
+      config: {
+          availableLangs: ['ro-ro'],
+          defaultLang: 'ro-ro',
+          reRenderOnLangChange: false
+      },
+      langChanges$: of(),
+      events$: of()
+  };
+  beforeEach(async(() => {
+      TestBed.configureTestingModule({
+          imports: [RouterTestingModule, TranslocoTestingModule],
+          providers: [
+              { provide: TranslocoService, useFactory: () => translocoServiceStub }
+          ]
+      }).compileComponents();
+  }));
     beforeEach(() => {
-        let trans:TranslocoService;
+        let trans:TranslocoService= TestBed.get(TranslocoService);
         let vil = new ViewInfoLoader(trans);
         let el = new EstimateLoader(undefined, undefined, undefined);
         transition = new Transition(new ViewStatePreMep(vil), el,trans, vil);
