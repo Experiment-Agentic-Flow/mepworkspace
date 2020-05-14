@@ -214,9 +214,9 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
   });
   
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  // it('should create', () => {
+  //   expect(component).toBeTruthy();
+  // });
 
   // it('should hide popup', () => {
   //   component.estimateAddItemPopup = undefined;
