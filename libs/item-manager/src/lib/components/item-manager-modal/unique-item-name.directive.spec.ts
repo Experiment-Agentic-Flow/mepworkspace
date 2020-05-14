@@ -6,7 +6,7 @@ describe('UniqueItemNameDirective', () => {
     const subject = new UniqueItemNameDirective();
     expect(subject).toBeTruthy();
   });
-  
+
   describe('validate', () => {
     it('should pass validation is the current item name is the same as the original item name', () =>{
       const subject = new UniqueItemNameDirective();

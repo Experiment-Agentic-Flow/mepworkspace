@@ -21,14 +21,13 @@ export class UniqueItemNameDirective implements AsyncValidator {
   constructor() { }
 
   validate(control: AbstractControl) {
-    if(control.value === this.originalItemName) return of(null);
+    if (control.value === this.originalItemName || !this.sourceList$) {
+        return of(null);
+    }
     return this.sourceList$.pipe(
         take(1),
-        map(list => {
-          console.log(list.filter(item => item.name === control.value));
-          return list.filter(item => item.name === control.value).length > 0;
-        }),
-        map((doesExist) => doesExist ? { duplicateName: true } : null),
+        map(list => list.filter(item => item.name === control.value).length > 0),
+        map((doesExist: boolean) => doesExist ? { duplicateName: true } : null),
         catchError(() => null)
     );
   }

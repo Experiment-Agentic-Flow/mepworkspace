@@ -104,23 +104,16 @@ export class ItemManagerEffects {
 
   addTakeoffList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.addTakeoffList),
-      withLatestFrom(this.itemManagerFacade.takeoffLists$, this.regionService.region$),
-      concatMap(([action, takeoffLists, region]) => {
-          const exists = takeoffLists.filter( t => t.name === action.payload).length;
-          return exists ?
-              //of(ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.duplicateTakeofflistError'))) :
-              of(ItemManagerActions.addTakeoffListFailed('itemManager.duplicateTakeofflistError')) :
-              this.itemManagerService.saveTakeoffList(action.payload, region).pipe(
-                 concatMap(res => [
-                   ItemManagerActions.addTakeoffListSuccess(res),
-                   ItemManagerActions.setSelectedItem(res.id)
-               ])
-           )
-      }),
-      catchError(x => {
+      withLatestFrom(this.regionService.region$),
+      concatMap(([action, region]) => this.itemManagerService.saveTakeoffList(action.payload, region)),
+      switchMap(res => [
+          ItemManagerActions.addTakeoffListSuccess(res),
+          ItemManagerActions.setSelectedItem(res.id)
+      ]),
+      catchError(_ => {
          return of(
-           ItemManagerActions.addTakeoffListFailed(x)
+           ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
          );
-       }),
+       })
   ));
 }
