@@ -132,9 +132,9 @@ export class GridRowManagerService<T extends { id: string }> {
       this.setDataSource(data);
     }
 
-    this.setupAutoAddStream();
-    this.setupAutoEditStream();
-    this.setupFinishedEditingStream();
+    this.setupNewRowAutoAddStream();
+    this.setupNewRowAutoEditStream();
+    this.setupNewRowFinishedEditingStream();
     this.setupDatasourceUpdateStream();
 
     this.initalized$.next(true);
@@ -293,6 +293,9 @@ export class GridRowManagerService<T extends { id: string }> {
     }
     else {
       this.updatedRow.next(this.gridItems[updateIndex]);
+
+      // In some instances the last edited cell will not keep focus after editing is complete. Focus always.
+      this.dataGrid.instance.focus(this.dataGrid.instance.getCellElement(this.editingRowIndex, this.cellEditDataField));
     }
   }
 
@@ -323,19 +326,14 @@ export class GridRowManagerService<T extends { id: string }> {
       this.gridItems.pop()
     }
 
-    // Editing a new row using the tab key to move between cells will when valid, create another new row. 
-    // The below is to start edit of that subsequent new row when the user presses enter.
+    // Editing a new row using the tab key to move between cells will, when the row is valid, create another new row in preperation for the user to continue input.
+    // The below is to put that subsequent new row into edit mode when the user presses the enter key, signifying the end of the current row edit has occured.
     if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
       this.addRowTrigger = 'Enter';
-    }
-
-    // Editing a new row using the tab key to move between cells will when valid, create another new row. 
-    // The below is to start edit of that subsequent new row when the user presses enter.
-    if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
-      const lastEditedIndex = this.editingRowIndex; // Grab the editing index as it stands, it would be -1 at the point of evaluation.
-      setTimeout(() => { // Delay to allow cell edit to finish.
-        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex - 1 : this.newRowModel.rowIndex + 1;
-        if (lastEditedIndex === adjacentRowIndex) {
+      const lastEditedIndex = this.editingRowIndex; // Grab the editing index as it stands before the edit completes, else it would be -1 at the point of evaluation below.
+      setTimeout(() => { // Delay to allow the cell edit to finish.
+        const adjacentToNewRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex - 1 : this.newRowModel.rowIndex + 1;
+        if (lastEditedIndex === adjacentToNewRowIndex) {
           this.focusCell(this.newRowModel.rowIndex, 0);
           setTimeout(() => this.editCell(this.newRowModel.rowIndex, 0), 10); // Delay to allow focus to finish.
         }
@@ -376,7 +374,7 @@ export class GridRowManagerService<T extends { id: string }> {
    * As we don't have a specific action for this we are assuming that if the user stops editing and does not edit again within a 1/4 second 
    * that they have finished.
   */
-  private setupFinishedEditingStream() {
+  private setupNewRowFinishedEditingStream() {
     this.newRowEditing.pipe(
       takeWhile(_ => this.isAlive && !this.config.autoAddNewRow),
       switchMap(cellEdit => !cellEdit.isEditing ? timer(250).pipe(take(1), mapTo(true)) : of(false)),
@@ -394,7 +392,7 @@ export class GridRowManagerService<T extends { id: string }> {
    * Automatically adds another new row after the current new row has been emitted.
    * The new row will be scrolled into view.
   */
-  private setupAutoAddStream() {
+  private setupNewRowAutoAddStream() {
     this.addedRow.asObservable().pipe(
       takeWhile(() => this.isAlive && this.config.autoAddNewRow),
       map(() => this.lastKeyPress === 'Enter'),
@@ -412,10 +410,10 @@ export class GridRowManagerService<T extends { id: string }> {
   /**
    * Automatically puts a newly added row into edit mode unless configured otherwsie.
   */
-  private setupAutoEditStream() {
+  private setupNewRowAutoEditStream() {
     this.dataGrid.onContentReady.pipe(
       takeWhile(() => this.isAlive),
-      filter(_ => this.newRowModel.key && this.newRowModel.isAutoEditRequired),
+      filter(_ => (this.newRowModel.key && this.newRowModel.isAutoEditRequired)),
       debounceTime(200), // Delay to make sure the previous edit has completed before editing again and also filter many requests.
     )
       .subscribe(() => {

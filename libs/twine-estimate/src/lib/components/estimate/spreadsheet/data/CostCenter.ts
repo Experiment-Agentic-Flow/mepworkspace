@@ -288,8 +288,9 @@ export class CostCenter extends CostCenterBase implements FieldValueRec {
     //    }
     //}
 
-    public recalcOnFieldChange(fieldNameChanged: string): void {
+    public recalcOnFieldChange(fieldNameChanged: string): object {
         // nothing to do
+        return {};
     }
 
     // satisfy IFieldValueRec

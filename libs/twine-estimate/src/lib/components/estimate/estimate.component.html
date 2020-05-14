@@ -1,12 +1,13 @@
 <div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
   <div class="col row-header h-100">
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
-      <div class="col-auto dropdown ml-4" style="width:200px;">
-        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews"
-          (onItem)="changeView($event)" [selectedValue]="selectedEstimateView" height="43px" width="100%"
-          menuWidth="180%" menuHeight="370px" [keyPath]="'viewId'" [textPath]="'viewName'" fontIcon="true"
-          fontSize="12px" itemFontSize="14px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
-          isCssNoBorder="true">
+      <!-- Button is 2/3 of menu width -->
+      <div class="col-auto dropdown ml-4" style="width:240px;">
+        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateViews"
+          (onItem)="changeView($event)" [selectedValue]="selectedEstimateView" height="48px" width="100%"
+          menuWidth="360px" menuHeight="410px" [keyPath]="'viewId'" [textPath]="'viewName'" fontIcon="true"
+          fontSize="14px" itemFontSize="14px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
+          isCssNoBorder="true" [edited]="viewStatePreMep.getViewInfo().changedByUser">
         </hcworkspace-bscomponent-combobox>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">

@@ -170,6 +170,10 @@ export class EstimateDataSource {
                         let wbsItem = estimate.wbsItems.getById(wbsItemId);
                         if (wbsItem) {
                             item.wbsItems.add(wbsItem);
+                            while (wbsItem.parentWbsItem) {
+                                item.wbsItems.add(wbsItem.parentWbsItem);
+                                wbsItem = wbsItem.parentWbsItem;
+                            }
                         }
                     }
                 }
@@ -306,12 +310,22 @@ export class EstimateDataSource {
                 } 
 
                 if (item.workBreakDownIds) {
+
+                    // copy in all the unassigned.  Many will get overwritten
+                    estimate.wbsTypes.forEach(wt => {
+                        item.wbsItems.add(wt.unassignedWbsItem);
+                    });
+
                     // wire up correctly
                     Object.keys(item.workBreakDownIds).forEach(wbsTypeCode => {
                         let wbsItemId = item.workBreakDownIds[wbsTypeCode];
                         let wbsItem = estimate.wbsItems.getById(wbsItemId);
                         if (wbsItem) {
                             item.wbsItems.add(wbsItem);
+                            while (wbsItem.parentWbsItem) {
+                                item.wbsItems.add(wbsItem.parentWbsItem);
+                                wbsItem = wbsItem.parentWbsItem;
+                            }
                         }
                     });
                 }
