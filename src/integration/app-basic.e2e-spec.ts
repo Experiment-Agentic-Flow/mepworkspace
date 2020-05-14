@@ -31,9 +31,11 @@ describe('Product Selector', () => {
     const browserWaitHelper = new BrowserWaitHelper();
 
     beforeEach(async () => {
+      await browser.waitForAngularEnabled(true);
       await page.navigateTo(accessToken);
-      await browser.waitForAngular();
-      await browser.driver.sleep(sleepTime);
+      await browser.waitForAngularEnabled(false);
+
+      await browser.driver.sleep(sleepTime * 20);
     });
 
     it('Test should check if page is running', () => {
@@ -440,9 +442,9 @@ describe('Product Selector', () => {
       );
     });
 
-    it('Test if Diameter is empty', async () => {
-      await browser.driver.sleep(5 * sleepTime);
+    fit('Test if Diameter is empty', async () => {
       const diameterSelectBox = page.getTexteditorInputs().get(3);
+      await browserWaitHelper.waitForElementToBeClickable(diameterSelectBox);
       await diameterSelectBox.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
 
