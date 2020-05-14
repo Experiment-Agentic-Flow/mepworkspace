@@ -613,5 +613,8 @@
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",
     "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
   }
 }
