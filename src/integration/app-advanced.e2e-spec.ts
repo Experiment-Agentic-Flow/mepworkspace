@@ -634,7 +634,7 @@ describe('Product Selector Advanced - valve category', async () => {
     expect(
       await page
         .getPropertiesFromGridContainer()
-        .get(6)
+        .get(24)
         .getText()
     ).toEqual(
       await page
@@ -965,9 +965,9 @@ describe('Product Selector Advanced - pump category', async () => {
       .manage()
       .window()
       .maximize();
-    await browser.waitForAngularEnabled(true);
+
     await page.navigateTo(accessToken, 'pump');
-    await browser.waitForAngularEnabled(false);
+    await browser.waitForAngular();
 
     await browser.driver.sleep(sleepTime * 20);
   });
@@ -1108,7 +1108,7 @@ describe('Product Selector Advanced - pump category', async () => {
     );
   });
 
-  fit('Test if Specification from available area matches the one from the detail area - pumps', async () => {
+  it('Test if Specification from available area matches the one from the detail area - pumps', async () => {
     const fisrtGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
@@ -1135,7 +1135,7 @@ describe('Product Selector Advanced - pump category', async () => {
     await fisrtGridElement.click();
     const text1 = await page
       .getPropertiesFromGridContainer()
-      .get(8)
+      .get(26)
       .getText();
     await browser.driver.sleep(sleepTime * 20);
     const text2 = await page
