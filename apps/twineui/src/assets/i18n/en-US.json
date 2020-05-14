@@ -430,6 +430,19 @@
         "unitPrices": "Unit Prices",
         "other": "Other"
       },
+      
+      "footerText":{
+        "totals_for_this_view":"Totals for this View"
+      },
+      "allDetailsColumns": {},
+      "laborColumns": {},
+      "materialsColumns": {},
+      "equipmentColumns": {},
+      "subcontractorColumns": {},
+      "incompleteTakeoffColumns": {},
+      "unitPricesColumns": {}
+    },
+    "estimateGrid":{
       "fieldDisplayNames": {
         "uniformat:_uniformat_3_code":"UniFormat: UnitFormat 3 Code",
         "id": "Id",
@@ -541,17 +554,7 @@
         "work_breakdown_structure_[1]:_level_5_code":"work_breakdown_structure_[1]:_level_5_code",
         "work_breakdown_structure_[1]:_level_6_code":"work_breakdown_structure_[1]:_level_6_code",
         "work_breakdown_structure_[1]:_level_7_code":"work_breakdown_structure_[1]:_level_7_code"
-      },
-      "footerText":{
-        "totals_for_this_view":"Totals for this View"
-      },
-      "allDetailsColumns": {},
-      "laborColumns": {},
-      "materialsColumns": {},
-      "equipmentColumns": {},
-      "subcontractorColumns": {},
-      "incompleteTakeoffColumns": {},
-      "unitPricesColumns": {}
+      }
     },
     "contextMenu": {
       "insertColumnLeft": "Insert Column Left",
