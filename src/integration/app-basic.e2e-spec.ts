@@ -8,7 +8,7 @@ import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
 let page: AppPage;
 let accessToken: string;
-describe('Product Selector', () => {
+fdescribe('Product Selector', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
