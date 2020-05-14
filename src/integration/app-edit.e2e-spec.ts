@@ -21,9 +21,8 @@ const classAttribute = 'class';
 const sleepTime = 500;
 let accessToken: string;
 
-fdescribe('Product Selector Edit', () => {
+describe('Product Selector Edit', () => {
   beforeAll(async () => {
-    await browser.waitForAngularEnabled(true);
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
     accessToken = requestResponse.body.access_token;
@@ -128,7 +127,7 @@ fdescribe('Product Selector Edit', () => {
   });
 });
 
-fdescribe('Product Selector Edit - error handling', () => {
+describe('Product Selector Edit - error handling', () => {
   beforeAll(async () => {
     page = new AppPage();
     await browser.driver
