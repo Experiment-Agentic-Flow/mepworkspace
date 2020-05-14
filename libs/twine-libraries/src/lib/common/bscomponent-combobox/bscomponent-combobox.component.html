@@ -74,7 +74,7 @@
           </div>
         </div>
         
-        <div id="takeoff-list" class="dropdown-list-li">
+        <div id="takeoff-list" class="dropdown-list-li" *ngIf="takeoffItem">
           <div class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
             [style.font-size]="itemFontSize" [title]="takeoffItem.text"
             (click)="itemClicked(takeoffItem)" (keyup)="onTabSelectItem($event, takeoffItem)" (keypress)="onKeyPress($event)">

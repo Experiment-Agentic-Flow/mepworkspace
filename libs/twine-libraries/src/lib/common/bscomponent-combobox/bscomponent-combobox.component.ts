@@ -32,7 +32,9 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   // TODO: Plug in view manager logic to hide items
   // TODO: Add Save and Save As
   moreMenuItems: DropdownItem[] = [
-    new DropdownItem('Set As Default View'), new DropdownItem('Change View Name'), new DropdownItem('Duplicate View'), new DropdownItem('Delete View')
+    new DropdownItem('Save'), new DropdownItem('Save As'), 
+    new DropdownItem('Set As Default View'), new DropdownItem('Change View Name'), 
+    new DropdownItem('Duplicate View'), new DropdownItem('Delete View')
   ];
 
   @Output() focusout = new EventEmitter();
@@ -111,7 +113,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
 
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
-    //console.log("ngOnChanges", changes);
+    //console.log("VM.ngOnChanges", changes);
     if (changes.itemsSource && changes.itemsSource.currentValue) {
       this.items = BsBaseItem.sourceToItems(
         this.itemsSource,
@@ -157,7 +159,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     }
   }
 
-  ngAfterContentChecked() { }
+  // TODO: Add/rename/delete user view
 
   itemClicked(item: BsBaseItem) {
     this._selectedItem = item;
@@ -288,10 +290,16 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   onClickMcv() {
     const ul = document.getElementById('mcv-moreList');
     if (!ul.classList.contains('show')) {
+      this.moreMenuItems[0].visible = this.moreMenuItems[1].visible = this.edited;
+      this.moreMenuItems[3].visible = this.moreMenuItems[5].visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
       ul.classList.add('show');
     } else {
       ul.classList.remove('show');
     }
+    /*const item = new BsBaseItem('User2');
+    item.key = 'User.User2';
+    this.items.push(item);
+    this.viewSections[1].items.push(item);*/
   }
 
   private  _selectedSourceItem: any;

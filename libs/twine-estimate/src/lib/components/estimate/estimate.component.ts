@@ -134,6 +134,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.changeView(this.selectedEstimateView);
   }
 
+  // TODO: Add/rename/delete view pops up, requests and responds
+
   ngOnInit() {
     this.route.params
       .pipe(takeUntil(this.unsubscribe))
