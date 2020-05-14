@@ -602,7 +602,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      FieldPath.nameof<EstimateItem>("code"),
+      //FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -690,7 +690,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
 
-    //console.log(JSON.stringify(view.jsonAble()));
+    console.log(JSON.stringify(view));
     return view;
   }
 
