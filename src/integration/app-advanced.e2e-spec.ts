@@ -742,7 +742,7 @@ describe('Product Selector Advanced - valve category', async () => {
     }
   });
 
-  fit('Test if properties from third group in the detail area are correct', async () => {
+  it('Test if properties from third group in the detail area are correct', async () => {
     const beginIndex = 8;
     const endIndex = 11;
     const firstGridElement = page.getElementFromGridContainer().get(0);
@@ -760,7 +760,7 @@ describe('Product Selector Advanced - valve category', async () => {
     }
   });
 
-  fit('Test if properties from fourth group in the detail area are correct', async () => {
+  it('Test if properties from fourth group in the detail area are correct', async () => {
     const beginIndex = 11;
     const endIndex = 14;
     const firstGridElement = page.getElementFromGridContainer().get(3);
@@ -1250,7 +1250,7 @@ describe('Product Selector Advanced - pump category', async () => {
     }
   });
 
-  fit('Test if properties from fourth group in the detail area are correct', async () => {
+  it('Test if properties from fourth group in the detail area are correct', async () => {
     const beginIndex = 11;
     const endIndex = 17;
     const firstGridElement = page.getElementFromGridContainer().get(3);
