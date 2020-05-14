@@ -24,7 +24,7 @@ export class EstimateViewManager implements ViewRecManager {
     public fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     public recordTypeIdGetter: (dataItem: object) => string;
-    public fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => boolean;
+    public fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => object;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
     public totalingFieldNames: string[];
     public descriptionOrNameFieldName: string; 
@@ -42,14 +42,19 @@ export class EstimateViewManager implements ViewRecManager {
         return FieldPath.nameof<EstimatingEntity>("order");
     }
 
-    public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string): boolean {
+    public fieldWasChanged(entity: EstimatingEntity, fieldName: string, newValue: any, changeMethod: string): boolean {
+        let oldValue = entity.getFieldValue(fieldName);
+        entity.setFieldValue(fieldName, newValue);
+        
+        let changes = entity.recalcOnFieldChange(fieldName, oldValue, newValue);
+
         let resolved = FieldPath.resolveRecordAndPropertyPath(entity, fieldName);
 
         if (resolved) {
             entity = resolved.record;
             fieldName = resolved.fieldName;
             if (this.updateToEstimate)
-                this.updateToEstimate.updateItem(entity.typeId, entity, [fieldName], changeMethod);
+                this.updateToEstimate.updateItem(entity.typeId, entity, changes, changeMethod);
         }
         
         return resolved != undefined;

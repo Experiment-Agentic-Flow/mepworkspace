@@ -416,7 +416,9 @@
     "views": {
       "views": "nl - Views",
       "totalViews": "nl - Total Views",
-      "userDefinedViews": "nl - User-Defined Views"
+      "userDefinedViews": "nl - User-Defined Views",
+      "edited": "nl - EDITED",
+      "manageCurrentView": "nl - Manage Current View"
     }
   }
 }

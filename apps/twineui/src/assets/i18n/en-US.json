@@ -416,7 +416,9 @@
     "views": {
       "views": "Views",
       "totalViews": "Total Views",
-      "userDefinedViews": "User-Defined Views"
+      "userDefinedViews": "User-Defined Views",
+      "edited": "EDITED",
+      "manageCurrentView": "Manage Current View"
     }
   }
 }

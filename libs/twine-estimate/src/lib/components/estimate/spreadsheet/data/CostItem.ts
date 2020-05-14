@@ -220,6 +220,38 @@ export class CostItem extends CostItemBase {
         });
     }    
 
+    // this is handy for testing
+    clearCalculationValues() {
+        this.conversion = 0;
+        this.conversionAdjusted = 0;
+        this.rate = 0;
+        this.rateAdjusted = 0;
+        this.quantity = 0;
+        this.quantityAdjusted = 0;
+        this.unitCostAdjusted = 0;
+        this.totalAdjusted = 0;
+        this.grossTotal = 0;
+        this.grossUnitCost = 0;        
+    }
+
+    static initializeCalculationValues(costItem: CostItemBase, takeoffQuantityAdjusted?: number) {
+        if (costItem.conversion)
+            costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(costItem.conversion, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);        
+
+        if (takeoffQuantityAdjusted != undefined)
+            costItem.quantityAdjusted = costItem.conversionAdjusted * takeoffQuantityAdjusted;
+        
+        if (costItem.rate) {
+            costItem.rateAdjusted = CostItem.calculateAdjustedFromBase(costItem.rate, costItem.costAdjustment, costItem.costAdjustmentMethod);            
+            costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+        }
+
+        costItem.unitCostAdjusted = CostItem.calculateAdjustedFromBase(costItem.unitCost, costItem.costAdjustment, costItem.costAdjustmentMethod);        
+    
+        if (takeoffQuantityAdjusted != undefined)
+            costItem.totalAdjusted = costItem.unitCostAdjusted * takeoffQuantityAdjusted;
+    }
+
     get typeDisplayName(): string {
         return CostItem.typeDisplayName;
     }
@@ -300,39 +332,35 @@ export class CostItem extends CostItemBase {
         */
     }
 
-    recalcFromTakeoffQuantity(takeoffQuantityAdjusted: number, isGroupRow: boolean) {
-
+    public recalcFromTakeoffQuantity(takeoffQuantityAdjusted: number, isGroupRow: boolean): object {
+        let costItem = this.cloneForCalculation();
+    
         if (! isGroupRow) {
-            let unitCost = Undefined.toValue(this.unitCost, 0);
-            let unitCostAdjusted = Undefined.toValue(this.unitCostAdjusted, 0);
-            let conversion = Undefined.toValue(this.conversion, 0);
-            let conversionAdjusted = Undefined.toValue(this.conversionAdjusted, 0);
-
-            this.total = unitCost * takeoffQuantityAdjusted;
-            this.totalAdjusted = unitCostAdjusted * takeoffQuantityAdjusted;
-            this.quantity = conversion * takeoffQuantityAdjusted;
-            this.quantityAdjusted = conversionAdjusted * takeoffQuantityAdjusted;
+            costItem.total = costItem.unitCost * takeoffQuantityAdjusted;
+            costItem.totalAdjusted = costItem.unitCostAdjusted * takeoffQuantityAdjusted;
+            costItem.quantity = costItem.conversion * takeoffQuantityAdjusted;
+            costItem.quantityAdjusted = costItem.conversionAdjusted * takeoffQuantityAdjusted;
         } else { // group row are the inverse - the totals are locked down so we back-calc 
-            let total = Undefined.toValue(this.total, 0);
-            let totalAdjusted = Undefined.toValue(this.totalAdjusted, 0);
-            let quantity = Undefined.toValue(this.quantity, 0);
-            let quantityAdjusted = Undefined.toValue(this.quantityAdjusted, 0);
-
             if (takeoffQuantityAdjusted) {
-                this.unitCost = total / takeoffQuantityAdjusted;
-                this.unitCostAdjusted = totalAdjusted / takeoffQuantityAdjusted;
-                this.conversion = quantity / takeoffQuantityAdjusted;
-                this.conversionAdjusted = quantityAdjusted / takeoffQuantityAdjusted;
+                costItem.unitCost = costItem.total / takeoffQuantityAdjusted;
+                costItem.unitCostAdjusted = costItem.totalAdjusted / takeoffQuantityAdjusted;
+                costItem.conversion = costItem.quantity / takeoffQuantityAdjusted;
+                costItem.conversionAdjusted = costItem.quantityAdjusted / takeoffQuantityAdjusted;
             } else {
-                this.unitCost = 0;
-                this.unitCostAdjusted = 0;
-                this.conversion = 0;
-                this.conversionAdjusted = 0;
+                costItem.unitCost = 0;
+                costItem.unitCostAdjusted = 0;
+                costItem.conversion = 0;
+                costItem.conversionAdjusted = 0;
             }
         }
+
+        let changes = this.getChanges(costItem);
+        this.applyChanges(changes);        
+
+        return changes;
     }
 
-    recalcGroupRowOnFieldNameChange(estimateItem: EstimateItem, fieldName: string, changeMethod: string): boolean {
+   public  recalcGroupRowOnFieldNameChange(estimateItem: EstimateItem, fieldName: string, changeMethod: string): object {
 
         // TODO: this is the case where a user types directly into a heading row and we infer their intent to impact all items
         // in the section that this heading governs.  So if they type into teh Labor Total, we understand that they want 
@@ -340,7 +368,7 @@ export class CostItem extends CostItemBase {
         // when we retotal all those items, the Labor Total in that heading will add up to what they just typed in
 
 
-        return false;
+        return {};
     }
 
     public fieldChangeAllowed(fieldName: string): boolean {
@@ -377,7 +405,7 @@ export class CostItem extends CostItemBase {
         return true;
     }
 
-    recalcFromParentOnFieldChange(estimateItem: EstimateItem, fieldName: string, changeMethod: string, isGroupRow: boolean): boolean {
+    public recalcFromParentOnFieldChange(estimateItem: EstimateItem, fieldName: string, changeMethod: string, isGroupRow: boolean): object {
 
         if (isGroupRow)
             return this.recalcGroupRowOnFieldNameChange(estimateItem, fieldName, changeMethod);
@@ -385,9 +413,10 @@ export class CostItem extends CostItemBase {
         return this.recalcCostItemValueChange(estimateItem, fieldName, changeMethod);
     }
 
-    public recalcOnFieldChange(fieldNameChanged: string): void {
+    public recalcOnFieldChange(fieldNameChanged: string): object {
         // this is really meant for when the record is in a grid, which will likely not be the case for costItems
         // but maybe someday it will be
+        return {};
     }
 
     // // return a list of fields that this type of record has - this is mainly for view editing and also error message nomanclature
@@ -405,383 +434,412 @@ export class CostItem extends CostItemBase {
     // This code was copied over from the server and converted to TypeScript.  Aditionally, this code
     // presumes the field has already been changed and thus this method does not receive the new 
     // value to apply.  Also
-    public recalcCostItemValueChange(estimateItem: EstimateItem, fieldName: string, changeMethod: string): boolean {
+    public recalcCostItemValueChange(estimateItem: EstimateItem, fieldName: string, changeMethod: string): object {
         let takeoffQuantityAdjusted = Undefined.toValue(estimateItem.takeoffQuantityAdjusted, 0);
+        let costItem = this.cloneForCalculation();
 
-        //let costItem = this;
-        //let valueAfter;
-        //let valueBefore;
-        //let needTotalsPageRecalc = false;
+        try {
+            //let costItem = this;
+            //let valueAfter;
+            //let valueBefore;
+            //let needTotalsPageRecalc = false;
 
-        //if (fieldName == nameof<CostItem>("unit") || fieldName == nameof<CostItem>("code"))
-        //    value = Object.defaultIfUndefined<string>(value, "");
-        //else
-        //    value = Undefined.toValue(value, 0);
+            //if (fieldName == nameof<CostItem>("unit") || fieldName == nameof<CostItem>("code"))
+            //    value = Object.defaultIfUndefined<string>(value, "");
+            //else
+            //    value = Undefined.toValue(value, 0);
 
 
-        switch (fieldName) {
-            case CostItem.nameof("rate"):
-            {
-                //valueBefore = Undefined.toValue(this.rate, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
+            switch (fieldName) {
+                case CostItem.nameof("rate"):
+                    {
+                        //valueBefore = Undefined.toValue(this.rate, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
 
-                //this.rate = value;
-                this.rateAdjusted = this.calculateAdjustedCostFromBase(this.rate);
-                this.unitCost = this.rate * Undefined.toValue(this.conversionAdjusted, 0);
-                this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                this.total = takeoffQuantityAdjusted * this.unitCost;
-                this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
+                        //costItem.rate = value;
+                        costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                        costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
 
-                break;
+                        break;
+                    }
+
+                case CostItem.nameof("rateAdjusted"):
+                    {
+                        //valueBefore = Undefined.toValue(costItem.rateAdjusted, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.rateAdjusted = value;
+                        costItem.rate = costItem.calculateBaseCostFromAdjusted(costItem.rateAdjusted);
+                        costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        break;
+                    }
+
+                case CostItem.nameof("conversion"):
+                    {
+                        //valueBefore = Undefined.toValue(costItem.conversion, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.conversion = value;
+                        costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+                        costItem.quantity = takeoffQuantityAdjusted * costItem.conversion;
+                        costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                        if (costItem.rate != 0) {
+                            costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        }
+
+                        break;
+                    }
+
+                case CostItem.nameof("conversionAdjusted"):
+                    {
+                        //valueBefore = Undefined.toValue(costItem.conversionAdjusted, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.conversionAdjusted = value;
+                        costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                        costItem.quantity = takeoffQuantityAdjusted * costItem.conversion;
+                        costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                        if (costItem.rate != 0) {
+                            costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        }
+
+                        break;
+                    }
+
+                case CostItem.nameof("costAdjustment"):
+                    {
+                        //let costAdjustment = value;
+                        let costAdjustment = costItem.costAdjustment;
+
+                        // this should be handled elesewhere to prevent us from ever getting here
+                        if (costItem.costAdjustmentMethod == AdjustmentMethod.MarginPercent && costAdjustment >= 100)
+                            return undefined; //not allowed
+
+                        //valueBefore = Undefined.toValue(costItem.costAdjustment, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        costItem.costAdjustment = costAdjustment;
+                        costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+
+                        break;
+                    }
+
+                case CostItem.nameof("costAdjustmentMethod"):
+                    {
+                        //valueBefore = Undefined.toValue(costItem.costAdjustmentMethod, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+                        //let costAdjustmentMethod = value;
+
+                        let costAdjustmentMethod = costItem.costAdjustmentMethod;
+                        // this should be handled elesewhere to prevent us from ever getting here
+                        if (costAdjustmentMethod == AdjustmentMethod.MarginPercent && costItem.costAdjustment >= 100) {
+                            costItem.costAdjustment = 0;
+                            //needTotalsPageRecalc = true;
+                        }
+
+                        //costItem.costAdjustmentMethod = value;
+                        costItem.rateAdjusted = costItem.calculateAdjustedCostFromBase(costItem.rate);
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        break;
+                    }
+
+                case CostItem.nameof("quantity"):
+                    {
+                        // if (takeoffQuantityAdjusted == 0) {
+                        //     estimateItem.forceTakeoffQuantityToOne(changeMethod);
+                        //     takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
+                        // }
+
+                        // this should be handled elsewhere to prevent us from ever getting here
+                        if (takeoffQuantityAdjusted == 0)
+                            return undefined;
+
+                        //valueBefore = Undefined.toValue(costItem.quantity, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.quantity = value;
+                        costItem.conversion = costItem.quantity / takeoffQuantityAdjusted;
+                        costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+                        costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                        if (costItem.rate != 0) {
+                            costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        }
+
+                        break;
+                    }
+
+                case CostItem.nameof("quantityAdjusted"):
+                    {
+                        // if (takeoffQuantityAdjusted == 0) {
+                        //     estimateItem.forceTakeoffQuantityToOne(changeMethod);
+                        //     takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
+                        // }
+
+                        // this should be handled elesewhere to prevent us from ever getting here
+                        if (takeoffQuantityAdjusted == 0)
+                            return undefined;
+
+                        //valueBefore = Undefined.toValue(costItem.quantityAdjusted, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.quantityAdjusted = value;
+                        costItem.conversionAdjusted = costItem.quantityAdjusted / takeoffQuantityAdjusted;
+                        costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                        costItem.quantity = takeoffQuantityAdjusted * costItem.conversion;
+                        if (costItem.rate != 0) {
+                            costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        }
+                        break;
+                    }
+
+                case CostItem.nameof("quantityAdjustment"):
+                    {
+                        //let quantityAdjustment = value;
+                        let quantityAdjustment = costItem.quantityAdjustment;
+
+                        // this should be handled elesewhere to prevent us from ever getting here
+                        if (costItem.quantityAdjustmentMethod == AdjustmentMethod.MarginPercent && quantityAdjustment >= 100)
+                            return undefined; //not allowed
+
+                        //valueBefore = Undefined.toValue(costItem.quantityAdjustment, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        costItem.quantityAdjustment = quantityAdjustment;
+                        costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+                        costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                        if (costItem.rate != 0) {
+                            costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        }
+                        break;
+                    }
+
+                case CostItem.nameof("quantityAdjustmentMethod"):
+                    {
+                        //valueBefore = Undefined.toValue(costItem.quantityAdjustmentMethod, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //let quantityAdjustmentMethod = value;
+                        let quantityAdjustmentMethod = costItem.quantityAdjustmentMethod;
+
+                        if (quantityAdjustmentMethod == AdjustmentMethod.MarginPercent && costItem.quantityAdjustment >= 100) {
+                            //needTotalsPageRecalc = true;
+                            costItem.quantityAdjustment = 0;
+                        }
+
+                        costItem.quantityAdjustmentMethod = quantityAdjustmentMethod;
+                        costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+                        costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                        if (costItem.rate != 0) {
+                            costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+                            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                            costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                            costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        }
+                        break;
+                    }
+
+                case CostItem.nameof("total"):
+                    {
+                        // if (takeoffQuantityAdjusted == 0) {
+                        //     estimateItem.forceTakeoffQuantityToOne(changeMethod);
+                        //     takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
+                        // }
+
+                        // this should be handled elesewhere to prevent us from ever getting here
+                        if (takeoffQuantityAdjusted == 0)
+                            return undefined;
+
+                        //valueBefore = Undefined.toValue(costItem.total, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.total = value;
+                        costItem.unitCost = costItem.total / takeoffQuantityAdjusted;
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        if (costItem.rate != 0 &&
+                            costItem.conversionAdjusted != 0) {
+                            costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                            costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                            costItem.quantity = takeoffQuantityAdjusted * costItem.conversion;
+                        }
+                        break;
+                    }
+
+                case CostItem.nameof("totalAdjusted"):
+                    {
+                        // this should be handled elesewhere to prevent us from ever getting here
+                        if (takeoffQuantityAdjusted == 0)
+                            return undefined;
+
+                        //valueBefore = Undefined.toValue(costItem.totalAdjusted, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.totalAdjusted = value;
+                        costItem.unitCostAdjusted = costItem.totalAdjusted / takeoffQuantityAdjusted;
+                        costItem.unitCost = costItem.calculateBaseCostFromAdjusted(costItem.unitCostAdjusted);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        if (costItem.rate != 0 &&
+                            costItem.conversionAdjusted != 0) {
+                            costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                            costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                            costItem.quantity = takeoffQuantityAdjusted * costItem.conversion;
+                        }
+                        break;
+                    }
+
+                case CostItem.nameof("code"):
+                    {
+                        //valueBefore = costItem.code;
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.code = value;
+                        //todo: labor/equipment/material tables!
+                        break;
+                    }
+
+                case CostItem.nameof("unit"):
+                    {
+                        //valueBefore = costItem.unit;
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.unit = value;
+                        // todo: maybe calculate conversion, quantity, rate, based on this unit change
+                        // Labor and equipment for example, if change hours to days, if we know the hours per day
+                        // we could calculate.
+                        // For material, if the existing unit type is the same as the one being changed to, we could calculate,
+                        // but the calculation wouldn't always be what the user wants.
+
+                        break;
+                    }
+
+                case CostItem.nameof("unitCost"):
+                    {
+                        //valueBefore = Undefined.toValue(costItem.unitCost, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.unitCost = value;
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        if (costItem.rate != 0) {
+                            costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                            costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                            costItem.quantity = takeoffQuantityAdjusted * costItem.conversion;
+                        }
+                        break;
+                    }
+
+                case CostItem.nameof("unitCostAdjusted"):
+                    {
+                        //valueBefore = Undefined.toValue(costItem.unitCostAdjusted, 0);
+                        //valueAfter = value;
+                        //needTotalsPageRecalc = valueBefore != valueAfter;
+
+                        //costItem.unitCost = value;
+                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+                        costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                        if (costItem.rate != 0) {
+                            costItem.conversionAdjusted = costItem.unitCost / costItem.rate;
+                            costItem.conversion = costItem.calculateBaseQuantityFromAdjusted(costItem.conversionAdjusted);
+                            costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+                            costItem.quantity = takeoffQuantityAdjusted * costItem.conversion;
+                        }
+                        break;
+                    }
+
+                default:
+                    return {};
+
             }
-
-            case CostItem.nameof("rateAdjusted"):
-            {
-                //valueBefore = Undefined.toValue(this.rateAdjusted, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.rateAdjusted = value;
-                this.rate = this.calculateBaseCostFromAdjusted(this.rateAdjusted);
-                this.unitCost = this.rate * this.conversionAdjusted;
-                this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                this.total = takeoffQuantityAdjusted * this.unitCost;
-                this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                break;
-            }
-
-            case CostItem.nameof("conversion"):
-            {
-                //valueBefore = Undefined.toValue(this.conversion, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.conversion = value;
-                this.conversionAdjusted = this.calculateAdjustedQuantityFromBase(this.conversion);
-                this.quantity = takeoffQuantityAdjusted * this.conversion;
-                this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                if (this.rate != 0 && this.rate != undefined) {
-                    this.unitCost = this.rate * this.conversionAdjusted;
-                    this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                    this.total = takeoffQuantityAdjusted * this.unitCost;
-                    this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                }
-
-                break;
-            }
-
-            case CostItem.nameof("conversionAdjusted"):
-            {
-                //valueBefore = Undefined.toValue(this.conversionAdjusted, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.conversionAdjusted = value;
-                this.conversion = this.calculateBaseQuantityFromAdjusted(this.conversionAdjusted);
-                this.quantity = takeoffQuantityAdjusted * this.conversion;
-                this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                if (this.rate != 0 && this.rate != undefined) {
-                    this.unitCost = this.rate * this.conversionAdjusted;
-                    this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                    this.total = takeoffQuantityAdjusted * this.unitCost;
-                    this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                }
-
-                break;
-            }
-
-            case CostItem.nameof("costAdjustment"):
-            {
-                //let costAdjustment = value;
-                let costAdjustment = this.costAdjustment;
-
-                // this should be handled elesewhere to prevent us from ever getting here
-                if (this.costAdjustmentMethod == AdjustmentMethod.MarginPercent && costAdjustment >= 100)
-                    return false; //not allowed
-
-                //valueBefore = Undefined.toValue(this.costAdjustment, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                this.costAdjustment = costAdjustment;
-                this.rateAdjusted = this.calculateAdjustedCostFromBase(this.rate);
-                this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                this.total = takeoffQuantityAdjusted * this.unitCost;
-                this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-
-                break;
-            }
-
-            case CostItem.nameof("costAdjustmentMethod"):
-            {
-                //valueBefore = Undefined.toValue(this.costAdjustmentMethod, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-                //let costAdjustmentMethod = value;
-
-                let costAdjustmentMethod = this.costAdjustmentMethod;
-                // this should be handled elesewhere to prevent us from ever getting here
-                if (costAdjustmentMethod == AdjustmentMethod.MarginPercent && this.costAdjustment >= 100) {
-                    this.costAdjustment = 0;
-                    //needTotalsPageRecalc = true;
-                }
-
-                //this.costAdjustmentMethod = value;
-                this.rateAdjusted = this.calculateAdjustedCostFromBase(this.rate);
-                this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                this.total = takeoffQuantityAdjusted * this.unitCost;
-                this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                break;
-            }
-
-            case CostItem.nameof("quantity"):
-            {
-                if (takeoffQuantityAdjusted == 0) {
-                    estimateItem.forceTakeoffQuantityToOne(changeMethod);
-                    takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
-                }
-
-                // this should be handled elsewhere to prevent us from ever getting here
-                if (takeoffQuantityAdjusted == 0)
-                    return false;
-
-                //valueBefore = Undefined.toValue(this.quantity, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.quantity = value;
-                this.conversion = this.quantity / takeoffQuantityAdjusted;
-                this.conversionAdjusted = this.calculateAdjustedQuantityFromBase(this.conversion);
-                this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                if (this.rate != 0 && this.rate != undefined) {
-                    this.unitCost = this.rate * this.conversionAdjusted;
-                    this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                    this.total = takeoffQuantityAdjusted * this.unitCost;
-                    this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                }
-
-                break;
-            }
-
-            case CostItem.nameof("quantityAdjusted"):
-            {
-                if (takeoffQuantityAdjusted == 0) {
-                    estimateItem.forceTakeoffQuantityToOne(changeMethod);
-                    takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
-                }
-
-                // this should be handled elesewhere to prevent us from ever getting here
-                if (takeoffQuantityAdjusted == 0)
-                    return false;
-
-                //valueBefore = Undefined.toValue(this.quantityAdjusted, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.quantityAdjusted = value;
-                this.conversionAdjusted = this.quantityAdjusted / takeoffQuantityAdjusted;
-                this.conversion = this.calculateBaseQuantityFromAdjusted(this.conversionAdjusted);
-                this.quantity = takeoffQuantityAdjusted * this.conversion;
-                if (this.rate != 0 && this.rate != undefined) {
-                    this.unitCost = this.rate * this.conversionAdjusted;
-                    this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                    this.total = takeoffQuantityAdjusted * this.unitCost;
-                    this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                }
-                break;
-            }
-
-            case CostItem.nameof("quantityAdjustment"):
-            {
-                //let quantityAdjustment = value;
-                let quantityAdjustment = this.quantityAdjustment;
-
-                // this should be handled elesewhere to prevent us from ever getting here
-                if (this.quantityAdjustmentMethod == AdjustmentMethod.MarginPercent && quantityAdjustment >= 100)
-                    return false; //not allowed
-
-                //valueBefore = Undefined.toValue(this.quantityAdjustment, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                this.quantityAdjustment = quantityAdjustment;
-                this.conversionAdjusted = this.calculateAdjustedQuantityFromBase(this.conversion);
-                this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                if (this.rate != 0 && this.rate != undefined) {
-                    this.unitCost = this.rate * this.conversionAdjusted;
-                    this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                    this.total = takeoffQuantityAdjusted * this.unitCost;
-                    this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                }
-                break;
-            }
-
-            case CostItem.nameof("quantityAdjustmentMethod"):
-            {
-                //valueBefore = Undefined.toValue(this.quantityAdjustmentMethod, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //let quantityAdjustmentMethod = value;
-                let quantityAdjustmentMethod = this.quantityAdjustmentMethod;
-
-                if (quantityAdjustmentMethod == AdjustmentMethod.MarginPercent && this.quantityAdjustment >= 100) {
-                    //needTotalsPageRecalc = true;
-                    this.quantityAdjustment = 0;
-                }
-
-                this.quantityAdjustmentMethod = quantityAdjustmentMethod;
-                this.conversionAdjusted = this.calculateAdjustedQuantityFromBase(this.conversion);
-                this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                if (this.rate != 0 && this.rate != undefined) {
-                    this.unitCost = this.rate * this.conversionAdjusted;
-                    this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                    this.total = takeoffQuantityAdjusted * this.unitCost;
-                    this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                }
-                break;
-            }
-
-            case CostItem.nameof("total"):
-            {
-                if (takeoffQuantityAdjusted == 0) {
-                    estimateItem.forceTakeoffQuantityToOne(changeMethod);
-                    takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
-                }
-
-                // this should be handled elesewhere to prevent us from ever getting here
-                if (takeoffQuantityAdjusted == 0)
-                    return false;
-
-                //valueBefore = Undefined.toValue(this.total, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.total = value;
-                this.unitCost = this.total / takeoffQuantityAdjusted;
-                this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                if (this.rate != 0 &&
-                    this.rate != undefined &&
-                    this.conversionAdjusted != 0 &&
-                    this.conversionAdjusted != undefined) {
-                    this.conversionAdjusted = this.unitCost / this.rate;
-                    this.conversion = this.calculateBaseQuantityFromAdjusted(this.conversionAdjusted);
-                    this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                    this.quantity = takeoffQuantityAdjusted * this.conversion;
-                }
-                break;
-            }
-
-            case CostItem.nameof("totalAdjusted"):
-            {
-                // this should be handled elesewhere to prevent us from ever getting here
-                if (takeoffQuantityAdjusted == 0)
-                    return false;
-
-                //valueBefore = Undefined.toValue(this.totalAdjusted, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.totalAdjusted = value;
-                this.unitCostAdjusted = this.totalAdjusted / takeoffQuantityAdjusted;
-                this.unitCost = this.calculateBaseCostFromAdjusted(this.unitCostAdjusted);
-                this.total = takeoffQuantityAdjusted * this.unitCost;
-                if (this.rate != 0 &&
-                    this.rate != undefined &&
-                    this.conversionAdjusted != 0 &&
-                    this.conversionAdjusted != undefined) {
-                    this.conversionAdjusted = this.unitCost / this.rate;
-                    this.conversion = this.calculateBaseQuantityFromAdjusted(this.conversionAdjusted);
-                    this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                    this.quantity = takeoffQuantityAdjusted * this.conversion;
-                }
-                break;
-            }
-
-            case CostItem.nameof("code"):
-            {
-                //valueBefore = this.code;
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.code = value;
-                //todo: labor/equipment/material tables!
-                break;
-            }
-
-            case CostItem.nameof("unit"):
-            {
-                //valueBefore = this.unit;
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.unit = value;
-                // todo: maybe calculate conversion, quantity, rate, based on this unit change
-                // Labor and equipment for example, if change hours to days, if we know the hours per day
-                // we could calculate.
-                // For material, if the existing unit type is the same as the one being changed to, we could calculate,
-                // but the calculation wouldn't always be what the user wants.
-
-                break;
-            }
-
-            case CostItem.nameof("unitCost"):
-            {
-                //valueBefore = Undefined.toValue(this.unitCost, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.unitCost = value;
-                this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                this.total = takeoffQuantityAdjusted * this.unitCost;
-                this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                if (this.rate != 0 && this.rate != undefined) {
-                    this.conversionAdjusted = this.unitCost / this.rate;
-                    this.conversion = this.calculateBaseQuantityFromAdjusted(this.conversionAdjusted);
-                    this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                    this.quantity = takeoffQuantityAdjusted * this.conversion;
-                }
-                break;
-            }
-
-            case CostItem.nameof("unitCostAdjusted"):
-            {
-                //valueBefore = Undefined.toValue(this.unitCostAdjusted, 0);
-                //valueAfter = value;
-                //needTotalsPageRecalc = valueBefore != valueAfter;
-
-                //this.unitCost = value;
-                this.unitCostAdjusted = this.calculateAdjustedCostFromBase(this.unitCost);
-                this.total = takeoffQuantityAdjusted * this.unitCost;
-                this.totalAdjusted = takeoffQuantityAdjusted * this.unitCostAdjusted;
-                if (this.rate != 0 && this.rate != undefined) {
-                    this.conversionAdjusted = this.unitCost / this.rate;
-                    this.conversion = this.calculateBaseQuantityFromAdjusted(this.conversionAdjusted);
-                    this.quantityAdjusted = takeoffQuantityAdjusted * this.conversionAdjusted;
-                    this.quantity = takeoffQuantityAdjusted * this.conversion;
-                }
-                break;
-            }
-
-            default:
-                return false;
-
+        } catch (error) {
+            alert("recalcCostItemValueChange");
+            console.log("recalcCostItemValueChange: " + JSON.stringify(error));
         }
 
-        return true;
+        let changes = this.getChanges(costItem);
+        this.applyChanges(changes);
+
+        return changes;
+    }
+
+    private getChanges(costItem: CostItem, fieldNameExclude?: string): object {
+        let changes = {};
+        Object.keys(this).forEach(key => {
+            let changed = false;
+            if (this[key] == undefined && (costItem[key] === 0 || costItem[key] === "" || costItem[key] === false)) {
+                // nothing to do 
+            } else if (costItem[key] == undefined && (this[key] === 0 || this[key] === "" || this[key] === false)) {
+                // nothing to do 
+            } else if (key != fieldNameExclude && this[key] != costItem[key]) {
+                changes[key] = costItem[key];
+            }
+                
+        });
+
+        return changes;
+    }
+
+    private applyChanges(changes: object): void {
+        Object.keys(changes).forEach(key => {
+            this[key] = changes[key];
+        });
     }
 
     public calculateAdjustedCostFromBase(baseValue: number): number {
-        return this.calculateAdjustedFromBase(baseValue, this.costAdjustment, this.costAdjustmentMethod);
+        return CostItem.calculateAdjustedFromBase(baseValue, this.costAdjustment, this.costAdjustmentMethod);
     }
 
     public calculateAdjustedQuantityFromBase(baseValue: number): number {
-        return this.calculateAdjustedFromBase(baseValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
+        return CostItem.calculateAdjustedFromBase(baseValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
     }
 
-    public calculateAdjustedFromBase(baseValue: number, adjustment: number, method: AdjustmentMethod): number {
+    public static calculateAdjustedFromBase(baseValue: number, adjustment: number, method: AdjustmentMethod): number {
+        // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
         baseValue = Undefined.toValue(baseValue, 0);
         adjustment = Undefined.toValue(adjustment, 0);
         method = Undefined.toValue(method, AdjustmentMethod.None);
@@ -819,14 +877,15 @@ export class CostItem extends CostItemBase {
     }
 
     public calculateBaseCostFromAdjusted(adjustedValue: number): number {
-        return this.calculateBaseFromAdjusted(adjustedValue, this.costAdjustment, this.costAdjustmentMethod);
+        return CostItem.calculateBaseFromAdjusted(adjustedValue, this.costAdjustment, this.costAdjustmentMethod);
     }
 
     public calculateBaseQuantityFromAdjusted(adjustedValue: number): number {
-        return this.calculateBaseFromAdjusted(adjustedValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
+        return CostItem.calculateBaseFromAdjusted(adjustedValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
     }
 
-    public calculateBaseFromAdjusted(adjustedValue: number, adjustment: number, method: AdjustmentMethod): number {
+    public static calculateBaseFromAdjusted(adjustedValue: number, adjustment: number, method: AdjustmentMethod): number {
+        // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
         adjustedValue = Undefined.toValue(adjustedValue, 0);
         adjustment = Undefined.toValue(adjustment, 0);
         method = Undefined.toValue(method, AdjustmentMethod.None);
@@ -864,6 +923,123 @@ export class CostItem extends CostItemBase {
         return baseValue;
     }
 
+    // This returns a string identifying the first field found to be inconsistent.
+    // If the item appeas consistenty, return empty string 
+    calculationIsInconsistentOn(takeoffQuantityAdjusted: number): string {
+        let costItem = this.cloneForCalculation();
+       
+        if (costItem.conversionAdjusted != this.calculateAdjustedQuantityFromBase(costItem.conversion))
+            return CostItem.nameof("conversionAdjusted");
+        
+        if (costItem.quantity != takeoffQuantityAdjusted * costItem.conversion)
+            return CostItem.nameof("quantity");
+        
+        if (costItem.quantityAdjusted != takeoffQuantityAdjusted * costItem.conversionAdjusted)
+            return CostItem.nameof("quantityAdjusted");
+
+        if (costItem.rate) {
+            if (costItem.unitCost != costItem.rate * costItem.conversionAdjusted)
+                return CostItem.nameof("unitCost");
+            
+            if (costItem.unitCostAdjusted != costItem.calculateAdjustedCostFromBase(costItem.unitCost))
+                return CostItem.nameof("unitCostAdjusted");
+            
+            if (costItem.total != takeoffQuantityAdjusted * costItem.unitCost)
+                return CostItem.nameof("total");
+            
+            if (costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted)
+                return CostItem.nameof("totalAdjusted");
+        } else {
+                
+            if (costItem.unitCostAdjusted != costItem.calculateAdjustedCostFromBase(costItem.unitCost))
+                return CostItem.nameof("unitCostAdjusted");
+                    
+            if (costItem.total != takeoffQuantityAdjusted * costItem.unitCost)
+                return CostItem.nameof("unitCostAdjusted");
+            
+            if (costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted)        
+                return CostItem.nameof("unitCostAdjusted");
+        }
+
+        return "";
+    }
+
+    // if you just want a boolean telling you if the cost item calculations are consistent, here you go
+    calculationIsConsistent(takeoffQuantityAdjusted: number): boolean {
+        let inconsistentFieldName = this.calculationIsInconsistentOn(takeoffQuantityAdjusted);
+        return inconsistentFieldName != "";
+    }
+
+    
+    // this attempts to put a cost item in a consistent state
+    repairInconsistentCalculations(takeoffQuantityAdjusted?: number): void {
+        let costItem = this;//.cloneForCalculation();
+
+        if (costItem.conversionAdjusted != costItem.calculateAdjustedQuantityFromBase(costItem.conversion))
+            costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+        
+        if (takeoffQuantityAdjusted != undefined) {
+            if (costItem.quantity != takeoffQuantityAdjusted * costItem.conversion)
+                costItem.quantity = takeoffQuantityAdjusted * costItem.conversion
+        
+            if (costItem.quantityAdjusted != takeoffQuantityAdjusted * costItem.conversionAdjusted)
+                costItem.quantityAdjusted = takeoffQuantityAdjusted * costItem.conversionAdjusted;
+        }
+
+        if (costItem.rate) {
+            if (costItem.unitCost != costItem.rate * costItem.conversionAdjusted)
+                costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+            
+            if (costItem.unitCostAdjusted != costItem.calculateAdjustedCostFromBase(costItem.unitCost))
+                costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+            
+            if (takeoffQuantityAdjusted != undefined) {
+
+                if (costItem.total != takeoffQuantityAdjusted * costItem.unitCost)
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost
+            
+                if (costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted)
+                    costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+            }
+        } else {
+                
+            if (costItem.unitCostAdjusted != costItem.calculateAdjustedCostFromBase(costItem.unitCost))
+                costItem.unitCostAdjusted == costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+
+            if (takeoffQuantityAdjusted != undefined) {
+            
+                if (costItem.total != takeoffQuantityAdjusted * costItem.unitCost)
+                    costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
+            
+                if (costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted)
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+            }
+        }
+
+        //this.fromDto(costItem);
+    }
+
+    cloneForCalculation(): CostItem {
+        let costItem = new CostItem(this.estimate, this.id);
+
+        costItem.fromDto(this);
+        costItem.costType = this.costType;
+
+        // TODO: remove this someday when we don't have so much old data we are using
+        costItem.repairInconsistentCalculations();        
+        
+        return costItem;
+    }
+
+    toSparse(): void {
+        let defaultCostItem = CostItem.defaultRecord();
+        Object.keys(defaultCostItem).forEach(key => {
+            if (this[key] == defaultCostItem[key] && (defaultCostItem[key] === 0 || defaultCostItem[key] === "" || defaultCostItem[key] === false))
+                delete(this[key]);
+        });
+    }
+
+    
     // this is sort of the equivalent of IsLaborItem(), IsMaterialItem(), etc,
     get isCostItemPopulated(): boolean {
         const conversion = Undefined.toZero(this.conversion);
