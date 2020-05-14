@@ -1,12 +1,7 @@
 
 import * as console from 'console';
-import { browser, by, element, protractor } from 'protractor/built'
-
-
 
 export class RetryHelper {
-
-    
 
     public async retryHelperAddFailedSpecFile(specFile, application, folder): Promise<any> {
 
