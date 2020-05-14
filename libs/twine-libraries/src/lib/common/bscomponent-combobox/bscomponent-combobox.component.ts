@@ -2,6 +2,7 @@ import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, Simp
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../BaseDropdown';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
+import { MoreKeys } from '../MoreMenuComponent';
 
 // TODO: Rename as view-manager component and move it to twine-estimate
 @Component({
@@ -29,18 +30,26 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   @Input() disabled: boolean = false;
   @Input() isCssNoBorder: boolean = false;
 
-  // TODO: Plug in view manager logic to hide items
-  // TODO: Add Save and Save As
-  moreMenuItems: DropdownItem[] = [
-    new DropdownItem('Save'), new DropdownItem('Save As'), 
-    new DropdownItem('Set As Default View'), new DropdownItem('Change View Name'), 
-    new DropdownItem('Duplicate View'), new DropdownItem('Delete View')
-  ];
-
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
-  @Output() OnFocusOutEvent = new EventEmitter();
-  @Output() OnValidateSelectedValue = new EventEmitter<any>();
+  @Output() onValidateSelectedValue = new EventEmitter<any>();
+
+  moreMenuItems: DropdownItem[] = [];
+  @Output() menuClicked = new EventEmitter<string>();
+  // Result for view managed (dupilcate/delete/etc from EC)
+  @Input() set viewManaged(value: [string, any]) {
+    if (value)
+    switch (value[0]) {
+      case MoreKeys.Duplicate:
+        // User for now
+        const item = new BsBaseItem(value[1].viewName);
+        item.key = value[1].viewId;
+
+        const section = this.findCreateUserViewSection();
+        section.items.push(item);
+        break;
+    }
+  }
 
   get selectedItem() {
     return this._selectedItem;
@@ -102,6 +111,30 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     this.useTemplate = this.itemTemplate != undefined;
     //DW: TEST
     //this.hasError = !this.selectedItem
+
+    let menuItem = new DropdownItem(this.myTl('save'));
+    menuItem.key = 'save';
+    this.moreMenuItems.push(menuItem);
+
+    menuItem = new DropdownItem(this.myTl('saveAs'));
+    menuItem.key = 'saveAs';
+    this.moreMenuItems.push(menuItem);
+
+    menuItem = new DropdownItem(this.myTl('default'));
+    menuItem.key = 'default';
+    this.moreMenuItems.push(menuItem);
+
+    menuItem = new DropdownItem(this.myTl('rename'));
+    menuItem.key = 'rename';
+    this.moreMenuItems.push(menuItem);
+
+    menuItem = new DropdownItem(this.myTl('duplicate'));
+    menuItem.key = MoreKeys.Duplicate;
+    this.moreMenuItems.push(menuItem);
+
+    menuItem = new DropdownItem(this.myTl('delete'));
+    menuItem.key = MoreKeys.Delete;
+    this.moreMenuItems.push(menuItem);
   }
 
   takeoffItem: any;
@@ -140,11 +173,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       
       temp = this.itemsSource.filter(ev => ev.viewId.startsWith('User'));
       if (temp.length) {
-        section = new ViewSection();
-        section.viewType = "User";
-        section.title = this.myTl('userDefinedViews');
-
-        this.viewSections.push(section);
+        section = this.findCreateUserViewSection();
         temp.forEach(() => {
           section.items.push(this.items[start]);
           start++;
@@ -157,6 +186,17 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     } else if (this._selectedValue) {
       this.findSelectedValue(this._selectedValue);
     }
+  }
+
+  private findCreateUserViewSection(): ViewSection {
+    let section = this.viewSections.find(s => s.viewType == "User");
+    if (!section) {
+      section = new ViewSection();
+      section.viewType = "User";
+      section.title = this.myTl('userDefinedViews');
+      this.viewSections.push(section);
+    }
+    return section;
   }
 
   // TODO: Add/rename/delete user view
@@ -215,9 +255,6 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
-      if (this.OnFocusOutEvent) {
-        this.OnFocusOutEvent.emit();
-      }
     } else {
       this.focused = true;
       if (event) {
@@ -233,8 +270,8 @@ export class BscomponentComboboxComponent extends BaseDropdown {
   }
 
   validateSelectedValue() {
-    if (this.OnValidateSelectedValue) {
-      this.OnValidateSelectedValue.emit(this);
+    if (this.onValidateSelectedValue) {
+      this.onValidateSelectedValue.emit(this);
     }
   }
 
@@ -286,20 +323,25 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       }
     }
   }
+
+  // Manage current view
+  private findMenu(key: string): DropdownItem {
+    return this.moreMenuItems.mustFind(m => m.key === key);
+  }
   
   onClickMcv() {
     const ul = document.getElementById('mcv-moreList');
     if (!ul.classList.contains('show')) {
-      this.moreMenuItems[0].visible = this.moreMenuItems[1].visible = this.edited;
-      this.moreMenuItems[3].visible = this.moreMenuItems[5].visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
+      this.findMenu('save').visible = this.findMenu('saveAs').visible = this.edited;
+      this.findMenu('rename').visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
       ul.classList.add('show');
     } else {
       ul.classList.remove('show');
     }
-    /*const item = new BsBaseItem('User2');
-    item.key = 'User.User2';
-    this.items.push(item);
-    this.viewSections[1].items.push(item);*/
+  }
+
+  moreClicked(key: string) {
+    this.menuClicked.emit(key);
   }
 
   private  _selectedSourceItem: any;

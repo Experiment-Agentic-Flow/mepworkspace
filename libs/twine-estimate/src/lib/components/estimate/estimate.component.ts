@@ -20,7 +20,7 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { BsComponentModalComponent, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
+import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -32,7 +32,7 @@ import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
 //import { EstimateItemColumn } from "../../models/estimate-model";
-import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
+import { ViewInfoType, ViewInfoKeys, ViewInfo } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
@@ -112,7 +112,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
-    let viewInfos = this.viewInfoLoader.getViewInfoList(2);
+    let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
     // TODO: Switch to use VI after moved to twine-estimate
@@ -771,4 +771,41 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.clipboard.itemsToDelete = {};
     }
   }*/
+
+  // View menu
+  viewMenuResult: [string, EstimateView];
+
+  onViewMenu(key: string) {
+    switch(key) {
+      case MoreKeys.Duplicate:
+        console.log('TODO: Popup to duplicate view');
+
+        const tokens = this.selectedEstimateView.split('.');
+        const type = tokens[0] === "TrimbleSupplied"? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+        const view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
+        const clone = new ViewInfo();
+
+        Object.assign(clone, view);
+        clone.name = `Copy of ${view.name}`;  // TODO
+        clone.type = ViewInfoType.User;
+        this.viewInfoLoader.addViewInfo(clone);
+
+        const ev = new EstimateView(clone.type.toString() + this.viewIdSep + clone.name, clone.name);
+        this.estimateViews.push(ev);
+        this.viewMenuResult = [MoreKeys.Duplicate, ev];
+        break;
+      case MoreKeys.Delete:
+        console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
+        break;
+      case 'save':
+        console.log(`TODO: Save current view ${this.selectedEstimateView}`)
+        break;
+      case 'saveAs':
+        console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
+        break;
+      case 'Rename':
+        console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
+        break;
+    }
+  }
 }

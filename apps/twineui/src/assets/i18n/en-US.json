@@ -419,7 +419,13 @@
       "userDefinedViews": "User-Defined Views",
       "edited": "EDITED",
       "manageCurrentView": "Manage Current View",
-      "search": "Search for view..."
+      "search": "Search for view...",
+      "save": "Save",
+      "saveAs": "Save As",
+      "default": "Save As Default View",
+      "rename": "Change View Name",
+      "duplicate": "Duplicate View",
+      "delete": "Delete View"
     }
   }
 }

@@ -419,7 +419,13 @@
       "userDefinedViews": "nl - User-Defined Views",
       "edited": "nl - EDITED",
       "manageCurrentView": "nl - Manage Current View",
-      "search": "nl - Search for view..."
+      "search": "nl - Search for view...",
+      "save": "nl - Save",
+      "saveAs": "nl - Save As",
+      "default": "nl - Save As Default View",
+      "rename": "nl - Change View Name",
+      "duplicate": "nl - Duplicate View",
+      "delete": "nl - Delete View"
     }
   }
 }
