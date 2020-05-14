@@ -25,6 +25,7 @@ import { ItemManagerListComponent } from './components/item-list/item-list.compo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { ItemFilterComponent } from './components/item-filter/item-filter.component';
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
+import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -84,14 +85,15 @@ export const itemManagerRoutes: Routes = [
   ],
   providers: [ItemManagerFacade, ItemManagerService, TakeoffListsResolverService],
   declarations: [
-    ItemManagerComponent, 
+    ItemManagerComponent,
     ContentPaneComponent,
     ItemManagerListComponent,
     ItemManagerModalComponent,
     ItemLibraryComponent,
     TakeoffListsComponent,
     TakeoffListComponent,
-    ItemFilterComponent
+    ItemFilterComponent,
+    UniqueItemNameDirective
   ]
 })
 export class ItemManagerModule {

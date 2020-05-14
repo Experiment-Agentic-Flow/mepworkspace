@@ -3,62 +3,62 @@ import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../../models/active-area';
 
 export const loadFolder = createAction(
-  '[ItemManager] Folders Load',
+  '[Item Manager] Folders Load',
   (folderId: string, origin: Origin, discriminator: Discriminator) => ({folderId, origin, discriminator}),
 );
 
 export const loadFolderSuccess = createAction(
-  '[ItemManager] Folders Load Success',
+  '[Item Manager] Folders Load Success',
   (payload: ItemManagerObject) => ({payload})
 );
 
 export const loadFolderError = createAction(
-  '[ItemManager] Folders Load Error',
+  '[Item Manager] Folders Load Error',
   (payload: any) => ({payload})
 );
 
 export const saveFolder = createAction (
-  '[ItemManager] Folder Save',
+  '[Item Manager] Folder Save',
   (payload: ItemManagerObject) => ({payload})
 );
 
 export const saveFolderSuccess = createAction (
-  '[ItemManager] Folder Save Success',
+  '[Item Manager] Folder Save Success',
   (payload: ItemManagerObject) => ({payload})
 );
 
 export const saveFolderError = createAction (
-  '[ItemManager] Folder Save Error',
+  '[Item Manager] Folder Save Error',
   (payload: any) => ({payload})
 );
 
 export const editFolder = createAction (
-  '[ItemManager] Edit Folder',
+  '[Item Manager] Edit Folder',
   (payload: ItemManagerObject) => ({payload})
 );
 
 export const editFolderSuccess = createAction (
-  '[ItemManager] Folder Edit Success',
+  '[Item Manager] Folder Edit Success',
   (payload: ItemManagerObject) => ({payload})
 );
 
 export const editFolderError = createAction (
-  '[ItemManager] Folder Edit Error',
+  '[Item Manager] Folder Edit Error',
   (payload: any) => ({payload})
 );
 
 export const loadItemList = createAction(
-  '[ItemManager] Item List Load',
+  '[Item Manager] Item List Load',
   (listId: string, origin: Origin, discriminator: Discriminator) => ({listId, origin, discriminator}),
 );
 
 export const loadItemListSuccess = createAction(
-  '[ItemManager] Item List Load Success',
+  '[Item Manager] Item List Load Success',
   (payload: ItemManagerObject) => ({payload})
 );
 
 export const loadItemListError = createAction(
-  '[ItemManager] Item List Load Error',
+  '[Item Manager] Item List Load Error',
   (payload: any) => ({payload})
 );
 
@@ -68,11 +68,11 @@ export const setSelectedItemFilter = createAction(
 );
 
 export const loadTakeoffLists = createAction (
-  '[ItemManager] Load Takeoff Lists'
+  '[Item Manager] Load Takeoff Lists'
 );
 
 export const loadTakeoffListsSuccess = createAction (
-  '[ItemManager] Load Takeoff Lists Success',
+  '[Item Manager] Load Takeoff Lists Success',
   (payload: any) => ({payload})
 );
 
