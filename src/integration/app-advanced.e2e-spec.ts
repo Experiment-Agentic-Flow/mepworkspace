@@ -56,11 +56,10 @@ describe('Product Selector Advanced - valve category', async () => {
       .manage()
       .window()
       .maximize();
-    await browser.waitForAngularEnabled(true);
     await page.navigateTo(accessToken);
-    await browser.waitForAngularEnabled(false);
+    await browser.waitForAngular();
 
-    await browser.driver.sleep(sleepTime * 20);
+    await browser.driver.sleep(sleepTime * 2);
   });
 
   // FILTERS
@@ -972,7 +971,7 @@ describe('Product Selector Advanced - pump category', async () => {
     await page.navigateTo(accessToken, 'pump');
     await browser.waitForAngular();
 
-    await browser.driver.sleep(sleepTime * 20);
+    await browser.driver.sleep(sleepTime * 2);
   });
 
   it('Test if pump page is running', async () => {
