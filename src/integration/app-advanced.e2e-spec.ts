@@ -625,7 +625,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if Specification from available area matches the one from the detail area', async () => {
-    const firstGridElement = page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1183,7 +1183,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test the number of groups in the detail area', async () => {
-    const firstGridElement = page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1194,7 +1194,7 @@ describe('Product Selector Advanced - pump category', async () => {
   it('Test if properties from first group in the detail area are correct', async () => {
     const beginIndex = 0;
     const endIndex = 4;
-    const firstGridElement = page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1213,7 +1213,7 @@ describe('Product Selector Advanced - pump category', async () => {
   it('Test if properties from second group in the detail area are correct', async () => {
     const beginIndex = 4;
     const endIndex = 8;
-    const firstGridElement = page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(3);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1232,7 +1232,7 @@ describe('Product Selector Advanced - pump category', async () => {
   it('Test if properties from third group in the detail area are correct', async () => {
     const beginIndex = 8;
     const endIndex = 11;
-    const firstGridElement = page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1251,7 +1251,7 @@ describe('Product Selector Advanced - pump category', async () => {
   it('Test if properties from fourth group in the detail area are correct', async () => {
     const beginIndex = 11;
     const endIndex = 17;
-    const firstGridElement = page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(3);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();

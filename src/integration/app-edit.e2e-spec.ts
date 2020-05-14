@@ -36,8 +36,11 @@ describe('Product Selector Edit', () => {
     .it(
       'Should check that the selected item is visible',
       async (category, editTrimbleId) => {
+        await browser.waitForAngularEnabled(true);
         await page.navigateTo(accessToken, category, editTrimbleId);
-        await browser.waitForAngular();
+        await browser.waitForAngularEnabled(false);
+        await browser.driver.sleep(sleepTime);
+
         const selectedRowItem = page.getSelectedProductRow().get(0);
         await browserWaitHelper.verifyElementVisibility(selectedRowItem);
       }
@@ -47,8 +50,11 @@ describe('Product Selector Edit', () => {
     .it(
       'Should check that the diameters value is preselected',
       async (category, editTrimbleId) => {
+        await browser.waitForAngularEnabled(true);
         await page.navigateTo(accessToken, category, editTrimbleId);
-        await browser.waitForAngular();
+        await browser.waitForAngularEnabled(false);
+        await browser.driver.sleep(sleepTime);
+
         const selectedDiameter = page.getSelectedItems().first();
         await browserWaitHelper.waitForElementToBeClickable(
           page.getTexteditorInputs().get(3)
@@ -63,8 +69,11 @@ describe('Product Selector Edit', () => {
     'Should check that the edit button is disabled untill selection has changed',
 
     async (category, editTrimbleId) => {
+      await browser.waitForAngularEnabled(true);
       await page.navigateTo(accessToken, category, editTrimbleId);
-      await browser.waitForAngular();
+      await browser.waitForAngularEnabled(false);
+      await browser.driver.sleep(sleepTime);
+
       const stateDisabled = 'dx-state-disabled';
       const productRow = page.getElementFromGridContainer().get(3);
 
@@ -93,8 +102,11 @@ describe('Product Selector Edit', () => {
       .manage()
       .window()
       .setSize(982, 780);
+
+    await browser.waitForAngularEnabled(true);
     await page.navigateTo(accessToken, undefined, middleValveTrimbleId);
-    await browser.waitForAngular();
+    await browser.waitForAngularEnabled(false);
+    await browser.driver.sleep(sleepTime);
 
     const middleOfAvailablelist = 3;
     const selectedItemCss = 'selected-item';
@@ -144,8 +156,9 @@ describe('Product Selector Edit - error handling', () => {
     .it(
       'Should check that no element is selected and a warning is shown when given a wrong trimble id',
       async (category, trimbleId) => {
+        await browser.waitForAngularEnabled(true);
         await page.navigateTo(accessToken, category, trimbleId);
-        await browser.waitForAngular();
+        await browser.waitForAngularEnabled(false);
         await browser.driver.sleep(sleepTime);
 
         expect((await page.getSelectedProductRow()).length).toBe(0);
