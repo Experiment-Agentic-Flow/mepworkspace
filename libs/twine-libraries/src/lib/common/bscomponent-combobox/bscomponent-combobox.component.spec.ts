@@ -1,3 +1,4 @@
+import { SimpleChange } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { MatIconModule, MatIcon } from "@angular/material/icon";
@@ -60,21 +61,37 @@ describe('BscomponentComboboxComponent', () => {
     expect(event.stopPropagation).not.toHaveBeenCalled();
   });
   
-  /*DW it('Should expend the inner view drop down on down arrow',()=>{
-    component.viewSections[0].isExpanded = false;
-    let element=document.getElementById('TrimbleSupplied-view')
+  it('Should expend the inner view drop down on down arrow', () => {
+    component.keyPath="viewId";
+    component.textPath ="viewName";
+    component.itemsSource = [{viewName: 'Takeoff', viewId: 'TrimbleSupplied.Takeoff'}, {viewName: 'All Details', viewId: 'TrimbleSupplied.All Details'}];
+    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
+    fixture.detectChanges();
+    
+    expect(component.visibleItems.length).toBe(2);
+    expect(component.viewSections.length).toBe(1);
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
+    expect(component.takeoffItem).toBeDefined();
+
+    let element = document.getElementById('TrimbleSupplied-view')
     component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
     component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
     expect(element.focus).toBeTruthy();
   })
 
-  it('Should shift focus on key up and down',()=>{
+  it('Should shift focus on key up and down',() => {
+    component.keyPath="viewId";
+    component.textPath ="viewName";
+    component.itemsSource = [{viewName: 'Takeoff', viewId: 'TrimbleSupplied.Takeoff'}, {viewName: 'All Details', viewId: 'TrimbleSupplied.All Details'}];
+    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
+    fixture.detectChanges();
+
     component.onTabSelectItem({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
-    
     component.onTabSelectItem({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
-    let element=document.getElementById('TrimbleSupplied-view');
+
+    let element = document.getElementById('TrimbleSupplied-view');
     expect(element.focus).toBeTruthy();
-  })*/
+  })
 
   it('Should show/hide edited for view', () => {
     expect(component.edited).toBeFalsy();
