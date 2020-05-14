@@ -1108,8 +1108,8 @@ describe('Product Selector Advanced - pump category', async () => {
     );
   });
 
-  fit('Test if Specification from available area matches the one from the detail area - pumps', async () => {
-    const fisrtGridElement = page.getElementFromGridContainer().get(0);
+  it('Test if Specification from available area matches the one from the detail area - pumps', async () => {
+    const fisrtGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
