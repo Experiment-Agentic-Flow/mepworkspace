@@ -29,14 +29,14 @@
   height: auto;
 }
 
-// Commented these 2 out for no double v-scroll
+// Comment these 2 out for no double v-scroll
 .dropdown-list-li {
-  /*max-height: 300px;*/
+  max-height: 300px;
   overflow-y: hidden;
 }
-/*.dropdown-list-li:hover {
+.dropdown-list-li:hover {
   overflow-y: auto;
-}*/
+}
 
 .dropdown-text {
   font-size: 14px;
