@@ -39,6 +39,8 @@ describe('Product Selector Edit', () => {
       async (category, editTrimbleId) => {
         await page.navigateTo(accessToken, category, editTrimbleId);
         await browser.waitForAngular();
+        await browser.driver.sleep(sleepTime);
+
         const selectedRowItem = page.getSelectedProductRow().get(0);
         await browserWaitHelper.verifyElementVisibility(selectedRowItem);
       }
@@ -50,6 +52,8 @@ describe('Product Selector Edit', () => {
       async (category, editTrimbleId) => {
         await page.navigateTo(accessToken, category, editTrimbleId);
         await browser.waitForAngular();
+        await browser.driver.sleep(sleepTime);
+
         const selectedDiameter = page.getSelectedItems().first();
         await browserWaitHelper.waitForElementToBeClickable(
           page.getTexteditorInputs().get(3)
@@ -66,6 +70,8 @@ describe('Product Selector Edit', () => {
     async (category, editTrimbleId) => {
       await page.navigateTo(accessToken, category, editTrimbleId);
       await browser.waitForAngular();
+      await browser.driver.sleep(sleepTime);
+
       const stateDisabled = 'dx-state-disabled';
       const productRow = page.getElementFromGridContainer().get(3);
 

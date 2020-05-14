@@ -289,14 +289,14 @@ describe('Product Selector', () => {
       for (let i = 0; i < index; i++) {
         const textEditorInputs = page.getTexteditorInputs().get(i);
 
-        textEditorInputs.sendKeys(wrongString);
+        await textEditorInputs.sendKeys(wrongString);
         await browser.driver.sleep(sleepTime);
         const resetButtons = page.getResetButtons().get(i);
         await browserWaitHelper.waitForElementToBeClickable(resetButtons);
 
         await resetButtons.click();
         await browser.driver.sleep(sleepTime);
-        expect(resetButtons.isDisplayed()).toBe(false);
+        expect(await resetButtons.isDisplayed()).toBe(false);
         await browserWaitHelper.waitForElementToBeClickable(textEditorInputs);
 
         await textEditorInputs.click();
