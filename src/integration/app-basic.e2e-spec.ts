@@ -8,7 +8,7 @@ import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
 let page: AppPage;
 let accessToken: string;
-fdescribe('Product Selector', () => {
+describe('Product Selector', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
@@ -264,7 +264,7 @@ fdescribe('Product Selector', () => {
       for (let i = 0; i < index; i++) {
         const textEditorInputs = page.getTexteditorInputs().get(i);
 
-        textEditorInputs.sendKeys(wrongString);
+        await textEditorInputs.sendKeys(wrongString);
         await browser.driver.sleep(sleepTime);
         const resetButtons = page.getResetButtons().get(i);
         await browserWaitHelper.waitForElementToBeClickable(resetButtons);
@@ -443,8 +443,8 @@ fdescribe('Product Selector', () => {
     });
 
     it('Test if Diameter is empty', async () => {
+      await browser.driver.sleep(50 * sleepTime);
       const diameterSelectBox = page.getTexteditorInputs().get(3);
-      await browserWaitHelper.waitForElementToBeClickable(diameterSelectBox);
       await diameterSelectBox.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
 

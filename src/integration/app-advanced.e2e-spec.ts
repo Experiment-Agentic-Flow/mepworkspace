@@ -28,7 +28,7 @@ const browserWaitHelper = new BrowserWaitHelper();
 let accessToken: string;
 let page: AppPage;
 
-fdescribe('Product Selector Advanced - valve category', async () => {
+describe('Product Selector Advanced - valve category', async () => {
   const noSelectTextForValve = 'Select a valve to preview';
   const ariaChecked = 'aria-checked';
   const valveProperties = [
@@ -742,43 +742,39 @@ fdescribe('Product Selector Advanced - valve category', async () => {
     }
   });
 
-  it('Test if properties from third group in the detail area are correct', async () => {
+  fit('Test if properties from third group in the detail area are correct', async () => {
     const beginIndex = 8;
     const endIndex = 11;
     const firstGridElement = page.getElementFromGridContainer().get(0);
-    await browser.driver.sleep(sleepTime * 4);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime * 10);
     const properties = await page
       .getLabelGroupsFromDetailArea()
       .get(2)
-      .all(by.className(labelText))
-      .getText();
+      .all(by.className(labelText));
     const expectedProperties = valveProperties.slice(beginIndex, endIndex);
     for (let i = 0; i < expectedProperties.length; i++) {
-      expect(properties[i]).toBe(expectedProperties[i]);
+      expect(properties[i].getText()).toBe(expectedProperties[i]);
     }
   });
 
-  it('Test if properties from fourth group in the detail area are correct', async () => {
+  fit('Test if properties from fourth group in the detail area are correct', async () => {
     const beginIndex = 11;
     const endIndex = 14;
-    const firstGridElement = page.getElementFromGridContainer().get(0);
-    await browser.driver.sleep(sleepTime * 4);
+    const firstGridElement = page.getElementFromGridContainer().get(3);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime * 10);
     const properties = await page
       .getLabelGroupsFromDetailArea()
       .get(3)
-      .all(by.className(labelText))
-      .getText();
+      .all(by.className(labelText));
     const expectedProperties = valveProperties.slice(beginIndex, endIndex);
     for (let i = 0; i < expectedProperties.length; i++) {
-      expect(properties[i]).toBe(expectedProperties[i]);
+      expect(properties[i].getText()).toBe(expectedProperties[i]);
     }
   });
 
@@ -938,7 +934,7 @@ fdescribe('Product Selector Advanced - valve category', async () => {
   });
 });
 
-fdescribe('Product Selector Advanced - pump category', async () => {
+describe('Product Selector Advanced - pump category', async () => {
   const categoryParams = 'category=pump';
   const numberOfPumpLabels = 17;
   const noSelectTextForPump = 'Select a pump to preview';
@@ -1254,22 +1250,21 @@ fdescribe('Product Selector Advanced - pump category', async () => {
     }
   });
 
-  it('Test if properties from fourth group in the detail area are correct', async () => {
+  fit('Test if properties from fourth group in the detail area are correct', async () => {
     const beginIndex = 11;
     const endIndex = 17;
     const firstGridElement = page.getElementFromGridContainer().get(3);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime * 10);
     const properties = await page
       .getLabelGroupsFromDetailArea()
       .get(3)
-      .all(by.className(labelText))
-      .getText();
+      .all(by.className(labelText));
     const expectedProperties = pumpProperties.slice(beginIndex, endIndex);
     for (let i = 0; i < expectedProperties.length; i++) {
-      expect(properties[i]).toBe(expectedProperties[i]);
+      expect(properties[i].getText()).toBe(expectedProperties[i]);
     }
   });
 
