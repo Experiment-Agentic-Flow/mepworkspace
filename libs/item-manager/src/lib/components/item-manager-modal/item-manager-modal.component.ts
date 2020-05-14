@@ -6,15 +6,9 @@ import { Component, OnInit, Input } from '@angular/core';
   styleUrls: ['./item-manager-modal.component.scss']
 })
 export class ItemManagerModalComponent implements OnInit {
-
   @Input() data: any;
 
-  constructor() { 
+  constructor() { }
 
-  }
-
-  ngOnInit() {
-    
-  }
-
+  ngOnInit() { }
 }
