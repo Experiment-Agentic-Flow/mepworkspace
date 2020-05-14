@@ -19,7 +19,7 @@ export class SidePanelComponent {
   @Input() focusOutHide: boolean = false;
   @Output() close = new EventEmitter();
   @Input() title: string;
-  
+  @Input() backgroundColor: string;
   @ViewChild('panel', { static: false }) panel: ElementRef;
 
   /**

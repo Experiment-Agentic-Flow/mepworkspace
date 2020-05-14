@@ -1,56 +1,75 @@
 <div class="m-3 h-100">
-  <div class="row mb-2">
-    <div class="col pr-3 focus-button mt-3" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()">
-      <div class="row align-items-center">
-        <i ngClass="ticons ticons ticons-add_circle" class="col-auto"
-          style="line-height: inherit !important; font-size:23px"></i>
-        <span style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;" class="col-auto">Manage Group/Sort</span>
+  <div>
+    <div class="row mb-2">
+      <div class="col-auto pr-3 focus-button mt-3" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()"
+        (keyup)="onKeyupOpenSidePanel($event)">
+        <div class="row align-items-center">
+          <i ngClass="ticons ticons ticons-add_circle" class="col-auto"
+            style="line-height: inherit !important; font-size:23px"></i>
+          <span style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;" class="col-auto">Manage
+            Group/Sort</span>
+        </div>
       </div>
     </div>
+    <ng-template #noSortGroupApplied>
+      <div class="row align-items-center" style="height: 165px; border-top: 1px solid #d0cfcf; margin-top: 25px;">
+        <div class="col-auto" id="no-items-selected-icon">
+          <mat-icon svgIcon="common:emptystateitem" inline="true" style="margin-right: 5px; width: 105px; height: 80px">
+          </mat-icon>
+        </div>
+        <div id="no-items-selected-text" class="col m-2">
+          <div class="row no-group-sort mb-1" style="font-size: 16px; line-height: 20px;"> No Sort/Group Applied</div>
+          <div class="row no-group-sort" style="font-size: 12px; line-height: 16px;"> Click add Group/Sort to select
+            the fields you want to
+            sort/group your estimate by.</div>
+        </div>
+      </div>
+    </ng-template>
   </div>
-  <div #addGroupSort id="addGroupSort" *ngIf="isNewGroupSortRow" class="row align-items-center" style="border-top: 1px solid #EAEAEF; border-bottom: 1px solid #EAEAEF">
+  <div #addGroupSort id="addGroupSort" *ngIf="isNewGroupSortRow; else noSortGroupApplied" class="row align-items-center"
+    style="border-top: 1px solid #EAEAEF; border-bottom: 1px solid #EAEAEF">
     <div class="col mb-3 mt-3">
-      <div #wbsDropdown id="wbsDropdown" class="row align-items-center">
+      <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
         <div class="col mr-2">
-          <bs-combo-box #bsComboBoxSortPanel [id]="rightPanel" 
-           height="40px" width="100%" menuWidth="100%" menuHeight="187px" [itemsSource]="wbsData"
-          placeholder="Select a WBS field to sort on..." fontIcon="true" [icon]="'arrow_drop_down'" [fontSize]="'12px'" iconColor="#363545"
-          iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" isCssNoBorder= "true"
-          isCssNoBorder="true">
-        </bs-combo-box>
+          <bs-combo-box #bsComboBoxSortPanel [id]="rightPanel" height="40px" width="100%" menuWidth="100%"
+            menuHeight="187px" placeholder="Select a WBS field to sort on..." fontIcon="true" [icon]="'arrow_drop_down'"
+            [fontSize]="'12px'" iconColor="#363545" iconSize="24px" [cssBorderBottom]="borderBottom"
+            [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
+          </bs-combo-box>
         </div>
         <div class="col-auto">
-            <i #expandCollapseIcon id="expandCollapseIcon" style="cursor: pointer; font-size: 24px;" 
+          <i #expandCollapseIcon id="expandCollapseIcon" style="cursor: pointer; font-size: 24px;"
             [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
             (keyup)="onKeyupExpandOrCollapse($event)" (keypress)="onKeypressExpandOrCollapse($event)"
-            (click)="toggleExpandSort()" tabindex="0" ></i>
+            (click)="toggleExpandSort()" tabindex="0"></i>
         </div>
-      </div>      
+      </div>
       <div #expandedRow id="expandedRow" *ngIf="isExpanded" class="row align-items-center justify-content-between">
         <div class="col">
           <div class="row  align-items-center justify-content-between">
             <div class="col-5">
               <div class="row align-items-center">
-                <div class="col mr-2 focus-button">
-                  <i class="ticons ticons-sort_decending"  style="line-height: inherit !important; font-size:24px"></i>
+                <div class="col-auto mr-3 focus-button">
+                  <i class="ticons ticons-sort_decending" style="line-height: inherit !important; font-size:24px"></i>
                 </div>
-                <div class="col mr-2 focus-button">
-                  <i class="ticons ticons-sort_ascending"  style="line-height: inherit !important; font-size:24px"></i>
+                <div class="col-auto focus-button">
+                  <i class="ticons ticons-sort_ascending" style="line-height: inherit !important; font-size:24px"></i>
                 </div>
               </div>
             </div>
             <div class="col-5">
               <div class="col" style=" cursor: pointer;">
                 <div class="row align-items-center">
-                  <span style="font-size: 14px; font-family: 'Open Sans';padding-left: 5px; line-height: 19px;" class="col-auto mr-2">Group By</span>
+                  <span style="font-size: 14px; font-family: 'Open Sans';padding-left: 5px; line-height: 19px;"
+                    class="col-auto mr-2">Group By</span>
                   <i ngClass="ticons ticons-toggle_off" class="col-auto focus-button" tabindex="0"
-                    style="line-height: inherit !important; font-size:23px"></i>
+                    style="line-height: inherit !important; font-size:23px; color: #bfbfc6;"></i>
                 </div>
               </div>
+            </div>
+            <!-- <div class="col-2"></div> -->
           </div>
-          <!-- <div class="col-2"></div> -->
         </div>
       </div>
     </div>
   </div>
-</div>
