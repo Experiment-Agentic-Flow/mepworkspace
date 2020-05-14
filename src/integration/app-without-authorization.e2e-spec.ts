@@ -11,7 +11,7 @@ const pumpCategory = 'pump';
 const classAttribute = 'class';
 const browserWaitHelper = new BrowserWaitHelper();
 
-fdescribe('Product Selector Without Authorization', async () => {
+describe('Product Selector Without Authorization', async () => {
   let page: AppPage;
   const sleepTime = 500;
 
