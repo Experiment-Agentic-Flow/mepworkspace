@@ -25,3 +25,9 @@
     /* Use auto here instead of hover to avoid squeezing chips to more rows */
     overflow: auto;
 }
+
+.panel-title {
+    font-family: 'Open Sans';
+    font-size: 18px;
+    line-height: 24px;
+}

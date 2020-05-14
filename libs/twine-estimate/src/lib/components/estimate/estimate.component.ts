@@ -199,7 +199,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   isSidePanel: boolean = false;
   onOpenSidePanel() {
-    debugger;
     if (this.sidePanel) {
       this.isSidePanel = true;
       document.getElementById("sidePanel").style.width = "400px";
