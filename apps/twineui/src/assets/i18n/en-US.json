@@ -418,7 +418,8 @@
       "totalViews": "Total Views",
       "userDefinedViews": "User-Defined Views",
       "edited": "EDITED",
-      "manageCurrentView": "Manage Current View"
+      "manageCurrentView": "Manage Current View",
+      "search": "Search for view..."
     }
   }
 }
