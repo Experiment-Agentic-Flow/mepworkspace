@@ -31,9 +31,6 @@ describe('Product Selector Edit', () => {
       .window()
       .maximize();
   });
-  beforeEach(async () => {
-    await browser.waitForAngularEnabled(true);
-  });
   using
     .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
     .it(
@@ -41,7 +38,6 @@ describe('Product Selector Edit', () => {
       async (category, editTrimbleId) => {
         await page.navigateTo(accessToken, category, editTrimbleId);
         await browser.waitForAngular();
-        await browser.waitForAngularEnabled(false);
         await browser.driver.sleep(sleepTime);
 
         const selectedRowItem = page.getSelectedProductRow().get(0);
@@ -55,7 +51,6 @@ describe('Product Selector Edit', () => {
       async (category, editTrimbleId) => {
         await page.navigateTo(accessToken, category, editTrimbleId);
         await browser.waitForAngular();
-        await browser.waitForAngularEnabled(false);
         await browser.driver.sleep(sleepTime);
 
         const selectedDiameter = page.getSelectedItems().first();
@@ -74,7 +69,6 @@ describe('Product Selector Edit', () => {
     async (category, editTrimbleId) => {
       await page.navigateTo(accessToken, category, editTrimbleId);
       await browser.waitForAngular();
-      await browser.waitForAngularEnabled(false);
       await browser.driver.sleep(sleepTime);
 
       const stateDisabled = 'dx-state-disabled';
@@ -107,7 +101,6 @@ describe('Product Selector Edit', () => {
       .setSize(982, 780);
     await page.navigateTo(accessToken, undefined, middleValveTrimbleId);
     await browser.waitForAngular();
-    await browser.waitForAngularEnabled(false);
 
     const middleOfAvailablelist = 3;
     const selectedItemCss = 'selected-item';
@@ -142,9 +135,6 @@ describe('Product Selector Edit - error handling', () => {
       .window()
       .maximize();
   });
-  beforeEach(async () => {
-    await browser.waitForAngularEnabled(true);
-  });
   using
     .cases(
       [pumpCategory, wrongTrimbleId],
@@ -161,7 +151,6 @@ describe('Product Selector Edit - error handling', () => {
       async (category, trimbleId) => {
         await page.navigateTo(accessToken, category, trimbleId);
         await browser.waitForAngular();
-        await browser.waitForAngularEnabled(false);
         await browser.driver.sleep(sleepTime);
 
         expect((await page.getSelectedProductRow()).length).toBe(0);
