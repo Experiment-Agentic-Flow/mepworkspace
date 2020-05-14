@@ -126,7 +126,8 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Éléments tarifés",
       "labor": "Main d'œuvre",
-      "total": "Total"
+      "total": "Total",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",

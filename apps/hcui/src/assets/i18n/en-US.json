@@ -126,7 +126,8 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Priced Items",
       "labor": "Labor",
-      "total": "Total"
+      "total": "Total",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Summary Labor",
