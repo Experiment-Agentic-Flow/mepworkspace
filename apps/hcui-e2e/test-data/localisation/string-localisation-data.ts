@@ -60,6 +60,7 @@ export const stringLocalisationData = {
     "breakDownFactoring": {
       "addBreakdownDescription": "Set a factor to the total labour",
       "unfactoredLaborHours": "Unfactored Labour Hours",
+      "totalLaborHours": "Total Labour Hours",
       "totalLaborFactor": "Total Labour Factor",
       "laborButton": "Labour",
     },
@@ -162,6 +163,7 @@ export const stringLocalisationData = {
     "breakDownFactoring": {
       "addBreakdownDescription": "Set a factor to the total labor",
       "unfactoredLaborHours": "Unfactored Labor Hours",
+      "totalLaborHours": "Total Labour Hours",
       "totalLaborFactor": "Total Labor Factor",
       "laborButton": "Labor",
     },
@@ -264,6 +266,7 @@ export const stringLocalisationData = {
     "breakDownFactoring": {
       "addBreakdownDescription": "Configurez un facteur pour le travail total. Ou ajoutez une répartition pour ajuster les facteurs à un niveau détaillé",
       "unfactoredLaborHours": "Heures de travail non facturées",
+      "totalLaborHours": "Total d'heures de travail",
       "totalLaborFactor": "Facteur de travail total",
       "laborButton": "Main d'œuvre",
     },
@@ -366,6 +369,7 @@ export const stringLocalisationData = {
     "breakDownFactoring": {
       "addBreakdownDescription": "Stellen Sie einen Faktor für die Gesamtarbeit ein. Oder fügen Sie eine Struktur hinzu, um die Faktoren detailliert anzupassen.",
       "unfactoredLaborHours": "Unfakturierte Arbeitszeiten",
+      "totalLaborHours": "Arbeitsstunden insgesamt",
       "totalLaborFactor": "Gesamtarbeitsfaktor",
       "laborButton": "Arbeit",
     },
