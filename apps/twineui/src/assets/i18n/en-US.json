@@ -414,7 +414,7 @@
       "placeHolder": "Provide a brief description..."
     },
     "views": {
-      "totalViews": "nl - Total Views",
+      "totalViews": "Total Views",
       "twineViews": {
         "takeoff": "Takeoff",
         "allDetails": "All Details",
