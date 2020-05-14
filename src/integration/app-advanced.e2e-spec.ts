@@ -972,9 +972,9 @@ describe('Product Selector Advanced - pump category', async () => {
       .manage()
       .window()
       .maximize();
-    await browser.waitForAngularEnabled(true);
+
     await page.navigateTo(accessToken, 'pump');
-    await browser.waitForAngularEnabled(false);
+    await browser.waitForAngular();
 
     await browser.driver.sleep(sleepTime * 20);
   });
