@@ -5,6 +5,7 @@ import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, BreadCrumb } from '../../models/item-manager.model';
 import { ActiveArea } from '../../models/active-area';
+import { TakeoffList } from '../../models/takeoff-list.model';
 
 @Injectable()
 export class ItemManagerFacade {
