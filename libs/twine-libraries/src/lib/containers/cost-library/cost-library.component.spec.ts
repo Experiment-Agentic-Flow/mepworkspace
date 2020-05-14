@@ -860,7 +860,7 @@ describe(CostLibraryComponent.name, () => {
     const Service = TestBed.get(CostLibraryService);
     spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(throwError(error));
     spyOn(window.console, 'log').and.returnValue(<any>{ log: error });
-    component.ngOnInit();
+    expect(() => component.ngOnInit()).toThrow(error);
     expect(window.console.log).toHaveBeenCalledWith(error, error);
   });
 
