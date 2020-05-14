@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
+import { Key } from '@grapecity/wijmo';
 
 @Component({
   selector: 'hcworkspace-group-sort-panel',
@@ -7,9 +8,35 @@ import { Component, OnInit } from '@angular/core';
 })
 export class GroupSortPanelComponent implements OnInit {
 
+  @Input() wbsData : string;
+
+  isExpanded: boolean = false;
+  isNewGroupSortRow: boolean = false;
+
   constructor() { }
 
   ngOnInit() {
+  }
+
+  onOpenSidePanel() {
+    this.isNewGroupSortRow = true;
+    this.isExpanded = true;
+  }
+  toggleExpandSort() {
+    this.isExpanded = !this.isExpanded
+  }
+
+  onKeyupExpandOrCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.toggleExpandSort();
+    }
+  }
+
+  onKeypressExpandOrCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
   }
 
 }
