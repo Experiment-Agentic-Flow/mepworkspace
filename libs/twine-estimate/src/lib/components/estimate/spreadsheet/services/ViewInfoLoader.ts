@@ -50,8 +50,7 @@ export class ViewInfoLoader {
                 let vi = this._defaultTwineViews.getViewByName(name);
                 if (vi)
                     list.push(vi);
-            }
-                
+            }   
         });
         return list;
     }        

@@ -507,7 +507,8 @@ export class CostLibrarySettingsComponent {
         // Turn it on to avoid calling applyChanges and onEditorFocusOut twice
         this.updating = true;
         // Focus on side panel so that it won't close prematurely upon hitting Enter
-        document.getElementById('panel').focus();
+        const elem = document.getElementById('panel');
+        if (elem) elem.focus();
 
         if (!this.centerName.hasChanges) {
             this.updating = false;
