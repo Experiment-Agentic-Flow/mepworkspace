@@ -6,6 +6,7 @@ import { Observable, Subject } from "rxjs";
 import { TwineException } from "./TwineException";
 import { ViewInfo, ViewInfoType } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
+import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -14,17 +15,23 @@ import { DefaultTwineViews } from "../view/DefaultTwineViews";
 //@Injectable()
 export class ViewInfoLoader {
 
-    private _viewInfoList: ViewInfo[];
+    private _userDefinedViews: ViewInfo[];
 
     //private _viewInfoListSubject = new Subject<ViewInfo[]>();
     //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
     private _defaultTwineViews:  DefaultTwineViews;
+    private settingsSection = "Views";
+    private settingsKey = "UserViews";
 
-    constructor() {
+    constructor(private userSettingsService: SettingsServiceFacade) {
         //OTM private _viewInfoServiceClient: ViewInfoServiceClient,
         //public location: Location) {
+        
+        let views = userSettingsService.getUserSetting(this.settingsSection, this.settingsKey);
+        if (!views)
+            views = [];
 
-        this._viewInfoList = [];
+        this._userDefinedViews = views;
 
         // this should be replaced once we have live costtypes and wbses
         this._defaultTwineViews = new DefaultTwineViews([], []);        
@@ -39,12 +46,12 @@ export class ViewInfoLoader {
         // TODO: this is all temp code
 
         let list: ViewInfo[] = [];
-        this._viewInfoList.forEach(vi => list.push(vi));
+        this._userDefinedViews.forEach(vi => list.push(vi));
 
         // add in the twine views
         let names = this._defaultTwineViews.getViewNames();
         names.forEach(name => {
-            let found = this._viewInfoList.firstOrDefault(vi => vi.name == name && vi.type == ViewInfoType.TrimbleSupplied);
+            let found = this._userDefinedViews.firstOrDefault(vi => vi.name == name && vi.type == ViewInfoType.TrimbleSupplied);
             if (!found) {
                 let vi = this._defaultTwineViews.getViewByName(name);
                 if (vi)
@@ -63,7 +70,7 @@ export class ViewInfoLoader {
     // TODO: this is assuming we have all viewInfos downloaded from server, should
     // probably return an Observable in case that is not true in the future
     public getByNameAndType(name: string, type: ViewInfoType): ViewInfo {
-        let viewInfo = this._viewInfoList.firstOrDefault(vi => vi.name == name && vi.type == type);
+        let viewInfo = this._userDefinedViews.firstOrDefault(vi => vi.name == name && vi.type == type);
 
         if (!viewInfo && type == ViewInfoType.TrimbleSupplied) {
             viewInfo = this._defaultTwineViews.getViewByName(name);
@@ -78,14 +85,15 @@ export class ViewInfoLoader {
         // TODO: this is all temp code
 
 
-        let found = this._viewInfoList.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
+        let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
         if (found) {
-            this._viewInfoList.remove(found);
+            this._userDefinedViews.remove(found);
         }
 
         // TEMP: update is add if not found
-        this._viewInfoList.push(viewInfo);
+        this._userDefinedViews.push(viewInfo);
 
+        this.userSettingsService.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
 
     // TODO: this need to talk to the service
@@ -94,10 +102,12 @@ export class ViewInfoLoader {
         // TODO: this is all temp code
 
 
-        let found = this._viewInfoList.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
+        let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
         if (found) {
-            this._viewInfoList.remove(found);
+            this._userDefinedViews.remove(found);
         }
+
+        this.userSettingsService.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
 
     // TODO: this need to talk to the service
@@ -105,10 +115,12 @@ export class ViewInfoLoader {
 
         // TODO: this is all temp code
 
-        let found = this._viewInfoList.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type)
+        let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type)
         if ( ! found) {
-            this._viewInfoList.push(found);
+            this._userDefinedViews.push(found);
         }
+
+        this.userSettingsService.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
  }
 
