@@ -20,7 +20,7 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { BsComponentModalComponent, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
+import { BsComponentModalComponent, CommandRouter, CommandInfo, SidePanelComponent } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -77,6 +77,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
   @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
   @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
+  @ViewChild('sidePanel', { static: false }) sidePanel: SidePanelComponent;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -194,6 +195,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.transition.setEstimateItems(estimateItems);
       }
     }
+  }
+
+  isSidePanel: boolean = false;
+  onOpenSidePanel() {
+    debugger;
+    if (this.sidePanel) {
+      this.isSidePanel = true;
+      document.getElementById("sidePanel").style.width = "400px";
+      document.getElementById("estimateGrid").style.marginRight = "400px";
+      this.sidePanel.show();
+    }
+  }
+
+  onCloseSidePanel() {
+    this.isSidePanel = false;
+    document.getElementById("sidePanel").style.width = "0";
+    document.getElementById("estimateGrid").style.marginRight = "0";
   }
 
   /*ngOnInitOld() {
