@@ -12,9 +12,9 @@ import { EstimateFieldInfoTemplates } from "../spreadsheet/data/EstimateFieldInf
 import { ViewState  } from "../spreadsheet/view/ViewState";
 //import { ViewState } from "./ViewState";
 import { EstimateDataSource, EstimateDataSourceParts } from "../spreadsheet/data/EstimateDataSource";
-import { WbsDto as WbsItemDto } from '@hcworkspace/twine-persist';
-import { WbsTypeDto } from '@hcworkspace/twine-persist';
-import { CostTypeDto } from '@hcworkspace/twine-persist';
+import { WbsDto as WbsItemDto } from "@hcworkspace/twine-persist";
+import { WbsTypeDto } from "@hcworkspace/twine-persist";
+import { CostTypeDto } from "@hcworkspace/twine-persist";
 import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
 
 import { DefaultTwineViews } from "../spreadsheet/view/DefaultTwineViews";
@@ -169,14 +169,10 @@ export class Transition {
                 
                 //make a local copy of this
                 let estimate = this.estimate;
-                    
-                StopWatch.log(`estimatePartAdded: everybody here`);
 
                 //DW: Needed?
                 this.viewStatePreMep.clearGridRows();
                 setTimeout(() => {
-                    let watch = new StopWatch();
-                    watch.begin('estimatePartAdded');
 
                     this.estimateDataSourceParts.costTypes = this.getCostTypes();
                     this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
@@ -220,8 +216,6 @@ export class Transition {
                     // for the next go around
                     this.estimateDataSourceParts.estimateItems = undefined;
                     this.estimate = undefined;
-
-                    watch.end();
                 }, 0);
             }
         }

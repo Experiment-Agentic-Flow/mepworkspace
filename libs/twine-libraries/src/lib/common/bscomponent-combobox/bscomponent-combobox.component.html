@@ -23,6 +23,8 @@
               [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}</span>
           </div>
 
+          <div *ngIf="edited" id='edited'>{{ t('edited') }}</div>
+
           <div id="error-icon" *ngIf="hasError && isBubbleErrorToolTip"
             style="cursor: pointer; padding-right: 8px; padding-top: 4px">
             <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;" (mouseover)="hoverErrorIcon = true;"
@@ -42,23 +44,29 @@
       </button>
 
       <!-- Based on bs-dropdown's; changes must be in sync -->
-      <ul id="{{id}}List" class="dropdown-menu dropdown-list " role="menu"
+      <ul id="{{id}}List" class="dropdown-menu dropdown-list" role="menu"
         [ngClass]="{'dropdown-menu-left': alignMenuLeft}" [style.width]="menuWidth" [style.height]="menuHeight"
-        style="max-height: 440px;">
+        style="max-height: 480px;">
 
-        <div id="create-view" *ngIf="isCreateView" class="row align-items-center"
-          style="height: 40px; border-bottom: 1px solid #D8D8D8;">
-          <div class="col-auto pl-3 pr-2"><i class="ticons ticons-add"
-              style="font-size: 24px; color: #6A6976;line-height:inherit !important;"></i></div>
-          <div class="col" style="color: #363545;	font-family: Open Sans;	font-size: 14px;	line-height: 19px;">Create
-            View</div>
+        <div id="create-view" class="row align-items-center" style="height: 40px; border-bottom: 1px solid #D8D8D8;" (click)="restrictDropDownClose($event)">
+          <div class="col pl-3" style="color: #363545; font-family: Open Sans;	font-size: 14px; line-height: 19px;">
+            {{t('manageCurrentView')}}
+          </div>
+          <div class="col-auto pr-2">
+            <!--dropdown-submenu-->
+            <!--https://stackoverflow.com/questions/51871908/bootstrap-4-nested-dropdown-->
+            <i class="ticons ticons-chevron_right" style="font-size: 24px; color: #6A6976; line-height:inherit !important; cursor: pointer;"></i>
+            <!--<more-menu [id]="'mcv-more'" [items]="moreMenuItems" [alignMenuRight]="true" (click)="onClickMcv()"></more-menu>-->
+          </div>
         </div>
 
-        <div id="available-views" class="row available-views pl-3 mt-2 mb-2" style="user-select: none"
+        <div id="available-views" class="row available-views pl-3 mt-2 mb-2" style="user-select: none;"
           (click)="restrictDropDownClose($event)">
           <span style="font-weight: 700; cursor:default;">{{ t('totalViews') }}: {{visibleItems?.length}} </span>
         </div>
 
+        <!-- TODO: Move Takeoff view out here -->
+        
         <div id="views-dropdown-list" class="dropdown-list-li"
           [ngClass]="isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
           <div id="system-views" class="row align-items-center mt-1 mb-1"
@@ -69,9 +77,10 @@
               [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
               style="position: relative; font-size: 24px">
             </i>
-            <span class="dropdown-text  mr-1">TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
+            <span class="dropdown-text mr-1" style="font-weight: 600">TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
           </div>
 
+          <!-- TODO: Use data-driven approach to show views in sections, e.g. TWINE/User/etc -->
           <li id="{{item?.key}}-view" tabindex="-1" *ngIf="!useTemplate && isExpanded" class="dropdown-Row">
             <!-- Default implementation -->
             <ng-container *ngFor="let item of visibleItems;">
@@ -98,7 +107,7 @@
         </div>
         <!-- placeholder for now -->
         <div id="system-views" class="row align-items-center mt-1 mb-1 dropdown-text"
-          style="height: 30px; padding-left: 40px;cursor:default; user-select: none;"
+          style="height: 30px; padding-left: 40px;cursor:default; user-select: none; font-weight: 600"
           (click)="restrictDropDownClose($event)">{{ t('userDefinedViews') }} (0)</div>
       </ul>
     </div>

@@ -337,8 +337,9 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     //    }
     //}
 
-    public recalcOnFieldChange(fieldNameChanged: string): void {
+    public recalcOnFieldChange(fieldNameChanged: string): object {
         // nothing to do
+        return {};
     }
 
     // get hasHours(): boolean {

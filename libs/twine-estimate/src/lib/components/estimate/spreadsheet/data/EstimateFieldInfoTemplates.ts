@@ -13,7 +13,6 @@ import { ItemDto as EstimateItemDto } from '@hcworkspace/twine-persist';
 import { WbsDto as WbsItemDto } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { CostTypeDto } from '@hcworkspace/twine-persist';
-import { CostDto as CostItemDto } from '@hcworkspace/twine-persist';
 import { CostCenterDto } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 
