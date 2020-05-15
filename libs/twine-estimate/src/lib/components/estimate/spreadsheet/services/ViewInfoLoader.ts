@@ -24,8 +24,10 @@ export class ViewInfoLoader {
     private settingsSection = "Views";
     private settingsKey = "UserViews";
 
-    constructor(private settingsServiceFacade: SettingsServiceFacade) {
-    constructor(private translation: TranslocoService) {
+    constructor(
+        private translation: TranslocoService,
+        private settingsServiceFacade: SettingsServiceFacade) 
+    {
         //OTM private _viewInfoServiceClient: ViewInfoServiceClient,
         //public location: Location) {
         
@@ -36,7 +38,7 @@ export class ViewInfoLoader {
         this._userDefinedViews = views;
 
         // this should be replaced once we have live costtypes and wbses
-        this._defaultTwineViews = new DefaultTwineViews(this.translation,[], []);        
+        this._defaultTwineViews = new DefaultTwineViews(this.translation, [], []);        
     }
 
     set defaultTwineViews(value: DefaultTwineViews) {

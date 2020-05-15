@@ -15,7 +15,6 @@ import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
 import { EstimateItem, EstimateItemGroupRow } from '../spreadsheet/data/EstimateItem';
 import { Estimate } from "../spreadsheet/data/Estimate";
 import { Transition } from "./transition";
-import { of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { of } from "rxjs";
 import { async, TestBed } from "@angular/core/testing";
@@ -25,6 +24,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 describe('transition', () => {
     let estimate: Estimate;
     let transition: Transition;
+
     const translocoServiceStub: TranslocoService = <any>{
       translate() { },
       getActiveLang() {
@@ -37,25 +37,7 @@ describe('transition', () => {
       },
       langChanges$: of(),
       events$: of()
-  };
-  beforeEach(async(() => {
-      TestBed.configureTestingModule({
-          imports: [RouterTestingModule, TranslocoTestingModule],
-          providers: [
-              { provide: TranslocoService, useFactory: () => translocoServiceStub }
-          ]
-      }).compileComponents();
-  }));
-    beforeEach(() => {
-          
-        //settingsServiceFacade = Inject(SettingsServiceFacade);
-        let vil = new ViewInfoLoader(settingsServiceFacadeStub);
-        let trans:TranslocoService= TestBed.get(TranslocoService);
-        let vil = new ViewInfoLoader(trans);
-        let el = new EstimateLoader(undefined, undefined, undefined);
-        transition = new Transition(new ViewStatePreMep(vil), el,trans, vil);
-      
-    });
+    };
 
     const settingsServiceFacadeStub = <any>{
         get userAppData$() {
@@ -64,7 +46,28 @@ describe('transition', () => {
         saveUserAppSettings: () => { },
         getUserSetting: (s:string, k:string) => { return ""; },
         setUserSetting: (s:string, k:string, v:any) => { },
-    }
+    };
+
+    beforeEach(async(() => {
+        TestBed.configureTestingModule({
+            imports: [RouterTestingModule, TranslocoTestingModule],
+            providers: [
+                { provide: TranslocoService, useFactory: () => translocoServiceStub },
+                { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacadeStub }
+            ]
+        }).compileComponents();
+    }));
+
+    beforeEach(() => {
+          
+        //settingsServiceFacade = Inject(SettingsServiceFacade);
+        let trans:TranslocoService = TestBed.get(TranslocoService);
+        let settings:SettingsServiceFacade = TestBed.get(SettingsServiceFacade);
+        let vil = new ViewInfoLoader(trans, settings);
+        let el = new EstimateLoader(undefined, undefined, undefined);
+        transition = new Transition(new ViewStatePreMep(vil), el, trans, vil);
+      
+    });
 
     it('should be created', () => {
     
