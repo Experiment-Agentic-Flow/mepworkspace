@@ -1,11 +1,12 @@
-import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, } from '@angular/core';
-import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
+import { Component, Input, EventEmitter, Output, SimpleChanges, } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
+import * as $ from 'jquery';
+
+import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
 import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
 import { EstimateView } from "../../models/estimate-model";
-import * as $ from 'jquery';
 
 @Component({
   selector: 'view-manager',
@@ -17,19 +18,8 @@ import * as $ from 'jquery';
   ]
 })
 export class ViewManagerComponent extends BaseDropdown {
-  // Need true for valid itemTemplate
-  @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
-
   // Optional
   @Input() placeholder: string;
-  // Custom class for the box
-  @Input() comboClass = 'combo-outer';
-  @Input() fontSize = '14px';
-  @Input() cssBorderBottom: string;
-  @Input() isChangeBackgroungColor: string = '';
-  @Input() inheritBackground: boolean = false;
-  @Input() disabled: boolean = false;
-  @Input() isCssNoBorder: boolean = false;
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
@@ -40,13 +30,6 @@ export class ViewManagerComponent extends BaseDropdown {
     return this.moreMenuItems.filter(i => i.visible);
   }
   @Output() menuClicked = new EventEmitter<string>();
-
-  // Result for view managed (dupilcate/delete/etc from EC)
-  @Input() set viewManaged(value: [string, EstimateView]) {
-    if (value) {
-      this.onViewManaged(value);
-    }
-  }
 
   get selectedItem() {
     return this._selectedItem;
@@ -64,38 +47,20 @@ export class ViewManagerComponent extends BaseDropdown {
     this.findSelectedValue(this._selectedValue);
   }
 
+  // Result for view managed (dupilcate/delete/etc from EC)
+  @Input() set viewManaged(value: [string, EstimateView]) {
+    if (value) {
+      this.onViewManaged(value);
+    }
+  }
   @Input() edited: boolean = false;
 
   // Copied from combo-box
   focused = false;
-  hoverErrorIcon = false;
-  public get hasError() {
-    return this.dropDownErrorCode;
-  }
 
   // May follow simple-text-input's
   get borderBottom() {
-    if (this.hasError) return '2px solid #E72B2D';
-    else if (this.focused) return '2px solid #009AD9';
-    else if (!this.isCssNoBorder) return '1px solid #EAEAEF';
-
-    return 'none';
-  }
-
-  get backgroundColor() {
-    if (this.inheritBackground) {
-      return 'inherit';
-    } else if (this.disabled) {
-      return '#F9F9FB';
-    }
-
-    return 'white';
-  }
-
-  get color() {
-    if (this.disabled) return '#9D9DA6';
-
-    return '#363545';
+    return this.focused? 'none' : '2px solid #009AD9';
   }
 
   constructor(private translation: TranslocoService) {
@@ -103,10 +68,6 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   ngOnInit() {
-    this.iconClass = 'combo-icon';
-    // May not needed for view-manager
-    this.useTemplate = this.itemTemplate != undefined;
-
     let menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Save));
     menuItem.key = ViewInfoKeys.Save;
     this.moreMenuItems.push(menuItem);
@@ -187,7 +148,7 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   private findCreateUserViewSection(): ViewSection {
-    let section = this.viewSections.find(s => s.viewType === "User");
+    let section = this.viewSections.find(s => s.viewType === ViewInfoType.User);
     if (!section) {
       section = new ViewSection();
       section.viewType = ViewInfoType.User;
@@ -196,8 +157,6 @@ export class ViewManagerComponent extends BaseDropdown {
     }
     return section;
   }
-
-  // TODO: Add/rename/delete user view
 
   itemClicked(item: BsBaseItem) {
     this._selectedItem = item;
@@ -246,7 +205,7 @@ export class ViewManagerComponent extends BaseDropdown {
         if(innerElement) { innerElement.focus();}
     }
     else{
-    super.onKeyUp(event, item);
+      super.onKeyUp(event, item);
     }
   }
 
