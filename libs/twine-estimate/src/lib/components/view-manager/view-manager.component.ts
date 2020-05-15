@@ -150,7 +150,8 @@ export class ViewManagerComponent extends BaseDropdown {
         this.textPath,
         this.keyPath
       );
-
+      //Added below line- the dropdown values gets duplicated on changing the lenguage
+      this.viewSections=[];
       let section = new ViewSection();
       section.viewType = ViewInfoType.TrimbleSupplied;
       section.title = this.myTl('twineViews');
