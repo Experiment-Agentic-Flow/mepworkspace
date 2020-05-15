@@ -64,8 +64,8 @@ describe(ViewManagerComponent.name, () => {
   it('Should shift focus on key up and down',() => {
     testNgOnChange();
 
-    component.onTabSelectItem({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
-    component.onTabSelectItem({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+    component.onKeyUpItem({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+    component.onKeyUpItem({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
 
     let element = getSectionTitle();
     expect(element.focus).toBeTruthy();
