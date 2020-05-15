@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/elementselector/util')
+      dir: join(__dirname, '../../../../coverage/libs/teklamep/elementselector/util'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 99,
+          branches: 89,
+          functions: 100,
+          lines: 99
+        }
+      }
     }
   });
 };
