@@ -20,7 +20,7 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { BsComponentModalComponent, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
+import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -32,7 +32,7 @@ import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
 //import { EstimateItemColumn } from "../../models/estimate-model";
-import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
+import { ViewInfoType, ViewInfoKeys, ViewInfo } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
@@ -59,12 +59,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   private viewIdSep = ".";
   public transition: Transition;
-  
-  estimateviews: EstimateView[] = [
-    // new EstimateView(Views.TakeOffView, 'Takeoff'),
-    // new EstimateView(Views.LaborView, 'Labor'),
-    // new EstimateView(Views.AllDetailsView, 'Unit Prices'),
-  ];
+
+  estimateViews: EstimateView[] = [];
   selectedEstimateView: string;
   //takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
@@ -133,10 +129,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   initialize() {
     //added below line since the method gets called in two more places and records get inserted which leads to multiple entries of same record.
-    this.estimateviews = [];
+    this.estimateViews = [];
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
+    // TODO: Switch to use VI after moved to twine-estimate
     viewInfos.forEach(vi => {
       let viewId = this.viewIdSep + vi.name;
       if (vi.type)
@@ -147,13 +144,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (vi.key == ViewInfoKeys.ItemTakeoff)
         this.selectedEstimateView = viewId;
 
-      this.estimateviews.push(estimateview);
+      this.estimateViews.push(estimateview);
     });
 
     // simulate user change of the view
     if (this.selectedEstimateView)
       this.changeView(this.selectedEstimateView);
   }
+
+  // TODO: Add/rename/delete view pops up, requests and responds
 
   ngOnInit() {
    //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
@@ -372,7 +371,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   changeView(value) {
     this.selectedEstimateView = value;
     if (value) {
-      let view = this.estimateviews.firstOrDefault(ev => ev.viewId == value);
+      let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
       let parts = view.viewId.split(this.viewIdSep);
       let type: ViewInfoType = ViewInfoType.TrimbleSupplied;
       if (parts.length > 1)
@@ -614,14 +613,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
     let displayText= this.viewStatePreMep.getFormattedGridText(row, column);
-    let translatedString= this.translation.translate('estimates.views.footerText.'+ displayText.toString().split(" ").join("_").toLocaleLowerCase());
+    
     if(displayText.length>0){
-    if(translatedString.toString().startsWith('estimates.views.footerText.')){
-      return displayText;
+      let translatedString= this.translation.translate('estimates.views.footerText.'+ displayText.toString().split(" ").join("_").toLocaleLowerCase());
+      if(translatedString.toString().startsWith('estimates.views.footerText.')){
+        return displayText;
+      }
+      else
+        return translatedString;
     }
-    else
-      return translatedString;
-  }
     return displayText;
     /*
     if (column) {
@@ -810,4 +810,68 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.clipboard.itemsToDelete = {};
     }
   }*/
+
+  // View menu
+  // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn't select current view if these ops need to.
+  viewMenuResult: [string, EstimateView];
+
+  // Handler for view menu cmds
+  onViewMenu(op: string) {
+    let ev: EstimateView;
+
+    switch(op) {
+      case MoreKeys.Duplicate:
+        const tokens = this.selectedEstimateView.split('.');
+        const type = tokens[0] === "TrimbleSupplied"? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+        const view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
+
+        console.log('TODO: Popup to duplicate view');
+        this.onViewPopup(op, view);
+        break;
+        // TODO: Finish
+      /*case MoreKeys.Delete:
+        console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
+        ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
+        this.estimateViews.remove(ev);
+        this.viewMenuResult = [MoreKeys.Delete, ev];
+        break;
+      case ViewInfoKeys.Rename:
+        console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
+        break;
+      case ViewInfoKeys.Save:
+        console.log(`TODO: Save current view ${this.selectedEstimateView}`)
+        break;
+      case ViewInfoKeys.SaveAs:
+        console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
+        break;*/
+    }
+  }
+
+  // Handler for view popup OK
+  onViewPopup(op: string, view: ViewInfo) {
+    switch (op) {
+      case MoreKeys.Duplicate:
+        const clone = new ViewInfo();
+        Object.assign(clone, view);
+        // TODO: Use input
+        clone.name = `Copy of ${view.name}`;
+        clone.type = ViewInfoType.User;
+        this.viewInfoLoader.addViewInfo(clone);
+
+        // Simulate successful save
+        this.onViewPersit(op, clone);
+        break;
+    }
+  }
+
+  // Handler for view persist success (facade/svc)
+  onViewPersit(op: string, view: ViewInfo) {
+    switch (op) {
+      case MoreKeys.Duplicate:
+        const ev = new EstimateView(view.type.toString() + this.viewIdSep + view.name, view.name);
+        this.estimateViews.push(ev);
+        this.viewMenuResult = [MoreKeys.Duplicate, ev];
+        break;
+    }
+  }
 }
