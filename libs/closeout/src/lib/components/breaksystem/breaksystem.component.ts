@@ -20,6 +20,7 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
   private readonly keyFieldName = 'id';
   updatedBreakdownPayload: BreakdownPayloadModel;
   currentFilter = { key: 'auto', name: 'Immediately' };
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   currentColumnWidths;
   systemBreakColumnWidths = {
     en: { name: 150, initialHours: 90, systemFactor: 95, adjHours: 120, globalAdjHours: 130, totalHours: 130 }, 
@@ -65,13 +66,9 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  getLanguageWrapper() {
-    return getBrowserCultureLang();
-  }
-
   determineColumnWidths(): object {
     let currentLang = this.systemBreakColumnWidths.en; // english default
-    const language = this.getLanguageWrapper().toLowerCase();
+    const language = this._getBrowserCultureLang().toLowerCase();
     switch (language) {
       case "de":
       case "de-de":
