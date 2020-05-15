@@ -6,6 +6,7 @@ import { Observable, Subject } from "rxjs";
 import { TwineException } from "./TwineException";
 import { ViewInfo, ViewInfoType } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
+import { TranslocoService } from "@ngneat/transloco";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -20,14 +21,14 @@ export class ViewInfoLoader {
     //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
     private _defaultTwineViews:  DefaultTwineViews;
 
-    constructor() {
+    constructor(private translation: TranslocoService) {
         //OTM private _viewInfoServiceClient: ViewInfoServiceClient,
         //public location: Location) {
 
         this._viewInfoList = [];
 
         // this should be replaced once we have live costtypes and wbses
-        this._defaultTwineViews = new DefaultTwineViews([], []);        
+        this._defaultTwineViews = new DefaultTwineViews(this.translation,[], []);        
     }
 
     set defaultTwineViews(value: DefaultTwineViews) {
@@ -49,8 +50,7 @@ export class ViewInfoLoader {
                 let vi = this._defaultTwineViews.getViewByName(name);
                 if (vi)
                     list.push(vi);
-            }
-                
+            }   
         });
         return list;
     }        
