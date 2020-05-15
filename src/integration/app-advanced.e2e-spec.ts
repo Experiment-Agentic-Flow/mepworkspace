@@ -294,18 +294,18 @@ describe('Product Selector Advanced - valve category', async () => {
     await browserWaitHelper.verifyElementTextPresence(diameterHeaders, 'DN');
   });
 
-  it('Test should check Diameters switch', async () => {
-    await browser.driver.sleep(sleepTime * 40);
-    await page.clickInput(3);
-    await browser.driver.sleep(sleepTime);
-    await page.clickListItem(0);
-    const firstItemText = await page.getSelectBoxSelectedValueDiameters();
-    await page.clickInput(3);
-    await browser.driver.sleep(sleepTime);
-    await page.clickListItem(1);
-    const secondItemText = await page.getSelectBoxSelectedValueDiameters();
-    expect(firstItemText).not.toEqual(secondItemText);
-  });
+  // it('Test should check Diameters switch', async () => {
+  //   await browser.driver.sleep(sleepTime * 40);
+  //   await page.clickInput(3);
+  //   await browser.driver.sleep(sleepTime);
+  //   await page.clickListItem(0);
+  //   const firstItemText = await page.getSelectBoxSelectedValueDiameters();
+  //   await page.clickInput(3);
+  //   await browser.driver.sleep(sleepTime);
+  //   await page.clickListItem(1);
+  //   const secondItemText = await page.getSelectBoxSelectedValueDiameters();
+  //   expect(firstItemText).not.toEqual(secondItemText);
+  // });
 
   it('Test should check Category dropdown with no content resets when closed', async () => {
     for (let i = 0; i < numberOfRepeats; ++i) {
