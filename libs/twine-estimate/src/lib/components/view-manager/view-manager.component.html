@@ -61,9 +61,9 @@
           </div>
 
           <div id="takeoff-list" *ngIf="takeoffItem">
-            <div class="row align-items-center mt-1 mb-1 section-title" style="height: 37px;"
-              tabindex="0" click-on-enter-or-space
-              (click)="itemClicked(takeoffItem)" (keyup)="onTabSelectItem($event, takeoffItem)">
+            <a class="dropdown-item useEllipses centerVertical" style="height: 37px; font-weight: 600; padding-left: 14px;"
+              href="javascript:void(0)" tabindex="0" 
+              (click)="itemClicked(takeoffItem)" (keyup)="onKeyUpItem($event, takeoffItem)" (keypress)="onKeyPress($event)">
 
               <i ngClass="ticons ticons-view_column vm-icon"></i>
               <span>{{takeoffItem.text}}</span>
@@ -71,7 +71,7 @@
               <div *ngIf="takeoffItem?.text === selectedItem?.text" class="item-icon ml-1" style="width: 22px;">
                 <i class="ticons ticons-check vm-icon"></i>
               </div>
-            </div>
+            </a>
           </div>
           
           <div *ngFor="let section of viewSections"
@@ -89,8 +89,8 @@
             <div id="{{section.viewType}}-list" tabindex="-1" *ngIf="section.isExpanded" class="dropdown-Row">
               <ng-container *ngFor="let item of section.items">
                 <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;"
-                  [title]="item.text" href="javascript:void(0)" tabindex="0" click-on-enter-or-space
-                  (click)="itemClicked(item)" (keyup)="onTabSelectItem($event, item)">
+                  [title]="item.text" href="javascript:void(0)" tabindex="0"
+                  (click)="itemClicked(item)" (keyup)="onKeyUpItem($event, item)" (keypress)="onKeyPress($event)">
 
                   <div *ngIf="itemFontIcon" class="iconPadding">
                     <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
