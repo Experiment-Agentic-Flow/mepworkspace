@@ -1,4 +1,4 @@
-import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
+import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto, SettingsServiceFacade, SystemwbsesFacade, CostLibrariesFacade, TwinePersistConfigService, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, CostLibraryService, WbsItemsFacade, WbsTypeService, WbsService, CosttypeService, EstimateService, EstimateItemService } from "@hcworkspace/twine-persist";
 //import { DataType } from '../field/DataType';
 import { EstimateDataSource } from '../spreadsheet/data/EstimateDataSource';
 import { EstimateLoader } from "../spreadsheet/services/EstimateLoader";
@@ -15,17 +15,30 @@ import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
 import { EstimateItem, EstimateItemGroupRow } from '../spreadsheet/data/EstimateItem';
 import { Estimate } from "../spreadsheet/data/Estimate";
 import { Transition } from "./transition";
+import { of } from 'rxjs';
 
 
 describe('transition', () => {
     let estimate: Estimate;
     let transition: Transition;
+    //let settingsServiceFacade: SettingsServiceFacade;
+
     beforeEach(() => {
-        let vil = new ViewInfoLoader();
+          
+        //settingsServiceFacade = Inject(SettingsServiceFacade);
+        let vil = new ViewInfoLoader(settingsServiceFacadeStub);
         let el = new EstimateLoader(undefined, undefined, undefined);
         transition = new Transition(new ViewStatePreMep(vil), el, vil);
-      
     });
+
+    const settingsServiceFacadeStub = <any>{
+        get userAppData$() {
+          return of({});
+        },
+        saveUserAppSettings: () => { },
+        getUserSetting: (s:string, k:string) => { return ""; },
+        setUserSetting: (s:string, k:string, v:any) => { },
+    }
 
     it('should be created', () => {
     
