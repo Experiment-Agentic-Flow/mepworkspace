@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { ItemManagerModalComponent } from './item-manager-modal.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { UniqueItemNameStubDirective } from './unique-item-name-stub.directive';
 
 describe('ItemManagerModalComponent', () => {
   let component: ItemManagerModalComponent;
@@ -13,8 +14,9 @@ describe('ItemManagerModalComponent', () => {
       imports: [
         FormsModule
       ],
-      declarations: [ 
-        ItemManagerModalComponent 
+      declarations: [
+        ItemManagerModalComponent,
+        UniqueItemNameStubDirective
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }]
     })
