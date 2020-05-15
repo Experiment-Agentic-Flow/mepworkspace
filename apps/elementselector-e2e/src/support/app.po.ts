@@ -8,8 +8,9 @@ export class AppPage {
   stringEmpty = '';
   request = require('superagent');
 
-  navigateTo(category?: string, trimbleId?: string) {
+  navigateTo(accessToken: string, category?: string, trimbleId?: string) {
     let url = browser.baseUrl + '?';
+    url += accessToken ? 'e2etoken=' + accessToken + '&' : this.stringEmpty;
     url += category ? 'category=' + category + '&' : this.stringEmpty;
     url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
     return browser.get(url) as Promise<any>;
@@ -107,6 +108,18 @@ export class AppPage {
   getSearchBox() {
     return element.all(by.className('dx-list-search'));
   }
+  getTreeViewLeafs() {
+    return element.all(by.className('dx-treeview-node-is-leaf'));
+  }
+
+  async getProductLineSearchValue(): Promise<string> {
+    return this.getSearchBox()
+      .get(0)
+      .element(by.className('dx-texteditor-input-container'))
+      .all(by.tagName('input'))
+      .first()
+      .getAttribute('value');
+  }
 
   // SELECTABLE PROPERTIES
   getSelectableProperties() {
@@ -158,6 +171,10 @@ export class AppPage {
 
   getCloseAlertButton() {
     return element.all(by.tagName('button'));
+  }
+
+  getErrorBorder() {
+    return element(by.className('error')).getCssValue('border');
   }
 
   // SELECTION FLOWS
