@@ -59,7 +59,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
   // May follow simple-text-input's
   get borderBottom() {
-    return this.focused? 'none' : '2px solid #009AD9';
+    return this.focused? '2px solid #009AD9' : 'none';
   }
 
   constructor(private translation: TranslocoService) {
@@ -167,7 +167,7 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  // TODO: Review
+  // TODO: Revisit + fix space key issue
   onKeyUp(event: KeyboardEvent) {
     if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
       // This will flicker the blue line. Still need the line?
@@ -181,23 +181,24 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  // TODO: Review
+  // TODO: Revisit
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode === Key.Down) {
-      if(!this.viewSections.any(vs => vs.isExpanded)){
+      const expanded = this.viewSections.any(vs => vs.isExpanded);
+      if(!expanded) {
         let innerElement= document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
         if(innerElement) { innerElement.focus(); }
       }
     }
   }
 
-  // TODO: Review
-  onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
+  // TODO: Revisit
+  onKeyUpItem(event: KeyboardEvent, item: BsBaseItem) {
     if(this.visibleItems.indexOf(item)==0 && event.keyCode=== Key.Up){
       let innerElement= document.getElementById('system-views');
         if(innerElement) { innerElement.focus();}
     } else {
-      //super.onKeyUp(event, item);
+      super.onKeyUp(event, item);
     }
   }
 
