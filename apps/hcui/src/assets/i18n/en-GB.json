@@ -595,7 +595,8 @@
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
-    "takeoffLists": "Takeoff Lists"
+    "takeoffLists": "Takeoff Lists",
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name."
   },
   "sidebar": {
     "itemLibrary": "Item Library",
