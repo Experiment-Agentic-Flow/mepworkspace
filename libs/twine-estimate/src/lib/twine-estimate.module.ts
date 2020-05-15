@@ -70,7 +70,7 @@ export const estimatingRoutes: Route[] = [
     InsertColumnComponent,
     FieldListComponent,
     SearchPipe,
-    ViewManagerComponent
+    ViewManagerComponent,
     GroupSortPanelComponent
     // SpreadsheetComponent
   ]
