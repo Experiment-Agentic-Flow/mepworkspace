@@ -48,7 +48,7 @@ describe('Product Selector Advanced - valve category', async () => {
     'Maximum differential pressure at 20°C'
   ];
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
     accessToken = requestResponse.body.access_token;
@@ -56,6 +56,9 @@ describe('Product Selector Advanced - valve category', async () => {
       .manage()
       .window()
       .maximize();
+  });
+
+  beforeEach(async () => {
     await page.navigateTo(accessToken);
     await browser.waitForAngular();
   });
@@ -931,7 +934,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 });
 
-describe('Product Selector Advanced - pump category', async () => {
+xdescribe('Product Selector Advanced - pump category', async () => {
   const categoryParams = 'category=pump';
   const numberOfPumpLabels = 17;
   const noSelectTextForPump = 'Select a pump to preview';
@@ -956,19 +959,19 @@ describe('Product Selector Advanced - pump category', async () => {
     'Maximum differential pressure at 20°C',
     'Motor power'
   ];
-
-  beforeEach(async () => {
+  beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
     accessToken = requestResponse.body.access_token;
+
     await browser.driver
       .manage()
       .window()
       .maximize();
-
+  });
+  beforeEach(async () => {
     await page.navigateTo(accessToken, 'pump');
     await browser.waitForAngular();
-
     await browser.driver.sleep(sleepTime * 20);
   });
 
