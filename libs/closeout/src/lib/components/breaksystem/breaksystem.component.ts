@@ -4,8 +4,10 @@ import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/persist';
 import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/data-models/estimate-models';
+
 @Component({
   selector: 'mep-breaksystem',
   templateUrl: './breaksystem.component.html',
@@ -18,10 +20,18 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
   private readonly keyFieldName = 'id';
   updatedBreakdownPayload: BreakdownPayloadModel;
   currentFilter = { key: 'auto', name: 'Immediately' };
+  currentColumnWidths;
+  systemBreakColumnWidths = {
+    en: { name: 150, initialHours: 90, systemFactor: 95, adjHours: 120, globalAdjHours: 130, totalHours: 130 }, 
+    de: { name: 150, initialHours: 111, systemFactor: 94, adjHours: 145, globalAdjHours: 144, totalHours: 150 }, 
+    fr: { name: 150, initialHours: 107, systemFactor: 112, adjHours: 156, globalAdjHours: 133, totalHours: 171 } 
+  }
 
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
+    this.currentColumnWidths = this.determineColumnWidths();
+
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
@@ -53,6 +63,28 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  getLanguageWrapper() {
+    return getBrowserCultureLang();
+  }
+
+  determineColumnWidths(): object {
+    let currentLang = this.systemBreakColumnWidths.en; // english default
+    const language = this.getLanguageWrapper().toLowerCase();
+    switch (language) {
+      case "de":
+      case "de-de":
+      case "de-ch":
+        currentLang = this.systemBreakColumnWidths.de;
+        break;
+      case "fr":
+      case "fr-fr":
+      case "fr-ca":
+        currentLang = this.systemBreakColumnWidths.fr;
+        break;
+    }
+    return currentLang;
   }
 
 }

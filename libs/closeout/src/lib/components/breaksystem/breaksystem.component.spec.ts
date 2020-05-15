@@ -81,4 +81,27 @@ describe('BreaksystemComponent', () => {
     component.onEditorPreparing(fakeEl);
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
   });
+
+  describe('determineColumnWidths()', () => {
+    it('should use the object for English as a default', () => {
+      const languageSpy = spyOn(component, 'getLanguageWrapper').and.returnValue("");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.systemBreakColumnWidths.en);
+    })
+
+    it('should use the object for French if French', () => {
+      const languageSpy = spyOn(component, 'getLanguageWrapper').and.returnValue("fr-FR");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.systemBreakColumnWidths.fr);
+    })
+
+    it('should use the object for German if Swiss German', () => {
+      const languageSpy = spyOn(component, 'getLanguageWrapper').and.returnValue("de-CH");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.systemBreakColumnWidths.de);
+    })
+  })
 });
