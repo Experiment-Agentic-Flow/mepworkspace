@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
 import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
 import { EstimateView } from "../../models/estimate-model";
+import * as $ from 'jquery';
 
 @Component({
   selector: 'view-manager',
@@ -219,9 +220,6 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  onClick() {
-  }
-
   onKeyUp(event: KeyboardEvent) {
     if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
       // This will flicker the blue line. Still need the line?
@@ -232,6 +230,15 @@ export class ViewManagerComponent extends BaseDropdown {
         if (element) { element.focus(); }
       }
       return;
+    }
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode === Key.Down) {
+      if(!this.viewSections.any(vs => vs.isExpanded)){
+        let innerElement= document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
+        if(innerElement) { innerElement.focus(); }
+      }
     }
   }
 
@@ -314,15 +321,6 @@ export class ViewManagerComponent extends BaseDropdown {
     event.stopPropagation();
   }
 
-  onKeyDown(event: KeyboardEvent) {
-    if (event.keyCode === Key.Down) {
-      if(!this.viewSections.any(vs => vs.isExpanded)){
-        let innerElement= document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
-        if(innerElement) { innerElement.focus(); }
-      }
-    }
-  }
-
   // Manage current view
   private findMenu(key: string): DropdownItem {
     return this.moreMenuItems.mustFind(m => m.key === key);
@@ -337,6 +335,11 @@ export class ViewManagerComponent extends BaseDropdown {
     } else {
       ul.classList.remove('show');
     }
+  }
+  toggleSubMenu(e: MouseEvent) {
+    $('#subMenu').toggle();
+    e.stopPropagation();
+    e.preventDefault();
   }
 
   moreClicked(key: string) {
