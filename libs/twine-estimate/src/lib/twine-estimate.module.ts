@@ -29,6 +29,7 @@ import { SystemWbsesResolverService } from '@hcworkspace/work-breakdown-structur
 import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.guard';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 import { SearchPipe } from './components/estimate/pipes/search.pipe';
+import { ViewManagerComponent } from './components/view-manager/view-manager.component';
 
 const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
@@ -67,7 +68,8 @@ export const estimatingRoutes: Route[] = [
     TakeoffItemsComponent,
     InsertColumnComponent,
     FieldListComponent,
-    SearchPipe
+    SearchPipe,
+    ViewManagerComponent
     // SpreadsheetComponent
   ]
 })
