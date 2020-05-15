@@ -936,7 +936,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 });
 
-xdescribe('Product Selector Advanced - pump category', async () => {
+describe('Product Selector Advanced - pump category', async () => {
   const categoryParams = 'category=pump';
   const numberOfPumpLabels = 17;
   const noSelectTextForPump = 'Select a pump to preview';
