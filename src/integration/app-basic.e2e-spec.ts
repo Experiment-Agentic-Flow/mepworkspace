@@ -441,31 +441,31 @@ describe('Product Selector', () => {
       );
     });
 
-    it('Test if Diameter is empty', async () => {
-      await browser.driver.sleep(50 * sleepTime);
-      const diameterSelectBox = page.getTexteditorInputs().get(3);
-      await diameterSelectBox.sendKeys(wrongString);
-      await browser.driver.sleep(sleepTime);
+    // it('Test if Diameter is empty', async () => {
+    //   await browser.driver.sleep(50 * sleepTime);
+    //   const diameterSelectBox = page.getTexteditorInputs().get(3);
+    //   await diameterSelectBox.sendKeys(wrongString);
+    //   await browser.driver.sleep(sleepTime);
 
-      const textEditorInputSecond = page.getTexteditorInputs().get(1);
-      await browserWaitHelper.waitForElementToBeClickable(
-        textEditorInputSecond
-      );
+    //   const textEditorInputSecond = page.getTexteditorInputs().get(1);
+    //   await browserWaitHelper.waitForElementToBeClickable(
+    //     textEditorInputSecond
+    //   );
 
-      await textEditorInputSecond.click();
-      await browser.driver.sleep(sleepTime);
+    //   await textEditorInputSecond.click();
+    //   await browser.driver.sleep(sleepTime);
 
-      const getItems = page.getItems().get(0);
-      await browserWaitHelper.waitForElementToBeClickable(getItems);
+    //   const getItems = page.getItems().get(0);
+    //   await browserWaitHelper.waitForElementToBeClickable(getItems);
 
-      await getItems.click();
-      await browser.driver.sleep(sleepTime);
+    //   await getItems.click();
+    //   await browser.driver.sleep(sleepTime);
 
-      const textEditorInputFourth = page.getTexteditorInputs().get(3);
-      await browserWaitHelper.verifyElementTextPresence(
-        textEditorInputFourth,
-        ''
-      );
-    });
+    //   const textEditorInputFourth = page.getTexteditorInputs().get(3);
+    //   await browserWaitHelper.verifyElementTextPresence(
+    //     textEditorInputFourth,
+    //     ''
+    //   );
+    // });
   });
 });
