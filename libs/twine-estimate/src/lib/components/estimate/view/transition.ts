@@ -199,7 +199,7 @@ export class Transition {
 
                     this.viewStatePreMep.viewRecFieldInfos = this.allFields;
                     
-                    this.viewStatePreMep.insertColumnManager.displayCategories = this.getColumnDisplayCategories();
+                    this.viewStatePreMep.insertColumnManager.displayCategories = this.getFieldDisplayCategories();
                     this.viewStatePreMep.insertColumnManager.disabledMembers = this.viewStatePreMep.columns.map(c => c.fieldName);
                     
 
@@ -317,8 +317,8 @@ export class Transition {
         return costTypes;
     }
 
-    public getColumnDisplayCategories(): DisplayCategory[] {
-      let cats = EstimateItem.categorizeEstimateItemColumns(this.allFields, this.costTypeDtos);
+    public getFieldDisplayCategories(): DisplayCategory[] {
+      let cats = EstimateItem.categorizeEstimateItemFields(this.allFields, this.costTypeDtos);
       return cats;
     }
 
