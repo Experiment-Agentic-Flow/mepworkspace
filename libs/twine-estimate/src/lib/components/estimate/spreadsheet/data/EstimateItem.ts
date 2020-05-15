@@ -1415,8 +1415,8 @@ export class EstimateItem extends EstimateItemBase {
 
     // This is for field choosers
     public static categorizeEstimateItemColumns(fields: FieldInfo[], costTypes: { code: string, name: string, iconName: string }[]): DisplayCategory[] {
-        const frequentLabel = "Frequent Fields"; // TODO: localize
-        const frequentIcon = "ticons ticons-favorite"; 
+        //const frequentLabel = "Frequent Fields"; // TODO: localize
+        //const frequentIcon = "ticons ticons-favorite"; 
         const wbsLabel = "Work Breakdown Structures"; // TODO: localize
         let displayCategories: DisplayCategory[] = [];
         let category: DisplayCategory;
@@ -1424,7 +1424,7 @@ export class EstimateItem extends EstimateItemBase {
         let members: FieldInfo[];
     
 
-        // the item-level  fields, like takeoffQuantity, description, etc.  bit leave out
+        // the item-level  fields, like takeoffQuantity, description, etc.  but leave out
         // any id fields. 
         members = fields.filter(f => FieldPath.getObjectPathLength(f.fieldName) == 1 && !(f.fieldName == "id" || f.fieldName.endsWith("Id")));
         
@@ -1438,7 +1438,7 @@ export class EstimateItem extends EstimateItemBase {
         }
 
         members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-
+        // no category name will result in a flat list with no header
         category = new DisplayCategory("", "", members);
         displayCategories.push(category);
     
