@@ -1,15 +1,11 @@
-import {ElementArrayFinder, ElementFinder} from 'protractor/built/element'; 
-import {browser, by, element, $, $$, protractor} from 'protractor/built';
+
+import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
-
-
 
 export class TakeoffSideMenuPage {
 
-
-
     // buttons
-    startTakeoffButton = element(by.id('btnAddItem'));
+    startTakeoffButton = element(by.id('btnAddNewTakeoff'));    
     setScaleButton = element(by.id('btnSetScale2'));
     nextSummaryButton = element(by.id('btnNavigateSummary'));
 
@@ -17,7 +13,7 @@ export class TakeoffSideMenuPage {
     picklistLink = element(by.id('groupedSystemsSelectBox')).element(by.css('[class="fas fa-caret-down fa-lg"]'));
 
     // dropdown menus
-    setScaleDropdownEditorIcon = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(0);
+    setScaleDropdownEditorIcon = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(1);
     oneEigthEqualOneFootScaleDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(6);
     copperTypeLPressDropdownItem = element(by.css('[title="Copper, Type L, Press-Potable Water, Cold"]'));
     itemDescriptionDropdown = element(by.css('[ng-reflect-bind-label="itemName"]'));
@@ -26,20 +22,18 @@ export class TakeoffSideMenuPage {
 
     // dropdown menu for item description - Copper, Type L, Press-Potable Water, Cold
     unionPxPM2960DropdownItem = element.all(by.css('[class="ng-option ng-option-child"]')).get(33);
-    sizeOfOneAndOneHalfDropdownItem = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(4);
+    sizeOfOneAndOneHalfDropdownItem = element(by.css('[ng-reflect-ng-item-label="1-1/2"]'));
     
-    
-    
-    static timeout = 10000;
-
-
+    static timeout = 60000;
 
     public async getTextFromStartTakeoffButton(): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.startTakeoffButton);
+        
+        let result = await this.startTakeoffButton.getText();
 
-        return await this.startTakeoffButton.getText();
+        return result;
 
     };
 
@@ -49,7 +43,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.setScaleDropdownEditorIcon);
 
         await this.setScaleDropdownEditorIcon.click();
-        await browser.sleep(5000);
 
     };
 
@@ -59,7 +52,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.oneEigthEqualOneFootScaleDropdown);
 
         await this.oneEigthEqualOneFootScaleDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -69,7 +61,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.setScaleButton);
 
         await this.setScaleButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -79,7 +70,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.picklistLink);
 
         await this.picklistLink.click();
-        await browser.sleep(5000);
 
     };
 
@@ -89,7 +79,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.startTakeoffButton);
 
         await this.startTakeoffButton.click();
-        await browser.sleep(5000);
 
     };
 
@@ -99,7 +88,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.copperTypeLPressDropdownItem);
         
         await this.copperTypeLPressDropdownItem.click();
-        await browser.sleep(5000);
 
     };
 
@@ -109,7 +97,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.itemDescriptionDropdown);
         
         await this.itemDescriptionDropdown.click();
-        await browser.sleep(5000);
 
     };
 
@@ -119,7 +106,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.unionPxPM2960DropdownItem);
         
         await this.unionPxPM2960DropdownItem.click();
-        await browser.sleep(5000);
         
     };
     
@@ -129,7 +115,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.sizeDropdownEditorIcon);
         
         await this.sizeDropdownEditorIcon.click();
-        await browser.sleep(5000);
 
     };
 
@@ -139,7 +124,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.sizeOfOneAndOneHalfDropdownItem);
        
         await this.sizeOfOneAndOneHalfDropdownItem.click();
-        await browser.sleep(5000);
 
     };
 
@@ -149,7 +133,6 @@ export class TakeoffSideMenuPage {
         await browserWaitHelper.browserWaitUntilPresenceOf(TakeoffSideMenuPage.timeout, this.nextSummaryButton);
        
         await this.nextSummaryButton.click();
-        await browser.sleep(5000);
 
     };
     

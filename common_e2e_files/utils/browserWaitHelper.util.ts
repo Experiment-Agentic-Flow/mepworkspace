@@ -1,12 +1,6 @@
-
-import * as console from 'console';
-import { browser, by, element, protractor } from 'protractor/built'
-
-
+import { browser, protractor } from 'protractor/built';
 
 export class BrowserWaitHelper {
-
-
     
     public async browserWaitUntilInvisibilityOf(timeout, elementName): Promise<any> {
         
