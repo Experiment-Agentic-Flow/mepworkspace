@@ -1,13 +1,16 @@
 .create-estimate-buttons {
   display: flex;
+  width: 100%;
 }
 
-.create-estimate-confirm {
-  padding-left:16px;
+#btnCancelNewEstimate {
+  flex-grow: 1; 
+  margin-right: 16px;
 }
 
-.create-estimate-buttons dx-button {
-  width: 172px;
+#btnCreateNewEstimate {
+  width: auto; 
+  min-width: 172px;
 }
 
 .mcaa-expired {
