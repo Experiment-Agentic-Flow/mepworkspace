@@ -1,9 +1,9 @@
 <!-- Default background to white, use comboClass to override it and set others -->
 <!-- Size is independent from class -->
-<div class="row" *transloco="let t; read: 'estimates.views'">
+<div class="row" *transloco="let t; read: 'estimates.viewManager'">
   <div class="col">
     <div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor"
-      (keyup)="onKeyUp($event);onKeyDown($event)" style="border: 1px solid #E2E2E7;">
+      (keyup)="onKeyUp($event); onKeyDown($event)" style="border: 1px solid #E2E2E7;">
       <button id="{{id}}Button" class="dropdown-toggle bs-combo pl-3 pr-3"
         [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
         [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
@@ -49,14 +49,14 @@
         style="max-height: 480px;">
 
         <div id="create-view" class="row align-items-center" style="height: 40px; border-bottom: 1px solid #D8D8D8;" (click)="restrictDropDownClose($event)">
-          <div class="col pl-3" style="color: #363545; font-family: Open Sans;	font-size: 14px; line-height: 19px;">
+          <div class="col pl-3" style="color: #363545; font-size: 14px; line-height: 19px;">
             {{t('manageCurrentView')}}
           </div>
           <div class="col-auto pr-2">
             <!--dropdown-submenu-->
             <!--https://stackoverflow.com/questions/51871908/bootstrap-4-nested-dropdown-->
             <i class="ticons ticons-chevron_right" style="font-size: 24px; color: #6A6976; line-height:inherit !important; cursor: pointer;"></i>
-            <!--<more-menu [id]="'mcv-more'" [items]="moreMenuItems" [alignMenuRight]="true" (click)="onClickMcv()"></more-menu>-->
+            <!--<more-menu [id]="'mcv-more'" [items]="moreMenuItems" [alignMenuRight]="true" (click)="onClickMcv()" (onItem)="moreClicked($event)"></more-menu>-->
           </div>
         </div>
 
@@ -65,25 +65,42 @@
           <span style="font-weight: 700; cursor:default;">{{ t('totalViews') }}: {{visibleItems?.length}} </span>
         </div>
 
-        <!-- TODO: Move Takeoff view out here -->
+        <!-- Just the look for now -->
+        <div class="dropdown-list-li">
+          <div class="row align-items-center mt-1 mb-1 section-title" style="font-style: italic; color: #8C8B96; cursor: default"
+            [style.font-size]="itemFontSize">
+            <i [ngClass]="'ticons ticons-search'" style="position: relative; font-size: 24px;"></i>
+            <span>{{t('search')}}</span>
+          </div>
+        </div>
         
-        <div id="views-dropdown-list" class="dropdown-list-li"
-          [ngClass]="isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
-          <div id="system-views" class="row align-items-center mt-1 mb-1"
-            style="height: 30px; padding-left: 14px;cursor:pointer; user-select: none"
-            (keypress)="onKeypressExpandOrCollapse($event)" (click)="toggleExpandView()" click-on-enter-or-space
+        <div id="takeoff-list" class="dropdown-list-li" *ngIf="takeoffItem">
+          <div class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
+            [style.font-size]="itemFontSize" [title]="takeoffItem.text"
+            (click)="itemClicked(takeoffItem)" (keyup)="onTabSelectItem($event, takeoffItem)" (keypress)="onKeyPress($event)">
+            <i [ngClass]="'ticons ticons-view_column'" style="position: relative; font-size: 24px;"></i>
+            <span>{{takeoffItem.text}}</span>
+            <div class="item-icon ml-1" style="width: 22px;">
+              <i *ngIf="takeoffItem?.text === selectedItem?.text" class="ticons ticons-check"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div id="views-dropdown-list" class="dropdown-list-li" *ngFor="let section of viewSections"
+          [ngClass]="section.isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
+          <!--style="height: 30px; padding-left: 14px;cursor:pointer; user-select: none"-->
+          <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title"
+            (keypress)="onKeypressExpandOrCollapse($event)" (click)="toggleExpandView(section)" click-on-enter-or-space
             tabindex="0">
-            <i id="unit-expand-collapse-icon"
-              [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+            <i id="{{section.viewType}}-expand-collapse-icon"
+              [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
               style="position: relative; font-size: 24px">
             </i>
-            <span class="dropdown-text mr-1" style="font-weight: 600">TWINE {{ t('views') }} ({{visibleItems?.length}})</span>
+            <span class="dropdown-text mr-1">{{section.title}} ({{section.items.length}})</span>
           </div>
 
-          <!-- TODO: Use data-driven approach to show views in sections, e.g. TWINE/User/etc -->
-          <li id="{{item?.key}}-view" tabindex="-1" *ngIf="!useTemplate && isExpanded" class="dropdown-Row">
-            <!-- Default implementation -->
-            <ng-container *ngFor="let item of visibleItems;">
+          <li id="{{section.viewType}}-list" tabindex="-1" *ngIf="section.isExpanded" class="dropdown-Row">
+            <ng-container *ngFor="let item of section.items">
               <!-- Combo item doesn't have url for router link -->
               <a class="dropdown-item useEllipses centerVertical" tabindex="0"
                 [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign"
@@ -93,22 +110,14 @@
                 <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
                   <i [ngClass]="'ticons ticons-' + item.icon"></i>
                 </div>
-                <div class="item-icon mr-1" style="width: 22px;">
+                <span style="padding-left: 22px">{{item.text}}</span>
+                <div class="item-icon ml-1" style="width: 22px;">
                   <i *ngIf="item?.text === selectedItem?.text" class="ticons ticons-check"></i>
-                </div> {{item.text}}
+                </div>
               </a>
             </ng-container>
-
-            <!-- Custom implementation -->
-            <ng-template *ngIf="useTemplate" [ngTemplateOutlet]="itemTemplate"
-              [ngTemplateOutletContext]="{ item: item }" class=" ml-1">
-            </ng-template>
           </li>
         </div>
-        <!-- placeholder for now -->
-        <div id="system-views" class="row align-items-center mt-1 mb-1 dropdown-text"
-          style="height: 30px; padding-left: 40px;cursor:default; user-select: none; font-weight: 600"
-          (click)="restrictDropDownClose($event)">{{ t('userDefinedViews') }} (0)</div>
       </ul>
     </div>
     <text-input-error *ngIf="dropDownErrorCode" id="{{id}}Error" [code]="dropDownErrorCode" [args]="dropDownErrorArgs"
