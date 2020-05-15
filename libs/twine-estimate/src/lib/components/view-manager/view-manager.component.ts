@@ -1,7 +1,9 @@
-import { Component, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, } from '@angular/core';
-import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
+import { Component, Input, EventEmitter, Output, SimpleChanges, } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
+import * as $ from 'jquery';
+
+import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
 import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
 import { EstimateView } from "../../models/estimate-model";
@@ -16,38 +18,17 @@ import { EstimateView } from "../../models/estimate-model";
   ]
 })
 export class ViewManagerComponent extends BaseDropdown {
-  // Need true for valid itemTemplate
-  @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
-
   // Optional
   @Input() placeholder: string;
-  // Custom class for the box
-  @Input() comboClass = 'combo-outer';
-  // Use it to specify color, esp. ng::deep when needed
-  @Input() leftIcon: string;
-  @Input() leftIconClass = 'combo-icon';
-  @Input() iconColor = 'black';
-  @Input() iconSize = '32px';
-  @Input() fontSize = '16px';
-  @Input() cssBorderBottom: string;
-  @Input() isChangeBackgroungColor: string = '';
-  @Input() inheritBackground: boolean = false;
-  @Input() disabled: boolean = false;
-  @Input() isCssNoBorder: boolean = false;
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
-  @Output() onValidateSelectedValue = new EventEmitter<any>();
 
   moreMenuItems: DropdownItem[] = [];
-  @Output() menuClicked = new EventEmitter<string>();
-
-  // Result for view managed (dupilcate/delete/etc from EC)
-  @Input() set viewManaged(value: [string, EstimateView]) {
-    if (value) {
-      this.onViewManaged(value);
-    }
+  get visibleSubItems() {
+    return this.moreMenuItems.filter(i => i.visible);
   }
+  @Output() menuClicked = new EventEmitter<string>();
 
   get selectedItem() {
     return this._selectedItem;
@@ -65,38 +46,20 @@ export class ViewManagerComponent extends BaseDropdown {
     this.findSelectedValue(this._selectedValue);
   }
 
+  // Result for view managed (dupilcate/delete/etc from EC)
+  @Input() set viewManaged(value: [string, EstimateView]) {
+    if (value) {
+      this.onViewManaged(value);
+    }
+  }
   @Input() edited: boolean = false;
 
   // Copied from combo-box
   focused = false;
-  hoverErrorIcon = false;
-  public get hasError() {
-    return this.dropDownErrorCode;
-  }
 
   // May follow simple-text-input's
   get borderBottom() {
-    if (this.hasError) return '2px solid #E72B2D';
-    else if (this.focused) return '2px solid #009AD9';
-    else if (!this.isCssNoBorder) return '1px solid #EAEAEF';
-
-    return 'none';
-  }
-
-  get backgroundColor() {
-    if (this.inheritBackground) {
-      return 'inherit';
-    } else if (this.disabled) {
-      return '#F9F9FB';
-    }
-
-    return 'white';
-  }
-
-  get color() {
-    if (this.disabled) return '#9D9DA6';
-
-    return '#363545';
+    return this.focused? '2px solid #009AD9' : 'none';
   }
 
   constructor(private translation: TranslocoService) {
@@ -104,31 +67,27 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   ngOnInit() {
-    this.iconClass = 'combo-icon';
-    // May not needed for view-manager
-    this.useTemplate = this.itemTemplate != undefined;
-
-    let menuItem = new DropdownItem(this.myTl('save'));
+    let menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Save));
     menuItem.key = ViewInfoKeys.Save;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('saveAs'));
+    menuItem = new DropdownItem(this.myTl(ViewInfoKeys.SaveAs));
     menuItem.key = ViewInfoKeys.SaveAs;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('default'));
+    menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Default));
     menuItem.key = ViewInfoKeys.Default;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('rename'));
+    menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Rename));
     menuItem.key = ViewInfoKeys.Rename;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('duplicate'));
+    menuItem = new DropdownItem(this.myTl(MoreKeys.Duplicate));
     menuItem.key = MoreKeys.Duplicate;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('delete'));
+    menuItem = new DropdownItem(this.myTl(MoreKeys.Delete));
     menuItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(menuItem);
   }
@@ -150,8 +109,10 @@ export class ViewManagerComponent extends BaseDropdown {
         this.textPath,
         this.keyPath
       );
-      //Added below line- the dropdown values gets duplicated on changing the lenguage
-      this.viewSections=[];
+
+      // Reset (in case language switched)
+      this.viewSections.clear();
+
       let section = new ViewSection();
       section.viewType = ViewInfoType.TrimbleSupplied;
       section.title = this.myTl('twineViews');
@@ -162,13 +123,13 @@ export class ViewManagerComponent extends BaseDropdown {
       this.takeoffItem = this.items[start];
       start++;
       
-      let temp = this.itemsSource.filter(ev => ev.viewId.startsWith('TrimbleSupplied'));
+      let temp = this.itemsSource.filter(ev => ev.viewId.startsWith(ViewInfoType.TrimbleSupplied));
       for (let i = 1; i < temp.length; i++) {
         section.items.push(this.items[i]);
         start++;
       }
       
-      temp = this.itemsSource.filter(ev => ev.viewId.startsWith('User'));
+      temp = this.itemsSource.filter(ev => ev.viewId.startsWith(ViewInfoType.User));
       if (temp.length) {
         section = this.findCreateUserViewSection();
         temp.forEach(() => {
@@ -186,7 +147,7 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   private findCreateUserViewSection(): ViewSection {
-    let section = this.viewSections.find(s => s.viewType == "User");
+    let section = this.viewSections.find(s => s.viewType === ViewInfoType.User);
     if (!section) {
       section = new ViewSection();
       section.viewType = ViewInfoType.User;
@@ -196,30 +157,17 @@ export class ViewManagerComponent extends BaseDropdown {
     return section;
   }
 
-  // TODO: Add/rename/delete user view
-
   itemClicked(item: BsBaseItem) {
     this._selectedItem = item;
+    this.onItem.next(item.key);
 
-    if (this.onItem) {
-      this.onItem.next(item.key);
-    }
-
-    let button = document.getElementById(this.id + 'Button')
-
+    let button = document.getElementById(this.id + 'Button');
     if (button) {
       button.focus();
     }
-
-    if (item.text != undefined) {
-      this.dropDownErrorCode = undefined;
-      this.dropDownErrorArgs = undefined;
-    }
   }
 
-  onClick() {
-  }
-
+  // TODO: Revisit + fix space key issue
   onKeyUp(event: KeyboardEvent) {
     if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
       // This will flicker the blue line. Still need the line?
@@ -233,22 +181,28 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
+  // TODO: Revisit
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode === Key.Down) {
+      const expanded = this.viewSections.any(vs => vs.isExpanded);
+      if(!expanded) {
+        let innerElement= document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
+        if(innerElement) { innerElement.focus(); }
+      }
+    }
+  }
+
+  // TODO: Revisit
+  onKeyUpItem(event: KeyboardEvent, item: BsBaseItem) {
     if(this.visibleItems.indexOf(item)==0 && event.keyCode=== Key.Up){
       let innerElement= document.getElementById('system-views');
         if(innerElement) { innerElement.focus();}
-    }
-    else{
-    super.onKeyUp(event, item);
+    } else {
+      super.onKeyUp(event, item);
     }
   }
 
   onFocusOut() {
-    this.validateSelectedValue();
-    if (this.selectedItem != undefined) {
-      this.dropDownErrorCode = undefined;
-      this.dropDownErrorArgs = undefined;
-    }
     if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
@@ -262,26 +216,20 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   onFocus() {
+    // Reset
+    this.viewSections.forEach(vs => vs.isExpanded = false);
+    if (this.toggledSubMenu) {
+      $('#subMenu').toggle();
+      this.toggledSubMenu = false;
+    }
+
     this.focused = true;
     this.focus.emit();
-  }
-
-  validateSelectedValue() {
-    if (this.onValidateSelectedValue) {
-      this.onValidateSelectedValue.emit(this);
-    }
   }
 
   toggleExpandView(section: ViewSection) {
     event.stopPropagation();
     section.isExpanded = !section.isExpanded;
-  }
-
-  onKeypressExpandOrCollapse(event: KeyboardEvent) {
-    if (event.keyCode === Key.Space) {
-      event.stopPropagation();
-      event.preventDefault();
-    }
   }
   
   private findSelected(value: any) {
@@ -308,37 +256,27 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  restrictDropDownClose(event) {
+  restrictDropDownClose(event: MouseEvent) {
     event.stopPropagation();
-  }
-
-  onKeyDown(event: KeyboardEvent) {
-    if (event.keyCode === Key.Down) {
-      if(!this.viewSections.any(vs => vs.isExpanded)){
-        let innerElement= document.getElementById('TrimbleSupplied-view');
-        if(innerElement) { innerElement.focus(); }
-      }
-    }
   }
 
   // Manage current view
   private findMenu(key: string): DropdownItem {
     return this.moreMenuItems.mustFind(m => m.key === key);
   }
-  
-  onClickMcv() {
-    const ul = document.getElementById('mcv-moreList');
-    if (!ul.classList.contains('show')) {
-      this.findMenu(ViewInfoKeys.Save).visible = this.findMenu(ViewInfoKeys.SaveAs).visible = this.edited;
-      //DW this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
-      ul.classList.add('show');
-    } else {
-      ul.classList.remove('show');
-    }
-  }
 
-  moreClicked(key: string) {
-    this.menuClicked.emit(key);
+  private toggledSubMenu = false;
+
+  toggleSubMenu(e: MouseEvent) {
+    $('#subMenu').toggle();
+    e.stopPropagation();
+    e.preventDefault();
+
+    if (!this.toggledSubMenu) {
+      this.findMenu(ViewInfoKeys.Save).visible = this.findMenu(ViewInfoKeys.SaveAs).visible = this.edited;
+      this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+    }
+    this.toggledSubMenu = !this.toggledSubMenu;
   }
 
   private onViewManaged(value: [string, EstimateView]) {
