@@ -84,3 +84,7 @@
 :host ::ng-deep  #gridIndirectLabor .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
   border-color: transparent;  
 }
+
+div[data-test-header="hourlyCost"] {
+  white-space: normal;  
+}  
