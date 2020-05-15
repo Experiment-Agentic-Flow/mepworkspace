@@ -1,109 +1,66 @@
 import { browser } from 'protractor/built';
-import { CloseoutHelper } from '../specHelperFiles/closeout.helper';
+import { CloseoutDirectLaborPage } from '../../../common_e2e_files/pages/closeout/closeout-direct-labor.page';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+import { CloseoutHelper } from '../specHelperFiles/closeout.helper';
 
-
-
+export var _closeoutDirectLaborPage: CloseoutDirectLaborPage = new CloseoutDirectLaborPage();
+export var _hcui_navigationHelperUtil: HCUI_NavigationHelperUtil = new HCUI_NavigationHelperUtil();
 
 describe('Closeout Labor Direct Labor', () => {
+  beforeAll(async () => {
+    await _hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+    await new CloseoutHelper().closeoutLaborDirectLabor();
+  });
 
-    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-    const closeoutHelper = new CloseoutHelper();
-    const retryHelper = new RetryHelper();
+  afterEach(async () => {
+    await browser
+      .manage()
+      .logs()
+      .get('browser')
+      .then(function(browserLog) {
+        console.log('\n log: ' + require('util').inspect(browserLog));
+      });
+  });
 
-    beforeAll(async () => {
+  afterAll(async () => {
+    await _hcui_navigationHelperUtil.navigateToLogout();
+  });
 
-        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
-                   
-        await closeoutHelper.closeoutLaborDirectLabor();
+  it('Test01 should have Description title', async () => {
+    expect(await _closeoutDirectLaborPage.returnDescriptionTitleName()).toBe('Description');
+  });
 
-    });
-     
-    afterEach(async () => {
+  it('Test02 should have Foreman title', async () => {
+    expect(await _closeoutDirectLaborPage.returnForemanTitleTextBoxName()).toBe('Foreman');
+  });
 
-        await browser.manage()
-            .logs()
-            .get('browser')
-            .then(function (browserLog) {
-                console.log('\n log: ' + require('util').inspect(browserLog));
-        });
-            
-    });
+  it('Test03 should have Journeyman title', async () => {
+    expect(await _closeoutDirectLaborPage.returnJourneymanTitleName()).toBe('Journeyman');
+  });
 
-    afterAll(async () => {
+  it('Test04 should have Apprentice title', async () => {
+    expect(await _closeoutDirectLaborPage.returnApprenticeTitleName()).toBe('Apprentice');
+  });
 
-        await hcui_navigationHelperUtil.navigateToLogout();
-
-    });
-
-    it('Test01 should have Description title',
-        async () => {            
-
-            let result = await closeoutHelper.verifyCloseoutLaborDirectLabor();
-            expect(result[0]).toBe('Description');
-             
-    });
-    
-    it('Test02 should have Foreman title',
-        async () => {
-
-            let resul2 = await closeoutHelper.verifyCloseoutLaborDirectLabor();
-            expect(resul2[1]).toBe('Foreman');
-
-             
-    });    
-
-    it('Test03 should have Journeyman title',
-        async () => {
-
-            let resul3 = await closeoutHelper.verifyCloseoutLaborDirectLabor();
-            expect(resul3[2]).toBe('Journeyman');
-             
-    });
-
-    it('Test04 should have Apprentice title',
-        async () => {
-
-            let resul4 = await closeoutHelper.verifyCloseoutLaborDirectLabor();
-            expect(resul4[3]).toBe('Apprentice');
-             
-    });
-
-    let nameOfFailedItStatementsArray = [];
-
-    let myReporter = {
-
-        specDone: function(result) {
-
-            if (result.failedExpectations.length > 0) {
-
-                nameOfFailedItStatementsArray.push(result.description);
-
-            }; // end if
-            
-        }, // end specDone
-
-        suiteDone: function() {
-
-            let specName = 'closeout-labor-direct-labor.e2e-spec.ts';
-
-            let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
-
-            if (countOfFailedItStatments > 0) {
-
-                let application = 'hcui-e2e';
-
-                let folder = 'specs';
-
-                retryHelper.retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specName, application, folder);
-
-            }; // end if
-            
-        }, // end suiteDone
-
-    }; // end myReporter
-
-    jasmine.getEnv().addReporter(myReporter);
-        
+  let nameOfFailedItStatementsArray = [];
+  let myReporter = {
+    specDone: function(result) {
+      if (result.failedExpectations.length > 0) {
+        nameOfFailedItStatementsArray.push(result.description);
+      } // end if
+    }, // end specDone
+    suiteDone: function() {
+      let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
+      if (countOfFailedItStatments > 0) {
+        new RetryHelper().retryHelperAddFailedSpecFileMultipleIts(
+          nameOfFailedItStatementsArray,
+          'closeout-labor-direct-labor.e2e-spec.ts',
+          'hcui-e2e',
+          'specs'
+        );
+      } // end if
+    } // end suiteDone
+  }; // end myReporter
+  jasmine.getEnv().addReporter(myReporter);
 });

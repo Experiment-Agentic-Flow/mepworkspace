@@ -393,7 +393,12 @@ export class ViewConditionInfo implements ConditionInfo {
 }
 
 export enum ViewInfoKeys {
-    ItemTakeoff = "ItemTakeoff"
+    ItemTakeoff = "ItemTakeoff",
+    Default = "default",
+    Rename = "rename",
+    // Can factor these out
+    Save = "save",
+    SaveAs = "saveas"
 }
 
 export enum xViewInfoType {
@@ -411,8 +416,6 @@ export enum ViewInfoType {
     Project = "Project",
     TrimbleSupplied = "TrimbleSupplied" // what Mala is calling a "TWINE view"
 }
-
-
 
 // something like a WinEst filter
 export class ViewInfo {
