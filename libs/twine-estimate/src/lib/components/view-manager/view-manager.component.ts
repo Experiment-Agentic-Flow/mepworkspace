@@ -108,27 +108,27 @@ export class ViewManagerComponent extends BaseDropdown {
     // May not needed for view-manager
     this.useTemplate = this.itemTemplate != undefined;
 
-    let menuItem = new DropdownItem(this.myTl('save'));
+    let menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Save));
     menuItem.key = ViewInfoKeys.Save;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('saveAs'));
+    menuItem = new DropdownItem(this.myTl(ViewInfoKeys.SaveAs));
     menuItem.key = ViewInfoKeys.SaveAs;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('default'));
+    menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Default));
     menuItem.key = ViewInfoKeys.Default;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('rename'));
+    menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Rename));
     menuItem.key = ViewInfoKeys.Rename;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('duplicate'));
+    menuItem = new DropdownItem(this.myTl(MoreKeys.Duplicate));
     menuItem.key = MoreKeys.Duplicate;
     this.moreMenuItems.push(menuItem);
 
-    menuItem = new DropdownItem(this.myTl('delete'));
+    menuItem = new DropdownItem(this.myTl(MoreKeys.Delete));
     menuItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(menuItem);
   }
@@ -151,6 +151,9 @@ export class ViewManagerComponent extends BaseDropdown {
         this.keyPath
       );
 
+      // Reset (in case language switched)
+      this.viewSections.clear();
+
       let section = new ViewSection();
       section.viewType = ViewInfoType.TrimbleSupplied;
       section.title = this.myTl('twineViews');
@@ -161,13 +164,13 @@ export class ViewManagerComponent extends BaseDropdown {
       this.takeoffItem = this.items[start];
       start++;
       
-      let temp = this.itemsSource.filter(ev => ev.viewId.startsWith('TrimbleSupplied'));
+      let temp = this.itemsSource.filter(ev => ev.viewId.startsWith(ViewInfoType.TrimbleSupplied));
       for (let i = 1; i < temp.length; i++) {
         section.items.push(this.items[i]);
         start++;
       }
       
-      temp = this.itemsSource.filter(ev => ev.viewId.startsWith('User'));
+      temp = this.itemsSource.filter(ev => ev.viewId.startsWith(ViewInfoType.User));
       if (temp.length) {
         section = this.findCreateUserViewSection();
         temp.forEach(() => {
@@ -185,7 +188,7 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   private findCreateUserViewSection(): ViewSection {
-    let section = this.viewSections.find(s => s.viewType == "User");
+    let section = this.viewSections.find(s => s.viewType === "User");
     if (!section) {
       section = new ViewSection();
       section.viewType = ViewInfoType.User;
@@ -314,7 +317,7 @@ export class ViewManagerComponent extends BaseDropdown {
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode === Key.Down) {
       if(!this.viewSections.any(vs => vs.isExpanded)){
-        let innerElement= document.getElementById('TrimbleSupplied-view');
+        let innerElement= document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
         if(innerElement) { innerElement.focus(); }
       }
     }
@@ -329,7 +332,7 @@ export class ViewManagerComponent extends BaseDropdown {
     const ul = document.getElementById('mcv-moreList');
     if (!ul.classList.contains('show')) {
       this.findMenu(ViewInfoKeys.Save).visible = this.findMenu(ViewInfoKeys.SaveAs).visible = this.edited;
-      //DW this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith("TrimbleSupplied");
+      this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
       ul.classList.add('show');
     } else {
       ul.classList.remove('show');

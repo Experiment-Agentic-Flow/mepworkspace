@@ -7,6 +7,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
 
+import { ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
 import { ViewManagerComponent } from './view-manager.component';
 import { TextInputErrorComponent } from "../../../../../twine-libraries/src/lib/common/textinput/TextInputErrorComponent";
 import { ErrorMessagesComponent } from "../../../../../twine-libraries/src/lib/common/errormessages/ErrorMessagesComponent";
@@ -62,34 +63,26 @@ describe(ViewManagerComponent.name, () => {
   });
   
   it('Should expend the inner view drop down on down arrow', () => {
-    component.keyPath="viewId";
-    component.textPath ="viewName";
-    component.itemsSource = [{viewName: 'Takeoff', viewId: 'TrimbleSupplied.Takeoff'}, {viewName: 'All Details', viewId: 'TrimbleSupplied.All Details'}];
-    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
-    fixture.detectChanges();
+    testNgOnChange();
     
     expect(component.visibleItems.length).toBe(2);
     expect(component.viewSections.length).toBe(1);
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.takeoffItem).toBeDefined();
 
-    let element = document.getElementById('TrimbleSupplied-view')
+    let element = getSectionTitle();
     component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
     component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
     expect(element.focus).toBeTruthy();
   })
 
   it('Should shift focus on key up and down',() => {
-    component.keyPath="viewId";
-    component.textPath ="viewName";
-    component.itemsSource = [{viewName: 'Takeoff', viewId: 'TrimbleSupplied.Takeoff'}, {viewName: 'All Details', viewId: 'TrimbleSupplied.All Details'}];
-    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
-    fixture.detectChanges();
+    testNgOnChange();
 
     component.onTabSelectItem({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
     component.onTabSelectItem({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
 
-    let element = document.getElementById('TrimbleSupplied-view');
+    let element = getSectionTitle();
     expect(element.focus).toBeTruthy();
   })
 
@@ -102,4 +95,17 @@ describe(ViewManagerComponent.name, () => {
     fixture.detectChanges();
     helper.mustHaveIds(['edited']);
   });
+
+  function testNgOnChange() {
+    component.keyPath ="viewId";
+    component.textPath ="viewName";
+    component.itemsSource = [{viewName: 'Takeoff', viewId: ViewInfoType.TrimbleSupplied + '.Takeoff'}, 
+      {viewName: 'All Details', viewId: ViewInfoType.TrimbleSupplied + '.All Details'}];
+    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
+    fixture.detectChanges();
+  }
+
+  function getSectionTitle() {
+    return document.getElementById(ViewInfoType.TrimbleSupplied + '-view');    
+  }
 });
