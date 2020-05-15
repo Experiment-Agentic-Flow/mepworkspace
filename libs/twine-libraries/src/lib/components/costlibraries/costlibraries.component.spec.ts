@@ -87,7 +87,7 @@ describe(CostLibrariesComponent.name, () => {
     expect(spy).toHaveBeenCalledWith([buttonclick]);
   })
 
-  it('should do action on newCostLibraryFromScratch',() => {
+  xit('should do action on newCostLibraryFromScratch',() => {
     let buttonclick = `/libraries/costs/create`;
     fixture.detectChanges();
     const router = TestBed.get(Router)
