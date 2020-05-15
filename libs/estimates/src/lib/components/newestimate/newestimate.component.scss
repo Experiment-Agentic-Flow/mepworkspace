@@ -3,12 +3,12 @@
   width: 100%;
 }
 
-.create-button-cancel {
+#btnCancelNewEstimate {
   flex-grow: 1; 
   margin-right: 16px;
 }
 
-.create-estimate-confirm {
+#btnCreateNewEstimate {
   width: auto; 
   min-width: 172px;
 }

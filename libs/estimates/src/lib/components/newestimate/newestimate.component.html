@@ -67,10 +67,10 @@
 
   <div class="create-estimate-buttons" *transloco="let t;">
     <dx-button id="btnCancelNewEstimate" itemType="button" text="{{t('cancel')}}" [useSubmitBehavior]="false"
-      class="btn btn-secondary --small create-button-cancel" (onClick)="this.onCancel()">
+      class="btn btn-secondary --small" (onClick)="this.onCancel()">
     </dx-button>
     <dx-button id="btnCreateNewEstimate" itemType="button" [(text)]="buttonText" [useSubmitBehavior]="true"
-      class="btn btn-primary --small create-button-confirm" (click)="onFormSubmit($event)">
+      class="btn btn-primary --small" (click)="onFormSubmit($event)">
     </dx-button>
   </div>
 </form>
