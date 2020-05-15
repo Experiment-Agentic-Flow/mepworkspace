@@ -29,8 +29,8 @@ exports.config = {
       //w3c: true,
       args: [
         "--disable-gpu",
-        '--start-maximized'
-        //'--headless'
+        '--start-maximized',
+        '--headless'
       ]
     },
   },
