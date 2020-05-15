@@ -3,12 +3,11 @@
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
       <div class="col-auto ml-4" style="width:240px;">
-        <view-manager [id]="'allDetailsViewCombobox'" [itemsSource]="estimateViews"
-          (onItem)="changeView($event)" [selectedValue]="selectedEstimateView" height="48px" width="100%"
-          menuWidth="360px" menuHeight="410px" [keyPath]="'viewId'" [textPath]="'viewName'"
-          fontSize="14px" itemFontSize="14px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
-          isCssNoBorder="true" [edited]="viewStatePreMep.getViewInfo().changedByUser"
-          (menuClicked)="onViewMenu($event)" [viewManaged]="viewMenuResult">
+        <view-manager [id]="'allDetailsViewCombobox'" 
+          [itemsSource]="estimateViews" [selectedValue]="selectedEstimateView" [keyPath]="'viewId'" [textPath]="'viewName'"
+          height="48px" width="100%" menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'" isCssNoBorder="true" 
+          [edited]="viewStatePreMep.getViewInfo().changedByUser" [viewManaged]="viewMenuResult"
+          (onItem)="changeView($event)" (menuClicked)="onViewMenu($event)">
         </view-manager>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
@@ -29,25 +28,6 @@
       <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="pasteRows()" (keyup)="onKeyUpPaste($event)">
         <!-- TODO: Enable paste by copiedItemIds -->
         <i ngClass="ticons ticons-content_paste" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
-      </div>
-    </div>
-
-    <!--DW:TEST-->
-    <div class='row'>
-      <div class="dropdown col">
-        <button class="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown">Tutorials
-        <span class="caret"></span></button>
-        <ul class="dropdown-menu">
-          <li><a tabindex="-1" href="javascript:void(0)">HTML</a></li>
-          <li><a tabindex="-1" href="javascript:void(0)">CSS</a></li>
-          <li class="dropdown-submenu">
-            <a class="test" tabindex="-1" href="javascript:void(0)" (click)="testClicked($event)">New dropdown <span class="caret"></span></a>
-            <ul class="dropdown-menu" id="next">
-              <li><a tabindex="-1" href="javascript:void(0)">2nd level dropdown</a></li>
-              <li><a tabindex="-1" href="javascript:void(0)">2nd level dropdown</a></li>
-            </ul>
-          </li>
-        </ul>
       </div>
     </div>
 
