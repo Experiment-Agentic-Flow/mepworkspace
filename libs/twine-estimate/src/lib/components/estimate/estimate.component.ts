@@ -875,10 +875,4 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
     }
   }
-
-  testClicked(e: MouseEvent) {
-    $('#next').toggle();
-    e.stopPropagation();
-    e.preventDefault();
-  }
 }
