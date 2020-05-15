@@ -4,6 +4,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 import { CloseoutFacade, UpdatablePropertyNamesGlobalFactors } from '@hcworkspace/persist';
 import { GlobalFactors, BreakdownPayloadModel, NewGlobalFactorsViewModel } from '@hcworkspace/data-models/estimate-models';
 @Component({
@@ -19,10 +20,18 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
   private readonly keyFieldName = 'id';
   updatedBreakdownPayload: BreakdownPayloadModel;
   currentFilter = { key: 'auto', name: 'Immediately' };
+  currentColumnWidths;
+  globalBreakColumnWidths = {
+    en: { initialHours: 90, globalFactor: 95, globalAdjHours: 130, totalGlobalHours: 130 }, 
+    de: { initialHours: 111, globalFactor: 107, globalAdjHours: 145, totalGlobalHours: 158 }, 
+    fr: { initialHours: 107, globalFactor: 100, globalAdjHours: 133, totalGlobalHours: 158 }
+  }
 
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
+    this.currentColumnWidths = this.determineColumnWidths();
+    
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
@@ -54,5 +63,27 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
   
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  getLanguageWrapper() {
+    return getBrowserCultureLang();
+  }
+
+  determineColumnWidths(): object {
+    let currentLang = this.globalBreakColumnWidths.en; // english default
+    const language = this.getLanguageWrapper().toLowerCase();
+    switch (language) {
+      case "de":
+      case "de-de":
+      case "de-ch":
+        currentLang = this.globalBreakColumnWidths.de;
+        break;
+      case "fr":
+      case "fr-fr":
+      case "fr-ca":
+        currentLang = this.globalBreakColumnWidths.fr;
+        break;
+    }
+    return currentLang;
   }
 }
