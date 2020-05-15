@@ -23,7 +23,7 @@ interface TestSchema {
   customer: CustomerState;
 }
 
-describe('CustomerFacade', () => {
+fdescribe('CustomerFacade', () => {
   const customer: Customer = {
     accountId: '123',
     accountName: 'foo',
@@ -97,11 +97,11 @@ describe('CustomerFacade', () => {
         ],
         providers: [
           CustomerFacade,
-          { provide: RestLicenseService, useValue: mockRestLicenseService },
-          { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
-          { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
-          { provide: LogsFacade, useFactory: () => logsFacadeStub },
-          { provide: Router, useFactory: () => router }
+          // { provide: RestLicenseService, useValue: mockRestLicenseService },
+          // { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
+          // { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
+          // { provide: LogsFacade, useFactory: () => logsFacadeStub },
+          // { provide: Router, useFactory: () => router }
         ]
       })
       class CustomFeatureModule {}
