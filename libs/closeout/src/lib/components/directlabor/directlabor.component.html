@@ -16,7 +16,7 @@
         <div class="rate-select-label">{{t('rateTable')}}</div>
 
         <ng-select [items]="typeOptions" bindLabel="name" bindValue="value" [(ngModel)]="laborModel.rateType"
-          id="rateTypeSelect" (change)="switchLaborRate($event)" [clearable]='false' [hideSelected]="true">
+          id="rateTypeSelect" (change)="switchLaborRate($event)" [clearable]='false' [hideSelected]="true" lang="{{getLanguage()}}">
           <!-- <ng-template ng-option-tmp let-item="item">
             <div class="system-select-option">
               <span class="system-select-name">{{item.name}}</span>

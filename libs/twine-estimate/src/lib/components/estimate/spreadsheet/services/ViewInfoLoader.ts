@@ -7,6 +7,7 @@ import { TwineException } from "./TwineException";
 import { ViewInfo, ViewInfoType } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
+import { TranslocoService } from "@ngneat/transloco";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -24,6 +25,7 @@ export class ViewInfoLoader {
     private settingsKey = "UserViews";
 
     constructor(private settingsServiceFacade: SettingsServiceFacade) {
+    constructor(private translation: TranslocoService) {
         //OTM private _viewInfoServiceClient: ViewInfoServiceClient,
         //public location: Location) {
         
@@ -34,7 +36,7 @@ export class ViewInfoLoader {
         this._userDefinedViews = views;
 
         // this should be replaced once we have live costtypes and wbses
-        this._defaultTwineViews = new DefaultTwineViews([], []);        
+        this._defaultTwineViews = new DefaultTwineViews(this.translation,[], []);        
     }
 
     set defaultTwineViews(value: DefaultTwineViews) {
@@ -56,8 +58,7 @@ export class ViewInfoLoader {
                 let vi = this._defaultTwineViews.getViewByName(name);
                 if (vi)
                     list.push(vi);
-            }
-                
+            }   
         });
         return list;
     }        
