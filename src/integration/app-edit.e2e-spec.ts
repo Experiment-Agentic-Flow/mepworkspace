@@ -99,10 +99,8 @@ describe('Product Selector Edit', () => {
       .manage()
       .window()
       .setSize(982, 780);
-
     await page.navigateTo(accessToken, undefined, middleValveTrimbleId);
     await browser.waitForAngular();
-    await browser.driver.sleep(sleepTime);
 
     const middleOfAvailablelist = 3;
     const selectedItemCss = 'selected-item';
@@ -137,7 +135,6 @@ describe('Product Selector Edit - error handling', () => {
       .window()
       .maximize();
   });
-
   using
     .cases(
       [pumpCategory, wrongTrimbleId],
