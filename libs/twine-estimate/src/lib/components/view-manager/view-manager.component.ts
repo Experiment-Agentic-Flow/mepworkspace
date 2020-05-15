@@ -23,7 +23,6 @@ export class ViewManagerComponent extends BaseDropdown {
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
-  @Output() onValidateSelectedValue = new EventEmitter<any>();
 
   moreMenuItems: DropdownItem[] = [];
   get visibleSubItems() {
@@ -160,23 +159,15 @@ export class ViewManagerComponent extends BaseDropdown {
 
   itemClicked(item: BsBaseItem) {
     this._selectedItem = item;
+    this.onItem.next(item.key);
 
-    if (this.onItem) {
-      this.onItem.next(item.key);
-    }
-
-    let button = document.getElementById(this.id + 'Button')
-
+    let button = document.getElementById(this.id + 'Button');
     if (button) {
       button.focus();
     }
-
-    if (item.text != undefined) {
-      this.dropDownErrorCode = undefined;
-      this.dropDownErrorArgs = undefined;
-    }
   }
 
+  // TODO: Review
   onKeyUp(event: KeyboardEvent) {
     if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
       // This will flicker the blue line. Still need the line?
@@ -190,6 +181,7 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
+  // TODO: Review
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode === Key.Down) {
       if(!this.viewSections.any(vs => vs.isExpanded)){
@@ -199,22 +191,17 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
+  // TODO: Review
   onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
     if(this.visibleItems.indexOf(item)==0 && event.keyCode=== Key.Up){
       let innerElement= document.getElementById('system-views');
         if(innerElement) { innerElement.focus();}
-    }
-    else{
-      super.onKeyUp(event, item);
+    } else {
+      //super.onKeyUp(event, item);
     }
   }
 
   onFocusOut() {
-    this.validateSelectedValue();
-    if (this.selectedItem != undefined) {
-      this.dropDownErrorCode = undefined;
-      this.dropDownErrorArgs = undefined;
-    }
     if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
@@ -228,26 +215,20 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   onFocus() {
+    // Reset
+    this.viewSections.forEach(vs => vs.isExpanded = false);
+    if (this.toggledSubMenu) {
+      $('#subMenu').toggle();
+      this.toggledSubMenu = false;
+    }
+
     this.focused = true;
     this.focus.emit();
-  }
-
-  validateSelectedValue() {
-    if (this.onValidateSelectedValue) {
-      this.onValidateSelectedValue.emit(this);
-    }
   }
 
   toggleExpandView(section: ViewSection) {
     event.stopPropagation();
     section.isExpanded = !section.isExpanded;
-  }
-
-  onKeypressExpandOrCollapse(event: KeyboardEvent) {
-    if (event.keyCode === Key.Space) {
-      event.stopPropagation();
-      event.preventDefault();
-    }
   }
   
   private findSelected(value: any) {
@@ -274,7 +255,7 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  restrictDropDownClose(event) {
+  restrictDropDownClose(event: MouseEvent) {
     event.stopPropagation();
   }
 

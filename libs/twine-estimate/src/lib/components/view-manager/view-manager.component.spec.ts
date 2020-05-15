@@ -46,21 +46,6 @@ describe(ViewManagerComponent.name, () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should check onkeypress expand or collapse', () => {
-    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
-    component.onKeypressExpandOrCollapse(event);
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
-    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
-    component.onKeypressExpandOrCollapse(event);
-    expect(event.preventDefault).not.toHaveBeenCalled();
-    expect(event.stopPropagation).not.toHaveBeenCalled();
-  });
   
   it('Should expend the inner view drop down on down arrow', () => {
     testNgOnChange();
