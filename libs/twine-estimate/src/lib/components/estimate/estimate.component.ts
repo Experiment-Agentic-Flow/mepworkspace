@@ -47,6 +47,7 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
+import * as $ from 'jquery';
 
 // = Old TWINE's PageComponent
 @Component({
