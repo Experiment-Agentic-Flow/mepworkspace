@@ -38,7 +38,7 @@
           <ul class="dropdown-menu" id="subMenu">
             <li *ngFor="let item of visibleSubItems" class="dropdown-Row">
               <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;"
-                href="javascript:void(0)" tabindex="0" (click)="menuClicked.emit(item.key)">
+                href="javascript:void(0)" tabindex="0" (click)="subMenuClicked(item.key)">
                 {{item.text}}
               </a>
             </li>

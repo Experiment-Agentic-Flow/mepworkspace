@@ -845,6 +845,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
         this.estimateViews.remove(ev);
         this.viewMenuResult = [MoreKeys.Delete, ev];
+        // TODO: Pick next current
         break;
       case ViewInfoKeys.Rename:
         console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
