@@ -120,6 +120,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
       let start = 0;
       // 1st must be Takeoff
+      // TODO: Handle orders different than TWINE/User/Others
       this.takeoffItem = this.items[start];
       start++;
       

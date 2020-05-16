@@ -819,20 +819,30 @@ export class EstimateComponent implements OnInit, OnDestroy {
   // Handler for view menu cmds
   onViewMenu(op: string) {
     let ev: EstimateView;
+    let tokens: string[];
+    let type: ViewInfoType;
+    let view: ViewInfo;
 
     switch(op) {
       case MoreKeys.Duplicate:
-        const tokens = this.selectedEstimateView.split('.');
-        const type = tokens[0] === "TrimbleSupplied"? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
-        const view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
+        tokens = this.selectedEstimateView.split('.');
+        type = tokens[0] === ViewInfoType.TrimbleSupplied? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+        view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
 
         console.log('TODO: Popup to duplicate view');
         this.onViewPopup(op, view);
         break;
-        // TODO: Finish
-      /*case MoreKeys.Delete:
+      case MoreKeys.Delete:
         console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
         ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
+        tokens = this.selectedEstimateView.split('.');
+        type = tokens[0] === ViewInfoType.TrimbleSupplied? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+
+        view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
+        if (view) {
+          this.viewInfoLoader.deleteViewInfo(view);
+        }
+
         this.estimateViews.remove(ev);
         this.viewMenuResult = [MoreKeys.Delete, ev];
         break;
@@ -844,7 +854,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case ViewInfoKeys.SaveAs:
         console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
-        break;*/
+        break;
     }
   }
 
