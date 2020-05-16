@@ -142,8 +142,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
       let estimateview = new EstimateView(viewId, vi.name);
        // TODO: Pick takeoff view if user doesn't have default one
-      if (vi.key == ViewInfoKeys.ItemTakeoff)
+      if (vi.key == ViewInfoKeys.ItemTakeoff) {
         this.selectedEstimateView = viewId;
+      }
 
       this.estimateViews.push(estimateview);
     });
