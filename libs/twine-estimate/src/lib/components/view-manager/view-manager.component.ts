@@ -280,6 +280,12 @@ export class ViewManagerComponent extends BaseDropdown {
     this.toggledSubMenu = !this.toggledSubMenu;
   }
 
+  subMenuClicked(key: string) {
+    $('#subMenu').toggle();
+    this.toggledSubMenu = false;
+    this.menuClicked.emit(key);
+  }
+
   private onViewManaged(value: [string, EstimateView]) {
     let item: BsBaseItem;
 
