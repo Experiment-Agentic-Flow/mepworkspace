@@ -118,24 +118,20 @@ export class ViewManagerComponent extends BaseDropdown {
       section.title = this.myTl('twineViews');
       this.viewSections.push(section);
 
-      let start = 0;
-      // 1st must be Takeoff
-      // TODO: Handle orders different than TWINE/User/Others
-      this.takeoffItem = this.items[start];
-      start++;
-      
-      let temp = this.itemsSource.filter(ev => ev.viewId.startsWith(ViewInfoType.TrimbleSupplied));
-      for (let i = 1; i < temp.length; i++) {
-        section.items.push(this.items[i]);
-        start++;
+      const keyTakeoff = ViewInfoType.TrimbleSupplied + ".Takeoff";
+      let itTakeoff = this.items.firstOrDefault(it => it.key === keyTakeoff);
+      if (itTakeoff) {
+        this.takeoffItem = itTakeoff;
+        console.log("takeoffItem", this.takeoffItem)
       }
+
+      this.items.filter(it => it.key.startsWith(ViewInfoType.TrimbleSupplied) && it.key !== keyTakeoff).forEach(it => section.items.push(it));
       
-      temp = this.itemsSource.filter(ev => ev.viewId.startsWith(ViewInfoType.User));
+      const temp = this.items.filter(it => it.key.startsWith(ViewInfoType.User));
       if (temp.length) {
         section = this.findCreateUserViewSection();
-        temp.forEach(() => {
-          section.items.push(this.items[start]);
-          start++;
+        temp.forEach(it => {
+          section.items.push(it);
         });
       }
     }
