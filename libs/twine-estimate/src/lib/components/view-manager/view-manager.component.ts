@@ -276,7 +276,7 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   toggleButtonFocusOut(event: FocusEvent) {
-    if (!(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
+    if (this.toggledSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
       $('#subMenu').toggle();
       this.toggledSubMenu = false;
     }
