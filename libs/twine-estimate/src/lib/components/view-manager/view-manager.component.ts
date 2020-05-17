@@ -122,7 +122,6 @@ export class ViewManagerComponent extends BaseDropdown {
       let itTakeoff = this.items.firstOrDefault(it => it.key === keyTakeoff);
       if (itTakeoff) {
         this.takeoffItem = itTakeoff;
-        console.log("takeoffItem", this.takeoffItem)
       }
 
       this.items.filter(it => it.key.startsWith(ViewInfoType.TrimbleSupplied) && it.key !== keyTakeoff).forEach(it => section.items.push(it));
@@ -274,6 +273,13 @@ export class ViewManagerComponent extends BaseDropdown {
       this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
     }
     this.toggledSubMenu = !this.toggledSubMenu;
+  }
+
+  toggleButtonFocusOut(event: FocusEvent) {
+    if (!(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
+      $('#subMenu').toggle();
+      this.toggledSubMenu = false;
+    }
   }
 
   subMenuClicked(key: string) {
