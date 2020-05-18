@@ -104,7 +104,7 @@ describe('Verify string localisation across application for '+browserLocale+' br
     expect(await closeoutBreakdownFactoringPage.getAddBreakdownText()).toContain(locale.breakDownFactoring.addBreakdownDescription);
     expect(await closeoutBreakdownFactoringPage.getUnfactoredLabourHoursFooterTitle()).toContain(locale.breakDownFactoring.unfactoredLaborHours);
     expect(await closeoutBreakdownFactoringPage.getTotalLabourFactorFooterTitle()).toContain(locale.breakDownFactoring.totalLaborFactor);
-    expect(await closeoutBreakdownFactoringPage.getTotalLabourHoursFooterTitle()).toContain(locale.closeout.footer.totalLaborHours);
+    expect(await closeoutBreakdownFactoringPage.getTotalLabourHoursFooterTitle()).toContain(locale.breakDownFactoring.totalLaborHours);
     expect(await closeoutBreakdownFactoringPage.getTotalLabourHoursTitle()).toContain(locale.closeout.footer.totalLaborHours);
     expect(await closeoutBreakdownFactoringPage.getEstimateTotalTitle()).toContain(locale.closeout.footer.projectTotal);
     expect(await closeoutBreakdownFactoringPage.getLabourButtonText()).toContain(locale.breakDownFactoring.laborButton);

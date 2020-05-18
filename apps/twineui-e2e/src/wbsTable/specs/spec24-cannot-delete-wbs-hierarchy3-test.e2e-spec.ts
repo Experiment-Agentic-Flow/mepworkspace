@@ -56,5 +56,4 @@ describe("WBS Hierarchy associated with CL Delete validation 2", () => {
     await wbsItemsPage.clickWBSHierarchyDeleteConfModalDeleteButton();
     expect(await wbsItemsPage.retrieveCount()).toBe(1);
   });
-
 });
