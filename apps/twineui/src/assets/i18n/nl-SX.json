@@ -394,6 +394,15 @@
       "insertColumns": {
         "title": "nl - Select Fields to Insert",
         "searchTextPlaceholder": "nl - search or explore available fields"
+      },
+      "groupSort": {
+        "manageGroup": "nl - Manage Group/Sort",
+        "sortPanelTitle": "nl - Manage Grouping/Sorting",
+        "addGroupSort": "nl - Add Group/Sort",
+        "noSortApplied": "nl - No Sort/Group Applied",
+        "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+        "placehoderToSelectWbs": "nl - Select a WBS field to sort on...",
+        "groupBy": "nl - Group By"  
       }
     },
     "title": "nl - Estimates",

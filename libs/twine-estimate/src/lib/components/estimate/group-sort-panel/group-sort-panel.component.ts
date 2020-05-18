@@ -28,9 +28,20 @@ export class GroupSortPanelComponent implements OnInit {
     }
   }
 
+  addSortRow() {
+    this.isNewGroupSortRow = true;
+    this.isExpanded = true;
+
+    let element = document.getElementById("bsComboBoxSortPanel");
+
+    if (element) {
+      element.focus();
+    }
+  }
+
   onKeyupOpenSidePanel(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.onOpenSidePanel();
+      this.addSortRow();
     }
   }
 
