@@ -398,7 +398,7 @@ export enum ViewInfoKeys {
     Rename = "rename",
     // Can factor these out
     Save = "save",
-    SaveAs = "saveas"
+    SaveAs = "saveAs"
 }
 
 export enum xViewInfoType {
