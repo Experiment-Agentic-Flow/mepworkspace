@@ -83,8 +83,7 @@ describe('EstimatesFacade', () => {
           StoreModule.forFeature('estimates', estimatesReducer, {
             initialState:
               initialStateEst
-          }),
-          EffectsModule.forFeature([EstimatesEffects])
+          })
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
           { provide: PersistConfigService, useValue: {} },

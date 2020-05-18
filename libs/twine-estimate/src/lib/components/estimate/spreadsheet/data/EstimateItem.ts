@@ -309,11 +309,13 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     static initializeCalculationValues(estimateItem: EstimateItem) {
-        if ( ! estimateItem.takeoffQuantityMultiplier)
+        if (estimateItem.takeoffQuantityMultiplier == 0 || estimateItem.takeoffQuantityMultiplier == undefined)
             estimateItem.takeoffQuantityMultiplier = 1;
         
-        if (estimateItem.takeoffQuantity)
+        if (estimateItem.takeoffQuantity != undefined)
             estimateItem.takeoffQuantityAdjusted = estimateItem.takeoffQuantity * estimateItem.takeoffQuantityMultiplier;
+        else
+            estimateItem.takeoffQuantityAdjusted = 0;
     }   
 
 
@@ -1414,7 +1416,7 @@ export class EstimateItem extends EstimateItemBase {
     // }
 
     // This is for field choosers
-    public static categorizeEstimateItemColumns(fields: FieldInfo[], costTypes: { code: string, name: string, iconName: string }[]): DisplayCategory[] {
+    public static categorizeEstimateItemFields(fields: FieldInfo[], costTypes: { code: string, name: string, iconName: string }[]): DisplayCategory[] {
         const frequentLabel = "Frequent Fields"; // TODO: localize
         const frequentIcon = "ticons ticons-favorite"; 
         const wbsLabel = "Work Breakdown Structures"; // TODO: localize

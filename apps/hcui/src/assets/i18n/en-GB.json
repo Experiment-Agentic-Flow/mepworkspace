@@ -565,8 +565,10 @@
     "validationMessage": "You need to select a region before starting!"
   },
   "itemManager": {
+    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
+    "duplicateTakeofflistError": "A takeoff list with this name already exists. Please enter a different name.",
     "editError": "Managed item could not be edited",
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",

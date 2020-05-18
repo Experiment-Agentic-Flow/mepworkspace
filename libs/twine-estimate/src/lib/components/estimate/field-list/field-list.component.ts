@@ -1,14 +1,15 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
 import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfoHeader } from './field-list.model';
 import * as $ from "jquery";
+import { DisplayCategory } from "./../../estimate/spreadsheet/util/displaycategory";
 
 @Component({
   selector: 'hcworkspace-field-list',
   templateUrl: './field-list.component.html',
   styleUrls: ['./field-list.component.scss']
 })
-export class FieldListComponent implements OnInit {
-
+export class FieldListComponent implements OnInit, OnChanges {
+/*
   @Input() keyPath: string = 'id';
   @Input() displayPath: string = 'dispayName';
 
@@ -22,10 +23,11 @@ export class FieldListComponent implements OnInit {
       this.data = [];
     }
   }
-
+*/
+  @Input() displayCategories: DisplayCategory[] = [];
+  @Input() disabledMembers: string[] = [];
   @Input() selectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;
   @Input() headerMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
-  @Input() sourceToItems: (values: any[]) => Array<FieldInfo>;
   @Input() searchText: string = '';
   @Input() searchTextMinLength: number = 3;
   @Output() selectedIds = new EventEmitter();
@@ -45,32 +47,23 @@ export class FieldListComponent implements OnInit {
 
   constructor() { }
 
+  ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
+      let refreshList = false;
+      for (const propName in changes) {
+          if (changes.hasOwnProperty(propName)) {
+              if (propName === "displayCategories" || propName === "disabledMembers") {
+                  refreshList = true;
+      }
+      }
+    }
+
+      if (refreshList)
+          this.data = this.getFieldInfoFromDisplayCategories(this.displayCategories, this.disabledMembers);               
+  }
+
   ngOnInit() {
   }
 
-  private getFieldInfoItems() {
-    if (this.sourceToItems) {
-      this.data = this.sourceToItems(this.dataSource)
-    }
-    else {
-      if (!this.dataSource[0][this.keyPath]) {
-        console.log(`"${this.keyPath}" not found on the datasource`)
-        return;
-      }
-
-      if (!this.dataSource[0][this.displayPath]) {
-        console.log(`"${this.displayPath}" not found on the datasource`)
-        return;
-      }
-
-      this.data = this.dataSource.map(d => {
-        let fieldInfo = new FieldInfo(d);
-        fieldInfo.key = d['keyPath'];
-        fieldInfo.displayName = d['displayPath'];
-        return fieldInfo;
-      })
-    }
-  }
 
   onSelectedItem(event: Event, item: FieldInfo) {
     event.stopPropagation();
@@ -131,7 +124,6 @@ export class FieldListComponent implements OnInit {
     }
   }
 
-
   private categoriseDataByHeader() {
     this.categorisedData = {};
     this.categories = [];
@@ -149,4 +141,24 @@ export class FieldListComponent implements OnInit {
       this.categories = Object.keys(this.categorisedData);
     }
   }
+
+  private getFieldInfoFromDisplayCategories(displayCategories: DisplayCategory[], disabledMembers: string[]): FieldInfo[] {
+    let fields = []
+    
+    displayCategories.forEach(dc => {
+      dc.members.forEach(member => {
+        let field = new FieldInfo();
+        field.key = member[dc.memberKeyProperty];
+        field.displayName = member[dc.memberNameProperty];
+        field.isChecked = disabledMembers.any(dm => dm == field.key);
+        field.isDisabled = field.isChecked;
+        field.headerIcon = dc.iconName;
+        field.headerName = dc.categoryName;
+        fields.push(field);
+      });
+    });
+
+    return fields
+  }    
+
 }

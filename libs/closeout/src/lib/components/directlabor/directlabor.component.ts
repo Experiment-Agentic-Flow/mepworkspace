@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
@@ -28,6 +28,10 @@ export class DirectlaborComponent implements OnInit {
     this.closeoutFacade.labor$.subscribe(data => {
       this.laborModel = _.cloneDeep(data);
     });
+  }
+
+  getLanguage() {
+    return getBrowserCultureLang();
   }
 
   switchLaborRate(e) {
