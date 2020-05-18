@@ -569,7 +569,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //find the last visible column
     let lastVisible = 0;
     let index = 0;
-    this.viewStatePreMep.viewStateColumns.columns.forEach(column => {
+    this.gridColumns.forEach(column => {
       if (!column.hidden) {
         lastVisible = index;
       }
