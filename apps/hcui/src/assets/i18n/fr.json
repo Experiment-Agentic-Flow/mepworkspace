@@ -126,7 +126,8 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Éléments tarifés",
       "labor": "Main d'œuvre",
-      "total": "Total"
+      "total": "Total",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",
@@ -556,6 +557,7 @@
     "validationMessage": "Vous devez sélectionner une zone avant de commencer !"
   },
   "itemManager": {
+    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -583,6 +585,7 @@
     "backToEstimates": "Back to Estimates",
     "itemManager": "Item Manager",
     "takeoffLists": "Takeoff Lists",
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List"
   },

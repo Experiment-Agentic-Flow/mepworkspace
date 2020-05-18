@@ -49,8 +49,10 @@ export class Transition {
     private wbsItemDtos: WbsItemDto[];
     private unsubscribe = new Subject<void>();
 
-    constructor(public viewStatePreMep: ViewState,
-        public estimateLoader: EstimateLoader,private translation: TranslocoService,
+    constructor(
+        public viewStatePreMep: ViewState,
+        public estimateLoader: EstimateLoader,
+        private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
         this.estimateViewManager = new EstimateViewManager(undefined);
