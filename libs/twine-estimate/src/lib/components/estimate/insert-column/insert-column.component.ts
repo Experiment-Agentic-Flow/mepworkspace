@@ -19,7 +19,7 @@ export class InsertColumnComponent implements OnInit {
   }
   @ViewChild('insertColumnContainer', { static: false }) insertColumnContainer: ElementRef;
   //insertColumns: { [key: string]: InsertEstimateItemColumn[] } = {};
-  allcolumns = [];//allcolumns: InsertEstimateItemColumn[] = [];
+  //allcolumns = [];//allcolumns: InsertEstimateItemColumn[] = [];
   //nonCategoryColumns: InsertEstimateItemColumn[] = [];
   //categories: InsertColumnCategory[] = [];
   @Output() close = new EventEmitter();
@@ -51,7 +51,7 @@ export class InsertColumnComponent implements OnInit {
     // })];
     this.selectedIds = [];
     this.insertColumnManager = insertColumnManager;
-    this.allcolumns = [ "dummy" ];
+    //this.allcolumns = [ "dummy" ];
     }
 
 /*
@@ -85,6 +85,15 @@ export class InsertColumnComponent implements OnInit {
       this.onInsertColumn();
     }
   }
+
+  get displayCategories(): DisplayCategory[] {
+    return this.insertColumnManager ? this.insertColumnManager.displayCategories : [];
+  }
+
+  get disabledMembers(): string[] {
+    return this.insertColumnManager ? this.insertColumnManager.disabledMembers : [];
+  }
+  
 /*
   getFieldInfo(columns: InsertEstimateItemColumn[]): FieldInfo[] {
     let fields = []
@@ -105,29 +114,7 @@ export class InsertColumnComponent implements OnInit {
   }
 */
 
-  getFieldInfo(dataSource: any[]): FieldInfo[] {
-    let fields = []
-    if (this.insertColumnManager) {
-      let displayCategories = this.insertColumnManager.displayCategories;
-      let disabledMembers = this.insertColumnManager.disabledMembers;
 
-      displayCategories.forEach(dc => {
-
-        dc.members.forEach(member => {
-          let field = new FieldInfo();
-          field.key = member[dc.memberKeyProperty];
-          field.displayName = member[dc.memberNameProperty];
-          field.isChecked = disabledMembers.any(dm => dm == field.key);
-          field.isDisabled = field.isChecked;
-          field.headerIcon = dc.iconName;
-          field.headerName = dc.categoryName;
-          fields.push(field);
-        });
-      });
-    }
-
-    return fields
-  }
 
 }
 

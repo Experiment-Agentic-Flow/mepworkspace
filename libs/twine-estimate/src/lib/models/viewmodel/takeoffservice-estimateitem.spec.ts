@@ -9,12 +9,14 @@ import { EstimateDataSource } from '../../components/estimate/spreadsheet/data/E
 
 import { EstimateItem, EstimateItemGroupRow } from '../../components/estimate/spreadsheet/data/EstimateItem';
 import { Estimate } from "../../components/estimate/spreadsheet/data/Estimate"
+import { TranslocoService } from "@ngneat/transloco";
 
 describe('TakeoffServiceEstimateItem', () => {
     let estimate: Estimate;
     
     beforeEach(() => {
-        estimate = new Estimate("@test", "test estimate");
+        let trans:TranslocoService;
+        estimate = new Estimate("@test", "test estimate",trans);
         EstimateDataSource.buildMockEstimate(estimate);
     });
 

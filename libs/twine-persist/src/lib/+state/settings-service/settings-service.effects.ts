@@ -21,7 +21,7 @@ export class SettingsServiceEffects {
     run: (action: LoadUserAppSettings, state: SettingsServicePartialState) => {
       return this.settingsService.getUserAppData().pipe(
         map(data => {
-          console.log("effect userAppsettings loaded" + data);
+          console.log("effect userAppsettings loaded", data);
           return new UserAppSettingsLoaded(data);
         })
       );

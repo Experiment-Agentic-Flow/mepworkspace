@@ -15,6 +15,7 @@ import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
 import { TypeId } from './TypeId';
+import { TranslocoService } from "@ngneat/transloco";
 
 describe('WbsType', () => {
     let estimate: Estimate;
@@ -22,8 +23,8 @@ describe('WbsType', () => {
     let wbsType: WbsType;
  
     beforeEach(() => {
-
-        estimate = new Estimate("@test", "test estimate");
+        let trans:TranslocoService;
+        estimate = new Estimate("@test", "test estimate",trans);
         EstimateDataSource.buildMockEstimate(estimate);
     });
 
