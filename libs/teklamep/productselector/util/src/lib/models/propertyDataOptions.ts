@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { EType } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { EType } from '@hcworkspace/teklamep/shared/data-access-msds';
 
 export interface PropertyDataOptions {
   enumTypeOf?: any;

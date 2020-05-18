@@ -2669,6 +2669,101 @@
           }
         }
       }
+    },
+    "teklamep-productselector-gainsight": {
+      "projectType": "library",
+      "root": "libs/teklamep/productselector/gainsight",
+      "sourceRoot": "libs/teklamep/productselector/gainsight/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/productselector/gainsight/tsconfig.lib.json",
+              "libs/teklamep/productselector/gainsight/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/productselector/gainsight/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/productselector/gainsight/src/test.ts",
+            "tsConfig": "libs/teklamep/productselector/gainsight/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/productselector/gainsight/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "teklamep-productselector-shell": {
+      "projectType": "library",
+      "root": "libs/teklamep/productselector/shell",
+      "sourceRoot": "libs/teklamep/productselector/shell/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/productselector/shell/tsconfig.lib.json",
+              "libs/teklamep/productselector/shell/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/productselector/shell/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/productselector/shell/src/test.ts",
+            "tsConfig": "libs/teklamep/productselector/shell/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/productselector/shell/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "teklamep-productselector-util": {
+      "projectType": "library",
+      "root": "libs/teklamep/productselector/util",
+      "sourceRoot": "libs/teklamep/productselector/util/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/productselector/util/tsconfig.lib.json",
+              "libs/teklamep/productselector/util/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/productselector/util/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/productselector/util/src/test.ts",
+            "tsConfig": "libs/teklamep/productselector/util/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/productselector/util/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
