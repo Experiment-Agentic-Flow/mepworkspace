@@ -32,7 +32,7 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { EstimateService } from '@hcworkspace/twine-persist';
 import { EstimateItemService } from '@hcworkspace/twine-persist';
 import { ViewManagerComponent } from '../view-manager/view-manager.component';
-import { GroupSortPanelComponent } from './group-sort-panel/group-sort-panel.component';
+import { GroupSortPanelComponent } from '../estimate/groupsort/group-sort-panel/group-sort-panel.component';
 
   describe('EstimateComponent', () => {
   let component: EstimateComponent;
