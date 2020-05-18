@@ -142,8 +142,10 @@ import { GroupSortPanelComponent } from '../estimate/groupsort/group-sort-panel/
       get userAppData$() {
         return of({});
       },
-      saveUserAppSettings: () => { }
-    }
+      saveUserAppSettings: () => { },
+      getUserSetting: (s:string, k:string) => { return ""; },
+      setUserSetting: (s:string, k:string, v:any) => { },
+    };
 
     TestBed.configureTestingModule({
       imports: [
