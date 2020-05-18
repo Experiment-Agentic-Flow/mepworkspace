@@ -206,6 +206,8 @@
     "picklistManagement": "Artikelverwaltung",
     "termsOfService": "Nutzungsbedingungen",
     "signOut": "Ausloggen",
+    "signOutConfirm": "[Sind Sie sicher, dass Sie sich abmelden möchten?]",
+    "signOutCancel": "[Stornieren]",
     "amp": "Kontoverwaltung",
     "contractManagement": "Contract Management",
     "itemManager": "Item Manager"
