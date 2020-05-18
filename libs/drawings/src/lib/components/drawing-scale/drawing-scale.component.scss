@@ -3,12 +3,13 @@
 }
 
 #btnScaleSelector {
-  width: 55%;
+  flex-grow: 1;
 }
 
 #btnSetScale2 {
   margin-left: 24px;
-  width: 45%;
+  min-width: 85px;
+  width: auto;
   white-space: nowrap;
 }
 
