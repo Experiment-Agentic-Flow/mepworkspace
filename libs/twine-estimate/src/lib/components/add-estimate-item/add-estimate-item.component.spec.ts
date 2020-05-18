@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AddEstimateItemComponent } from './add-estimate-item.component';
+import { AddEstimateItemComponent, WbsTypeChoice } from './add-estimate-item.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -112,7 +112,7 @@ describe('AddEstimateItemComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
-  
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -268,7 +268,7 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should check estimateCostLibraryChanged and estimateWbsChanged', () => {
-    component.allWbsTypes = [];
+    component.allTopWbsTypes = [];
     component.costLibraries = [];
 
     let systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
@@ -279,7 +279,7 @@ describe('AddEstimateItemComponent', () => {
     let wbsType = new WbsTypeDto();
     wbsType.id = '1';
     wbsType.rootWorkBreakDownTypeId = '2';
-    component.allWbsTypes.push(wbsType);
+    component.allTopWbsTypes.push(wbsType);
     component.wbsTypes=[];
     component.estimateCostLibraryChanged('1@2');
     expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
@@ -325,7 +325,7 @@ describe('AddEstimateItemComponent', () => {
     component.loaded = true;
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);
-    expect(component.allWbsTypes.length).toBe(2);
+    expect(component.allTopWbsTypes.length).toBe(2);
     component.wbsTypes=[];
 
     component.estimateCostLibraryChanged(costLibraries[1].id);
@@ -340,13 +340,13 @@ describe('AddEstimateItemComponent', () => {
 
     component.costLibraries = costLibraries;
     component.addEstimateItemUserAppData.selectedCostLibraryId = '3';
-    component.allWbsTypes = [];
+    component.allTopWbsTypes = [];
     let wbsType = new WbsTypeDto();
     wbsType.id = '3';
     wbsType.rootWorkBreakDownTypeId = '2';
-    component.allWbsTypes.push(wbsType);
+    component.allTopWbsTypes.push(wbsType);
     component.estimateCostLibraryChanged('1@6');
-    expect(costLibraries[1].workBreakdownTypeIds[0]).not.toEqual(component.allWbsTypes[0].id);
+    expect(costLibraries[1].workBreakdownTypeIds[0]).not.toEqual(component.allTopWbsTypes[0].id);
   });
 
   it('should check ngOnInit - GetSelectedWbsTypes', () => {
@@ -564,5 +564,28 @@ describe('AddEstimateItemComponent', () => {
     component.wbsTypes=[];
     component.estimateCostLibraryChanged('1');
     expect(library.items.length).toBeGreaterThan(0);
-  })
+  });
+
+  it('should select attributes', () => {
+    //parent wbs type
+    let wbsType = new WbsTypeDto();
+    wbsType.id = '1';
+    component.allWbsTypes.push(wbsType);
+    component.allTopWbsTypes.push(wbsType);
+
+    //child wbs type
+    let wbsType2 = new WbsTypeDto();
+    wbsType2.id = '2';
+    wbsType2.parentWorkBreakDownTypeId = '1';
+    component.allWbsTypes.push(wbsType2);
+
+    //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
+    component.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, wbsType2, false));
+    
+    //click on the first choice
+    component.handleClickAttribute(0);
+
+    expect(component.wbsTypeChoicesForAttributes[0].selected).toBeTruthy();
+  });
+
 });

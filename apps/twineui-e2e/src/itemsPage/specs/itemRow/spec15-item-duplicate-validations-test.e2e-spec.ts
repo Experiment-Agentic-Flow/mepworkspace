@@ -99,4 +99,10 @@ describe("Item Duplicate validations", () => {
     await browser.sleep(3000);
     expect(await itemsPage.getItemRowCount()).toBe(1);
   });
+
+  it("Test12 - User should still stay in the Items page on refreshing the application from the items page", async () => {
+    await browser.refresh();
+    expect(await itemsPage.getAddItemButtonText()).toBe(jsonItems.buttonText.addItem);
+  });
+  
 });
