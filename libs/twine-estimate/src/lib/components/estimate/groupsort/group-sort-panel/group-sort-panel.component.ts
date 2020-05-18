@@ -21,11 +21,6 @@ export class GroupSortPanelComponent implements OnInit {
   onOpenSidePanel() {
     this.isNewGroupSortRow = true;
     this.isExpanded = true;
-    let element = document.getElementById("wbsListDropdown");
-
-    if (element) {
-      element.focus();
-    }
   }
 
   addSortRow() {
@@ -39,27 +34,9 @@ export class GroupSortPanelComponent implements OnInit {
     }
   }
 
-  onKeyupOpenSidePanel(event: KeyboardEvent) {
+  onKeyupAddSortRow(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.addSortRow();
     }
   }
-
-  toggleExpandSort() {
-    this.isExpanded = !this.isExpanded
-  }
-
-  onKeyupExpandOrCollapse(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.toggleExpandSort();
-    }
-  }
-
-  onKeypressExpandOrCollapse(event: KeyboardEvent) {
-    if (event.keyCode === Key.Space) {
-      event.stopPropagation();
-      event.preventDefault();
-    }
-  }
-
 }
