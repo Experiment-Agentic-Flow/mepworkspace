@@ -26,7 +26,7 @@ export class UniqueItemNameDirective implements AsyncValidator {
     }
     return this.sourceList$.pipe(
         take(1),
-        map(list => list.filter(item => item.name === control.value).length > 0),
+        map(list => list.filter(item => item.name.trim().toLowerCase() === control.value.trim().toLowerCase()).length > 0),
         map((doesExist: boolean) => doesExist ? { duplicateName: true } : null),
         catchError(() => null)
     );
