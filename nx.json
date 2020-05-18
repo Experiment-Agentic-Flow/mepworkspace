@@ -193,6 +193,9 @@
     },
     "elementselector-e2e": {
       "tags": []
+    },
+    "application-settings": {
+      "tags": []
     }
   }
 }
