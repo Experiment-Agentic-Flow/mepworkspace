@@ -44,6 +44,7 @@ export class ViewManagerComponent extends BaseDropdown {
   @Input() set selectedValue(value: string) {
     this._selectedValue = value;
     this.findSelectedValue(this._selectedValue);
+    this.updateVisibleItems();
   }
 
   // Result for view managed (dupilcate/delete/etc from EC)
@@ -52,8 +53,14 @@ export class ViewManagerComponent extends BaseDropdown {
       this.onViewManaged(value);
     }
   }
-  @Input() edited: boolean = false;
 
+  private _edited: boolean = false;
+  get edited() { return this._edited; }
+  @Input() set edited(value: boolean) {
+    this._edited = value;
+    this.updateVisibleItems();
+  }
+  
   // Copied from combo-box
   focused = false;
 
@@ -90,6 +97,8 @@ export class ViewManagerComponent extends BaseDropdown {
     menuItem = new DropdownItem(this.myTl(MoreKeys.Delete));
     menuItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(menuItem);
+
+    this.updateVisibleItems();
   }
 
   takeoffItem: any;
@@ -261,17 +270,21 @@ export class ViewManagerComponent extends BaseDropdown {
     return this.moreMenuItems.mustFind(m => m.key === key);
   }
 
+  private updateVisibleItems() {
+    if (this.moreMenuItems.length > 0) {
+      this.findMenu(ViewInfoKeys.Save).visible = this._edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findMenu(ViewInfoKeys.SaveAs).visible = this._edited && this._selectedItem !== undefined;
+      this.findMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findMenu(MoreKeys.Delete).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+    }
+  }
+
   private toggledSubMenu = false;
 
   toggleSubMenu(e: MouseEvent) {
     $('#subMenu').toggle();
     e.stopPropagation();
     e.preventDefault();
-
-    if (!this.toggledSubMenu) {
-      this.findMenu(ViewInfoKeys.Save).visible = this.findMenu(ViewInfoKeys.SaveAs).visible = this.edited;
-      this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
-    }
     this.toggledSubMenu = !this.toggledSubMenu;
   }
 
