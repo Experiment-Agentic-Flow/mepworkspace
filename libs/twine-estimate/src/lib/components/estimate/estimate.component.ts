@@ -818,31 +818,22 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
-    let ev: EstimateView;
-    let tokens: string[];
-    let type: ViewInfoType;
     let view: ViewInfo;
 
     switch(op) {
       case MoreKeys.Duplicate:
-        tokens = this.selectedEstimateView.split('.');
-        type = tokens[0] === ViewInfoType.TrimbleSupplied? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
-        view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
+        view = this.getCurrentView();
 
         console.log('TODO: Popup to duplicate view');
         this.onViewPopup(op, view);
         break;
       case MoreKeys.Delete:
+        const ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
         console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
-        ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
-        tokens = this.selectedEstimateView.split('.');
-        type = tokens[0] === ViewInfoType.TrimbleSupplied? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+        view = this.getCurrentView();
+        this.viewInfoLoader.deleteViewInfo(view);
 
-        view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
-        if (view) {
-          this.viewInfoLoader.deleteViewInfo(view);
-        }
-
+        console.log("TODO: Handle delete success");
         this.estimateViews.remove(ev);
         this.viewMenuResult = [MoreKeys.Delete, ev];
         // TODO: Pick next current
@@ -851,12 +842,21 @@ export class EstimateComponent implements OnInit, OnDestroy {
         console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
         break;
       case ViewInfoKeys.Save:
-        console.log(`TODO: Save current view ${this.selectedEstimateView}`)
+        view = this.getCurrentView();
+        this.viewInfoLoader.updateViewInfo(view);
+        console.log("TODO: Handle save success");
+        view.changedByUser = false;
         break;
       case ViewInfoKeys.SaveAs:
         console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
         break;
     }
+  }
+
+  private getCurrentView(): ViewInfo {
+    const tokens = this.selectedEstimateView.split('.');
+    const type = tokens[0] === ViewInfoType.TrimbleSupplied? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+    return this.viewInfoLoader.getByNameAndType(tokens[1], type);
   }
 
   // Handler for view popup OK

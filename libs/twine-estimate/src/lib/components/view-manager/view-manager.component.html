@@ -78,31 +78,33 @@
           <div *ngFor="let section of viewSections"
             [ngClass]="section.isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
 
-            <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
-              (click)="toggleExpandView(section)" click-on-enter-or-space>
+            <ng-container *ngIf="section.items.length > 0">
+              <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
+                (click)="toggleExpandView(section)" click-on-enter-or-space>
 
-              <i id="{{section.viewType}}-expand-collapse-icon" class="vm-icon"
-                [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'">
-              </i>
-              <span class="dropdown-text mr-1">{{section.title}} ({{section.items.length}})</span>
-            </div>
+                <i id="{{section.viewType}}-expand-collapse-icon" class="vm-icon"
+                  [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'">
+                </i>
+                <span class="dropdown-text mr-1">{{section.title}} ({{section.items.length}})</span>
+              </div>
 
-            <div id="{{section.viewType}}-list" tabindex="-1" *ngIf="section.isExpanded" class="dropdown-Row">
-              <ng-container *ngFor="let item of section.items">
-                <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;"
-                  [title]="item.text" href="javascript:void(0)" tabindex="0"
-                  (click)="itemClicked(item)" (keyup)="onKeyUpItem($event, item)" (keypress)="onKeyPress($event)">
+              <div id="{{section.viewType}}-list" tabindex="-1" *ngIf="section.isExpanded" class="dropdown-Row">
+                <ng-container *ngFor="let item of section.items">
+                  <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;"
+                    [title]="item.text" href="javascript:void(0)" tabindex="0"
+                    (click)="itemClicked(item)" (keyup)="onKeyUpItem($event, item)" (keypress)="onKeyPress($event)">
 
-                  <div *ngIf="itemFontIcon" class="iconPadding">
-                    <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
-                  </div>
-                  <span style="padding-left: 22px">{{item.text}}</span>
-                  <div class="item-icon ml-1" style="width: 22px;">
-                    <i *ngIf="item?.text === selectedItem?.text" class="ticons ticons-check vm-icon"></i>
-                  </div>
-                </a>
-              </ng-container>
-            </div>
+                    <div *ngIf="itemFontIcon" class="iconPadding">
+                      <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
+                    </div>
+                    <span style="padding-left: 22px">{{item.text}}</span>
+                    <div class="item-icon ml-1" style="width: 22px;">
+                      <i *ngIf="item?.text === selectedItem?.text" class="ticons ticons-check vm-icon"></i>
+                    </div>
+                  </a>
+                </ng-container>
+              </div>
+            </ng-container>
           </div>
         </div>
       </ul>
