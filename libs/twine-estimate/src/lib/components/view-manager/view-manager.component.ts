@@ -24,11 +24,11 @@ export class ViewManagerComponent extends BaseDropdown {
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
 
-  moreMenuItems: DropdownItem[] = [];
+  subMenuItems: DropdownItem[] = [];
   get visibleSubItems() {
-    return this.moreMenuItems.filter(i => i.visible);
+    return this.subMenuItems.filter(i => i.visible);
   }
-  @Output() menuClicked = new EventEmitter<string>();
+  @Output() onSubItem = new EventEmitter<string>();
 
   get selectedItem() {
     return this._selectedItem;
@@ -44,7 +44,7 @@ export class ViewManagerComponent extends BaseDropdown {
   @Input() set selectedValue(value: string) {
     this._selectedValue = value;
     this.findSelectedValue(this._selectedValue);
-    this.updateVisibleItems();
+    this.updateVisibleSubItems();
   }
 
   // Result for view managed (dupilcate/delete/etc from EC)
@@ -58,7 +58,7 @@ export class ViewManagerComponent extends BaseDropdown {
   get edited() { return this._edited; }
   @Input() set edited(value: boolean) {
     this._edited = value;
-    this.updateVisibleItems();
+    this.updateVisibleSubItems();
   }
   
   // Copied from combo-box
@@ -76,29 +76,29 @@ export class ViewManagerComponent extends BaseDropdown {
   ngOnInit() {
     let menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Save));
     menuItem.key = ViewInfoKeys.Save;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(ViewInfoKeys.SaveAs));
     menuItem.key = ViewInfoKeys.SaveAs;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Default));
     menuItem.key = ViewInfoKeys.Default;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Rename));
     menuItem.key = ViewInfoKeys.Rename;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(MoreKeys.Duplicate));
     menuItem.key = MoreKeys.Duplicate;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(MoreKeys.Delete));
     menuItem.key = MoreKeys.Delete;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
-    this.updateVisibleItems();
+    this.updateVisibleSubItems();
   }
 
   takeoffItem: any;
@@ -266,25 +266,28 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   // Manage current view
-  private findMenu(key: string): DropdownItem {
-    return this.moreMenuItems.mustFind(m => m.key === key);
+  private findsubMenu(key: string): DropdownItem {
+    return this.subMenuItems.mustFind(m => m.key === key);
   }
 
-  private updateVisibleItems() {
-    if (this.moreMenuItems.length > 0) {
-      this.findMenu(ViewInfoKeys.Save).visible = this._edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
-      this.findMenu(ViewInfoKeys.SaveAs).visible = this._edited && this._selectedItem !== undefined;
-      this.findMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
-      this.findMenu(MoreKeys.Delete).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+  private updateVisibleSubItems() {
+    if (this.subMenuItems.length > 0) {
+      this.findsubMenu(ViewInfoKeys.Save).visible =   this._edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findsubMenu(ViewInfoKeys.SaveAs).visible = this._edited && this._selectedItem !== undefined;
+      this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
     }
   }
 
   private toggledSubMenu = false;
 
-  toggleSubMenu(e: MouseEvent) {
+  toggleSubMenu(e?: MouseEvent) {
     $('#subMenu').toggle();
-    e.stopPropagation();
-    e.preventDefault();
+    if (e) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+    
     this.toggledSubMenu = !this.toggledSubMenu;
   }
 
@@ -298,7 +301,7 @@ export class ViewManagerComponent extends BaseDropdown {
   subMenuClicked(key: string) {
     $('#subMenu').toggle();
     this.toggledSubMenu = false;
-    this.menuClicked.emit(key);
+    this.onSubItem.emit(key);
   }
 
   private onViewManaged(value: [string, EstimateView]) {
