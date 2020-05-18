@@ -108,7 +108,14 @@
     "grouping": {
       "addGrouping": "Gruppierung hinzufügen ...",
       "clear": "Löschen",
-      "cleargroupingQuote": "Clear quote grouping"
+      "cleargroupingQuote": "Clear quote grouping",
+      "drawing": "Drawing",
+      "system": "System",
+      "itemType":"Item Type",
+      "manufacturer": "Manufacturer",
+      "vendor": "Vendor",
+      "quote": "Quote",
+      "material": "Material"
     },
     "grid": {
       "search": "Suche...",
@@ -240,7 +247,7 @@
     "scheduleItemTitle":"Assign your schedule to a system",
     "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
     "dragItemInfo":"Click or drag here to assign to this system",
-    "scheduleItemLists": "Schedule Lists"    
+    "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
     "addScheduleItem": "Zeitplanelementen hinzufügen",

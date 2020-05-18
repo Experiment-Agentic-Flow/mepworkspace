@@ -69,14 +69,14 @@ export class PricedItemsComponent implements OnDestroy {
   sendQuoteModel: MantaEmailRequestModel;
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = [
-    { name: 'Drawing', dataField: 'drawingName' },
-    { name: 'System', dataField: 'system' },
-    { name: 'Material', dataField: 'material' },
-    { name: 'Item Type', dataField: 'itemType' },
-    { name: 'Manufacturer', dataField: 'manufacturer' },
-    { name: 'Vendor', dataField: 'vendor' },
-    { name: 'Quote', dataField: 'sendQuoteModelSubject' }
-  ];
+    { name: this.translocoService.translate('summary.grouping.drawing'), dataField: 'drawingName' },
+    { name: this.translocoService.translate('summary.grouping.system'), dataField: 'system' },
+    { name: this.translocoService.translate('summary.grouping.material'), dataField: 'material' },
+    { name: this.translocoService.translate('summary.grouping.itemType'), dataField: 'itemType' },
+    { name: this.translocoService.translate('summary.grouping.manufacturer'), dataField: 'manufacturer' },
+    { name: this.translocoService.translate('summary.grouping.vendor'), dataField: 'vendor' },
+    { name: this.translocoService.translate('summary.grouping.quote'), dataField: 'sendQuoteModelSubject' }
+  ];;
 
   vendors$ = this.summaryFacade.vendors$;
   vendorList: VendorView[];
@@ -109,7 +109,7 @@ export class PricedItemsComponent implements OnDestroy {
   isExportButtonEnabled = false;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
-  //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is right or wrong  
+  //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is right or wrong
   @ViewChild('pricedItemsGridExport', {static: false}) dataGridExport: DxoExportComponent;
   @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
   private vendorQuoteList: Set<string> = new Set();
