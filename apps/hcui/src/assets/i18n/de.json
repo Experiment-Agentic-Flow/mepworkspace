@@ -240,7 +240,7 @@
     "scheduleItemTitle":"Assign your schedule to a system",
     "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
     "dragItemInfo":"Click or drag here to assign to this system",
-    "scheduleItemLists": "Schedule Lists"    
+    "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
     "addScheduleItem": "Zeitplanelementen hinzufügen",
@@ -557,6 +557,7 @@
     "validationMessage": "Sie müssen vor dem Start eine Region auswählen!"
   },
   "itemManager": {
+    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -592,6 +593,7 @@
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List"
   },
