@@ -7,7 +7,7 @@
           [itemsSource]="estimateViews" [selectedValue]="selectedEstimateView" [keyPath]="'viewId'" [textPath]="'viewName'"
           height="48px" width="100%" menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'"
           [edited]="viewStatePreMep.getViewInfo().changedByUser" [viewManaged]="viewMenuResult"
-          (onItem)="changeView($event)" (menuClicked)="onViewMenu($event)">
+          (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)">
         </view-manager>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
