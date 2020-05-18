@@ -12,7 +12,7 @@ export class EstimatesPage {
     private estimateFilterBox = browser.element(by.id('estimate-filter-box'));
     private estimateFilterInput = this.estimateFilterBox.element(by.className('dx-texteditor-input'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
-    deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
+    deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.css('.modal-delete-button'));
     selectedEstimateName = browser.element(by.id('estimate-name-header')).element(by.css('[data-test="selected-estimate-name"]'));
     labourUnitsDropDown = browser.element(by.css(".dx-selectbox"));
     measurementUnitsRadioButtons = browser.element(by.css(".dx-radiogroup"));
