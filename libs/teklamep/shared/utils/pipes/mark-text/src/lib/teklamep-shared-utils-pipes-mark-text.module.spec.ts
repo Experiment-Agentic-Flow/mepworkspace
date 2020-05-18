@@ -3,16 +3,16 @@
  */
 
 import { async, TestBed } from '@angular/core/testing';
-import { SharedUtilsPipesMarkTextModule } from './shared-utils-pipes-mark-text.module';
+import { TeklamepSharedUtilsPipesMarkTextModule } from './teklamep-shared-utils-pipes-mark-text.module';
 
 describe('SharedUtilsPipesMarkTextModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [SharedUtilsPipesMarkTextModule]
+      imports: [TeklamepSharedUtilsPipesMarkTextModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(SharedUtilsPipesMarkTextModule).toBeDefined();
+    expect(TeklamepSharedUtilsPipesMarkTextModule).toBeDefined();
   });
 });
