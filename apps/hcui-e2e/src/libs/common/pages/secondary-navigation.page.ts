@@ -5,9 +5,9 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 export class SecondaryNavigationPage {
     truestLogo = browser.element(by.id('logo'));
     estimateLink = browser.element(by.id('btnBackEstimates'));
-    drawingsLink = browser.element(by.id('Drawings'));
-    scheduleItemsLink = browser.element(by.id('Schedule Items'));
-    systemsLink = browser.element(by.id('Systems'));
+    drawingsLink = browser.element(by.id('drawings-link'));
+    scheduleItemsLink = browser.element(by.id('scheduleitems-link'));
+    systemsLink = browser.element(by.id('systems-link'));
     takeoffLink = browser.element(by.id('takeoff-link'));
     summaryLink = browser.element(by.id('summary-link'));
     closeoutLink = browser.element(by.id('closeout-link'));
