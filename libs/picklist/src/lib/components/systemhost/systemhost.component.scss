@@ -104,7 +104,6 @@
 }
 
 #btnCancelSystem {
-  min-width: 77px;
   max-width: 200px;
   height: 32px;
   margin-right: 16px;
@@ -196,7 +195,7 @@ button:disabled {
 
 .add-system-div {
   height: 66px;
-  padding: 16px 24px;
+  padding: 16px 10px;
   display: flex;
 }
 
@@ -226,5 +225,6 @@ button:disabled {
 
   & #btnCancelSystem {
     margin-right: 16px;
+    min-width: auto!important;
   }
 }
