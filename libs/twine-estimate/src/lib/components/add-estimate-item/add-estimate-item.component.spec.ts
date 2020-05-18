@@ -218,7 +218,8 @@ describe('AddEstimateItemComponent', () => {
     component.divTakeOffList = undefined;
     component.addItemToTakeOff([item]);
     expect(component.takeOffList.length).toBe(1);
-    expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1');
+    //expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[0].code).toBe('Item 1'); //bugfix/MEPTW-1796
     fixture.detectChanges();
 
     let item1 = new AddEstimateTakeOffItem();
@@ -227,7 +228,8 @@ describe('AddEstimateItemComponent', () => {
     component.divTakeOffList = { nativeElement: undefined } as ElementRef;
     component.addItemToTakeOff([item1]);
     expect(component.takeOffList.length).toBe(2);
-    expect(component.takeOffList[1].code).toBe('Wbs 1:Item 2');
+    //expect(component.takeOffList[1].code).toBe('Wbs 1:Item 2'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[1].code).toBe('Item 2'); //bugfix/MEPTW-1796
     fixture.detectChanges();
 
     let item2 = new AddEstimateTakeOffItem();
@@ -431,7 +433,8 @@ describe('AddEstimateItemComponent', () => {
     component.divTakeOffList = undefined;
     component.addItemToTakeOffOnDoubleClick(item);
     expect(component.takeOffList.length).toBe(1);
-    expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1');
+    //expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[0].code).toBe('Item 1'); //bugfix/MEPTW-1796
   });
   it('should Add Item to Takeoff list on drag and dropping an item from cost library pane', () => {
     let item = new AddEstimateTakeOffItem();
@@ -510,7 +513,8 @@ describe('AddEstimateItemComponent', () => {
     component.drop({ isTrusted: true, dataTransfer: { dropEffect: "none", effectAllowed: "all" }, type: "drop", defaultPrevented: false, preventDefault: () => { } } as DragEvent);
     component.allowDrop({ dataTransfer: {}, preventDefault: () => { } } as DragEvent);
     expect(component.takeOffList.length).toBe(7);
-    expect(component.takeOffList[6].code).toBe('Wbs 1:Item 1');
+    //expect(component.takeOffList[6].code).toBe('Wbs 1:Item 1'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[6].code).toBe('Item 1'); //bugfix/MEPTW-1796
 
     let item2 = new AddEstimateTakeOffItem();
     item2.code = 'Item 2';
@@ -522,7 +526,8 @@ describe('AddEstimateItemComponent', () => {
     component.drop({ isTrusted: true, dataTransfer: { dropEffect: "none", effectAllowed: "all" }, type: "drop", defaultPrevented: false, preventDefault: () => { } } as DragEvent);
     component.allowDrop({ dataTransfer: {}, preventDefault: () => { } } as DragEvent);
     expect(component.takeOffList.length).toBe(8);
-    expect(component.takeOffList[7].code).toBe('Wbs 1:Item 2');
+    //expect(component.takeOffList[7].code).toBe('Wbs 1:Item 2'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[7].code).toBe('Item 2'); //bugfix/MEPTW-1796
 
     let item3 = new AddEstimateTakeOffItem();
     item3.code = 'Item 1';

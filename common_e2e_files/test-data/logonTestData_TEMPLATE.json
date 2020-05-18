@@ -1,18 +1,20 @@
 { 
- "validLogon": {
-     "emailAddress": "%LOGON_USERNAME%",
-     "password": "%LOGON_PASSWORD%",
-     "expectedResult": "LiveCount"
+ "HCUI_validLogon": {
+     "HCUI_emailAddress": "%LOGON_USERNAME%",
+     "HCUI_password": "%LOGON_PASSWORD%",
+     "HCUI_expectedResult": "TruEst"
  },
 
- "invalidLogon": {
-     "emailAddress": "test@test.com",
-     "password": "test",
-     "expectedResult": "Sorry, unable to sign in.\n\nIf you forgot your password click here to reset."
+ "HCUI_validLogonRonActor": {
+     "HCUI_emailAddress": "autoron10@mailinator.com",
+     "HCUI_password": "P@ssw0rd",
+     "HCUI_expectedResult": "TruEst"
  },
 
- "browserWaitTime": {
-     "waitTime": 3000
+ "HCUI_invalidLogon": {
+     "HCUI_emailAddress": "test@test.com",
+     "HCUI_password": "test",
+     "HCUI_expectedResult": "You have been temporarily locked out of the system due to repeated login failure. Please try after 30 minutes.\n\nYou may also click on the forgot password link to reactivate."
  }
 
 }
