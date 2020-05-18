@@ -14,11 +14,10 @@ import { PricedItemViewModel } from "./priced-item.view-model";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
-import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import { DxoExportComponent } from "devextreme-angular/ui/nested";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -109,7 +108,7 @@ describe('Priced items component', () => {
       luckinsCheckForPriceUpdate() { },
       luckinsCancelCheckForPriceUpdate() { },
       applyPriceUpdateForLuckinsItems() { },
-    }
+    };
 
     TestBed.configureTestingModule({
       declarations: [
@@ -124,7 +123,7 @@ describe('Priced items component', () => {
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         PricedItemsComponent,
@@ -427,7 +426,7 @@ describe('Priced items component', () => {
       expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
     });
 
-    //HON-3696 remove excel icon export button. whether isExportButtonEnabled value passing to export component is right 
+    //HON-3696 remove excel icon export button. whether isExportButtonEnabled value passing to export component is right
     it('Should check excel export button enabled or not', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const component = fixture.componentInstance;
@@ -1644,7 +1643,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const materialInfo = { "name": "Material", "dataField": "material" }
+    const materialInfo = { "dataField": "material" };
 
     expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(materialInfo));
   });
@@ -1657,8 +1656,20 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const materialInfo = { "name": "Material", "dataField": "material" }
+    const materialInfo = { "dataField": "material" };
 
     expect(component.groupPickerOptions).toContain(jasmine.objectContaining(materialInfo));
+  });
+
+  it('should translate the group picker options on init', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component: PricedItemsComponent = fixture.componentInstance;
+
+    component.ngOnInit();
+
+    expect(translationSpy).toHaveBeenCalledTimes(7);
   });
 });
