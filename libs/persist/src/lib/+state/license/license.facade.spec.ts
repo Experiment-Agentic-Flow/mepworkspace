@@ -70,7 +70,6 @@ describe('LicenseFacade', () => {
         imports: [
           HttpClientTestingModule,
           StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
-          EffectsModule.forFeature([LicenseEffects]),
           HttpClientTestingModule
         ],
         providers: [
