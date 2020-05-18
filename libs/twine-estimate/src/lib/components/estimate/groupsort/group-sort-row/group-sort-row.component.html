@@ -1,0 +1,46 @@
+<div #addNewSortRow id="addNewSortRow" *ngIf="isNewSortRow" class="row align-items-center"
+style="border-top: 1px solid #EAEAEF; border-bottom: 1px solid #EAEAEF">
+<div class="col mb-3 mt-3" *transloco="let tl; read:'estimates.estimate.groupSort'" >
+  <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
+    <div class="col mr-2">
+      <bs-combo-box #bsComboBoxSortPanel [id]="rightPanel" height="40px" width="100%" menuWidth="100%"
+        menuHeight="187px" placeholder="{{tl('placehoderToSelectWbs')}}" fontIcon="true" [icon]="'arrow_drop_down'"
+        [fontSize]="'12px'" iconColor="#363545" iconSize="24px" [cssBorderBottom]="borderBottom"
+        [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
+      </bs-combo-box>
+    </div>
+    <div class="col-auto">
+      <i #expandCollapseIcon id="expandCollapseIcon" style="cursor: pointer; font-size: 24px;"
+        [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+        (keyup)="onKeyupExpandOrCollapse($event)" (keypress)="onKeypressExpandOrCollapse($event)"
+        (click)="toggleExpandSort()" tabindex="0"></i>
+    </div>
+  </div>
+  <div #expandedRow id="expandedRow" *ngIf="isExpandedRow" class="row align-items-center justify-content-between">
+    <div class="col">
+      <div class="row  align-items-center justify-content-between">
+        <div class="col-5">
+          <div class="row align-items-center">
+            <div class="col-auto mr-3 focus-button">
+              <i class="ticons ticons-sort_decending" style="line-height: inherit !important; font-size:24px"></i>
+            </div>
+            <div class="col-auto focus-button">
+              <i class="ticons ticons-sort_ascending" style="line-height: inherit !important; font-size:24px"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-5">
+          <div class="col" style=" cursor: pointer;">
+            <div class="row align-items-center">
+              <span style="font-size: 14px; font-family: 'Open Sans';padding-left: 5px; line-height: 19px;"
+                class="col-auto mr-2">{{tl('groupBy')}}</span>
+              <i ngClass="ticons ticons-toggle_off" class="col-auto focus-button" tabindex="0"
+                style="line-height: inherit !important; font-size:23px; color: #bfbfc6;"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
