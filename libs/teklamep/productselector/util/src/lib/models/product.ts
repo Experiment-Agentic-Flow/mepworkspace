@@ -1,7 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { Entity } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Entity } from '@hcworkspace/teklamep/shared/data-access-msds';
 
 export interface Product extends Entity {
   manufacturerName: string;

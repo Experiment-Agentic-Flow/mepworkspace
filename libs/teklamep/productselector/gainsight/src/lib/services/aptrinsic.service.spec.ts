@@ -3,7 +3,7 @@
  */
 
 import { async, TestBed } from '@angular/core/testing';
-import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
+import { AptrinsicService } from '@hcworkspace/teklamep/productselector/gainsight';
 
 describe('AptrinsicService', () => {
   let aptrinsicService: AptrinsicService;
@@ -23,10 +23,6 @@ describe('AptrinsicService', () => {
     spyOn(window as any, aptrinsicService.aptrinsic).and.callFake(() => {});
     aptrinsicService.aptrinsicTrack({}, {});
     expect(window[aptrinsicService.aptrinsic]).toHaveBeenCalledTimes(1);
-    expect(window[aptrinsicService.aptrinsic]).toHaveBeenCalledWith(
-      'track',
-      {},
-      {}
-    );
+    expect(window[aptrinsicService.aptrinsic]).toHaveBeenCalledWith('track', {}, {});
   });
 });
