@@ -257,4 +257,3 @@ describe('Item Manager Effects', () => {
     expect(result).toBeFalsy(ItemManagerActions.addTakeoffListFailed(mockTakeoffList));
   });
 });
-

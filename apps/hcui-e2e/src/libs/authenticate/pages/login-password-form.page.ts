@@ -3,7 +3,7 @@ import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-he
 
 export class LogInPasswordFormPage {
     password = browser.driver.findElement(by.id('password'));
-    signInButton = browser.driver.findElement(by.css('input[value="Sign In"]'));
+    signInButton = browser.driver.findElement(by.id('submit'));
 
     async enterPassword(password: string): Promise<void> {  
         await this.password.clear();

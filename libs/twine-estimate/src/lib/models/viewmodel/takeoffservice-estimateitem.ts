@@ -1,6 +1,7 @@
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { EstimateItem } from "../../components/estimate/spreadsheet/data/EstimateItem";
 import { CostItem } from "../../components/estimate/spreadsheet/data/CostItem";
+import { Undefined } from "../../components/estimate/spreadsheet/util/undefined";
 
 // this is just a utility class with static methods.  Ideally this will move to to twine-persist
 export class TakeoffServiceEstimateItem {
@@ -50,8 +51,8 @@ export class TakeoffServiceEstimateItem {
                 Object.keys(estimateItem.costs).forEach(costTypeCode => {
                     let cost = estimateItem.costs[costTypeCode];
                     CostItem.initializeCalculationValues(cost);
-                    estimateItem.totalUnitCost += cost.unitCostAdjusted;
-                    estimateItem.total += cost.totalAdjusted;                              
+                    estimateItem.totalUnitCost += Undefined.toZero(cost.unitCostAdjusted);
+                    estimateItem.total += Undefined.toZero(cost.totalAdjusted);                              
                 });
             }            
         }

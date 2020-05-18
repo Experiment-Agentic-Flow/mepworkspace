@@ -26,8 +26,8 @@ describe('Verify Estimate ID for UK specific user', () => {
 
   it('Test 002 Ensure Estimate Name and Estimate ID validation messages are shown properly for UK user in Create Estimate UI', async () => {
     await createEstimatePopUpPage.saveCreateEstimateWithoutData();
-    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.estimateName);
-    expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.estimateID);
+    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateName);
+    expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateID);
     await createEstimatePopUpPage.switchToCancelEstimate();
     await createEstimatePopUpPage.cancelEstimate();
   });
@@ -41,8 +41,8 @@ describe('Verify Estimate ID for UK specific user', () => {
 
   it('Test 004 Ensure Estimate Name and Estimate ID validation messages are shown properly for UK user in Edit Estimate UI', async () => {
     await createEstimatePopUpPage.saveEditEstimateWithoutData();
-    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.estimateName);
-    expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.estimateID);
+    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateName);
+    expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateID);
     await createEstimatePopUpPage.switchToCancelEstimate();
     await createEstimatePopUpPage.cancelEstimate();
   });
@@ -55,8 +55,8 @@ describe('Verify Estimate ID for UK specific user', () => {
 
   it('Test 006 Ensure Estimate Name and Estimate ID validation messages are shown properly for UK user in Duplicate Estimate UI', async () => {
     await createEstimatePopUpPage.saveDuplicateEstimateWithoutData();
-    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.jobName);
-    expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.estimateID);
+    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.jobName);
+    expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateID);
     await createEstimatePopUpPage.cancelDuplicateEstimate();
   });
 

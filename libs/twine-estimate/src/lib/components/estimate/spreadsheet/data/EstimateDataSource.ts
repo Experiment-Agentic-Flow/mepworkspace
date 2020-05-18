@@ -252,6 +252,7 @@ export class EstimateDataSource {
         let itemsHaveChildCostCenters = false;
  
         try {
+            // TODO: Fix null ref when switching language
             parts.estimateItems.forEach((item) => {
                 if (item.id) estimate.estimateItems.add(item);
             });
