@@ -20,37 +20,32 @@
   font-size: 14pt;
 }
 
-// .footer.left-panel-padding{
-//   padding-left: 448px;
-// }
-
-.ticksheet-footer-controls{
+.ticksheet-footer-controls {
   display: flex;
   justify-content: flex-end;
   margin-right: auto;
 }
 
-.ticksheet-footer-controls .control-section{
-  padding: 0px;
+.ticksheet-footer-controls .control-section {
+  padding: 0;
 }
 
-.ticksheet-footer-controls .inner-container{
+.ticksheet-footer-controls .inner-container {
   padding: 12px 22px;
 }
 
-.ticksheet-footer-controls .control-section .control-section-title{
+.ticksheet-footer-controls .control-section .control-section-title {
   font-size: 10px;
   font-weight: 600;
 }
 
-
-.ticksheet-footer-controls .control-section button.btn.btn-light{
+.ticksheet-footer-controls .control-section button.btn.btn-light {
   height: 36px;
   width: 36px;
 }
 
 .ticksheet-footer-controls .control-section.current-drawing-select .inner-container {
-  padding-right: 0px;
+  padding-right: 0;
 }
 
 .ticksheet-footer-controls .control-section.footer-scales .footer-scale-display {
@@ -58,28 +53,24 @@
   height: calc(100% - 15px);
   display: flex;
   align-items: center;
-} 
+}
 
-.footer .pricing-button{
+.footer .pricing-button {
   margin-left: 0;
   background-color: white;
   border-left: none;
   border-top: none;
 }
 
-// .ticksheet-footer-controls .control-section{
-
-// }
-
 .ticksheetfooter {
   position: absolute; //fixed
   //  right: 0;
-   bottom: 0;
-   left: 0;
-   width: 448px;
-   padding-left:10px;
-   padding-right:10px;
-   background-color: white;
+  bottom: 0;
+  left: 0;
+  width: 448px;
+  padding-left: 10px;
+  padding-right: 10px;
+  background-color: white;
   // padding: 1rem;
   //background-color: #d60d0d;
   // text-align: center;
@@ -89,7 +80,7 @@
 /* Ticksheet and initial drawing scale */
 .fixed-left-panel {
   position: fixed;
-  width:450px;
+  width: 450px;
   top: 46px;
   left: 0;
   z-index: 1505;
@@ -97,10 +88,10 @@
 
 .expanded-left-panel {
   height: calc(100% - 118px);
-  border-radius: 0px;
+  border-radius: 0;
 }
 
-.sidebar-controls{
+.sidebar-controls {
   padding: 10px 0;
   font-weight: 600;
   cursor: pointer;
@@ -124,18 +115,18 @@ mep-takeoff-ticksheet {
 }
 
 .edit-scale-card {
-  width: 350px;
+  width: 400px;
   bottom: 72px;
-  border-left-width: 0px;
-  border-radius: 0px;
-  box-shadow: none!important;
+  border-left-width: 0;
+  border-radius: 0;
+  box-shadow: none !important;
 }
 
 .edit-scale-close {
   cursor: pointer;
   padding-bottom: 8px;
   width: 12px;
-  float:right;
+  float: right;
 }
 
 .takeoff-holder {
@@ -149,7 +140,7 @@ mep-takeoff-ticksheet {
 }
 
 .section-totals {
-  border-right: 1px solid #E2E2E7;
+  border-right: 1px solid #e2e2e7;
 }
 
 .control-section-navigate {
@@ -160,8 +151,8 @@ mep-takeoff-ticksheet {
 .expand-list {
   position: absolute;
   bottom: 72px;
-  left:0px;
-  background:white;
-  padding: 0px 8px;
-  box-shadow: 1px -1px 2px 0 rgba(174,174,182,0.5);
+  left: 0px;
+  background: white;
+  padding: 0 8px;
+  box-shadow: 1px -1px 2px 0 rgba(174, 174, 182, 0.5);
 }
