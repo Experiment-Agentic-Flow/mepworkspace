@@ -545,7 +545,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // trying to move complex logic out of the HTML and put some better error checking in 
   public columnToLeftIsHidden(which: number | ColumnInfo): boolean {
-    return this.viewStatePreMep.columnToRightIsHidden(which);
+    return this.viewStatePreMep.columnToLeftIsHidden(which);
     /*
     let columns = this.viewStatePreMep.columns || [];
     let index = -1;
@@ -563,6 +563,24 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     return columns[index].hidden;
     */
+  }
+  
+  public columnIsLastVisible(columnIndex: number) {
+    //find the last visible column
+    let lastVisible = 0;
+    let index = 0;
+    this.viewStatePreMep.viewStateColumns.columns.forEach(column => {
+      if (!column.hidden) {
+        lastVisible = index;
+      }
+      
+      ++index;
+    });
+
+    if (columnIndex == lastVisible )
+      return true;
+
+    return false;
   }
 
   // trying to move complex logic out of the HTML and put some better error checking in 
@@ -585,6 +603,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     
     return columns[index].hidden;
     */
+  }
+
+  public unhideColumnLeft(columnIndex: number): number {
+    return this.viewStatePreMep.viewStateColumns.unhideColumnToTheLeft(columnIndex);
+  }
+
+  public unhideColumnRight(columnIndex: number): number {
+    return this.viewStatePreMep.viewStateColumns.unhideColumnToTheRight(columnIndex);
   }
 
   public getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
