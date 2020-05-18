@@ -19,7 +19,7 @@ export class DrawingsPage {
     //selectSystemsButton = browser.element(by.id('select-systems-button'));  This refers to Next:Systems button
     selectDrawingsLink = browser.element(by.id('Drawings'));
     selectScheduledItemsButton = browser.element(by.id('Schedule Items'));
-    selectSystemsLink = browser.element(by.id('Systems'));
+    selectSystemsLink = browser.element(by.id('systems-link'));
     nextScheduleItemsButton = browser.element(by.id('select-systems-button'));  // This id does not seem to be relevant in naming, need to ask developer to get this rectified ASAP
     nextSystemsButton = browser.element(by.id('btnNextSystems'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
