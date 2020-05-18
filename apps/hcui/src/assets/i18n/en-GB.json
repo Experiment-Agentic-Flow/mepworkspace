@@ -9,7 +9,7 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
-  "statusLabel": "Status",  
+  "statusLabel": "Status",
   "ok": "Ok",
   "estimates": {
     "createEstimate": "Create Estimate",
@@ -127,7 +127,8 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Priced Items",
       "labor": "Labour",
-      "total": "Total"
+      "total": "Total",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Summary Labour",
