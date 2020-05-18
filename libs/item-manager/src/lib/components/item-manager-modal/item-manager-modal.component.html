@@ -24,7 +24,7 @@
           [uniqueItemName]="data.input"
           [sourceListToCompare]="data?.list$"
         />
-        <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">There is already an item with that name.</div>
+        <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.duplicateNameErrorMessage}}</div>
       </div>
 
 
