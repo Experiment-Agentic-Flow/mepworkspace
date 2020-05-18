@@ -11,4 +11,4 @@ import { MarkTextPipe } from './mark-text.pipe';
   declarations: [MarkTextPipe],
   exports: [MarkTextPipe]
 })
-export class SharedUtilsPipesMarkTextModule {}
+export class TeklamepSharedUtilsPipesMarkTextModule {}

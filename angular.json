@@ -1929,6 +1929,37 @@
         }
       }
     },
+    "teklamep-shared-utils-pipes-mark-text": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/utils/pipes/mark-text",
+      "sourceRoot": "libs/teklamep/shared/utils/pipes/mark-text/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/utils/pipes/mark-text/tsconfig.lib.json",
+              "libs/teklamep/shared/utils/pipes/mark-text/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/utils/pipes/mark-text/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/utils/pipes/mark-text/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/utils/pipes/mark-text/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/utils/pipes/mark-text/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
     "teklamep-shared-user-info": {
       "projectType": "library",
       "root": "libs/teklamep/shared/user-info",
