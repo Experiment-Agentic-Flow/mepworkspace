@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/shared/data-access-msds')
+      dir: join(__dirname, '../../../../coverage/libs/teklamep/shared/data-access-msds'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 97,
+          functions: 100,
+          lines: 100
+        }
+      }
     }
   });
 };

@@ -206,6 +206,8 @@
     "picklistManagement": "Artikelverwaltung",
     "termsOfService": "Nutzungsbedingungen",
     "signOut": "Ausloggen",
+    "signOutConfirm": "[Sind Sie sicher, dass Sie sich abmelden möchten?]",
+    "signOutCancel": "[Stornieren]",
     "amp": "Kontoverwaltung",
     "contractManagement": "Contract Management",
     "itemManager": "Item Manager"
@@ -406,6 +408,7 @@
     "enterSystem": "Select Item",
     "enterItem": "Artikel eingeben",
     "searchAndCreateItem": "Artikel suchen und erstellen",
+    "notFoundText": "[Keine elemente gefunden]",
     "select": "Wählen...",
     "search": "Suchen",
     "grid": {

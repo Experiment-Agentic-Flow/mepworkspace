@@ -206,6 +206,8 @@
     "picklistManagement": "Gestion de la liste des éléments",
     "termsOfService": "Conditions du service",
     "signOut": "Se déconnecter",
+    "signOutConfirm": "[Êtes-vous certain de vouloir vous déconnecter?]",
+    "signOutCancel": "[Annuler]",
     "amp": "Gestion des comptes",
     "contractManagement": "Contract Management",
     "itemManager": "Item Manager"
@@ -406,6 +408,7 @@
     "enterSystem": "Select Item",
     "enterItem": "Entrer un élément",
     "searchAndCreateItem": "Chercher et créer un élément",
+    "notFoundText": "[Aucun élément trouvé]",
     "select": "Sélectionner...",
     "search": "Chercher",
     "grid": {
