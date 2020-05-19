@@ -54,7 +54,8 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
-      list$: this.takeoffLists$
+      list$: this.takeoffLists$,
+      duplicateNameErrorMessage: this.translocoService.translate("itemManager.takeoffListsDuplicateNameMessage")
     };
   }
 
