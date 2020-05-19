@@ -124,7 +124,7 @@ describe('Summary Services', () => {
     });
   });
 
-  fdescribe('postVendorQuote()', () => {
+  describe('postVendorQuote()', () => {
     it('should call postVendorQuote() and httpClient post with correct URL.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
       config.summaryV2_URI = 'https://dev-services.summary';
