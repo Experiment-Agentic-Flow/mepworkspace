@@ -96,6 +96,26 @@ describe('BreakglobalComponent', () => {
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.globalBreakColumnWidths.de);
     })
+
+    it('should set currentColumnWidths.initialHours to 1 if language is English', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("en");
+      component.globalBreakColumnWidths.en.initialHours = 1;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.globalBreakColumnWidths.en);
+      expect(component.currentColumnWidths.initialHours).toEqual(1);
+    })
+
+    it('should set currentColumnWidths.initialHours to 2 if language is French', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr");
+      component.globalBreakColumnWidths.fr.initialHours = 2;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.globalBreakColumnWidths.fr);
+      expect(component.currentColumnWidths.initialHours).toEqual(2);
+    })
   })
 });
 
