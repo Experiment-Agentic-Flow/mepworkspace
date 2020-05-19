@@ -32,6 +32,7 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { EstimateService } from '@hcworkspace/twine-persist';
 import { EstimateItemService } from '@hcworkspace/twine-persist';
 import { ViewManagerComponent } from '../view-manager/view-manager.component';
+import { ViewPopupComponent } from '../view-popup/view-popup.component';
 import { SettingsHelper } from './view/transition.spec';
 import { TranslocoHelper } from './spreadsheet/data/WbsItem.spec';
 import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sort-panel.component';
@@ -165,7 +166,7 @@ describe('EstimateComponent', () => {
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe, ViewManagerComponent, GroupSortPanelComponent, GroupSortRowComponent],
+        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent],
       providers: [
         { provide: Store },
         {

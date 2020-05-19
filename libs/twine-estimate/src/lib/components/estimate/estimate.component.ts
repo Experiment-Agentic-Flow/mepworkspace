@@ -78,7 +78,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
   @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
   @ViewChild('sidePanel', { static: false }) sidePanel: SidePanelComponent;
-
+  @ViewChild('viewModal', { static: false }) viewModal: BsComponentModalComponent;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -891,7 +891,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // TODO: Pick next current
         break;
       case ViewInfoKeys.Rename:
-        console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
+        view = this.getCurrentView();
+        this.viewModal.show();
         break;
       case ViewInfoKeys.Save:
         view = this.getCurrentView();
@@ -909,6 +910,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     const tokens = this.selectedEstimateView.split('.');
     const type = tokens[0] === ViewInfoType.TrimbleSupplied? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
     return this.viewInfoLoader.getByNameAndType(tokens[1], type);
+  }
+
+  get viewModalStyle(): { [key: string]: string } {
+    return { 'width': '464px', 'left': 'calc(50% - 232px)', 'height': '385px', 'top': 'calc(50% - 192px)' };
+  }
+
+  closeViewModal() {
+    this.viewModal.hide();
   }
 
   // Handler for view popup OK
