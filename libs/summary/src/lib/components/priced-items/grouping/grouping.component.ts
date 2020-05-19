@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, combineLatest, Subscription } from 'rxjs';
 import { map, tap, distinctUntilChanged } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
 
 interface Column {
   name: string,
@@ -26,12 +25,11 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   availableColumns$ = new BehaviorSubject<Column[]>([]);
   selectedColumns$ = new BehaviorSubject<Column[]>([]);
   models$: Observable<SelectModel[]>;
-  quote: string;
+  quoteDataField: string = 'sendQuoteModelSubject';
 
   selectedColumnsSubscription: Subscription;
 
-  constructor(private translocoService: TranslocoService) {
-    this.quote = this.translocoService.translate('summary.grouping.quote');
+  constructor() {
 
     this.models$ = combineLatest([this.availableColumns$, this.selectedColumns$]).pipe(
       map(([available, selected]) => {
@@ -41,7 +39,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
         return selected.map((col, i) => {
           const taken = selected.slice(0, i);
           if (col) {
-            if (col.name === this.quote) {
+            if (col.dataField === this.quoteDataField) {
               // available.filter(x => x.name === 'Quote')
               quoteSelected = true;
             }
@@ -55,7 +53,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
           }
           else if (!quoteSelected) {
             availCols = available.filter(c => !taken.includes(c));
-            const quoteIndex = availCols.findIndex(x => x.name === this.quote);
+            const quoteIndex = availCols.findIndex(x => x.dataField === this.quoteDataField);
             availCols.splice(quoteIndex, 1);
           }
           return { selectedColumn: col, availableColumns: availCols }
