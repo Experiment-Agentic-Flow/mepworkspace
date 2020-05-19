@@ -33,7 +33,9 @@ export class ViewInfoLoader {
                 userAppData.value.settings = { "Views": { "UserViews": [] } };
                 console.log("Saving settings", userAppData.value.settings)
                 this.settingsServiceFacade.saveUserAppSettings(userAppData);
-            } else if (userAppData.value.settings[this.settingsSection]) {
+            } 
+            else if (userAppData.value.settings[this.settingsSection]) 
+            {
                 if (userAppData.value.settings[this.settingsSection][this.settingsKey] === null) {
                     userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
                     console.log("Saving UserViews", userAppData.value.settings)

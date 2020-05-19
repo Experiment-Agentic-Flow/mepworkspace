@@ -19,29 +19,15 @@ import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { of } from "rxjs";
 import { async, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
-
+import { TranslocoHelper } from '../spreadsheet/data/WbsItem.spec';
 
 describe('transition', () => {
     let estimate: Estimate;
     let transition: Transition;
 
-    const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
-      getActiveLang() {
-          return '';
-      },
-      config: {
-          availableLangs: ['ro-ro'],
-          defaultLang: 'ro-ro',
-          reRenderOnLangChange: false
-      },
-      langChanges$: of(),
-      events$: of()
-    };
-
     const settingsServiceFacadeStub = <any>{
         get userAppData$() {
-          return of({});
+          return of({value: {estimateTakeoffItemsPickWindow: undefined, settings: {}}});
         },
         saveUserAppSettings: () => { },
         getUserSetting: (s:string, k:string) => { return ""; },
@@ -52,7 +38,7 @@ describe('transition', () => {
         TestBed.configureTestingModule({
             imports: [RouterTestingModule, TranslocoTestingModule],
             providers: [
-                { provide: TranslocoService, useFactory: () => translocoServiceStub },
+                TranslocoHelper.getServiceStub(),
                 { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacadeStub }
             ]
         }).compileComponents();
