@@ -133,7 +133,8 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Preisliche Artikeln",
       "labor": "Arbeit",
-      "total": "Gesamtsumme"
+      "total": "Gesamtsumme",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Zusammenfassung",
@@ -212,6 +213,8 @@
     "picklistManagement": "Artikelverwaltung",
     "termsOfService": "Nutzungsbedingungen",
     "signOut": "Ausloggen",
+    "signOutConfirm": "[Sind Sie sicher, dass Sie sich abmelden möchten?]",
+    "signOutCancel": "[Stornieren]",
     "amp": "Kontoverwaltung",
     "contractManagement": "Contract Management",
     "itemManager": "Item Manager"
@@ -412,6 +415,7 @@
     "enterSystem": "Select Item",
     "enterItem": "Artikel eingeben",
     "searchAndCreateItem": "Artikel suchen und erstellen",
+    "notFoundText": "[Keine elemente gefunden]",
     "select": "Wählen...",
     "search": "Suchen",
     "grid": {
@@ -564,6 +568,7 @@
     "validationMessage": "Sie müssen vor dem Start eine Region auswählen!"
   },
   "itemManager": {
+    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -599,6 +604,7 @@
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List"
   },
