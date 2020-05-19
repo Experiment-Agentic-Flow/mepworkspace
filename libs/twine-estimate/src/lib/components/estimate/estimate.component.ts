@@ -37,6 +37,7 @@ import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
 import { TranslocoService } from "@ngneat/transloco";
+import { EstimateFieldsLoader } from './spreadsheet/data/EstimateFieldsLoader';
 
 import { StopWatch } from './spreadsheet/view/StopWatch';
 import { EstimateService } from '@hcworkspace/twine-persist';
@@ -118,7 +119,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
-         this.getEstimateData();
+        EstimateFieldsLoader.translation = this.translation;
+        this.getEstimateData();
         this.initialize();
         this.initializeMenuItems();
       });

@@ -32,6 +32,8 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { EstimateService } from '@hcworkspace/twine-persist';
 import { EstimateItemService } from '@hcworkspace/twine-persist';
 import { ViewManagerComponent } from '../view-manager/view-manager.component';
+import { SettingsHelper } from './view/transition.spec';
+import { TranslocoHelper } from './spreadsheet/data/WbsItem.spec';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -71,7 +73,7 @@ describe('EstimateComponent', () => {
     }
     const estimateItemsFacadeStub = {
       get selectedEstimateItems$() {
-        return of(undefined);
+        return of([]);
       },
       get error$() {
         return of(undefined);
@@ -181,7 +183,8 @@ describe('EstimateComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
+        TranslocoHelper.getServiceStub(), 
+        SettingsHelper.getFacadeStub(),
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
@@ -192,6 +195,7 @@ describe('EstimateComponent', () => {
   }));
 
   beforeEach(() => {
+    TranslocoHelper.translationEstimateFieldsLoader();
     fixture = TestBed.createComponent(EstimateComponent);
     component = fixture.componentInstance;
     // let commandRouter = new CommandRouter();
@@ -217,9 +221,9 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
   });
   
-  // it('should create', () => {
-  //   expect(component).toBeTruthy();
-  // });
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
 
   // it('should hide popup', () => {
   //   component.estimateAddItemPopup = undefined;

@@ -7,14 +7,14 @@
         style="background-color: white; color: #363545" [style.border-bottom]="borderBottom" 
         [style.width]="width" [style.height]="height" (focus)="onFocus()">
 
-        <div class="centerVertical">
+        <div class="centerVertical row">
           <!-- Text -->
-          <div id="{{id}}Sel" class="useEllipses" style="font-size: 14px; text-align: left; width: 100%; padding-left: 0">
+          <div id="{{id}}Sel" class="useEllipses col" style="font-size: 14px; text-align: left; width: 100%; padding-left: 0">
             <span *ngIf="!selectedItem" class="placeholder-text">{{placeholder}}</span>
             <span *ngIf="selectedItem" class="selected-text" [title]="selectedItem.text">{{selectedItem.text}}</span>
           </div>
 
-          <span *ngIf="edited" id='edited'>{{t('edited')}}</span>
+          <span *ngIf="edited" id='edited' class="col-auto">{{t('edited')}}</span>
 
           <!-- Right icon -->
           <div id="tick-icon" style="cursor: pointer;">
@@ -37,10 +37,10 @@
           </div>
 
           <ul class="dropdown-menu" id="subMenu">
-            <li *ngFor="let item of visibleSubItems; let i = index" class="dropdown-Row">
+            <li *ngFor="let subItem of visibleSubItems; let i = index" class="dropdown-Row">
               <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;" id="subMenuItem{{i}}"
-                href="javascript:void(0)" tabindex="0" (click)="subMenuClicked(item.key)">
-                {{item.text}}
+                href="javascript:void(0)" tabindex="0" (click)="subMenuClicked(subItem.key)">
+                {{subItem.text}}
               </a>
             </li>
           </ul>

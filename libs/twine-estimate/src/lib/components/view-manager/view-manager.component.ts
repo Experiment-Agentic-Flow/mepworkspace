@@ -2,6 +2,8 @@ import { Component, Input, EventEmitter, Output, SimpleChanges, } from '@angular
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
+import { takeUntil, filter } from "rxjs/operators";
+import { Subject } from "rxjs";
 
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
@@ -69,11 +71,21 @@ export class ViewManagerComponent extends BaseDropdown {
     return this.focused? '2px solid #009AD9' : 'none';
   }
 
+  private unsubscribe = new Subject<void>();
+
   constructor(private translation: TranslocoService) {
     super();
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+      this.initializeMenuItems();
+    });
   }
 
-  ngOnInit() {
+  private initializeMenuItems() {
+    this.subMenuItems.clear();
+
     let menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Save));
     menuItem.key = ViewInfoKeys.Save;
     this.subMenuItems.push(menuItem);

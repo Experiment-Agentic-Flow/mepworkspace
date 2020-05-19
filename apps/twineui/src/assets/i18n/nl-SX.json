@@ -512,7 +512,8 @@
       "sortColumnZA":"nl - Sort Column Z-A"
     },
     "viewManager": {
-      "twineViews": "TWINE Views",
+      "totalViews": "nl - Total Views",
+      "twineViews": "nl - TWINE Views",
       "userDefinedViews": "nl - User-Defined Views",
       "edited": "nl - EDITED",
       "manageCurrentView": "nl - Manage Current View",
