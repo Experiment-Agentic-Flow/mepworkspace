@@ -1,4 +1,4 @@
-import { CompanySettingsService } from './../../license/services/company-settings.service';
+import { CompanySettingsService } from '../../../../../application-settings/src/lib/services/company-settings.service';
 import { TestBed } from '@angular/core/testing';
 import { of, Observable, throwError } from 'rxjs';
 
@@ -24,7 +24,7 @@ import {
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
-import { RegionalSettingsService } from '../../license/services/regional-settings.service';
+import { RegionalSettingsService } from '../../../../../application-settings/src/lib/services/regional-settings.service';
 import { UKSettings, Customer, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 describe('CustomerEffects', () => {

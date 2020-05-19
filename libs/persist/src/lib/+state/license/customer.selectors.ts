@@ -72,22 +72,6 @@ const getCustomer = createSelector(
   (state: CustomerState) => state.customer
 );
 
-const getCompanySettings = createSelector(
-  customerSelected,
-  getCustomerState,
-  (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.companySettings : null
-);
-
-const getCompanySettingsPending = createSelector(
-  getCustomerState,
-  (state: CustomerState) => state.isCompanySettingsPending
-);
-
-const getRegion = createSelector(
-  getCompanySettings,
-  (companySettings: CompanySettings) => companySettings ? companySettings.region : null
-);
-
 const getSku = createSelector(
   getSelectedCustomer,
   (currentCustomer: Customer) => currentCustomer ? currentCustomer.sku : null
@@ -103,8 +87,5 @@ export const customerQuery = {
   customerSelected,
   selectedOrSingle,
   getCustomer,
-  getCompanySettings,
-  getCompanySettingsPending,
-  getRegion,
   getSku
 };

@@ -7,9 +7,7 @@ export const initialStateCust: CustomerState = {
   loaded: false,
   deletedUserIndex: -1,
   selectedId: null,
-  customer: null,
-  companySettings: <CompanySettings> { region: null },
-  isCompanySettingsPending: false
+  customer: null
 };
 
 export function customerReducer(
@@ -60,37 +58,10 @@ export function customerReducer(
       break;
     }
 
-    case CustomerActionTypes.CompanySettingsLoaded: {
-      state = {
-        ...state,
-        companySettings: action.payload,
-        isCompanySettingsPending: false
-      };
-      break;
-    }
-
-    case CustomerActionTypes.LoadCompanySettings: {
-      state = {
-        ...state,
-        isCompanySettingsPending: true
-      };
-      break;
-    }
-
-    case CustomerActionTypes.CustomerLoadError: {
-      state = {
-        ...state,
-        isCompanySettingsPending: false
-      };
-      break;
-    }
-
     case AuthActionTypes.SetToken: {
       state = initialStateCust;
       break;
     }
-
-
 
   }
   return state;

@@ -1,8 +1,8 @@
 import { UKSettings, USSettings, CASettings, CHSettings } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
-import { CustomerFacade } from '../../+state/license/customer.facade';
-import { StateService } from '../../application-services/state.service';
+import { CustomerFacade } from '../../../../persist/src/lib/+state/license/customer.facade';
+import { StateService } from '../../../../persist/src/lib/application-services/state.service';
 import { Observable, of, combineLatest } from 'rxjs';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 
