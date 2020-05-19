@@ -32898,6 +32898,7 @@ var MEPCanvas = (function(self) {
       properties.cornerStyle = "circle";
       properties.fontSize = "18";
       properties.fontFamily = "Helvetica";
+      properties.text = self.stickyNoteText;
 
       var sticky = new fabric.StickyNote(properties);
       return sticky;
@@ -32963,7 +32964,6 @@ var MEPCanvas = (function(self) {
     const properties = $.extend({}, self.objects.getDefaults(), options);
     if (properties.id === '') {
       properties.id = self.utils.generateGuid();
-      properties.text = self.stickyNoteText;
     }
     return properties;
   }

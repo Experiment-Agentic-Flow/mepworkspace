@@ -247,9 +247,9 @@
     "removeSystemQuestion": "Möchten Sie dieses System wirklich löschen?",
     "saveChanges": "Änderungen speichern",
     "itemLists": "Artikellisten",
-    "scheduleItemTitle":"Assign your schedule to a system",
-    "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
-    "dragItemInfo":"Click or drag here to assign to this system",
+    "scheduleItemTitle": "Assign your schedule to a system",
+    "scheduleItemNote": "These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo": "Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
@@ -486,10 +486,10 @@
       "arrow": "Pfeil",
       "note": "Hinweis",
       "highlighter": "Textmarker",
-      "currentDrawing": "Current Drawing",
-      "pan":"Pan",
-      "zoomIn":"Zoom In",
-      "zoomOut":"Zoom Out"
+      "currentDrawing": "[Aktuelle Zeichnung]",
+      "pan": "[Panoramieren]",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Laden Sie Ihre Zeichnungen hoch",
@@ -515,7 +515,7 @@
       "meters": "Meter",
       "feet": "Füße",
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
-      "noScale": "No Scale"
+      "noScale": "[Keine Treppe]"
     }
   },
   "breakdownFactoring": {
@@ -622,8 +622,8 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1" : "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
-    "trialExpiredLn2" : "You may need to disable pop-up blocker to see the request new license tab."
+    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -634,10 +634,10 @@
     "today": "Today"
   },
   "canvas": {
-    "endRun": "End Run",
-    "cancelRun": "Cancel Run",
-    "perimeter": "Perimeter",
-    "area": "Area",
-    "stickyNoteText": "Enter your note"
+    "endRun": "[Lauf beenden]",
+    "cancelRun": "[Lauf abbrechen]",
+    "perimeter": "[Umfang]",
+    "area": "[Bereich]",
+    "stickyNoteText": "[Geben Sie Ihre Notiz ein]"
   }
 }
