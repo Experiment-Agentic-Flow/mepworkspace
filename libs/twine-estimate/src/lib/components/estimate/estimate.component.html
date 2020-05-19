@@ -96,7 +96,7 @@
                     style="font-size: 15px; color: #6A6976; cursor:pointer;" [svgIcon]="'common:moreicon'"
                     class="more-icon"></mat-icon>
                 </div>
-                <div *ngIf="columnIsLastVisible(i) && columnToRightIsHidden(i)" [id]="column.fieldName + 'unhideright'"
+                <div *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)" [id]="column.fieldName + 'unhideright'"
                   (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;">
                   <i class="ticons ticons-chevron_left" style="color: white; font-size: 8px;"></i>
