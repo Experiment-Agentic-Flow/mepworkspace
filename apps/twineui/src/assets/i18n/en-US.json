@@ -401,7 +401,7 @@
         "addGroupSort": "Add Group/Sort",
         "noSortApplied": "No Sort/Group Applied",
         "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-        "placehoderToSelectWbs": "Select a WBS field to sort on...",
+        "placeholderToSelectWbs": "Select a WBS field to sort on...",
         "groupBy": "Group By"  
       }
     },
@@ -429,8 +429,8 @@
         "labor": "Labor",
         "materials": "Materials",
         "equipment": "Equipment",
-        "subcontractor": "Subcontrator",
-        "incompleteTakeoff": "Incompolete Takeoff",
+        "subcontractor": "Subcontractor",
+        "incompleteTakeoff": "Incomplete Takeoff",
         "unitPrices": "Unit Prices",
         "other": "Other"
       },

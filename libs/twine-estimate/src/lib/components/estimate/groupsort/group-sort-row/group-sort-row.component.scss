@@ -1,10 +1,30 @@
-
 .focus-button {
-  color: #6A6976;
+  color: #6a6976;
 }
 .focus-button:focus {
-  color: #07599B;
+  color: #07599b;
 }
 .focus-button:hover {
-  color: #07599B;
+  color: #07599b;
+}
+
+.sort-row {
+  border-top: 1px solid #eaeaef;
+  border-bottom: 1px solid #eaeaef;
+}
+
+.sort-icon {
+  line-height: inherit !important;
+  font-size: 24px;
+}
+.group-by {
+  font-size: 14px;
+  font-family: "Open Sans";
+  padding-left: 5px;
+  line-height: 19px;
+}
+.toggle-icon {
+  line-height: inherit !important;
+  font-size: 23px;
+  color: #bfbfc6;
 }
