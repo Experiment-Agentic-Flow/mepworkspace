@@ -488,8 +488,8 @@
       "highlighter": "Textmarker",
       "currentDrawing": "[Aktuelle Zeichnung]",
       "pan": "[Panoramieren]",
-      "zoomIn": "Zoom In",
-      "zoomOut": "Zoom Out"
+      "zoomIn": "[Hineinzoomen]",
+      "zoomOut": "[Rauszoomen]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Laden Sie Ihre Zeichnungen hoch",
