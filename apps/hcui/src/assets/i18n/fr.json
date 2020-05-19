@@ -489,7 +489,9 @@
       "currentDrawing": "[Dessin actuel]",
       "pan": "[Réussir]",
       "zoomIn": "[Agrandir]",
-      "zoomOut": "[Dézoomer]"
+      "zoomOut": "[Dézoomer]",
+      "rotateLeft": "[Tourne à gauche]",
+      "rotateRight": "[Tourner à droite]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
