@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/ps/gainsight'),
+      dir: join(__dirname, '../../../../coverage/libs/teklamep/productselector/gainsight'),
       thresholds: {
         emitWarning: false,
         global: {

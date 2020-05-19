@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/ps/util'),
+      dir: join(__dirname, '../../../../coverage/libs/teklamep/productselector/util'),
       thresholds: {
         emitWarning: false,
         global: {
