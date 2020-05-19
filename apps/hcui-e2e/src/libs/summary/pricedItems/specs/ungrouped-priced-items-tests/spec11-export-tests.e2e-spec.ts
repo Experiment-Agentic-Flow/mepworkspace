@@ -25,13 +25,13 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         "Manufacturer",
         "Vendor",
         "Quantity",
-        "Price",
-        "Price Unit",
-        "Discount Multiplier",
-        "Net Price",
-        "Labor Hours",
-        "Total Price",
-        "Total Labor"
+        " Price ($)",
+        " Price Unit",
+        " Discount Multiplier",
+        "Net Price ($)",
+        "Labor (hrs)",
+        "Total Price ($)",
+        " Total Labor (hrs)"
     ]
     const dataArray = [
         {

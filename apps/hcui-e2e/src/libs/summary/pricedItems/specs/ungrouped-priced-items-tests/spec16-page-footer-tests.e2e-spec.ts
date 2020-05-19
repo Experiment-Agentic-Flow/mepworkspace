@@ -10,7 +10,7 @@ import { setDrawingScale } from "../../../../../../../../apps/hcui-e2e/src/libs/
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/utils/navigation-helper.util";
 import { addMultipleTakeoffItems } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
 import { SystemsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/pages/systems.page";
-import { EstimateSetupPage } from "apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
+import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 const takeoffItems = [
     {
         takeoffListItem: 'Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)',
