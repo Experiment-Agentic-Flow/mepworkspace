@@ -5,7 +5,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, takeWhile, filter } from "rxjs/operators";
+import { map, distinctUntilChanged, take, takeWhile, filter, delayWhen } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
@@ -127,6 +127,8 @@ export class PricedItemsComponent implements OnDestroy {
     return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
   }
 
+  private isUpdating$ = new BehaviorSubject(false);
+
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
@@ -183,6 +185,7 @@ export class PricedItemsComponent implements OnDestroy {
     });
 
     this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
+      delayWhen(() => this.isUpdating$.pipe(filter(inProgress => !inProgress))),
       watch('pricedItems Grid Datasource', 500),
       map(([items, groups]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
@@ -241,6 +244,8 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
+    this.isUpdating$.next(true);
+
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
     const updateValuetring = Object.values<string>(update)[0];
@@ -268,6 +273,8 @@ export class PricedItemsComponent implements OnDestroy {
         }
     }
     this.summaryFacade.saveSummary();
+
+    this.isUpdating$.next(false);
   }
 
   lookupColumnOptions = {
@@ -285,7 +292,7 @@ export class PricedItemsComponent implements OnDestroy {
     e.component.beginUpdate();
     e.component.columnOption('priceUnit', 'visible', true);
     e.component.columnOption('laborFactor', 'visible', false);
-    e.fileName = `Priced items ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+    e.fileName = `${this.translocoService.translateObject('summary.grid.pricedItems')} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
   };
 
   onExported(e) {

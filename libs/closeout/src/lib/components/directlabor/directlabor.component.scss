@@ -48,6 +48,10 @@
       min-height: 32px;
       width: 200px;
       border: 1px solid $col_gray_1;
+
+      &:lang(de) {
+        width:235px !important;
+      }      
   }
 
   & .ng-dropdown-panel.ng-select-bottom {
