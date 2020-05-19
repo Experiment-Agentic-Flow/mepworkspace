@@ -79,11 +79,15 @@ export class ViewManagerComponent extends BaseDropdown {
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
-      this.initializeMenuItems();
+        this.initSubMenuItems();
     });
   }
 
-  private initializeMenuItems() {
+  ngOnInit() {
+    this.initSubMenuItems();
+  }
+
+  private initSubMenuItems() {
     this.subMenuItems.clear();
 
     let menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Save));
