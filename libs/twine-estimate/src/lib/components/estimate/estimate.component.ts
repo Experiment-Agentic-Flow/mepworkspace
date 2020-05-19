@@ -68,6 +68,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   commandExecuter: EstimateItemsExecuter;
   menuItems: Array<ContextMenuCommand> = [];
   showAddItemScreen: boolean;
+  isSidePanel: boolean = false;
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -234,7 +235,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }, 1);
   }
 
-  isSidePanel: boolean = false;
   onOpenSidePanel() {
     if (this.sidePanel) {
       this.isSidePanel = true;
@@ -243,7 +243,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.sidePanel.show();
     }
   }
-
+  onKeyuponOpenSidePanel(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.onOpenSidePanel();
+    }
+  }
   onCloseSidePanel() {
     this.isSidePanel = false;
     document.getElementById("sidePanel").style.width = "0";

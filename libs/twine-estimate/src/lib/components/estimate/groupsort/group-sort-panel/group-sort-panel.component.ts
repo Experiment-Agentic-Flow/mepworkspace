@@ -8,8 +8,6 @@ import { Key } from '@grapecity/wijmo';
 })
 export class GroupSortPanelComponent implements OnInit {
 
-  @Input() wbsData : string;
-
   isExpanded: boolean = false;
   isNewGroupSortRow: boolean = false;
 
@@ -31,12 +29,6 @@ export class GroupSortPanelComponent implements OnInit {
 
     if (element) {
       element.focus();
-    }
-  }
-
-  onKeyupAddSortRow(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.addSortRow();
     }
   }
 }
