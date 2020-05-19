@@ -188,9 +188,9 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  // TODO: Revisit + fix space key issue
+  // TODO: Revisit these 3
   onKeyUp(event: KeyboardEvent) {
-    if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
+    /*if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
@@ -199,23 +199,13 @@ export class ViewManagerComponent extends BaseDropdown {
         if (element) { element.focus(); }
       }
       return;
-    }
+    }*/
   }
 
-  // TODO: Revisit
-  onKeyDown(event: KeyboardEvent) {
-    if (event.keyCode === Key.Down) {
-      const expanded = this.viewSections.any(vs => vs.isExpanded);
-      if(!expanded) {
-        let innerElement= document.getElementById(ViewInfoType.TrimbleSupplied + '-view');
-        if(innerElement) { innerElement.focus(); }
-      }
-    }
-  }
+  onKeyDown(event: KeyboardEvent){}
 
-  // TODO: Revisit
   onKeyUpItem(event: KeyboardEvent, item: BsBaseItem) {
-    if(this.visibleItems.indexOf(item)==0 && event.keyCode=== Key.Up){
+    if (event.keyCode === Key.Up){
       let innerElement= document.getElementById('system-views');
         if(innerElement) { innerElement.focus();}
     } else {
@@ -248,8 +238,10 @@ export class ViewManagerComponent extends BaseDropdown {
     this.focus.emit();
   }
 
-  toggleExpandView(section: ViewSection) {
-    event.stopPropagation();
+  toggleExpandView(section: ViewSection, event?: MouseEvent) {
+    if (event) {
+      event.stopPropagation();
+    }
     section.isExpanded = !section.isExpanded;
   }
   

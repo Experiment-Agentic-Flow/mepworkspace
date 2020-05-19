@@ -12,7 +12,7 @@ import { ViewManagerComponent } from './view-manager.component';
 import { MoreKeys } from '@hcworkspace/twine-libraries';
 import { EstimateView } from "../../models/estimate-model";
 
-describe(ViewManagerComponent.name, () => {
+fdescribe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
   let fixture: ComponentFixture<ViewManagerComponent>;
 
@@ -54,6 +54,18 @@ describe(ViewManagerComponent.name, () => {
     expect(component.viewSections.length).toBe(1);
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.takeoffItem).toBeDefined();
+  });
+
+  it('Should focus properly', () => {
+    testNgOnChange();
+    component.onFocus();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
+
+    component.toggleExpandView(component.viewSections[0]);
+    expect(component.viewSections[0].isExpanded).toBeTruthy();
+
+    component.onFocus();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
   });
   
   it('Should expend the inner view drop down on down arrow', () => {
