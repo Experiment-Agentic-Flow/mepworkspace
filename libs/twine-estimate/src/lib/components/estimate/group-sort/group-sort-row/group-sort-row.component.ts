@@ -1,5 +1,13 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
+import { FieldListComponent } from '../../field-list/field-list.component';
+import { DisplayCategory } from '../../spreadsheet/util/displaycategory';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode } from '../../field-list/field-list.model';
+import { emptyString } from '../../../../../../../teklamep/elementselector/util/src/lib/util-data';
+import { ViewState } from '../../spreadsheet/view/ViewState';
+import { InsertColumnManager } from '../../insert-column/insert-column.component';
+import { id } from '../../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'hcworkspace-group-sort-row',
@@ -7,13 +15,30 @@ import { Key } from '@grapecity/wijmo';
   styleUrls: ['./group-sort-row.component.scss']
 })
 export class GroupSortRowComponent implements OnInit {
+  @Input() isNewSortRow: boolean = false;
+  @Input() isExpandedRow: boolean = false;
+  @Output() close = new EventEmitter();
 
-  @Input() isNewSortRow : boolean = false;
-  @Input() isExpandedRow : boolean = false;
+  
+  public fieldListComponent: FieldListComponent[] = [];
+  public sortData: SortData[] = [];
+  fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
+  fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
+  selectedIds: string[];
 
-  constructor() { }
+  constructor(public viewStatePreMep: ViewState) {}
 
   ngOnInit() {
+    this.init(this.viewStatePreMep.insertColumnManager);
+  }
+
+  init(sortInfoManager: InsertColumnManager) {
+    sortInfoManager.displayCategories.splice(1).forEach(item => 
+      {
+        debugger;
+        // if(item.categoryName !== emptyString)
+          this.sortData.push(new SortData(item.categoryName,item.iconName,item.members,item.memberNameProperty,item.memberKeyProperty)  )
+      });
   }
 
   toggleExpandSort() {
@@ -26,10 +51,68 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
+  load() {
+    this.fieldListComponent = [...this.fieldListComponent];
+  }
+
+  onClose() {
+    this.close.emit();
+  }
+
+  onSelectedFieldIds(selectedIds: string[]) {
+    this.selectedIds = selectedIds || [];
+
+    // if (this.fieldSelectionMode == FieldInfoSelectionMode.Single) {
+    //   this.onInsertColumn();
+    // }
+    debugger;
+   selectedIds.forEach(x => console.log(x));
+  }
+
+  get sortDataModel(): SortData[] {
+    debugger;
+    if(this.sortData){
+    return this.sortData;
+    }
+    else{
+      return [];
+      
+    }
+  }
+
+
+  get disabledMembers(): string[] {
+    debugger;
+    return [];
+  }
+
   onKeypressExpandOrCollapse(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {
       event.stopPropagation();
       event.preventDefault();
     }
+  }
+}
+
+// export class SortInfoManager {
+//   displayCategories: DisplayCategory[] = [];
+//   disabledMembers: string[] = [];
+//   insertedCallback: (selected: any[]) => void;
+// }
+
+export class SortData {
+
+  public name: string;
+  public id: string;
+  constructor(public categoryName: string,
+  
+     public iconName: string, 
+     public members?: any[], 
+     public memberNameProperty?: string,
+     public memberKeyProperty?: string) 
+      {
+        this.id = Guid.create().toString();
+        this.name = categoryName;
+
   }
 }
