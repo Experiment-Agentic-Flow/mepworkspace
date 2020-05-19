@@ -9,12 +9,13 @@
       [textInput]="name"
       [includeMagicLabel]="true"
       label="{{t('viewName')}}"
+      placeHolder="{{t('viewName')}}"
       [isCssMedium]="true"
       [escapeKeyReverts]="true"
       (editingComplete)="changeName()"
-      [isBubbleErrorToolTip]="true">
-      <!--[maxLength]="consts.maxLengths.costLibraryName + 1"
-      [title]="toolTipLibraryName"-->
+      [isBubbleErrorToolTip]="true"
+      [maxLength]="consts.name.maxLength + 1"
+      [title]="toolTipViewName">
     </text-input>
   </div>
 

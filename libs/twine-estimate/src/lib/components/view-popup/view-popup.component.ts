@@ -12,6 +12,10 @@ import { ViewInfo, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
   ]
 })
 export class ViewPopupComponent {
+  consts = {
+    name: { minLength: ViewInfo.constraints.name.minLength, maxLength: ViewInfo.constraints.name.maxLength },
+  };
+
   @Input() id: string;
   @Output() close = new EventEmitter();
 
@@ -23,6 +27,9 @@ export class ViewPopupComponent {
   cancelText: string = "Cancel";
 
   constructor(private translation: TranslocoService) {
+    this.name.validatorKey = () => this.validateNameKey();
+    this.name.validatorBlur = () => this.validateNameBlur();
+
     this.cancelText = this.translation.translate('cancel');
     this.okText = this.translation.translate('ok');
   }
@@ -37,12 +44,32 @@ export class ViewPopupComponent {
     return this.name.hasError || !this.name.hasValue;
   }
 
+  get toolTipViewName() {
+    return this.name.hasValue ? this.name.value : "";
+  }
+
   onOk() {
     this.close.emit([this.operation, this.name.value]);
   }
 
   onCancel() {
     this.close.emit(undefined);
+  }
+
+  validateNameKey(): boolean {
+    if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength)) {
+      return false;
+    }
+    return TextInputValidator.clearErrorCode(this.name);
+  }
+
+  validateNameBlur(): boolean {
+    if (!TextInputValidator.validateRequired(this.name)) {
+      return false;
+    }
+
+    this.name.value = this.name.value.trim();
+    return true;
   }
 
   changeName() {
