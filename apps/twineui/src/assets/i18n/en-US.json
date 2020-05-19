@@ -583,6 +583,11 @@
       "rename": "Change View Name",
       "duplicate": "Duplicate View",
       "delete": "Delete View"
+    },
+    "viewPopup": {
+      "titleRename": "Change Current View Name",
+      "viewName": "View Name",
+      "viewType": "View Type"
     }
   }
 }
