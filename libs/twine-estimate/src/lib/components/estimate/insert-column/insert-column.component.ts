@@ -36,6 +36,7 @@ export class InsertColumnComponent implements OnInit {
   }
 
   init(insertColumnManager: InsertColumnManager) {
+
     this.searchTextLogic.setInitialValue('');
     // let knownCategories = ['', KnownCategory.visibleColumns().title, KnownCategory.wbsType().title]
     // this.allcolumns = [...this._viewState.insertColumns.sort((c1, c2) => {
@@ -87,6 +88,7 @@ export class InsertColumnComponent implements OnInit {
   }
 
   get displayCategories(): DisplayCategory[] {
+  
     return this.insertColumnManager ? this.insertColumnManager.displayCategories : [];
   }
 
