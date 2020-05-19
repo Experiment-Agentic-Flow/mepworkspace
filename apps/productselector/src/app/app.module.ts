@@ -12,18 +12,14 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
-import { PsProductSelectorShellModule } from '@contentselectorworkspacenew/ps/product-selector-shell';
+import { TeklamepProductselectorShellModule } from '@hcworkspace/teklamep/productselector/shell';
 import {
-  SharedErrorModule,
+  TeklamepSharedErrorModule,
   ErrorHandlerService,
   HttpErrorInterceptor
-} from '@contentselectorworkspacenew/shared/error';
+} from '@hcworkspace/teklamep/shared/error';
 import { environment } from '../environments/environment';
-import {
-  TRANSLOCO_CONFIG,
-  TranslocoConfig,
-  TranslocoModule
-} from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
 import { httpLoader } from './transloco.loader';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 
@@ -45,8 +41,8 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
       }
     ),
     StoreDevtoolsModule.instrument({ name: 'Product Selector', maxAge: 50 }),
-    SharedErrorModule,
-    PsProductSelectorShellModule,
+    TeklamepSharedErrorModule,
+    TeklamepProductselectorShellModule,
     TranslocoModule
   ],
   providers: [

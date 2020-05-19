@@ -13,7 +13,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { using } from 'jasmine-test-cases';
 import { Store } from '@ngrx/store';
 
-import { PSEffects } from './productselector-shell.effects';
+import { ProductSelectorEffects } from './productselector-shell.effects';
 import * as actions from './productselector-shell.actions';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
@@ -24,7 +24,7 @@ import { ProductHelper } from '../product-list/product-helper';
 import { stringEmpty } from '@hcworkspace/teklamep/productselector/util';
 
 describe('PSEffects', () => {
-  let psEffects: PSEffects;
+  let psEffects: ProductSelectorEffects;
   let actions$: Observable<any>;
   let store: MockStore<{
     Filters: FiltersState;
@@ -68,7 +68,7 @@ describe('PSEffects', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, EffectsModule.forRoot([]), TranslocoTestingModule],
       providers: [
-        PSEffects,
+        ProductSelectorEffects,
         DataAccessMsdsService,
         FiltersService,
         provideMockStore({ initialState: mockedState }),
@@ -86,7 +86,7 @@ describe('PSEffects', () => {
         }
       ]
     });
-    psEffects = TestBed.get(PSEffects);
+    psEffects = TestBed.get(ProductSelectorEffects);
     store = TestBed.get<
       Store<{
         Filters: FiltersState;

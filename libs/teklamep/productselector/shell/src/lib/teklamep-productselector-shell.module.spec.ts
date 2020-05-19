@@ -12,7 +12,7 @@ describe('PsProductSelectorShellModule', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        shellModule.PsProductSelectorShellModule,
+        shellModule.TeklamepProductselectorShellModule,
         TeklamepSharedUtilsPipesMarkTextModule,
         TeklamepSharedLoadingScreenModule
       ]
@@ -24,6 +24,6 @@ describe('PsProductSelectorShellModule', () => {
   });
 
   it('should create', () => {
-    expect(shellModule.PsProductSelectorShellModule).toBeDefined();
+    expect(shellModule.TeklamepProductselectorShellModule).toBeDefined();
   });
 });

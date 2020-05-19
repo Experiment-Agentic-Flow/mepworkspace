@@ -12,7 +12,7 @@ import { Manufacturer, FilterItem, Value } from '@hcworkspace/teklamep/shared/da
 import * as fromPSState from '../+state/productselector-shell.reducer';
 import * as fromPSShellAction from '../+state/productselector-shell.actions';
 import * as util from '@hcworkspace/teklamep/productselector/util';
-import '@contentselectorworkspacenew/shared/set-extend';
+import '@hcworkspace/teklamep/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
