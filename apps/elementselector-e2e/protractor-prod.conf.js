@@ -2,20 +2,17 @@
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
 const defaultConfig = require('./protractor.conf.js');
-const { getExtension } = require('chrome-modheader');
 let prodConfig = {
-  capabilities: {
-    browserName: 'chrome',
-    chromeOptions: {
-      extensions: [getExtension()]
-    }
+  allScriptsTimeout: 50000,
+  jasmineNodeOpts: {
+    defaultTimeoutInterval: 50000
   },
   params: {
     credentials: {
       username: 'test_oh@test.test',
       password: 'Trimble2018!',
-      authorizationToken: `Basic NE80cnBVT2JfRFA0VFhpUGlNTGJNQUV3c0JjYTpMdUdGX0FRNERMZ0t4VDFuSlpKSUNEVGZlZW9h`,
-      url: 'https://identity.trimble.com/'
+      authorizationToken: `Basic Sl9YZkNocDVaYWVrcmZEdzRxemc4YmtEUE9zYTp5MWNxYlJsZ21yV2xvNTNSd0w3Z2dFZnFMSGth`,
+      url: 'https://identity-stg.trimble.com/'
     }
   }
 };
