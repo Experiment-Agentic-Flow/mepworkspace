@@ -4,12 +4,12 @@
 
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
-import { PsProductSelectorShellModule } from '@contentselectorworkspacenew/ps/product-selector-shell';
+import { TeklamepProductselectorShellModule } from '@hcworkspace/teklamep/productselector/shell';
 import { RouterModule } from '@angular/router';
 import { BrowserModule } from '@angular/platform-browser';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
+import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
@@ -30,8 +30,8 @@ describe('AppComponent', () => {
             }
           }
         ),
-        SharedErrorModule,
-        PsProductSelectorShellModule
+        TeklamepSharedErrorModule,
+        TeklamepProductselectorShellModule
       ],
       declarations: [AppComponent],
       providers: [

@@ -15,7 +15,7 @@ import { FiltersService } from '../filters/filters.service';
 import { ProductHelper } from '../product-list/product-helper';
 
 @Injectable()
-export class PSEffects {
+export class ProductSelectorEffects {
   constructor(
     private readonly actions$: Actions,
     private readonly store$: Store<any>,

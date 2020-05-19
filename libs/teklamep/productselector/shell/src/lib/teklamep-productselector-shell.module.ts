@@ -38,7 +38,7 @@ import {
   reducerErrors
 } from './+state/productselector-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { PSEffects } from './+state/productselector-shell.effects';
+import { ProductSelectorEffects } from './+state/productselector-shell.effects';
 import { TeklamepSharedUtilsPipesMarkTextModule } from '@hcworkspace/teklamep/shared/utils/pipes/mark-text';
 import { TeklamepProductselectorGainsightModule } from '@hcworkspace/teklamep/productselector/gainsight';
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
@@ -67,8 +67,8 @@ import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
     StoreModule.forFeature('Products', reducerProducts),
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
     StoreModule.forFeature('Error', reducerErrors),
-    EffectsModule.forRoot([PSEffects]),
-    EffectsModule.forFeature([PSEffects]),
+    EffectsModule.forRoot([ProductSelectorEffects]),
+    EffectsModule.forFeature([ProductSelectorEffects]),
     TeklamepProductselectorGainsightModule,
     TeklamepSharedStateModule
   ],
@@ -83,4 +83,4 @@ import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
   providers: [ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
   exports: [ProductSelectorShellComponent]
 })
-export class PsProductSelectorShellModule {}
+export class TeklamepProductselectorShellModule {}
