@@ -488,8 +488,8 @@
       "highlighter": "Surligneur",
       "currentDrawing": "[Dessin actuel]",
       "pan": "[Réussir]",
-      "zoomIn": "Zoom In",
-      "zoomOut": "Zoom Out"
+      "zoomIn": "[Agrandir]",
+      "zoomOut": "[Dézoomer]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
