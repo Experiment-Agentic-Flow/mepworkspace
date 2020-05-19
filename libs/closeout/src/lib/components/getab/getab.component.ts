@@ -43,11 +43,10 @@ export class GetabComponent {
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   languageCode;
   currentColumnWidths;
-  // total width goal is 755px
   getabColumnWidths = {
-    en: { description: 150, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 100, markup: 85, adjustedTotal: 100 }, 
-    de: { description: 150, quantity: 70, cost: 100, initialTotal: 132, tax: 100, overhead: 122, markup: 94, adjustedTotal: 123 }, 
-    fr: { description: 150, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 100, markup: 101, adjustedTotal: 100 }, 
+    en: { description: 200, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 100, markup: 85, adjustedTotal: 100 }, 
+    de: { description: 200, quantity: 70, cost: 100, initialTotal: 132, tax: 100, overhead: 122, markup: 94, adjustedTotal: 123 }, 
+    fr: { description: 200, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 122, markup: 101, adjustedTotal: 100 }, 
   }
 
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade,
