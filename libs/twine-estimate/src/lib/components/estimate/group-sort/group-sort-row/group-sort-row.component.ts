@@ -36,6 +36,8 @@ export class GroupSortRowComponent implements OnInit {
     sortInfoManager.displayCategories.splice(1).forEach(item => 
       {
         debugger;
+        //let members=[];
+        //item.members.forEach(item=>{ members.push({name:item.fieldDisplayName, id : Guid.create().toString()})});
         // if(item.categoryName !== emptyString)
           this.sortData.push(new SortData(item.categoryName,item.iconName,item.members,item.memberNameProperty,item.memberKeyProperty)  )
       });
