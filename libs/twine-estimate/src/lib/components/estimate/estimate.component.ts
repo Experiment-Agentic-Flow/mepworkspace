@@ -243,7 +243,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.sidePanel.show();
     }
   }
-  onKeyuponOpenSidePanel(event: KeyboardEvent) {
+  onKeyupOpenSidePanel(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.onOpenSidePanel();
     }

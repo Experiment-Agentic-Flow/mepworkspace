@@ -16,11 +16,6 @@ export class GroupSortPanelComponent implements OnInit {
   ngOnInit() {
   }
 
-  onOpenSidePanel() {
-    this.isNewGroupSortRow = true;
-    this.isExpanded = true;
-  }
-
   addSortRow() {
     this.isNewGroupSortRow = true;
     this.isExpanded = true;
