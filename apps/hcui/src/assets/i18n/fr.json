@@ -406,6 +406,7 @@
     "enterSystem": "Select Item",
     "enterItem": "Entrer un élément",
     "searchAndCreateItem": "Chercher et créer un élément",
+    "notFoundText": "[Aucun élément trouvé]",
     "select": "Sélectionner...",
     "search": "Chercher",
     "grid": {
