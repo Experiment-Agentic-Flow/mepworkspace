@@ -490,7 +490,9 @@
       "currentDrawing": "Current Drawing",
       "pan": "Pan",
       "zoomIn": "Zoom In",
-      "zoomOut": "Zoom Out"
+      "zoomOut": "Zoom Out",
+      "rotateLeft": "Rotate Left",
+      "rotateRight": "Rotate Right"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",

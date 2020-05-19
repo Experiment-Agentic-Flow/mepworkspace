@@ -489,7 +489,9 @@
       "currentDrawing": "[Aktuelle Zeichnung]",
       "pan": "[Panoramieren]",
       "zoomIn": "[Hineinzoomen]",
-      "zoomOut": "[Rauszoomen]"
+      "zoomOut": "[Rauszoomen]",
+      "rotateLeft": "[Nach links drehen]",
+      "rotateRight": "[Drehe nach rechts]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Laden Sie Ihre Zeichnungen hoch",
