@@ -1,4 +1,4 @@
-import { CompanySettingsService } from './../../license/services/company-settings.service';
+import { CompanySettingsService } from '../../../../../application-settings/src/lib/services/company-settings.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
@@ -16,7 +16,7 @@ import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
-import { RegionalSettingsService } from '../../license/services/regional-settings.service';
+import { RegionalSettingsService } from '../../../../../application-settings/src/lib/services/regional-settings.service';
 import { CustomerState, Customer, CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
 
 interface TestSchema {

@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { CompanySettings, PersistConfig } from '@hcworkspace/data-models/estimate-models';
 import { Observable, throwError } from 'rxjs';
-import { PersistConfigService } from '../../config/services/persist-config.service';
+import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
 import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
-import { LicenseFacade } from '../../+state/license/license.facade';
+import { LicenseFacade } from '../../../../persist/src/lib/+state/license/license.facade';
 
 @Injectable({
   providedIn: 'root'

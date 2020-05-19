@@ -5,8 +5,8 @@ import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { CompanySettings, PersistConfig } from '@hcworkspace/data-models/estimate-models';
-import { PersistConfigService } from '../../config/services/persist-config.service';
-import { LicenseFacade } from '../../+state/license/license.facade';
+import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
+import { LicenseFacade } from '../../../../persist/src/lib/+state/license/license.facade';
 import { of, EMPTY } from 'rxjs';
 
 const config: PersistConfig = <any>{
