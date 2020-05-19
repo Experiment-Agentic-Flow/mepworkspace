@@ -4,7 +4,7 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
-fdescribe('CloseoutService', () => {
+describe('CloseoutService', () => {
 
   const config: PersistConfig = <any>{ };
   beforeEach(() => TestBed.configureTestingModule({
