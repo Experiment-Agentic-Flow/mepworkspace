@@ -19,9 +19,14 @@
 #content {
     position: relative;
     height: 100%;
-    background: #FFF;
     padding: 1.5em;
     pointer-events: all;
     /* Use auto here instead of hover to avoid squeezing chips to more rows */
     overflow: auto;
+}
+
+.panel-title {
+    font-family: 'Open Sans';
+    font-size: 18px;
+    line-height: 24px;
 }

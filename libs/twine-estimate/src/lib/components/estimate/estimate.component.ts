@@ -20,7 +20,7 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys } from "@hcworkspace/twine-libraries";
+import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -68,6 +68,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   commandExecuter: EstimateItemsExecuter;
   menuItems: Array<ContextMenuCommand> = [];
   showAddItemScreen: boolean;
+  isSidePanel: boolean = false;
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -75,6 +76,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
   @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
   @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
+  @ViewChild('sidePanel', { static: false }) sidePanel: SidePanelComponent;
 
 
   constructor(private route: ActivatedRoute,
@@ -231,6 +233,25 @@ export class EstimateComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.menuItems = this.getMenuItems();
     }, 1);
+  }
+
+  onOpenSidePanel() {
+    if (this.sidePanel) {
+      this.isSidePanel = true;
+      document.getElementById("sidePanel").style.width = "400px";
+      document.getElementById("estimateGrid").style.marginRight = "400px";
+      this.sidePanel.show();
+    }
+  }
+  onKeyupOpenSidePanel(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.onOpenSidePanel();
+    }
+  }
+  onCloseSidePanel() {
+    this.isSidePanel = false;
+    document.getElementById("sidePanel").style.width = "0";
+    document.getElementById("estimateGrid").style.marginRight = "0";
   }
 
   /*ngOnInitOld() {
