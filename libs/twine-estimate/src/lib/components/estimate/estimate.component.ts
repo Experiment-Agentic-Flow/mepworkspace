@@ -149,8 +149,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     // simulate user change of the view
-    if (this.selectedEstimateView)
-      this.changeView(this.selectedEstimateView);
+    // if (this.selectedEstimateView)
+    //   this.changeView(this.selectedEstimateView);
   }
 
   // TODO: Add/rename/delete view pops up, requests and responds
@@ -191,7 +191,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.transition.estimate = this.estimate;
 
           this.estimateItemsLoaded(ei);
-
+          if (this.selectedEstimateView)
+          this.changeView(this.selectedEstimateView);
           watch.end();
         });
     });
