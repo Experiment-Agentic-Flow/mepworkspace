@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 export class EstimateFieldsLoader {
 
+    // Callers, incl. mocks, set it up
     static translation:TranslocoService;
 
     static getDefaultTemplateFields(typeId: string): Array<TemplateFieldInfo> {
