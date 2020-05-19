@@ -94,3 +94,11 @@ margin-left: 24px;
 :host ::ng-deep  #gridGeneralExpense .dx-highlight-outline::after {  
   border-color: transparent;  
 }
+
+:host ::ng-deep .wrapColHeader:lang(fr) {
+  white-space: normal;
+}
+
+// :host ::ng-deep #overheadHeaderCell:lang(fr) {
+//   white-space: normal;
+// }

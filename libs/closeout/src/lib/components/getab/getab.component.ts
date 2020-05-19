@@ -6,6 +6,7 @@ import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/data-models/estimate-models';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-getab',
@@ -39,6 +40,15 @@ export class GetabComponent {
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
   generalExpense$ = this.closeoutFacade.generalExpense$;
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
+  languageCode;
+  currentColumnWidths;
+  // total width goal is 755px
+  getabColumnWidths = {
+    en: { description: 150, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 100, markup: 85, adjustedTotal: 100 }, 
+    de: { description: 150, quantity: 70, cost: 100, initialTotal: 132, tax: 100, overhead: 122, markup: 94, adjustedTotal: 123 }, 
+    fr: { description: 150, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 100, markup: 101, adjustedTotal: 100 }, 
+  }
 
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade,
     private gridService: GridRowManagerService<GeneralExpenseViewModel>) {
@@ -55,6 +65,10 @@ export class GetabComponent {
       deletedItem.delete = true;
       this.save.emit(this.generatePayload(deletedItem));
     });
+
+    this.languageCode = this._getBrowserCultureLang();
+    this.currentColumnWidths = this.determineColumnWidths();
+
   }
 
   private generatePayload(item: GeneralExpenseViewModel) {
@@ -115,5 +129,24 @@ export class GetabComponent {
   validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
+  }
+
+  determineColumnWidths(): object {
+
+    let currentLang = this.getabColumnWidths.en; // english default
+    const language = this._getBrowserCultureLang().toLowerCase();
+    switch (language) {
+      case "de":
+      case "de-de":
+      case "de-ch":
+        currentLang = this.getabColumnWidths.de;
+        break;
+      case "fr":
+      case "fr-fr":
+      case "fr-ca":
+        currentLang = this.getabColumnWidths.fr;
+        break;
+    }
+    return currentLang;
   }
 }
