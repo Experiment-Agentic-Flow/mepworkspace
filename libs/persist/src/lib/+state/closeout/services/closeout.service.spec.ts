@@ -31,24 +31,22 @@ describe('CloseoutService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const closeoutService = TestBed.get(CloseoutService);
 
-      closeoutService.getTotalLabor('abc').subscribe(_ => {});
+      closeoutService.getTotalLabor('abc').subscribe();
       const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/abc");
+
       expect(req.request.method).toEqual('GET');
     });
 
     it('should error on total labor', () => {
       const configStub: PersistConfig = TestBed.get(PersistConfigService);
       configStub.closeoutURI = "http://service/closeouts";
-
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const closeoutService = TestBed.get(CloseoutService);
 
-      closeoutService.getTotalLabor('abc').subscribe(_ => {});
-      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/abc").error(new ErrorEvent('network error'));
+      closeoutService.getTotalLabor('abc').subscribe((success)=>{}, (error)=>{});
+      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/abc").error(new ErrorEvent('network error'))
       expect(req).toBeFalsy();
     });
 
   });
-
-
 });

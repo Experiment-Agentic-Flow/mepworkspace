@@ -34,8 +34,9 @@ import { EstimateItemService } from '@hcworkspace/twine-persist';
 import { ViewManagerComponent } from '../view-manager/view-manager.component';
 import { SettingsHelper } from './view/transition.spec';
 import { TranslocoHelper } from './spreadsheet/data/WbsItem.spec';
+import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sort-panel.component';
 
-describe('EstimateComponent', () => {
+  describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
 
@@ -163,7 +164,7 @@ describe('EstimateComponent', () => {
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe, ViewManagerComponent],
+        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe, ViewManagerComponent, GroupSortPanelComponent],
       providers: [
         { provide: Store },
         {
