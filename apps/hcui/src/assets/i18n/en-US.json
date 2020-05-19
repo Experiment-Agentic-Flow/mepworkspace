@@ -247,9 +247,9 @@
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
     "itemLists": "Item Lists",
-    "scheduleItemTitle":"Assign your schedule to a system",
-    "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
-    "dragItemInfo":"Click or drag here to assign to this system",
+    "scheduleItemTitle": "Assign your schedule to a system",
+    "scheduleItemNote": "These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo": "Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
@@ -486,10 +486,10 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
-      "currentDrawing": "Current DrawingUS",
-      "pan":"PanUS",
-      "zoomIn":"Zoom InUS",
-      "zoomOut":"Zoom OutUS"
+      "currentDrawing": "Current Drawing",
+      "pan": "Pan",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -515,7 +515,7 @@
       "meters": "Meter",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance.",
-      "noScale": "No ScaleUS"
+      "noScale": "No Scale"
     }
   },
   "breakdownFactoring": {
@@ -621,8 +621,8 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1" : "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
-    "trialExpiredLn2" : "You may need to disable pop-up blocker to see the request new license tab."
+    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -633,10 +633,10 @@
     "today": "Today"
   },
   "canvas": {
-    "endRun": "End RunUS",
-    "cancelRun": "Cancel RunUS",
-    "perimeter": "PerimeterUS",
-    "area": "AreaUS",
-    "stickyNoteText": "Enter your noteUS"
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "stickyNoteText": "Enter your note"
   }
 }
