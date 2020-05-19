@@ -2,8 +2,6 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-hel
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../../estimateCreationWizard/utils/create-estimate-helper.util";
 import { EstimateGridPage } from "../../pages/estimate-grid.page";
-import { EstimateGridGlobals } from "../../../globals/estimate-grid-globals";
-import { async } from "q";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
