@@ -19,6 +19,7 @@ import { EstimateDataSource } from '../data/EstimateDataSource';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoHelper } from '../data/WbsItem.spec';
 
 describe('DefaultTwineViews', () => {
     let defaultTwineViews: DefaultTwineViews;
@@ -33,31 +34,15 @@ describe('DefaultTwineViews', () => {
     let subsCostType: CostType;
     let otherCostType: CostType;
 
-    const translocoServiceStub: TranslocoService = <any>{
-        translate() { },
-        getActiveLang() {
-            return '';
-        },
-        config: {
-            availableLangs: ['ro-ro'],
-            defaultLang: 'ro-ro',
-            reRenderOnLangChange: false
-        },
-        langChanges$: of(),
-        events$: of()
-    };
     beforeEach(async(() => {
         TestBed.configureTestingModule({
             imports: [RouterTestingModule, TranslocoTestingModule],
-            providers: [
-                { provide: TranslocoService, useFactory: () => translocoServiceStub }
-            ]
+            providers: [TranslocoHelper.getServiceStub()]
         }).compileComponents();
     }));
-    beforeEach(() => {
 
-        let translation: TranslocoService = TestBed.get(TranslocoService);
-        estimate = new Estimate("@test", "test estimate", translation);
+    beforeEach(() => {
+        estimate = TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate);
 
         wbsTypes = estimate.wbsTypes.getAll();
@@ -65,6 +50,8 @@ describe('DefaultTwineViews', () => {
         costTypes = estimate.costTypes.getAll();
         keyWbsType = estimate.wbsTypes.getAll()[0];
         spyOn(FieldUtils, 'resolveFieldNameCurlyKeys').and.returnValue("");
+
+        let translation = TestBed.get(TranslocoService);
         allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation, EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(translation), costTypes, wbsTypes);
 
         laborCostType = costTypes.firstOrDefault(ct => ct.isLaborCostType);
