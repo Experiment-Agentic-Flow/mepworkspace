@@ -21,25 +21,30 @@ import { async, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { TranslocoHelper } from '../spreadsheet/data/WbsItem.spec';
 
-describe('transition', () => {
-    let estimate: Estimate;
-    let transition: Transition;
+export class SettingsHelper {
+    static getFacadeStub() {
+        return { provide: SettingsServiceFacade, useFactory: () => SettingsHelper.facadeStub };
+    }
 
-    const settingsServiceFacadeStub = <any>{
+    static facadeStub = <any>{
         get userAppData$() {
-          return of({value: {estimateTakeoffItemsPickWindow: undefined, settings: {}}});
+            return of({value: {estimateTakeoffItemsPickWindow: undefined, settings: {}}});
         },
         saveUserAppSettings: () => { },
         getUserSetting: (s:string, k:string) => { return ""; },
         setUserSetting: (s:string, k:string, v:any) => { },
     };
+}
+
+describe('transition', () => {
+    let estimate: Estimate;
+    let transition: Transition;
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
             imports: [RouterTestingModule, TranslocoTestingModule],
             providers: [
-                TranslocoHelper.getServiceStub(),
-                { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacadeStub }
+                TranslocoHelper.getServiceStub(), SettingsHelper.getFacadeStub()
             ]
         }).compileComponents();
     }));
