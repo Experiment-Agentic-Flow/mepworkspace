@@ -101,11 +101,7 @@
         </div>
         <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'quantity' | transloco }}</div>
         <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('tax') }} (%)</div>
-        <div *dxTemplate="let cell of 'overheadHeader'" 
-          class="wrapColHeader"
-          [attr.data-test-header]="cell.column.dataField"
-          [attr.lang]="languageCode">
-          {{ t('overhead') }} (%)</div>
+        <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('overhead') }} (%)</div>
         <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('markup') }} (%)</div>
       </div>
 

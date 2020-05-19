@@ -95,10 +95,10 @@ margin-left: 24px;
   border-color: transparent;  
 }
 
-:host ::ng-deep .wrapColHeader:lang(fr) {
-  white-space: normal;
-}
-
-// :host ::ng-deep #overheadHeaderCell:lang(fr) {
+// Addded during HON-3551, leaving here in case we need to do col header wrapping based on language
+// To use: add these to the dxtemplate div for 'overheadHeader'
+// class="wrapColHeader" [attr.lang]="languageCode" 
+// Also: reduce width of french lang column value to force wrapping
+// :host ::ng-deep .wrapColHeader:lang(fr) {
 //   white-space: normal;
 // }
