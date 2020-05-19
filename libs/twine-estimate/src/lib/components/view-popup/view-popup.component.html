@@ -1,3 +1,28 @@
-<div class="w-100 h-100" style="padding: 40px" (click)="onClick($event)">
-  Click me to close
+<div class="w-100 h-100" style="padding: 40px" *transloco="let t; read: 'estimates.viewPopup'">
+  <div class="row">
+    <div class="modal-title">{{t('titleRename')}}</div>
+  </div>
+
+  <div style="width: 384px; height: 87px; padding-top: 30px">
+    <text-input 
+      id="{{id}}-input"
+      [textInput]="name"
+      [includeMagicLabel]="true"
+      label="{{t('viewName')}}"
+      [isCssMedium]="true"
+      [escapeKeyReverts]="true"
+      (editingComplete)="changeName()"
+      [isBubbleErrorToolTip]="true">
+      <!--[maxLength]="consts.maxLengths.costLibraryName + 1"
+      [title]="toolTipLibraryName"-->
+    </text-input>
+  </div>
+
+  <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
+    <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()" isButtonMedium="true" width="112px"
+      height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel-' + id"></primary-button>
+
+    <primary-button [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
+      width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
+  </div>
 </div>

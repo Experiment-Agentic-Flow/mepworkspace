@@ -50,6 +50,8 @@ import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
 import * as $ from 'jquery';
 
+import { ViewPopupComponent } from '../view-popup/view-popup.component';
+
 // = Old TWINE's PageComponent
 @Component({
   selector: 'twine-estimate',
@@ -79,6 +81,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
   @ViewChild('sidePanel', { static: false }) sidePanel: SidePanelComponent;
   @ViewChild('viewModal', { static: false }) viewModal: BsComponentModalComponent;
+  @ViewChild('viewPopup', { static: false }) viewPopup: ViewPopupComponent;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -150,7 +153,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // Reset viewId since the old one may have localized name
         viewId = vi.type.toString() + this.viewIdSep + 'Takeoff';
         estimateview.viewId = this.selectedEstimateView = viewId;
-      }
+      }/*
+      if (vi.type === ViewInfoType.User) {
+        this.selectedEstimateView = viewId;
+      }*/
 
       this.estimateViews.push(estimateview);
     });
@@ -891,7 +897,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // TODO: Pick next current
         break;
       case ViewInfoKeys.Rename:
-        view = this.getCurrentView();
+        this.viewPopup.init(op, this.getCurrentView());
         this.viewModal.show();
         break;
       case ViewInfoKeys.Save:
@@ -916,7 +922,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     return { 'width': '464px', 'left': 'calc(50% - 232px)', 'height': '385px', 'top': 'calc(50% - 192px)' };
   }
 
-  closeViewModal() {
+  closeViewModal(data: [string, string]) {
+    console.log("TODO: EC.closeViewModal", data)
     this.viewModal.hide();
   }
 

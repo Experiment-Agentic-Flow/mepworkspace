@@ -533,6 +533,11 @@
       "rename": "nl - Change View Name",
       "duplicate": "nl - Duplicate View",
       "delete": "nl - Delete View"
+    },
+    "viewPopup": {
+      "titleRename": "nl - Change Current View Name",
+      "viewName": "nl - View Name",
+      "viewType": "nl - View Type"
     }
   }
 }
