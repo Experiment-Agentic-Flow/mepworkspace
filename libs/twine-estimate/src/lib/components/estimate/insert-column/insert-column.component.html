@@ -26,10 +26,10 @@
         </div>
         <div class="card scroll-box" style="height: calc(100% - 40px);">
           <div class="card-body p-0">
-            <hcworkspace-field-list [dataSource]="allcolumns"
+            <hcworkspace-field-list [displayCategories]="displayCategories" [disabledMembers]="disabledMembers"
               [searchText]="searchTextLogic?.hasValue ? searchTextLogic?.value.trim() : ''"
               [searchTextMinLength]="searchTextMinLength" (selectedIds)="onSelectedFieldIds($event)"
-              [sourceToItems]="getFieldInfo.bind(this)" [selectionMode]="fieldSelectionMode"
+              [selectionMode]="fieldSelectionMode"
               [headerMode]="fieldHeaderMode"></hcworkspace-field-list>
           </div>
         </div>

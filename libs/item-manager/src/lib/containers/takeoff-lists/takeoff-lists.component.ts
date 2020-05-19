@@ -1,5 +1,5 @@
 import {Component, OnInit, EventEmitter, ViewChild, OnDestroy} from '@angular/core';
-import {takeUntil, takeWhile} from 'rxjs/operators';
+import {takeUntil, takeWhile, distinctUntilChanged} from 'rxjs/operators';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -25,10 +25,11 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
+    
+    this.populateNavItems();
   }
 
-  ngOnInit() {
-    this.itemManagerFacade.loadTakeoffLists();
+  ngOnInit() {  
   }
 
   submitButtonIsEnabled(input: string) {
@@ -52,7 +53,9 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
       submitButtonIsEnabled: this.submitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
-      sender: this
+      sender: this,
+      list$: this.takeoffLists$,
+      duplicateNameErrorMessage: this.translocoService.translate("itemManager.takeoffListsDuplicateNameMessage")
     };
   }
 
@@ -75,6 +78,16 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
   onModalHidden(event) {
     this.modalParameters.input = null;
+  }
+
+  populateNavItems() {
+    let crumbs = [];
+    this.itemManagerFacade.setHeader("");
+    crumbs.push({
+        name: this.translocoService.translate("itemManager.takeoffLists"),
+        path: '/itemmanager/takeofflists'            
+      });
+    this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 
   get takeoffListsTitle() {

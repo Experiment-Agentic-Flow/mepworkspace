@@ -122,7 +122,12 @@
       "quantity": "Quantité",
       "price": "Prix",
       "discount": "Réduction",
-      "net": "Net"
+      "net": "Net",
+      "priceUnit": "Price Unit",
+      "pricedItems": "Éléments tarifés",
+      "labor": "Main d'œuvre",
+      "total": "Total",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",
@@ -267,7 +272,8 @@
     "saveError": "Les éléments de schémas ne peuvent pas être enregistrés",
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
-    "nextSystems": "Next: Systems"
+    "nextSystems": "Next: Systems",
+    "scheduleItems": "Éléments du schéma"
   },
   "closeout": {
     "totalHours": "Heures totales",
@@ -551,6 +557,7 @@
     "validationMessage": "Vous devez sélectionner une zone avant de commencer !"
   },
   "itemManager": {
+    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -564,6 +571,8 @@
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
     "editTakeoffListName": "Edit Takeoff List Name",
+    "editName": "Edit Name",
+    "delete": "Delete",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
@@ -576,6 +585,7 @@
     "backToEstimates": "Back to Estimates",
     "itemManager": "Item Manager",
     "takeoffLists": "Takeoff Lists",
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List"
   },

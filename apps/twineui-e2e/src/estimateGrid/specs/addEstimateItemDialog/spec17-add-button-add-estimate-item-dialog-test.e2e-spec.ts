@@ -41,4 +41,9 @@ describe("Add button - Add Estimate Dialog", () => {
     await estimateGridPage.clickAddButtonAddEstimateItemDialog();
     expect(await estimateGridPage.getListOfItemDescriptionFromEstGrid()).toEqual(EstimateGridGlobals.listOfTakeoffItemDescription);
   });
+
+  it("Test04 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await estimateGridPage.getListOfItemDescriptionFromEstGrid()).toEqual(EstimateGridGlobals.listOfTakeoffItemDescription);
+  });
 });

@@ -9,14 +9,16 @@ import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
 import { CostType } from './CostType';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('Estimate', () => {
     let estimate: Estimate;
  
     beforeEach(() => {
         //TestBed.configureTestingModule({})
+        let trans:TranslocoService;
 
-        estimate = new Estimate("@test", "test estimate");
+        estimate = new Estimate("@test", "test estimate",trans);
     });
 
     it('should be created', () => {

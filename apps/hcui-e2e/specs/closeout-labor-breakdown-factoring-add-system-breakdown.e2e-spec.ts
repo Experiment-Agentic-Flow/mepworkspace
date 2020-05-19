@@ -1,65 +1,45 @@
 import { browser } from 'protractor/built';
-import { CloseoutHelper } from '../specHelperFiles/closeout.helper';
+import { CloseoutBreakdownFactoringPage } from '../../../common_e2e_files/pages/closeout/closeout-breakdown-factoring.page';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+import { CloseoutHelper } from '../specHelperFiles/closeout.helper';
 
-
-
+export var _hcui_navigationHelperUtil: HCUI_NavigationHelperUtil = new HCUI_NavigationHelperUtil();
 
 describe('Closeout Labor Breakdown Factoring Add System Breakdown', () => {
+  beforeAll(async () => {
+    await _hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+  });
 
-    const hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-    const closeoutHelper = new CloseoutHelper();
-    const retryHelper = new RetryHelper();
+  afterEach(async () => {
+    browser
+      .manage()
+      .logs()
+      .get('browser')
+      .then(function(browserLog) {
+        console.log('\n log: ' + require('util').inspect(browserLog));
+      });
+  });
 
-    beforeAll(async () => {
-        
-        await hcui_navigationHelperUtil.navigateToCloseoutAfterCreatingEstimate();
+  afterAll(async () => {
+    await _hcui_navigationHelperUtil.navigateToLogout();
+  });
 
-    });
-     
-    afterEach(async () => {
+  it('Test01 should have display System Breakdown', async () => {
+    await new CloseoutHelper().closeoutLaborBreakdownFactoringAddSystemBreakdown();
+    await expect(await new CloseoutBreakdownFactoringPage().returnSystemBreakdownText()).toBe('System Breakdown');
+  });
 
-        browser.manage()
-            .logs()
-            .get('browser')
-            .then(function (browserLog) {
-                console.log('\n log: ' + require('util').inspect(browserLog));
-        });
-            
-    });
-
-    afterAll(async () => {        
-
-        await hcui_navigationHelperUtil.navigateToLogout();
-
-    });
-
-    it('Test01 should have display System Breakdown',
-    async () => {
-
-            await closeoutHelper.closeoutLaborBreakdownFactoringAddSystemBreakdown();
-
-            await expect(await closeoutHelper.verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown()).toBe('System Breakdown');
-             
-    });
-    
-    let myReporter = {          
-        specDone: function(result) {
-                
-            if (result.status === 'failed') {
-
-                let application = 'hcui-e2e';
-
-                let folder = 'specs';
-                
-                let specName = 'closeout-labor-breakdown-factoring-add-system-breakdown.e2e-spec.ts';
-
-                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
-            };
-        },
-    };
-    
-    jasmine.getEnv().addReporter(myReporter);
-        
+  let myReporter = {
+    specDone: function(result) {
+      if (result.status === 'failed') {
+        new RetryHelper().retryHelperAddFailedSpecFile(
+          'closeout-labor-breakdown-factoring-add-system-breakdown.e2e-spec.ts',
+          'hcui-e2e',
+          'specs'
+        );
+      }
+    }
+  };
+  jasmine.getEnv().addReporter(myReporter);
 });
