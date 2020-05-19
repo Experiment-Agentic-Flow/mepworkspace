@@ -12,7 +12,7 @@ import { ViewManagerComponent } from './view-manager.component';
 import { MoreKeys } from '@hcworkspace/twine-libraries';
 import { EstimateView } from "../../models/estimate-model";
 
-fdescribe(ViewManagerComponent.name, () => {
+describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
   let fixture: ComponentFixture<ViewManagerComponent>;
 
