@@ -106,16 +106,16 @@
       "warning": "Avertissement"
     },
     "grouping": {
-      "addGrouping": "Ajouter le regroupement...",
+      "addGrouping": "[Ajouter le regroupement...]",
       "clear": "Effacer",
       "cleargroupingQuote": "Clear quote grouping",
-      "drawing": "Drawing",
-      "system": "System",
-      "itemType":"Item Type",
-      "manufacturer": "Manufacturer",
-      "vendor": "Vendor",
-      "quote": "Quote",
-      "material": "Material"
+      "drawing": "[Dessin]",
+      "system": "[Système]",
+      "itemType":"[Type d'article]",
+      "manufacturer": "[Fabricant]",
+      "vendor": "[Vendeur]",
+      "quote": "[Devis]",
+      "material": "[Matériel]"
     },
     "grid": {
       "search": "Chercher...",

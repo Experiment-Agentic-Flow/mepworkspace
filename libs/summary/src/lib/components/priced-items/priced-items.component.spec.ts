@@ -1670,6 +1670,6 @@ describe('Priced items component', () => {
 
     component.ngOnInit();
 
-    expect(translationSpy).toHaveBeenCalledTimes(7);
+    expect(translationSpy).toHaveBeenCalledTimes(component.groupPickerOptions.length);
   });
 });
