@@ -206,6 +206,8 @@
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
     "itemManager": "Item Manager"
@@ -406,6 +408,7 @@
     "enterSystem": "Select Item",
     "enterItem": "Enter Item",
     "searchAndCreateItem": "Search and Create Item",
+    "notFoundText": "No items found",
     "select": "Select...",
     "search": "Search",
     "grid": {
