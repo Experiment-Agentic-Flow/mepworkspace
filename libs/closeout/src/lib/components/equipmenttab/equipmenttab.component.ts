@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ViewChild, OnInit } from '@angular/core';
 import { LicenseFacade, CloseoutFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from "rxjs/operators";
@@ -6,6 +6,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-equipmenttab',
@@ -13,7 +14,7 @@ import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspac
   styleUrls: ['./equipmenttab.component.scss'],
   providers: [GridRowManagerService]
 })
-export class EquipmenttabComponent {
+export class EquipmenttabComponent implements OnInit {
 
   @ViewChild('equipmentGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
@@ -39,6 +40,13 @@ export class EquipmenttabComponent {
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
+  rentalEquipmentColumnWidths = {
+    en: { initialTotal: 100, tax: 60, overhead: 100, markup: 85, total: 100 }, 
+    de: { initialTotal: 127, tax: 65, overhead: 118, markup: 90, total: 117 }, 
+    fr: { initialTotal: 100, tax: 72, overhead: 100, markup: 102, total: 100 }
+  };
+  currentColumnWidths;
 
   constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade,
     private gridService: GridRowManagerService<EquipmentViewModel>) {
@@ -67,6 +75,11 @@ export class EquipmenttabComponent {
       this._payloadModel.equipmentList[targetIndex] = item;
     }
     return this._payloadModel;
+  }
+
+  ngOnInit() {
+    this.currentColumnWidths = this.determineColumnWidths();
+    this.currentColumnWidths = this.currentColumnWidths;
   }
 
   ngAfterViewInit() {
@@ -115,5 +128,20 @@ export class EquipmenttabComponent {
     if (e.event.keyCode === 46) {
       e.event.preventDefault();
     }
+  }
+
+  getLanguage() {
+    return getBrowserCultureLang();
+  }
+
+  determineColumnWidths(): object {
+    const language = this._getBrowserCultureLang().toLowerCase();
+    let baseLang = language.substr(0,2);
+    let currentLangWidths = this.rentalEquipmentColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
+
+    if(currentLangWidths == null || currentLangWidths == undefined) {
+      currentLangWidths = this.rentalEquipmentColumnWidths.en; // english default
+    }
+    return currentLangWidths;
   }
 }
