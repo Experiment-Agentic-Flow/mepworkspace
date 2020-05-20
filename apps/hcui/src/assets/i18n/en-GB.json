@@ -109,7 +109,14 @@
     "grouping": {
       "addGrouping": "Add grouping...",
       "clear": "Clear ",
-      "cleargroupingQuote": "Clear quote grouping"
+      "cleargroupingQuote": "Clear quote grouping",
+      "drawing": "Drawing",
+      "system": "System",
+      "itemType":"Item Type",
+      "manufacturer": "Manufacturer",
+      "vendor": "Vendor",
+      "quote": "Quote",
+      "material": "Material"
     },
     "grid": {
       "search": "Search...",
