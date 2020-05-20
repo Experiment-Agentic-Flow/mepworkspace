@@ -54,7 +54,8 @@ enum DefaultWidth {
     wbsName = 250,
 
     id = 250, // for debugging
-
+    icon = 80, // for debugging
+    
     // any field not listed above
     default = 150,
 }
@@ -82,7 +83,7 @@ export class EstimateFieldInfoTemplates {
         { fieldDisplayName: "{{name}} {{displayNameUnitCost}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("unitCost"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.unitCostRate, width: DefaultWidth.currency, align: "right", templateTableTypeId: TypeId.CostType, templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
         { fieldDisplayName: "{{name}} {{displayNameTotal}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("total"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.total, width: DefaultWidth.currency, align: "right", templateTableTypeId: TypeId.CostType, templateTestProperty: "", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
         { fieldDisplayName: "{{name}} {{displayNameUnit}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("unit"), dataType: DataType.String, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "center", templateTableTypeId: TypeId.CostType, templateTestProperty: "displayNameUnit", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
-        { fieldDisplayName: "This item has {{name}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("isCostItemPopulated"), dataType: DataType.Boolean, /*wordWrap: false, */ format: "", width: DefaultWidth.unit, align: "center", templateTableTypeId: "", templateTestProperty: "", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
+        { fieldDisplayName: "This item has {{name}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("isCostItemPopulated"), dataType: DataType.Boolean, /*wordWrap: false, */ format: "", width: DefaultWidth.icon, align: "center", templateTableTypeId: TypeId.CostType, templateTestProperty: "", readOnly: true, nonEditable: true, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
 
         // gross total fields
         { fieldDisplayName: "{{name}} {{displayNameGrossUnitCost}}", fieldName: EstimateItem.nameof("costItemsByCode") + ".{{code}}." + CostItem.nameof("grossUnitCost"), dataType: DataType.Number, /*wordWrap: false, */ format: DefaultFormat.unitCostRate, width: DefaultWidth.currency, align: "right", templateTableTypeId: TypeId.CostType, templateTestProperty: "displayNameGrossUnitCost", readOnly: false, nonEditable: false, dataEntryMode: DataEntryMode.None, minLengthOrValue: undefined, maxLengthOrValue: undefined, iconValueMap: undefined },
