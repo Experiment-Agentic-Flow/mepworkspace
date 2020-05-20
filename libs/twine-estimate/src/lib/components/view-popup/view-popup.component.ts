@@ -52,6 +52,7 @@ export class ViewPopupComponent {
 
     this.cancelText = this.translation.translate('cancel');
     this.okText = this.translation.translate('ok');
+    // TODO: In future, logic for other types like project
     this.types = [{id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')}];
 
     switch (operation) {
