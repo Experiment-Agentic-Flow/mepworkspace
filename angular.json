@@ -2642,7 +2642,6 @@
             },
             "stg": {
               "protractorConfig": "apps/elementselector-e2e/protractor-stg.conf.js",
-
               "devServerTarget": "elementselector:serve:stg-e2e"
             },
             "stb": {
@@ -2656,6 +2655,68 @@
           "options": {
             "tsConfig": "apps/elementselector-e2e/tsconfig.e2e.json"
           }
+        }
+      }
+    },
+    "share-content-search-data-access": {
+      "projectType": "library",
+      "root": "libs/share/content-search/data-access",
+      "sourceRoot": "libs/share/content-search/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/share/content-search/data-access/tsconfig.lib.json",
+              "libs/share/content-search/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/share/content-search/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/share/content-search/data-access/src/test.ts",
+            "tsConfig": "libs/share/content-search/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/share/content-search/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "share-content-search-feature": {
+      "projectType": "library",
+      "root": "libs/share/content-search/feature",
+      "sourceRoot": "libs/share/content-search/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/share/content-search/feature/tsconfig.lib.json",
+              "libs/share/content-search/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/share/content-search/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/share/content-search/feature/src/test.ts",
+            "tsConfig": "libs/share/content-search/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/share/content-search/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
         }
       }
     }
