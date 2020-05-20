@@ -88,6 +88,7 @@ export class Transition {
 
         this.estimateDataSourceParts = new EstimateDataSourceParts();
         this.estimateDataSourceParts.estimateItems = undefined;
+        // Is it for other thing?
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.wbsItems = undefined;
         this.estimateDataSourceParts.costTypes = undefined;
@@ -182,8 +183,10 @@ export class Transition {
 
                     if (estimate.name == "mock estimate")
                         EstimateDataSource.buildMockEstimate(estimate);
-                    else
+                    else {
+                        // estimateDataSourceParts may have null estimateItems
                         this.estimateLoader.loadMongo(estimate, this.estimateDataSourceParts);
+                    }
             
                     estimate.repairEstimateItemsOrder(estimate.estimateItems.getAll());
 
@@ -207,6 +210,7 @@ export class Transition {
 
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
+                    // estimate may be null!
                     let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
                     this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.translation,this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
 

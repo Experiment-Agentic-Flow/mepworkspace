@@ -61,15 +61,15 @@
             </div>
           </div>
 
-          <div id="takeoff-list" *ngIf="takeoffItem">
+          <div *ngIf="takeoffItem">
             <a class="dropdown-item useEllipses centerVertical" style="height: 37px; font-weight: 600; padding-left: 14px;"
-              href="javascript:void(0)" tabindex="0" 
+              id="takeoff-list" href="javascript:void(0)" tabindex="0" 
               (click)="itemClicked(takeoffItem)" (keyup)="onKeyUpItem($event, takeoffItem)" (keypress)="onKeyPress($event)">
 
               <i ngClass="ticons ticons-view_column vm-icon"></i>
               <span>{{takeoffItem.text}}</span>
               
-              <div *ngIf="takeoffItem?.text === selectedItem?.text" class="item-icon ml-1" style="width: 22px;">
+              <div *ngIf="takeoffItem?.key === selectedItem?.key" class="item-icon ml-1" style="width: 22px;">
                 <i class="ticons ticons-check vm-icon"></i>
               </div>
             </a>
@@ -80,7 +80,7 @@
 
             <ng-container *ngIf="section.items.length > 0">
               <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
-                (click)="toggleExpandView(section)" click-on-enter-or-space>
+                (click)="toggleExpandView(section, $event)" click-on-enter-or-space>
 
                 <i id="{{section.viewType}}-expand-collapse-icon" class="vm-icon"
                   [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'">
@@ -99,7 +99,7 @@
                     </div>
                     <span style="padding-left: 22px">{{item.text}}</span>
                     <div class="item-icon ml-1" style="width: 22px;">
-                      <i *ngIf="item?.text === selectedItem?.text" class="ticons ticons-check vm-icon"></i>
+                      <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
                     </div>
                   </a>
                 </ng-container>
