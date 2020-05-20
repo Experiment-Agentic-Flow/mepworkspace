@@ -15,10 +15,11 @@ export class SidePanelComponent {
   /**
    * The width of the panel.  Defaults to 360px;
    */
-  @Input() width: number = 360;
+  @Input() width: number;
   @Input() focusOutHide: boolean = false;
   @Output() close = new EventEmitter();
-
+  @Input() title: string;
+  @Input() backgroundColor: string;
   @ViewChild('panel', { static: false }) panel: ElementRef;
 
   /**

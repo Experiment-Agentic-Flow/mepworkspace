@@ -2,6 +2,8 @@ import { Component, Input, EventEmitter, Output, SimpleChanges, } from '@angular
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
+import { takeUntil, filter } from "rxjs/operators";
+import { Subject } from "rxjs";
 
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
@@ -24,11 +26,11 @@ export class ViewManagerComponent extends BaseDropdown {
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
 
-  moreMenuItems: DropdownItem[] = [];
+  subMenuItems: DropdownItem[] = [];
   get visibleSubItems() {
-    return this.moreMenuItems.filter(i => i.visible);
+    return this.subMenuItems.filter(i => i.visible);
   }
-  @Output() menuClicked = new EventEmitter<string>();
+  @Output() onSubItem = new EventEmitter<string>();
 
   get selectedItem() {
     return this._selectedItem;
@@ -44,6 +46,7 @@ export class ViewManagerComponent extends BaseDropdown {
   @Input() set selectedValue(value: string) {
     this._selectedValue = value;
     this.findSelectedValue(this._selectedValue);
+    this.updateVisibleSubItems();
   }
 
   // Result for view managed (dupilcate/delete/etc from EC)
@@ -52,8 +55,14 @@ export class ViewManagerComponent extends BaseDropdown {
       this.onViewManaged(value);
     }
   }
-  @Input() edited: boolean = false;
 
+  private _edited: boolean = false;
+  get edited() { return this._edited; }
+  @Input() set edited(value: boolean) {
+    this._edited = value;
+    this.updateVisibleSubItems();
+  }
+  
   // Copied from combo-box
   focused = false;
 
@@ -62,34 +71,50 @@ export class ViewManagerComponent extends BaseDropdown {
     return this.focused? '2px solid #009AD9' : 'none';
   }
 
+  private unsubscribe = new Subject<void>();
+
   constructor(private translation: TranslocoService) {
     super();
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.initSubMenuItems();
+    });
   }
 
   ngOnInit() {
+    this.initSubMenuItems();
+  }
+
+  private initSubMenuItems() {
+    this.subMenuItems.clear();
+
     let menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Save));
     menuItem.key = ViewInfoKeys.Save;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(ViewInfoKeys.SaveAs));
     menuItem.key = ViewInfoKeys.SaveAs;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Default));
     menuItem.key = ViewInfoKeys.Default;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(ViewInfoKeys.Rename));
     menuItem.key = ViewInfoKeys.Rename;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(MoreKeys.Duplicate));
     menuItem.key = MoreKeys.Duplicate;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
 
     menuItem = new DropdownItem(this.myTl(MoreKeys.Delete));
     menuItem.key = MoreKeys.Delete;
-    this.moreMenuItems.push(menuItem);
+    this.subMenuItems.push(menuItem);
+
+    this.updateVisibleSubItems();
   }
 
   takeoffItem: any;
@@ -118,23 +143,19 @@ export class ViewManagerComponent extends BaseDropdown {
       section.title = this.myTl('twineViews');
       this.viewSections.push(section);
 
-      let start = 0;
-      // 1st must be Takeoff
-      this.takeoffItem = this.items[start];
-      start++;
-      
-      let temp = this.itemsSource.filter(ev => ev.viewId.startsWith(ViewInfoType.TrimbleSupplied));
-      for (let i = 1; i < temp.length; i++) {
-        section.items.push(this.items[i]);
-        start++;
+      const keyTakeoff = ViewInfoType.TrimbleSupplied + ".Takeoff";
+      let itTakeoff = this.items.firstOrDefault(it => it.key === keyTakeoff);
+      if (itTakeoff) {
+        this.takeoffItem = itTakeoff;
       }
+
+      this.items.filter(it => it.key.startsWith(ViewInfoType.TrimbleSupplied) && it.key !== keyTakeoff).forEach(it => section.items.push(it));
       
-      temp = this.itemsSource.filter(ev => ev.viewId.startsWith(ViewInfoType.User));
+      const temp = this.items.filter(it => it.key.startsWith(ViewInfoType.User));
       if (temp.length) {
         section = this.findCreateUserViewSection();
-        temp.forEach(() => {
-          section.items.push(this.items[start]);
-          start++;
+        temp.forEach(it => {
+          section.items.push(it);
         });
       }
     }
@@ -261,22 +282,42 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   // Manage current view
-  private findMenu(key: string): DropdownItem {
-    return this.moreMenuItems.mustFind(m => m.key === key);
+  private findsubMenu(key: string): DropdownItem {
+    return this.subMenuItems.mustFind(m => m.key === key);
+  }
+
+  private updateVisibleSubItems() {
+    if (this.subMenuItems.length > 0) {
+      this.findsubMenu(ViewInfoKeys.Save).visible =   this._edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findsubMenu(ViewInfoKeys.SaveAs).visible = this._edited && this._selectedItem !== undefined;
+      this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+    }
   }
 
   private toggledSubMenu = false;
 
-  toggleSubMenu(e: MouseEvent) {
+  toggleSubMenu(e?: MouseEvent) {
     $('#subMenu').toggle();
-    e.stopPropagation();
-    e.preventDefault();
-
-    if (!this.toggledSubMenu) {
-      this.findMenu(ViewInfoKeys.Save).visible = this.findMenu(ViewInfoKeys.SaveAs).visible = this.edited;
-      this.findMenu(ViewInfoKeys.Rename).visible = this.findMenu(MoreKeys.Delete).visible = !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+    if (e) {
+      e.stopPropagation();
+      e.preventDefault();
     }
+    
     this.toggledSubMenu = !this.toggledSubMenu;
+  }
+
+  toggleButtonFocusOut(event: FocusEvent) {
+    if (this.toggledSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
+      $('#subMenu').toggle();
+      this.toggledSubMenu = false;
+    }
+  }
+
+  subMenuClicked(key: string) {
+    $('#subMenu').toggle();
+    this.toggledSubMenu = false;
+    this.onSubItem.emit(key);
   }
 
   private onViewManaged(value: [string, EstimateView]) {

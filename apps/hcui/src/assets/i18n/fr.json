@@ -106,9 +106,16 @@
       "warning": "Avertissement"
     },
     "grouping": {
-      "addGrouping": "Ajouter le regroupement...",
+      "addGrouping": "[Ajouter le regroupement...]",
       "clear": "Effacer",
-      "cleargroupingQuote": "Clear quote grouping"
+      "cleargroupingQuote": "Clear quote grouping",
+      "drawing": "[Dessin]",
+      "system": "[Système]",
+      "itemType":"[Type d'article]",
+      "manufacturer": "[Fabricant]",
+      "vendor": "[Vendeur]",
+      "quote": "[Devis]",
+      "material": "[Matériel]"
     },
     "grid": {
       "search": "Chercher...",
@@ -240,9 +247,9 @@
     "removeSystemQuestion": "Êtes-vous sûr de vouloir supprimer ce système ? ",
     "saveChanges": "Enregistrer les changements",
     "itemLists": "Listes des élements",
-    "scheduleItemTitle":"Assign your schedule to a system",
-    "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
-    "dragItemInfo":"Click or drag here to assign to this system",
+    "scheduleItemTitle": "Assign your schedule to a system",
+    "scheduleItemNote": "These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo": "Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
@@ -479,7 +486,12 @@
       "arrow": "Flèche",
       "note": "Note",
       "highlighter": "Surligneur",
-      "currentDrawing": "Current Drawing"
+      "currentDrawing": "[Dessin actuel]",
+      "pan": "[Réussir]",
+      "zoomIn": "[Agrandir]",
+      "zoomOut": "[Dézoomer]",
+      "rotateLeft": "[Tourne à gauche]",
+      "rotateRight": "[Tourner à droite]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -504,7 +516,8 @@
       "unitOfMeasurement": "Unité de mesure",
       "meters": "Mètres",
       "feet": "Pieds",
-      "drawNotificationMessage": "Cliquez pour dessiner deux points à une distance connue."
+      "drawNotificationMessage": "Cliquez pour dessiner deux points à une distance connue.",
+      "noScale": "[Pas d'échelle]"
     }
   },
   "breakdownFactoring": {
@@ -611,5 +624,12 @@
   },
   "calendar": {
     "today": "Today"
+  },
+  "canvas": {
+    "endRun": "[Terminer la course]",
+    "cancelRun": "[Annuler la course]",
+    "perimeter": "[Périmètre]",
+    "area": "[Région]",
+    "stickyNoteText": "[Entrez votre note]"
   }
 }

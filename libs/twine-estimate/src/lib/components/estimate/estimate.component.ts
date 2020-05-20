@@ -20,7 +20,7 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys } from "@hcworkspace/twine-libraries";
+import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -37,6 +37,7 @@ import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
 import { TranslocoService } from "@ngneat/transloco";
+import { EstimateFieldsLoader } from './spreadsheet/data/EstimateFieldsLoader';
 
 import { StopWatch } from './spreadsheet/view/StopWatch';
 import { EstimateService } from '@hcworkspace/twine-persist';
@@ -68,6 +69,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   commandExecuter: EstimateItemsExecuter;
   menuItems: Array<ContextMenuCommand> = [];
   showAddItemScreen: boolean;
+  isSidePanel: boolean = false;
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -75,6 +77,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
   @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
   @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
+  @ViewChild('sidePanel', { static: false }) sidePanel: SidePanelComponent;
 
 
   constructor(private route: ActivatedRoute,
@@ -118,7 +121,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
-         this.getEstimateData();
+        EstimateFieldsLoader.translation = this.translation;
+        this.getEstimateData();
         this.initialize();
         this.initializeMenuItems();
       });
@@ -134,23 +138,27 @@ export class EstimateComponent implements OnInit, OnDestroy {
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
-    // TODO: Switch to use VI after moved to twine-estimate
     viewInfos.forEach(vi => {
       let viewId = this.viewIdSep + vi.name;
-      if (vi.type)
+      if (vi.type) {
         viewId = vi.type.toString() + this.viewIdSep + vi.name;
+      }
 
       let estimateview = new EstimateView(viewId, vi.name);
-       // TODO: Pick takeoff view if user doesn't have default one
-      if (vi.key == ViewInfoKeys.ItemTakeoff)
-        this.selectedEstimateView = viewId;
+      // TODO: Pick takeoff view if user doesn't have default one
+      if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
+        // Reset viewId since the old one may have localized name
+        viewId = vi.type.toString() + this.viewIdSep + 'Takeoff';
+        estimateview.viewId = this.selectedEstimateView = viewId;
+      }
 
       this.estimateViews.push(estimateview);
     });
 
     // simulate user change of the view
-    if (this.selectedEstimateView)
-      this.changeView(this.selectedEstimateView);
+    //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change 
+    // if (this.selectedEstimateView)
+    //   this.changeView(this.selectedEstimateView);
   }
 
   // TODO: Add/rename/delete view pops up, requests and responds
@@ -192,6 +200,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
           this.estimateItemsLoaded(ei);
 
+          //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
+          //So loading the grid after fetching data.
+          if (this.selectedEstimateView)
+          this.changeView(this.selectedEstimateView);
+
           watch.end();
         });
     });
@@ -231,6 +244,25 @@ export class EstimateComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.menuItems = this.getMenuItems();
     }, 1);
+  }
+
+  onOpenSidePanel() {
+    if (this.sidePanel) {
+      this.isSidePanel = true;
+      document.getElementById("sidePanel").style.width = "400px";
+      document.getElementById("estimateGrid").style.marginRight = "400px";
+      this.sidePanel.show();
+    }
+  }
+  onKeyupOpenSidePanel(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.onOpenSidePanel();
+    }
+  }
+  onCloseSidePanel() {
+    this.isSidePanel = false;
+    document.getElementById("sidePanel").style.width = "0";
+    document.getElementById("estimateGrid").style.marginRight = "0";
   }
 
   /*ngOnInitOld() {
@@ -844,34 +876,45 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
-    let ev: EstimateView;
+    let view: ViewInfo;
 
     switch(op) {
       case MoreKeys.Duplicate:
-        const tokens = this.selectedEstimateView.split('.');
-        const type = tokens[0] === "TrimbleSupplied"? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
-        const view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
+        view = this.getCurrentView();
 
         console.log('TODO: Popup to duplicate view');
         this.onViewPopup(op, view);
         break;
-        // TODO: Finish
-      /*case MoreKeys.Delete:
+      case MoreKeys.Delete:
+        const ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
         console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
-        ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
+        view = this.getCurrentView();
+        this.viewInfoLoader.deleteViewInfo(view);
+
+        console.log("TODO: Handle delete success");
         this.estimateViews.remove(ev);
         this.viewMenuResult = [MoreKeys.Delete, ev];
+        // TODO: Pick next current
         break;
       case ViewInfoKeys.Rename:
         console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
         break;
       case ViewInfoKeys.Save:
-        console.log(`TODO: Save current view ${this.selectedEstimateView}`)
+        view = this.getCurrentView();
+        this.viewInfoLoader.updateViewInfo(view);
+        console.log("TODO: Handle save success");
+        view.changedByUser = false;
         break;
       case ViewInfoKeys.SaveAs:
         console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
-        break;*/
+        break;
     }
+  }
+
+  private getCurrentView(): ViewInfo {
+    const tokens = this.selectedEstimateView.split('.');
+    const type = tokens[0] === ViewInfoType.TrimbleSupplied? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+    return this.viewInfoLoader.getByNameAndType(tokens[1], type);
   }
 
   // Handler for view popup OK

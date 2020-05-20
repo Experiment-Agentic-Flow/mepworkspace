@@ -399,9 +399,9 @@ export class DefaultTwineViews {
     return view;
   }
 
-  // create the Unit Prices view
-  public createUnitPricesView(): ViewInfo {
-    let viewName = "Unit Prices"
+  // create the Unit Costs view
+  public createUnitCostsView(): ViewInfo {
+    let viewName = "Unit Costs"
     let laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
     let equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
     let materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
@@ -627,7 +627,7 @@ export class DefaultTwineViews {
 
     let columnFieldNames = [
       this.makeWbsFieldName(keyWbsTypeCode, FieldPath.nameof<WbsItem>("code")),
-      FieldPath.nameof<EstimateItem>("code"),
+      //FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
@@ -717,7 +717,7 @@ export class DefaultTwineViews {
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.labor');
 
-    //console.log(JSON.stringify(view.jsonAble()));
+    console.log(JSON.stringify(view));
     return view;
   }
 
@@ -773,15 +773,13 @@ export class DefaultTwineViews {
     if (view)
       this.namedViews.push({ name: view.name, creator: () => { return this.createIncompleteItemsView() } });
 
-    view = this.createUnitPricesView();
+    view = this.createUnitCostsView();
     if (view)
-      this.namedViews.push({ name: view.name, creator: () => { return this.createUnitPricesView() } });
+      this.namedViews.push({ name: view.name, creator: () => { return this.createUnitCostsView() } });
 
     // Uncomment If needed
     // view = this.createTotalsByHierachyView();
     // if (view)
     //     this.namedViews.push({ name: view.name, creator: () => { return this.createTotalsByHierachyView() } });
     }
-
-
 }
