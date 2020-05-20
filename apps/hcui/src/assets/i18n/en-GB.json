@@ -9,7 +9,7 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
-  "statusLabel": "Status",  
+  "statusLabel": "Status",
   "ok": "Ok",
   "estimates": {
     "createEstimate": "Create Estimate",
@@ -127,7 +127,8 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Priced Items",
       "labor": "Labour",
-      "total": "Total"
+      "total": "Total",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -206,6 +207,8 @@
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
     "itemManager": "Item Manager"
@@ -406,6 +409,7 @@
     "enterSystem": "Select Item",
     "enterItem": "Enter Item",
     "searchAndCreateItem": "Search and Create Item",
+    "notFoundText": "No items found",
     "select": "Select...",
     "search": "Search",
     "grid": {
@@ -558,6 +562,7 @@
     "validationMessage": "You need to select a region before starting!"
   },
   "itemManager": {
+    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -593,7 +598,8 @@
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
-    "takeoffLists": "Takeoff Lists"
+    "takeoffLists": "Takeoff Lists",
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name."
   },
   "sidebar": {
     "itemLibrary": "Item Library",

@@ -18,15 +18,15 @@ describe('Element Selector Basic', async () => {
   const sleepTime = 1000;
   const dataPlaceholder = 'data-dx_placeholder';
   const browserWaitHelper = new BrowserWaitHelper();
-  const { getAddHeaderUrl } = require('chrome-modheader');
-
+  let accessToken: string;
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    await browser.driver.get(getAddHeaderUrl('Authorization', 'Bearer' + requestResponse.body.access_token));
+
+    accessToken = requestResponse.body.access_token;
   });
   beforeEach(async () => {
-    await page.navigateTo();
+    await page.navigateTo(accessToken);
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
   });
@@ -146,47 +146,26 @@ describe('Element Selector Basic', async () => {
     ).toContain(selectedTreeItem);
   });
 
-  // TO_DO_FIX_TEST
-  // it('Test if the value selected appears in the text box', async () => {
-  //   const selectSecondManufacturer = page.getManufacturer(1);
-  //   await browserWaitHelper.waitForElementToBeClickable(
-  //     selectSecondManufacturer
-  //   );
+  it('Test if the value selected appears in the text box', async () => {
+    const selectSecondManufacturer = page.getManufacturer(1);
+    await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
-  //   await selectSecondManufacturer.click();
-  //   await browser.driver.sleep(sleepTime);
+    await selectSecondManufacturer.click();
+    await browser.driver.sleep(sleepTime);
 
-  //   const selectThirdManufacturer = page.getManufacturer(2);
-  //   await browserWaitHelper.waitForElementToBeClickable(
-  //     selectThirdManufacturer
-  //   );
+    const selectThirdManufacturer = page.getManufacturer(2);
+    await browserWaitHelper.waitForElementToBeClickable(selectThirdManufacturer);
 
-  //   await selectThirdManufacturer.click();
-  //   await browser.driver.sleep(sleepTime);
+    await selectThirdManufacturer.click();
+    await browser.driver.sleep(sleepTime);
 
-  //   const selectionText = await page
-  //     .getTreeViewItem()
-  //     .get(2)
-  //     .getText();
+    const selectionText = await page
+      .getTreeViewItem()
+      .get(2)
+      .getText();
 
-  //   // console.log(await page.getSearchBox().first());
-
-  //   // expect(
-  //   //   await page
-  //   //     .getSearchBox()
-  //   //     .first()
-  //   //     .getText()
-  //   //   // .element(by.className('dx-texteditor-input'))
-  //   //   // .getText()
-  //   // ).toEqual(selectionText);
-
-  //   expect(
-  //     await page
-  //       .getSearchBox()
-  //       .first()
-  //       .getAttribute(valueAttribute)
-  //   ).toEqual(selectionText);
-  // });
+    expect(await page.getProductLineSearchValue()).toEqual(selectionText);
+  });
 
   // OK CANCEL BUTTONS
   it('Test if the button Place is disabled on start and Cancel is enabled', async () => {
@@ -240,8 +219,8 @@ describe('Element Selector Basic', async () => {
   });
 
   // TO_DO_FIX_TEST
-  // // LOADING SCREEN
-  // // ToDo: loading screen isn't tested correct
+  // LOADING SCREEN
+  // ToDo: loading screen isn't tested correct
   // it('Test if the loading screen appears on the tree view and SP', async () => {
   //   const fittingsFilter = page.getFittingsFilter();
   //   await browserWaitHelper.verifyElementPresence(fittingsFilter);
@@ -255,21 +234,24 @@ describe('Element Selector Basic', async () => {
 
   //   await selectFourthItem.click();
   //   await browser.driver.sleep(sleepTime);
-  //   //   expect(
-  //   //   await browser.isElementPresent( page.getLoadingScreenOnTreeView())
-  //   // ).toBe(true);
-  //   // const getLoadingScreenOnTreeView = page.getLoadingScreenOnTreeView();
-  //   // await browserWaitHelper.verifyElementPresence(getLoadingScreenOnTreeView, 'Loading screen on tree view is not present');
 
-  //   // await browser.refresh();
-  //   // await browser.driver.sleep(sleepTime);
+  //   expect(
+  //     await browser.isElementPresent(page.getLoadingScreenOnTreeView())
+  //   ).toBe(true);
+  //   const getLoadingScreenOnTreeView = page.getLoadingScreenOnTreeView();
+  //   await browserWaitHelper.verifyElementPresence(getLoadingScreenOnTreeView);
 
-  //   // await page.selectFirstItemOfEveryPickbox();
-  //   // await browser.driver.sleep(sleepTime);
+  //   await browser.refresh();
+  //   await browser.driver.sleep(sleepTime);
 
-  //   // const loadingScreenOnSelectableProperties = page.getLoadingScreenOnSelectableProperties();
-  //   // await browserWaitHelper.verifyElementPresence(loadingScreenOnSelectableProperties, "Loading screen on selectable properties is not present");
-  //   // await browser.driver.sleep(sleepTime);
+  //   await page.selectFirstItemOfEveryPickbox();
+  //   await browser.driver.sleep(sleepTime);
+
+  //   const loadingScreenOnSelectableProperties = page.getLoadingScreenOnSelectableProperties();
+  //   await browserWaitHelper.verifyElementPresence(
+  //     loadingScreenOnSelectableProperties
+  //   );
+  //   await browser.driver.sleep(sleepTime);
   // });
 
   it('Test if correct translates', async () => {

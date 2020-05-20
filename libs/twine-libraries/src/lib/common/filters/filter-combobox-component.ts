@@ -196,7 +196,10 @@ export class FilterComboBoxComponent {
     setClearAndFocus() {
         this.clearSearch();
         // Input has focus when clicking clear, so give time for focusout to finish
-        setTimeout(() => (document.getElementById(`${this.id}-value-input`) as HTMLInputElement).focus(), 250);
+        setTimeout(() => {
+            const elem = document.getElementById(`${this.id}-value-input`) as HTMLInputElement;
+            if (elem) elem.focus()
+        }, 250);
     }
 
     // Clear checked IN dispalySource

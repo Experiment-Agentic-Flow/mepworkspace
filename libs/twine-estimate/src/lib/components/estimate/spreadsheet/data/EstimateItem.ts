@@ -309,11 +309,13 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     static initializeCalculationValues(estimateItem: EstimateItem) {
-        if ( ! estimateItem.takeoffQuantityMultiplier)
+        if (estimateItem.takeoffQuantityMultiplier == 0 || estimateItem.takeoffQuantityMultiplier == undefined)
             estimateItem.takeoffQuantityMultiplier = 1;
         
-        if (estimateItem.takeoffQuantity)
+        if (estimateItem.takeoffQuantity != undefined)
             estimateItem.takeoffQuantityAdjusted = estimateItem.takeoffQuantity * estimateItem.takeoffQuantityMultiplier;
+        else
+            estimateItem.takeoffQuantityAdjusted = 0;
     }   
 
 
