@@ -64,10 +64,10 @@
         </dxi-column>
 
         <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="precisionTwoCell"
-          width="100" [allowEditing]="false">
+          [width]="currentColumnWidths.initialTotal" [allowEditing]="false">
         </dxi-column>
 
-        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="precisionTwoCell" [width]="60"
+        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="precisionTwoCell" [width]="currentColumnWidths.tax"
           [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
             message="{{ t('taxMessage') }}"></dxi-validation-rule>
@@ -75,14 +75,14 @@
         </dxi-column>
 
         <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="precisionTwoCell"
-          [width]="100" [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
+          [width]="currentColumnWidths.overhead" [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
           [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
             message="{{ t('rentalEquipmentTab.overheadMessage') }}"></dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="precisionTwoCell" [width]="85"
+        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="precisionTwoCell" [width]="currentColumnWidths.markup"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true"
           [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
@@ -91,7 +91,7 @@
         </dxi-column>
 
         <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
-          width="100" [allowEditing]="false" alignment="right">
+          [width]="currentColumnWidths.total" [allowEditing]="false" alignment="right">
         </dxi-column>
 
         <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
