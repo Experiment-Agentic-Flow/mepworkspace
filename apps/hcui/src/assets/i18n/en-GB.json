@@ -248,9 +248,9 @@
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
     "itemLists": "Item Lists",
-    "scheduleItemTitle":"Assign your schedule to a system",
-    "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
-    "dragItemInfo":"Click or drag here to assign to this system",
+    "scheduleItemTitle": "Assign your schedule to a system",
+    "scheduleItemNote": "These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo": "Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
@@ -487,7 +487,12 @@
       "arrow": "Arrow",
       "note": "Note",
       "highlighter": "Highlighter",
-      "currentDrawing": "Current Drawing"
+      "currentDrawing": "Current Drawing",
+      "pan": "Pan",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "rotateLeft": "Rotate Left",
+      "rotateRight": "Rotate Right"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -512,7 +517,8 @@
       "unitOfMeasurement": "Unit of Measurement",
       "meters": "Metre",
       "feet": "Feet",
-      "drawNotificationMessage": "Click to draw two points of a known distance."
+      "drawNotificationMessage": "Click to draw two points of a known distance.",
+      "noScale": "No Scale"
     }
   },
   "breakdownFactoring": {
@@ -628,5 +634,12 @@
   },
   "calendar": {
     "today": "Today"
+  },
+  "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "stickyNoteText": "Enter your note"
   }
 }
