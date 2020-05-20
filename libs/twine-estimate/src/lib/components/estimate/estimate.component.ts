@@ -149,15 +149,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
       let estimateview = new EstimateView(viewId, vi.name);
       // TODO: Pick takeoff view if user doesn't have default one
-      //DW:TEST
       if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
         // Reset viewId since the old one may have localized name
         viewId = vi.type.toString() + this.viewIdSep + 'Takeoff';
         estimateview.viewId = this.selectedEstimateView = viewId;
-      }/*
-      if (vi.type === ViewInfoType.User) {
-        this.selectedEstimateView = viewId;
-      }*/
+      }
 
       this.estimateViews.push(estimateview);
     });
@@ -875,36 +871,25 @@ export class EstimateComponent implements OnInit, OnDestroy {
   // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn't select current view if these ops need to.
   viewMenuResult: ViewOperationData;
 
+  // TODO: UTs
   // Handler for view menu cmds
   onViewMenu(op: string) {
-    let view: ViewInfo;
-
     switch(op) {
       case MoreKeys.Duplicate:
-        view = this.getCurrentView();
-
-        console.log('TODO: Popup to duplicate view');
-        this.onViewPopup(op, view);
+        this.viewPopup.init(op, this.getCurrentView());
+        this.viewModal.show();
         break;
       case MoreKeys.Delete:
-        const ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
-        console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
-        view = this.getCurrentView();
-        this.viewInfoLoader.deleteViewInfo(view);
-
-        console.log("TODO: Handle delete success");
-        this.estimateViews.remove(ev);
-        //this.viewMenuResult = [MoreKeys.Delete, ev];
-        // TODO: Pick next current
+        this.viewPopup.init(op, this.getCurrentView());
+        this.viewModal.show();
         break;
       case ViewInfoKeys.Rename:
         this.viewPopup.init(op, this.getCurrentView());
         this.viewModal.show();
         break;
       case ViewInfoKeys.Save:
-        view = this.getCurrentView();
+        const view = this.getCurrentView();
         this.viewInfoLoader.updateViewInfo(view);
-        console.log("TODO: Handle save success");
         view.changedByUser = false;
         break;
       case ViewInfoKeys.SaveAs:
@@ -924,54 +909,65 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   closeViewModal(data: [string, string]) {
-    if (data) {
-      switch (data[0]) {
-        case ViewInfoKeys.Rename:
-          // TODO: View type
-          const view = this.getCurrentView();
-          const oldName = view.name;
-          // It updates the view
-          this.viewInfoLoader.updateViewInfo(view, {name: data[1]});
-
-          // TODO: Callback for persist
-          const vod = new ViewOperationData(data[0]);
-          const newView = this.estimateViews.mustFind(e => e.viewId === ViewInfoType.User + this.viewIdSep + oldName);
-          vod.oldView = new EstimateView(newView.viewId, newView.viewName);
-          newView.viewName = view.name;
-          newView.viewId = ViewInfoType.User + this.viewIdSep + view.name;
-          vod.newView = newView;
-          this.viewMenuResult = vod;
-          break;
-      }
+    if (!data) {
+      this.viewModal.hide();
+      return;
     }
-    this.viewModal.hide();
-  }
+    
+    let op = data[0];
+    let vod: ViewOperationData;
+    let ev: EstimateView;
 
-  // Handler for view popup OK
-  onViewPopup(op: string, view: ViewInfo) {
     switch (op) {
+      case MoreKeys.Delete:
+        this.viewInfoLoader.deleteViewInfo(this.getCurrentView());
+        // Assume success since facade can't tell failure
+        ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
+        this.estimateViews.remove(ev);
+
+        vod = new ViewOperationData(op);
+        vod.oldView = ev;
+        this.viewMenuResult = vod;
+
+        // Pick next current
+        ev = this.estimateViews.firstOrDefault(v => v.viewId.startsWith(ViewInfoType.User));
+        if (!ev) {
+          ev = this.estimateViews.firstOrDefault(v => v.viewId.startsWith(ViewInfoType.TrimbleSupplied));
+        }
+        this.selectedEstimateView = ev.viewId;
+        break;
       case MoreKeys.Duplicate:
         const clone = new ViewInfo();
-        Object.assign(clone, view);
-        // TODO: Use input
-        clone.name = `Copy of ${view.name}`;
+        Object.assign(clone, this.getCurrentView());
+        clone.name = data[1];
         clone.type = ViewInfoType.User;
         this.viewInfoLoader.addViewInfo(clone);
 
-        // Simulate successful save
-        this.onViewPersit(op, clone);
-        break;
-    }
-  }
-
-  // Handler for view persist success (facade/svc)
-  onViewPersit(op: string, view: ViewInfo) {
-    switch (op) {
-      case MoreKeys.Duplicate:
-        const ev = new EstimateView(view.type.toString() + this.viewIdSep + view.name, view.name);
+        ev = new EstimateView(clone.type.toString() + this.viewIdSep + clone.name, clone.name);
         this.estimateViews.push(ev);
-        //this.viewMenuResult = [MoreKeys.Duplicate, ev];
+        this.viewMenuResult = new ViewOperationData(op);
+        this.viewMenuResult.oldView = ev;
+        break;
+      case ViewInfoKeys.Rename:
+        // TODO: View type
+        let view = this.getCurrentView();
+        const oldName = view.name;
+        // It updates the view's name
+        this.viewInfoLoader.updateViewInfo(view, {name: data[1]});
+
+        vod = new ViewOperationData(op);
+        // Find and backup
+        ev = this.estimateViews.mustFind(e => e.viewId === ViewInfoType.User + this.viewIdSep + oldName);
+        vod.oldView = new EstimateView(ev.viewId, ev.viewName);
+        // Then update
+        ev.viewName = view.name;
+        ev.viewId = ViewInfoType.User + this.viewIdSep + view.name;
+        vod.newView = ev;
+
+        this.viewMenuResult = vod;
         break;
     }
+
+    this.viewModal.hide();
   }
 }

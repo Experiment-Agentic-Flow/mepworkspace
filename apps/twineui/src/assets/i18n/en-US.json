@@ -587,7 +587,12 @@
     "viewPopup": {
       "titleRename": "Change Current View Name",
       "viewName": "View Name",
-      "viewType": "View Type"
+      "viewType": "View Type",
+      "titleDuplicate": "Duplicate Current View",
+      "duplicate": "Duplicate",
+      "titleDelete": "Confirm Delete Current View",
+      "deleteP1": "Are you sure you want to delete the current view \"{{name}}\"?",
+      "deleteP2": "Type \"{{text}}\" and click OK to confirm."
     }
   }
 }

@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { TextInputLogic, TextInputValidator } from '@hcworkspace/twine-libraries';
-import { ViewInfo, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
+import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
+import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
 
 @Component({
   selector: 'view-popup',
@@ -23,8 +23,13 @@ export class ViewPopupComponent {
   view: ViewInfo;
   readonly name = new TextInputLogic();
 
+  title: string;
+  placeholder: string;
   okText: string = "OK";
   cancelText: string = "Cancel";
+  delete: string;
+  para1: string;
+  para2: string;
 
   constructor(private translation: TranslocoService) {
     this.name.validatorKey = () => this.validateNameKey();
@@ -34,13 +39,41 @@ export class ViewPopupComponent {
     this.okText = this.translation.translate('ok');
   }
 
+  myTl(key: string): string {
+    return this.translation.translate('estimates.viewPopup.' + key);
+  }
+
   init(operation: string, view: ViewInfo) {
     this.operation = operation;
     this.view = view;
-    this.name.value = view.name;
+
+    switch (operation) {
+      case ViewInfoKeys.Rename:
+        this.title = this.myTl('titleRename');
+        this.placeholder = this.myTl('viewName');
+        this.name.value = view.name;
+        break;
+      case MoreKeys.Duplicate:
+        this.title = this.myTl('titleDuplicate');
+        this.placeholder = this.myTl('viewName');
+        this.name.value = `${view.name} (${this.myTl('duplicate')})`;
+        break;
+      case MoreKeys.Delete:
+        this.title = this.myTl('titleDelete');
+        this.placeholder = '';
+        this.name.value = '';
+        this.delete = this.translation.translate('delete').toLowerCase();
+        this.para1 = this.translation.translate('estimates.viewPopup.deleteP1', {name: view.name});
+        this.para2 = this.translation.translate('estimates.viewPopup.deleteP2', {text: this.delete});
+        break;
+    }
   }
 
   get okDisabled() {
+    if (this.operation === MoreKeys.Delete) {
+      return this.name.value.trim() !== this.delete;
+    }
+    // TODO: Diff name for rename?
     return this.name.hasError || !this.name.hasValue;
   }
 
@@ -49,7 +82,11 @@ export class ViewPopupComponent {
   }
 
   onOk() {
-    this.close.emit([this.operation, this.name.value]);
+    if (this.operation === MoreKeys.Delete) {
+      this.close.emit([this.operation, undefined]);
+    } else {
+      this.close.emit([this.operation, this.name.value]);
+    }
   }
 
   onCancel() {
@@ -57,6 +94,10 @@ export class ViewPopupComponent {
   }
 
   validateNameKey(): boolean {
+    if (this.operation === MoreKeys.Delete) {
+      return true;
+    }
+
     if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength)) {
       return false;
     }
@@ -64,6 +105,10 @@ export class ViewPopupComponent {
   }
 
   validateNameBlur(): boolean {
+    if (this.operation === MoreKeys.Delete) {
+      return true;
+    }
+
     if (!TextInputValidator.validateRequired(this.name)) {
       return false;
     }

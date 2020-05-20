@@ -214,6 +214,7 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   onFocusOut() {
+    // TODO: Fix issue of not hiding sub-menu after its item is clicked
     if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
@@ -313,14 +314,15 @@ export class ViewManagerComponent extends BaseDropdown {
     this.onSubItem.emit(key);
   }
 
+  // TODO: UTs
   private onViewManaged(value: ViewOperationData) {
     let item: BsBaseItem;
 
     // All User for now
     switch (value.operation) {
       case MoreKeys.Duplicate:
-        item = new BsBaseItem(value[1].viewName);
-        item.key = value[1].viewId;
+        item = new BsBaseItem(value.oldView.viewName);
+        item.key = value.oldView.viewId;
 
         const section = this.findCreateUserViewSection();
         section.items.push(item);
