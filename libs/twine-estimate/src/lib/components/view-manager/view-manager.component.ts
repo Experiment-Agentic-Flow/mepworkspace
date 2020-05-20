@@ -282,6 +282,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
   private updateVisibleSubItems() {
     if (this.subMenuItems.length > 0) {
+      // TODO: In future, logic for other types like project
       this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
       this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);

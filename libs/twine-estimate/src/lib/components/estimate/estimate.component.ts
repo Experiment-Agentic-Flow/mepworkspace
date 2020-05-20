@@ -404,7 +404,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
   }
 
-  changeView(value) {
+  changeView(value: string) {
     this.selectedEstimateView = value;
     if (value) {
       let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
