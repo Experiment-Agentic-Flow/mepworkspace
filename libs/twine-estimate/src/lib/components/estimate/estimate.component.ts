@@ -240,7 +240,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.menuItems = [];
     this.menu.createItems();
-    this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
+    //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
     setTimeout(() => {
       this.menuItems = this.getMenuItems();
     }, 1);
@@ -548,6 +548,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     return style;
   }
 
+  public get viewHasBeenEdited(): boolean {
+    return this.viewStatePreMep.viewHasBeenEdited;
+  } 
 
   //   get estimateColumns(): EstimateItemColumn[] {
   //       let columns = this._viewState.estimateColumns;
