@@ -193,6 +193,12 @@
     },
     "elementselector-e2e": {
       "tags": []
+    },
+    "share-content-search-data-access": {
+      "tags": ["scope:share", "type:data-access"]
+    },
+    "share-content-search-feature": {
+      "tags": ["scope:share", "type:feature"]
     }
   }
 }
