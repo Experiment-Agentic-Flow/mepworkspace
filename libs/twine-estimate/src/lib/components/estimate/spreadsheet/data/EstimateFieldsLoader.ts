@@ -12,13 +12,15 @@ import { TranslocoService } from '@ngneat/transloco';
 
 export class EstimateFieldsLoader {
 
+    // Callers, incl. mocks, set it up
+    static translation:TranslocoService;
+
     static getDefaultTemplateFields(typeId: string): Array<TemplateFieldInfo> {
         let fields = new Array<TemplateFieldInfo>();
-        let translation:TranslocoService;
         let templateFields: any[] = [];
 
         if (typeId == TypeId.EstimateItem)
-            templateFields = EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(translation);
+            templateFields = EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(EstimateFieldsLoader.translation);
         else if (typeId == TypeId.WbsItem)
             templateFields = EstimateFieldInfoTemplates.templateFieldsWbsItems;
         else if (typeId == TypeId.WbsType)

@@ -21,7 +21,8 @@
       <div *transloco="let t; read: 'closeout'">
         <!-- Column Definitions-->
         <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
-          [allowEditing]="true" [editorOptions]="{ placeholder: t('generalExpenses.descriptionPlaceholder') }" [cssClass]="'editable-cell'" width="200">
+          [allowEditing]="true" [editorOptions]="{ placeholder: t('generalExpenses.descriptionPlaceholder') }" [cssClass]="'editable-cell'" 
+          [width]="currentColumnWidths.description">
           <dxi-validation-rule 
             type="required" 
             message="{{ t('generalExpenses.descriptionRequired') }}">
@@ -29,29 +30,33 @@
         </dxi-column>
 
         <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="descriptionCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70"
+          [allowEditing]="true" [cssClass]="'editable-cell'" 
+          [width]="currentColumnWidths.quantity"
           [editorOptions]="{onKeyPress: onKeyPress, step:0}">
           <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
             message="{{ t('quantityMessage') }}"></dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell" width="100"
+        <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell" 
+          [width]="currentColumnWidths.cost"
           [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
         </dxi-column>
 
         <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="defaultCell"
-          width="100" [allowEditing]="false">
+          [width]="currentColumnWidths.initialTotal" [allowEditing]="false">
         </dxi-column>
 
-        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell" [width]="100"
+        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell" 
+          [width]="currentColumnWidths.tax"
           [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
             message="{{ t('taxMessage') }}"></dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ t('taxRequiredMessage') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell" [width]="100"
+        <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell" 
+          [width]="currentColumnWidths.overhead"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
           [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
@@ -59,7 +64,8 @@
           <dxi-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="85"
+        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" 
+          [width]="currentColumnWidths.markup"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true"
           [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
@@ -68,7 +74,7 @@
         </dxi-column>
 
         <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
-          width="100" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#,##0.##' }">
+          [width]="currentColumnWidths.adjustedTotal" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#,##0.##' }">
         </dxi-column>
 
         <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"

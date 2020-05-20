@@ -394,6 +394,15 @@
       "insertColumns": {
         "title": "Select Fields to Insert",
         "searchTextPlaceholder": "search or explore available fields"
+      },
+      "groupSort": {
+        "manageGroup": "Manage Group/Sort",
+        "sortPanelTitle": "Manage Grouping/Sorting",
+        "addGroupSort": "Add Group/Sort",
+        "noSortApplied": "No Sort/Group Applied",
+        "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+        "placeholderToSelectWbs": "Select a WBS field to sort on...",
+        "groupBy": "Group By"  
       }
     },
     "title": "Estimates",
@@ -420,8 +429,8 @@
         "labor": "Labor",
         "materials": "Materials",
         "equipment": "Equipment",
-        "subcontractor": "Subcontrator",
-        "incompleteTakeoff": "Incompolete Takeoff",
+        "subcontractor": "Subcontractor",
+        "incompleteTakeoff": "Incomplete Takeoff",
         "unitPrices": "Unit Prices",
         "other": "Other"
       },
@@ -570,7 +579,7 @@
       "search": "Search for view...",
       "save": "Save",
       "saveAs": "Save As",
-      "default": "Save As Default View",
+      "default": "Set As Default View",
       "rename": "Change View Name",
       "duplicate": "Duplicate View",
       "delete": "Delete View"
