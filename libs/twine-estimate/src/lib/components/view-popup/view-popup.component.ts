@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
+import { EstimateView } from "../../models/estimate-model";
 
 @Component({
   selector: 'view-popup',
@@ -22,6 +23,7 @@ export class ViewPopupComponent {
   operation: string;
   private view: ViewInfo;
   readonly name = new TextInputLogic();
+  views: EstimateView[];
 
   title: string;
   placeholder: string;
@@ -42,18 +44,20 @@ export class ViewPopupComponent {
     return this.translation.translate('estimates.viewPopup.' + key);
   }
 
-  init(operation: string, view: ViewInfo) {
+  init(operation: string, view: ViewInfo, views?: EstimateView[]) {
     this.operation = operation;
     this.view = view;
+    this.views = views;
+    this.name.errorCode = '';
 
     this.cancelText = this.translation.translate('cancel');
     this.okText = this.translation.translate('ok');
-    this.types.clear();
-    this.types.push({id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')});
+    this.types = [{id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')}];
 
     switch (operation) {
       case ViewInfoKeys.Rename:
-        this.title = this.myTl('titleRename');
+      case ViewInfoKeys.SaveAs:
+        this.title = this.myTl(operation === ViewInfoKeys.Rename? 'titleRename' : 'titleSaveAs');
         this.placeholder = this.myTl('viewName');
         this.name.value = view.name;
         break;
@@ -71,12 +75,18 @@ export class ViewPopupComponent {
         this.para2 = this.translation.translate('estimates.viewPopup.deleteP2', {text: this.delete});
         break;
     }
+
+    setTimeout(() => {
+      const elem = document.getElementById(`${this.id}-input`);
+      if (elem) elem.focus();
+    }, 0);
   }
 
   get okDisabled() {
     if (this.operation === MoreKeys.Delete) {
       return this.name.value.trim() !== this.delete;
     }
+    // TODO: SaveAs
     return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
   }
 
@@ -117,6 +127,22 @@ export class ViewPopupComponent {
     }
 
     this.name.value = this.name.value.trim();
+
+    if (this.views) {
+      const ln = this.name.value.toLocaleLowerCase();
+      const uviews = this.views.filter(uv => uv.viewId.startsWith(ViewInfoType.User));
+      if (uviews.any(uv => uv.viewId.toLocaleLowerCase().indexOf(ln) != -1)) {
+        this.name.errorCode = 'viewAlreadyExists';
+        return false;
+      }
+    }
+
     return true;
+  }
+
+  doneInput(changed: boolean) {
+    if (changed && !this.name.hasError) {
+      this.onOk();
+    }
   }
 }

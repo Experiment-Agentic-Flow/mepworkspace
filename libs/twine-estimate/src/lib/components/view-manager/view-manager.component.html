@@ -69,7 +69,7 @@
               <i ngClass="ticons ticons-view_column vm-icon"></i>
               <span>{{takeoffItem.text}}</span>
               
-              <div *ngIf="takeoffItem?.text === selectedItem?.text" class="item-icon ml-1" style="width: 22px;">
+              <div *ngIf="takeoffItem?.key === selectedItem?.key" class="item-icon ml-1" style="width: 22px;">
                 <i class="ticons ticons-check vm-icon"></i>
               </div>
             </a>
@@ -99,7 +99,7 @@
                     </div>
                     <span style="padding-left: 22px">{{item.text}}</span>
                     <div class="item-icon ml-1" style="width: 22px;">
-                      <i *ngIf="item?.text === selectedItem?.text" class="ticons ticons-check vm-icon"></i>
+                      <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
                     </div>
                   </a>
                 </ng-container>

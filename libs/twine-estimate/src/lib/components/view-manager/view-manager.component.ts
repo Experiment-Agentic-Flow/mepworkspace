@@ -282,8 +282,8 @@ export class ViewManagerComponent extends BaseDropdown {
 
   private updateVisibleSubItems() {
     if (this.subMenuItems.length > 0) {
-      this.findsubMenu(ViewInfoKeys.Save).visible =   this._edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
-      this.findsubMenu(ViewInfoKeys.SaveAs).visible = this._edited && this._selectedItem !== undefined;
+      this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
       this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
       this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
     }
@@ -320,6 +320,7 @@ export class ViewManagerComponent extends BaseDropdown {
     // All User for now
     switch (value.operation) {
       case MoreKeys.Duplicate:
+      case ViewInfoKeys.SaveAs:
         item = new BsBaseItem(value.oldView.viewName);
         item.key = value.oldView.viewId;
 

@@ -885,7 +885,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onViewMenu(op: string) {
     switch(op) {
       case MoreKeys.Duplicate:
-        this.viewPopup.init(op, this.getCurrentView());
+      case ViewInfoKeys.SaveAs:
+        this.viewPopup.init(op, this.getCurrentView(), this.estimateViews);
         this.viewModal.show();
         break;
       case MoreKeys.Delete:
@@ -893,16 +894,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewModal.show();
         break;
       case ViewInfoKeys.Rename:
-        this.viewPopup.init(op, this.getCurrentView());
+        this.viewPopup.init(op, this.getCurrentView(), this.estimateViews);
         this.viewModal.show();
         break;
       case ViewInfoKeys.Save:
         const view = this.getCurrentView();
         this.viewInfoLoader.updateViewInfo(view);
         view.changedByUser = false;
-        break;
-      case ViewInfoKeys.SaveAs:
-        console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
         break;
     }
   }
@@ -926,6 +924,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     let op = data[0];
     let vod: ViewOperationData;
     let ev: EstimateView;
+    let view: ViewInfo;
 
     switch (op) {
       case MoreKeys.Delete:
@@ -946,20 +945,32 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.selectedEstimateView = ev.viewId;
         break;
       case MoreKeys.Duplicate:
+      case ViewInfoKeys.SaveAs:
+        view = this.getCurrentView();
         const clone = new ViewInfo();
-        Object.assign(clone, this.getCurrentView());
+        Object.assign(clone, view);
         clone.name = data[1];
         clone.type = ViewInfoType.User;
+
+        if (op === ViewInfoKeys.SaveAs) {
+          view.changedByUser = clone.changedByUser = false;
+          // TODO: Restore changed TWINE view
+        }
+        
         this.viewInfoLoader.addViewInfo(clone);
 
         ev = new EstimateView(clone.type.toString() + this.viewIdSep + clone.name, clone.name);
         this.estimateViews.push(ev);
         this.viewMenuResult = new ViewOperationData(op);
         this.viewMenuResult.oldView = ev;
+
+        if (op === ViewInfoKeys.SaveAs) {
+          this.selectedEstimateView = ev.viewId;
+        }
         break;
       case ViewInfoKeys.Rename:
         // TODO: View type
-        let view = this.getCurrentView();
+        view = this.getCurrentView();
         const oldName = view.name;
         // It updates the view's name
         this.viewInfoLoader.updateViewInfo(view, {name: data[1]});

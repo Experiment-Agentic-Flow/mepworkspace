@@ -5,8 +5,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { ViewPopupComponent } from './view-popup.component';
 import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
-import { ViewInfo, ViewInfoKeys } from '../estimate/spreadsheet/view/ViewInfo';
+import { ViewInfo, ViewInfoKeys, ViewInfoType } from '../estimate/spreadsheet/view/ViewInfo';
 import  { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
+import { EstimateView } from '../../models/estimate-model';
 
 describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
@@ -41,6 +42,7 @@ describe(ViewPopupComponent.name, () => {
     helper.cantHaveIds([`${component.id}-paras`]);
     helper.mustHaveIds([`${component.id}-input`, `${component.id}-combo`]);
     expect(component.okDisabled).toBeTruthy();
+    expect(component.name.errorCode).toBe('');
 
     component.name.value = "My Takeoff";
     fixture.detectChanges();
@@ -84,5 +86,10 @@ describe(ViewPopupComponent.name, () => {
 
     component.name.value = "";
     expect(component.validateNameBlur()).toBeFalsy();
+
+    component.views = [new EstimateView(ViewInfoType.User + '.View1', 'View1')];
+    component.name.value = 'View1';
+    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.name.errorCode).toBe('viewAlreadyExists');
   });
 });

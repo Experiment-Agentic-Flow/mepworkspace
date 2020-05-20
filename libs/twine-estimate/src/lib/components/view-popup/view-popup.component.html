@@ -11,7 +11,7 @@
 
   <div style="width: 384px; height: 87px; padding-top: 30px">
     <text-input 
-      id="{{id}}-input"
+      [id]="id + '-input'"
       [textInput]="name"
       [includeMagicLabel]="true"
       label="{{t('viewName')}}"
@@ -20,7 +20,8 @@
       [escapeKeyReverts]="true"
       [isBubbleErrorToolTip]="true"
       [maxLength]="consts.name.maxLength + 1"
-      [title]="toolTipViewName">
+      [title]="toolTipViewName"
+      (editingComplete)="doneInput($event)">
     </text-input>
   </div>
 
