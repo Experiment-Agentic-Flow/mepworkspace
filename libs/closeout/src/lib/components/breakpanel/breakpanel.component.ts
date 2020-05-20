@@ -58,15 +58,15 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     });
   }
 
-  private getBreakdownTypes(): LocalizedBreakdownType[] {
+  getBreakdownTypes(): LocalizedBreakdownType[] {
     return [
       {
         value: BreakdownType.System.toString(),
-        text: this.translator[BreakdownType.System.charAt(0).toLowerCase() + BreakdownType.System.slice(1)]
+        text: this.translator[BreakdownType.System.toLowerCase()]
       },
       {
         value: BreakdownType.Drawing.toString(),
-        text: this.translator[BreakdownType.Drawing.charAt(0).toLowerCase() + BreakdownType.Drawing.slice(1)]
+        text: this.translator[BreakdownType.Drawing.toLowerCase()]
       }
     ]
   }
