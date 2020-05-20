@@ -2,6 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CanvasComponent } from './canvas.component';
 import { IMEPCanvas, MEPCanvas, CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange } from '@angular/core';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -43,10 +45,22 @@ describe('CanvasComponent', () => {
     svgExport: () => null,
   };
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    getActiveLang() {},
+    langChanges$: of()
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [CanvasComponent],
-      providers: [{ provide: MEPCanvas, useValue: MEPCanvasStub }]
+      imports: [TranslocoTestingModule],
+      providers: [{ provide: MEPCanvas, useValue: MEPCanvasStub },  { provide: TranslocoService, useFactory: () => translocoServiceStub }]
     }).compileComponents();
   }));
 

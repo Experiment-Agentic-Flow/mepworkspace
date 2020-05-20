@@ -86,7 +86,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, bottomWbsType, false));
       });
       // Fix for build server error: An error was thrown in afterAll
-      this.wbsTypeChoicesForAttributes.sort((a,b) => a && a.wbsType && a.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+      this.wbsTypeChoicesForAttributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
   
     });
 

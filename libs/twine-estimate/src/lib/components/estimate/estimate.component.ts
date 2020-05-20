@@ -159,8 +159,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     // simulate user change of the view
-    if (this.selectedEstimateView)
-      this.changeView(this.selectedEstimateView);
+    //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change 
+    // if (this.selectedEstimateView)
+    //   this.changeView(this.selectedEstimateView);
   }
 
   // TODO: Add/rename/delete view pops up, requests and responds
@@ -202,6 +203,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
           this.estimateItemsLoaded(ei);
 
+          //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
+          //So loading the grid after fetching data.
+          if (this.selectedEstimateView)
+          this.changeView(this.selectedEstimateView);
+
           watch.end();
         });
     });
@@ -237,7 +243,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.menuItems = [];
     this.menu.createItems();
-    this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
+    //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
     setTimeout(() => {
       this.menuItems = this.getMenuItems();
     }, 1);
@@ -545,6 +551,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     return style;
   }
 
+  public get viewHasBeenEdited(): boolean {
+    return this.viewStatePreMep.viewHasBeenEdited;
+  } 
 
   //   get estimateColumns(): EstimateItemColumn[] {
   //       let columns = this._viewState.estimateColumns;
