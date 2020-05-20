@@ -257,7 +257,8 @@
     "unitAliasAlreadyExistsinUnit": "Eenheid is al gedefinieerd als een alias voor eenheid {{assetType}}",
     "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
     "noMatchesFound": "Geen overeenkomsten gevonden",
-    "estimateAlreadyExists": "nl - Duplicate Estimate names not permitted"
+    "estimateAlreadyExists": "nl - Duplicate Estimate names not permitted",
+    "viewAlreadyExists": "nl - Duplicate View names not permitted"
   },
   "costLibrary": {
     "title": "Kostenbibliotheken",
@@ -533,6 +534,17 @@
       "rename": "nl - Change View Name",
       "duplicate": "nl - Duplicate View",
       "delete": "nl - Delete View"
+    },
+    "viewPopup": {
+      "titleRename": "nl - Change Current View Name",
+      "titleSaveAs": "nl - Save Current View As",
+      "viewName": "nl - View Name",
+      "viewType": "nl - View Type",
+      "titleDuplicate": "nl - Duplicate Current View",
+      "duplicate": "nl - Duplicate",
+      "titleDelete": "nl - Confirm Delete Current View",
+      "deleteP1": "nl - Are you sure you want to delete the current view \"{{name}}\"?",
+      "deleteP2": "nl - Type \"{{text}}\" and click OK to confirm."
     }
   }
 }

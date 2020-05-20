@@ -184,6 +184,9 @@
       <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
       </hcworkspace-insert-column>
     </hcworkspace-bs-component-modal>
+    <hcworkspace-bs-component-modal #viewModal [style]="viewModalStyle">
+      <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>
+    </hcworkspace-bs-component-modal>
   </div>
   <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()" title= "{{tl('groupSort.sortPanelTitle')}}" 
   style="top: 100px; right: 0;" backgroundColor= "transparent">
