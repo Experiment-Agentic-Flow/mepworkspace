@@ -20,7 +20,7 @@ export class ViewPopupComponent {
   @Output() close = new EventEmitter();
 
   operation: string;
-  view: ViewInfo;
+  private view: ViewInfo;
   readonly name = new TextInputLogic();
 
   title: string;
@@ -31,12 +31,11 @@ export class ViewPopupComponent {
   para1: string;
   para2: string;
 
+  types: {id: string, name: string}[] = [];
+
   constructor(private translation: TranslocoService) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
-
-    this.cancelText = this.translation.translate('cancel');
-    this.okText = this.translation.translate('ok');
   }
 
   myTl(key: string): string {
@@ -46,6 +45,11 @@ export class ViewPopupComponent {
   init(operation: string, view: ViewInfo) {
     this.operation = operation;
     this.view = view;
+
+    this.cancelText = this.translation.translate('cancel');
+    this.okText = this.translation.translate('ok');
+    this.types.clear();
+    this.types.push({id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')});
 
     switch (operation) {
       case ViewInfoKeys.Rename:
@@ -73,8 +77,7 @@ export class ViewPopupComponent {
     if (this.operation === MoreKeys.Delete) {
       return this.name.value.trim() !== this.delete;
     }
-    // TODO: Diff name for rename?
-    return this.name.hasError || !this.name.hasValue;
+    return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
   }
 
   get toolTipViewName() {
@@ -115,9 +118,5 @@ export class ViewPopupComponent {
 
     this.name.value = this.name.value.trim();
     return true;
-  }
-
-  changeName() {
-    //console.log("changeName", this.name.value)
   }
 }

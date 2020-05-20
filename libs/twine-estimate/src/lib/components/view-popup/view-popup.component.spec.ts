@@ -4,7 +4,9 @@ import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { ViewPopupComponent } from './view-popup.component';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
+import { ViewInfo, ViewInfoKeys } from '../estimate/spreadsheet/view/ViewInfo';
+import  { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
 
 describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
@@ -20,6 +22,7 @@ describe(ViewPopupComponent.name, () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ViewPopupComponent);
     component = fixture.componentInstance;
+    component.id = 'vp';
     fixture.detectChanges();
   });
   
@@ -27,5 +30,59 @@ describe(ViewPopupComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
-  // TODO: UTs
+  it('init', () => {
+    let helper = new TestHelper(fixture.debugElement);
+    let view = new ViewInfo();
+    view.name = "Takeoff";
+
+    component.init(ViewInfoKeys.Rename, view);
+    fixture.detectChanges();
+
+    helper.cantHaveIds([`${component.id}-paras`]);
+    helper.mustHaveIds([`${component.id}-input`, `${component.id}-combo`]);
+    expect(component.okDisabled).toBeTruthy();
+
+    component.name.value = "My Takeoff";
+    fixture.detectChanges();
+    expect(component.okDisabled).toBeFalsy();
+
+    component.init(MoreKeys.Duplicate, view);
+    fixture.detectChanges();
+    expect(component.okDisabled).toBeFalsy();
+
+    component.init(MoreKeys.Delete, view);
+    fixture.detectChanges();
+    expect(component.okDisabled).toBeTruthy();
+
+    helper.mustHaveIds([`${component.id}-paras`]);
+    helper.cantHaveIds([`${component.id}-combo`]);
+
+    component.delete = component.name.value = "delete";
+    fixture.detectChanges();
+    expect(component.okDisabled).toBeFalsy();
+  });
+
+  it('validateNameKey', () => {
+    component.operation = MoreKeys.Delete;
+    expect(component.validateNameKey()).toBeTruthy();
+
+    component.operation = ViewInfoKeys.Rename;
+    component.name.value = "Takeoff";
+    expect(component.validateNameKey()).toBeTruthy();
+
+    component.name.value = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789a";
+    expect(component.validateNameKey()).toBeFalsy();
+  });
+
+  it('validateNameBlur', () => {
+    component.operation = MoreKeys.Delete;
+    expect(component.validateNameBlur()).toBeTruthy();
+
+    component.operation = ViewInfoKeys.Rename;
+    component.name.value = "Takeoff";
+    expect(component.validateNameBlur()).toBeTruthy();
+
+    component.name.value = "";
+    expect(component.validateNameBlur()).toBeFalsy();
+  });
 });

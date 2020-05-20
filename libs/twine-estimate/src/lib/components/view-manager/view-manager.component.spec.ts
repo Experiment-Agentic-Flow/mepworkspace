@@ -11,6 +11,7 @@ import { ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInf
 import { ViewManagerComponent } from './view-manager.component';
 import { MoreKeys } from '@hcworkspace/twine-libraries';
 import { EstimateView } from "../../models/estimate-model";
+import { ViewOperationData } from "../../models/estimate-model";
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
@@ -127,6 +128,30 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleSubItems.length).toBe(6);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Save);
     expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.SaveAs);
+  });
+
+  it('set viewManaged', () => {
+    testNgOnChange();
+
+    let vod = new ViewOperationData(MoreKeys.Duplicate);
+    vod.oldView = new EstimateView(ViewInfoType.User + '.My Takeoff', 'My Takeoff');
+    component.viewManaged = vod;
+
+    expect(component.viewSections.length).toBe(2);
+    expect(component.viewSections[1].items.length).toBe(1);
+
+    vod.operation = MoreKeys.Delete;
+    component.viewManaged = vod;
+    expect(component.viewSections[1].items.length).toBe(0);
+
+    // Re-add
+    vod.operation = MoreKeys.Duplicate;
+    component.viewManaged = vod;
+
+    vod.operation = ViewInfoKeys.Rename;
+    vod.newView = new EstimateView(ViewInfoType.User + '.Her Takeoff', 'Her Takeoff');
+    component.viewManaged = vod;
+    expect(component.viewSections.length).toBe(2);
   });
 
   function testNgOnChange(extraItems?: any[]) {

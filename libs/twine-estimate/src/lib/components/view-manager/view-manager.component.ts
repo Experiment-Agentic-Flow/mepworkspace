@@ -314,7 +314,6 @@ export class ViewManagerComponent extends BaseDropdown {
     this.onSubItem.emit(key);
   }
 
-  // TODO: UTs
   private onViewManaged(value: ViewOperationData) {
     let item: BsBaseItem;
 
