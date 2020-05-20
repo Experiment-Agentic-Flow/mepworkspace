@@ -5,18 +5,19 @@ import { CustomerFacade } from '@hcworkspace/persist';
 import { Observable, of, combineLatest } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
 import { MepLicenseApi } from '@hcworkspace/meplicense';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RegionGuardService implements CanActivate {
-  constructor(private customerFacade: CustomerFacade, private router: Router, private mepLicenseApi: MepLicenseApi) {}
+  constructor(private customerFacade: CustomerFacade, private appSettingsFacade: ApplicationSettingsFacade, private router: Router, private mepLicenseApi: MepLicenseApi) {}
 
   canActivate(): Observable<boolean> {
     return combineLatest(
       this.customerFacade.selectedCustomer$,
-      this.customerFacade.companySettings$,
-      this.customerFacade.isCompanySettingsPending$,
+      this.appSettingsFacade.companySettings$,
+      this.appSettingsFacade.isCompanySettingsPending$,
       this.mepLicenseApi.featureFlagsLoaded$
     ).pipe(
       filter(
@@ -28,9 +29,9 @@ export class RegionGuardService implements CanActivate {
           return of(true);
         } else {
           if (!isCompanySettingsPending) {
-            this.customerFacade.loadCompanySettings(customer.accountId);
+            this.appSettingsFacade.loadCompanySettings(customer.accountId);
           }
-          return this.customerFacade.companySettings$.pipe(
+          return this.appSettingsFacade.companySettings$.pipe(
             filter(companySettings => companySettings.region != null),
             map(companySettings => {
               if (companySettings.region && companySettings.region.length > 0) {

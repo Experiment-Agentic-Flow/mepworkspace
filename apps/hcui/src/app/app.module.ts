@@ -86,6 +86,7 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import * as wijmo from '@grapecity/wijmo';
+import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -161,7 +162,8 @@ import * as wijmo from '@grapecity/wijmo';
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    DragDropModule
+    DragDropModule,
+    ApplicationSettingsModule
   ],
   bootstrap: [AppComponent]
 })
