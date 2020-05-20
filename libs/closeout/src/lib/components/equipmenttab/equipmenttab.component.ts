@@ -43,7 +43,7 @@ export class EquipmenttabComponent implements OnInit {
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   rentalEquipmentColumnWidths = {
     en: { initialTotal: 100, tax: 60, overhead: 100, markup: 85, total: 100 }, 
-    de: { initialTotal: 127, tax: 65, overhead: 118, markup: 90, total: 117 }, 
+    de: { initialTotal: 132, tax: 71, overhead: 123, markup: 95, total: 123 }, 
     fr: { initialTotal: 100, tax: 72, overhead: 100, markup: 102, total: 100 }
   };
   currentColumnWidths;
@@ -79,7 +79,6 @@ export class EquipmenttabComponent implements OnInit {
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
-    this.currentColumnWidths = this.currentColumnWidths;
   }
 
   ngAfterViewInit() {
@@ -130,13 +129,11 @@ export class EquipmenttabComponent implements OnInit {
     }
   }
 
-  getLanguage() {
-    return getBrowserCultureLang();
-  }
-
   determineColumnWidths(): object {
     const language = this._getBrowserCultureLang().toLowerCase();
-    let baseLang = language.substr(0,2);
+    let dashIndex = language.indexOf('-');
+
+    let baseLang = dashIndex == -1 ? language : language.substr(0,dashIndex);
     let currentLangWidths = this.rentalEquipmentColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
 
     if(currentLangWidths == null || currentLangWidths == undefined) {
