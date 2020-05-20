@@ -68,11 +68,20 @@ describe('UserConfig', () => {
       UserConfig.setBoundObject(params);
       expect(UserConfig.Category).toEqual(expectedCategory);
     });
+
   using
     .cases(['testTrimbleId', 'testTrimbleId'], ['', undefined])
     .it('Set e2eTrimbleId from URL', (e2eTrimbleId, expectedTrimbleId) => {
       const params = new URL(`http://test.com/?e2etrimbleid=${e2eTrimbleId}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.TrimbleIdForEdit).toEqual(expectedTrimbleId);
+    });
+
+  using
+    .cases(['testAccessToken', 'testAccessToken'], ['', undefined])
+    .it('Set e2etoken from URL', (e2eAccessToken, expectedAccessToken) => {
+      const params = new URL(`http://test.com/?e2etoken=${e2eAccessToken}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
     });
 });
