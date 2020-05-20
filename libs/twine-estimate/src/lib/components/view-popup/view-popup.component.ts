@@ -27,6 +27,7 @@ export class ViewPopupComponent {
 
   title: string;
   placeholder: string;
+  inputLabel: string;
   okText: string = "OK";
   cancelText: string = "Cancel";
   delete: string;
@@ -50,6 +51,7 @@ export class ViewPopupComponent {
     this.views = views;
     this.name.errorCode = '';
 
+    this.inputLabel = operation === MoreKeys.Delete? "" : this.myTl('viewName');
     this.cancelText = this.translation.translate('cancel');
     this.okText = this.translation.translate('ok');
     // TODO: In future, logic for other types like project
@@ -70,7 +72,7 @@ export class ViewPopupComponent {
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');
         this.placeholder = '';
-        this.name.value = '';
+        this.name.setInitialValue('');
         this.delete = this.translation.translate('delete').toLowerCase();
         this.para1 = this.translation.translate('estimates.viewPopup.deleteP1', {name: view.name});
         this.para2 = this.translation.translate('estimates.viewPopup.deleteP2', {text: this.delete});
