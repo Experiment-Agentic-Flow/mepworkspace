@@ -156,8 +156,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     // simulate user change of the view
-    if (this.selectedEstimateView)
-      this.changeView(this.selectedEstimateView);
+    //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change 
+    // if (this.selectedEstimateView)
+    //   this.changeView(this.selectedEstimateView);
   }
 
   // TODO: Add/rename/delete view pops up, requests and responds
@@ -198,6 +199,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.transition.estimate = this.estimate;
 
           this.estimateItemsLoaded(ei);
+
+          //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
+          //So loading the grid after fetching data.
+          if (this.selectedEstimateView)
+          this.changeView(this.selectedEstimateView);
 
           watch.end();
         });
