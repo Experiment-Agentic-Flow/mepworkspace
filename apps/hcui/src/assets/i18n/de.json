@@ -106,9 +106,16 @@
       "warning": "Warnung"
     },
     "grouping": {
-      "addGrouping": "Gruppierung hinzufügen ...",
+      "addGrouping": "[Gruppierung hinzufügen ...]",
       "clear": "Löschen",
-      "cleargroupingQuote": "Clear quote grouping"
+      "cleargroupingQuote": "Clear quote grouping",
+      "drawing": "[Zeichnung]",
+      "system": "[System]",
+      "itemType":"[Artikel Art]",
+      "manufacturer": "[Hersteller]",
+      "vendor": "[Verkäufer]",
+      "quote": "[Zitat]",
+      "material": "[Material]"
     },
     "grid": {
       "search": "Suche...",

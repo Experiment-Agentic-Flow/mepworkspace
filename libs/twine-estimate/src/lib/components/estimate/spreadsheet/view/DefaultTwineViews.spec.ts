@@ -131,7 +131,7 @@ describe('DefaultTwineViews', () => {
 
     it('should create Unit Prices view', () => {
 
-        let view = defaultTwineViews.createUnitPricesView();
+        let view = defaultTwineViews.createUnitCostsView();
 
         expect(view).toBeTruthy();
 
