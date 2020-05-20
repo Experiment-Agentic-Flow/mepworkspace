@@ -1,0 +1,29 @@
+import { Component, OnInit, Input } from '@angular/core';
+import { Key } from '@grapecity/wijmo';
+
+@Component({
+  selector: 'hcworkspace-group-sort-panel',
+  templateUrl: './group-sort-panel.component.html',
+  styleUrls: ['./group-sort-panel.component.scss']
+})
+export class GroupSortPanelComponent implements OnInit {
+
+  isExpanded: boolean = false;
+  isNewGroupSortRow: boolean = false;
+
+  constructor() { }
+
+  ngOnInit() {
+  }
+
+  addSortRow() {
+    this.isNewGroupSortRow = true;
+    this.isExpanded = true;
+
+    let element = document.getElementById("bsComboBoxSortPanel");
+
+    if (element) {
+      element.focus();
+    }
+  }
+}

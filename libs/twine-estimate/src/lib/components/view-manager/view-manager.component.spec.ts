@@ -1,0 +1,139 @@
+import { SimpleChange } from '@angular/core';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from "@angular/router/testing"
+import { MatIconModule, MatIcon } from "@angular/material/icon";
+import { TestHelper, MockMatIconComponent } from "../../../../../twine-libraries/src/test/TestHelper"
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key } from '@grapecity/wijmo';
+
+import { ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
+import { ViewManagerComponent } from './view-manager.component';
+import { MoreKeys } from '@hcworkspace/twine-libraries';
+import { EstimateView } from "../../models/estimate-model";
+
+describe(ViewManagerComponent.name, () => {
+  let component: ViewManagerComponent;
+  let fixture: ComponentFixture<ViewManagerComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, MatIconModule, TranslocoLocaleModule.init(), TranslocoTestingModule],
+      declarations: [ ViewManagerComponent ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
+      ]
+    })
+    .overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ViewManagerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('ngOnInit', () => {
+    testNgOnChange();
+    
+    expect(component.visibleItems.length).toBe(2);
+    expect(component.viewSections.length).toBe(1);
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
+    expect(component.takeoffItem).toBeDefined();
+  });
+  
+  it('Should expend the inner view drop down on down arrow', () => {
+    testNgOnChange();
+
+    let element = getSectionTitle();
+    component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(element.focus).toBeTruthy();
+  })
+
+  it('Should shift focus on key up and down',() => {
+    testNgOnChange();
+
+    component.onKeyUpItem({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+    component.onKeyUpItem({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+
+    let element = getSectionTitle();
+    expect(element.focus).toBeTruthy();
+  })
+
+  it('Should show/hide edited for view', () => {
+    expect(component.edited).toBeFalsy();
+    const helper = new TestHelper(fixture.debugElement);
+    helper.cantHaveIds(['edited']);
+
+    component.edited = true;
+    fixture.detectChanges();
+    helper.mustHaveIds(['edited']);
+  });
+
+  it('Should show sub-items properly for TWINE view', () => {
+    testNgOnChange();
+    component.selectedValue = component.itemsSource[0].viewId;
+    component.toggleSubMenu();
+
+    expect(component.visibleSubItems.length).toBe(2);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Default);
+    expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
+
+    component.edited = true;
+    expect(component.visibleSubItems.length).toBe(3);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.SaveAs);
+  });
+  
+  it('Should show sub-items properly for User view', () => {
+    const ev = new EstimateView(ViewInfoType.User + '.Copy of Takeoff', 'Copy of Takeoff');
+    testNgOnChange([ev]);
+    component.selectedValue = ev.viewId
+    component.toggleSubMenu();
+
+    expect(component.visibleSubItems.length).toBe(4);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Default);
+    expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.Rename);
+    expect(component.visibleSubItems[2].key).toBe(MoreKeys.Duplicate);
+    expect(component.visibleSubItems[3].key).toBe(MoreKeys.Delete);
+
+    component.edited = true;
+    expect(component.visibleSubItems.length).toBe(6);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Save);
+    expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.SaveAs);
+  });
+
+  function testNgOnChange(extraItems?: any[]) {
+    component.keyPath ="viewId";
+    component.textPath ="viewName";
+    component.itemsSource = [
+      {viewName: 'Takeoff', viewId: ViewInfoType.TrimbleSupplied + '.Takeoff'}, 
+      {viewName: 'All Details', viewId: ViewInfoType.TrimbleSupplied + '.All Details'}
+    ];
+
+    if (extraItems) {
+      extraItems.forEach(ei => component.itemsSource.push(ei));
+    }
+
+    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
+    fixture.detectChanges();
+  }
+
+  function getSectionTitle() {
+    return document.getElementById(ViewInfoType.TrimbleSupplied + '-view');    
+  }
+});
