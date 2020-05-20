@@ -184,7 +184,7 @@ export class Transition {
                     if (estimate.name == "mock estimate")
                         EstimateDataSource.buildMockEstimate(estimate);
                     else {
-                        if (!this.estimateDataSourceParts.estimateItems) this.estimateDataSourceParts.estimateItems = [];
+                        // estimateDataSourceParts may have null estimateItems
                         this.estimateLoader.loadMongo(estimate, this.estimateDataSourceParts);
                     }
             
@@ -210,10 +210,9 @@ export class Transition {
 
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
-                    if (this.estimate) {
-                        let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
-                        this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.translation,this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
-                    }
+                    // estimate may be null!
+                    let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
+                    this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.translation,this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
 
                     let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
