@@ -112,7 +112,6 @@ export class ViewInfoLoader {
             // TODO: Type
         }
 
-        // TODO: Callback for caller
         this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
 
@@ -140,6 +139,7 @@ export class ViewInfoLoader {
             this._userDefinedViews.push(viewInfo);
         }
 
+        // TODO: Callback for caller
         this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
  }

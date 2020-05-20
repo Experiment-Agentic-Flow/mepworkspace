@@ -1,6 +1,11 @@
 <div class="w-100 h-100" style="padding: 40px" *transloco="let t; read: 'estimates.viewPopup'">
   <div class="row">
-    <div class="modal-title">{{t('titleRename')}}</div>
+    <div class="modal-title">{{title}}</div>
+  </div>
+
+  <div *ngIf="operation === 'delete'" style="width: 384px; height: 76px; padding-top: 30px; font-size: 14px;" class="row d-flex align-items-center">
+    <span>{{para1}}</span>
+    <span style="padding-top: 10px;">{{para2}}</span>
   </div>
 
   <div style="width: 384px; height: 87px; padding-top: 30px">
@@ -9,7 +14,7 @@
       [textInput]="name"
       [includeMagicLabel]="true"
       label="{{t('viewName')}}"
-      placeHolder="{{t('viewName')}}"
+      placeHolder="{{placeholder}}"
       [isCssMedium]="true"
       [escapeKeyReverts]="true"
       (editingComplete)="changeName()"

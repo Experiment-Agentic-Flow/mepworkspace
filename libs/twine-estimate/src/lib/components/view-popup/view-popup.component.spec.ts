@@ -26,4 +26,6 @@ describe(ViewPopupComponent.name, () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  // TODO: UTs
 });
