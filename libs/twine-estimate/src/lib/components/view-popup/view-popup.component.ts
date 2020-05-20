@@ -73,6 +73,6 @@ export class ViewPopupComponent {
   }
 
   changeName() {
-    console.log("changeName", this.name.value)
+    //console.log("changeName", this.name.value)
   }
 }

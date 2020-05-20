@@ -18,7 +18,7 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 //import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
-import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
+import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, ViewOperationData, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
 import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
@@ -149,6 +149,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
       let estimateview = new EstimateView(viewId, vi.name);
       // TODO: Pick takeoff view if user doesn't have default one
+      //DW:TEST
       if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
         // Reset viewId since the old one may have localized name
         viewId = vi.type.toString() + this.viewIdSep + 'Takeoff';
@@ -872,7 +873,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // View menu
   // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn't select current view if these ops need to.
-  viewMenuResult: [string, EstimateView];
+  viewMenuResult: ViewOperationData;
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
@@ -893,7 +894,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
         console.log("TODO: Handle delete success");
         this.estimateViews.remove(ev);
-        this.viewMenuResult = [MoreKeys.Delete, ev];
+        //this.viewMenuResult = [MoreKeys.Delete, ev];
         // TODO: Pick next current
         break;
       case ViewInfoKeys.Rename:
@@ -923,7 +924,26 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   closeViewModal(data: [string, string]) {
-    console.log("TODO: EC.closeViewModal", data)
+    if (data) {
+      switch (data[0]) {
+        case ViewInfoKeys.Rename:
+          // TODO: View type
+          const view = this.getCurrentView();
+          const oldName = view.name;
+          // It updates the view
+          this.viewInfoLoader.updateViewInfo(view, {name: data[1]});
+
+          // TODO: Callback for persist
+          const vod = new ViewOperationData(data[0]);
+          const newView = this.estimateViews.mustFind(e => e.viewId === ViewInfoType.User + this.viewIdSep + oldName);
+          vod.oldView = new EstimateView(newView.viewId, newView.viewName);
+          newView.viewName = view.name;
+          newView.viewId = ViewInfoType.User + this.viewIdSep + view.name;
+          vod.newView = newView;
+          this.viewMenuResult = vod;
+          break;
+      }
+    }
     this.viewModal.hide();
   }
 
@@ -950,7 +970,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       case MoreKeys.Duplicate:
         const ev = new EstimateView(view.type.toString() + this.viewIdSep + view.name, view.name);
         this.estimateViews.push(ev);
-        this.viewMenuResult = [MoreKeys.Duplicate, ev];
+        //this.viewMenuResult = [MoreKeys.Duplicate, ev];
         break;
     }
   }

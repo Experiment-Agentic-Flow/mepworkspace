@@ -8,7 +8,7 @@ import { Subject } from "rxjs";
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
 import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
-import { EstimateView } from "../../models/estimate-model";
+import { ViewOperationData } from "../../models/estimate-model";
 
 @Component({
   selector: 'view-manager',
@@ -50,7 +50,7 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   // Result for view managed (dupilcate/delete/etc from EC)
-  @Input() set viewManaged(value: [string, EstimateView]) {
+  @Input() set viewManaged(value: ViewOperationData) {
     if (value) {
       this.onViewManaged(value);
     }
@@ -253,6 +253,7 @@ export class ViewManagerComponent extends BaseDropdown {
       let selectedItem = this.items.find(i => i.key == key)
 
       if (selectedItem) {
+        // Why not =???
         this._selectedItem = { ...selectedItem };
       }
     }
@@ -312,11 +313,11 @@ export class ViewManagerComponent extends BaseDropdown {
     this.onSubItem.emit(key);
   }
 
-  private onViewManaged(value: [string, EstimateView]) {
+  private onViewManaged(value: ViewOperationData) {
     let item: BsBaseItem;
 
     // All User for now
-    switch (value[0]) {
+    switch (value.operation) {
       case MoreKeys.Duplicate:
         item = new BsBaseItem(value[1].viewName);
         item.key = value[1].viewId;
@@ -327,14 +328,21 @@ export class ViewManagerComponent extends BaseDropdown {
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
           const section = this.viewSections[1];
-          item = section.items.firstOrDefault(it => it.key === value[1].viewId);
+          item = section.items.firstOrDefault(it => it.key === value.oldView.viewId);
           if (item) {
             section.items.remove(item);
           }
         }
         break;
       case ViewInfoKeys.Rename:
-        // TODO: Need arg for old/new name
+        if (this.viewSections.length > 1) {
+          const section = this.viewSections[1];
+          item = section.items.firstOrDefault(it => it.key === value.oldView.viewId);
+          item.key = value.newView.viewId;
+          item.text = value.newView.viewName;
+          // TODO: Change?
+          this._selectedItem = { ...item };
+        }
         break;
     }
   }
