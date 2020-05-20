@@ -516,6 +516,7 @@
     "breakdown": "Répartition ",
     "system": "Système",
     "drawing": "Dessin",
+    "select": "[Sélectionner]",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",
     "removeBreakdown": "Supprimer la répartition",
