@@ -3,15 +3,58 @@ import { WbsItem, WbsItemGroupRow } from './WbsItem';
 import { EstimateDataSource } from './EstimateDataSource';
 import { FieldPath } from '../field/FieldPath';
 import { WbsItemAndFieldName } from "./EstimateItem";
-import { TranslocoService } from "@ngneat/transloco";
+import { EstimateFieldsLoader } from './EstimateFieldsLoader';
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { of } from "rxjs";
+import { async, TestBed } from "@angular/core/testing";
 
+export class TranslocoHelper {
+    static getServiceStub() {
+        return { provide: TranslocoService, useFactory: () => TranslocoHelper.serviceStub };
+    }
+
+    static createEstimate() {
+        return new Estimate("@test", "test estimate", TestBed.get(TranslocoService));
+    }
+
+    static translationEstimateFieldsLoader() {
+        EstimateFieldsLoader.translation = TestBed.get(TranslocoService);
+    }
+
+    static setup(): Estimate {
+        let estimate = TranslocoHelper.createEstimate();
+        TranslocoHelper.translationEstimateFieldsLoader();
+        return estimate;
+    }
+
+    static serviceStub: TranslocoService = <any>{
+        translate() { },
+        getActiveLang() {
+            return '';
+        },
+        config: {
+            availableLangs: ['ro-ro'],
+            defaultLang: 'ro-ro',
+            reRenderOnLangChange: false
+        },
+        langChanges$: of(),
+        events$: of()
+      };
+}
 
 describe('WbsItem', () => {
     let estimate: Estimate;
     let wbsItem: WbsItem;
+
+    beforeEach(async(() => {
+        TestBed.configureTestingModule({
+            imports: [TranslocoTestingModule],
+            providers: [TranslocoHelper.getServiceStub()]
+        }).compileComponents();
+    }));
+
     beforeEach(() => {
-        let trans:TranslocoService;
-        estimate = new Estimate("@test", "test estimate",trans);
+        estimate = TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate, 10);
     });
 

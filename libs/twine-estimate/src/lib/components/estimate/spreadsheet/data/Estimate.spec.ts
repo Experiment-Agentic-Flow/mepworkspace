@@ -9,16 +9,22 @@ import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
 import { CostType } from './CostType';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { async, TestBed } from "@angular/core/testing";
+import { TranslocoHelper } from './WbsItem.spec';
 
 describe('Estimate', () => {
     let estimate: Estimate;
- 
-    beforeEach(() => {
-        //TestBed.configureTestingModule({})
-        let trans:TranslocoService;
 
-        estimate = new Estimate("@test", "test estimate",trans);
+    beforeEach(async(() => {
+        TestBed.configureTestingModule({
+            imports: [TranslocoTestingModule],
+            providers: [TranslocoHelper.getServiceStub()]
+        }).compileComponents();
+    }));
+
+    beforeEach(() => {
+        estimate = TranslocoHelper.createEstimate();
     });
 
     it('should be created', () => {
