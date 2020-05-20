@@ -63,7 +63,7 @@
         [parentWbses]="wbses" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
     </div>
 
-    <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" (close)="onCloseSettings()"
+    <side-panel #settingsPanel id="settingsPanel" width="360" class="drop-shadow-left" (close)="onCloseSettings()"
       [focusOutHide]="true">
       <hcworkspace-wbssettings #wbsSettingsPanel></hcworkspace-wbssettings>
     </side-panel>
