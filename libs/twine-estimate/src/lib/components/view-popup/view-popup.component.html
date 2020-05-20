@@ -3,7 +3,8 @@
     <div class="modal-title">{{title}}</div>
   </div>
 
-  <div *ngIf="operation === 'delete'" style="width: 384px; height: 76px; padding-top: 30px; font-size: 14px;" class="row d-flex align-items-center">
+  <div *ngIf="operation === 'delete'" id="{{id}}-paras" class="row d-flex align-items-center"
+    style="width: 384px; height: 76px; padding-top: 30px; font-size: 14px;">
     <span>{{para1}}</span>
     <span style="padding-top: 10px;">{{para2}}</span>
   </div>
@@ -17,18 +18,24 @@
       placeHolder="{{placeholder}}"
       [isCssMedium]="true"
       [escapeKeyReverts]="true"
-      (editingComplete)="changeName()"
       [isBubbleErrorToolTip]="true"
       [maxLength]="consts.name.maxLength + 1"
       [title]="toolTipViewName">
     </text-input>
   </div>
 
-  <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
+  <div *ngIf="operation !== 'delete'" style="width: 384px; height: 87px; padding-top: 30px">
+    <input-label [label]="t('viewType')" inputId="{{id}}-combo-label" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
+    <bs-combo-box id="{{id}}-combo" [itemsSource]="types" [selectedValue]="'User'" [disabled]="true"
+      [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%">      
+    </bs-combo-box>
+  </div>
+
+  <div id="{{id}}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
     <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()" isButtonMedium="true" width="112px"
-      height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel-' + id"></primary-button>
+      height="32px" borderRadius="2px" isColorChanged="true" [id]="id + '-cancel'"></primary-button>
 
     <primary-button [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
-      width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
+      width="112px" height="32px" borderRadius="2px" [id]="id + '-ok'"></primary-button>
   </div>
 </div>

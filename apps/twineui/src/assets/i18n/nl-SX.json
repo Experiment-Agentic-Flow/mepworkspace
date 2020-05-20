@@ -540,6 +540,7 @@
       "viewType": "nl - View Type",
       "titleDuplicate": "nl - Duplicate Current View",
       "duplicate": "nl - Duplicate",
+      "titleDelete": "nl - Confirm Delete Current View",
       "deleteP1": "nl - Are you sure you want to delete the current view \"{{name}}\"?",
       "deleteP2": "nl - Type \"{{text}}\" and click OK to confirm."
     }
