@@ -1,9 +1,9 @@
 import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { ActivatedRoute, Params } from "@angular/router";
-import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade } from "@hcworkspace/twine-persist";
+import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto } from "@hcworkspace/twine-persist";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
-import { takeUntil } from "rxjs/operators";
+import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
 //import { EstimateItemVM } from "../../models/viewmodel/estimate-item";
 import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode } from "@grapecity/wijmo.grid";
@@ -20,7 +20,7 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { BsComponentModalComponent, CommandRouter, CommandInfo } from "@hcworkspace/twine-libraries";
+import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -31,11 +31,12 @@ import { ViewState } from "./spreadsheet/view/ViewState";
 import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
-import { EstimateItemColumn } from "../../models/estimate-model";
-import { ViewInfoType, ViewInfoKeys } from "./spreadsheet/view/ViewInfo";
+//import { EstimateItemColumn } from "../../models/estimate-model";
+import { ViewInfoType, ViewInfoKeys, ViewInfo } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
+import { TranslocoService } from "@ngneat/transloco";
 
 import { StopWatch } from './spreadsheet/view/StopWatch';
 import { EstimateService } from '@hcworkspace/twine-persist';
@@ -46,6 +47,7 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
+import * as $ from 'jquery';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -59,11 +61,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private viewIdSep = ".";
   public transition: Transition;
 
-  estimateviews: EstimateView[] = [
-    // new EstimateView(Views.TakeOffView, 'Takeoff'),
-    // new EstimateView(Views.LaborView, 'Labor'),
-    // new EstimateView(Views.AllDetailsView, 'Unit Prices'),
-  ];
+  estimateViews: EstimateView[] = [];
   selectedEstimateView: string;
   //takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
@@ -85,7 +83,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public viewStatePreMep: ViewState,
     public viewInfoLoader: ViewInfoLoader,
     public estimateLoader: EstimateLoader,
-    private _commandRouter: CommandRouter,
+    private _commandRouter: CommandRouter, private translation: TranslocoService,
     private _commandInfo: CommandInfo,
     private costtypefacade: CosttypesFacade,
     private readonly estimatesFacade: EstimatesFacade,
@@ -99,13 +97,31 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly wbsItemsService: WbsService,
     public readonly devConfig: DevConfig) {
 
-      //this.viewState.initialize(this.flexGrid)
-      this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-      this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
-      this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
+    //this.viewState.initialize(this.flexGrid)
+    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+    this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
+    this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
-      this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.viewInfoLoader);
+    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader);
+
+    //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
+
+    //this.initialize()
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      //MEPTW-1781 -added to refresh the grid whenever the language gets changed
+      this.getEstimateData();
       this.initialize();
+      this.initializeMenuItems();
+    });
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+         this.getEstimateData();
+        this.initialize();
+        this.initializeMenuItems();
+      });
   }
 
   get selectionMode(): SelectionMode {
@@ -113,19 +129,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
+    //added below line since the method gets called in two more places and records get inserted which leads to multiple entries of same record.
+    this.estimateViews = [];
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
     // temp code - load all the twine views for the combobox
+    // TODO: Switch to use VI after moved to twine-estimate
     viewInfos.forEach(vi => {
       let viewId = this.viewIdSep + vi.name;
       if (vi.type)
         viewId = vi.type.toString() + this.viewIdSep + vi.name;
 
       let estimateview = new EstimateView(viewId, vi.name);
+       // TODO: Pick takeoff view if user doesn't have default one
       if (vi.key == ViewInfoKeys.ItemTakeoff)
         this.selectedEstimateView = viewId;
 
-      this.estimateviews.push(estimateview);
+      this.estimateViews.push(estimateview);
     });
 
     // simulate user change of the view
@@ -133,42 +153,48 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.changeView(this.selectedEstimateView);
   }
 
+  // TODO: Add/rename/delete view pops up, requests and responds
+
   ngOnInit() {
+   //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
+    this.getEstimateData();
+    this.appconfigFacade.setNavMenuExpand(false);
+  }
+
+  getEstimateData(){
     this.route.params
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((params: Params) => {
-        this.takeoffLoading = true;
-        this.viewStatePreMep.clearGridRows();        
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((params: Params) => {
+      this.takeoffLoading = true;
+      this.viewStatePreMep.clearGridRows();
 
-        let estimateId = params['estimateId'];
-        const watch = new StopWatch();
-        watch.begin('EC.ngOnInit');
+      let estimateId = params['estimateId'];
+      const watch = new StopWatch();
+      watch.begin('EC.ngOnInit');
 
-        // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
-        forkJoin([
-          this.costTypeService.getAllCostTypes(),this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
-          this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
-        ])
+      // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
+      forkJoin([
+        this.costTypeService.getAllCostTypes(), this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
+        this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
+      ])
         .pipe(takeUntil(this.unsubscribe))
         .subscribe(([ct, wt, wi, es, ei]) => {
           // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-          StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList? ei.auditList.length : 0} items`);
+          StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
           this.takeoffLoading = false;
-
+          
           this.transition.setCostTypes(ct);
           this.transition.setWbsTypes(wt);
           this.transition.setWbsItems(wi);
-          
-          this.estimate = new Estimate(es.id, es.name);
+
+          this.estimate = new Estimate(es.id, es.name, this.translation);
           this.transition.estimate = this.estimate;
 
           this.estimateItemsLoaded(ei);
 
           watch.end();
         });
-      });
-
-      this.appconfigFacade.setNavMenuExpand(false);
+    });
   }
 
   private estimateItemsLoaded(result: any) {
@@ -193,6 +219,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.transition.setEstimateItems(estimateItems);
       }
     }
+  }
+
+  //the below set of lines are called in two places, so created a method instead of repeating the code. 
+  initializeMenuItems() {
+    this._commandInfo.createEntries();
+    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+    this.menuItems = [];
+    this.menu.createItems();
+    this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
+    setTimeout(() => {
+      this.menuItems = this.getMenuItems();
+    }, 1);
   }
 
   /*ngOnInitOld() {
@@ -304,22 +342,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this._commandInfo.createEntries();
-    this.menu.createItems();
-    this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
     if (this._commandRouter) {
       this._commandRouter.addCommandExecuter(this.commandExecuter);
     }
-    setTimeout(() => {
-      this.menuItems = this.getMenuItems();
-    }, 1);
-
-    /* DVR: this is in the flexgridupdateablewrapper
-    this.flexGrid.cellEditEnded.addHandler(
-      (s: FlexGrid, e: CellRangeEventArgs) => {
-        console.log("DW EC cellEditEnded", e.row, e.col)
-      });
-      */
+    // commented below lines since they are added on contructors- for translation
+    //this._commandInfo.createEntries();
+    //this.menu.createItems();
+    //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
+    // setTimeout(() => {
+    //   this.menuItems = this.getMenuItems();
+    // }, 1);
   }
 
   menu: TwineContextMenu;
@@ -340,7 +372,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   changeView(value) {
     this.selectedEstimateView = value;
     if (value) {
-      let view = this.estimateviews.firstOrDefault(ev => ev.viewId == value);
+      let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
       let parts = view.viewId.split(this.viewIdSep);
       let type: ViewInfoType = ViewInfoType.TrimbleSupplied;
       if (parts.length > 1)
@@ -406,6 +438,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
       //Dont remove commented below. Need for future use.
+      //Commented the below line and added next line to prevent add Estimate component from loading before clicking Add estimate button.
       //this.estimateAddItem.initialize();
       this.showAddItemScreen = true;
       this.estimateAddItemPopup.show();
@@ -512,7 +545,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // trying to move complex logic out of the HTML and put some better error checking in 
   public columnToLeftIsHidden(which: number | ColumnInfo): boolean {
-    return this.viewStatePreMep.columnToRightIsHidden(which);
+    return this.viewStatePreMep.columnToLeftIsHidden(which);
     /*
     let columns = this.viewStatePreMep.columns || [];
     let index = -1;
@@ -530,6 +563,24 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     return columns[index].hidden;
     */
+  }
+  
+  public columnIsLastVisible(columnIndex: number) {
+    //find the last visible column
+    let lastVisible = 0;
+    let index = 0;
+    this.gridColumns.forEach(column => {
+      if (!column.hidden) {
+        lastVisible = index;
+      }
+      
+      ++index;
+    });
+
+    if (columnIndex == lastVisible )
+      return true;
+
+    return false;
   }
 
   // trying to move complex logic out of the HTML and put some better error checking in 
@@ -552,6 +603,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     
     return columns[index].hidden;
     */
+  }
+
+  public unhideColumnLeft(columnIndex: number): number {
+    return this.viewStatePreMep.viewStateColumns.unhideColumnToTheLeft(columnIndex);
+  }
+
+  public unhideColumnRight(columnIndex: number): number {
+    return this.viewStatePreMep.viewStateColumns.unhideColumnToTheRight(columnIndex);
   }
 
   public getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
@@ -580,7 +639,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    return this.viewStatePreMep.getFormattedGridText(row, column);
+    let displayText= this.viewStatePreMep.getFormattedGridText(row, column);
+    
+    if(displayText.length>0){
+      let translatedString= this.translation.translate('estimates.views.footerText.'+ displayText.toString().split(" ").join("_").toLocaleLowerCase());
+      if(translatedString.toString().startsWith('estimates.views.footerText.')){
+        return displayText;
+      }
+      else
+        return translatedString;
+    }
+    return displayText;
     /*
     if (column) {
       if (column.fieldName == "id")
@@ -589,7 +658,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     return this.getFormattedGridText(row, column);
     */
-    }
+  }
 
 
   public getRowHeaderText(row: Row | GroupRow): string {
@@ -608,7 +677,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   */
   }
 
-    
+
 
   public toggleCollapseExpand(row: GroupRow | Row) {
 
@@ -768,4 +837,68 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.clipboard.itemsToDelete = {};
     }
   }*/
+
+  // View menu
+  // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn't select current view if these ops need to.
+  viewMenuResult: [string, EstimateView];
+
+  // Handler for view menu cmds
+  onViewMenu(op: string) {
+    let ev: EstimateView;
+
+    switch(op) {
+      case MoreKeys.Duplicate:
+        const tokens = this.selectedEstimateView.split('.');
+        const type = tokens[0] === "TrimbleSupplied"? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+        const view = this.viewInfoLoader.getByNameAndType(tokens[1], type);
+
+        console.log('TODO: Popup to duplicate view');
+        this.onViewPopup(op, view);
+        break;
+        // TODO: Finish
+      /*case MoreKeys.Delete:
+        console.log(`TODO: Delete current view ${this.selectedEstimateView}`)
+        ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
+        this.estimateViews.remove(ev);
+        this.viewMenuResult = [MoreKeys.Delete, ev];
+        break;
+      case ViewInfoKeys.Rename:
+        console.log(`TODO: Rename current view ${this.selectedEstimateView}`)
+        break;
+      case ViewInfoKeys.Save:
+        console.log(`TODO: Save current view ${this.selectedEstimateView}`)
+        break;
+      case ViewInfoKeys.SaveAs:
+        console.log(`TODO: Save As current view ${this.selectedEstimateView}`)
+        break;*/
+    }
+  }
+
+  // Handler for view popup OK
+  onViewPopup(op: string, view: ViewInfo) {
+    switch (op) {
+      case MoreKeys.Duplicate:
+        const clone = new ViewInfo();
+        Object.assign(clone, view);
+        // TODO: Use input
+        clone.name = `Copy of ${view.name}`;
+        clone.type = ViewInfoType.User;
+        this.viewInfoLoader.addViewInfo(clone);
+
+        // Simulate successful save
+        this.onViewPersit(op, clone);
+        break;
+    }
+  }
+
+  // Handler for view persist success (facade/svc)
+  onViewPersit(op: string, view: ViewInfo) {
+    switch (op) {
+      case MoreKeys.Duplicate:
+        const ev = new EstimateView(view.type.toString() + this.viewIdSep + view.name, view.name);
+        this.estimateViews.push(ev);
+        this.viewMenuResult = [MoreKeys.Duplicate, ev];
+        break;
+    }
+  }
 }

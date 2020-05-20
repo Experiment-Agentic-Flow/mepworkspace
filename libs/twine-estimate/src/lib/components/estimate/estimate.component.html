@@ -1,13 +1,14 @@
 <div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
   <div class="col row-header h-100">
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
-      <div class="col-auto dropdown ml-4" style="width:200px;">
-        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews"
-          (onItem)="changeView($event)" [selectedValue]="selectedEstimateView" height="43px" width="100%"
-          menuWidth="180%" menuHeight="370px" [keyPath]="'viewId'" [textPath]="'viewName'" fontIcon="true"
-          fontSize="12px" itemFontSize="14px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
-          isCssNoBorder="true">
-        </hcworkspace-bscomponent-combobox>
+      <!-- Button is 2/3 of menu width -->
+      <div class="col-auto ml-4" style="width:240px;">
+        <view-manager [id]="'allDetailsViewCombobox'" 
+          [itemsSource]="estimateViews" [selectedValue]="selectedEstimateView" [keyPath]="'viewId'" [textPath]="'viewName'"
+          height="48px" width="100%" menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'"
+          [edited]="viewStatePreMep.getViewInfo().changedByUser" [viewManaged]="viewMenuResult"
+          (onItem)="changeView($event)" (menuClicked)="onViewMenu($event)">
+        </view-manager>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
         <primary-button text="+ {{tl('addItems') | uppercase}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
@@ -65,12 +66,13 @@
               <div class="row align-items-center" [id]="'header' + column.fieldName"
                 (mouseenter)="onMouseEnterColumnHeader(column.fieldName)"
                 (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)">
-                <div *ngIf="columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
-                  [ngClass]="['col-auto', 'h-100', 'align-items-center']"
-                  style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumnLeft(i)"
+                <div *ngIf="!column.hidden && columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
+                  (click)="unhideColumnLeft(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  style="background-color: #0085c7; width: 8px; cursor: pointer;"
                   >
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
+                
                 <div [id]="'headerName' + column.fieldName" [title]="column?.fieldDisplayName"
                   [ngClass]="['col-auto', 'headerText', 'centerVertical', 'align-items-center', 'text-truncate']"
                   [ngStyle]="{'justify-content': 'center', 
@@ -86,12 +88,13 @@
                   <mat-icon *ngIf="isHovering(column.fieldName)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
                 </div>
-                <div [id]="column.fieldName + 'unhideright'" *ngIf="columnToRightIsHidden(i)"
+                <div *ngIf="columnIsLastVisible(i) && columnToRightIsHidden(i)" [id]="column.fieldName + 'unhideright'"
                   (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;"
                   >
                   <i class="ticons ticons-chevron_left" style="color: white; font-size: 8px;"></i>
                 </div>
+                
               </div>
             </ng-template>
 

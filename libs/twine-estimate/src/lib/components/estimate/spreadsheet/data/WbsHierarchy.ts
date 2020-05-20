@@ -247,8 +247,9 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     //     this._wbsItemFields = undefined;
     // }
 
-    public recalcOnFieldChange(fieldNameChanged: string): void {
+    public recalcOnFieldChange(fieldNameChanged: string): object {
         // nothing to do
+        return {};        
     }
 
     // // return a list of fields that this type of record has - this is mainly for view editing and also error message nomanclature

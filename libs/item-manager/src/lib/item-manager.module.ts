@@ -10,7 +10,7 @@ import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
-import { DxPopupModule, DxTreeListModule } from 'devextreme-angular';
+import { DxPopupModule, DxTreeListModule, DxTextBoxModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
@@ -25,6 +25,7 @@ import { ItemManagerListComponent } from './components/item-list/item-list.compo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { ItemFilterComponent } from './components/item-filter/item-filter.component';
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
+import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -79,6 +80,7 @@ export const itemManagerRoutes: Routes = [
     EffectsModule.forFeature([ItemManagerEffects]),
     FormsModule,
     RouterModule,
+    DxTextBoxModule,
     WjGridModule
   ],
   providers: [ItemManagerFacade, ItemManagerService, TakeoffListsResolverService],
@@ -90,7 +92,8 @@ export const itemManagerRoutes: Routes = [
     ItemLibraryComponent,
     TakeoffListsComponent,
     TakeoffListComponent,
-    ItemFilterComponent
+    ItemFilterComponent,
+    UniqueItemNameDirective
   ]
 })
 export class ItemManagerModule {

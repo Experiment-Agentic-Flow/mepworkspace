@@ -83,7 +83,10 @@ export class ItemsPage {
   ccChipContainerLabel = element(by.id("panelCostCenters-title"));
   costCenterTextBox = element(by.id("panelCostCenters-editor"));
   costTypeTab = element(by.css("div[class='tab-headers'] [id*='-tab1']"));
-  costFieldPlaceholder = element.all(by.css("div[class='nocost-text']"));
+  costFieldPlaceholder = element.all(by.css("div[class='nocost-text']")).get(0);
+  unitCostTextInput = element.all(by.css("input[id*=':unitCost']"));
+  conversionTextInput = element.all(by.css("input[id*=':conversion']"));
+  rateTextInput = element.all(by.css("input[id*=':rate']"));
   wbsCombobox = element.all(by.className("wbs-cell"));
   wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
   wbsDropdownListItems = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
@@ -117,6 +120,7 @@ export class ItemsPage {
   expandCollapseCCContainer = element(by.id("panelCostCenters-expando-expandoRowButton"));
   costCenterEditBar = element(by.id("center-editorBar"));
   costCenterEditBarTextInput = element(by.id("center-editor"));
+  costCenterError = element(by.id("center-editorError"));
 
 
   public async getBreadCrumbCLNameText(): Promise<string> {
@@ -148,6 +152,62 @@ export class ItemsPage {
     await this.expandCollapseIcon.get(indexNumber).click();
     await browser.sleep(3000);
   };
+
+  public async enterConversion(index: number, value = generateUniqueName(1, "numeric")) {
+    try {
+
+      let result = await this.conversionTextInput.get(index).isDisplayed();
+
+      if (result === true) {
+        await this.conversionTextInput.get(index).click();
+        await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
+        await browser.sleep(1000);
+        await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
+        await browser.sleep(2000);
+      }
+
+    } catch (error) {
+
+    }
+  }
+
+  public async enterRate(index: number, value = generateUniqueName(1, "numeric")) {
+    try {
+
+      let result = await this.rateTextInput.get(index).isDisplayed();
+
+      if (result === true) {
+        await this.rateTextInput.get(index).click();
+        await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
+        await browser.sleep(1000);
+        await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
+        await browser.sleep(2000);
+      }
+
+    } catch (error) {
+
+    }
+  }
+
+  public async enterUnitCostIfExistingValueIsNonZero(index: number, value = generateUniqueName(1, "numeric")) {
+    try {
+
+      let result = await this.unitCostTextInput.get(index).isDisplayed();
+
+      if (result === true) {
+        const existingValue = await this.unitCostTextInput.get(index).getAttribute("title");
+        if (Number.parseInt(existingValue) === 0) {
+          await this.unitCostTextInput.get(index).click();
+          await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
+          await browser.sleep(2000);
+          await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
+        }
+      }
+
+    } catch (error) {
+
+    }
+  }
 
   public async isNewItemRowDisplayed(): Promise<boolean> {
     return await this.newItemRow.isDisplayed().then(() => {
@@ -508,10 +568,9 @@ export class ItemsPage {
     await this.unitsComboboxDropdownIcon.get(indexNumber).click();
   };
 
-  public async assignUnassignACostCategory(combobox: number, dropdownListItem: number) {
-    await this.clickCostCategoryCombobox(combobox);
-    await this.costCategoryDropdownListItem.get(dropdownListItem).click();
-    await browser.sleep(4000);
+  public async assignUnassignACostCategory(comboBoxIndex: number, listItemIndex: number) {
+    await this.clickCostCategoryCombobox(comboBoxIndex);
+    await this.costCategoryDropdownListItem.get(listItemIndex).click();
   };
 
   public async assignAnUnit(indexNumber: number) {
@@ -1652,7 +1711,7 @@ export class ItemsPage {
 
     else {
     };
-      return false;
+    return false;
   };
   public async isCLNameFieldBorderBottomWhiteGearPanel(): Promise<boolean> {
     let result = await this.gearPanelCLNameBar.getCssValue("border-bottom-color");
