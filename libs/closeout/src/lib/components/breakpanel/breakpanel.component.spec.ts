@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 
 
-fdescribe('BreakpanelComponent', () => {
+describe('BreakpanelComponent', () => {
   let component: BreakpanelComponent;
   let fixture: ComponentFixture<BreakpanelComponent>;
 
