@@ -1,23 +1,29 @@
-import { Action } from '@ngrx/store';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { AppSettingsActionTypes } from './application-settings.actions';
+import { AppSettingsActionTypes, ApplicationSettingsAction } from './application-settings.actions';
+import { CustomerAction, CustomerActionTypes } from 'libs/persist/src/lib/+state/license/customer.actions';
 
 export interface ApplicationSettingsState {
-  isCompanySettingsPending : boolean
+  isCompanySettingsPending: boolean;
   companySettings: CompanySettings;
+  selectedCustomerId: string;
 }
 
-export const APPLICATION_SETTINGS__FEATURE_KEY = 'application-settings';
+export const APPLICATION_SETTINGS_FEATURE_KEY = 'application-settings';
+
 export interface ApplicationSettingsPartialState {
-  readonly [APPLICATION_SETTINGS__FEATURE_KEY]: ApplicationSettingsState;
+  readonly [APPLICATION_SETTINGS_FEATURE_KEY]: ApplicationSettingsState;
 }
 
-export const initialState: ApplicationSettingsState = {
-  companySettings: <CompanySettings> { region: null },
-  isCompanySettingsPending: false
+export const initialStateAppSettings: ApplicationSettingsState = {
+  companySettings: <CompanySettings>{ region: null },
+  isCompanySettingsPending: false,
+  selectedCustomerId: null
 };
 
-export function applicationSettingsReducer(state = initialState, action: Action): ApplicationSettingsState {
+export function applicationSettingsReducer(
+  state: ApplicationSettingsState = initialStateAppSettings,
+  action: ApplicationSettingsAction | CustomerAction
+): ApplicationSettingsState {
   switch (action.type) {
     case AppSettingsActionTypes.CompanySettingsLoaded: {
       state = {
@@ -29,9 +35,26 @@ export function applicationSettingsReducer(state = initialState, action: Action)
     }
 
     case AppSettingsActionTypes.LoadCompanySettings: {
+      debugger;
       state = {
         ...state,
-        isCompanySettingsPending: true
+        isCompanySettingsPending: true,
+        selectedCustomerId: action.payload
+      };
+      break;
+    }
+
+    //todo!!! is this ok?
+    case CustomerActionTypes.CustomerSelected: {
+      let settings = state.companySettings;
+      if (action.payload.accountId !== settings.tenant) {
+        //reset companySettings only when customer is changed
+        settings = <CompanySettings>{ region: null };
+      }
+      state = {
+        ...state,
+        selectedCustomerId: action.payload.accountId,
+        companySettings: settings
       };
       break;
     }
@@ -43,8 +66,6 @@ export function applicationSettingsReducer(state = initialState, action: Action)
       };
       break;
     }
-
-    default:
-      return state;
   }
+  return state;
 }

@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { CustomerState, CompanySettings, Customer } from '@hcworkspace/data-models/estimate-models';
+import { CustomerState, Customer } from '@hcworkspace/data-models/estimate-models';
 
 
 // Lookup the 'Customer' feature state managed by NgRx

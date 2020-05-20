@@ -1,4 +1,4 @@
-import { createAction, props, Action } from '@ngrx/store';
+import { Action } from '@ngrx/store';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 export enum AppSettingsActionTypes {
@@ -40,43 +40,10 @@ export class ApplicationSettingsError implements Action {
   constructor(public payload: any) {}
 }
 
-// export type CustomerAction =
-//   | LoadCompanySettings
-//   | AddCompanySettings
-//   | BuildCompanySettings
-//   | CompanySettingsLoaded
-//   | CompanySettingsLoadedSuccess
-//   | ApplicationSettingsError;
-
-// export const fromAppSettingsActions = {
-//   CompanySettingsLoaded,
-//   CompanySettingsLoadedSuccess,
-//   AddCompanySettings,
-//   BuildCompanySettings,
-//   ApplicationSettingsError
-// };
-
-// export const LoadCompanySettings = createAction(
-//   '[ApplicationSettings] Load Company Settings',
-//   props<{ payload: string }>()
-// );
-
-// export const CompanySettingsLoaded = createAction(
-//   '[ApplicationSettings] Company Settings Loaded',
-//   props<{ payload: CompanySettings }>()
-// );
-
-// export const CompanySettingsLoadedSuccess = createAction(
-//   '[ApplicationSettings] Company Settings Loaded Success',
-//   props<{ payload: CompanySettings }>()
-// );
-
-// export const AddCompanySettings = createAction(
-//   '[ApplicationSettings] Add Company Settings',
-//   props<{ payload: CompanySettings }>()
-// );
-
-// export const BuildCompanySettings = createAction(
-//   '[ApplicationSettings] Build Company Settings',
-//   props<{ payload: CompanySettings }>()
-// );
+export type ApplicationSettingsAction =
+  | LoadCompanySettings
+  | AddCompanySettings
+  | BuildCompanySettings
+  | CompanySettingsLoaded
+  | CompanySettingsLoadedSuccess
+  | ApplicationSettingsError;

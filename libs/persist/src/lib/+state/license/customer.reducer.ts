@@ -35,17 +35,11 @@ export function customerReducer(
     }
 
     case CustomerActionTypes.CustomerSelected: {
-      let settings = state.companySettings;
-      if(action.payload.accountId !== state.selectedId){
-        //reset companySettings only when customer is changed
-        settings = <CompanySettings> { region: null };
-      }
       state = {
         ...state,
        loaded: true,
        selectedId: action.payload.accountId,
-       customer: action.payload,
-       companySettings: settings
+       customer: action.payload
       };
       break;
     }
