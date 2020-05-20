@@ -2,6 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page"
+import { browser } from "protractor";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();

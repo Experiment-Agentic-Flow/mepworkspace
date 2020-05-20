@@ -1,6 +1,7 @@
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
-import { EstimateItem as EstimateItem} from "../../components/estimate/spreadsheet/data/EstimateItem";
-
+import { EstimateItem } from "../../components/estimate/spreadsheet/data/EstimateItem";
+import { CostItem } from "../../components/estimate/spreadsheet/data/CostItem";
+import { Undefined } from "../../components/estimate/spreadsheet/util/undefined";
 
 // this is just a utility class with static methods.  Ideally this will move to to twine-persist
 export class TakeoffServiceEstimateItem {
@@ -40,6 +41,20 @@ export class TakeoffServiceEstimateItem {
             let json = JSON.parse(payload);
            
             estimateItem.fromDto(json);
+            
+            // TODO: remove at some point
+            // we were saving data that was not fully-formed, fix it up
+            EstimateItem.initializeCalculationValues(estimateItem);
+            estimateItem.totalUnitCost = 0;
+            estimateItem.total = 0;
+            if (estimateItem.costs) {
+                Object.keys(estimateItem.costs).forEach(costTypeCode => {
+                    let cost = estimateItem.costs[costTypeCode];
+                    CostItem.initializeCalculationValues(cost);
+                    estimateItem.totalUnitCost += Undefined.toZero(cost.unitCostAdjusted);
+                    estimateItem.total += Undefined.toZero(cost.totalAdjusted);                              
+                });
+            }            
         }
     }
 }

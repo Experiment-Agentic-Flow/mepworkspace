@@ -119,7 +119,6 @@ export * from './lib/common/ui-commands/services/CommandRouter';
 export * from './lib/services/costlibrarywithcostcenter-resolve.service';
 export * from './lib/services/userappdata-resolve.service';
 export * from './lib/common/breadcrumb/BreadcrumbComponent';
-export * from './lib/common/bscomponent-combobox/bscomponent-combobox.component';
 export * from './lib/components/cost-types/cost-type-row/cost-type-row.component';
 export * from './lib/components/cost-types/cost-type-row/cost-type-templates';
 export * from './lib/components/cost-types/cost-type-row/editing-cost-type-row';

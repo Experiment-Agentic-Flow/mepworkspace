@@ -10,6 +10,7 @@ import { WBSGlobals } from "../../globals/wbs-global";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/navigation-helper.util";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
+import { isNumber } from "util";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
@@ -30,10 +31,10 @@ export class EstimateGridPage {
   availableViewsComboboxList = element(by.id("allDetailsViewComboboxList"));
   availableViewsCount = element(by.id("available-views"));
   twineViewsSectionHeader = element(by.css("div[id='system-views'] span"));
-  twineViewsOptions = element.all(by.css("div[id='views-dropdown-list'] a"));
+  twineViewsOptions = element.all(by.css("div[id='TrimbleSupplied-list'] a span"));
   systemViewsSection = element(by.id("views-dropdown-list"));
   systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
-  expandCollapseIconTwineViews = element(by.id("unit-expand-collapse-icon"));
+  expandCollapseIconTwineViews = element(by.id("TrimbleSupplied-expand-collapse-icon"));
   gridColumnHeaders = element.all(by.xpath("//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate']"));
   itemDescriptionColHeader = element(by.id("headerItemDescription"));
   itemDesSortIndicator = element(by.css("div[id='headerItemDescription'] span"))
@@ -88,6 +89,18 @@ export class EstimateGridPage {
   sortColumnZToA = element(by.xpath("//div[contains(text(),'Sort Column Z-A')]"));
   verticalCue = element.all(by.css("div[class='col-auto h-100 align-items-center']"));
   noWBSAvailable = element(by.xpath("//span[contains(text(),'No WBS available')]"));
+  laborConversionCells = element.all(by.id("cellcostItemsByCode.Labor.conversion"));
+  subcontractorConversionCells = element.all(by.css("div[id='cellcostItemsByCode.Subcontractor.conversion'] div"));
+  materialConversionCells = element.all(by.id("cellcostItemsByCode.Material.conversion"));
+  equipmentConversionCells = element.all(by.id("cellcostItemsByCode.Equipment.conversion"));
+  laborRateCells = element.all(by.id("cellcostItemsByCode.Labor.rate"));
+  materialRateCells = element.all(by.id("cellcostItemsByCode.Material.rate"));
+  equipmentRateCells = element.all(by.id("cellcostItemsByCode.Equipment.rate"));
+  laborUnitCostCells = element.all(by.id("cellcostItemsByCode.Labor.unitCost"));
+  subcontractorUnitCostCells = element.all(by.id("cellcostItemsByCode.Subcontractor.unitCost"));
+  materialUnitCostCells = element.all(by.id("cellcostItemsByCode.Material.unitCost"));
+  equipmentUnitCostCells = element.all(by.id("cellcostItemsByCode.Equipment.unitCost"));
+  // laborUnitCostCells = element.all(by.css("div[id='cellcostItemsByCode.Labor.unitCost'] div"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -159,7 +172,7 @@ export class EstimateGridPage {
   public async expandTwineViews() {
     const result = await this.expandCollapseIconTwineViews.getAttribute("class");
 
-    if (result === "ticons ticons-chevron_right") {
+    if (result === "vm-icon ticons ticons-chevron_right") {
       await this.expandCollapseIconTwineViews.click();
     }
   };
@@ -167,7 +180,7 @@ export class EstimateGridPage {
   public async collapseTwineViews() {
     const result = await this.expandCollapseIconTwineViews.getAttribute("class");
 
-    if (result === "ticons ticons-chevron_down") {
+    if (result === "vm-icon ticons ticons-chevron_down") {
       await this.expandCollapseIconTwineViews.click();
     }
   };
@@ -197,7 +210,7 @@ export class EstimateGridPage {
   };
 
   public async scrollRight() {
-    const latestColumnHeader = element.all(by.xpath("//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']")) .last();
+    const latestColumnHeader = element.all(by.xpath("//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']")).last();
     return await browser.executeScript("return arguments[0].offsetLeft;", latestColumnHeader.getWebElement()).then((offset) => {
       browser.executeScript("arguments[0].scrollLeft = arguments[1];", element(by.css("div[wj-part='root']")).getWebElement(), offset);
     });
@@ -891,6 +904,14 @@ export class EstimateGridPage {
 
   public async clickAddButtonAddEstimateItemDialog() {
     await this.addButtonAddEstItemDialog.click();
+    await browser.sleep(2000);
+  };
+
+  public async selectAllItemFromTheMiddlePaneAndClickAddButton() {
+    await this.getClItemsCountFromTheMiddlePane();
+    await this.multiSelectContiguousCLItemsFromTheMiddlePane(0, EstimateGridGlobals.clItemRowCountMiddlePane - 1);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await this.clickAddButtonAddEstimateItemDialog();
   };
 
   public async getItemDescriptionFromTakeoffPane(indexNumber: number): Promise<string> {
@@ -907,9 +928,212 @@ export class EstimateGridPage {
     await this.itemDescriptionEstGrid.each(async (item) => {
       await browser.actions().mouseMove(item);
       const text = await item.getText();
-      await EstimateGridGlobals.listOfItemDescriptionEstGrid.push(text)
+      if ((text !== '') && (text !== 'Totals for this View')) {
+        await EstimateGridGlobals.listOfItemDescriptionEstGrid.push(text);
+      }
     });
     return await EstimateGridGlobals.listOfItemDescriptionEstGrid;
+  };
+
+  public async getLaborConversionValues(): Promise<number[]> {
+    EstimateGridGlobals.laborConversion = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.laborConversionCells.get(i).getText();
+      await EstimateGridGlobals.laborConversion.push(text);
+    }
+    return await EstimateGridGlobals.laborConversion;
+  };
+
+  public async getLaborRateValues(): Promise<number[]> {    
+    EstimateGridGlobals.laborRate = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.laborRateCells.get(i).getText();
+      if (text.includes('$')) {
+        const rate = await text.replace('$', "");
+        await EstimateGridGlobals.laborRate.push(rate);
+      }
+      else {
+        await EstimateGridGlobals.laborRate.push(text);
+      }
+    }
+    return await EstimateGridGlobals.laborRate;
+  };
+
+  public async getLaborUnitCostValues(): Promise<number[]> {    
+    EstimateGridGlobals.laborUnitCost = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.laborUnitCostCells.get(i).getText();
+      if (text.includes('$')) {
+        const unitCost = await text.replace('$', "");
+        await EstimateGridGlobals.laborUnitCost.push(unitCost);
+      }
+      else {
+        await EstimateGridGlobals.laborUnitCost.push(text);
+      }
+    }
+    return await EstimateGridGlobals.laborUnitCost;
+  };
+
+  public async getSubcontractorConversionValues(): Promise<number[]> {
+    EstimateGridGlobals.subcontractorConversion = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.subcontractorConversionCells.get(i).getText();
+      await EstimateGridGlobals.subcontractorConversion.push(text);
+    }
+    return await EstimateGridGlobals.subcontractorConversion;
+  };
+
+  public async getSubcontractorUnitCostValues(): Promise<number[]> {    
+    EstimateGridGlobals.subcontractorUnitCost = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.subcontractorUnitCostCells.get(i).getText();
+      if (text.includes('$')) {
+        const unitCost = await text.replace('$', "");
+        await EstimateGridGlobals.subcontractorUnitCost.push(unitCost);
+      }
+      else {
+        await EstimateGridGlobals.subcontractorUnitCost.push(text);
+      }
+    }
+    return await EstimateGridGlobals.subcontractorUnitCost;
+  };
+
+  public async getMaterialUnitCostValues(): Promise<number[]> {    
+    EstimateGridGlobals.materialUnitCost = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.materialUnitCostCells.get(i).getText();
+      if (text.includes('$')) {
+        const unitCost = await text.replace('$', "");
+        await EstimateGridGlobals.materialUnitCost.push(unitCost);
+      }
+      else {
+        await EstimateGridGlobals.materialUnitCost.push(text);
+      }
+    }
+    return await EstimateGridGlobals.materialUnitCost;
+  };
+
+  public async getMaterialConversionValues(): Promise<number[]> {
+    EstimateGridGlobals.materialConversion = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.materialConversionCells.get(i).getText();
+      await EstimateGridGlobals.materialConversion.push(text);
+    }
+    return await EstimateGridGlobals.materialConversion;
+  };
+
+  public async getMaterialRateValues(): Promise<number[]> {    
+    EstimateGridGlobals.materialRate = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.materialRateCells.get(i).getText();
+      if (text.includes('$')) {
+        const rate = await text.replace('$', "");
+        await EstimateGridGlobals.materialRate.push(rate);
+      }
+      else {
+        await EstimateGridGlobals.materialRate.push(text);
+      }
+    }
+    return await EstimateGridGlobals.materialRate;
+  };
+
+  public async getEquipmentConversionValues(): Promise<number[]> {
+    EstimateGridGlobals.equipmentConversion = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.equipmentConversionCells.get(i).getText();
+      await EstimateGridGlobals.equipmentConversion.push(text);
+    }
+    return await EstimateGridGlobals.equipmentConversion;
+  };
+
+  public async getEquipmentUnitCostValues(): Promise<number[]> {    
+    EstimateGridGlobals.equipmentUnitCost = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.equipmentUnitCostCells.get(i).getText();
+      if (text.includes('$')) {
+        const unitCost = await text.replace('$', "");
+        await EstimateGridGlobals.equipmentUnitCost.push(unitCost);
+      }
+      else {
+        await EstimateGridGlobals.equipmentUnitCost.push(text);
+      }
+    }
+    return await EstimateGridGlobals.equipmentUnitCost;
+  };
+
+  public async getEquipmentRateValues(): Promise<number[]> {    
+    EstimateGridGlobals.equipmentRate = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      const text = await this.equipmentRateCells.get(i).getText();
+      if (text.includes('$')) {
+        const rate = await text.replace('$', "");
+        await EstimateGridGlobals.equipmentRate.push(rate);
+      }
+      else {
+        await EstimateGridGlobals.equipmentRate.push(text);
+      }
+    }
+    return await EstimateGridGlobals.equipmentRate;
+  };
+
+  public async getEstimateItemDetails(): Promise<number[]> {
+    EstimateGridGlobals.estimateGridItemDetails = await [];
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getLaborConversionValues();
+    await this.getLaborRateValues();
+    await this.getLaborUnitCostValues();
+    await this.scrollRight();
+    await this.getSubcontractorConversionValues();
+    await this.getSubcontractorUnitCostValues();
+    await this.getMaterialUnitCostValues();
+    await this.getMaterialConversionValues();
+    await this.getMaterialRateValues();
+    await this.scrollRight();
+    await this.getEquipmentConversionValues();
+    await this.getEquipmentUnitCostValues();
+    await this.getEquipmentRateValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.estimateGridItemDetails.push([
+        EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        EstimateGridGlobals.laborConversion[i],
+        EstimateGridGlobals.laborRate[i],
+        EstimateGridGlobals.laborUnitCost[i],
+        EstimateGridGlobals.subcontractorConversion[i],
+        EstimateGridGlobals.subcontractorUnitCost[i],
+        EstimateGridGlobals.materialUnitCost[i],
+        EstimateGridGlobals.materialConversion[i],
+        EstimateGridGlobals.materialRate[i],
+        EstimateGridGlobals.equipmentConversion[i],
+        EstimateGridGlobals.equipmentUnitCost[i],
+        EstimateGridGlobals.equipmentRate[i]
+      ]);
+    };
+    
+    await console.log(EstimateGridGlobals.estimateGridItemDetails);
+    return await EstimateGridGlobals.estimateGridItemDetails;
+  };
+
+  public async extractLaborItemsFromTakeoffItems() {
+    EstimateGridGlobals.extractedLaborItems = await [];
+    for (let i = 0; i < EstimateGridGlobals.estimateGridItemDetails.length; i++) {
+      if (Number(EstimateGridGlobals.estimateGridItemDetails[i][1]) || (Number(EstimateGridGlobals.estimateGridItemDetails[i][2]) || Number(EstimateGridGlobals.estimateGridItemDetails[i][3]) !== 0)) {
+        await EstimateGridGlobals.extractedLaborItems.push(EstimateGridGlobals.estimateGridItemDetails[i][0]);
+      }
+    }
+    await console.log(EstimateGridGlobals.extractedLaborItems);
+    return await EstimateGridGlobals.extractedLaborItems;
+  };
+
+  public async extractItemsFromTakeoffItems() {
+    EstimateGridGlobals.extractedLaborItems = await [];
+    for (let i = 0; i < EstimateGridGlobals.estimateGridItemDetails.length; i++) {
+      if (Number(EstimateGridGlobals.estimateGridItemDetails[i][1]) || (Number(EstimateGridGlobals.estimateGridItemDetails[i][2]) || Number(EstimateGridGlobals.estimateGridItemDetails[i][3]) !== 0)) {
+        await EstimateGridGlobals.extractedLaborItems.push(EstimateGridGlobals.estimateGridItemDetails[i][0]);
+      }
+    }
+    await console.log(EstimateGridGlobals.extractedLaborItems);
+    return await EstimateGridGlobals.extractedLaborItems;
   };
 
   public async addSampleCostLibraryItemsToEstimateGrid(indexNumber: number) {

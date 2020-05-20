@@ -126,7 +126,8 @@
       "priceUnit": "Price Unit",
       "pricedItems": "Priced Items",
       "labor": "Labor",
-      "total": "Total"
+      "total": "Total",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -557,6 +558,7 @@
     "validationMessage": "You need to select a region before starting!"
   },
   "itemManager": {
+    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -570,6 +572,8 @@
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
     "editTakeoffListName": "Edit Takeoff List Name",
+    "editName": "Edit Name",
+    "delete": "Delete",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
@@ -586,10 +590,12 @@
     "installType": "Install Type",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
+    "startTypingToFilter": "Start typing to filter",
     "createTakeoffList": "Create Takeoff List",
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
-    "takeoffLists": "Takeoff Lists"
+    "takeoffLists": "Takeoff Lists",
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name."
   },
   "sidebar": {
     "itemLibrary": "Item Library",

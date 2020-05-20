@@ -31,7 +31,7 @@ export class CloseoutDirectLaborPage {
 
     // Rate table dropdown fields
     averageCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Average crew rate"]'));
-    calculatedCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Calculated crew rate"]'));
+    calculatedCrewRateDropdown = element(by.css('.ng-option-label'));
     
     
     // Direct Labor Foreman text boxes

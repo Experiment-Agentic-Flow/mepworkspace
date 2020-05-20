@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { PartViewModel } from '../../models/item-manager.model';
+import { AreaType } from '../../models/area-type';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, combineLatest } from 'rxjs';
 import { TakeoffList } from '../../models/takeoff-list.model';
@@ -25,6 +26,7 @@ export class TakeoffListComponent implements OnInit {
 
     this.items = this.getItems();
     this.onReorder = this.onReorder.bind(this);
+    this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffList });
 
     this.selectedItemId$ = this.route.paramMap.pipe(
       map((paramMap) => paramMap.get('id'))
@@ -113,9 +115,9 @@ export class TakeoffListComponent implements OnInit {
       }
     ];
 
-    // for (let i = 4; i <= 60; i++) {
-    //   items.push(<any>{ id: i.toString(), material: 'Mat ' + i, name: i.toString() });
-    // }
+    for (let i = 4; i <= 60; i++) {
+      items.push(<any>{ id: i.toString(), material: 'Mat ' + i, name: i.toString() });
+    }
 
     return <PartViewModel[]>items;
   }

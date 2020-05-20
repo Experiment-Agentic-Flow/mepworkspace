@@ -11,7 +11,7 @@ interface HasQuantityEtc {
 }
 
 interface HasRecalcOnFieldChange {
-     recalcOnFieldChange: (fieldName: string, oldValue: any, newValue: any) => void;
+     recalcOnFieldChange: (fieldName: string, oldValue: any, newValue: any) => object;
 }
 
 interface HasCodeAndName {
