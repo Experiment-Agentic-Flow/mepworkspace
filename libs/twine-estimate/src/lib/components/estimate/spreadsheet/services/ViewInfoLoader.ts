@@ -70,12 +70,9 @@ export class ViewInfoLoader {
         // add in the twine views
         let names = this._defaultTwineViews.getViewNames();
         names.forEach(name => {
-            let found = this._userDefinedViews.firstOrDefault(vi => vi.name == name && vi.type == ViewInfoType.TrimbleSupplied);
-            if (!found) {
-                let vi = this._defaultTwineViews.getViewByName(name);
-                if (vi)
-                    list.push(vi);
-            }   
+            let vi = this._defaultTwineViews.getViewByName(name);
+            if (vi)
+                list.push(vi);
         });
 
         //  and then user's
@@ -102,19 +99,20 @@ export class ViewInfoLoader {
     }
 
     // TODO: this need to talk to the service
-    public updateViewInfo(viewInfo: ViewInfo) {
+    public updateViewInfo(viewInfo: ViewInfo, patch?: object) {
 
         // TODO: this is all temp code
 
 
-        let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
-        if (found) {
-            this._userDefinedViews.remove(found);
+        // TODO: Revisit
+        if (patch) {
+            if (patch['name']) {
+                viewInfo.name = patch['name'];
+            }
+            // TODO: Type
         }
 
-        // TEMP: update is add if not found
-        this._userDefinedViews.push(viewInfo);
-
+        // TODO: Callback for caller
         this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
 
