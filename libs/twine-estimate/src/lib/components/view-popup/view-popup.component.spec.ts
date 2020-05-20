@@ -62,6 +62,7 @@ describe(ViewPopupComponent.name, () => {
     component.delete = component.name.value = "delete";
     fixture.detectChanges();
     expect(component.okDisabled).toBeFalsy();
+    expect(component.inputLabel).toBe('');
   });
 
   it('validateNameKey', () => {
