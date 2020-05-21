@@ -194,11 +194,11 @@
     "elementselector-e2e": {
       "tags": []
     },
-    "share-content-search-data-access": {
-      "tags": ["scope:share", "type:data-access"]
+    "shared-content-search-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     },
-    "share-content-search-feature": {
-      "tags": ["scope:share", "type:feature"]
+    "shared-content-search-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }

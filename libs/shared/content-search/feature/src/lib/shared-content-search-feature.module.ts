@@ -6,4 +6,4 @@ import { CommonModule } from '@angular/common';
     CommonModule
   ]
 })
-export class ShareContentSearchFeatureModule {}
+export class SharedContentSearchFeatureModule {}
