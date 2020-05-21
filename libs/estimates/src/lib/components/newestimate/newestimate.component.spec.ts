@@ -10,8 +10,9 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade, AuthFacade, PersistConfigService, CustomerFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 
 describe('NewestimateComponent', () => {
@@ -56,8 +57,8 @@ describe('NewestimateComponent', () => {
       langChanges$: of()
     }
 
-    const customerFacadeStub = {
-     companySettings$: of(<any>{ region: 'US' })
+    const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
+      companySettings$: of(<any>{ region: 'US' })
     }
 
     TestBed.configureTestingModule({
@@ -72,7 +73,7 @@ describe('NewestimateComponent', () => {
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub}
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade}
       ]
     }).compileComponents();
   }));
