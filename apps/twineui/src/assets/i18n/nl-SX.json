@@ -257,7 +257,8 @@
     "unitAliasAlreadyExistsinUnit": "Eenheid is al gedefinieerd als een alias voor eenheid {{assetType}}",
     "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
     "noMatchesFound": "Geen overeenkomsten gevonden",
-    "estimateAlreadyExists": "nl - Duplicate Estimate names not permitted"
+    "estimateAlreadyExists": "nl - Duplicate Estimate names not permitted",
+    "viewAlreadyExists": "nl - Duplicate View names not permitted"
   },
   "costLibrary": {
     "title": "Kostenbibliotheken",
@@ -394,6 +395,15 @@
       "insertColumns": {
         "title": "nl - Select Fields to Insert",
         "searchTextPlaceholder": "nl - search or explore available fields"
+      },
+      "groupSort": {
+        "manageGroup": "nl - Manage Group/Sort",
+        "sortPanelTitle": "nl - Manage Grouping/Sorting",
+        "addGroupSort": "nl - Add Group/Sort",
+        "noSortApplied": "nl - No Sort/Group Applied",
+        "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+        "placeholderToSelectWbs": "nl - Select a WBS field to sort on...",
+        "groupBy": "nl - Group By"  
       }
     },
     "title": "nl - Estimates",
@@ -420,8 +430,8 @@
         "labor":"nl - Labor",
         "materials":"nl - Materials",
         "equipment":"nl - Equipment",
-        "subcontractor":"nl - Subcontrator",
-        "incompleteTakeoff":"nl - Incompolete Takeoff",
+        "subcontractor":"nl - Subcontractor",
+        "incompleteTakeoff":"nl - Incomplete Takeoff",
         "unitPrices":"nl - Unit Prices"
       },
      
@@ -512,17 +522,29 @@
       "sortColumnZA":"nl - Sort Column Z-A"
     },
     "viewManager": {
-      "twineViews": "TWINE Views",
+      "totalViews": "nl - Total Views",
+      "twineViews": "nl - TWINE Views",
       "userDefinedViews": "nl - User-Defined Views",
       "edited": "nl - EDITED",
       "manageCurrentView": "nl - Manage Current View",
       "search": "nl - Search for view...",
       "save": "nl - Save",
       "saveAs": "nl - Save As",
-      "default": "nl - Save As Default View",
+      "default": "nl - Set As Default View",
       "rename": "nl - Change View Name",
       "duplicate": "nl - Duplicate View",
       "delete": "nl - Delete View"
+    },
+    "viewPopup": {
+      "titleRename": "nl - Change Current View Name",
+      "titleSaveAs": "nl - Save Current View As",
+      "viewName": "nl - View Name",
+      "viewType": "nl - View Type",
+      "titleDuplicate": "nl - Duplicate Current View",
+      "duplicate": "nl - Duplicate",
+      "titleDelete": "nl - Confirm Delete Current View",
+      "deleteP1": "nl - Are you sure you want to delete the current view \"{{name}}\"?",
+      "deleteP2": "nl - Type \"{{text}}\" and click OK to confirm."
     }
   }
 }

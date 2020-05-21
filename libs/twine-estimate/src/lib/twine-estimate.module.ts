@@ -30,6 +30,9 @@ import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.g
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 import { SearchPipe } from './components/estimate/pipes/search.pipe';
 import { ViewManagerComponent } from './components/view-manager/view-manager.component';
+import { ViewPopupComponent } from './components/view-popup/view-popup.component';
+import { GroupSortPanelComponent } from './components/estimate/group-sort/group-sort-panel/group-sort-panel.component';
+import { GroupSortRowComponent } from './components/estimate/group-sort/group-sort-row/group-sort-row.component';
 
 const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
@@ -69,7 +72,10 @@ export const estimatingRoutes: Route[] = [
     InsertColumnComponent,
     FieldListComponent,
     SearchPipe,
-    ViewManagerComponent
+    ViewManagerComponent,
+    GroupSortPanelComponent,
+    GroupSortRowComponent,
+    ViewPopupComponent
     // SpreadsheetComponent
   ]
 })

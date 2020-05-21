@@ -106,9 +106,16 @@
       "warning": "Warnung"
     },
     "grouping": {
-      "addGrouping": "Gruppierung hinzufügen ...",
+      "addGrouping": "[Gruppierung hinzufügen ...]",
       "clear": "Löschen",
-      "cleargroupingQuote": "Clear quote grouping"
+      "cleargroupingQuote": "Clear quote grouping",
+      "drawing": "[Zeichnung]",
+      "system": "[System]",
+      "itemType":"[Artikel Art]",
+      "manufacturer": "[Hersteller]",
+      "vendor": "[Verkäufer]",
+      "quote": "[Zitat]",
+      "material": "[Material]"
     },
     "grid": {
       "search": "Suche...",
@@ -206,6 +213,8 @@
     "picklistManagement": "Artikelverwaltung",
     "termsOfService": "Nutzungsbedingungen",
     "signOut": "Ausloggen",
+    "signOutConfirm": "[Sind Sie sicher, dass Sie sich abmelden möchten?]",
+    "signOutCancel": "[Stornieren]",
     "amp": "Kontoverwaltung",
     "contractManagement": "Contract Management",
     "itemManager": "Item Manager"
@@ -238,9 +247,9 @@
     "removeSystemQuestion": "Möchten Sie dieses System wirklich löschen?",
     "saveChanges": "Änderungen speichern",
     "itemLists": "Artikellisten",
-    "scheduleItemTitle":"Assign your schedule to a system",
-    "scheduleItemNote":"These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
-    "dragItemInfo":"Click or drag here to assign to this system",
+    "scheduleItemTitle": "Assign your schedule to a system",
+    "scheduleItemNote": "These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo": "Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
@@ -406,6 +415,7 @@
     "enterSystem": "Select Item",
     "enterItem": "Artikel eingeben",
     "searchAndCreateItem": "Artikel suchen und erstellen",
+    "notFoundText": "[Keine elemente gefunden]",
     "select": "Wählen...",
     "search": "Suchen",
     "grid": {
@@ -476,7 +486,12 @@
       "arrow": "Pfeil",
       "note": "Hinweis",
       "highlighter": "Textmarker",
-      "currentDrawing": "Current Drawing"
+      "currentDrawing": "[Aktuelle Zeichnung]",
+      "pan": "[Panoramieren]",
+      "zoomIn": "[Hineinzoomen]",
+      "zoomOut": "[Rauszoomen]",
+      "rotateLeft": "[Nach links drehen]",
+      "rotateRight": "[Drehe nach rechts]"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Laden Sie Ihre Zeichnungen hoch",
@@ -501,7 +516,8 @@
       "unitOfMeasurement": "Maßeinheit",
       "meters": "Meter",
       "feet": "Füße",
-      "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen."
+      "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
+      "noScale": "[Keine Treppe]"
     }
   },
   "breakdownFactoring": {
@@ -608,8 +624,8 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1" : "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
-    "trialExpiredLn2" : "You may need to disable pop-up blocker to see the request new license tab."
+    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -618,5 +634,12 @@
   },
   "calendar": {
     "today": "Today"
+  },
+  "canvas": {
+    "endRun": "[Lauf beenden]",
+    "cancelRun": "[Lauf abbrechen]",
+    "perimeter": "[Umfang]",
+    "area": "[Bereich]",
+    "stickyNoteText": "[Geben Sie Ihre Notiz ein]"
   }
 }

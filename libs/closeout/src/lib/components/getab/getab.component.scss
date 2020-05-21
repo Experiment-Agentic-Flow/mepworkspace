@@ -94,3 +94,11 @@ margin-left: 24px;
 :host ::ng-deep  #gridGeneralExpense .dx-highlight-outline::after {  
   border-color: transparent;  
 }
+
+// Addded during HON-3551, leaving here in case we need to do col header wrapping based on language
+// To use: add these to the dxtemplate div for 'overheadHeader'
+// class="wrapColHeader" [attr.lang]="languageCode" 
+// Also: reduce width of french lang column value to force wrapping
+// :host ::ng-deep .wrapColHeader:lang(fr) {
+//   white-space: normal;
+// }
