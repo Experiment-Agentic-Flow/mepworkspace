@@ -42,16 +42,5 @@ export class GroupSortPanelComponent implements OnInit {
 
     let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
     this.allSortInfo = [...this.allSortInfo, sortInfoRow];
-
-    setTimeout(() => {
-      if (sortInfoRow.bsComboBox) {
-        sortInfoRow.bsComboBox.focused = true;
-      }
-
-      let divSortGroupRow = sortInfoRow.divSortGroupRow;
-      if (divSortGroupRow) {
-        divSortGroupRow.scrollIntoView();
-      }
-    }, 0);
   }
 }

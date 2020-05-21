@@ -28,11 +28,6 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  @ViewChild('fieldBsCombo', { static: false })
-  set setTextUnit(value: BsComboBoxComponent) {
-    this.sortRow.bsComboBox = value;
-  }
-
   @Input() isNewSortRow : boolean = false;
   @Input() isExpandedRow : boolean = false;
 
