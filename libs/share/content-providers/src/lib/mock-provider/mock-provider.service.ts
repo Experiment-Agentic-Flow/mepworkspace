@@ -9,7 +9,7 @@ export class MockProviderService {
 
   searchProducts(keyWord?: string): Observable<MockProductData[]> {
     const filteredProducts = mockProductData.filter(p => !keyWord || p.description.includes(keyWord));
-    return of (filteredProducts);
+    return of(filteredProducts);
   }
 
   getManufacturers(): Observable<MockManufacturerData[]> {
