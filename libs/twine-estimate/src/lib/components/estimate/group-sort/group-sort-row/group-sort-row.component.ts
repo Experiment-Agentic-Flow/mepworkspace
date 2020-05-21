@@ -8,6 +8,10 @@ import { ViewState } from '../../spreadsheet/view/ViewState';
 import { InsertColumnManager } from '../../insert-column/insert-column.component';
 import { id } from '../../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import { Guid } from 'guid-typescript';
+import { ViewSortInfo } from '../../spreadsheet/view/ViewInfo';
+import { EditingViewSortInfo } from './Edit-ViewSortInfoModel';
+import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
+import { select } from '@ngrx/store';
 
 @Component({
   selector: 'hcworkspace-group-sort-row',
@@ -19,12 +23,13 @@ export class GroupSortRowComponent implements OnInit {
   @Input() isExpandedRow: boolean = false;
   @Output() close = new EventEmitter();
 
-  
   public fieldListComponent: FieldListComponent[] = [];
   public sortData: SortData[] = [];
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedIds: string[];
+  sorts: ViewSortInfo[];
+  selectedFieldData: string;
 
   constructor(public viewStatePreMep: ViewState) {}
 
@@ -33,14 +38,11 @@ export class GroupSortRowComponent implements OnInit {
   }
 
   init(sortInfoManager: InsertColumnManager) {
-    sortInfoManager.displayCategories.splice(1).forEach(item => 
-      {
-        debugger;
-        //let members=[];
-        //item.members.forEach(item=>{ members.push({name:item.fieldDisplayName, id : Guid.create().toString()})});
-        // if(item.categoryName !== emptyString)
-          this.sortData.push(new SortData(item.categoryName,item.iconName,item.members,item.memberNameProperty,item.memberKeyProperty)  )
-      });
+    sortInfoManager.displayCategories.forEach(item => {
+      this.sortData.push(
+        new SortData(item.categoryName, item.iconName, item.members, item.memberNameProperty, item.memberKeyProperty)
+      );
+    });
   }
 
   toggleExpandSort() {
@@ -53,35 +55,29 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  load() {
-    this.fieldListComponent = [...this.fieldListComponent];
-  }
-
   onClose() {
     this.close.emit();
   }
 
   onSelectedFieldIds(selectedIds: string[]) {
-    this.selectedIds = selectedIds || [];
-
-    // if (this.fieldSelectionMode == FieldInfoSelectionMode.Single) {
-    //   this.onInsertColumn();
-    // }
-    debugger;
-   selectedIds.forEach(x => console.log(x));
+    let editSortInfo = new EditingViewSortInfo();
+    editSortInfo.isRowSelected = true;
+    this.sortData.forEach(items =>
+      items.members.forEach(item => {
+        if (item.fieldName == selectedIds[0]) this.selectedFieldData = item.fieldDisplayName;
+      })
+    );
+    //editSortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedIds[0], fieldInfo.fieldDisplayName, fieldInfo.dataType, GroupMode.None)
   }
 
   get sortDataModel(): SortData[] {
     debugger;
-    if(this.sortData){
-    return this.sortData;
-    }
-    else{
+    if (this.sortData) {
+      return this.sortData;
+    } else {
       return [];
-      
     }
   }
-
 
   get disabledMembers(): string[] {
     debugger;
@@ -96,25 +92,18 @@ export class GroupSortRowComponent implements OnInit {
   }
 }
 
-// export class SortInfoManager {
-//   displayCategories: DisplayCategory[] = [];
-//   disabledMembers: string[] = [];
-//   insertedCallback: (selected: any[]) => void;
-// }
-
 export class SortData {
-
   public name: string;
   public id: string;
-  constructor(public categoryName: string,
-  
-     public iconName: string, 
-     public members?: any[], 
-     public memberNameProperty?: string,
-     public memberKeyProperty?: string) 
-      {
-        this.id = Guid.create().toString();
-        this.name = categoryName;
-
+  constructor(
+    public categoryName: string,
+    public iconName: string,
+    public members?: any[],
+    public memberNameProperty?: string,
+    public memberKeyProperty?: string
+  ) 
+  {
+    this.id = Guid.create().toString();
+    this.name = categoryName;
   }
 }
