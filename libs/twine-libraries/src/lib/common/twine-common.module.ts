@@ -15,6 +15,7 @@ import { AutoCompleteComponent } from './AutoCompleteComponent';
 import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsComboBoxComponent } from './BsComboBoxComponent';
+import { BsHierarchicalComboBoxComponent } from './BsHierarchicalComboBoxComponent';
 import { BsCheckBoxComboBoxComponent } from './BsCheckBoxComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
@@ -81,6 +82,7 @@ import { NonDeletedPipe } from './pipes/pipe';
     BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
+    BsHierarchicalComboBoxComponent,
     AutoCompleteComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
@@ -138,6 +140,7 @@ import { NonDeletedPipe } from './pipes/pipe';
     BreadcrumbComponent,
     AutoCompleteComponent,
     BsComboBoxComponent,
+    BsHierarchicalComboBoxComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
     BsSimpleModalComponent,
