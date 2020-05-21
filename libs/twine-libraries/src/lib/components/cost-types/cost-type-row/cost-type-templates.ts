@@ -348,10 +348,11 @@ export class CostTypeTemplates {
   }
 
   static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
-    const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified", /* for now: */ "conversionFlags" ];
+    //const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified", /* for now: */ "conversionFlags" ];
 
     for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
       const costTypeTemplate = CostTypeTemplates.templates[index];
+      /*
       let match = true;
       Object.keys(costTypeTemplate).forEach(key => {
         if (!dontMatch.includes(key)) {
@@ -364,7 +365,8 @@ export class CostTypeTemplates {
           }
         }
       });
-
+      */
+      let match = costTypeTemplate.iconName == costType.iconName;
       if (match) {
         return costTypeTemplate;
       }
