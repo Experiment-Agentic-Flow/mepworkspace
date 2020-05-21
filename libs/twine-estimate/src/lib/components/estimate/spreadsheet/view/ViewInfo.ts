@@ -419,6 +419,10 @@ export enum ViewInfoType {
 
 // something like a WinEst filter
 export class ViewInfo {
+    static constraints = {
+        name: { minLength: 1, maxLength: 100 }
+    };
+
     id: string;
 
     name: string;
