@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { TwineCommonModule, CostLibraryWithCostCenterResolverService, UserAppDataResolverService } from '@hcworkspace/twine-libraries'
+import { TwineCommonModule, CostLibraryWithCostCenterResolverService, UserAppDataResolverService, TwineLibrariesModule } from '@hcworkspace/twine-libraries'
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
@@ -57,8 +57,9 @@ export const estimatingRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,
-    WjInputModule
-  ],
+    WjInputModule,
+    TwineLibrariesModule
+    ],
   declarations: [
     EstimatesComponent,
     EstimateComponent,
