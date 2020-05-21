@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
+import { Key } from '@grapecity/wijmo';
 import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
 import { EstimateView } from "../../models/estimate-model";
@@ -148,5 +149,9 @@ export class ViewPopupComponent {
     if (changed && !this.name.hasError) {
       this.onOk();
     }
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode == Key.Escape) this.onCancel();
   }
 }
