@@ -4,6 +4,6 @@ import { FilterSelection } from './filter-selection';
 
 export interface ContentSearchAdapter {
   runSearchQuery(searchTerm: string, filterSelection: FilterSelection[]): Observable<any[]>;
-  
+
   loadSearchFilters(): Observable<ContentSearchFilter[]>;
 }

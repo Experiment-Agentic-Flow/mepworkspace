@@ -7,7 +7,7 @@ export interface ContentSearchFilter {
   filterHeading: string; // Name that will be displayed for the filter.
   filterField?: string; // Corresponsing field that will be queried in the provider api
   filterValue?: string; // Value of filtering field.
-  
+
   hasChildren?: boolean; // Flag to specify if this filter has further child filters.
   children?: ContentSearchFilter[]; // Child filters
   fetchChildren?: () => Observable<ContentSearchFilter[]>; // Function to load the child filters.
