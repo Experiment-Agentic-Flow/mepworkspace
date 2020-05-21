@@ -9,7 +9,6 @@ import { InsertColumnManager } from '../../insert-column/insert-column.component
 import { id } from '../../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import { Guid } from 'guid-typescript';
 import { ViewSortInfo } from '../../spreadsheet/view/ViewInfo';
-import { EditingViewSortInfo } from './Edit-ViewSortInfoModel';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { select } from '@ngrx/store';
 import { EditingViewSortInfo } from '../editing-group-sort-model';
@@ -20,8 +19,6 @@ import { EditingViewSortInfo } from '../editing-group-sort-model';
   styleUrls: ['./group-sort-row.component.scss']
 })
 export class GroupSortRowComponent implements OnInit {
-  @Input() isNewSortRow: boolean = false;
-  @Input() isExpandedRow: boolean = false;
   @Output() close = new EventEmitter();
 
   @Input('viewSortInfo') set setViewSortInfo(value: EditingViewSortInfo) {
