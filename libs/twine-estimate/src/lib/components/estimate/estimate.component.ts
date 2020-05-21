@@ -62,7 +62,6 @@ import { ViewPopupComponent } from '../view-popup/view-popup.component';
 export class EstimateComponent implements OnInit, OnDestroy {
   public estimate: Estimate;
   private unsubscribe = new Subject<void>();
-  private viewIdSep = ".";
   public transition: Transition;
 
   estimateViews: EstimateView[] = [];
@@ -149,17 +148,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     // temp code - load all the twine views for the combobox
     viewInfos.forEach(vi => {
-      let viewId = this.viewIdSep + vi.name;
-      if (vi.type) {
-        viewId = vi.type.toString() + this.viewIdSep + vi.name;
-      }
-
-      let estimateview = new EstimateView(viewId, vi.name);
+      let estimateview = new EstimateView(vi.type, vi.name);
       // TODO: Pick takeoff view if user doesn't have default one
       if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
         // Reset viewId since the old one may have localized name
-        viewId = vi.type.toString() + this.viewIdSep + 'Takeoff';
-        estimateview.viewId = this.selectedEstimateView = viewId;
+        this.selectedEstimateView = EstimateView.makeViewId(vi.type, 'Takeoff');
       }
 
       this.estimateViews.push(estimateview);
@@ -422,17 +415,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
   }
 
-  changeView(value) {
+  changeView(value: string) {
     this.selectedEstimateView = value;
     if (value) {
       let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
-      let parts = view.viewId.split(this.viewIdSep);
-      let type: ViewInfoType = ViewInfoType.TrimbleSupplied;
-      if (parts.length > 1)
-        type = parts[0] as ViewInfoType;
-
-      this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, type);
-
+      this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
     }
 
     this.menuItems = this.getMenuItems();
@@ -895,44 +882,38 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }*/
 
   // View menu
+  get viewModalStyle(): { [key: string]: string } {
+    return { 'width': '464px', 'left': 'calc(50% - 232px)', 'height': '385px', 'top': 'calc(50% - 192px)' };
+  }
+
   // Input of menu cmd results to view-manager, which just add/delete/renames view but doesn't select current view if these ops need to.
   viewMenuResult: ViewOperationData;
 
-  // TODO: UTs
   // Handler for view menu cmds
   onViewMenu(op: string) {
     switch(op) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
-        this.viewPopup.init(op, this.getCurrentView(), this.estimateViews);
+        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.estimateViews);
         this.viewModal.show();
         break;
       case MoreKeys.Delete:
-        this.viewPopup.init(op, this.getCurrentView());
+        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo());
         this.viewModal.show();
         break;
       case ViewInfoKeys.Rename:
-        this.viewPopup.init(op, this.getCurrentView(), this.estimateViews);
+        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.estimateViews);
         this.viewModal.show();
         break;
       case ViewInfoKeys.Save:
-        const view = this.getCurrentView();
-        this.viewInfoLoader.updateViewInfo(view);
+        const view = this.viewStatePreMep.getViewInfo();
+        this.viewInfoLoader.updateViewInfo();
         view.changedByUser = false;
         break;
     }
   }
 
-  private getCurrentView(): ViewInfo {
-    const tokens = this.selectedEstimateView.split('.');
-    const type = tokens[0] === ViewInfoType.TrimbleSupplied ? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
-    return this.viewInfoLoader.getByNameAndType(tokens[1], type);
-  }
-
-  get viewModalStyle(): { [key: string]: string } {
-    return { 'width': '464px', 'left': 'calc(50% - 232px)', 'height': '385px', 'top': 'calc(50% - 192px)' };
-  }
-
+  // Tuple of operation and name; in the future, + type
   closeViewModal(data: [string, string]) {
     if (!data) {
       this.viewModal.hide();
@@ -946,7 +927,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     switch (op) {
       case MoreKeys.Delete:
-        this.viewInfoLoader.deleteViewInfo(this.getCurrentView());
+        this.viewInfoLoader.deleteViewInfo(this.viewStatePreMep.getViewInfo());
         // Assume success since facade can't tell failure
         ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
         this.estimateViews.remove(ev);
@@ -956,15 +937,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewMenuResult = vod;
 
         // Pick next current
-        ev = this.estimateViews.firstOrDefault(v => v.viewId.startsWith(ViewInfoType.User));
+        ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.User);
         if (!ev) {
-          ev = this.estimateViews.firstOrDefault(v => v.viewId.startsWith(ViewInfoType.TrimbleSupplied));
+          ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.TrimbleSupplied);
         }
         this.selectedEstimateView = ev.viewId;
         break;
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
-        view = this.getCurrentView();
+        view = this.viewStatePreMep.getViewInfo();
         const clone = new ViewInfo();
         Object.assign(clone, view);
         clone.name = data[1];
@@ -977,7 +958,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         
         this.viewInfoLoader.addViewInfo(clone);
 
-        ev = new EstimateView(clone.type.toString() + this.viewIdSep + clone.name, clone.name);
+        ev = new EstimateView(clone.type, clone.name);
         this.estimateViews.push(ev);
         this.viewMenuResult = new ViewOperationData(op);
         this.viewMenuResult.oldView = ev;
@@ -988,18 +969,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case ViewInfoKeys.Rename:
         // TODO: View type
-        view = this.getCurrentView();
+        view = this.viewStatePreMep.getViewInfo();
         const oldName = view.name;
-        // It updates the view's name
-        this.viewInfoLoader.updateViewInfo(view, {name: data[1]});
+        view.name = data[1];
+        this.viewInfoLoader.updateViewInfo();
 
         vod = new ViewOperationData(op);
         // Find and backup
-        ev = this.estimateViews.mustFind(e => e.viewId === ViewInfoType.User + this.viewIdSep + oldName);
-        vod.oldView = new EstimateView(ev.viewId, ev.viewName);
+        ev = this.estimateViews.mustFind(e => e.viewType === ViewInfoType.User && e.viewName === oldName);
+        vod.oldView = new EstimateView(ViewInfoType.User, ev.viewName);
         // Then update
         ev.viewName = view.name;
-        ev.viewId = ViewInfoType.User + this.viewIdSep + view.name;
         vod.newView = ev;
 
         this.viewMenuResult = vod;
