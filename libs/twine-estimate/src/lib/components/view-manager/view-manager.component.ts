@@ -8,7 +8,7 @@ import { Subject } from "rxjs";
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
 import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
-import { ViewOperationData } from "../../models/estimate-model";
+import { ViewOperationData, EstimateView } from "../../models/estimate-model";
 
 @Component({
   selector: 'view-manager',
@@ -143,7 +143,7 @@ export class ViewManagerComponent extends BaseDropdown {
       section.title = this.myTl('twineViews');
       this.viewSections.push(section);
 
-      const keyTakeoff = ViewInfoType.TrimbleSupplied + ".Takeoff";
+      const keyTakeoff = EstimateView.makeViewId(ViewInfoType.TrimbleSupplied, 'Takeoff');
       let itTakeoff = this.items.firstOrDefault(it => it.key === keyTakeoff);
       if (itTakeoff) {
         this.takeoffItem = itTakeoff;

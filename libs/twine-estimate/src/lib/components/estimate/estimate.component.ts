@@ -152,7 +152,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       // TODO: Pick takeoff view if user doesn't have default one
       if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
         // Reset viewId since the old one may have localized name
-        estimateview.viewId = this.selectedEstimateView = EstimateView.makeViewId(vi.type, 'Takeoff');
+        this.selectedEstimateView = EstimateView.makeViewId(vi.type, 'Takeoff');
       }
 
       this.estimateViews.push(estimateview);
@@ -937,9 +937,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewMenuResult = vod;
 
         // Pick next current
-        ev = this.estimateViews.firstOrDefault(v => v.viewId.startsWith(ViewInfoType.User));
+        ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.User);
         if (!ev) {
-          ev = this.estimateViews.firstOrDefault(v => v.viewId.startsWith(ViewInfoType.TrimbleSupplied));
+          ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.TrimbleSupplied);
         }
         this.selectedEstimateView = ev.viewId;
         break;
