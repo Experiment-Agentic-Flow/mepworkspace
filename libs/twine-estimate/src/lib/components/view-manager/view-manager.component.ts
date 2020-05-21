@@ -230,7 +230,7 @@ export class ViewManagerComponent extends BaseDropdown {
     // Reset
     this.viewSections.forEach(vs => vs.isExpanded = false);
     if (this.toggledSubMenu) {
-      $('#subMenu').toggle();
+      this.doToggleSubMenu();
       this.toggledSubMenu = false;
     }
 
@@ -292,7 +292,7 @@ export class ViewManagerComponent extends BaseDropdown {
   private toggledSubMenu = false;
 
   toggleSubMenu(e?: MouseEvent) {
-    $('#subMenu').toggle();
+    this.doToggleSubMenu();
     if (e) {
       e.stopPropagation();
       e.preventDefault();
@@ -301,17 +301,23 @@ export class ViewManagerComponent extends BaseDropdown {
     this.toggledSubMenu = !this.toggledSubMenu;
   }
 
-  toggleButtonFocusOut(event: FocusEvent) {
+  private doToggleSubMenu() {
+    $('#subMenu').toggle();
+  }
+
+  /*toggleButtonFocusOut(event: FocusEvent) {
     if (this.toggledSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
       $('#subMenu').toggle();
       this.toggledSubMenu = false;
     }
-  }
+  }*/
 
   subMenuClicked(key: string) {
-    $('#subMenu').toggle();
+    this.doToggleSubMenu();
     this.toggledSubMenu = false;
     this.onSubItem.emit(key);
+    // Also close main menu
+    $(`#${this.id}List`).dropdown('toggle');
   }
 
   private onViewManaged(value: ViewOperationData) {
