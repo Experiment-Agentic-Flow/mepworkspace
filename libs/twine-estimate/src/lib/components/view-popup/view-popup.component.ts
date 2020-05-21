@@ -133,7 +133,7 @@ export class ViewPopupComponent {
 
     this.name.value = this.name.value.trim();
 
-    if (this.views && this.name.dirty) {
+    if (this.views) {
       const ln = this.name.value.toLocaleLowerCase();
       const uviews = this.views.filter(uv => uv.viewType === ViewInfoType.User);
       if (uviews.any(uv => uv.viewName.toLocaleLowerCase() === ln)) {
