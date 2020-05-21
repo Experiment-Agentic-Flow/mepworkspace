@@ -7,10 +7,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
 
-import { ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
+import { ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
 import { ViewManagerComponent } from './view-manager.component';
-import { TextInputErrorComponent } from "../../../../../twine-libraries/src/lib/common/textinput/TextInputErrorComponent";
-import { ErrorMessagesComponent } from "../../../../../twine-libraries/src/lib/common/errormessages/ErrorMessagesComponent";
+import { MoreKeys } from '@hcworkspace/twine-libraries';
+import { EstimateView } from "../../models/estimate-model";
+import { ViewOperationData } from "../../models/estimate-model";
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
@@ -19,7 +20,7 @@ describe(ViewManagerComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, TranslocoLocaleModule.init(), TranslocoTestingModule],
-      declarations: [ ViewManagerComponent, TextInputErrorComponent, ErrorMessagesComponent ],
+      declarations: [ ViewManagerComponent ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
       ]
@@ -46,14 +47,30 @@ describe(ViewManagerComponent.name, () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  
-  it('Should expend the inner view drop down on down arrow', () => {
+
+  it('ngOnInit', () => {
     testNgOnChange();
     
     expect(component.visibleItems.length).toBe(2);
     expect(component.viewSections.length).toBe(1);
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.takeoffItem).toBeDefined();
+  });
+
+  it('Should focus properly', () => {
+    testNgOnChange();
+    component.onFocus();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
+
+    component.toggleExpandView(component.viewSections[0]);
+    expect(component.viewSections[0].isExpanded).toBeTruthy();
+
+    component.onFocus();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
+  });
+  
+  it('Should expend the inner view drop down on down arrow', () => {
+    testNgOnChange();
 
     let element = getSectionTitle();
     component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
@@ -81,11 +98,74 @@ describe(ViewManagerComponent.name, () => {
     helper.mustHaveIds(['edited']);
   });
 
-  function testNgOnChange() {
+  it('Should show sub-items properly for TWINE view', () => {
+    testNgOnChange();
+    component.selectedValue = component.itemsSource[0].viewId;
+    component.toggleSubMenu();
+
+    expect(component.visibleSubItems.length).toBe(2);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Default);
+    expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
+
+    component.edited = true;
+    expect(component.visibleSubItems.length).toBe(3);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.SaveAs);
+  });
+  
+  it('Should show sub-items properly for User view', () => {
+    const ev = new EstimateView(ViewInfoType.User + '.Copy of Takeoff', 'Copy of Takeoff');
+    testNgOnChange([ev]);
+    component.selectedValue = ev.viewId
+    component.toggleSubMenu();
+
+    expect(component.visibleSubItems.length).toBe(4);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Default);
+    expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.Rename);
+    expect(component.visibleSubItems[2].key).toBe(MoreKeys.Duplicate);
+    expect(component.visibleSubItems[3].key).toBe(MoreKeys.Delete);
+
+    component.edited = true;
+    expect(component.visibleSubItems.length).toBe(6);
+    expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Save);
+    expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.SaveAs);
+  });
+
+  it('set viewManaged', () => {
+    testNgOnChange();
+
+    let vod = new ViewOperationData(MoreKeys.Duplicate);
+    vod.oldView = new EstimateView(ViewInfoType.User + '.My Takeoff', 'My Takeoff');
+    component.viewManaged = vod;
+
+    expect(component.viewSections.length).toBe(2);
+    expect(component.viewSections[1].items.length).toBe(1);
+
+    vod.operation = MoreKeys.Delete;
+    component.viewManaged = vod;
+    expect(component.viewSections[1].items.length).toBe(0);
+
+    // Re-add
+    vod.operation = MoreKeys.Duplicate;
+    component.viewManaged = vod;
+
+    vod.operation = ViewInfoKeys.Rename;
+    vod.newView = new EstimateView(ViewInfoType.User + '.Her Takeoff', 'Her Takeoff');
+    component.viewManaged = vod;
+    expect(component.viewSections.length).toBe(2);
+  });
+
+  function testNgOnChange(extraItems?: any[]) {
     component.keyPath ="viewId";
     component.textPath ="viewName";
-    component.itemsSource = [{viewName: 'Takeoff', viewId: ViewInfoType.TrimbleSupplied + '.Takeoff'}, 
-      {viewName: 'All Details', viewId: ViewInfoType.TrimbleSupplied + '.All Details'}];
+    component.itemsSource = [
+      {viewName: 'Takeoff', viewId: ViewInfoType.TrimbleSupplied + '.Takeoff'}, 
+      {viewName: 'All Details', viewId: ViewInfoType.TrimbleSupplied + '.All Details'}
+    ];
+
+    if (extraItems) {
+      extraItems.forEach(ei => component.itemsSource.push(ei));
+    }
+
     component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
     fixture.detectChanges();
   }

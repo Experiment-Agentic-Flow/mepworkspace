@@ -75,5 +75,47 @@ describe('BreakglobalComponent', () => {
     expect(component.globalFactorsChanged.emit).toHaveBeenCalled();
    });
 
+   describe('determineColumnWidths()', () => {
+    it('should use the object for English as a default', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.globalBreakColumnWidths.en);
+    })
+
+    it('should use the object for French if French', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr-FR");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.globalBreakColumnWidths.fr);
+    })
+
+    it('should use the object for German if Swiss German', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("de-CH");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.globalBreakColumnWidths.de);
+    })
+
+    it('should set currentColumnWidths.initialHours to 1 if language is English', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("en");
+      component.globalBreakColumnWidths.en.initialHours = 1;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.globalBreakColumnWidths.en);
+      expect(component.currentColumnWidths.initialHours).toEqual(1);
+    })
+
+    it('should set currentColumnWidths.initialHours to 2 if language is French', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr");
+      component.globalBreakColumnWidths.fr.initialHours = 2;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.globalBreakColumnWidths.fr);
+      expect(component.currentColumnWidths.initialHours).toEqual(2);
+    })
+  })
 });
 

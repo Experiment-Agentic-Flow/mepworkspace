@@ -15,12 +15,14 @@ export class SidePanelComponent {
   /**
    * The width of the panel.  Defaults to 360px;
    */
-  @Input() width: number = 360;
+  @Input() width: number;
   @Input() focusOutHide: boolean = false;
   @Output() close = new EventEmitter();
-
+  @Input() title: string;
+  @Input() backgroundColor: string;
   @ViewChild('panel', { static: false }) panel: ElementRef;
 
+  defaultColor = "#FFF"
   /**
    * Whether or not the panel is visible.
    */
@@ -41,6 +43,10 @@ export class SidePanelComponent {
     } else {
       this.focusCloseButton();
     }
+  }
+
+  get backgroundColors() {
+    return this.backgroundColor ? this.backgroundColor : this.defaultColor;
   }
 
   private focusCloseButton() {
