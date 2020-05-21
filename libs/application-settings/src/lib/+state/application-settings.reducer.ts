@@ -8,7 +8,7 @@ export interface ApplicationSettingsState {
   selectedCustomerId: string;
 }
 
-export const APPLICATION_SETTINGS_FEATURE_KEY = 'application-settings';
+export const APPLICATION_SETTINGS_FEATURE_KEY = 'applicationSettings';
 
 export interface ApplicationSettingsPartialState {
   readonly [APPLICATION_SETTINGS_FEATURE_KEY]: ApplicationSettingsState;

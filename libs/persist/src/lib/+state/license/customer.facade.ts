@@ -9,6 +9,7 @@ import {
   CustomerSelectedError
 } from './customer.actions';
 import { Customer, CustomerState } from '@hcworkspace/data-models/estimate-models';
+import { CustomerPartialState } from './customer.reducer';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +25,7 @@ export class CustomerFacade {
   customer$ = this.store.select(customerQuery.getCustomer);
   sku$ = this.store.select(customerQuery.getSku);
 
-  constructor(private store: Store<{ customer: CustomerState }>) {}
+  constructor(private store: Store<CustomerPartialState>) {}
 
   loadAll() {
     this.store.dispatch(new LoadCustomer());
