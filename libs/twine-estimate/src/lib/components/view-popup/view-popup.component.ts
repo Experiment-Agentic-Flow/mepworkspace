@@ -62,17 +62,18 @@ export class ViewPopupComponent {
       case ViewInfoKeys.SaveAs:
         this.title = this.myTl(operation === ViewInfoKeys.Rename? 'titleRename' : 'titleSaveAs');
         this.placeholder = this.myTl('viewName');
-        this.name.value = view.name;
+        this.name.setInitialValue(view.name);
         break;
       case MoreKeys.Duplicate:
         this.title = this.myTl('titleDuplicate');
         this.placeholder = this.myTl('viewName');
-        this.name.value = `${view.name} (${this.myTl('duplicate')})`;
+        this.name.setInitialValue(`${view.name} (${this.myTl('duplicate')})`);
         break;
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');
         this.placeholder = '';
         this.name.setInitialValue('');
+        
         this.delete = this.translation.translate('delete').toLowerCase();
         this.para1 = this.translation.translate('estimates.viewPopup.deleteP1', {name: view.name});
         this.para2 = this.translation.translate('estimates.viewPopup.deleteP2', {text: this.delete});
