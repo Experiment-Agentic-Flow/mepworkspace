@@ -9,14 +9,22 @@ import { EstimateDataSource } from '../../components/estimate/spreadsheet/data/E
 
 import { EstimateItem, EstimateItemGroupRow } from '../../components/estimate/spreadsheet/data/EstimateItem';
 import { Estimate } from "../../components/estimate/spreadsheet/data/Estimate"
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { async, TestBed } from "@angular/core/testing";
+import { TranslocoHelper } from '../../components/estimate/spreadsheet/data/WbsItem.spec';
 
-describe('TakeoffServiceEstimateItem', () => {
+describe('TakeoffServiceEstimateItem', () => { 
     let estimate: Estimate;
     
+    beforeEach(async(() => {
+        TestBed.configureTestingModule({
+            imports: [TranslocoTestingModule],
+            providers: [TranslocoHelper.getServiceStub()]
+        }).compileComponents();
+    }));
+
     beforeEach(() => {
-        let trans:TranslocoService;
-        estimate = new Estimate("@test", "test estimate",trans);
+        estimate = TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate);
     });
 

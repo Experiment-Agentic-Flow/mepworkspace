@@ -12,6 +12,7 @@ import { ViewSortInfo } from '../../spreadsheet/view/ViewInfo';
 import { EditingViewSortInfo } from './Edit-ViewSortInfoModel';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { select } from '@ngrx/store';
+import { EditingViewSortInfo } from '../editing-group-sort-model';
 
 @Component({
   selector: 'hcworkspace-group-sort-row',
@@ -23,6 +24,26 @@ export class GroupSortRowComponent implements OnInit {
   @Input() isExpandedRow: boolean = false;
   @Output() close = new EventEmitter();
 
+  @Input('viewSortInfo') set setViewSortInfo(value: EditingViewSortInfo) {
+    if (value) {
+      this.sortRow = value;
+    }
+  }
+
+  @Input('allViewSortInfo') set setAllViewSortInfo(value: EditingViewSortInfo[]) {
+    if (value) {
+      this.allSortRow = value;
+    }
+  }
+
+  @Input('divSortGroupRow') set setDivSortGroupRow(value: HTMLElement) {
+    if (value) {
+      this.sortRow.divSortGroupRow = value;
+    }
+  }
+
+  @Input() isNewSortRow : boolean = false;
+  @Input() isExpandedRow : boolean = false;
 
   public fieldData: any[] = [];
   public sortData: SortData[] = [];
@@ -31,6 +52,9 @@ export class GroupSortRowComponent implements OnInit {
   selectedIds: SortData[];
   sorts: ViewSortInfo[];
   selectedFieldData: any;
+  sortRow: EditingViewSortInfo;
+  allSortRow: EditingViewSortInfo[];
+
 
   constructor(public viewStatePreMep: ViewState) { }
 

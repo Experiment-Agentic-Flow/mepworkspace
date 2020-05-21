@@ -257,7 +257,8 @@
     "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "No matches found",
-    "estimateAlreadyExists": "Duplicate Estimate names not permitted"
+    "estimateAlreadyExists": "Duplicate Estimate names not permitted",
+    "viewAlreadyExists": "Duplicate View names not permitted"
   },
   "costLibrary": {
     "title": "Cost Libraries",
@@ -579,10 +580,21 @@
       "search": "Search for view...",
       "save": "Save",
       "saveAs": "Save As",
-      "default": "Save As Default View",
+      "default": "Set As Default View",
       "rename": "Change View Name",
       "duplicate": "Duplicate View",
       "delete": "Delete View"
+    },
+    "viewPopup": {
+      "titleRename": "Change Current View Name",
+      "titleSaveAs": "Save Current View As",
+      "viewName": "View Name",
+      "viewType": "View Type",
+      "titleDuplicate": "Duplicate Current View",
+      "duplicate": "Duplicate",
+      "titleDelete": "Confirm Delete Current View",
+      "deleteP1": "Are you sure you want to delete the current view \"{{name}}\"?",
+      "deleteP2": "Type \"{{text}}\" and click OK to confirm."
     }
   }
 }

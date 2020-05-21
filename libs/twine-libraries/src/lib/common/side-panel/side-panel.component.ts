@@ -22,6 +22,7 @@ export class SidePanelComponent {
   @Input() backgroundColor: string;
   @ViewChild('panel', { static: false }) panel: ElementRef;
 
+  defaultColor = "#FFF"
   /**
    * Whether or not the panel is visible.
    */
@@ -42,6 +43,10 @@ export class SidePanelComponent {
     } else {
       this.focusCloseButton();
     }
+  }
+
+  get backgroundColors() {
+    return this.backgroundColor ? this.backgroundColor : this.defaultColor;
   }
 
   private focusCloseButton() {
