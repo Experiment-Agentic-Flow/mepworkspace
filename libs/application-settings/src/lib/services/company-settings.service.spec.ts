@@ -179,7 +179,6 @@ describe('CompanySettingsService', () => {
       };
 
       let results = [];
-      debugger;
       service.addCompanySettings(settings).subscribe(result => {
         results.push(result);
       });

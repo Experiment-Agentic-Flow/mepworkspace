@@ -1,6 +1,6 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
-import { CustomerState, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CustomerState, CUSTOMER_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
 
 export const initialStateCust: CustomerState = {
   list: [],
@@ -9,6 +9,11 @@ export const initialStateCust: CustomerState = {
   selectedId: null,
   customer: null
 };
+
+export interface CustomerPartialState {
+  readonly [CUSTOMER_FEATURE_KEY]: CustomerState;
+}
+
 
 export function customerReducer(
   state: CustomerState = initialStateCust,
@@ -29,7 +34,7 @@ export function customerReducer(
     }
     case CustomerActionTypes.SelectCurrentCustomer: {
       state = {
-        ...state,
+        ...state
       };
       break;
     }
@@ -37,9 +42,9 @@ export function customerReducer(
     case CustomerActionTypes.CustomerSelected: {
       state = {
         ...state,
-       loaded: true,
-       selectedId: action.payload.accountId,
-       customer: action.payload
+        loaded: true,
+        selectedId: action.payload.accountId,
+        customer: action.payload
       };
       break;
     }
@@ -47,7 +52,14 @@ export function customerReducer(
     case CustomerActionTypes.RemoveCustomerClaim: {
       state = {
         ...state,
-        loaded: false,
+        loaded: false
+      };
+      break;
+    }
+
+    case CustomerActionTypes.CustomerLoadError: {
+      state = {
+        ...state
       };
       break;
     }
@@ -56,7 +68,6 @@ export function customerReducer(
       state = initialStateCust;
       break;
     }
-
   }
   return state;
 }

@@ -1,4 +1,3 @@
-import { mergeMap, tap, catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -14,12 +13,9 @@ import {
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
-import { CompanySettingsService } from '../../../../../application-settings/src/lib/services/company-settings.service';
-import { Router } from '@angular/router';
-import { RegionalSettingsService } from '../../../../../application-settings/src/lib/services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { throwError, Observable } from 'rxjs';
-import { CustomerState, CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
+import { CustomerState} from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class CustomerEffects {

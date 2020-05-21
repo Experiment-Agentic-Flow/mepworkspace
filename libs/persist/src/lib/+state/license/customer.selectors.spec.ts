@@ -19,7 +19,6 @@ describe('Customer Selectors', () => {
       uuid: ''
     });
 
-
     storeState = {
       customer: {
         list: [
@@ -29,16 +28,7 @@ describe('Customer Selectors', () => {
         ],
         selectedId: '456',
         error: ERROR_MSG,
-        loaded: true,
-        companySettings: {
-          region: 'UK',
-          tenant: '123',
-          regionSettings: <UKSettings>{
-            luckinsIdentifier: "1222312313",
-            contractManagementEnabled: true
-          }
-        },
-        isCompanySettingsPending: false
+        loaded: true
       }
     };
 
@@ -51,9 +41,7 @@ describe('Customer Selectors', () => {
         ],
         selectedId: false,
         error: ERROR_MSG,
-        loaded: false,
-        companySettings: null,
-        isCompanySettingsPending: false
+        loaded: false
       }
     };
   });
@@ -84,34 +72,6 @@ describe('Customer Selectors', () => {
       const result = customerQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
-    });
-
-    it('getCompanySettings() should return the company settings of customer selected', () => {
-      const result = customerQuery.getCompanySettings(storeState);
-
-      expect(result).not.toBeNull();
-      expect(result.region).toBe('UK');
-      expect(result.tenant).toBe('123');
-      expect(result.regionSettings).toEqual(<UKSettings>{ luckinsIdentifier: "1222312313", contractManagementEnabled: true });
-    });
-
-    it('getCompanySettings() should return null company settings when customer is not loaded', () => {
-      const result = customerQuery.getCompanySettings(storeStateNotLoaded);
-
-      expect(result).toBe(null);
-    });
-
-    it('getCompanySettingsPending() should return the "isCompanySettingsPending" status', () => {
-      const result = customerQuery.getCompanySettingsPending(storeState);
-
-      expect(result).toBeFalsy();
-    });
-
-    it('getRegion() should return the region from the company setting state', () => {
-      const result = customerQuery.getRegion(storeState);
-
-      expect(result).not.toBeNull();
-      expect(result).toBe('UK');
     });
 
     it('getSku() should return the sku from the customer state', () => {
