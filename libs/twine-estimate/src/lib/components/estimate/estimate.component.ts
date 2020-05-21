@@ -6,7 +6,7 @@ import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@h
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
 //import { EstimateItemVM } from "../../models/viewmodel/estimate-item";
-import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode } from "@grapecity/wijmo.grid";
+import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
@@ -762,6 +762,27 @@ export class EstimateComponent implements OnInit, OnDestroy {
         if (event.ctrlKey) {
           console.log("Ctrl-V")
           this.pasteRows();
+        }
+        break;
+    }
+  }
+
+  onKeyDownGrid(event: KeyboardEvent) {
+    switch (event.code) {
+      case "ArrowUp":
+      case "ArrowDown":
+        if (this.flexGrid.activeEditor) {
+          this.flexGrid.finishEditing(false);
+        }
+        break;
+      case "Enter":
+        if (!this.flexGrid.activeEditor && 
+            this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
+            this.flexGrid.selection.col == this.flexGrid.selection.col2)
+        {
+          event.stopPropagation();
+          event.preventDefault();
+          this.flexGrid.startEditing();
         }
         break;
     }

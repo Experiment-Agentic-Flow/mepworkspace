@@ -57,6 +57,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     const column = this._columns[e.col];
                     const viewRec = s.rows[e.row].dataItem as ViewRec;
 
+                    //revert the value if we are cancelling (user press the Escape key)
+                    if (e.cancel)
+                        this.lastActiveEditorValue = s.rows[e.row].dataItem[column.fieldName];
+
                     let cancel = this._viewState.viewStateCellEdit.cellEditEnding(this.lastActiveEditorValue, viewRec, column);
                     if (cancel)
                         e.stayInEditMode = true;  // TODO: figure out how to indicate error to user
@@ -112,6 +116,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                             // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
                             let intervalId = setInterval(() => {
                                 if (_flexGrid.activeEditor) {
+                                    _flexGrid.activeEditor.style.textAlign = column.align;
+                                    _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
                                     _flexGrid.activeEditor.value = textValue;
                                     clearInterval(intervalId);
                                 } else if (maxWaitMilli < 0) {
