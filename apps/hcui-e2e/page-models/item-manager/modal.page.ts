@@ -1,75 +1,71 @@
 import { browser, by, element, protractor } from 'protractor/built';
-import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
+import { EventHandler } from '../../common/event-handler';
 
-export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-export const _timeout: number = 60000;
+export var _eventHandler: EventHandler = new EventHandler();
 
 export class ModalPage {
+  CancelButton = element(by.id('modalCancel'));
   DuplicateNameError = element(by.css('[class="text-danger"]'));
   Modal = element(by.id('modalContainer'));
-  ModalCancelButton = element(by.id('modalCancel'));
-  ModalLabel = element(by.id('modalSubTitle'));
-  ModalSubmitButton = element(by.id('modalSubmit'));
-  ModalTextbox = element(by.id('itemMgrInput'));
-  ModalTitle = element(by.id('modalTitle'));
+  SubmitButton = element(by.id('modalSubmit'));
+  SubTitle = element(by.id('modalSubTitle'));
+  Textbox = element(by.id('itemMgrInput'));
+  Title = element(by.id('modalTitle'));
 
-  public async AppendNameInTextbox(value): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalTextbox);
-    await this.ModalTextbox.sendKeys(value);
+  public async AppendNameInTextbox(value) {
+    await this.EnterValueInTextbox(value);
   }
 
-  public async ClickModalCancelButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalCancelButton);
-    await this.ModalCancelButton.click();
+  public async ClickCancelButton() {
+    await _eventHandler.Click(this.CancelButton);
   }
 
-  public async ClickModalSubmitButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalSubmitButton);
-    await this.ModalSubmitButton.click();
+  public async ClickSubmitButton() {
+    await _eventHandler.Click(this.SubmitButton);
   }
 
-  public async EnterNameInTextbox(name): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalTextbox);
-    await this.ModalTextbox.clear();
-    await this.ModalTextbox.sendKeys(name);
+  public async EnterValueInTextbox(name, isClear?: boolean, isPrepend?: boolean) {
+    await _eventHandler.Click(this.Textbox);
+    if (isClear) {
+      await _eventHandler.ClearAndClick(this.Textbox);
+    }
+    isPrepend ? await _eventHandler.SendKeysPrepend(name) : await _eventHandler.SendKeys(name);
   }
 
-  public async EnterNameInTextboxAndRemoveFocus(name): Promise<any> {
-    await this.EnterNameInTextbox(name);
-    await this.ModalTextbox.sendKeys(protractor.Key.TAB);
+  public async EnterValueInTextboxAndRemoveFocus(name) {
+    await this.EnterValueInTextbox(name);
+    await _eventHandler.SendKeys(protractor.Key.TAB);
   }
 
-  public async GetModalSubmitButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalSubmitButton);
-    return await this.ModalSubmitButton.getText();
+  public async GetCancelButtonText() {
+    return await _eventHandler.GetElementText(this.CancelButton);
   }
 
-  public async GetModalCancelButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalCancelButton);
-    return await this.ModalCancelButton.getText();
+  public async GetDuplicateNameErrorText() {
+    return _eventHandler.GetElementText(this.DuplicateNameError);
   }
 
-  public async GetModalLabel(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalLabel);
-    return await this.ModalLabel.getText();
+  public async GetSubmitButtonText() {
+    return await _eventHandler.GetElementText(this.SubmitButton);
   }
 
-  public async GetModalTextbox(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalTextbox);
-    return await this.ModalTextbox.getAttribute('placeholder');
+  public async GetSubTitleText() {
+    return await _eventHandler.GetElementText(this.SubTitle);
   }
 
-  public async GetModalTextboxLength(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalTextbox);
-    return await this.ModalTextbox.getAttribute('maxlength');
+  public async GetTextboxLength() {
+    return _eventHandler.GetElementMaxLength(this.Textbox);
   }
 
-  public async GetModalTitle(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalTitle);
-    return await this.ModalTitle.getText();
+  public async GetTextboxPlaceholder() {
+    return _eventHandler.GetElementPlaceholder(this.Textbox);
   }
 
-  public async IsDuplicateNameErrorDisplayed(): Promise<boolean> {
+  public async GetTitleText() {
+    return _eventHandler.GetElementText(this.Title);
+  }
+
+  public async IsDuplicateNameErrorDisplayed() {
     return await this.DuplicateNameError.isDisplayed().then(
       () => {
         return true;
@@ -80,8 +76,8 @@ export class ModalPage {
     );
   }
 
-  public async IsModalSubmitButtonEnabled(): Promise<boolean> {
-    return await this.ModalSubmitButton.isEnabled().then(
+  public async IsSubmitButtonEnabled() {
+    return await this.SubmitButton.isEnabled().then(
       () => {
         return true;
       },
@@ -91,7 +87,7 @@ export class ModalPage {
     );
   }
 
-  public async IsNewFolderModalDisplayed(): Promise<boolean> {
+  public async IsNewFolderModalDisplayed() {
     return await this.Modal.isDisplayed().then(
       () => {
         return true;
@@ -102,21 +98,15 @@ export class ModalPage {
     );
   }
 
-  public async IsNewItemListModalDisplayed(): Promise<boolean> {
+  public async IsNewItemListModalDisplayed() {
     return await this.IsNewFolderModalDisplayed();
   }
 
-  public async IsNewTakeoffListModalDisplayed(): Promise<boolean> {
+  public async IsNewTakeoffListModalDisplayed() {
     return await this.IsNewFolderModalDisplayed();
   }
 
-  public async PrependNameInTextbox(value): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ModalTextbox);
-    // Set the cursor to the beginning of the existing text and add value
-    await browser
-      .actions()
-      .sendKeys(protractor.Key.HOME)
-      .sendKeys(value)
-      .perform();
+  public async PrependNameInTextbox(value) {
+    await this.EnterValueInTextbox(value, false, true);
   }
 }

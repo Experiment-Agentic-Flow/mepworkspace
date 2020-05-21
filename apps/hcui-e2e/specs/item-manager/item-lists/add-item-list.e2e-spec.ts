@@ -31,16 +31,16 @@ describe('Add Item List', () => {
   });
 
   it('Test01 Item List Name textbox character length', async () => {
-    expect(await _modalPage.GetModalTextboxLength()).toBe(itemManagerResources.ModalTextboxMaxLength);
+    expect(await _modalPage.GetTextboxLength()).toBe(itemManagerResources.ModalTextboxMaxLength);
   });
 
   it('Test02 Modal window - Cancel button closes modal', async () => {
-    await _modalPage.ClickModalCancelButton();
+    await _modalPage.ClickCancelButton();
     expect(_modalPage.IsNewItemListModalDisplayed()).toBe(false);
   });
 
   it('Test03 Modal window - Add Item List button is disabled', async () => {
-    await _modalPage.ClickModalSubmitButton();
+    await _modalPage.ClickSubmitButton();
     expect(_modalPage.IsNewItemListModalDisplayed()).toBe(true);
   });
 
