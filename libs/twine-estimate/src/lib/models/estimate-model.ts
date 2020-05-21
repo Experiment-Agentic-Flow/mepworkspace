@@ -376,13 +376,25 @@ export enum Views {
 }
 */
 export class EstimateView {
-  viewName: string;
   viewId: string;
 
-  constructor(_viewId: string, _viewName: string) {
-    this.viewId = _viewId;
-    this.viewName = _viewName;
+  get viewName() { return this._viewName; }
+  set viewName(value: string) { 
+    this._viewName = value;
+    this.viewId = EstimateView.makeViewId(this.viewType, value);
   }
+
+  constructor(public viewType: string, viewName: string) {
+    this._viewName = viewName;
+    this.viewId = EstimateView.makeViewId(this.viewType, viewName);
+  }
+
+  static makeViewId(type: string, name: string): string {
+    return type + EstimateView.viewIdSep + name;
+  }
+
+  private _viewName: string
+  static viewIdSep = ".";
 }
 
 export class ViewOperationData {
