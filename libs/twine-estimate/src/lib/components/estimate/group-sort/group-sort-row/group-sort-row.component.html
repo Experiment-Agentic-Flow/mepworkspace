@@ -1,8 +1,8 @@
-<div #addNewSortRow id="addNewSortRow" *ngIf="isNewSortRow" class="row align-items-center sort-row">
+<div #addNewSortRow id="addNewSortRow" class="row align-items-center sort-row">
 <div class="col mb-3 mt-3" *transloco="let tl; read:'estimates.estimate.groupSort'" >
   <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
     <div class="col mr-2">
-      <bs-combo-box #bsComboBoxSortPanel [id]="rightPanel" height="40px" width="100%" menuWidth="100%"
+      <bs-combo-box #fieldBsCombo [id]="rightPanel" height="40px" width="100%" menuWidth="100%"
         menuHeight="187px" placeholder="{{tl('placeholderToSelectWbs')}}" fontIcon="true" [icon]="'arrow_drop_down'"
         [fontSize]="'12px'" iconColor="#363545" iconSize="24px" [cssBorderBottom]="borderBottom"
         [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
