@@ -1,7 +1,7 @@
 <div class="m-3 h-100" *transloco="let tl; read:'estimates.estimate.groupSort'">
   <div>
     <div class="row mb-2">
-      <div class="col-auto pr-3 focus-button mt-3" style=" cursor: pointer;" tabindex="0" (click)="addSortRow()"
+      <div class="col-auto pr-3 focus-button mt-3" style=" cursor: pointer;" tabindex="0" (click)="addNewSortRow()"
         click-on-enter-or-space >
         <div class="row align-items-center">
           <i ngClass="ticons ticons ticons-add_circle" class="col-auto"
@@ -23,8 +23,11 @@
       </div>
     </ng-template>
   </div>
-  <div *ngIf="isNewGroupSortRow; else noSortGroupApplied">
-    <hcworkspace-group-sort-row isNewSortRow="isNewGroupSortRow" isExpandedRow="isExpanded">
-    </hcworkspace-group-sort-row>
+  <div #divSortGroupRow *ngIf="allSortInfo?.length > 0; else noSortGroupApplied">
+    <div *ngFor="let sortInfo of allSortInfo">
+      <hcworkspace-group-sort-row isNewSortRow="isNewGroupSortRow" isExpandedRow="isExpanded" [viewSortInfo]= "sortInfo" [allViewSortInfo]="allSortInfo"
+      [divSortGroupRow]="divSortGroupRow">
+      </hcworkspace-group-sort-row>
+    </div>
   </div>
 </div>

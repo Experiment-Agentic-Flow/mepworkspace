@@ -36,7 +36,7 @@ export class ChipPanelComponent {
     @Input() itemsSource: {id: string, name: string}[];
 
     @Input() addButtonTitle = "";
-
+    @Input() isVisible : boolean = true;
     @Output() onSelect = new EventEmitter<ChipSelection>();
     @Output() onBeginAdd = new EventEmitter();
     @Output() onEndAdd = new EventEmitter();

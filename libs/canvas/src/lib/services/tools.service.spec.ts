@@ -132,6 +132,6 @@ describe('ToolsService', () => {
     const toolsService: ToolsService = TestBed.get(ToolsService);
     toolsService.getTools(<any>{}, <any>{});
 
-    expect(translationSpy).toHaveBeenCalledTimes(5);
+    expect(translationSpy).toHaveBeenCalledTimes(10);
   });
 });
