@@ -6,16 +6,17 @@ import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/c
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
-
+const navigateToCLUtil = new NavigateToCLUtil();
 const jsonItems = require('../../../itemsPage/testData/data.json');
 const jsonCommon = require('../../../common/testData/data.json');
-
 
 describe("duplicate cost center vaidation", () => {
 
@@ -23,7 +24,8 @@ describe("duplicate cost center vaidation", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addNewCostCenter(1);
   });
 
@@ -33,7 +35,8 @@ describe("duplicate cost center vaidation", () => {
 
   it("Test01 - Make sure that the duplicate cost center error message is not displayed until the user tabs out of the cost center field", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await itemsPage.costCenterTextBox.sendKeys(ItemsPageGlobals.costCenterName);
+    await browser.sleep(3000);
+    await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.costCenterName);
     expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
@@ -60,8 +63,8 @@ describe("duplicate cost center vaidation", () => {
   it("Test06 - Duplicate error message should disappear once the user rectifies the error", async () => {
     await itemsPage.clickCostCenterFieldLabelText();
     await itemsPage.clickCostCenterTextBox();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.singleNumeric, protractor.Key.ENTER);
-    expect(await itemsPage.isErrorDisplayedInCostCenter()).toBe(false);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1));
+    expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
   // Removing the existing cost center from the settings panel should get rid of the duplicate cost center error

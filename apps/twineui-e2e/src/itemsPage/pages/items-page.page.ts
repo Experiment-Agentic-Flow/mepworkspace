@@ -53,7 +53,7 @@ export class ItemsPage {
   itemRow = element.all(by.css("div[class='item-row centerVertical']"));
   newItemRow = element(by.id("ircundefinedexp"));
   itemCodeError = element(by.id("item::codeError"));
-  costCenterError = element(by.id("panelCostCentersError"));
+  costCenterError = element.all(by.id("panelCostCentersError"));
   expandCollapseIcon = element.all(by.css("div[id*=':expand-collapse'] i"));
   moreButton = element.all(by.id("Button"));
   moreMenu = element.all(by.css("ul[id='List']"));
@@ -82,17 +82,20 @@ export class ItemsPage {
   removeConfDialog = element(by.id("dialog-bs-confirm"));
   ccChipContainerLabel = element(by.id("panelCostCenters-title"));
   costCenterTextBox = element(by.id("panelCostCenters-editor"));
+  costCenterTextBorderBottom = element(by.id("panelCostCenters-editorBar"));
   costTypeTab = element(by.css("div[class='tab-headers'] [id*='-tab1']"));
-  costFieldPlaceholder = element.all(by.css("div[class='nocost-text']")).get(0);
+  costFieldPlaceholder = element.all(by.css("div[class='nocost-text']"));
   unitCostTextInput = element.all(by.css("input[id*=':unitCost']"));
   conversionTextInput = element.all(by.css("input[id*=':conversion']"));
   rateTextInput = element.all(by.css("input[id*=':rate']"));
+  unitCostInput = element.all(by.css("input[id*=':unitCost']"));
+  grandUnitCostInput = element.all(by.css("input[id*=':grand:unitCost']"));
   wbsCombobox = element.all(by.className("wbs-cell"));
   wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
   wbsDropdownListItems = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
   wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='panelWbsTypes-']"));
   settingsPanel = element(by.id("panel"));
-  costTabLaborFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:Labor:']"));
+  costTabLaborFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:Labor']"));
   laborProductivity = element(by.css("input[id*='cost:Labor:conversion']"));
   laborRate = element(by.css("input[id*='cost:Labor:rate']"));
   laborUnitCost = element(by.css("input[id*='cost:Labor:unitCost']"));
@@ -102,10 +105,10 @@ export class ItemsPage {
   equipmentUnitCost = element(by.css("input[id*='cost:Equipment:unitCost']"));
   costTabMaterialFieldLabels = element(by.css("label[class*='magic-label'][id*=':cost:Material:']"));
   materialConversion = element(by.css("input[id*='cost:Material:conversion']"));
-  materialRate = element(by.css("input[id*='cost:Material:rate']"));
-  materialWaste = element(by.css("input[id*='cost:Material:quantityAdjustment']"));
-  materialUnitCost = element(by.css("input[id*='cost:Material:unitCost']"));
-  costTabSubcontractorFieldLabels = element(by.css("label[class*='magic-label'][id*=':cost:Subcontractor:']"));
+  materialPrice = element(by.className("text-input-medium placeholder-text ng-pristine ng-valid ng-touched"));
+  materialWaste = element.all(by.css("input[id*=':quantityAdjustment']"));
+  materialUnitCost = element(by.css("input[id*='cost:Material_jONB:unitCost']"));
+  costTabSubcontractorFieldLabels = element(by.css("label[class*='magic-label'][id*=':cost:Subcontractor']"));
   subcontractorConversion = element(by.css("input[id*='cost:Subcontractor:conversion']"));
   subcontractorUnitCost = element(by.css("input[id*='cost:Subcontractor:unitCost']"));
   grandUnitCost = element(by.css("[id='grow-'] div:nth-child(2) input[id*=':unitCost']"));
@@ -120,7 +123,7 @@ export class ItemsPage {
   expandCollapseCCContainer = element(by.id("panelCostCenters-expando-expandoRowButton"));
   costCenterEditBar = element(by.id("center-editorBar"));
   costCenterEditBarTextInput = element(by.id("center-editor"));
-  costCenterError = element(by.id("center-editorError"));
+  SettingsPanelcostCenterError = element(by.id("center-editorError"));
 
 
   public async getBreadCrumbCLNameText(): Promise<string> {
@@ -558,6 +561,7 @@ export class ItemsPage {
 
   public async clickCostCategoryCombobox(indexNumber: number) {
     await this.costCategoryCombobox.get(indexNumber).click();
+    await browser.sleep(2000);
   };
 
   public async clickUnitsCombobox(indexNumber: number) {
@@ -629,7 +633,7 @@ export class ItemsPage {
     return await this.costCenterChips.get(indexNumber).click();
   };
 
-  public async getCostCenterText(indexNumber: number) {
+  public async getCostCenterText(indexNumber: number) { 
     return ItemsPageGlobals.costCenterName = await this.costCenterChips.get(indexNumber).getText();
   };
 
@@ -739,13 +743,21 @@ export class ItemsPage {
 
   public async addNewCostCenter(indexNumber: number) {
     await this.clickAddCostCenterButton();
-    await this.costCenterTextBox.sendKeys(jsonItems.inputText.costCenter1, protractor.Key.ENTER);
+    await this.costCenterTextBox.sendKeys(generateUniqueName(4), protractor.Key.ENTER);
     await browser.sleep(6000);
     return ItemsPageGlobals.costCenterName = await this.costCenterChips.get(indexNumber).getAttribute("title");
   };
 
   public async isCostCenterTextBoxDisplayed(): Promise<boolean> {
     return await this.costCenterTextBox.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isNewlyAddedCCChipPopulatedInTheCostCenterBoundingBox(indexNumber: number): Promise<boolean> {
+    return await (this.costCenterChips.get(indexNumber)).isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -769,7 +781,7 @@ export class ItemsPage {
   };
 
   public async isCostCenterFieldBorderBottomBlue(): Promise<boolean> {
-    const result = await this.costCenterTextBox.getCssValue("border-bottom-color");
+    const result = await this.costCenterTextBorderBottom.getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
       return true;
@@ -785,7 +797,7 @@ export class ItemsPage {
   };
 
   public async isCostCenterFieldBorderBottomRed(): Promise<boolean> {
-    const result = await this.costCenterTextBox.getCssValue("border-bottom-color");
+    const result = await this.costCenterTextBorderBottom.getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
@@ -927,14 +939,25 @@ export class ItemsPage {
     return ItemsPageGlobals.materialFieldLabelTexts;
   };
 
-  public async calculateMaterialUnitCostForGivenRateConversionAndWaste(price: number, converstion: number, waste: number) {
-    await this.materialRate.sendKeys(price);
-    await this.materialConversion.sendKeys(converstion, protractor.Key.ENTER);
-    await this.materialWaste.sendKeys(waste);
-    const materialUnitCost = price * converstion * (1 + waste / 100);
-    console.log(materialUnitCost);
-    return materialUnitCost;
+  public async getTheLaborValueOfProductivityRateUnitCostGrandUnitCost(index: number): Promise<any[]> {
+    let arr: any[] = [];
+    const result1 = await this.conversionTextInput.get(index).getAttribute("title");
+    const result2 = await this.rateTextInput.get(index).getAttribute("title");
+    const result3 = await this.unitCostInput.get(index).getAttribute("title");
+    const result4 = await this.grandUnitCostInput.get(index).getAttribute("title");
+
+    arr = await [Number(result1), Number(result2), Number(result3), Number(result4)];
+    return await arr;
   };
+
+  // public async calculateMaterialUnitCostForGivenRateConversionAndWaste(indexRate: number, indexConversion: number, indexWaste: number, price: number, converstion: number, waste: number) {
+  //   await this.rateTextInput.get(indexRate).sendKeys(price);
+  //   await this.conversionTextInput.get(indexConversion).sendKeys(converstion, protractor.Key.ENTER);
+  //   await this.materialWaste.get(indexWaste).sendKeys(waste);
+  //   const materialUnitCost = price * converstion * (1 + waste / 100);
+  //   console.log(materialUnitCost + "Valuessssss");
+  //   return materialUnitCost;
+  // };
 
   // public async calculateMaterialProductivityForGivenUnitCostRateAndWaste(conversion: number, waste: number, unitCost: number) {
   //   await this.materialConversion.sendKeys(conversion);
@@ -1011,17 +1034,11 @@ export class ItemsPage {
   };
 
   public async addMultipleCostCenterChipsToACostLibrary(noOfCCesToBeAdded: number) {
-    await this.clickAddCostCenterButton();
     for (let i = 0; i < noOfCCesToBeAdded; i++) {
-
-      if (i > 0) {
         await this.clickAddCostCenterButton();
-      }
-
-      await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(15), protractor.Key.ENTER);
-      await browser.sleep(3000);
-      // const selectedWBS = await ItemsPageGlobals.addWBSSuggestions[i];
-      // await waitForTextToBePresentInElement(this.wbsChipsWBSContainer.get(i), selectedWBS);
+        await browser.sleep(2000);
+        await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(25), protractor.Key.ENTER);
+        await browser.sleep(3000);
     }
   };
 
@@ -1167,7 +1184,7 @@ export class ItemsPage {
     await this.clickItemCodeField(indexNumber);
   };
 
-  public async getCostCategoryDropdownListItemTexts(): Promise<any> {
+  public async getCostCategoryDropdownListItemTexts(): Promise<any> { 
     ItemsPageGlobals.costCategoryDropdownListItems = await new Array();
     await this.costCategoryDropdownListItem.each(async (item) => {
       await browser.actions().mouseMove(item).perform();
@@ -1937,6 +1954,10 @@ export class ItemsPage {
     return await this.settingsPanelCostCenterChips.get(indexNumber).getText();
   };
 
+  public async getCostCenterChipText(indexNumber: number) {
+    return await this.costCenterChips.get(indexNumber).getAttribute("title");
+  };
+
   public async clickCCChipRemoveIcon(indexNumber: number) {
 
     try {
@@ -2026,8 +2047,12 @@ export class ItemsPage {
     };
   };
 
-  public async getCostCenterErrorString(): Promise<string> {
-    return await this.costCenterError.getText();
+  public async getSettingsPanelCostCenterErrorString(): Promise<string> {
+    return await this.SettingsPanelcostCenterError.getText();
   };
+
+  public async getCostCenterErrorString(): Promise<string> {
+    return await this.costCenterError.first().getText();
+  }
 
 }

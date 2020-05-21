@@ -5,12 +5,15 @@ import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/c
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
+import { ItemsPageGlobals } from "../../../globals/items-page-global";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const navigateToCLUtil = new NavigateToCLUtil();
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
 describe("cost center chip container expand collapse validations", () => {
@@ -19,9 +22,10 @@ describe("cost center chip container expand collapse validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addNewCostCenter(1);
-    await itemsPage.addMultipleCostCenterChipsToACostLibrary(3);
+    await itemsPage.addMultipleCostCenterChipsToACostLibrary(7);
   });
 
   afterAll(async () => {
@@ -50,8 +54,7 @@ describe("cost center chip container expand collapse validations", () => {
   });
 
   it("Test05 - Verify whether the user is able to expand/collapse the cost center container when there is an error in the add cost center text input field", async () => {
-    await itemsPage.clickAddCostCenterButton();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonItems.inputText.costCenter1, protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.costCenterName, protractor.Key.TAB);
     await itemsPage.clickCCContainerExpandCollapseIcon();
     expect(await itemsPage.isCCContainerCollapsed()).toBe(true);
   });

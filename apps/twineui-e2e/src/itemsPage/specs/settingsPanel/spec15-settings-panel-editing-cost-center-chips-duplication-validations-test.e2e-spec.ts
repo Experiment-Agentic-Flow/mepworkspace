@@ -54,7 +54,7 @@ describe("Cost center edit bar duplicate validation", () => {
 
   it("Test03 - Verify the duplicate error string in the cost center edit bar when the user tries to add a duplicate cost center chip", async () => {
     await browser.sleep(1000);
-    expect(await itemsPage.getCostCenterErrorString()).toBe(jsonCLCreationData.errorString.duplicateCCName);
+    expect(await itemsPage.getSettingsPanelCostCenterErrorString()).toBe(jsonCLCreationData.errorString.duplicateCCName);
   });
 
   it("Test04 - Upon editing, the cost center chips should be case insensitive", async () => {
