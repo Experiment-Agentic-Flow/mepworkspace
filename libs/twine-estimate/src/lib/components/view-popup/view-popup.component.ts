@@ -134,8 +134,8 @@ export class ViewPopupComponent {
 
     if (this.views) {
       const ln = this.name.value.toLocaleLowerCase();
-      const uviews = this.views.filter(uv => uv.viewId.startsWith(ViewInfoType.User));
-      if (uviews.any(uv => uv.viewId.toLocaleLowerCase().indexOf(ln) != -1)) {
+      const uviews = this.views.filter(uv => uv.viewType === ViewInfoType.User);
+      if (uviews.any(uv => uv.viewName.toLocaleLowerCase() === ln)) {
         this.name.errorCode = 'viewAlreadyExists';
         return false;
       }

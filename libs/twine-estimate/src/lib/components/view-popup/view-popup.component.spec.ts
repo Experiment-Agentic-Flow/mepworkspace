@@ -88,7 +88,7 @@ describe(ViewPopupComponent.name, () => {
     component.name.value = "";
     expect(component.validateNameBlur()).toBeFalsy();
 
-    component.views = [new EstimateView(ViewInfoType.User + '.View1', 'View1')];
+    component.views = [new EstimateView(ViewInfoType.User, 'View1')];
     component.name.value = 'View1';
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
