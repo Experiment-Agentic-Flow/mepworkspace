@@ -530,6 +530,7 @@
     "breakdown": "Breakdown",
     "system": "System",
     "drawing": "Drawing",
+    "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
     "removeBreakdown": "Remove Breakdown",
