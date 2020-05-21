@@ -4,11 +4,15 @@ import { DataType } from "../spreadsheet/field/DataType";
 
 export class EditingViewSortInfo {
   viewSortInfo: ViewSortInfo;
+  id: string;
   isRowSelected: boolean = false;
-  bsComboBox: BsComboBoxComponent;
+  fieldBsComboBox: BsComboBoxComponent;
   lastFocusElement: HTMLElement;
   divSortGroupRow: HTMLElement;
-  
+
+  get isNewSortRow(): boolean {
+    return this.id == null || this.id == undefined;
+  }
 
   static fromViewSortInfo(viewSortInfo: ViewSortInfo): EditingViewSortInfo {
     let editingViewSortInfo: EditingViewSortInfo = new EditingViewSortInfo();
