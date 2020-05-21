@@ -126,7 +126,7 @@
             </items-container>
           </div>
         </div>
-        <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;"
+        <side-panel #settingsPanel id="settingsPanel" width="360" class="drop-shadow-left" style="top: 0; right: 0;"
           (close)="clSettings.onSidePanelClose()" [focusOutHide]="focusOutHideSidePanel">
           <cost-library-settings #clSettings [library]="library" (libraryUpdated)="onLibraryUpdated($event)" (costCenterRemoved)="removeCostCenter($event)"
             (costCenterRenamed)="onCostCenterRenamed($event)" (wbsTypeRemoved)="onRemoveWbsType($event)" (modalChanged)="onModalChanged($event)"></cost-library-settings>

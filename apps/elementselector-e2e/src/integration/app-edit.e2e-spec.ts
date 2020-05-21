@@ -22,13 +22,13 @@ const stateDisabled = 'dx-state-disabled';
 const selectedItemClass = 'dx-list-item-selected';
 const textEditorInput = 'dx-texteditor-input';
 const defaultTime = 500;
-const { getAddHeaderUrl } = require('chrome-modheader');
+let accessToken: string;
 
 describe('Element Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    await browser.driver.get(getAddHeaderUrl('Authorization', 'Bearer' + requestResponse.body.access_token));
+    accessToken = requestResponse.body.access_token;
     await browser.driver
       .manage()
       .window()
@@ -37,7 +37,7 @@ describe('Element Selector Edit', () => {
 
   describe('Element Selector Edit - fittings category', () => {
     beforeEach(async () => {
-      await page.navigateTo(undefined, fittingTrimbleId);
+      await page.navigateTo(accessToken, undefined, fittingTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(defaultTime);
     });
@@ -137,7 +137,7 @@ describe('Element Selector Edit', () => {
 
   describe('Element Selector Edit - pipes category', () => {
     beforeEach(async () => {
-      await page.navigateTo(pipeCategory, pipeTrimbleId);
+      await page.navigateTo(accessToken, pipeCategory, pipeTrimbleId);
       await browser.waitForAngular();
       await browser.driver.sleep(defaultTime);
     });
@@ -205,7 +205,7 @@ describe('Element Selector Edit', () => {
     using
       .cases(
         [fittingCategory, wrongTrimbleId],
-        // [fittingCategory, pipeTrimbleId], TO_DO_FIX_TEST
+        [fittingCategory, pipeTrimbleId],
         [fittingCategory, valveTrimbleId],
         [fittingCategory, pumpTrimbleId],
         [pipeCategory, wrongTrimbleId],
@@ -216,7 +216,7 @@ describe('Element Selector Edit', () => {
       .it(
         'Test that no property is selected and a warning is shown when given a wrong id',
         async (category, trimbleId) => {
-          await page.navigateTo(category, trimbleId);
+          await page.navigateTo(accessToken, category, trimbleId);
           await browser.waitForAngular();
           await browser.driver.sleep(defaultTime);
 
