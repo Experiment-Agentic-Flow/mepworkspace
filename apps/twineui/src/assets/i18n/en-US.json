@@ -257,7 +257,8 @@
     "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "No matches found",
-    "estimateAlreadyExists": "Duplicate Estimate names not permitted"
+    "estimateAlreadyExists": "Duplicate Estimate names not permitted",
+    "viewAlreadyExists": "Duplicate View names not permitted"
   },
   "costLibrary": {
     "title": "Cost Libraries",
@@ -394,6 +395,15 @@
       "insertColumns": {
         "title": "Select Fields to Insert",
         "searchTextPlaceholder": "search or explore available fields"
+      },
+      "groupSort": {
+        "manageGroup": "Manage Group/Sort",
+        "sortPanelTitle": "Manage Grouping/Sorting",
+        "addGroupSort": "Add Group/Sort",
+        "noSortApplied": "No Sort/Group Applied",
+        "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+        "placeholderToSelectWbs": "Select a field to sort on...",
+        "groupBy": "Group By"  
       }
     },
     "title": "Estimates",
@@ -420,8 +430,8 @@
         "labor": "Labor",
         "materials": "Materials",
         "equipment": "Equipment",
-        "subcontractor": "Subcontrator",
-        "incompleteTakeoff": "Incompolete Takeoff",
+        "subcontractor": "Subcontractor",
+        "incompleteTakeoff": "Incomplete Takeoff",
         "unitPrices": "Unit Prices",
         "other": "Other"
       },
@@ -570,10 +580,21 @@
       "search": "Search for view...",
       "save": "Save",
       "saveAs": "Save As",
-      "default": "Save As Default View",
+      "default": "Set As Default View",
       "rename": "Change View Name",
       "duplicate": "Duplicate View",
       "delete": "Delete View"
+    },
+    "viewPopup": {
+      "titleRename": "Change Current View Name",
+      "titleSaveAs": "Save Current View As",
+      "viewName": "View Name",
+      "viewType": "View Type",
+      "titleDuplicate": "Duplicate Current View",
+      "duplicate": "Duplicate",
+      "titleDelete": "Confirm Delete Current View",
+      "deleteP1": "Are you sure you want to delete the current view \"{{name}}\"?",
+      "deleteP2": "Type \"{{text}}\" and click OK to confirm."
     }
   }
 }
