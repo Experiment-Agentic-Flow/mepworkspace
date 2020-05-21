@@ -384,6 +384,12 @@ export class EstimateView {
     this.viewName = _viewName;
   }
 }
+
+export class ViewOperationData {
+  constructor(public operation: string) {}
+  oldView: EstimateView;
+  newView: EstimateView;
+}
 /*
 export class KnownCategory {
   static visibleColumns(): { title: string, icon: string } { return { title: 'Default Columns', icon: 'ticons ticons-view_column' } };

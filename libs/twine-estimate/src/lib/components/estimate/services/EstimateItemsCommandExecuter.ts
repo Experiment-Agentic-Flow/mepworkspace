@@ -1,6 +1,7 @@
 import { CommandExecuter } from "@hcworkspace/twine-libraries";
 import { ViewState } from "../spreadsheet/view/ViewState";
 import { ColumnInfo } from "../spreadsheet/field/ColumnInfo";
+import { CommandState } from "@hcworkspace/twine-libraries"
 
 export class EstimateItemsCommandNames {
     static get HideColumn(): string { return "estimateItems.HideColumn"; }
@@ -26,8 +27,8 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
-    public queryInsertColumnLeft(arg?: any): boolean {
-        return true;
+    public queryInsertColumnLeft(state: CommandState, arg?: any): boolean {
+      return true;
     }
 
     public executeInsertColumnRight(arg?: any): boolean {
@@ -38,7 +39,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
-    public queryInsertColumnRight(arg?: any): boolean {
+    public queryInsertColumnRight(state: CommandState, arg?: any): boolean {
         return true;
     }
 
@@ -50,8 +51,15 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
-    public queryHideColumn(arg?: any): boolean {
-        return true;
+    public queryHideColumn(state: CommandState, arg?: any): boolean {
+      let numberOfHiddenColumns = 0;
+      this._viewState.columns.forEach(c => { if (c.hidden) numberOfHiddenColumns++ });
+
+      let canHide = numberOfHiddenColumns+1 < this._viewState.columns.length;
+      if (state)
+        state.setState(false, false, ! canHide);  
+        
+      return canHide;
     }
 
     public executeRemoveColumn(arg?: any): boolean {
@@ -62,8 +70,15 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
-    public queryRemoveColumn(arg?: any): boolean {
-        return true;
+    public queryRemoveColumn(state: CommandState, arg?: any): boolean {
+      let numberOfHiddenColumns = 0;
+      this._viewState.columns.forEach(c => { if (c.hidden) numberOfHiddenColumns++ });
+
+      let canRemove = this._viewState.columns.length > 1 && numberOfHiddenColumns+1 < this._viewState.columns.length;
+      if (state)
+        state.setState(false, false, !canRemove);  
+      
+      return canRemove;
     }
 
     public executeSortColumnAZ(arg?: any): boolean {
@@ -74,7 +89,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
-    public querySortColumnAZ(arg?: any): boolean {
+    public querySortColumnAZ(state: CommandState, arg?: any): boolean {
         return true;
     }
 
@@ -86,7 +101,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
-    public querySortColumnZA(arg?: any): boolean {
+    public querySortColumnZA(state: CommandState, arg?: any): boolean {
         return true;
     }
 
@@ -98,7 +113,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
-    public queryUnhideColumnLeft(arg?: any): boolean {
+    public queryUnhideColumnLeft(state: CommandState, arg?: any): boolean {
         // check to see if there are any hidden columns to the left
         let columnToLeft: ColumnInfo;
         if (arg-1 < 0 || arg-1 >= this._viewState.columns.length)
@@ -121,7 +136,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
-    public queryUnhideColumnRight(arg?: any): boolean {
+    public queryUnhideColumnRight(state: CommandState, arg?: any): boolean {
         // check to see if there are any hidden columns to the left
         let columnToRight: ColumnInfo;
         if (arg+1 < 0 || arg+1 >= this._viewState.columns.length)
