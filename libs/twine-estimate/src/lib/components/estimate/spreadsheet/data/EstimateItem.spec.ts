@@ -13,15 +13,23 @@ import { ConditionCriteria } from '../field/ConditionInfo';
 import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { async, TestBed } from "@angular/core/testing";
+import { TranslocoHelper } from './WbsItem.spec';
 
 describe('EstimateItem', () => {
     let estimate: Estimate;
     let estimateItem: EstimateItem;
- 
+
+    beforeEach(async(() => {
+        TestBed.configureTestingModule({
+            imports: [TranslocoTestingModule],
+            providers: [TranslocoHelper.getServiceStub()]
+        }).compileComponents();
+    }));
+
     beforeEach(() => {
-        let trans:TranslocoService;
-        estimate = new Estimate("@test", "test estimate",trans);
+        estimate = TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate);
     });
 

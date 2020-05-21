@@ -47,7 +47,6 @@ describe(SidePanelComponent.name, () => {
         let panel = fixture.debugElement.query(By.css('#panel'));
         expect(panel.classes['side-panel-show']).toBeTruthy();
         expect(panel.styles['display']).toBe('block');
-        expect(panel.styles['width']).toBe('360px');
     });
 
     it('should hide', () => {

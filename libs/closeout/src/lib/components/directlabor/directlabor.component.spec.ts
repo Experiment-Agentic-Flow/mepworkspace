@@ -43,9 +43,9 @@ describe('DirectlaborComponent', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
     config: {
-      availableLangs: ['en-GB', 'en-US'],
+      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: true
     },
     getActiveLang() {},
     langChanges$: of()
@@ -102,6 +102,10 @@ describe('DirectlaborComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('getLanguage should return en-US when set as current language', () => {
+    expect(component.getLanguage()).toEqual("en-US");
   });
 
   it('should emit with switchLaborRate', () => {
