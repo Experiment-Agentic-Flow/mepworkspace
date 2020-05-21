@@ -7,7 +7,8 @@ export enum AppSettingsActionTypes {
   LoadCompanySettings = '[ApplicationSettings] Load Company Settings',
   AddCompanySettings = '[ApplicationSettings] Add Company Settings',
   BuildCompanySettings = '[ApplicationSettings] Build Company Settings',
-  ApplicationSettingsError = '[ApplicationSettings] Application Settings Error'
+  ApplicationSettingsError = '[ApplicationSettings] Application Settings Error',
+  ClearCompanySettings = '[ApplicationSettings] Clear Company Settings'
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -35,6 +36,11 @@ export class BuildCompanySettings implements Action {
   constructor(public payload: CompanySettings) {}
 }
 
+export class ClearCompanySettings implements Action {
+  readonly type = AppSettingsActionTypes.ClearCompanySettings;
+  constructor(public payload: string) {}
+}
+
 export class ApplicationSettingsError implements Action {
   readonly type = AppSettingsActionTypes.ApplicationSettingsError;
   constructor(public payload: any) {}
@@ -46,4 +52,5 @@ export type ApplicationSettingsAction =
   | BuildCompanySettings
   | CompanySettingsLoaded
   | CompanySettingsLoadedSuccess
-  | ApplicationSettingsError;
+  | ApplicationSettingsError
+  | ClearCompanySettings;

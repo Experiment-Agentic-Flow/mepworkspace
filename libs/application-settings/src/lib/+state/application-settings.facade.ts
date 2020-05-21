@@ -4,12 +4,13 @@ import { ApplicationSettingsPartialState } from './application-settings.reducer'
 import { applicationSettingsQuery } from './application-settings.selector';
 import { take } from 'rxjs/operators';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { LoadCompanySettings, BuildCompanySettings } from './application-settings.actions';
+import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings } from './application-settings.actions';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApplicationSettingsFacade {
+
   constructor(private store: Store<ApplicationSettingsPartialState>) {}
 
   companySettings$ = this.store.select(applicationSettingsQuery.getCompanySettings);
@@ -27,5 +28,9 @@ export class ApplicationSettingsFacade {
 
   addCompanySettings(companySettings: CompanySettings) {
     this.store.dispatch(new BuildCompanySettings(companySettings));
+  }
+
+  clearCompanySettings(customerId:string) {
+    this.store.dispatch(new ClearCompanySettings(customerId));
   }
 }
