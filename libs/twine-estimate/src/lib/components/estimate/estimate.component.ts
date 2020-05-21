@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
+import { Component, ViewChild, OnInit, OnDestroy, ElementRef, ChangeDetectorRef, HostBinding } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { ActivatedRoute, Params } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto } from "@hcworkspace/twine-persist";
@@ -49,6 +49,7 @@ import { WbsDto } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
 import * as $ from 'jquery';
+import { EditingViewSortInfo } from "./group-sort/editing-group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
 
@@ -72,6 +73,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   menuItems: Array<ContextMenuCommand> = [];
   showAddItemScreen: boolean;
   isSidePanel: boolean = false;
+  chipItems: EditingViewSortInfo[]
+  isChipRow: boolean = false;
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -82,6 +85,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('sidePanel', { static: false }) sidePanel: SidePanelComponent;
   @ViewChild('viewModal', { static: false }) viewModal: BsComponentModalComponent;
   @ViewChild('viewPopup', { static: false }) viewPopup: ViewPopupComponent;
+  @ViewChild('estimateGrid', { static: false }) estimateGrid: ElementRef;
+  @ViewChild('chipListRow', { static: false }) chipListRow: ElementRef;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -101,7 +106,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly costTypeService: CosttypeService,
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
-    public readonly devConfig: DevConfig) {
+    public readonly devConfig: DevConfig,
+    private changeDetectionRef: ChangeDetectorRef
+  ) {
 
     //this.viewState.initialize(this.flexGrid)
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
@@ -167,50 +174,50 @@ export class EstimateComponent implements OnInit, OnDestroy {
   // TODO: Add/rename/delete view pops up, requests and responds
 
   ngOnInit() {
-   //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
+    //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
     this.getEstimateData();
     this.appconfigFacade.setNavMenuExpand(false);
   }
 
-  getEstimateData(){
+  getEstimateData() {
     this.route.params
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((params: Params) => {
-      this.takeoffLoading = true;
-      this.viewStatePreMep.clearGridRows();
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((params: Params) => {
+        this.takeoffLoading = true;
+        this.viewStatePreMep.clearGridRows();
 
-      let estimateId = params['estimateId'];
-      const watch = new StopWatch();
-      watch.begin('EC.ngOnInit');
+        let estimateId = params['estimateId'];
+        const watch = new StopWatch();
+        watch.begin('EC.ngOnInit');
 
-      // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
-      forkJoin([
-        this.costTypeService.getAllCostTypes(), this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
-        this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
-      ])
-        .pipe(takeUntil(this.unsubscribe))
-        .subscribe(([ct, wt, wi, es, ei]) => {
-          // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-          StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
-          this.takeoffLoading = false;
-          
-          this.transition.setCostTypes(ct);
-          this.transition.setWbsTypes(wt);
-          this.transition.setWbsItems(wi);
+        // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
+        forkJoin([
+          this.costTypeService.getAllCostTypes(), this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
+          this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
+        ])
+          .pipe(takeUntil(this.unsubscribe))
+          .subscribe(([ct, wt, wi, es, ei]) => {
+            // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+            StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
+            this.takeoffLoading = false;
 
-          this.estimate = new Estimate(es.id, es.name, this.translation);
-          this.transition.estimate = this.estimate;
+            this.transition.setCostTypes(ct);
+            this.transition.setWbsTypes(wt);
+            this.transition.setWbsItems(wi);
 
-          this.estimateItemsLoaded(ei);
+            this.estimate = new Estimate(es.id, es.name, this.translation);
+            this.transition.estimate = this.estimate;
 
-          //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
-          //So loading the grid after fetching data.
-          if (this.selectedEstimateView)
-          this.changeView(this.selectedEstimateView);
+            this.estimateItemsLoaded(ei);
 
-          watch.end();
-        });
-    });
+            //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
+            //So loading the grid after fetching data.
+            if (this.selectedEstimateView)
+              this.changeView(this.selectedEstimateView);
+
+            watch.end();
+          });
+      });
   }
 
   private estimateItemsLoaded(result: any) {
@@ -251,9 +258,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   onOpenSidePanel() {
     if (this.sidePanel) {
-      this.isSidePanel = true;
-      document.getElementById("sidePanel").style.width = "400px";
-      document.getElementById("estimateGrid").style.marginRight = "400px";
       this.sidePanel.show();
     }
   }
@@ -264,8 +268,22 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
   onCloseSidePanel() {
     this.isSidePanel = false;
-    document.getElementById("sidePanel").style.width = "0";
-    document.getElementById("estimateGrid").style.marginRight = "0";
+  }
+
+  ngAfterViewChecked() {
+    this.calculateHeight();
+    this.changeDetectionRef.detectChanges();
+  }
+
+  calculateHeight() {
+    if (!this.estimateGrid) return;
+    if (!this.isChipRow) {
+      this.estimateGrid.nativeElement.style.height = `calc(100% - 106px)`;
+    } else {
+      if (this.isChipRow) {
+        this.estimateGrid.nativeElement.style.height = `calc(100% - ${this.chipListRow.nativeElement.offsetHeight + 111}px)`;
+      }
+    }
   }
 
   /*ngOnInitOld() {
@@ -553,7 +571,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   public get viewHasBeenEdited(): boolean {
     return this.viewStatePreMep.viewHasBeenEdited;
-  } 
+  }
 
   //   get estimateColumns(): EstimateItemColumn[] {
   //       let columns = this._viewState.estimateColumns;
@@ -602,7 +620,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     return columns[index].hidden;
     */
   }
-  
+
   public columnIsLastVisible(columnIndex: number) {
     //find the last visible column
     let lastVisible = 0;
@@ -611,11 +629,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (!column.hidden) {
         lastVisible = index;
       }
-      
+
       ++index;
     });
 
-    if (columnIndex == lastVisible )
+    if (columnIndex == lastVisible)
       return true;
 
     return false;
@@ -677,11 +695,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    let displayText= this.viewStatePreMep.getFormattedGridText(row, column);
-    
-    if(displayText.length>0){
-      let translatedString= this.translation.translate('estimates.views.footerText.'+ displayText.toString().split(" ").join("_").toLocaleLowerCase());
-      if(translatedString.toString().startsWith('estimates.views.footerText.')){
+    let displayText = this.viewStatePreMep.getFormattedGridText(row, column);
+
+    if (displayText.length > 0) {
+      let translatedString = this.translation.translate('estimates.views.footerText.' + displayText.toString().split(" ").join("_").toLocaleLowerCase());
+      if (translatedString.toString().startsWith('estimates.views.footerText.')) {
         return displayText;
       }
       else
@@ -907,7 +925,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   private getCurrentView(): ViewInfo {
     const tokens = this.selectedEstimateView.split('.');
-    const type = tokens[0] === ViewInfoType.TrimbleSupplied? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
+    const type = tokens[0] === ViewInfoType.TrimbleSupplied ? ViewInfoType.TrimbleSupplied : ViewInfoType.User;
     return this.viewInfoLoader.getByNameAndType(tokens[1], type);
   }
 
