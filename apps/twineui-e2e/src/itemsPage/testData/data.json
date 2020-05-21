@@ -54,8 +54,9 @@
     "reset": "(Unassigned)"
   },
   "costTypeTab": {
-    "noCostCenterAssignedDesc1": "No Cost Information Available",
-    "noCostCenterAssignedDesc2": "Try enabling a cost center filter to view information."
+    "noCostCenterAssignedDesc1": "No Cost Fields",
+    "noCostCenterAssignedDesc2": "Try enabling a cost center filter to view information.",
+    "laborField" : ["Productivity","Productivity Unit","Crew","Rate","Unit Cost"]
   },
   "settingsPanel": {
     "costLibrarySharingToggleOnline": "Online",

@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'poovinraj_rajan+auto@trimble.com',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -159,6 +159,7 @@ exports.config = {
         // './src/**/specs/settingsPanel/spec15-settings-panel-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
         // './src/**/specs/settingsPanel/spec16-settings-panel-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
         // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
+
         /***************************** CL Settings Panel Row *****************************/
         // './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
         // './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
@@ -179,8 +180,19 @@ exports.config = {
         // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
 
         /***************************** CL Cost Tab / Cost center chips *****************************/
+        './src/**/specs/costTypeTab/spec1-cost-center-default-state-validation-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec2-add-cost-center-button-validation-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec3-add-cost-center-button-from-cost-center-container-impacts-in-costs-tab-validation-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec4-cost-center-filter-validation-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec5-cost-center-chip-min&max-length-validation-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec6-cost-center-field-allowed-characters-validation-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec7-duplicate-cost-center-validation-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec8-verify-the-order-of-cost-categories-in-costs-tab-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec9-chip-container-expand-collapse-validations-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec10-cost-type-tab-labor-field-validations-test.e2e-spec.ts'
 
-        './src/**/specs/costTypeTab/spec1-cost-container-cost-tab-default-state-validation-test.e2e-spec.ts',
+
+        // './src/**/specs/costTypeTab/spec1-cost-container-cost-tab-default-state-validation-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec2-cost-center-filter-validation-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec3-add-cost-center-button-validation-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec4-add-new-cost-center-from-cost-center-container-test.e2e-spec.ts',
@@ -195,7 +207,7 @@ exports.config = {
         // './src/**/specs/costTypeTab/spec13-cost-type-tab-subcontractor-field-validations-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec14-cost-type-tab-grand-total-calculation-without-cost-centers-assigned-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec15-cost-type-tab-grand-total-calculation-with-cost-centers-assigned-test.e2e-spec.ts'
-
+// 8 , 9 
 
 
         /***************************** Estimate Creation Wizard *****************************/
@@ -267,8 +279,7 @@ exports.config = {
         // './src/**/specs/views/spec5-equipment-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec6-subcontractor-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec7-incomplete-takeoff-view-test.e2e-spec.ts',
-        // './src/**/specs/views/spec8-unit-prices-view-test.e2e-spec.ts',
-        './src/**/specs/views/spec9-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts'
+        // './src/**/specs/views/spec8-unit-prices-view-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 

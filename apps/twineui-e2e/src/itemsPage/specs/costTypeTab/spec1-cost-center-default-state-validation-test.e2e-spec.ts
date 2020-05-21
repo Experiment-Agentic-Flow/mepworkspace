@@ -1,27 +1,29 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
-import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
+import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const navigateToCLUtil = new NavigateToCLUtil();
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-describe("cost container & cost tab default state validations", () => {
+describe("Cost Center default state validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenter();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
-
   });
 
   afterAll(async () => {
@@ -29,7 +31,7 @@ describe("cost container & cost tab default state validations", () => {
   });
 
   it("Test01 - Verify whether cost center displayed in items page match with the one the user added during creation", async () => {
-    expect(await itemsPage.costCenterChips.first().getAttribute("title")).toBe(CLCreationGlobals.costCenterTextInputBar);
+    expect(await itemsPage.getCostCenterChipText(0)).toBe(CLCreationGlobals.costCenterTextInputBar);
   });
 
   it("Test02 - Verify that the cost center chip added is in enabled state by default ", async () => {
@@ -49,7 +51,4 @@ describe("cost container & cost tab default state validations", () => {
     expect(await itemsPage.getCostTabDescription(0)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc1);
   });
 
-  it("Test06 - Verify the description part 2 of cost type tab when there are no cost centers selected", async () => {
-    expect(await itemsPage.getCostTabDescription(1)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc2);
-  });
 });

@@ -61,7 +61,7 @@
     "deselectedChipBgColor": "rgba(234, 234, 239, 1)",
     "deleteConfirmModalOkButtonEnabled": "rgba(0, 67, 123, 1)",
     "deleteConfirmModalOkButtonDisabled": "rgba(23, 125, 182, 1)",
-    "defaultChipBgColor": "rgb(0, 154, 217)"
+    "defaultChipBgColor": "rgba(0, 154, 217, 1)"
   },
   "wbsStatus": {
     "online": "Online",

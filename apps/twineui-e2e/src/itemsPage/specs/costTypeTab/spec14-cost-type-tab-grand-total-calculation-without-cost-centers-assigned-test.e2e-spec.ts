@@ -13,7 +13,6 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
-
 describe("cost type tab grand total validation without assigning cost centers", () => {
 
   beforeAll(async () => {
