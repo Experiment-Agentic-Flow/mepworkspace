@@ -1,8 +1,8 @@
-import { Estimate } from 'apps/hcui-e2e/common/data-setup/estimates/estimate';
-import { NavigationHelper } from 'apps/hcui-e2e/common/helpers/common/navigation.helper';
-import { FirstEstimatesHelper } from 'apps/hcui-e2e/common/helpers/estimates/first-estimates.helper';
-import * as PagesResources from 'apps/hcui-e2e/common/resources/pages/pages.resources.json';
-import { HeaderPage } from 'apps/hcui-e2e/page-models/common/header.page';
+import { Estimate } from '../../common/data-setup/estimates/estimate';
+import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
+import { FirstEstimatesHelper } from '../../common/helpers/estimates/first-estimates.helper';
+import * as PagesResources from '../../common/resources/pages/pages.resources.json';
+import { HeaderPage } from '../../page-models/common/header.page';
 
 export var _navigationHelper: NavigationHelper = new NavigationHelper();
 
