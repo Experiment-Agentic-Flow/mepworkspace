@@ -31,16 +31,16 @@ describe('Add Folder', () => {
   });
 
   it('Test01 Folder Name textbox character length', async () => {
-    expect(await _modalPage.GetModalTextboxLength()).toBe(itemManagerResources.ModalTextboxMaxLength);
+    expect(await _modalPage.GetTextboxLength()).toBe(itemManagerResources.ModalTextboxMaxLength);
   });
 
   it('Test02 Modal window - Cancel button closes modal', async () => {
-    await _modalPage.ClickModalCancelButton();
+    await _modalPage.ClickCancelButton();
     expect(_modalPage.IsNewFolderModalDisplayed()).toBe(false);
   });
 
   it('Test03 Modal window - Add Folder button is disabled', async () => {
-    await _modalPage.ClickModalSubmitButton();
+    await _modalPage.ClickSubmitButton();
     expect(_modalPage.IsNewFolderModalDisplayed()).toBe(true);
   });
 
