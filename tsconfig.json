@@ -72,7 +72,8 @@
       "@hcworkspace/teklamep/shared/state": ["libs/teklamep/shared/state/src/index.ts"],
       "@hcworkspace/teklamep/shared/set-extend": [
         "libs/teklamep/shared/data-access-msds/src/lib/set-extend/set-extend.ts"
-      ]
+      ],
+      "@hcworkspace/share/content-providers": ["libs/share/content-providers/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

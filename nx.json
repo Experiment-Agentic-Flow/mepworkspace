@@ -193,6 +193,9 @@
     },
     "elementselector-e2e": {
       "tags": []
+    },
+    "share-content-providers": {
+      "tags": []
     }
   }
 }
