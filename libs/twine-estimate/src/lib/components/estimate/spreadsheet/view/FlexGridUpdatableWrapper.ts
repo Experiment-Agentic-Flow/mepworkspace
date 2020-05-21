@@ -52,26 +52,26 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
             _flexGrid.cellEditEnding.addHandler(
                 (s: FlexGrid, e: CellEditEndingEventArgs) => {
-                    this.lastActiveEditorValue = _flexGrid.activeEditor.value;
+                    if (!e.cancel) {
+                        this.lastActiveEditorValue = _flexGrid.activeEditor.value;
 
-                    const column = this._columns[e.col];
-                    const viewRec = s.rows[e.row].dataItem as ViewRec;
+                        const column = this._columns[e.col];
+                        const viewRec = s.rows[e.row].dataItem as ViewRec;
 
-                    //revert the value if we are cancelling (user press the Escape key)
-                    if (e.cancel)
-                        this.lastActiveEditorValue = s.rows[e.row].dataItem[column.fieldName];
-
-                    let cancel = this._viewState.viewStateCellEdit.cellEditEnding(this.lastActiveEditorValue, viewRec, column);
-                    if (cancel)
-                        e.stayInEditMode = true;  // TODO: figure out how to indicate error to user
+                        let cancel = this._viewState.viewStateCellEdit.cellEditEnding(this.lastActiveEditorValue, viewRec, column);
+                        if (cancel)
+                            e.stayInEditMode = true;  // TODO: figure out how to indicate error to user
+                    }
                 });
         
             _flexGrid.cellEditEnded.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
-                    const column = this._columns[e.col];
-                    const viewRec = s.rows[e.row].dataItem as ViewRec;
+                    if (!e.cancel) {
+                        const column = this._columns[e.col];
+                        const viewRec = s.rows[e.row].dataItem as ViewRec;
 
-                    this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
+                        this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
+                    }
                 });
 
             _flexGrid.beginningEdit.addHandler(
