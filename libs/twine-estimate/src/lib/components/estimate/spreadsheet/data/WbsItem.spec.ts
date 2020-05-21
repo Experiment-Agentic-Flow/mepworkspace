@@ -8,6 +8,7 @@ import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { of } from "rxjs";
 import { async, TestBed } from "@angular/core/testing";
 
+// TODO: Move to a better place
 export class TranslocoHelper {
     static getServiceStub() {
         return { provide: TranslocoService, useFactory: () => TranslocoHelper.serviceStub };

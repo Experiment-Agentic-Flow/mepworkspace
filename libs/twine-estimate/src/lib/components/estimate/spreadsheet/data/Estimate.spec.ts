@@ -24,7 +24,7 @@ describe('Estimate', () => {
     }));
 
     beforeEach(() => {
-        estimate = TranslocoHelper.createEstimate();
+        estimate = TranslocoHelper.setup();
     });
 
     it('should be created', () => {
