@@ -98,10 +98,8 @@ export class ItemsPage {
   addWBSSuggestionOptions = element.all(by.css("li[id*='panelWbsTypes-editor-input-suggestions-option-']"));
   expandCollapseWBSContainer = element(by.id("panelWbsTypes-expando-expandoRowButton"));
   wbsChipsWBSContainer = element.all(by.css("div[id*='panelWbsTypes-'][class='chip-text useEllipses']"));
-
   addCostCenter = element(by.id("panelCostCentersAddButton"));
   costCenterEditBar = element(by.id("center-editorBar"));
-  costCenterEditBarTextInput = element(by.id("center-editor"));
   costCenterError = element(by.id("center-editorError"));
 
 
@@ -146,7 +144,7 @@ export class ItemsPage {
         await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
         await browser.sleep(1000);
         await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
-        await browser.sleep(2000);
+        await browser.sleep(1000);
       }
 
     } catch (error) {
@@ -681,7 +679,7 @@ export class ItemsPage {
     return ItemsPageGlobals.wbsTabFieldLabeltexts;
   };
 
-  public async addItem(indexNumber: number, itemCode: string = generateUniqueName(4)) {
+  public async addItem(indexNumber: number, itemCode: string = generateUniqueName(4, "numeric")) {
     await this.clickAddItemButton();
     await browserWaitUntilVisibilityOf(this.newItemCodeInputText, ItemsPage.timeout);
     await this.enterNewItemCode(itemCode);
