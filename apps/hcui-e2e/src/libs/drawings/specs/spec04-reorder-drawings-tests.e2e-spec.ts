@@ -1,15 +1,15 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { login } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
-import { browserWaitUntilExpression, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
-describe('Spec04 - Reorder drawings tests', ()=>{
+xdescribe('Spec04 - Reorder drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const takeoffPage = new TakeoffPage();

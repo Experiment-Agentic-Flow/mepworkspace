@@ -37,7 +37,8 @@ describe('Spec28 - Ungrouped Priced Items - Deleting items from takeoff and summ
             updatedLabor: 0.250,
             discountMultiplier: 1.000,
             updatedDiscountMultiplier: 9.000,
-            netPrice: 6.29
+            netPrice: 6.29,
+            catalog:'e2e'
         },       
     ]
     const takeoffItems = [

@@ -25,7 +25,7 @@ exports.config = {
     Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
     MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     Common: './src/**/common/specs/*.e2e-spec.ts',
-    EstimateSetup: './src/**/estimate-setup/spces/*.e2e-spec.ts',
+    EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
     ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',

@@ -11,7 +11,7 @@ import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.ut
 import { openManageDrawingsDialogue, addPhysicalDrawings } from "../../drawings/utils/physical-drawing-helper.util";
 import { EstimateSetupPage } from "../pages/estimate-setup.page";
 
-describe('spec03 - Hide Drawing Tab from Estimate Setup when physical drawing present', () => {
+describe('Spec03 - Hide Drawing Tab from Estimate Setup when physical drawing present', () => {
   const estimateName = generateUniqueName('HideDrawingsTabWhenPhysicalDrawingPresent');
   const ticksheetPage = new TicksheetPage();
   const drawingsPage = new DrawingsPage();

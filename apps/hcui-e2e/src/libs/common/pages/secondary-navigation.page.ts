@@ -5,9 +5,6 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 export class SecondaryNavigationPage {
     truestLogo = browser.element(by.id('logo'));
     estimateLink = browser.element(by.id('btnBackEstimates'));
-    drawingsLink = browser.element(by.id('drawings-link'));
-    scheduleItemsLink = browser.element(by.id('scheduleitems-link'));
-    systemsLink = browser.element(by.id('systems-link'));
     takeoffLink = browser.element(by.id('takeoff-link'));
     summaryLink = browser.element(by.id('summary-link'));
     closeoutLink = browser.element(by.id('closeout-link'));
@@ -45,18 +42,6 @@ export class SecondaryNavigationPage {
         await browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/', 120000);
     }
 
-    async clickScheduleItemsLink(): Promise<void> {
-        const currentIrl = await browser.getCurrentUrl();
-        if (currentIrl.includes('/estimate-setup')) { 
-            await this.scheduleItemsLink.click();
-        } 
-        else{
-            await this.estimateSetUpLink.click();
-            await this.scheduleItemsLink.click();
-        }
-        await browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/scheduleitems', 120000);
-    }
-
     async clickSummaryLink(): Promise<void> {
         await this.summaryLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
@@ -66,28 +51,6 @@ export class SecondaryNavigationPage {
         const estimatesPage = new EstimatesPage();
         await this.estimateLink.click();
         await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
-    }
-
-    async clickDrawingsLink(): Promise<void> {
-        const currentIrl = await browser.getCurrentUrl();
-        if (currentIrl.includes('/estimate-setup')) {
-            await this.drawingsLink.click();
-        } else {
-            await this.estimateSetUpLink.click();
-            await this.drawingsLink.click();
-        }
-        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 120000);
-    }
-
-    async clickSystemsLink(): Promise<void> {
-        const currentIrl = await browser.getCurrentUrl();
-        if (currentIrl.includes('/estimate-setup')) {
-            await this.systemsLink.click();
-        }else {
-            await this.estimateSetUpLink.click();
-            await this.systemsLink.click();
-        } 
-        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/systems', 120000);
     }
 
     async clickTakeoffLink(): Promise<void> {
