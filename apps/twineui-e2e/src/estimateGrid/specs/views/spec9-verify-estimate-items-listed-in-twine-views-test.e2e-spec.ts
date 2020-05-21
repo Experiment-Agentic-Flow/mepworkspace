@@ -10,6 +10,7 @@ import { WBSGlobals } from "../../../globals/wbs-global";
 import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
 import { protractor, browser } from "protractor";
 import { EstimateGridGlobals } from "../../../globals/estimate-grid-globals";
+import { async } from "q";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
@@ -46,4 +47,41 @@ describe("Make sure that each twine view has appropriate items listed under it",
     await estimateGridPage.extractLaborItemsFromTakeoffItems();
     expect(await estimateGridPage.getListOfItemDescriptionFromEstGrid()).toEqual(EstimateGridGlobals.extractedLaborItems);
   });
+
+  it("Test02 - Materials view should contain only material items", async () => {
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[2]);
+    await estimateGridPage.extractMaterialItemsFromTakeoffItems();
+    expect(await estimateGridPage.getListOfItemDescriptionFromEstGrid()).toEqual(EstimateGridGlobals.extractedMaterialItems);
+  });
+
+  it("Test03 - Equipment view should contain only equipment items", async () => {
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[3]);
+    await estimateGridPage.extractEquipmentItemsFromTakeoffItems();
+    expect(await estimateGridPage.getListOfItemDescriptionFromEstGrid()).toEqual(EstimateGridGlobals.extractedEquipmentItems);
+  });
+
+  it("Test04 - Subcontractor view should contain only subcontractor items", async () => {
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[4]);
+    await estimateGridPage.extractSubcontractorItemsFromTakeoffItems();
+    expect(await estimateGridPage.getListOfItemDescriptionFromEstGrid()).toEqual(EstimateGridGlobals.extractedSubcontractorItems);
+  });
+
+  it("Test05 - Incomplete Takeoff view should contain estimate item for which the takeoff quantity is yet to be defined", async () => {
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[5]);
+    await estimateGridPage.extractIncompleteTakeoffItemsFromTakeoffItems();
+    expect(await estimateGridPage.getListOfItemDescriptionFromEstGrid()).toEqual(EstimateGridGlobals.extractedIncompleteTakeoffItems);
+  });
+
+  it("Test06 - Unit Prices view should contain all the takeoff items sorted by WBS minor code and item code columns", async () => {
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[6]);
+    await estimateGridPage.getListOfItemDescriptionFromEstGrid()
+    expect(await estimateGridPage.extractItemDescriptionColumnFromEstGridItemDetails()).toEqual(EstimateGridGlobals.listOfItemDescriptionEstGrid);
+  });
+
+  it("Test07 - All details view should contain all the takeoff items sorted by WBS minor code and item code columns", async () => {
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
+    await estimateGridPage.getListOfItemDescriptionFromEstGrid()
+    expect(await estimateGridPage.extractItemDescriptionColumnFromEstGridItemDetails()).toEqual(EstimateGridGlobals.listOfItemDescriptionEstGrid);
+  });
+  
 });

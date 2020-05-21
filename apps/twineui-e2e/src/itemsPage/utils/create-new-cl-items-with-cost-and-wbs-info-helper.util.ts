@@ -28,6 +28,7 @@ export class CreateCLItems {
       await itemsPage.enterConversion(0);
       await itemsPage.enterRate(0);
       await itemsPage.enterUnitCostIfExistingValueIsNonZero(0);
+      
       await itemsPage.clickWBSTab();
       await itemsPage.attributeACLItemToWBS(wbsName, totalNoOfLevelsApplied, leastLevelWBSTypeDropdownOptionIndex);
     };
