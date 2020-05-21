@@ -79,7 +79,8 @@
             [ngClass]="section.isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
 
             <ng-container *ngIf="section.items.length > 0">
-              <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
+              <!-- dropdown-item includes section title to up/down nav -->
+              <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title dropdown-item" tabindex="0"
                 (click)="toggleExpandView(section, $event)" click-on-enter-or-space>
 
                 <i id="{{section.viewType}}-expand-collapse-icon" class="vm-icon"
