@@ -33,7 +33,6 @@ import { ViewManagerComponent } from './components/view-manager/view-manager.com
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
 import { GroupSortPanelComponent } from './components/estimate/group-sort/group-sort-panel/group-sort-panel.component';
 import { GroupSortRowComponent } from './components/estimate/group-sort/group-sort-row/group-sort-row.component';
-import { FormatGridValuePipe } from '..';
 
 const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
@@ -78,7 +77,6 @@ export const estimatingRoutes: Route[] = [
     GroupSortPanelComponent,
     GroupSortRowComponent,
     ViewPopupComponent
-    FormatGridValuePipe
     // SpreadsheetComponent
   ]
 })
