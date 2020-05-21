@@ -27,6 +27,13 @@ export class GroupSortRowComponent implements OnInit {
       this.sortRow.divSortGroupRow = value;
     }
   }
+  
+  @ViewChild('comboboxField', { static: false })
+  set setComboboxField(value: BsComboBoxComponent) {
+    if (this.sortRow) {
+      this.sortRow.fieldComboBox = value;
+    }
+  }
 
   @Input() isNewSortRow : boolean = false;
   @Input() isExpandedRow : boolean = false;
@@ -55,4 +62,74 @@ export class GroupSortRowComponent implements OnInit {
       event.preventDefault();
     }
   }
+
+  saveChanges() {
+    if (!this.isDisabled) {
+      if (this.sortRow.isNewSortRow) {
+        this.sortRow.isCreateSave = true;
+      }     
+    }
+  }
+
+  get isDisabled(): boolean {
+    if (this.sortRow.isNewSortRow) {
+      return this.sortRow.isCreateSave;
+    }
+  }
+
+  toggleExpandUnit() {
+    if (!this.isDisabled) {
+      this.sortRow.isExpanded = !this.sortRow.isExpanded;
+
+      if (this.sortRow.isExpanded) {
+        this.allSortRow.forEach(sortRow => {
+          sortRow.isExpanded = sortRow.viewSortInfo.fieldName === this.sortRow.viewSortInfo.fieldName;
+        });
+
+        setTimeout(() => {
+          let divSortGroupRow = this.sortRow.divSortGroupRow;
+          if (divSortGroupRow) {
+            divSortGroupRow.scrollIntoView();
+          }
+        }, 0);
+      }
+    }
+  }
+
+  onKeyupExpandOrCollapse1(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.toggleExpandUnit();
+    }
+  }
+
+  onKeypressExpandOrCollapse1(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
+
+  // onExpandOrCollapseClick() {
+  //   if (!this.isDisabled) {
+  //     if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbs)) {
+  //       this.wbs.isExpanded = !this.wbs.isExpanded;
+  //       if (this.wbs.isExpanded) {
+  //         setTimeout(() => {
+  //           if (this.wbsRowItem) {
+  //             let divWbsRow = this.wbsRowItem.nativeElement as HTMLElement;
+  //             if (divWbsRow) {
+  //               divWbsRow.scrollIntoView();
+  //             }
+  //           }
+  //         }, 0);
+  //       }
+  //     }
+  //   }
+  // }
+
+  // onKeyupExpandOrCollapse(event: KeyboardEvent) {
+  //   if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+  //     this.onExpandOrCollapseClick();
+  //   }
+  // }
 }
