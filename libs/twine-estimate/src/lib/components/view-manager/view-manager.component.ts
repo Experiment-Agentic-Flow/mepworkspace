@@ -229,9 +229,9 @@ export class ViewManagerComponent extends BaseDropdown {
   onFocus() {
     // Reset
     this.viewSections.forEach(vs => vs.isExpanded = false);
-    if (this.toggledSubMenu) {
+    if (this.showingSubMenu) {
       this.doToggleSubMenu();
-      this.toggledSubMenu = false;
+      this.showingSubMenu = false;
     }
 
     this.focused = true;
@@ -289,7 +289,7 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  private toggledSubMenu = false;
+  private showingSubMenu = false;
 
   toggleSubMenu(e?: MouseEvent) {
     this.doToggleSubMenu();
@@ -298,7 +298,7 @@ export class ViewManagerComponent extends BaseDropdown {
       e.preventDefault();
     }
     
-    this.toggledSubMenu = !this.toggledSubMenu;
+    this.showingSubMenu = !this.showingSubMenu;
   }
 
   private doToggleSubMenu() {
@@ -314,7 +314,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
   subMenuClicked(key: string) {
     this.doToggleSubMenu();
-    this.toggledSubMenu = false;
+    this.showingSubMenu = false;
     this.onSubItem.emit(key);
     // Also close main menu
     $(`#${this.id}List`).dropdown('toggle');
