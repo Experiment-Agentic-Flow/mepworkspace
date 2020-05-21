@@ -1,4 +1,4 @@
-<div class="w-100 h-100" style="padding: 40px" *transloco="let t; read: 'estimates.viewPopup'">
+<div class="w-100 h-100" style="padding: 40px" *transloco="let t; read: 'estimates.viewPopup'" (keydown)="onKeyDown($event)">
   <div class="row">
     <div class="modal-title">{{title}}</div>
   </div>
@@ -14,7 +14,7 @@
       [id]="id + '-input'"
       [textInput]="name"
       [includeMagicLabel]="true"
-      label="{{t('viewName')}}"
+      [label]="inputLabel"
       placeHolder="{{placeholder}}"
       [isCssMedium]="true"
       [escapeKeyReverts]="true"

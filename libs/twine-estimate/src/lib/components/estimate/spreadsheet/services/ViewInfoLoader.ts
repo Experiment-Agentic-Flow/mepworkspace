@@ -99,18 +99,10 @@ export class ViewInfoLoader {
     }
 
     // TODO: this need to talk to the service
-    public updateViewInfo(viewInfo: ViewInfo, patch?: object) {
+    // It just updates the array; callers must get current view and update it first
+    public updateViewInfo() {
 
         // TODO: this is all temp code
-
-
-        // TODO: Revisit
-        if (patch) {
-            if (patch['name']) {
-                viewInfo.name = patch['name'];
-            }
-            // TODO: Type
-        }
 
         this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
