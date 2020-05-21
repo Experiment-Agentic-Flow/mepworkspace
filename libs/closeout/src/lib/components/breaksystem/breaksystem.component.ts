@@ -67,21 +67,16 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
   }
 
   determineColumnWidths(): object {
-    let currentLang = this.systemBreakColumnWidths.en; // english default
     const language = this._getBrowserCultureLang().toLowerCase();
-    switch (language) {
-      case "de":
-      case "de-de":
-      case "de-ch":
-        currentLang = this.systemBreakColumnWidths.de;
-        break;
-      case "fr":
-      case "fr-fr":
-      case "fr-ca":
-        currentLang = this.systemBreakColumnWidths.fr;
-        break;
+    let dashIndex = language.indexOf('-');
+
+    let baseLang = dashIndex == -1 ? language : language.substr(0,dashIndex);
+    let currentLangWidths = this.systemBreakColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
+
+    if(currentLangWidths == null || currentLangWidths == undefined) {
+      currentLangWidths = this.systemBreakColumnWidths.en; // english default
     }
-    return currentLang;
+    return currentLangWidths;
   }
 
 }
