@@ -23,25 +23,32 @@ export class GroupSortRowComponent implements OnInit {
   @Input() isExpandedRow: boolean = false;
   @Output() close = new EventEmitter();
 
-  public fieldListComponent: FieldListComponent[] = [];
+
+  public fieldData: any[] = [];
   public sortData: SortData[] = [];
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
-  selectedIds: string[];
+  selectedIds: SortData[];
   sorts: ViewSortInfo[];
-  selectedFieldData: string;
+  selectedFieldData: any;
 
-  constructor(public viewStatePreMep: ViewState) {}
+  constructor(public viewStatePreMep: ViewState) { }
 
   ngOnInit() {
     this.init(this.viewStatePreMep.insertColumnManager);
   }
 
   init(sortInfoManager: InsertColumnManager) {
+    this.fieldData=sortInfoManager.displayCategories;
     sortInfoManager.displayCategories.forEach(item => {
-      this.sortData.push(
-        new SortData(item.categoryName, item.iconName, item.members, item.memberNameProperty, item.memberKeyProperty)
-      );
+      let members = [];
+      if (item.categoryName == "") {
+        item.members.forEach(item => { this.sortData.push(new SortData(item.fieldDisplayName, item.iconName, undefined, item.memberNameProperty, item.memberKeyProperty)) });
+      }
+      else {
+        item.members.forEach(item => { members.push({ name: item.fieldDisplayName, id: Guid.create().toString() }) });
+        this.sortData.push(new SortData(item.categoryName, item.iconName, members, item.memberNameProperty, item.memberKeyProperty))
+      }
     });
   }
 
@@ -59,14 +66,16 @@ export class GroupSortRowComponent implements OnInit {
     this.close.emit();
   }
 
-  onSelectedFieldIds(selectedIds: string[]) {
+  onSelectedFieldIds(selectedField: any) {
     let editSortInfo = new EditingViewSortInfo();
     editSortInfo.isRowSelected = true;
-    this.sortData.forEach(items =>
-      items.members.forEach(item => {
-        if (item.fieldName == selectedIds[0]) this.selectedFieldData = item.fieldDisplayName;
-      })
-    );
+    this.selectedFieldData = this.fieldData.find(x => x.categoryName == selectedField.text);
+    if (!this.selectedFieldData) {
+      if (selectedField.key.indexOf('@') > -1) {
+        let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
+        this.selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
+      }
+    }
     //editSortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedIds[0], fieldInfo.fieldDisplayName, fieldInfo.dataType, GroupMode.None)
   }
 
@@ -95,15 +104,13 @@ export class GroupSortRowComponent implements OnInit {
 export class SortData {
   public name: string;
   public id: string;
-  constructor(
-    public categoryName: string,
+  constructor(public categoryName: string,
     public iconName: string,
     public members?: any[],
     public memberNameProperty?: string,
-    public memberKeyProperty?: string
-  ) 
-  {
+    public memberKeyProperty?: string) {
     this.id = Guid.create().toString();
     this.name = categoryName;
+
   }
 }

@@ -1,45 +1,24 @@
 <div #addNewSortRow id="addNewSortRow" *ngIf="isNewSortRow" class="row align-items-center sort-row">
-  <div class="col mb-3 mt-3" *transloco="let tl; read: 'estimates.estimate.groupSort'">
+  <div class="col mb-3 mt-3" *transloco="let tl; read:'estimates.estimate.groupSort'">
     <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
       <div class="col mr-2">
-        <!-- <bs-combo-box #bsComboBoxSortPanel [id]="rightPanel" height="40px" width="100%" menuWidth="100%"
-        [hierarchy]="'members'" [isHierarchyAvailable]="true" [itemsSource]="sortData"
-        menuHeight="187px" placeholder="{{tl('placeholderToSelectWbs')}}" fontIcon="true" [icon]="'arrow_drop_down'"
-        [fontSize]="'12px'" iconColor="#363545" iconSize="24px" [cssBorderBottom]="borderBottom"
-        [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
-      </bs-combo-box> -->
-        <div class="arrow_drop_down">
-          <div class="dropdown-toggle">
-            <i
-              id="field-expand-collapse-icon"
-              class="field-icon cursor-pointer"
-              data-toggle="dropdown"
-              style="font-size: 24px;"
-              [ngClass]="'ticons ticons-' + (header?.isExpanded ? 'chevron_down' : 'chevron_right')"
-            ></i>
-            <div class="dropdown-menu dropdown-list" style="max-height: 400px; overflow-y: scroll;">
-              <hcworkspace-field-list
-                [displayCategories]="sortData"
-                [selectionMode]="fieldSelectionMode"
-                (selectedIds)="onSelectedFieldIds($event)"
-                [headerMode]="fieldHeaderMode"
-              ></hcworkspace-field-list>
-            </div>
+        <bs-hierarchical-combo-box #bsHierarchicalComboBoxSortPanel [id]="rightPanel" height="40px" width="100%"
+          menuWidth="100%" [hierarchy]="'members'" [isHierarchyAvailable]="true" [itemsSource]="sortData" (onItem)="onSelectedFieldIds($event)"
+          [itemFontIcon]="true" menuHeight="187px" placeholder="{{tl('placeholderToSelectWbs')}}" fontIcon="true"
+          [icon]="'arrow_drop_down'" [fontSize]="'12px'" iconColor="#363545" iconSize="24px"
+          [cssBorderBottom]="borderBottom" [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
+        </bs-hierarchical-combo-box>
+
+        <!-- <div class="arrow_drop_down">
+        <div class="dropdown-toggle">
+          <i id="field-expand-collapse-icon" class="field-icon cursor-pointer" data-toggle="dropdown" style="font-size: 24px;"
+            [ngClass]="'ticons ticons-' + (header?.isExpanded ? 'chevron_down' : 'chevron_right')"></i>
+        <div class="dropdown-menu dropdown-list"  style="max-height: 400px; overflow-y: scroll;">
+          <hcworkspace-field-list [displayCategories]="sortData"
+            [selectionMode]="fieldSelectionMode"
+            [headerMode]="fieldHeaderMode"></hcworkspace-field-list>
           </div>
-        </div>
-      </div>
-      <div class="col-auto">
-        <i
-          #expandCollapseIcon
-          id="expandCollapseIcon"
-          class="cursor-pointer"
-          style="font-size: 24px;"
-          [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
-          click-on-enter-or-space
-          (keypress)="onKeypressExpandOrCollapse($event)"
-          (click)="toggleExpandSort()"
-          tabindex="0"
-        ></i>
+        </div>-->
       </div>
     </div>
     <div #expandedRow id="expandedRow" *ngIf="isExpandedRow" class="row align-items-center justify-content-between">
