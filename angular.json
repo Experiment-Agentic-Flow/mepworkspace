@@ -2658,28 +2658,28 @@
         }
       }
     },
-    "share-content-search-data-access": {
+    "shared-content-search-data-access": {
       "projectType": "library",
-      "root": "libs/share/content-search/data-access",
-      "sourceRoot": "libs/share/content-search/data-access/src",
+      "root": "libs/shared/content-search/data-access",
+      "sourceRoot": "libs/shared/content-search/data-access/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/share/content-search/data-access/tsconfig.lib.json",
-              "libs/share/content-search/data-access/tsconfig.spec.json"
+              "libs/shared/content-search/data-access/tsconfig.lib.json",
+              "libs/shared/content-search/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/share/content-search/data-access/**"]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-search/data-access/**"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/share/content-search/data-access/src/test.ts",
-            "tsConfig": "libs/share/content-search/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/share/content-search/data-access/karma.conf.js"
+            "main": "libs/shared/content-search/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content-search/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-search/data-access/karma.conf.js"
           }
         }
       },
@@ -2689,28 +2689,28 @@
         }
       }
     },
-    "share-content-search-feature": {
+    "shared-content-search-feature": {
       "projectType": "library",
-      "root": "libs/share/content-search/feature",
-      "sourceRoot": "libs/share/content-search/feature/src",
+      "root": "libs/shared/content-search/feature",
+      "sourceRoot": "libs/shared/content-search/feature/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/share/content-search/feature/tsconfig.lib.json",
-              "libs/share/content-search/feature/tsconfig.spec.json"
+              "libs/shared/content-search/feature/tsconfig.lib.json",
+              "libs/shared/content-search/feature/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/share/content-search/feature/**"]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-search/feature/**"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/share/content-search/feature/src/test.ts",
-            "tsConfig": "libs/share/content-search/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/share/content-search/feature/karma.conf.js"
+            "main": "libs/shared/content-search/feature/src/test.ts",
+            "tsConfig": "libs/shared/content-search/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-search/feature/karma.conf.js"
           }
         }
       },

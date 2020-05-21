@@ -1,14 +1,14 @@
 import { async, TestBed } from '@angular/core/testing';
-import { ShareContentSearchFeatureModule } from './share-content-search-feature.module';
+import { SharedContentSearchFeatureModule } from './shared-content-search-feature.module';
 
 describe('ShareContentSearchFeatureModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ShareContentSearchFeatureModule]
+      imports: [SharedContentSearchFeatureModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(ShareContentSearchFeatureModule).toBeDefined();
+    expect(SharedContentSearchFeatureModule).toBeDefined();
   });
 });
