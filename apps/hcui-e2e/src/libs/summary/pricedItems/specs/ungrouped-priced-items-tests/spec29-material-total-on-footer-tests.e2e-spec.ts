@@ -31,7 +31,8 @@ describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
             unitPrice: 8.88,
             unitLabor: 0.045,
             discountMultiplier: 1.000,
-            netPrice: 8.88
+            netPrice: 8.88,
+            catalog:'e2e'
         },
         {
             id: '1',
@@ -46,7 +47,8 @@ describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
             unitPrice: 8.88,
             unitLabor: 0.045,
             discountMultiplier: 1.000,
-            netPrice: 8.88
+            netPrice: 8.88,
+            catalog:'e2e'
         },
         {
             id: '2',
@@ -61,7 +63,8 @@ describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog:'e2e'
         },
         {
             id: '3',
@@ -77,6 +80,7 @@ describe('Spec29 - Ungrouped Priced Items - Material total Tests', () => {
             discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.000,
+            catalog:'e2e'
         },
     ]
 

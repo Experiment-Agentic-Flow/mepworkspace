@@ -39,7 +39,7 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
             discountMultiplier: 1.000,
             updatedDiscountMultplier: 1.500,
             netPrice: 6.29,
-            updatedQuantity: 555
+            updatedQuantity: 555,
         },
     ]
 

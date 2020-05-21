@@ -32,6 +32,7 @@ describe('Spec18 - Ungrouped Priced Items - missing net price warning tests', ()
             unitLabor: 24.000,
             discountMultiplier: null,
             netPrice: 0.00,
+            catalog:'e2e'
         },
         {
             id: '1',
@@ -48,6 +49,7 @@ describe('Spec18 - Ungrouped Priced Items - missing net price warning tests', ()
             unitLabor: 0.332,
             discountMultiplier: 1.000,
             netPrice: 8.37,
+            catalog:'e2e'
         },
         {
             id: '2',
@@ -64,6 +66,7 @@ describe('Spec18 - Ungrouped Priced Items - missing net price warning tests', ()
             unitPrice: 120.00,
             netPrice: 120.00,
             unitLabor: 0.000,
+            catalog:'e2e'
         },
         {
             id: '3',
@@ -80,6 +83,7 @@ describe('Spec18 - Ungrouped Priced Items - missing net price warning tests', ()
             unitPrice: 0.00,
             netPrice: 0.00,
             unitLabor: 1.250,
+            catalog:'e2e'
         },
     ]
 
