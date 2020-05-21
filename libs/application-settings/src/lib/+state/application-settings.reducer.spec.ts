@@ -4,8 +4,7 @@ import {
   ApplicationSettingsState
 } from './application-settings.reducer';
 import { UKSettings, CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { LoadCompanySettings, CompanySettingsLoaded, ApplicationSettingsError } from './application-settings.actions';
-import { CustomerSelected } from 'libs/persist/src/lib/+state/license/customer.actions';
+import { LoadCompanySettings, CompanySettingsLoaded, ApplicationSettingsError, ClearCompanySettings } from './application-settings.actions';
 
 describe('ApplicationSettings Reducer', () => {
   describe('valid ApplicationSettings actions', () => {
@@ -73,18 +72,18 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.isCompanySettingsPending).toEqual(false);
     });
 
-    it('should reset companySettings object when a CustomerSelected action is dispatched and settings.tenant is different than previous', () => {
-      const action = new CustomerSelected(<any>{ accountId: '1000' });
+    it('should reset companySettings object when a ClearCompanySettings action is dispatched and settings.tenant is different than previous', () => {
+      const action = new ClearCompanySettings('1000');
       const state = <any>{ companySettings: <any>{ tenant: '2000' }, isCompanySettingsPending: false };
 
       const result: ApplicationSettingsState = applicationSettingsReducer(state, action);
 
-      expect(result.selectedCustomerId).toEqual(action.payload.accountId);
+      expect(result.selectedCustomerId).toEqual(action.payload);
       expect(result.isCompanySettingsPending).toBeFalsy();
       expect(result.companySettings).toEqual(<any>{ region: null });
     });
 
-    it('should NOT reset companySettings object when a CustomerSelected action is dispatched and settings.tenant is the same as previous', () => {
+    it('should NOT reset companySettings object when a ClearCompanySettings action is dispatched and settings.tenant is the same as previous', () => {
       const currentId = '2000';
       const ukSettings: UKSettings = {
         luckinsIdentifier: '1111111111111111111',
@@ -101,10 +100,10 @@ describe('ApplicationSettings Reducer', () => {
         companySettings: settings
       };
 
-      const action = new CustomerSelected(<any>{ accountId: currentId });
+      const action = new ClearCompanySettings(currentId);
       const result: ApplicationSettingsState = applicationSettingsReducer(state, action);
 
-      expect(result.selectedCustomerId).toEqual(action.payload.accountId);
+      expect(result.selectedCustomerId).toEqual(action.payload);
       expect(result.isCompanySettingsPending).toEqual(state.isCompanySettingsPending);
       expect(result.companySettings).toEqual(state.companySettings);
     });

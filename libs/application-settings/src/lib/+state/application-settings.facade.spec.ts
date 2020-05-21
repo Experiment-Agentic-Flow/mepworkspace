@@ -5,7 +5,7 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
-import { LoadCompanySettings, BuildCompanySettings } from './application-settings.actions';
+import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings } from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
 
 describe('ApplicationSettings Facade', () => {
@@ -145,5 +145,15 @@ describe('ApplicationSettings Facade', () => {
 
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(settings.region);
+  });
+
+  it('clearCompanySettings() should dispatch a ClearCompanySettings action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new ApplicationSettingsFacade(store);
+    facade.clearCompanySettings('accountId');
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(ClearCompanySettings));
   });
 });
