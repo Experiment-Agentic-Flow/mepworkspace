@@ -213,9 +213,8 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  onFocusOut() {
-    // TODO: Fix issue of not hiding sub-menu after its item is clicked
-    if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
+  onFocusOut(event: FocusEvent) {
+    if ((!event || event.relatedTarget === null || !document.getElementById(this.id).contains(event.relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
     } else {
