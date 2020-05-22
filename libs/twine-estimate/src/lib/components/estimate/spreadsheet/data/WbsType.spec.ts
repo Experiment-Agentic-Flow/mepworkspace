@@ -15,24 +15,24 @@ import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
 import { TypeId } from './TypeId';
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { async, TestBed } from "@angular/core/testing";
-import { TranslocoHelper } from './WbsItem.spec';
+// import { TranslocoTestingModule } from "@ngneat/transloco";
+// import { async, TestBed } from "@angular/core/testing";
+// import { TranslocoHelper } from './WbsItem.spec';
 
 describe('WbsType', () => {
     let estimate: Estimate;
     let estimateItem: EstimateItem;
     let wbsType: WbsType;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
-            providers: [TranslocoHelper.getServiceStub()]
-        }).compileComponents();
-    }));
+    // beforeEach(async(() => {
+    //     TestBed.configureTestingModule({
+    //         imports: [TranslocoTestingModule],
+    //         providers: [TranslocoHelper.getServiceStub()]
+    //     }).compileComponents();
+    // }));
 
     beforeEach(() => {
-        estimate = TranslocoHelper.setup();
+        estimate = new Estimate("@test", "test estimate");//TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate);
     });
 
