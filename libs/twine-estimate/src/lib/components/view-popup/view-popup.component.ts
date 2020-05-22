@@ -89,7 +89,7 @@ export class ViewPopupComponent {
 
   get okDisabled() {
     if (this.operation === MoreKeys.Delete) {
-      return this.name.value.trim() !== this.delete;
+      return this.name.value.trim().toLocaleLowerCase() !== this.delete.toLocaleLowerCase();
     }
     // TODO: SaveAs
     return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);

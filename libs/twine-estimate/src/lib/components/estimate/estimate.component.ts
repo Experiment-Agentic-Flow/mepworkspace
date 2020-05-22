@@ -971,7 +971,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
         if (op === ViewInfoKeys.SaveAs) {
           view.changedByUser = clone.changedByUser = false;
-          // TODO: Restore changed TWINE view
+          // TWINE views aren't stored in memory, so no need to reset changed one
         }
         
         this.viewInfoLoader.addViewInfo(clone);
