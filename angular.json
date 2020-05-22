@@ -2689,7 +2689,7 @@
         }
       }
     },
-    "share-content-providers": {
+    "shared-content-providers": {
       "projectType": "library",
       "root": "libs/share/content-providers",
       "sourceRoot": "libs/share/content-providers/src",
