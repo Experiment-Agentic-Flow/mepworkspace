@@ -13,7 +13,7 @@ if (result.error) {
 
 
 exports.config = {
-  allScriptsTimeout: 60000,
+  allScriptsTimeout: 90000,
   specs: [
   ],
 
