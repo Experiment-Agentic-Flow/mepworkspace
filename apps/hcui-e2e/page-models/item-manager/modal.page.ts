@@ -1,4 +1,4 @@
-import { browser, by, element, protractor } from 'protractor/built';
+import { by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../common/event-handler';
 
 export var _eventHandler: EventHandler = new EventHandler();
@@ -76,15 +76,12 @@ export class ModalPage {
     );
   }
 
+  public async IsCancelButtonEnabled() {
+    return await _eventHandler.IsElementEnabled(this.CancelButton);
+  }
+
   public async IsSubmitButtonEnabled() {
-    return await this.SubmitButton.isEnabled().then(
-      () => {
-        return true;
-      },
-      () => {
-        return false;
-      }
-    );
+    return await _eventHandler.IsElementEnabled(this.SubmitButton);
   }
 
   public async IsNewFolderModalDisplayed() {
