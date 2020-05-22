@@ -1,4 +1,4 @@
-import { browser, by, element, $, $$, protractor, ElementFinder, Key } from 'protractor/built';
+import { browser, by, element, protractor, ElementFinder } from 'protractor/built';
 
 export enum RentalEquipmentGridColumns {
   Description = "equipment",
