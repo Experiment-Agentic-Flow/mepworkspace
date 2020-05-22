@@ -15,7 +15,7 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "331",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: '',
@@ -26,11 +26,12 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
             unitPrice: 6.54,
             unitLabor: 0.045,
             discountMultiplier: 1.000,
-            netPrice: 6.54
+            netPrice: 6.54,
+            catalog:'e2e'
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "331",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: '',
@@ -41,11 +42,12 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
             unitPrice: 6.54,
             unitLabor: 0.045,
             discountMultiplier: 1.000,
-            netPrice: 6.54
+            netPrice: 6.54,
+            catalog:'e2e'
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "332",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -56,11 +58,12 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog:'e2e'
         },
         {
             id: '3',
-            fittingEntryId: "2",
+            fittingEntryId: "333",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: '',
@@ -72,6 +75,7 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
             discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.000,
+            catalog:'e2e'
         },
     ]
 

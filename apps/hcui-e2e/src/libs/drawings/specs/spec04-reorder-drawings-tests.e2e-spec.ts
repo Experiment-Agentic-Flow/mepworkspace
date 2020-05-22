@@ -1,17 +1,19 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { login } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
-import { browserWaitUntilExpression, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
-describe('Spec04 - Reorder drawings tests', ()=>{
+xdescribe('Spec04 - Reorder drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const takeoffPage = new TakeoffPage();
+    const estimateSetupPage = new EstimateSetupPage();
     const estimateName = generateUniqueName('ReorderDrawingsTests');
 
     beforeAll(async (done)=>{    
@@ -71,5 +73,17 @@ describe('Spec04 - Reorder drawings tests', ()=>{
             'E1.1 - Trimble WCO',
             'E2.1 - Trimble WCO',
         ]);
+    });
+
+    it('Test05 ensure that correct image is displayed as tile thumbnail on an estimate after drawings are reordered', async () =>{
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickMenuButton();
+        await takeoffPage.clickEstimateSetupLink();
+        await estimateSetupPage.clickDrawingsLink();
+        await drawingsPage.dragAndDropFromTo(1,0);
+        const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
+        await drawingsPage.clickBackToEstimatesLink(estimateName);
+
+        expect(await estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
 })

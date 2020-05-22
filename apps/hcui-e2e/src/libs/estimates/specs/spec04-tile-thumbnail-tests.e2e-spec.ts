@@ -55,19 +55,7 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
         expect(await estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
 
-    it('Test04 ensure that correct image is displayed as tile thumbnail on an estimate after drawings are reordered', async () =>{
-        await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickEstimateSetupLink();
-        await estimateSetupPage.clickDrawingsLink();
-        await drawingsPage.dragAndDropFromTo(1,0);
-        const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
-        await drawingsPage.clickBackToEstimatesLink(estimateName);
-
-        expect(await estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
-    });
-
-    it('Test05 ensure that correct image is displayed as tile thumbnail on an estimate after first drawing is deleted', async () => {
+    it('Test04 ensure that correct image is displayed as tile thumbnail on an estimate after first drawing is deleted', async () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickEstimateSetupLink();
@@ -79,7 +67,7 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
         expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
 
-    it('Test06 ensure that construction helmet is displayed on an estimate when all drawings are deleted', async () =>{
+    it('Test05 ensure that construction helmet is displayed on an estimate when all drawings are deleted', async () =>{
         await estimatesPage.clickOnEstimate(estimateName);        
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickEstimateSetupLink();
