@@ -32,9 +32,13 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { EstimateService } from '@hcworkspace/twine-persist';
 import { EstimateItemService } from '@hcworkspace/twine-persist';
 import { ViewManagerComponent } from '../view-manager/view-manager.component';
+import { ViewPopupComponent } from '../view-popup/view-popup.component';
+import { SettingsHelper } from './view/transition.spec';
+import { TranslocoHelper } from './spreadsheet/data/WbsItem.spec';
 import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sort-panel.component';
+import { GroupSortRowComponent } from './group-sort/group-sort-row/group-sort-row.component';
 
-  describe('EstimateComponent', () => {
+describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
 
@@ -72,7 +76,7 @@ import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sor
     }
     const estimateItemsFacadeStub = {
       get selectedEstimateItems$() {
-        return of(undefined);
+        return of([]);
       },
       get error$() {
         return of(undefined);
@@ -162,7 +166,7 @@ import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sor
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe, ViewManagerComponent, GroupSortPanelComponent],
+        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent],
       providers: [
         { provide: Store },
         {
@@ -182,7 +186,8 @@ import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sor
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
+        TranslocoHelper.getServiceStub(), 
+        SettingsHelper.getFacadeStub(),
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
@@ -193,6 +198,7 @@ import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sor
   }));
 
   beforeEach(() => {
+    TranslocoHelper.translationEstimateFieldsLoader();
     fixture = TestBed.createComponent(EstimateComponent);
     component = fixture.componentInstance;
     // let commandRouter = new CommandRouter();
