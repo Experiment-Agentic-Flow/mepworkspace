@@ -80,7 +80,7 @@
 
             <ng-container *ngIf="section.items.length > 0">
               <!-- dropdown-item includes section title to up/down nav -->
-              <div id="{{section.viewType}}-view" class="row centerVertical section-header" tabindex="0"
+              <div id="{{section.viewType}}-view" class="row centerVertical section-header dropdown-item" tabindex="0"
                 click-on-enter-or-space style="height: 37px" (click)="toggleExpandView(section, $event)">
 
                 <i id="{{section.viewType}}-expand-collapse-icon" class="vm-icon" style="padding-right: 8px;"
