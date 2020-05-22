@@ -193,6 +193,24 @@
     },
     "elementselector-e2e": {
       "tags": []
+    },
+    "productselector": {
+      "tags": []
+    },
+    "productselector-e2e": {
+      "tags": []
+    },
+    "teklamep-productselector-shell": {
+      "tags": []
+    },
+    "teklamep-productselector-util": {
+      "tags": []
+    },
+    "teklamep-productselector-gainsight": {
+      "tags": []
+    },
+    "teklamep-shared-utils-pipes-mark-text": {
+      "tags": []
     }
   }
 }
