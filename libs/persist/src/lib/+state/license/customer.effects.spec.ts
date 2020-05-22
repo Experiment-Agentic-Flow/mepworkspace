@@ -13,6 +13,8 @@ import { LoadCustomer, CustomerLoaded, CustomerSelected } from './customer.actio
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '@hcworkspace/application-settings';
+import { CustomerClaimAdded } from './license.actions';
 
 describe('CustomerEffects', () => {
   const customer: Customer = {
@@ -26,16 +28,22 @@ describe('CustomerEffects', () => {
 
   let actions$: Observable<any>;
   let subject: CustomerEffects;
-  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', [
-    'addUser',
-    'saveCustomer',
-    'getCustomers'
-  ]);
-  mockRestLicenseService.saveCustomer.and.returnValue(of(new CustomerSelected(customer)));
-  mockRestLicenseService.getCustomers.and.returnValue(of([customer]));
+
+  const restLicenseService: RestLicenseService = <any>{
+    addUser(): any {},
+    saveCustomer(): any {},
+    getCustomers(): any {
+      return of([customer]);
+    },
+    addCustomerClaim(): any {}
+  };
 
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any {}
+  };
+
+  const appsettingsStateService: StateService = {
+    clearCompanySettings(): any {}
   };
 
   beforeEach(() => {
@@ -44,8 +52,9 @@ describe('CustomerEffects', () => {
       providers: [
         CustomerEffects,
         DataPersistence,
-        { provide: RestLicenseService, useValue: mockRestLicenseService },
+        { provide: RestLicenseService, useFactory: () => restLicenseService },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: StateService, useFactory: () => appsettingsStateService },
         provideMockActions(() => actions$)
       ]
     });
@@ -53,10 +62,25 @@ describe('CustomerEffects', () => {
     subject = TestBed.get(CustomerEffects);
   });
 
-  describe('loadCustomer$', () => {
-    it('should work', () => {
-      actions$ = hot('-a-|', { a: new LoadCustomer() });
-      expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoaded([customer]) }));
-    });
+  it('loadCustomer$ should be populated when CustomerLoaded action is dispatched ', () => {
+    actions$ = hot('-a-|', { a: new LoadCustomer() });
+    expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoaded([customer]) }));
+  });
+
+  it('should call clearCompanySettings and dispatch a CustomerClaimAdded action when CustomerSelected is dispatched', () => {
+    actions$ = of(new CustomerSelected(<any>{ accountId: '1234', sku: 'sku1' }));
+
+    const restLicenseService = TestBed.get(RestLicenseService);
+    const restSpy = spyOn(restLicenseService, 'addCustomerClaim').and.returnValue(of(<any>{}));
+
+    const appsettingsStateService = TestBed.get(StateService);
+    const serviceSpy = spyOn(appsettingsStateService, 'clearCompanySettings');
+
+    let resultActions = [];
+    subject.loadCustomer$.subscribe(d => resultActions.push(d));
+
+    expect(resultActions[0]).toEqual(new CustomerClaimAdded());
+    expect(restSpy).toHaveBeenCalledTimes(1);
+    expect(serviceSpy).toHaveBeenCalledTimes(1);
   });
 });
