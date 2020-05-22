@@ -2043,7 +2043,8 @@
           "options": {
             "main": "libs/teklamep/shared/loading-screen/src/test.ts",
             "tsConfig": "libs/teklamep/shared/loading-screen/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/shared/loading-screen/karma.conf.js"
+            "karmaConfig": "libs/teklamep/shared/loading-screen/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2105,7 +2106,8 @@
           "options": {
             "main": "libs/teklamep/shared/utils/user-config/src/test.ts",
             "tsConfig": "libs/teklamep/shared/utils/user-config/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/shared/utils/user-config/karma.conf.js"
+            "karmaConfig": "libs/teklamep/shared/utils/user-config/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2136,7 +2138,8 @@
           "options": {
             "main": "libs/teklamep/shared/data-access-msds/src/test.ts",
             "tsConfig": "libs/teklamep/shared/data-access-msds/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/shared/data-access-msds/karma.conf.js"
+            "karmaConfig": "libs/teklamep/shared/data-access-msds/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2167,7 +2170,8 @@
           "options": {
             "main": "libs/teklamep/elementselector/util/src/test.ts",
             "tsConfig": "libs/teklamep/elementselector/util/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/elementselector/util/karma.conf.js"
+            "karmaConfig": "libs/teklamep/elementselector/util/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2218,7 +2222,8 @@
           "options": {
             "main": "libs/teklamep/shared/buttons/src/test.ts",
             "tsConfig": "libs/teklamep/shared/buttons/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/shared/buttons/karma.conf.js"
+            "karmaConfig": "libs/teklamep/shared/buttons/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2249,7 +2254,8 @@
           "options": {
             "main": "libs/teklamep/shared/utils/error-config/src/test.ts",
             "tsConfig": "libs/teklamep/shared/utils/error-config/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/shared/utils/error-config/karma.conf.js"
+            "karmaConfig": "libs/teklamep/shared/utils/error-config/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2280,7 +2286,8 @@
           "options": {
             "main": "libs/teklamep/shared/error/src/test.ts",
             "tsConfig": "libs/teklamep/shared/error/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/shared/error/karma.conf.js"
+            "karmaConfig": "libs/teklamep/shared/error/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2311,7 +2318,8 @@
           "options": {
             "main": "libs/teklamep/elementselector/shell/src/test.ts",
             "tsConfig": "libs/teklamep/elementselector/shell/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/elementselector/shell/karma.conf.js"
+            "karmaConfig": "libs/teklamep/elementselector/shell/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },

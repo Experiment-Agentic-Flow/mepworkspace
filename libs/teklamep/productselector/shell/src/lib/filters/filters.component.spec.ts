@@ -20,6 +20,7 @@ import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/
 import { ErrorState, ProductsState, FiltersState, TrimbleIdState } from '../+state/productselector-shell.reducer';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
+import { DxAutocompleteModule, DxTagBoxModule, DxSelectBoxModule } from 'devextreme-angular';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -85,12 +86,15 @@ describe('FiltersComponent', () => {
     spyOn(component as any, 'subscribeManufacturers');
     spyOn(component as any, 'subscribeDiameters');
     spyOn(component as any, 'subscribeLoadingScreen');
+    spyOn(component as any, 'subscribeFiltersDisabledStatus');
 
     component.ngOnInit();
 
-    expect((component as any).subscribeLoadingScreen).toHaveBeenCalledTimes(1);
-    expect((component as any).subscribeDiameters).toHaveBeenCalledTimes(1);
+    expect((component as any).subscribeCategories).toHaveBeenCalledTimes(1);
     expect((component as any).subscribeManufacturers).toHaveBeenCalledTimes(1);
+    expect((component as any).subscribeDiameters).toHaveBeenCalledTimes(1);
+    expect((component as any).subscribeLoadingScreen).toHaveBeenCalledTimes(1);
+    expect((component as any).subscribeFiltersDisabledStatus).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -211,6 +215,24 @@ describe('FiltersComponent', () => {
       // after we set manufacturer on state the subscribeManufacturers will be called
       expect(component.manufacturers).toEqual(expectedManufacturerList);
     });
+
+  using
+    .cases(
+      [false], //Filters are enabled
+      [true] //Filters are disabled
+    )
+    .it('subscribeFiltersDisabledStatus', areFiltersDisabledValue => {
+      store.setState({
+        ...FiltersComponentDataMocks.mockedState,
+        Filters: {
+          ...FiltersComponentDataMocks.mockedState.Filters,
+          areFiltersDisabled: areFiltersDisabledValue
+        }
+      });
+
+      expect(component.disabledFilters).toEqual(areFiltersDisabledValue);
+    });
+
   using
     .cases(
       [[], []],
