@@ -12,6 +12,7 @@ import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { select } from '@ngrx/store';
 import { EditingViewSortInfo } from '../editing-group-sort-model';
+import { BsComboBoxComponent } from '@hcworkspace/twine-libraries';
 
 @Component({
   selector: 'hcworkspace-group-sort-row',
@@ -19,8 +20,7 @@ import { EditingViewSortInfo } from '../editing-group-sort-model';
   styleUrls: ['./group-sort-row.component.scss']
 })
 export class GroupSortRowComponent implements OnInit {
-  @Output() close = new EventEmitter();
-  @Output() selectedViewSortInfo=new EventEmitter<any>();
+
 
   @Input('viewSortInfo') set setViewSortInfo(value: EditingViewSortInfo) {
     if (value) {
@@ -40,8 +40,16 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  @Input() isNewSortRow : boolean = false;
-  @Input() isExpandedRow : boolean = false;
+  @ViewChild('comboboxField', { static: false })
+  set setComboboxField(value: BsComboBoxComponent) {
+    if (this.sortRowInfo) {
+      this.sortRowInfo.fieldComboBox = value;
+    }
+  }
+  @Input() isNewSortRow: boolean = false;
+  @Input() isExpandedRow: boolean = false;
+  @Output() close = new EventEmitter();
+  @Output() selectedViewSortInfo = new EventEmitter<any>();
 
   public fieldData: any[] = [];
   public sortData: SortData[] = [];
@@ -56,12 +64,12 @@ export class GroupSortRowComponent implements OnInit {
   constructor(public viewStatePreMep: ViewState) { }
 
   ngOnInit() {
-    this.sortRowInfo=new EditingViewSortInfo();
+    this.sortRowInfo = new EditingViewSortInfo();
     this.init(this.viewStatePreMep.insertColumnManager);
   }
 
   init(sortInfoManager: InsertColumnManager) {
-    this.fieldData=sortInfoManager.displayCategories;
+    this.fieldData = sortInfoManager.displayCategories;
     sortInfoManager.displayCategories.forEach(item => {
       let members = [];
       if (item.categoryName == "") {
@@ -74,91 +82,131 @@ export class GroupSortRowComponent implements OnInit {
     });
   }
 
-  toggleExpandSort() {
-    this.isExpandedRow = !this.isExpandedRow;
-  }
-
-  onKeyupExpandOrCollapse(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.toggleExpandSort();
-    }
-  }
-
   onClose() {
     this.close.emit();
   }
 
   onSelectedFieldIds(selectedField: any) {
-    let editSortInfo = new EditingViewSortInfo();
-    editSortInfo.isRowSelected = true;
-    let selectedFieldData :any;
-      if (selectedField.key.indexOf('@') > -1) {
-        let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
-        selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
+    if (!this.isDisabled) {
+      if (this.sortRowInfo.isNewSortRow) {
+        this.sortRowInfo.isCreateSave = true;
+        this.sortRowInfo.isRowSelected = true;
+        this.sortRowInfo.id = Guid.create().toString()
+        // We get the Object from sortRowInfo property thats'y i commented it
+        // let editSortInfo = new EditingViewSortInfo();
+        // editSortInfo.isRowSelected = true;
+        let selectedFieldData: any;
+        if (selectedField.key.indexOf('@') > -1) {
+          let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
+          selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
+        }
+        else {
+          selectedFieldData = this.fieldData.find(x => x.categoryName == "").members.find(x => x.fieldDisplayName = selectedField.text)
+        }
+        this.constructGroupSortInfo(selectedFieldData);
       }
-      else{
-        selectedFieldData=this.fieldData.find(x => x.categoryName == "").members.find(x=>x.fieldDisplayName=selectedField.text)
-      }
-    this.constructGroupSortInfo(selectedFieldData);
-  }
-
-  get sortDataModel(): SortData[] {
-    debugger;
-    if (this.sortData) {
-      return this.sortData;
-    } else {
-      return [];
     }
   }
 
-  get disabledMembers(): string[] {
-    debugger;
-    return [];
+      get sortDataModel(): SortData[] {
+        debugger;
+        if (this.sortData) {
+          return this.sortData;
+        } else {
+          return [];
+        }
+      }
+
+      get disabledMembers(): string[] {
+        debugger;
+        return [];
+      }
+
+      onKeypressExpandOrCollapse(event: KeyboardEvent) {
+        if (event.keyCode === Key.Space) {
+          event.stopPropagation();
+          event.preventDefault();
+        }
+      }
+
+      
+  get isDisabled(): boolean {
+    if (this.sortRowInfo.isNewSortRow) {
+      return this.sortRowInfo.isCreateSave;
+    }
+  }
+  get isEditable(): boolean {
+    return this.sortRowInfo.isNewSortRow;
   }
 
-  onKeypressExpandOrCollapse(event: KeyboardEvent) {
+  toggleExpandSort() {
+    if (!this.isDisabled) {
+      this.sortRowInfo.isExpanded = !this.sortRowInfo.isExpanded;
+
+      if (this.sortRowInfo.isExpanded) {
+        this.allSortRow.forEach(sortRow => {
+          sortRow.isExpanded = sortRow.id === this.sortRowInfo.id;
+        });
+
+        setTimeout(() => {
+          let divSortGroupRow = this.sortRowInfo.divSortGroupRow;
+          if (divSortGroupRow) {
+            divSortGroupRow.scrollIntoView();
+          }
+        }, 0);
+      }
+    }
+  }
+
+  onKeyupExpandOrCollapse1(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.toggleExpandSort();
+    }
+  }
+
+  onKeypressExpandOrCollapse1(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {
       event.stopPropagation();
       event.preventDefault();
     }
   }
 
-  toggleGroup(){
-    this.sortRowInfo.grouping=!this.sortRowInfo.grouping;
-    this.sortRowInfo.viewSortInfo.grouping=this.sortRowInfo.grouping?GroupMode.HeadTotals:GroupMode.None;
-    this.selectedViewSortInfo.emit(this.sortRowInfo);
-  }
+      toggleGroup(){
+        this.sortRowInfo.grouping = !this.sortRowInfo.grouping;
+        this.sortRowInfo.viewSortInfo.grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
+        this.selectedViewSortInfo.emit(this.sortRowInfo);
+      }
 
-  onKeyUpGrouping(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-        this.toggleGroup();
+      onKeyUpGrouping(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+          this.toggleGroup();
+        }
+      }
+
+      toggleSorting(){
+        this.sortRowInfo.descending = !this.sortRowInfo.descending;
+        this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
+        this.selectedViewSortInfo.emit(this.sortRowInfo);
+      }
+
+      constructGroupSortInfo(data: any){
+        let grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
+        this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, data.fieldName, data.fieldDisplayName, data.dataType, GroupMode.HeadTotals, null, null, null, null);
+        this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
+        this.selectedViewSortInfo.emit(this.sortRowInfo);
+      }
     }
-  }
-  
-  toggleSorting(){
-    this.sortRowInfo.descending=!this.sortRowInfo.descending;
-    this.sortRowInfo.viewSortInfo.descending=this.sortRowInfo.descending;
-    this.selectedViewSortInfo.emit(this.sortRowInfo);
-  }
 
-  constructGroupSortInfo(data:any){
-    let grouping=this.sortRowInfo.grouping?GroupMode.HeadTotals:GroupMode.None;
-    this.sortRowInfo.viewSortInfo=new ViewSortInfo(EstimateItem.typeId,data.fieldName,data.fieldDisplayName,data.dataType,GroupMode.HeadTotals,null,null,null,null);
-    this.sortRowInfo.viewSortInfo.descending=this.sortRowInfo.descending;
-    this.selectedViewSortInfo.emit(this.sortRowInfo);
-  }
-}
+    export class SortData {
+      public name: string;
+      public id: string;
+      constructor(public categoryName: string,
+        public iconName: string,
+        public members?: any[],
+        public memberNameProperty?: string,
+        public memberKeyProperty?: string) {
+        this.id = Guid.create().toString();
+        this.name = categoryName;
 
-export class SortData {
-  public name: string;
-  public id: string;
-  constructor(public categoryName: string,
-    public iconName: string,
-    public members?: any[],
-    public memberNameProperty?: string,
-    public memberKeyProperty?: string) {
-    this.id = Guid.create().toString();
-    this.name = categoryName;
-
-  }
-}
+      }
+    }

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
 import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { DataType } from '../../spreadsheet/field/DataType';
@@ -16,6 +16,8 @@ export class GroupSortPanelComponent implements OnInit {
   @Input() selectedView: string;
   @Output() updatedSortGroupInfo=new EventEmitter<any>();
 
+  @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
+
   allSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
   isNewGroupSortRow: boolean = false;
@@ -27,21 +29,34 @@ export class GroupSortPanelComponent implements OnInit {
   ngOnInit() {
   }
 
-  addSortRow() {
-    this.isNewGroupSortRow = true;
-    this.isExpanded = true;
-
-    let element = document.getElementById("bsComboBoxSortPanel");
-
-    if (element) {
-      element.focus();
-    }
+  get hasNewSortRow(): boolean {
+    return this.allSortInfo.any(
+      sortItem => sortItem.isNewSortRow
+    );
   }
 
   addNewSortRow() {
-    var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.None);
-    let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
-    this.allSortInfo = [...this.allSortInfo, sortInfoRow];
+    if (!this.hasNewSortRow) {
+      this.allSortInfo.forEach(sortRow => (sortRow.isExpanded = false));
+      var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.None);
+
+      let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
+      this.allSortInfo = [...this.allSortInfo, sortInfoRow];
+
+      sortInfoRow.isExpanded = true;
+      sortInfoRow.isRowSelected = true;
+
+      // setTimeout(() => {
+      //   if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.bsButton.nativeElement) {
+      //     sortInfoRow.fieldComboBox.bsButton.nativeElement.focus();
+      //   }
+      //   //TODO: need to fix this 
+      //   let divSortGroupRow = sortInfoRow.divSortGroupRow;
+      //   if (divSortGroupRow) {
+      //     divSortGroupRow.scrollIntoView();
+      //   }
+      // }, 0);
+    }
   }
 
   updateNewSortRow(event) {
