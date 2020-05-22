@@ -4,7 +4,9 @@ interface Resource {
   AlphaMultiple: string;
   Cancel: string;
   LeadingTrailingSpaces: string;
+  MaxLength: string;
   NumericSingle: string;
+  Placeholder: string;
   SpecialCharacters: string;
 }
 declare const value: Resource;
