@@ -12,6 +12,7 @@ import { ViewSortInfo } from '../../spreadsheet/view/ViewInfo';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { select } from '@ngrx/store';
 import { EditingViewSortInfo } from '../editing-group-sort-model';
+import { BsComboBoxComponent } from '@hcworkspace/twine-libraries';
 
 @Component({
   selector: 'hcworkspace-group-sort-row',
@@ -38,7 +39,7 @@ export class GroupSortRowComponent implements OnInit {
       this.sortRow.divSortGroupRow = value;
     }
   }
-  
+
   @ViewChild('comboboxField', { static: false })
   set setComboboxField(value: BsComboBoxComponent) {
     if (this.sortRow) {
@@ -46,8 +47,8 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  @Input() isNewSortRow : boolean = false;
-  @Input() isExpandedRow : boolean = false;
+  @Input() isNewSortRow: boolean = false;
+  @Input() isExpandedRow: boolean = false;
 
   public fieldData: any[] = [];
   public sortData: SortData[] = [];
@@ -67,7 +68,7 @@ export class GroupSortRowComponent implements OnInit {
   }
 
   init(sortInfoManager: InsertColumnManager) {
-    this.fieldData=sortInfoManager.displayCategories;
+    this.fieldData = sortInfoManager.displayCategories;
     sortInfoManager.displayCategories.forEach(item => {
       let members = [];
       if (item.categoryName == "") {
@@ -80,35 +81,40 @@ export class GroupSortRowComponent implements OnInit {
     });
   }
 
-  toggleExpandSort() {
-    this.isExpandedRow = !this.isExpandedRow;
-  }
-
-  onKeyupExpandOrCollapse(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.toggleExpandSort();
-    }
-  }
-
   onClose() {
     this.close.emit();
   }
 
+
+  // saveChanges() {
+  //   if (!this.isDisabled) {
+  //     if (this.sortRow.isNewSortRow) {
+  //       this.sortRow.isCreateSave = true;
+  //     }
+  //   }
+  // }
+
   onSelectedFieldIds(selectedField: any) {
-    let editSortInfo = new EditingViewSortInfo();
-    editSortInfo.isRowSelected = true;
-    this.selectedFieldData = this.fieldData.find(x => x.categoryName == selectedField.text);
-    if (!this.selectedFieldData) {
-      if (selectedField.key.indexOf('@') > -1) {
-        let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
-        this.selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
+    debugger;
+    if (!this.isDisabled) {
+      if (this.sortRow.isNewSortRow) {
+        this.sortRow.isCreateSave = true;
+        // let editSortInfo = new EditingViewSortInfo();
+        this.sortRow.isRowSelected = true;
+        this.sortRow.id = Guid.create().toString() 
+        this.selectedFieldData = this.fieldData.find(x => x.categoryName == selectedField.text);
+        if (!this.selectedFieldData) {
+          if (selectedField.key.indexOf('@') > -1) {
+            this.sortRow.isCreateSave = false;
+            let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
+            this.selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
+          }
+        }
+        //editSortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedIds[0], fieldInfo.fieldDisplayName, fieldInfo.dataType, GroupMode.None)
       }
     }
-    //editSortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedIds[0], fieldInfo.fieldDisplayName, fieldInfo.dataType, GroupMode.None)
   }
-
   get sortDataModel(): SortData[] {
-    debugger;
     if (this.sortData) {
       return this.sortData;
     } else {
@@ -128,27 +134,22 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  saveChanges() {
-    if (!this.isDisabled) {
-      if (this.sortRow.isNewSortRow) {
-        this.sortRow.isCreateSave = true;
-      }     
-    }
-  }
-
   get isDisabled(): boolean {
     if (this.sortRow.isNewSortRow) {
       return this.sortRow.isCreateSave;
     }
   }
+  get isEditable(): boolean {
+    return this.sortRow.isNewSortRow;
+  }
 
-  toggleExpandUnit() {
+  toggleExpandSort() {
     if (!this.isDisabled) {
       this.sortRow.isExpanded = !this.sortRow.isExpanded;
 
       if (this.sortRow.isExpanded) {
         this.allSortRow.forEach(sortRow => {
-          sortRow.isExpanded = sortRow.viewSortInfo.fieldName === this.sortRow.viewSortInfo.fieldName;
+          sortRow.isExpanded = sortRow.id === this.sortRow.id;
         });
 
         setTimeout(() => {
@@ -163,7 +164,7 @@ export class GroupSortRowComponent implements OnInit {
 
   onKeyupExpandOrCollapse1(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.toggleExpandUnit();
+      this.toggleExpandSort();
     }
   }
 

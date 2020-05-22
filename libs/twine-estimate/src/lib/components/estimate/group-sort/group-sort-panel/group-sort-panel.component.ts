@@ -18,19 +18,12 @@ export class GroupSortPanelComponent implements OnInit {
   @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
 
   allSortInfo: EditingViewSortInfo[] = [];
-  isExpanded: boolean = false;
-  isNewGroupSortRow: boolean = false;
 
   private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
 
   constructor() { }
 
   ngOnInit() {
-  }
-
-  addSortRow() {
-    this.isNewGroupSortRow = true;
-    this.isExpanded = true;
   }
 
   get hasNewSortRow(): boolean {
@@ -41,10 +34,14 @@ export class GroupSortPanelComponent implements OnInit {
 
   addNewSortRow() {
     if (!this.hasNewSortRow) {
+      this.allSortInfo.forEach(sortRow => (sortRow.isExpanded = false));
       var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.None);
 
       let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
       this.allSortInfo = [...this.allSortInfo, sortInfoRow];
+
+      sortInfoRow.isExpanded = true;
+      sortInfoRow.isRowSelected = true;
 
       setTimeout(() => {
         if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.bsButton.nativeElement) {
