@@ -137,12 +137,14 @@ describe(ViewManagerComponent.name, () => {
     vod.oldView = new EstimateView(ViewInfoType.User, 'My Takeoff');
     component.viewManaged = vod;
 
+    expect(component.items.length).toBe(3);
     expect(component.viewSections.length).toBe(2);
     expect(component.viewSections[1].items.length).toBe(1);
 
     vod.operation = MoreKeys.Delete;
     component.viewManaged = vod;
     expect(component.viewSections[1].items.length).toBe(0);
+    expect(component.items.length).toBe(2);
 
     // Re-add
     vod.operation = MoreKeys.Duplicate;
