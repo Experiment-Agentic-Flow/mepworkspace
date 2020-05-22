@@ -50,6 +50,7 @@ export class FiltersComponent implements OnInit {
   showManufacturersLoadingScreen: boolean;
   showDiametersLoadingScreen: boolean;
   inputContains = true;
+  disabledFilters = false;
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
@@ -69,6 +70,7 @@ export class FiltersComponent implements OnInit {
     this.subscribeManufacturers();
     this.subscribeDiameters();
     this.subscribeLoadingScreen();
+    this.subscribeFiltersDisabledStatus();
   }
 
   /**
@@ -295,6 +297,15 @@ export class FiltersComponent implements OnInit {
 
     this.filtersStore.pipe(select(fromPSState.getDiametersLoadingScreen)).subscribe(showState => {
       this.showDiametersLoadingScreen = showState;
+    });
+  }
+
+  /**
+   * Set boolean for disabled filters based onsState
+   */
+  private subscribeFiltersDisabledStatus() {
+    this.filtersStore.pipe(select(fromPSState.getFiltersDisabledStatus)).subscribe(showState => {
+      this.disabledFilters = showState.areFiltersDisabled;
     });
   }
 

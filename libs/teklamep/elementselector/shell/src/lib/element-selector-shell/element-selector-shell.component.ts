@@ -147,11 +147,11 @@ export class ElementSelectorShellComponent implements OnInit {
 
       this.handlerService.handleError(error);
 
+      this.disableUiInteraction();
+
       if (!error.status) {
         return;
       }
-
-      this.disableUiInteraction();
 
       // We should trigger error even if the error status is unauthorized or forbidden
       const errorStatus: string = error.status.toString();
