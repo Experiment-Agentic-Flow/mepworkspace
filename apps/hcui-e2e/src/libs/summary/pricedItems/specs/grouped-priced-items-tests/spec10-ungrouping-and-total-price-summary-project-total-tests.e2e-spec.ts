@@ -23,7 +23,7 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "1",
+            fittingEntryId: "101",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
@@ -35,11 +35,12 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog: 'e2e'
         },
         {
             id: '1',
-            fittingEntryId: "1",
+            fittingEntryId: "101",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
@@ -51,11 +52,12 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1.000,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog: 'e2e'
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "101",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
@@ -67,11 +69,12 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
             unitPrice: 4589.99,
             unitLabor: 2.333,
             discountMultiplier: 1.000,
-            netPrice: 4589.99
+            netPrice: 4589.99,
+            catalog: 'e2e'
         },
         {
             id: '3',
-            fittingEntryId: "1",
+            fittingEntryId: "101",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
@@ -83,11 +86,12 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog: 'e2e'
         }, 
         {
             id: '4',
-            fittingEntryId: "3",
+            fittingEntryId: "102",
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
@@ -99,7 +103,8 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
             unitPrice: 49.99,
             unitLabor: 0.250,
             discountMultiplier: 1.000,
-            netPrice: 49.99
+            netPrice: 49.99,
+            catalog: 'e2e'
         }
     ]
 
