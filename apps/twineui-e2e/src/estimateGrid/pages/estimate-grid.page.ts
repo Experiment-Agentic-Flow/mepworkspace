@@ -30,7 +30,8 @@ export class EstimateGridPage {
   availableViewsComboboxSel = element(by.id("allDetailsViewComboboxSel"));
   availableViewsComboboxList = element(by.id("allDetailsViewComboboxList"));
   availableViewsCount = element(by.id("available-views"));
-  twineViewsSectionHeader = element(by.css("div[id='system-views'] span"));
+  takeoffViewOption = element(by.id("takeoff-list"));
+  twineViewsSectionHeader = element(by.id("TrimbleSupplied-view"));
   twineViewsOptions = element.all(by.css("div[id='TrimbleSupplied-list'] a span"));
   systemViewsSection = element(by.id("views-dropdown-list"));
   systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
@@ -148,6 +149,14 @@ export class EstimateGridPage {
     return await Number.parseInt(results[1].trim());
   };
 
+  public async isTakeoffViewOptionAvailable(): Promise<boolean> {
+    return await this.takeoffViewOption.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
   public async getTwineViewsSectionHeaderText(): Promise<string> {
     return await this.twineViewsSectionHeader.getText();
   };
@@ -189,7 +198,7 @@ export class EstimateGridPage {
   public async isTwineViewsCollapsed(): Promise<boolean> {
     const result = await this.expandCollapseIconTwineViews.getAttribute("class");
 
-    if (result === "ticons ticons-chevron_right") {
+    if (result === "vm-icon ticons ticons-chevron_right") {
       return true;
     }
 
@@ -201,7 +210,7 @@ export class EstimateGridPage {
   public async isTwineViewsExpanded(): Promise<boolean> {
     const result = await this.expandCollapseIconTwineViews.getAttribute("class");
 
-    if (result === "ticons ticons-chevron_down") {
+    if (result === "vm-icon ticons ticons-chevron_down") {
       return true;
     }
 
@@ -247,6 +256,7 @@ export class EstimateGridPage {
   };
 
   public async selectATwineView(viewToBeSelected: string) {
+    await this.zoomIn();
     await this.clickAvailableViewsCombobox();
     await this.expandTwineViews();
     await this.twineViewsOptions.filter(async (view) => {
@@ -254,7 +264,6 @@ export class EstimateGridPage {
       return await twineView === viewToBeSelected;
     }).click();
     await browser.waitForAngular();
-    await browser.sleep(2000);
   };
 
   public async selectAnyOfTheSystemViewsFromAvailableViewsComboboxList(indexNumber: number) {

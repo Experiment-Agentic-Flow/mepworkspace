@@ -8,9 +8,8 @@ import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-he
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { WBSGlobals } from "../../../globals/wbs-global";
 import { CLCreationGlobals } from "../../../globals/cost-library-creation-global";
-import { protractor, browser } from "protractor";
 import { EstimateGridGlobals } from "../../../globals/estimate-grid-globals";
-import { async } from "q";
+import { protractor, browser } from "protractor";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
