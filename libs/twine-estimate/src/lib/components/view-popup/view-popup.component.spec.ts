@@ -88,6 +88,7 @@ describe(ViewPopupComponent.name, () => {
     component.name.value = "";
     expect(component.validateNameBlur()).toBeFalsy();
 
+    // TODO: Unique name within User or TWINE as well?
     component.views = [new EstimateView(ViewInfoType.User, 'View1')];
     component.name.value = 'View1';
     expect(component.validateNameBlur()).toBeFalsy();

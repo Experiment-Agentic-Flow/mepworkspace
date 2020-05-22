@@ -338,6 +338,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
         const section = this.findCreateUserViewSection();
         section.items.push(item);
+        this.items.push(item);
         break;
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
@@ -345,6 +346,7 @@ export class ViewManagerComponent extends BaseDropdown {
           item = section.items.firstOrDefault(it => it.key === value.oldView.viewId);
           if (item) {
             section.items.remove(item);
+            this.items.remove(item);
           }
         }
         break;
