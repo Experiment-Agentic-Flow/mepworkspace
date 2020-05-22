@@ -32,12 +32,12 @@ describe('Spec23 - Ungrouped Priced Items - Updating priced item quantity from t
             sizeId: '1',
             quantity: 189,
             updatedQuantity: 9999.00,
-            unitPrice: 6.54,
+            unitPrice: 6.29,
             unitLabor: 0.053,
             updatedLabor: 24.000,
             discountMultiplier: 1.000,
             updatedDiscountMultiplier: 9.000,
-            netPrice: 6.54
+            netPrice: 6.29
         },       
     ]
 
