@@ -43,6 +43,7 @@ export class ElementSelectorShellComponent implements OnInit {
   readonly secondaryButtonTextName = 'cancel';
 
   constructor(
+    private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
     private readonly storeFilters: Store<fromESState.FiltersState>,
@@ -150,6 +151,8 @@ export class ElementSelectorShellComponent implements OnInit {
         return;
       }
 
+      this.disableUiInteraction();
+
       // We should trigger error even if the error status is unauthorized or forbidden
       const errorStatus: string = error.status.toString();
       const type: string =
@@ -174,6 +177,17 @@ export class ElementSelectorShellComponent implements OnInit {
         this.sendErrorHandlingInfo(warning.name, AptrinsicService.tagWarning);
       }
     });
+  }
+
+  /**
+   * Disable the UI interaction for the user (when an error occurs)
+   */
+  private disableUiInteraction() {
+    this.storeTrimbleId.dispatch(fromESShellAction.foundTrimbleId({ trimbleId: null }));
+    this.storeFilters.dispatch(fromESShellAction.changeFiltersDisabledStatus({ newValue: true }));
+    this.productsStore.dispatch(
+      fromESShellAction.showTreeViewLoadingScreen({ showTreeViewLoading: true, manufacturers: [], noContent: false })
+    );
   }
 
   /**

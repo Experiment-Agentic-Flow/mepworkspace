@@ -107,7 +107,8 @@ describe('FiltersComponent', () => {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting']
+      fittingsList: ['test-fitting'],
+      areFiltersDisabled: false
     },
     TrimbleId: {
       trimbleId: 'test_trimbleId'
@@ -192,10 +193,12 @@ describe('FiltersComponent', () => {
     const expectedCategories = [{ id: 'bend', name: 'en.bend' }, { id: 'endpiece', name: 'en.endpiece' }];
     const translatedCategories = ['en.bend', 'en.endpiece'];
     const expectedCurrentFitting = { id: 'bend', name: 'en.bend' };
+    const expectedDisabledFilters = true;
     const state = {
       fittingsList: ['bend', 'endpiece'],
       discipline: 'Piping',
-      fitting: 'bend'
+      fitting: 'bend',
+      areFiltersDisabled: true
     };
 
     spyOn((component as any).filtersStore, 'pipe').and.returnValue(of(state));
@@ -204,6 +207,7 @@ describe('FiltersComponent', () => {
 
     expect(component.categories).toEqual(expectedCategories);
     expect(component.currentFitting).toEqual(expectedCurrentFitting);
+    expect(component.disabledFilters).toEqual(expectedDisabledFilters);
   });
 
   it('ngOnInit - disciplines', () => {
