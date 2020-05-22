@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
 import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { DataType } from '../../spreadsheet/field/DataType';
@@ -46,16 +46,16 @@ export class GroupSortPanelComponent implements OnInit {
       sortInfoRow.isExpanded = true;
       sortInfoRow.isRowSelected = true;
 
-      setTimeout(() => {
-        if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.bsButton.nativeElement) {
-          sortInfoRow.fieldComboBox.bsButton.nativeElement.focus();
-        }
-        //TODO: need to fix this 
-        let divSortGroupRow = sortInfoRow.divSortGroupRow;
-        if (divSortGroupRow) {
-          divSortGroupRow.scrollIntoView();
-        }
-      }, 0);
+      // setTimeout(() => {
+      //   if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.bsButton.nativeElement) {
+      //     sortInfoRow.fieldComboBox.bsButton.nativeElement.focus();
+      //   }
+      //   //TODO: need to fix this 
+      //   let divSortGroupRow = sortInfoRow.divSortGroupRow;
+      //   if (divSortGroupRow) {
+      //     divSortGroupRow.scrollIntoView();
+      //   }
+      // }, 0);
     }
   }
 
