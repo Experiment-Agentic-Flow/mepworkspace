@@ -22,7 +22,7 @@
       [isBubbleErrorToolTip]="true"
       [maxLength]="consts.name.maxLength + 1"
       [title]="toolTipViewName"
-      (editingComplete)="doneInput($event)">
+      (keyup)="onKeyUpInput($event)">
     </text-input>
   </div>
 

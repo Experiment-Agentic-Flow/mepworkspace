@@ -100,6 +100,7 @@ export class ViewPopupComponent {
   }
 
   onOk() {
+    console.log("onOk", this.operation)
     if (this.operation === MoreKeys.Delete) {
       this.close.emit([this.operation, undefined]);
     } else {
@@ -145,16 +146,14 @@ export class ViewPopupComponent {
     return true;
   }
 
-  doneInput(changed: boolean) {
-    /* Don't do it here since it may delete view and close popup when tabbing or clicking out
-    if (changed && !this.name.hasError) {
+  // Don't handle editingComplete in template since it may be fired up during focusout
+  onKeyUpInput(event: KeyboardEvent) {
+    if (event.keyCode == Key.Enter && !this.okDisabled) {
       this.onOk();
-    }*/
+    }
   }
 
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode == Key.Escape) this.onCancel();
-    // But there
-    else if (event.keyCode == Key.Enter && this.name.hasChanges && !this.name.hasError) this.onOk();
   }
 }
