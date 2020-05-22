@@ -45,6 +45,7 @@ export class GroupSortPanelComponent implements OnInit {
   }
 
   updateNewSortRow(event) {
+    debugger;
     let index=this.allSortInfo.findIndex(x=>x.viewSortInfo.fieldDisplayName==event.viewSortInfo.fieldDisplayName)
     if(index===-1)
         index = this.allSortInfo.findIndex(x => x.isNewSortRow == true);

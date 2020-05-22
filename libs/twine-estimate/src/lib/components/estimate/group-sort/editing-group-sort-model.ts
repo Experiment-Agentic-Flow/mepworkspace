@@ -1,10 +1,12 @@
 import { ViewSortInfo, GroupMode } from "../spreadsheet/view/ViewInfo";
 import { BsComboBoxComponent } from "@hcworkspace/twine-libraries";
 import { DataType } from "../spreadsheet/field/DataType";
+import { Guid } from "guid-typescript";
 
 export class EditingViewSortInfo {
   viewSortInfo: ViewSortInfo;
   id: string;
+  name: string;
   isRowSelected: boolean = false;
   fieldBsComboBox: BsComboBoxComponent;
   lastFocusElement: HTMLElement;
@@ -21,6 +23,8 @@ export class EditingViewSortInfo {
   static fromViewSortInfo(viewSortInfo: ViewSortInfo): EditingViewSortInfo {
     let editingViewSortInfo: EditingViewSortInfo = new EditingViewSortInfo();
     editingViewSortInfo.viewSortInfo = viewSortInfo;
+    editingViewSortInfo.id = Guid.create().toString();
+    editingViewSortInfo.name = viewSortInfo.fieldDisplayName;
     return editingViewSortInfo;
   }
 
