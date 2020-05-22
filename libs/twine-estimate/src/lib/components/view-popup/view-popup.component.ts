@@ -100,7 +100,6 @@ export class ViewPopupComponent {
   }
 
   onOk() {
-    console.log("onOk", this.operation)
     if (this.operation === MoreKeys.Delete) {
       this.close.emit([this.operation, undefined]);
     } else {
