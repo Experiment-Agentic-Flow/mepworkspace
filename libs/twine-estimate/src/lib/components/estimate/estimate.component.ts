@@ -114,7 +114,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
-    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader);
+    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimateItemsService, this.translation, this.viewInfoLoader);
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
@@ -198,7 +198,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
             this.transition.setWbsTypes(wt);
             this.transition.setWbsItems(wi);
 
-            this.estimate = new Estimate(es.id, es.name, this.translation);
+            this.estimate = new Estimate(es.id, es.name);
             this.transition.estimate = this.estimate;
 
             this.estimateItemsLoaded(ei);
