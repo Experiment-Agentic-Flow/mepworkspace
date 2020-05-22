@@ -573,7 +573,7 @@
     <div *ngIf="!(ticksheetCollapsed$ | async)" style="position: absolute; bottom: 1px; left: 0px;">
       <div *ngIf="enableOST">
         <button id="delete-selected-row" *ngIf="editIndex >= 0 && pendingRunTakeoffId == null" class="t-button delete-button --small" (click)="deleteSelectedRow()">
-          Delete
+          {{ 'ticksheet.delete' | transloco }}
         </button>
 
         <div id="input_container" *transloco="let t; read:'ticksheet'">
