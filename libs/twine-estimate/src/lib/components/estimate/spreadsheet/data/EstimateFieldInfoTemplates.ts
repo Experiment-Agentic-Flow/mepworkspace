@@ -148,7 +148,7 @@ export class EstimateFieldInfoTemplates {
         Object.keys(costType).forEach(key => {
             let transLocoPrefix = costType.tag;
             let fieldNamePrefix = "displayName";
-            if (key.startsWith(fieldNamePrefix)) {
+            if (key.startsWith(fieldNamePrefix) && costType[key]) {
 
                 let fieldName = key;
                 let transLocoKey = fieldName.replace(fieldNamePrefix, transLocoPrefix);
