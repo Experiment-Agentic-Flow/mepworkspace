@@ -9,6 +9,10 @@ export class EditingViewSortInfo {
   fieldBsComboBox: BsComboBoxComponent;
   lastFocusElement: HTMLElement;
   divSortGroupRow: HTMLElement;
+  grouping: boolean = false;
+  descending: boolean = false;
+
+  constructor() { }
 
   get isNewSortRow(): boolean {
     return this.id == null || this.id == undefined;
@@ -20,12 +24,12 @@ export class EditingViewSortInfo {
     return editingViewSortInfo;
   }
 
-  toViewSortInfo(dto:EditingViewSortInfo): ViewSortInfo {
-    let viewSortInfo:ViewSortInfo;
+  toViewSortInfo(dto: EditingViewSortInfo): ViewSortInfo {
+    let viewSortInfo: ViewSortInfo;
     viewSortInfo.fieldName = dto.viewSortInfo.fieldName || "";
     viewSortInfo.fieldDisplayName = dto.viewSortInfo.fieldDisplayName || "";
     viewSortInfo.dataType = dto.viewSortInfo.dataType || DataType.String;
     viewSortInfo.grouping = dto.viewSortInfo.grouping || GroupMode.None;
     return viewSortInfo;
-  }  
+  }
 }

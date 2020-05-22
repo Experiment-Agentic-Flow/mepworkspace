@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
 import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { DataType } from '../../spreadsheet/field/DataType';
@@ -14,11 +14,12 @@ import { FieldPath } from '../../spreadsheet/field/FieldPath';
 export class GroupSortPanelComponent implements OnInit {
 
   @Input() selectedView: string;
+  @Output() updatedSortGroupInfo=new EventEmitter<any>();
 
   allSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
   isNewGroupSortRow: boolean = false;
-
+  
   private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
 
   constructor() { }
@@ -39,8 +40,17 @@ export class GroupSortPanelComponent implements OnInit {
 
   addNewSortRow() {
     var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.None);
-
     let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
     this.allSortInfo = [...this.allSortInfo, sortInfoRow];
+  }
+
+  updateNewSortRow(event) {
+    let index=this.allSortInfo.findIndex(x=>x.viewSortInfo.fieldDisplayName==event.viewSortInfo.fieldDisplayName)
+    if(index===-1)
+        index = this.allSortInfo.findIndex(x => x.isNewSortRow == true);
+    this.allSortInfo[index] = { ...event };
+    let viewSortInfo= this.allSortInfo.map(x=>x.viewSortInfo);
+    console.log(viewSortInfo);
+    this.updatedSortGroupInfo.emit(viewSortInfo);
   }
 }

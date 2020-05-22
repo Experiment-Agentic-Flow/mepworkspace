@@ -1008,4 +1008,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     this.viewModal.hide();
   }
+
+  updateSortGroupInfo(event){
+    console.log(event);
+  }
 }
