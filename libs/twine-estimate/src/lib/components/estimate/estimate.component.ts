@@ -149,7 +149,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // temp code - load all the twine views for the combobox
     viewInfos.forEach(vi => {
       let estimateview = new EstimateView(vi.type, vi.name);
-      // TODO: Pick takeoff view if user doesn't have default one
+      // Pick takeoff view if user doesn't have default one
       if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
         // Reset viewId since the old one may have localized name
         this.selectedEstimateView = EstimateView.makeViewId(vi.type, 'Takeoff');
@@ -957,13 +957,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         vod.oldView = ev;
         this.viewMenuResult = vod;
 
-        // Pick next current
-        ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.User);
-        if (!ev) {
-          ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.TrimbleSupplied);
-        }
+        // Just pick Takeoff as next
         // This might cause new current view to be edited
-        this.changeView(ev.viewId);
+        this.changeView(EstimateView.makeViewId(ViewInfoType.TrimbleSupplied, 'Takeoff'));
         break;
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:

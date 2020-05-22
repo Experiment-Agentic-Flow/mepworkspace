@@ -146,12 +146,15 @@ export class ViewPopupComponent {
   }
 
   doneInput(changed: boolean) {
+    /* Don't do it here since it may delete view and close popup when tabbing or clicking out
     if (changed && !this.name.hasError) {
       this.onOk();
-    }
+    }*/
   }
 
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode == Key.Escape) this.onCancel();
+    // But there
+    else if (event.keyCode == Key.Enter && this.name.hasChanges && !this.name.hasError) this.onOk();
   }
 }
