@@ -247,6 +247,10 @@ export class ViewManagerComponent extends BaseDropdown {
     if (event) {
       event.stopPropagation();
     }
+    const expanded = this.viewSections.firstOrDefault(vs => vs.isExpanded && vs !== section);
+    if (expanded) {
+      expanded.isExpanded = false;
+    }
     section.isExpanded = !section.isExpanded;
   }
   
