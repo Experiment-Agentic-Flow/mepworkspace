@@ -5,14 +5,14 @@ import { BrowserWaitHelper } from './helpers/common/browser-wait.helper';
 export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
 
 export class EventHandler {
-  public async Click(element, index?) {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(element);
+  public async Click(element, index?, timeout?) {
+    await _browserWaitHelper.BrowserWaitUntilPresenceOf(element, timeout);
     index == null ? await element.click() : await element.get(index).click();
   }
 
-  public async ClearAndClick(element, index?) {
+  public async ClearAndClick(element, index?, timeout?) {
     await element.clear();
-    await this.Click(element, index);
+    await this.Click(element, index, timeout);
   }
 
   public async IsElementEnabled(element) {
