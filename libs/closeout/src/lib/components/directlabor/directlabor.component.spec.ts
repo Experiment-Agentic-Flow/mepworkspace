@@ -118,6 +118,16 @@ describe('DirectlaborComponent', () => {
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
+  it('should still emit with switchLaborRate if value is not 1', () => {
+
+    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake( (e, p) => {});
+    component.laborModel = dummyPayload;
+    spyOn(component.saveLabor, 'emit');
+
+    component.switchLaborRate( {value: -1} );
+    expect(component.saveLabor.emit).toHaveBeenCalled();
+  });
+
   it('should emit with onSaveLabor', () => {
     spyOn(component.saveLabor, 'emit');
 
@@ -191,6 +201,13 @@ describe('DirectlaborComponent', () => {
       const result = component.onGetValidValue(mockInputValue);
       fixture.detectChanges();
       expect(result).toEqual(0);
+    });
+
+    it('should return valid value if input is valid', () => {
+      const mockInputValue = 12;
+      const result = component.onGetValidValue(mockInputValue);
+      fixture.detectChanges();
+      expect(result).toEqual(12);
     });
 
   });

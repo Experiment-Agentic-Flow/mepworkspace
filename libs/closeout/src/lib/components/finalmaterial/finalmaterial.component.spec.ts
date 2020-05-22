@@ -29,4 +29,10 @@ describe('FinalmaterialComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit on onMaterialChanged', () => {
+    let materialSpy = spyOn(component.materialChanged, 'emit');
+    component.onMaterialChanged(null);
+    expect(materialSpy).toHaveBeenCalledWith(null);
+  });
 });
