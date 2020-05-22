@@ -8,7 +8,7 @@ import { ViewState } from '../../spreadsheet/view/ViewState';
 import { InsertColumnManager } from '../../insert-column/insert-column.component';
 import { id } from '../../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import { Guid } from 'guid-typescript';
-import { ViewSortInfo } from '../../spreadsheet/view/ViewInfo';
+import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { select } from '@ngrx/store';
 import { EditingViewSortInfo } from '../editing-group-sort-model';
@@ -20,10 +20,11 @@ import { EditingViewSortInfo } from '../editing-group-sort-model';
 })
 export class GroupSortRowComponent implements OnInit {
   @Output() close = new EventEmitter();
+  @Output() selectedViewSortInfo=new EventEmitter<any>();
 
   @Input('viewSortInfo') set setViewSortInfo(value: EditingViewSortInfo) {
     if (value) {
-      this.sortRow = value;
+      this.sortRowInfo = value;
     }
   }
 
@@ -35,7 +36,7 @@ export class GroupSortRowComponent implements OnInit {
 
   @Input('divSortGroupRow') set setDivSortGroupRow(value: HTMLElement) {
     if (value) {
-      this.sortRow.divSortGroupRow = value;
+      this.sortRowInfo.divSortGroupRow = value;
     }
   }
 
@@ -47,15 +48,15 @@ export class GroupSortRowComponent implements OnInit {
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedIds: SortData[];
-  sorts: ViewSortInfo[];
-  selectedFieldData: any;
-  sortRow: EditingViewSortInfo;
+  sorts: ViewSortInfo;
+  sortRowInfo: EditingViewSortInfo;
   allSortRow: EditingViewSortInfo[];
 
 
   constructor(public viewStatePreMep: ViewState) { }
 
   ngOnInit() {
+    this.sortRowInfo=new EditingViewSortInfo();
     this.init(this.viewStatePreMep.insertColumnManager);
   }
 
@@ -90,14 +91,15 @@ export class GroupSortRowComponent implements OnInit {
   onSelectedFieldIds(selectedField: any) {
     let editSortInfo = new EditingViewSortInfo();
     editSortInfo.isRowSelected = true;
-    this.selectedFieldData = this.fieldData.find(x => x.categoryName == selectedField.text);
-    if (!this.selectedFieldData) {
+    let selectedFieldData :any;
       if (selectedField.key.indexOf('@') > -1) {
         let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
-        this.selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
+        selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
       }
-    }
-    //editSortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedIds[0], fieldInfo.fieldDisplayName, fieldInfo.dataType, GroupMode.None)
+      else{
+        selectedFieldData=this.fieldData.find(x => x.categoryName == "").members.find(x=>x.fieldDisplayName=selectedField.text)
+      }
+    this.constructGroupSortInfo(selectedFieldData);
   }
 
   get sortDataModel(): SortData[] {
@@ -119,6 +121,31 @@ export class GroupSortRowComponent implements OnInit {
       event.stopPropagation();
       event.preventDefault();
     }
+  }
+
+  toggleGroup(){
+    this.sortRowInfo.grouping=!this.sortRowInfo.grouping;
+    this.sortRowInfo.viewSortInfo.grouping=this.sortRowInfo.grouping?GroupMode.HeadTotals:GroupMode.None;
+    this.selectedViewSortInfo.emit(this.sortRowInfo);
+  }
+
+  onKeyUpGrouping(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        this.toggleGroup();
+    }
+  }
+  
+  toggleSorting(){
+    this.sortRowInfo.descending=!this.sortRowInfo.descending;
+    this.sortRowInfo.viewSortInfo.descending=this.sortRowInfo.descending;
+    this.selectedViewSortInfo.emit(this.sortRowInfo);
+  }
+
+  constructGroupSortInfo(data:any){
+    let grouping=this.sortRowInfo.grouping?GroupMode.HeadTotals:GroupMode.None;
+    this.sortRowInfo.viewSortInfo=new ViewSortInfo(EstimateItem.typeId,data.fieldName,data.fieldDisplayName,data.dataType,GroupMode.HeadTotals,null,null,null,null);
+    this.sortRowInfo.viewSortInfo.descending=this.sortRowInfo.descending;
+    this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 }
 

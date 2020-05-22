@@ -197,7 +197,7 @@
   </div>
   <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()" title= "{{tl('groupSort.sortPanelTitle')}}" 
   style="top: 100px; right: 0;" backgroundColor="#F3F3F7" [focusOutHide]="true">
-  <hcworkspace-group-sort-panel [selectedView]= "selectedEstimateView"></hcworkspace-group-sort-panel>
+  <hcworkspace-group-sort-panel [selectedView]= "selectedEstimateView" (updatedSortGroupInfo)="updateSortGroupInfo($event)"></hcworkspace-group-sort-panel>
   </side-panel>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>

@@ -26,7 +26,7 @@
   <div #divSortGroupRow *ngIf="allSortInfo?.length > 0; else noSortGroupApplied">
     <div *ngFor="let sortInfo of allSortInfo">
       <hcworkspace-group-sort-row isNewSortRow="isNewGroupSortRow" isExpandedRow="isExpanded" [viewSortInfo]= "sortInfo" [allViewSortInfo]="allSortInfo"
-      [divSortGroupRow]="divSortGroupRow">
+      (selectedViewSortInfo)= "updateNewSortRow($event)" [divSortGroupRow]="divSortGroupRow">
       </hcworkspace-group-sort-row>
     </div>
   </div>
