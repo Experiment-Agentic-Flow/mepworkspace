@@ -161,7 +161,6 @@ describe('CrewrateComponent', () => {
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
     expect(mockEl.selectionStart).toEqual(8);
     expect(mockEl.selectionEnd).toEqual(8);
-    expect(mockEl.select).toHaveBeenCalled();
   });
 
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
