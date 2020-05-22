@@ -1,0 +1,7 @@
+{
+  "extends": "../../../../tslint.json",
+  "rules": {
+    "directive-selector": [true, "attribute", "content-search", "camelCase"],
+    "component-selector": [true, "element", "content-search", "kebab-case"]
+  }
+}
