@@ -113,7 +113,7 @@ describe(ViewManagerComponent.name, () => {
   });
   
   it('Should show sub-items properly for User view', () => {
-    const ev = new EstimateView(ViewInfoType.User + '.Copy of Takeoff', 'Copy of Takeoff');
+    const ev = new EstimateView(ViewInfoType.User, 'Copy of Takeoff');
     testNgOnChange([ev]);
     component.selectedValue = ev.viewId
     component.toggleSubMenu();
@@ -134,7 +134,7 @@ describe(ViewManagerComponent.name, () => {
     testNgOnChange();
 
     let vod = new ViewOperationData(MoreKeys.Duplicate);
-    vod.oldView = new EstimateView(ViewInfoType.User + '.My Takeoff', 'My Takeoff');
+    vod.oldView = new EstimateView(ViewInfoType.User, 'My Takeoff');
     component.viewManaged = vod;
 
     expect(component.viewSections.length).toBe(2);
@@ -149,17 +149,17 @@ describe(ViewManagerComponent.name, () => {
     component.viewManaged = vod;
 
     vod.operation = ViewInfoKeys.Rename;
-    vod.newView = new EstimateView(ViewInfoType.User + '.Her Takeoff', 'Her Takeoff');
+    vod.newView = new EstimateView(ViewInfoType.User, 'Her Takeoff');
     component.viewManaged = vod;
     expect(component.viewSections.length).toBe(2);
   });
 
   function testNgOnChange(extraItems?: any[]) {
-    component.keyPath ="viewId";
-    component.textPath ="viewName";
+    component.keyPath ="_viewId";
+    component.textPath ="_viewName";
     component.itemsSource = [
-      {viewName: 'Takeoff', viewId: ViewInfoType.TrimbleSupplied + '.Takeoff'}, 
-      {viewName: 'All Details', viewId: ViewInfoType.TrimbleSupplied + '.All Details'}
+      new EstimateView(ViewInfoType.TrimbleSupplied, 'Takeoff'),
+      new EstimateView(ViewInfoType.TrimbleSupplied, 'All Details')
     ];
 
     if (extraItems) {
