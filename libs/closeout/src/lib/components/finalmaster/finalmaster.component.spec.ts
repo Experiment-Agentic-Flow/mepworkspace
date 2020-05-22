@@ -166,11 +166,43 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateRentalEquipment).toHaveBeenCalled();
   });
 
+  it('should call facade updateRentalEquipment with onRentalEquipmentChanged call with reModelState.adjustment set to 1', () => {
+
+    component.reModelState = {
+      subtotal: 0,
+      adjustment: 1,
+      total: 0
+    };
+
+    const eq : RentalEquipmentPricingModel = {
+      subtotal: 0,
+      adjustment: 1, 
+      total: 0
+    };
+
+    spyOn(closeoutFacadeStub, 'updateRentalEquipment');
+    component.onRentalEquipmentChanged(eq);
+    expect(closeoutFacadeStub.updateRentalEquipment).toHaveBeenCalled();
+  });
+
   it('should call facade updateGeneralExpense with onGeneralExpenseChanged call', () => {
 
     component.geModelState  = {
       subtotal: 0,
       adjustment: 0,
+      total: 0
+    };
+
+    spyOn(closeoutFacadeStub, 'updateGeneralExpense');
+    component.onGeneralExpenseChanged({});
+    expect(closeoutFacadeStub.updateGeneralExpense).toHaveBeenCalled();
+  });
+
+  it('should call facade updateGeneralExpense with onGeneralExpenseChanged call with geModelState.adjustment set to 1', () => {
+
+    component.geModelState  = {
+      subtotal: 0,
+      adjustment: 1,
       total: 0
     };
 
@@ -191,12 +223,30 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateSubContractors).toHaveBeenCalled();
   });
 
+  it('should call facade updateSubContractors with onSubContractorsChanged call with subModelState.adjustment set to 1', () => {
+    component.subModelState = {
+      subtotal: 0,
+      adjustment: 1,
+      total: 0
+
+    };
+    spyOn(closeoutFacadeStub, 'updateSubContractors');
+    component.onSubContractorsChanged({});
+    expect(closeoutFacadeStub.updateSubContractors).toHaveBeenCalled();
+  });
+
   describe("aptrinsic", () => {
     it('iterate should set key to this.index if key is a number', () => {
       let testObj = {1: "value"};
       component.index = -1;
       component.iterate(testObj);
       expect(component.index).toEqual(1);
+    });
+
+    it('iterate should not update this.index if key is null', () => {
+      component.index = -1;
+      component.iterate(null);
+      expect(component.index).toEqual(-1);
     });
 
     it('iterate should recurse if key is an object', () => {
