@@ -1,7 +1,7 @@
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { ItemManagerValidation } from '../../../common/validation/item-manager/item-manager.validation';
+import { ModalValidation } from '../../../common/validation/item-manager/modal.validation';
 import { HeaderPage } from '../../../page-models/common/header.page';
 
 export var _navigationHelper: NavigationHelper = new NavigationHelper();
@@ -17,6 +17,6 @@ describe('Visual Elements: Add New Folder Modal', () => {
   });
 
   it('Test01 Modal window contains all visual elements', async () => {
-    expect(await new ItemManagerValidation().IsAddNewFolderModalComplete()).toBe(true);
+    expect(await new ModalValidation().IsAddNewFolderModalComplete()).toBe(true);
   });
 });
