@@ -1,1 +1,1 @@
-export * from './lib/share-content-providers.module';
+export * from './lib/shared-content-providers.module';

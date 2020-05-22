@@ -14,8 +14,8 @@ module.exports = function(config) {
       thresholds: {
         emitWarning: false,
         global: {
-          branches: 49,
-          functions: 70,
+          branches: 62,
+          functions: 84,
         }
       }
     }
