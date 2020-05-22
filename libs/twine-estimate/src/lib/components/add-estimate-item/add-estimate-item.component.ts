@@ -84,8 +84,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.allTopWbsTypes.forEach( wbsType => {
         let bottomWbsType = this.findBottomWbsType(wbsType);
         this.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, bottomWbsType, false));
-        });
-      this.wbsTypeChoicesForAttributes.sort((a,b) => a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+      });
+      // Fix for build server error: An error was thrown in afterAll
+      this.wbsTypeChoicesForAttributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
   
     });
 
