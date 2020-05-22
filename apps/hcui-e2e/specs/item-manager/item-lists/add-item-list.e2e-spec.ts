@@ -46,7 +46,7 @@ describe('Add Item List', () => {
     });
   });
 
-  describe('Add Takeoff List - Takeoff List Name Scenarios', () => {
+  describe('Add Item List - Item List Name Scenarios', () => {
     it('Test04 Add Item List - single alpha character', async () => {
       let alphaSingle = commonResources.AlphaSingle;
       await _modalHelper.AddNewItemList(alphaSingle);
@@ -71,7 +71,7 @@ describe('Add Item List', () => {
       expect(await _itemLibraryPage.GetActiveItemListName()).toBe(alphaNumericShort);
     });
 
-    it('Test08 Add Takeoff List - alphanumeric characters - long', async () => {
+    it('Test08 Add Item List - alphanumeric characters - long', async () => {
       let alphaNumericLong = itemManagerResources.AlphaNumericLong.replace(
         '{param1}',
         commonResources.NumericSingle
