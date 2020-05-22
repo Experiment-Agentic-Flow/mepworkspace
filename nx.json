@@ -197,6 +197,12 @@
     "share-content-providers": {
       "tags": []
     },
+    "shared-content-search-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-search-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
     "productselector": {
       "tags": []
     },
