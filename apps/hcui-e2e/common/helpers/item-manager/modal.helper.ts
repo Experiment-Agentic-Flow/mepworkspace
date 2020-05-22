@@ -7,27 +7,27 @@ export var _itemManagerHelper: ItemManagerHelper = new ItemManagerHelper();
 export var _modalPage: ModalPage = new ModalPage();
 
 export class ModalHelper {
-  public async AddNewFolder(name: string): Promise<any> {
+  public async AddNewFolder(name: string) {
     await this.AddNewItem(name);
   }
 
-  public async AddNewItem(name): Promise<any> {
-    await _modalPage.EnterNameInTextbox(name);
-    await _modalPage.ClickModalSubmitButton();
+  public async AddNewItem(name) {
+    await _modalPage.EnterValueInTextbox(name);
+    await _modalPage.ClickSubmitButton();
   }
 
-  public async AddNewItemList(name): Promise<any> {
+  public async AddNewItemList(name) {
     await this.AddNewItem(name);
   }
 
-  public async AddNewTakeoffList(name): Promise<any> {
+  public async AddNewTakeoffList(name) {
     await this.AddNewItem(name);
   }
 
-  public async DisplayAddNewTakeoffListDuplicateError(name): Promise<any> {
+  public async DisplayAddNewTakeoffListDuplicateError(name) {
     await this.AddNewTakeoffList(name);
     await _itemManagerPage.WaitForEditNameButtonToBeClickable();
     await _itemManagerHelper.DisplayAddNewTakeoffListModal();
-    await _modalPage.EnterNameInTextboxAndRemoveFocus(name);
+    await _modalPage.EnterValueInTextboxAndRemoveFocus(name);
   }
 }

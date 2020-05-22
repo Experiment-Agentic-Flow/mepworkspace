@@ -1,8 +1,9 @@
 import { by, element } from 'protractor/built';
+import { EventHandler } from '../../common/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
 export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-export const _timeout: number = 60000;
+export var _eventHandler: EventHandler = new EventHandler();
 
 export class ItemManagerPage {
   // TODO: Remove this variable once the issue has been resolved
@@ -14,32 +15,27 @@ export class ItemManagerPage {
   EditNameButton = element(by.id('editNameButton'));
 
   // TODO: Remove method once element id for addNewButton is resolved
-  public async ClickAddNewButtonOldId(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AddNewButtonOldId);
-    await this.AddNewButtonOldId.click();
+  public async ClickAddNewButtonOldId() {
+    await _eventHandler.Click(this.AddNewButtonOldId);
   }
 
-  public async ClickAddNewButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AddNewButton);
-    await this.AddNewButton.click();
+  public async ClickAddNewButton() {
+    await _eventHandler.Click(this.AddNewButton);
   }
 
-  public async ClickAddNewFolderButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AddNewFolderButton);
-    await this.AddNewFolderButton.click();
+  public async ClickAddNewFolderButton() {
+    await _eventHandler.Click(this.AddNewFolderButton);
   }
 
-  public async ClickAddNewItemListButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AddNewItemListButton);
-    await this.AddNewItemListButton.click();
+  public async ClickAddNewItemListButton() {
+    await _eventHandler.Click(this.AddNewItemListButton);
   }
 
-  public async ClickAddNewTakeoffListButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AddNewTakeoffListButton);
-    await this.AddNewTakeoffListButton.click();
+  public async ClickAddNewTakeoffListButton() {
+    await _eventHandler.Click(this.AddNewTakeoffListButton);
   }
 
-  public async IsAddNewButtonDisplayed(): Promise<boolean> {
+  public async IsAddNewButtonDisplayed() {
     return await this.AddNewButton.isDisplayed().then(
       () => {
         return true;
@@ -50,7 +46,7 @@ export class ItemManagerPage {
     );
   }
 
-  public async IsAddNewFolderButtonDisplayed(): Promise<boolean> {
+  public async IsAddNewFolderButtonDisplayed() {
     return await this.AddNewFolderButton.isDisplayed().then(
       () => {
         return true;
@@ -61,7 +57,7 @@ export class ItemManagerPage {
     );
   }
 
-  public async WaitForEditNameButtonToBeClickable(): Promise<any> {
+  public async WaitForEditNameButtonToBeClickable() {
     await _browserWaitHelper.BrowserWaitForElementToBeClickable(this.EditNameButton);
   }
 }

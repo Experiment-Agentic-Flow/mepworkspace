@@ -23,14 +23,14 @@ describe('Spec08 - Ungrouped Priced Items - Project total when net price changed
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "221",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
-            quantity: 189,
+            quantity: 229,
             unitPrice: 6.54,
             unitLabor: 0.0455,
             discountMultiplier: 1.000,
@@ -38,7 +38,7 @@ describe('Spec08 - Ungrouped Priced Items - Project total when net price changed
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "221",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -53,7 +53,7 @@ describe('Spec08 - Ungrouped Priced Items - Project total when net price changed
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "222",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -68,7 +68,7 @@ describe('Spec08 - Ungrouped Priced Items - Project total when net price changed
         },
         {
             id: '3',
-            fittingEntryId: "2",
+            fittingEntryId: "223",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -83,7 +83,7 @@ describe('Spec08 - Ungrouped Priced Items - Project total when net price changed
         },
         {
             id: '4',
-            fittingEntryId: "2",
+            fittingEntryId: "223",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
