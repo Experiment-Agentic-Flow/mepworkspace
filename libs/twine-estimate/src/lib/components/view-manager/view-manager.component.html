@@ -28,7 +28,7 @@
       <ul id="{{id}}List" class="dropdown-menu" role="menu"
         [style.width]="menuWidth" [style.height]="menuHeight" [style.font-size]="itemFontSize">
 
-        <div id="manage-view" class="dropdown-submenu row align-items-center" (click)="restrictDropDownClose($event)">
+        <div id="manage-view" class="dropdown-item dropdown-submenu row centerVertical" tabindex="0" (click)="restrictDropDownClose($event)">
           
           <div class="col pl-3" style="color: #363545; font-size: 14px; font-weight: 600; line-height: 19px;">{{t('manageCurrentView')}}</div>
           <div class="col-auto pr-2" style="cursor: pointer" tabindex="0" click-on-enter-or-space 

@@ -32,6 +32,8 @@
 // 360 = 410 (menu height) - 40 (MCV height) - extra
 .dropdown-list-li {
   max-height: 360px;
+  margin-top: 6px;
+  border-top: 1px solid #D8D8D8;
   overflow-y: hidden;
 }
 .dropdown-list-li:hover {
@@ -103,9 +105,7 @@
 }
 
 #manage-view {
-  height: 40px; 
-  padding-bottom: 6px;
-  border-bottom: 1px solid #D8D8D8;
+  height: 37px;
 }
 
 /* View manager icon */
