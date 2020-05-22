@@ -75,6 +75,11 @@ export class ViewManagerComponent extends BaseDropdown {
 
   constructor(private translation: TranslocoService) {
     super();
+
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.initSubMenuItems();
+    });
+
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
@@ -305,12 +310,13 @@ export class ViewManagerComponent extends BaseDropdown {
     $('#subMenu').toggle();
   }
 
-  /*toggleButtonFocusOut(event: FocusEvent) {
-    if (this.toggledSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
+  // Required to close sub-menu when clicking its button then main
+  toggleButtonFocusOut(event: FocusEvent) {
+    if (this.showingSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
       $('#subMenu').toggle();
-      this.toggledSubMenu = false;
+      this.showingSubMenu = false;
     }
-  }*/
+  }
 
   subMenuClicked(key: string) {
     this.doToggleSubMenu();

@@ -145,8 +145,9 @@ export class ViewPopupComponent {
     return true;
   }
 
-  doneInput(changed: boolean) {
-    if (changed && !this.name.hasError) {
+  // Don't handle editingComplete in template since it may be fired up during focusout
+  onKeyUpInput(event: KeyboardEvent) {
+    if (event.keyCode == Key.Enter && !this.okDisabled) {
       this.onOk();
     }
   }
