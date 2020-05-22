@@ -41,14 +41,14 @@ export class ViewInfoLoader {
                     console.log("Saving UserViews", userAppData.value.settings)
                     this.settingsServiceFacade.saveUserAppSettings(userAppData);
                 }
-                this._userDefinedViews = userAppData.value.settings[this.settingsSection][this.settingsKey];
 
-                if (this._userDefinedViews.length == 1 && this._userDefinedViews[0] === null) {
-                    this._userDefinedViews.removeAtIndex(0);
-                    userAppData.value.settings[this.settingsSection][this.settingsKey].removeAtIndex(0)
-                    this.settingsServiceFacade.saveUserAppSettings(userAppData);
-                    console.log("Fixed null element", userAppData, this._userDefinedViews)
-                }
+                const dtos = userAppData.value.settings[this.settingsSection][this.settingsKey];
+                dtos.forEach((dto: any) => {
+                    // Reconstruct view from DTO
+                    const view = new ViewInfo();
+                    Object.assign(view, dto);
+                    this._userDefinedViews.push(view);
+                });
                 console.log("Loaded user views", this._userDefinedViews)
             }
         });
@@ -104,7 +104,7 @@ export class ViewInfoLoader {
 
         // TODO: this is all temp code
 
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.saveUserViews();
     }
 
     // TODO: this need to talk to the service
@@ -118,7 +118,7 @@ export class ViewInfoLoader {
             this._userDefinedViews.remove(found);
         }
 
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.saveUserViews();
     }
 
     // TODO: this need to talk to the service
@@ -131,7 +131,12 @@ export class ViewInfoLoader {
             this._userDefinedViews.push(viewInfo);
         }
 
+        this.saveUserViews();
+    }
+
+    private saveUserViews() {
         // TODO: Callback for caller
+        // The views are saved as DTOs
         this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
  }
