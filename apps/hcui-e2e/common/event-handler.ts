@@ -12,8 +12,7 @@ export class EventHandler {
 
   public async ClearAndClick(element, index?) {
     await element.clear();
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    index == null ? await element.click() : await element.get(index).click();
+    await this.Click(element, index);
   }
 
   public async IsElementEnabled(element) {
