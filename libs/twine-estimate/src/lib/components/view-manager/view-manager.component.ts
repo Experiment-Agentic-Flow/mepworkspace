@@ -8,7 +8,7 @@ import { Subject } from "rxjs";
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
 import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
-import { ViewOperationData } from "../../models/estimate-model";
+import { ViewOperationData, EstimateView } from "../../models/estimate-model";
 
 @Component({
   selector: 'view-manager',
@@ -143,7 +143,7 @@ export class ViewManagerComponent extends BaseDropdown {
       section.title = this.myTl('twineViews');
       this.viewSections.push(section);
 
-      const keyTakeoff = ViewInfoType.TrimbleSupplied + ".Takeoff";
+      const keyTakeoff = EstimateView.makeViewId(ViewInfoType.TrimbleSupplied, 'Takeoff');
       let itTakeoff = this.items.firstOrDefault(it => it.key === keyTakeoff);
       if (itTakeoff) {
         this.takeoffItem = itTakeoff;
@@ -213,9 +213,8 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  onFocusOut() {
-    // TODO: Fix issue of not hiding sub-menu after its item is clicked
-    if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
+  onFocusOut(event: FocusEvent) {
+    if ((!event || event.relatedTarget === null || !document.getElementById(this.id).contains(event.relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
     } else {
@@ -230,9 +229,9 @@ export class ViewManagerComponent extends BaseDropdown {
   onFocus() {
     // Reset
     this.viewSections.forEach(vs => vs.isExpanded = false);
-    if (this.toggledSubMenu) {
-      $('#subMenu').toggle();
-      this.toggledSubMenu = false;
+    if (this.showingSubMenu) {
+      this.doToggleSubMenu();
+      this.showingSubMenu = false;
     }
 
     this.focused = true;
@@ -282,6 +281,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
   private updateVisibleSubItems() {
     if (this.subMenuItems.length > 0) {
+      // TODO: In future, logic for other types like project
       this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
       this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
@@ -289,29 +289,35 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  private toggledSubMenu = false;
+  private showingSubMenu = false;
 
   toggleSubMenu(e?: MouseEvent) {
-    $('#subMenu').toggle();
+    this.doToggleSubMenu();
     if (e) {
       e.stopPropagation();
       e.preventDefault();
     }
     
-    this.toggledSubMenu = !this.toggledSubMenu;
+    this.showingSubMenu = !this.showingSubMenu;
   }
 
-  toggleButtonFocusOut(event: FocusEvent) {
+  private doToggleSubMenu() {
+    $('#subMenu').toggle();
+  }
+
+  /*toggleButtonFocusOut(event: FocusEvent) {
     if (this.toggledSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
       $('#subMenu').toggle();
       this.toggledSubMenu = false;
     }
-  }
+  }*/
 
   subMenuClicked(key: string) {
-    $('#subMenu').toggle();
-    this.toggledSubMenu = false;
+    this.doToggleSubMenu();
+    this.showingSubMenu = false;
     this.onSubItem.emit(key);
+    // Also close main menu
+    $(`#${this.id}List`).dropdown('toggle');
   }
 
   private onViewManaged(value: ViewOperationData) {

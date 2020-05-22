@@ -4,7 +4,7 @@
       <!-- Button is 2/3 of menu width -->
       <div class="col-auto ml-4" style="width:240px;">
         <view-manager [id]="'allDetailsViewCombobox'" 
-          [itemsSource]="estimateViews" [selectedValue]="selectedEstimateView" [keyPath]="'viewId'" [textPath]="'viewName'"
+          [itemsSource]="estimateViews" [selectedValue]="selectedEstimateView" [keyPath]="'_viewId'" [textPath]="'_viewName'"
           height="48px" width="100%" menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'"
           [edited]="viewHasBeenEdited" [viewManaged]="viewMenuResult"
           (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)">
@@ -70,7 +70,8 @@
           [autoRowHeights]="true"> -->
 
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="false" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)">
+          [autoRowHeights]="false" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)"
+          (keydown)="onKeyDownGrid($event)" [keyActionTab]="2">
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
@@ -94,7 +95,7 @@
                   'text-align': 'center', 
                   'cursor': 'default', 
                   'padding-left': '0px',
-                  'width': 'calc(100% - ' + (26 + ((i > 0 && (columnToLeftIsHidden(i) || columnToRightIsHidden(i))) ? 8 : 0) + 'px')}">
+                  'width': 'calc(100% - ' + (26 + ((columnToLeftIsHidden(i) || columnToRightIsHidden(i)) ? 8 : 0) + 'px')}">
                   {{ column?.label }}
                 </div>
                 <div [id]="column.fieldName + 'menu'" style="width: 26px;" class="centerVertical"
@@ -104,9 +105,9 @@
                     class="more-icon"></mat-icon>
                 </div>
                 <div *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)" [id]="column.fieldName + 'unhideright'"
-                  (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;">
-                  <i class="ticons ticons-chevron_left" style="color: white; font-size: 8px;"></i>
+                  <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
                 
               </div>

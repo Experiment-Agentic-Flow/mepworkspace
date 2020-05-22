@@ -1,0 +1,10 @@
+{
+  "AlphaNumericLong": "0{param1} This is to add a {param2}",
+  "Folder": "Folder",
+  "ItemList": "Item List",
+  "ModalLabel": "{param1} Name",
+  "ModalSubmitButton": "Add {param1}",
+  "ModalTextboxMaxLength": "100",
+  "ModalTitle": "Add New {param1}",
+  "TakeoffList": "Takeoff List"
+}
