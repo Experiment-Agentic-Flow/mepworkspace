@@ -432,7 +432,7 @@
         "equipment":"nl - Equipment",
         "subcontractor":"nl - Subcontractor",
         "incompleteTakeoff":"nl - Incomplete Takeoff",
-        "unitPrices":"nl - Unit Prices"
+        "unitPrices":"nl - Unit Costs"
       },
      
       "footerText":{
@@ -506,11 +506,14 @@
       "costItem_rateAdjusted": "nl - [[costTypeName]] [[displayNameRateAdjusted]]",
       "costItem_unitCostAdjusted": "nl - [[costTypeName]] [[displayNameUnitCostAdjusted]]",
       "costItem_totalAdjusted": "nl - [[costTypeName]] [[displayNameTotalAdjusted]]",
+      "wbsItem_id": "nl - [[wbsTypeName]] Id",
       "wbsItem_code": "nl - [[wbsTypeName]] Code",
-      "wbsItem_name": "nl - [[wbsTypeTypeName]] Name",
+      "wbsItem_name": "nl - [[wbsTypeName]] Name",
       "wbsItem_quantity": "nl - [[wbsTypeName]] Quantity",
-      "wbsItem_unit": "nl - [[wbsTypeName]] Unit"
-    },
+      "wbsItem_unit": "nl - [[wbsTypeName]] Unit",
+      "wbsItem_unitCost": "nl - [[wbsTypeName]] Unit Cost",
+      "wbsItem_total": "nl - [[wbsTypeName]] Total"    
+      },
     "costType": {
       "laborCode": "nl - Crew",
       "laborConversion": "nl - Productivity",

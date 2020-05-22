@@ -432,7 +432,7 @@
         "equipment": "Equipment",
         "subcontractor": "Subcontractor",
         "incompleteTakeoff": "Incomplete Takeoff",
-        "unitPrices": "Unit Prices",
+        "unitPrices": "Unit Costs",
         "other": "Other"
       },
       
@@ -491,7 +491,7 @@
   "fieldDisplayNames": {
     "estimateItem": {
       "id": "Id",
-      "parentId": "Parent Id",
+      "parentItemId": "Parent Id",
       "formulaId": "Formula Id",
       "order": "Takeoff Order",
       "takeoffQuantity": "Takeoff Quantity",
@@ -518,11 +518,14 @@
       "costItem_rateAdjusted": "[[costTypeName]] [[displayNameRateAdjusted]]",
       "costItem_unitCostAdjusted": "[[costTypeName]] [[displayNameUnitCostAdjusted]]",
       "costItem_totalAdjusted": "[[costTypeName]] [[displayNameTotalAdjusted]]",
+      "wbsItem_id": "[[wbsTypeName]] Id",
       "wbsItem_code": "[[wbsTypeName]] Code",
-      "wbsItem_name": "[[wbsTypeTypeName]] Name",
+      "wbsItem_name": "[[wbsTypeName]] Name",
       "wbsItem_quantity": "[[wbsTypeName]] Quantity",
-      "wbsItem_unit": "[[wbsTypeName]] Unit"
-    },
+      "wbsItem_unit": "[[wbsTypeName]] Unit",
+      "wbsItem_unitCost": "[[wbsTypeName]] Unit Cost",
+      "wbsItem_total": "[[wbsTypeName]] Total"
+          },
     "costType": {
       "laborCode": "Crew",
       "laborConversion": "Productivity",
