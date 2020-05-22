@@ -54,7 +54,7 @@ export class EstimateViewManager implements ViewRecManager {
             entity = resolved.record;
             fieldName = resolved.fieldName;
             if (this.updateToEstimate)
-                this.updateToEstimate.updateItem(entity.typeId, entity, changes, changeMethod);
+                this.updateToEstimate.updateItem(entity.typeId, entity, fieldName, changes, changeMethod);
         }
         
         return resolved != undefined;

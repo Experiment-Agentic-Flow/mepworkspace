@@ -50,13 +50,14 @@ describe('transition', () => {
     }));
 
     beforeEach(() => {
-          
+        estimate = new Estimate("", "");  
         //settingsServiceFacade = Inject(SettingsServiceFacade);
         let trans:TranslocoService = TestBed.get(TranslocoService);
         let settings:SettingsServiceFacade = TestBed.get(SettingsServiceFacade);
         let vil = new ViewInfoLoader(trans, settings);
         let el = new EstimateLoader(undefined, undefined, undefined);
-        transition = new Transition(new ViewStatePreMep(vil), el, trans, vil);
+        //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
+        transition = new Transition(new ViewStatePreMep(vil), el, undefined, trans, vil);
       
     });
 
@@ -67,11 +68,11 @@ describe('transition', () => {
 
     it('should get-set-WbsTypes', () => {
         transition.setWbsTypes([]);
-        let got = transition.getWbsTypes();
+        let got = transition.getWbsTypes(estimate);
         expect(got.length).toBe(0);
 
         transition.setWbsTypes(undefined);
-        got = transition.getWbsTypes();
+        got = transition.getWbsTypes(estimate);
         expect(got.length).toBe(0);
 
     });
@@ -79,29 +80,29 @@ describe('transition', () => {
 
     it('should get-set-CostTypes', () => {
         transition.setCostTypes([]);
-        let got = transition.getCostTypes();
+        let got = transition.getCostTypes(estimate);
         expect(got.length).toBe(0);
 
         transition.setCostTypes(undefined);
-        got = transition.getCostTypes();
+        got = transition.getCostTypes(estimate);
         expect(got.length).toBe(0);
 
     });
     
     it('should get-set-WbsItems', () => {
         transition.setWbsItems([]);
-        let got = transition.getWbsItems();
+        let got = transition.getWbsItems(estimate);
         expect(got.length).toBe(0);
 
         transition.setWbsItems(undefined);
-        got = transition.getWbsItems();
+        got = transition.getWbsItems(estimate);
         expect(got.length).toBe(0);
 
     });
 
     it('should get-set-estimate', () => {
         let trans:TranslocoService;
-        let estimate = new Estimate("","",trans);
+        let estimate = new Estimate("","");
         transition.estimate = estimate;
         let got = transition.estimate;
         expect(got == estimate).toBeTruthy();

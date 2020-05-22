@@ -1,8 +1,10 @@
 import { browser, by, promise, ElementFinder,ElementArrayFinder } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { browserWaitUntilElementIsClickable } from 'common_e2e_files/utils/browser-wait-helper.util';
+import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
 export class SummaryPage {
+    estimateSetupLink = browser.element(by.id('estimate-setup-link'));
     drawingsLink = browser.element(by.id('drawings-link'));
     summaryMaterialValue = browser.element(by.css('[data-test="total-material"]'));
     priceHeader = browser.element(by.css('[data-test-header="price"]'));
@@ -30,11 +32,6 @@ export class SummaryPage {
     getAllLabourHrs(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="laborHours"]')) };
     getAllTotalPrice(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalPrice"]')) };
     getAllTotalLabourHrs(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalLabor"]')) };
-
-    clickDrawingsLink(): void {
-        this.drawingsLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl +'/drawings', 5000);
-    }
 
     async getSummaryMaterial(): Promise<string> {
         return await this.summaryMaterialValue.getText();

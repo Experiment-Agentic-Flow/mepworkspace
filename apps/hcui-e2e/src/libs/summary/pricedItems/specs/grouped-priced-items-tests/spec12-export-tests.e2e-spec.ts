@@ -29,13 +29,13 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         "Manufacturer",
         "Vendor",
         "Quantity",
-        "Price",
-        "Price Unit",
-        "Discount Multiplier",
-        "Net Price",
-        "Labor Hours",
-        "Total Price",
-        "Total Labor"
+        " Price ($)",
+        " Price Unit",
+        " Discount Multiplier",
+        "Net Price ($)",
+        "Labor (hrs)",
+        "Total Price ($)",
+        " Total Labor (hrs)"
     ]
     const exportedColumnGroupHeadingsArray = [
         "System",
@@ -45,7 +45,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: '1',
+            fittingEntryId: '121',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -61,7 +61,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         },
         {
             id: '1',
-            fittingEntryId: '1',
+            fittingEntryId: '121',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -77,7 +77,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         },
         {
             id: '2',
-            fittingEntryId: '1',
+            fittingEntryId: '121',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -92,7 +92,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         },
         {
             id: '3',
-            fittingEntryId: "14",
+            fittingEntryId: "122",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -107,7 +107,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         },
         {
             id: '4',
-            fittingEntryId: "22",
+            fittingEntryId: "123",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Wrot Copper',
             manufacturerName: '',
@@ -163,6 +163,6 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
 
     it('Test05 ensure that discount multiplier in exported file is null when list price is 0 - row 3', async () => {
         expect(await worksheet.getRow(6).getCell(7).value).toEqual(dataArray[4].unitPrice);
-        expect(await worksheet.getRow(6).getCell(9).value).toEqual(0);
+        expect(await worksheet.getRow(6).getCell(9).value).toEqual(null);
     })
 });
