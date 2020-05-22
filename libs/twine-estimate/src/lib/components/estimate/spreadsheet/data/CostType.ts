@@ -194,6 +194,11 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         });
 
         // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
+        if ( this.displayNameCostAdjustment == "Adjustment") {
+            this.displayNameCostAdjustment = "Cost Adjustment";
+        }
+        
+        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
         if (this.isMaterialCostType && (this.conversionFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0) {
             this.conversionFlags = this.conversionFlags | CostTypeFlags.QuantityIsNotTotalizable;
         }
@@ -269,6 +274,25 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
 
     get isOtherCostType(): boolean {
         return this.iconName == CostTypeVM.iconNames.Other;
+    }
+
+    get tag(): string {
+        if (this.isLaborCostType)
+            return "labor"; 
+
+        if (this.isMaterialCostType)
+            return "material"; 
+        
+        if (this.isEquipmentCostType)
+            return "equipment"; 
+        
+        if (this.isSubcontractorCostType)
+            return "subcontractor"; 
+        
+        if (this.isOtherCostType)
+            return "other"; 
+        
+        return "";
     }
 
     // public getDefaultDescriptionOrName(): { fieldName: string, value: string } | undefined {

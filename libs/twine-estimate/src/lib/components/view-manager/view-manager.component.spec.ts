@@ -11,6 +11,7 @@ import { ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInf
 import { ViewManagerComponent } from './view-manager.component';
 import { MoreKeys } from '@hcworkspace/twine-libraries';
 import { EstimateView } from "../../models/estimate-model";
+import { ViewOperationData } from "../../models/estimate-model";
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
@@ -54,6 +55,18 @@ describe(ViewManagerComponent.name, () => {
     expect(component.viewSections.length).toBe(1);
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.takeoffItem).toBeDefined();
+  });
+
+  it('Should focus properly', () => {
+    testNgOnChange();
+    component.onFocus();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
+
+    component.toggleExpandView(component.viewSections[0]);
+    expect(component.viewSections[0].isExpanded).toBeTruthy();
+
+    component.onFocus();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
   });
   
   it('Should expend the inner view drop down on down arrow', () => {
@@ -100,7 +113,7 @@ describe(ViewManagerComponent.name, () => {
   });
   
   it('Should show sub-items properly for User view', () => {
-    const ev = new EstimateView(ViewInfoType.User + '.Copy of Takeoff', 'Copy of Takeoff');
+    const ev = new EstimateView(ViewInfoType.User, 'Copy of Takeoff');
     testNgOnChange([ev]);
     component.selectedValue = ev.viewId
     component.toggleSubMenu();
@@ -117,12 +130,36 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.SaveAs);
   });
 
+  it('set viewManaged', () => {
+    testNgOnChange();
+
+    let vod = new ViewOperationData(MoreKeys.Duplicate);
+    vod.oldView = new EstimateView(ViewInfoType.User, 'My Takeoff');
+    component.viewManaged = vod;
+
+    expect(component.viewSections.length).toBe(2);
+    expect(component.viewSections[1].items.length).toBe(1);
+
+    vod.operation = MoreKeys.Delete;
+    component.viewManaged = vod;
+    expect(component.viewSections[1].items.length).toBe(0);
+
+    // Re-add
+    vod.operation = MoreKeys.Duplicate;
+    component.viewManaged = vod;
+
+    vod.operation = ViewInfoKeys.Rename;
+    vod.newView = new EstimateView(ViewInfoType.User, 'Her Takeoff');
+    component.viewManaged = vod;
+    expect(component.viewSections.length).toBe(2);
+  });
+
   function testNgOnChange(extraItems?: any[]) {
-    component.keyPath ="viewId";
-    component.textPath ="viewName";
+    component.keyPath ="_viewId";
+    component.textPath ="_viewName";
     component.itemsSource = [
-      {viewName: 'Takeoff', viewId: ViewInfoType.TrimbleSupplied + '.Takeoff'}, 
-      {viewName: 'All Details', viewId: ViewInfoType.TrimbleSupplied + '.All Details'}
+      new EstimateView(ViewInfoType.TrimbleSupplied, 'Takeoff'),
+      new EstimateView(ViewInfoType.TrimbleSupplied, 'All Details')
     ];
 
     if (extraItems) {
