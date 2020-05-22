@@ -79,7 +79,8 @@ export const librariesRoutes: Route[] = [
     ViewCostLibrariesComponent,
     WbsRowComponent
   ],
-  providers: [CreateComponent]
+  providers: [CreateComponent],
+  exports:[ChipPanelComponent]
 })
 export class TwineLibrariesModule {
   constructor(modalUrlService: ModalUrlService) {
