@@ -42,4 +42,32 @@ describe('SubquoteComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('useQuoteForSubContractor() should emit', ()=>{
+    const emitSpy = spyOn(component.useQuote, 'emit');
+    component.useQuoteForSubContractor(null);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('updateQuoteValue() should emit', ()=>{
+    const emitSpy = spyOn(component.updateQuote, 'emit');
+    component.updateQuoteValue(null);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('onFocusInAction() should select all input text', () => {
+    // Arrange
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
+    mockParentEl.appendChild(mockEl);
+
+    // Act
+    component.onFocusInAction({element: mockParentEl});
+
+    // Assert
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
+  });
 });
