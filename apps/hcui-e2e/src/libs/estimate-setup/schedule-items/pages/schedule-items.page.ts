@@ -16,7 +16,7 @@ export class ScheduleItemsPage {
   allDataRows = this.scheduleItemsTable.all(by.css('tr[class^="dx-row dx-data-row "]'));
   itemTypeDropDownList = browser.element(by.css('div[class^="dx-overlay-content dx-popup-normal"]')).element(by.css('div[class="dx-popup-content"]')).element(by.css('div[role="listbox"]')).element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]'));
   allItemsInItemTypeDropDownList = this.itemTypeDropDownList.all(by.css('div[class^="dx-item dx-list-item"]'));
-  selectSystemsButton = browser.element(by.id('Systems'));
+  selectSystemsButton = browser.element(by.id('btnNextSystems'));
 
   getDeleteButtonForRow(rowNumber: number): ElementFinder { return browser.element(by.id("delete-item-" + rowNumber)); }
   getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRows.get(rowNumber); }
