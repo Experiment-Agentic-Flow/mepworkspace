@@ -2759,26 +2759,26 @@
     },
     "shared-content-providers": {
       "projectType": "library",
-      "root": "libs/share/content-providers",
-      "sourceRoot": "libs/share/content-providers/src",
+      "root": "libs/shared/content-providers",
+      "sourceRoot": "libs/shared/content-providers/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/share/content-providers/tsconfig.lib.json",
-              "libs/share/content-providers/tsconfig.spec.json"
+              "libs/shared/content-providers/tsconfig.lib.json",
+              "libs/shared/content-providers/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/share/content-providers/**"]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/**"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/share/content-providers/src/test.ts",
-            "tsConfig": "libs/share/content-providers/tsconfig.spec.json",
-            "karmaConfig": "libs/share/content-providers/karma.conf.js"
+            "main": "libs/shared/content-providers/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/karma.conf.js"
           }
         }
       },
