@@ -962,9 +962,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
         if (!ev) {
           ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.TrimbleSupplied);
         }
-        this.selectedEstimateView = ev.viewId;
-        // This may cause new current view to be edited!
-        //this.changeView(ev.viewId);
+        // This might cause new current view to be edited
+        this.changeView(ev.viewId);
         break;
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
@@ -987,8 +986,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewMenuResult.oldView = ev;
 
         if (op === ViewInfoKeys.SaveAs) {
-          // This may cause new current view to be edited!
-          //this.changeView(ev.viewId);
+          this.changeView(ev.viewId);
         }
         break;
       case ViewInfoKeys.Rename:
