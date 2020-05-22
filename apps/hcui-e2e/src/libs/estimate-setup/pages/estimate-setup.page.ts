@@ -3,10 +3,10 @@ import { browserWaitUntilUrlIs, browserWaitUntilUrlContains } from '../../common
 import { getBaseUrl } from 'apps/oldtwine/src/AppStartupModule';
 
 export class EstimateSetupPage {
-  estimateSetUpLink = browser.element(by.id('Estimate Setup'));
-  drawingsLink = browser.element(by.id('Drawings'));
-  scheduleItemsLink = browser.element(by.id('Schedule Items'));
-  systemsLink = browser.element(by.id('Systems'));
+  estimateSetUpLink = browser.element(by.id('estimate-setup-link'));
+  drawingsLink = browser.element(by.id('drawings-link'));
+  scheduleItemsLink = browser.element(by.id('scheduleitems-link'));
+  systemsLink = browser.element(by.id('systems-link'));
   backToEstimateLink = browser.element(by.id('btnBackEstimates'));
 
   async clickEstimateSetUpLink(): Promise<void> {

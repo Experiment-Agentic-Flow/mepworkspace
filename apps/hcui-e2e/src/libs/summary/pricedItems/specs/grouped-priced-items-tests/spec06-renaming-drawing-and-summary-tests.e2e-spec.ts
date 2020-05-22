@@ -9,7 +9,7 @@ import { browser } from "protractor";
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
 
-describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by drawing Tests', () => {
+describe('Spec06 - Grouped Priced Items - Renaming drawing and grouping by drawing Tests', () => {
   const estimateName = generateUniqueName('GroupedPricedItemsRenamingDrawingAndGroupingTests');
   const pricedItemsPage = new PricedItemsPage();
   const takeoffPage = new TakeoffPage();
@@ -22,7 +22,7 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
   const dataArray = [
     {
       id: '0',
-      fittingEntryId: '1',
+      fittingEntryId: '061',
       systemName: 'Chilled Water (Return)',
       materialName: 'Carbon Steel',
       manufacturerName: 'WeldBend',
@@ -33,11 +33,12 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
       unitPrice: 2999.99,
       discountMultiplier: 1,
       unitLabor: 1.027,
-      drawingName: 'E1.1 - Trimble WCO'
+      drawingName: 'E1.1 - Trimble WCO',
+      catalog: 'e2e'
     },
     {
       id: '1',
-      fittingEntryId: '1',
+      fittingEntryId: '061',
       systemName: 'Heating Hot Water (Return)',
       materialName: 'Carbon Steel',
       manufacturerName: 'WeldBend',
@@ -48,11 +49,12 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
       unitPrice: 2999.99,
       unitLabor: 1.027,
       discountMultiplier: 1,
-      drawingName: 'E1.1 - Trimble WCO'
+      drawingName: 'E1.1 - Trimble WCO',
+      catalog: 'e2e'
     },
     {
       id: '2',
-      fittingEntryId: "2",
+      fittingEntryId: "062",
       systemName: 'Chilled Water (Return)',
       materialName: 'Ductile Iron',
       manufacturerName: 'Victaulic',
@@ -65,10 +67,11 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
       netPrice: 0.00,
       drawingName: 'E2.1 - Trimble WCO',
       unitLabor: 0.333,
+      catalog: 'e2e'
     },
     {
       id: '3',
-      fittingEntryId: "4",
+      fittingEntryId: "063",
       systemName: 'Heating Hot Water (Return)',
       materialName: 'Brass',
       manufacturerName: 'Uponor',
@@ -80,11 +83,12 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
       unitLabor: 0.250,
       discountMultiplier: 1.000,
       netPrice: 56.66,
-      drawingName: 'E2.1 - Trimble WCO'
+      drawingName: 'E2.1 - Trimble WCO',
+      catalog: 'e2e'
     },
     {
       id: '4',
-      fittingEntryId: "4",
+      fittingEntryId: "063",
       systemName: 'Heating Hot Water (Return)',
       materialName: 'Brass',
       manufacturerName: 'Uponor',
@@ -96,11 +100,12 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
       unitLabor: 0.250,
       discountMultiplier: 1.000,
       netPrice: 56.66,
-      drawingName: 'E2.1 - Trimble WCO'
+      drawingName: 'E2.1 - Trimble WCO',
+      catalog: 'e2e'
     },
     {
       id: '5',
-      fittingEntryId: '1',
+      fittingEntryId: '061',
       systemName: 'Chilled Water (Return)',
       materialName: 'Carbon Steel',
       manufacturerName: 'WeldBend',
@@ -111,7 +116,8 @@ describe('Spec06 - Ungrouped Priced Items - Renaming drawing and grouping by dra
       unitPrice: 2999.99,
       discountMultiplier: 1,
       unitLabor: 1.027,
-      drawingName: 'E1.1 - Trimble WCO'
+      drawingName: 'E1.1 - Trimble WCO',
+      catalog: 'e2e'
     },
   ]
 

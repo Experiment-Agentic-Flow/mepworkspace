@@ -114,7 +114,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
-    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader);
+    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimateItemsService, this.translation, this.viewInfoLoader);
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
@@ -198,7 +198,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
             this.transition.setWbsTypes(wt);
             this.transition.setWbsItems(wi);
 
-            this.estimate = new Estimate(es.id, es.name, this.translation);
+            this.estimate = new Estimate(es.id, es.name);
             this.transition.estimate = this.estimate;
 
             this.estimateItemsLoaded(ei);
@@ -419,7 +419,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.selectedEstimateView = value;
     if (value) {
       let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
-      this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
+      if (view)
+        this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
     }
 
     this.menuItems = this.getMenuItems();
@@ -684,14 +685,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
     let displayText = this.viewStatePreMep.getFormattedGridText(row, column);
 
-    if (displayText.length > 0) {
-      let translatedString = this.translation.translate('estimates.views.footerText.' + displayText.toString().split(" ").join("_").toLocaleLowerCase());
-      if (translatedString.toString().startsWith('estimates.views.footerText.')) {
-        return displayText;
-      }
-      else
-        return translatedString;
+    if (column && column.fieldName && column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+      let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+      if (translatedString)
+        displayText = translatedString;
     }
+
+
     return displayText;
     /*
     if (column) {
