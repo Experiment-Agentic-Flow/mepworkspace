@@ -511,8 +511,8 @@
       "wbsItem_name": "nl - [[wbsTypeName]] Name",
       "wbsItem_quantity": "nl - [[wbsTypeName]] Quantity",
       "wbsItem_unit": "nl - [[wbsTypeName]] Unit",
-      "wbsItem_unitCost": "[[wbsTypeName]] Unit Cost",
-      "wbsItem_total": "[[wbsTypeName]] Total"    
+      "wbsItem_unitCost": "nl - [[wbsTypeName]] Unit Cost",
+      "wbsItem_total": "nl - [[wbsTypeName]] Total"    
       },
     "costType": {
       "laborCode": "nl - Crew",
