@@ -23,10 +23,10 @@
       </div>
     </ng-template>
   </div>
-  <div #divSortGroupRow *ngIf="allSortInfo?.length > 0; else noSortGroupApplied">
-    <div *ngFor="let sortInfo of allSortInfo">
-      <hcworkspace-group-sort-row isNewSortRow="isNewGroupSortRow" isExpandedRow="isExpanded" [viewSortInfo]= "sortInfo" [allViewSortInfo]="allSortInfo"
-      (selectedViewSortInfo)= "updateNewSortRow($event)" [divSortGroupRow]="divSortGroupRow">
+  <div *ngIf="allSortInfo?.length > 0; else noSortGroupApplied">
+    <div #divSortGroupRow *ngFor="let sortInfo of allSortInfo">
+      <hcworkspace-group-sort-row [viewSortInfo]= "sortInfo" [allViewSortInfo]="allSortInfo"
+      [divSortGroupRow]="divSortGroupRow">
       </hcworkspace-group-sort-row>
     </div>
   </div>
