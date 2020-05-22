@@ -419,7 +419,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.selectedEstimateView = value;
     if (value) {
       let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
-      this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
+      if (view)
+        this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
     }
 
     this.menuItems = this.getMenuItems();
@@ -684,14 +685,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
     let displayText = this.viewStatePreMep.getFormattedGridText(row, column);
 
-    if (displayText.length > 0) {
-      let translatedString = this.translation.translate('estimates.views.footerText.' + displayText.toString().split(" ").join("_").toLocaleLowerCase());
-      if (translatedString.toString().startsWith('estimates.views.footerText.')) {
-        return displayText;
-      }
-      else
-        return translatedString;
+    if (column && column.fieldName && column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+      let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+      if (translatedString)
+        displayText = translatedString;
     }
+
+
     return displayText;
     /*
     if (column) {
