@@ -554,6 +554,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     //OTM viewState.loadColumnHeaderHiddenColumnStyle(columnIndex, cell.style);
                 }
 
+                //this does not get updated every time the selection changes, so this doesn't work here
+                //if (this.grid.selection.col == columnIndex)
+                    //cell.style.backgroundColor = "green";
+
             }
             else if (panel.cellType === CellType.RowHeader)
                 cellTypeName = "rowHead";

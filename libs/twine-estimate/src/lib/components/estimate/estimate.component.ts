@@ -609,6 +609,24 @@ export class EstimateComponent implements OnInit, OnDestroy {
     */
   }
 
+  public columnHeaderBackgroundColor(columnIndex: number): string {
+    let c1 = Math.min(this.flexGrid.selection.col, this.flexGrid.selection.col2);
+    let c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
+    if (columnIndex >= c1 && columnIndex <= c2)
+      return "#DDDDDD";
+    
+    return "#EEEEEE";
+  }
+
+  public rowHeaderBackgroundColor(rowIndex: number): string {
+    let r1 = Math.min(this.flexGrid.selection.row, this.flexGrid.selection.row2);
+    let r2 = Math.max(this.flexGrid.selection.row, this.flexGrid.selection.row2);
+    if (rowIndex >= r1 && rowIndex <= r2)
+      return "#DDDDDD";
+
+    return "#EEEEEE";
+  }
+
   public columnIsLastVisible(columnIndex: number) {
     //find the last visible column
     let lastVisible = 0;
