@@ -6,9 +6,12 @@ export class EditingViewSortInfo {
   viewSortInfo: ViewSortInfo;
   id: string;
   isRowSelected: boolean = false;
-  fieldBsComboBox: BsComboBoxComponent;
+  fieldComboBox: BsComboBoxComponent;
   lastFocusElement: HTMLElement;
   divSortGroupRow: HTMLElement;
+  isExpanded: boolean = true;
+  isCreateSave: boolean = false;
+  
   grouping: boolean = false;
   descending: boolean = false;
 

@@ -17,6 +17,7 @@ export class SidePanelComponent {
    */
   @Input() width: number;
   @Input() focusOutHide: boolean = false;
+  @Input() isDisabled: boolean = false;
   @Output() close = new EventEmitter();
   @Input() title: string;
   @Input() backgroundColor: string;

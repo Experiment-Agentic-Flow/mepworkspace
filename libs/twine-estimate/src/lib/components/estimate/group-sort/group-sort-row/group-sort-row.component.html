@@ -1,14 +1,21 @@
-<div #addNewSortRow id="addNewSortRow" *ngIf="isNewSortRow" class="row align-items-center sort-row">
+<div #addNewSortRow id="addNewSortRow" class="row align-items-center sort-row">
   <div class="col mb-3 mt-3" *transloco="let tl; read:'estimates.estimate.groupSort'">
     <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
       <div class="col mr-2">
-        <bs-hierarchical-combo-box #bsHierarchicalComboBoxSortPanel [id]="rightPanel" height="40px" width="100%"
+        <bs-hierarchical-combo-box #bsHierarchicalComboBoxSortPanel *ngIf="isEditable; else nonSelectedRowName" [id]="rightPanel" height="40px" width="100%"
           menuWidth="100%" [hierarchy]="'members'" [isHierarchyAvailable]="true" [itemsSource]="sortData" (onItem)="onSelectedFieldIds($event)"
           [itemFontIcon]="true" menuHeight="187px" placeholder="{{tl('placeholderToSelectWbs')}}" fontIcon="true"
           [icon]="'arrow_drop_down'" [fontSize]="'12px'" iconColor="#363545" iconSize="24px"
           [cssBorderBottom]="borderBottom" [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
         </bs-hierarchical-combo-box>
         </div>
+        <ng-template #nonSelectedRowName>
+          <div class="row">
+            <div class="col mr-2 text-truncate">
+              <span class="unit-row-label text-truncate" [title]="toolTipName"> Test Field </span>
+            </div>
+          </div>
+        </ng-template>
         <div class="col-auto">
           <i
             #expandCollapseIcon
@@ -17,13 +24,13 @@
             style="font-size: 24px;"
             [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
             click-on-enter-or-space
-            (keypress)="onKeypressExpandOrCollapse($event)"
             (click)="toggleExpandSort()"
+            (keypress)="onKeypressExpandOrCollapse($event)"
             tabindex="0"
           ></i>
       </div>
     </div>
-    <div #expandedRow id="expandedRow" *ngIf="isExpandedRow" class="row align-items-center justify-content-between">
+    <div #expandedRow id="expandedRow" *ngIf="sortRow?.isExpanded"  class="row align-items-center justify-content-between">
       <div class="col">
         <div class="row  align-items-center justify-content-between">
           <div class="col-5">
