@@ -10,16 +10,41 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
   let fixture: ComponentFixture<BreakdrawingComponent>;
+  let dummyBreakdown: Breakdown
+  let dummyPayload: BreakdownPayloadModel;
 
   beforeEach(async(() => {
+    dummyBreakdown = {
+      id: "7",
+      name: "dummyBreak",
+      initialHours: 0,
+      factor: 0,
+      adjHours: 0,
+      globalAdjHours: 0,
+      globalAdjHoursDisplay: '',
+      totalHours: 0,
+      adjHoursDisplay: ''
+    }
 
-      const closeoutFacade = <any>{
-        get breakdown$() {
-          return of();
-        }
-      };
+    dummyPayload = {
+      id: "1",
+      estimateId: "3",
+      selectedBreakdown: null,
+      globalFactors: [],
+      systemBreakdowns: [],
+      drawingBreakdowns: [
+        dummyBreakdown
+      ],
+      unfactoredLaborHours: 0,
+      totalLaborFactor: 0,
+      totalLaborHours: 0
+    }
 
-
+    const closeoutFacade = <any>{
+      get breakdown$() {
+        return of(dummyPayload);
+      }
+    };
 
     TestBed.configureTestingModule({
       declarations: [ BreakdrawingComponent ],
@@ -42,32 +67,15 @@ describe('BreakdrawingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should update factor and emit with dataSourceUpdating', () => {
-    const dummyBreakdown: Breakdown = {
-      id: "7",
-      name: "dummyBreak",
-      initialHours: 0,
-      factor: 0,
-      adjHours: 0,
-      globalAdjHours: 0,
-      globalAdjHoursDisplay: '',
-      totalHours: 0,
-      adjHoursDisplay: ''
-    }
+  describe('ngOnInit()', ()=>{
+    it('closeoutFacade.breakdown$.subscribe should set a value on updatedBreakdownPayload', ()=>{
+      // Values already set during component onInit
+      expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
+      expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
+    });  
+  });
 
-    const dummyPayload: BreakdownPayloadModel = {
-      id: "1",
-      estimateId: "3",
-      selectedBreakdown: null,
-      globalFactors: [],
-      systemBreakdowns: [],
-      drawingBreakdowns: [
-        dummyBreakdown
-      ],
-      unfactoredLaborHours: 0,
-      totalLaborFactor: 0,
-      totalLaborHours: 0
-    }
+  it('should update factor and emit with dataSourceUpdating', () => {
     component.updatedBreakdownPayload = dummyPayload;
     spyOn(component.drawingBreakdownsChanged, 'emit');
     component.dataSourceUpdating("7", {factor: 1.8});
