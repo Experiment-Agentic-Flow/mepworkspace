@@ -89,4 +89,58 @@ describe('BreakdrawingComponent', () => {
     // Should be truthy instead of null
     expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
    });
+
+   describe('determineColumnWidths()', () => {
+    it('should use the object for English as a default', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.drawingBreakColumnWidths.en);
+    })
+
+    it('should use the object for French if French', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr-FR");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.drawingBreakColumnWidths.fr);
+    })
+
+    it('should use the object for German if Swiss German', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("de-CH");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.drawingBreakColumnWidths.de);
+    })
+
+    it('should set currentColumnWidths.globalAdjHours to 42 if language is English', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("en");
+      component.drawingBreakColumnWidths.en.globalAdjHours = 42;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.drawingBreakColumnWidths.en);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(42);
+    })
+
+    it('should set currentColumnWidths.globalAdjHours to 424 if language is French', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr");
+      component.drawingBreakColumnWidths.fr.globalAdjHours = 424;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.drawingBreakColumnWidths.fr);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(424);
+    })
+
+    it('should set currentColumnWidths.globalAdjHours to 4242 if language is German', () => {
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("de");
+      component.drawingBreakColumnWidths.de.globalAdjHours = 4242;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.drawingBreakColumnWidths.de);
+      expect(component.currentColumnWidths.globalAdjHours).toEqual(4242);
+    })
+  })
+
 });
