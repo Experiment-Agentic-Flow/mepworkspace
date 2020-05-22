@@ -10,7 +10,7 @@ import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navi
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../../common/utils/browser-wait-helper.util";
 import { EstimatesPage } from "../../../../../../src/libs/estimates/pages/estimates.page";
-import { EstimateSetupPage } from "apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
+import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 
 describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const pricingUpdatePage = new PricingUpdatePage();
