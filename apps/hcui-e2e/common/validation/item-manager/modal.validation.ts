@@ -1,6 +1,7 @@
 import * as CommonResources from '../../../common/resources/common.resources.json';
 import * as ItemManagerResources from '../../../common/resources/item-manager/item-manager.resources.json';
-import { ModalPage } from '../../../page-models/item-manager/modal.page';
+import { ModalPage, _eventHandler } from '../../../page-models/item-manager/modal.page';
+import { promise } from 'protractor';
 
 export var _modalPage: ModalPage = new ModalPage();
 
@@ -45,8 +46,10 @@ export class ModalValidation {
             ItemManagerResources.ListLower
           )
         );
+        expect(await _modalPage.IsSubmitButtonEnabled()).toBe(false);
+      } else {
+        expect(await _modalPage.IsSubmitButtonEnabled()).toBe(true);
       }
-      // expect(await _modalPage.IsSubmitButtonEnabled()).toBe(false);
       return true;
     } catch (error) {
       return false;

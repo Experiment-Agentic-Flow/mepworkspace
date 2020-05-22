@@ -16,6 +16,10 @@ export class EventHandler {
     index == null ? await element.click() : await element.get(index).click();
   }
 
+  public async IsElementEnabled(element) {
+    return await element.isEnabled();
+  }
+
   public async GetElementMaxLength(element) {
     await _browserWaitHelper.BrowserWaitUntilPresenceOf(element);
     return await element.getAttribute(CommonResources.MaxLength);

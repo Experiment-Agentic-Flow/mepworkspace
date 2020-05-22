@@ -36,14 +36,12 @@ describe('Add Takeoff List', () => {
       expect(await _modalPage.GetTextboxLength()).toBe(ItemManagerResources.ModalTextboxMaxLength);
     });
 
-    it('Test02 Modal window - Cancel button closes modal', async () => {
-      await _modalPage.ClickCancelButton();
-      expect(_modalPage.IsNewTakeoffListModalDisplayed()).toBe(false);
+    it('Test02 Modal window - Cancel button is enabled', async () => {
+      expect(await _modalPage.IsCancelButtonEnabled()).toBe(true);
     });
 
     it('Test03 Modal window - Add Takeoff List button is disabled', async () => {
-      await _modalPage.ClickSubmitButton();
-      expect(_modalPage.IsNewTakeoffListModalDisplayed()).toBe(true);
+      expect(await _modalPage.IsSubmitButtonEnabled()).toBe(false);
     });
   });
 
@@ -92,8 +90,6 @@ describe('Add Takeoff List', () => {
       await _modalHelper.DisplayAddNewTakeoffListDuplicateError('A2');
       await _modalPage.AppendNameInTextbox(CommonResources.AlphaSingle);
       expect(await new ModalValidation().IsDuplicateNameErrorPresent(false)).toBe(true);
-
-      expect(await _modalPage.IsSubmitButtonEnabled()).toBe(true);
     });
 
     it('Test11 Add Takeoff List - duplicate name - persist error with leading spaces', async () => {
