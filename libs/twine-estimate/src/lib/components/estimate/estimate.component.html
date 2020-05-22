@@ -95,7 +95,7 @@
                   'text-align': 'center', 
                   'cursor': 'default', 
                   'padding-left': '0px',
-                  'width': 'calc(100% - ' + (26 + ((i > 0 && (columnToLeftIsHidden(i) || columnToRightIsHidden(i))) ? 8 : 0) + 'px')}">
+                  'width': 'calc(100% - ' + (26 + ((columnToLeftIsHidden(i) || columnToRightIsHidden(i)) ? 8 : 0) + 'px')}">
                   {{ column?.label }}
                 </div>
                 <div [id]="column.fieldName + 'menu'" style="width: 26px;" class="centerVertical"
@@ -105,9 +105,9 @@
                     class="more-icon"></mat-icon>
                 </div>
                 <div *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)" [id]="column.fieldName + 'unhideright'"
-                  (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;">
-                  <i class="ticons ticons-chevron_left" style="color: white; font-size: 8px;"></i>
+                  <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
                 
               </div>
