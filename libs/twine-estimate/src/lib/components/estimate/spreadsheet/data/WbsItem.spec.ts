@@ -2,20 +2,19 @@ import { Estimate } from "./Estimate"
 import { WbsItem, WbsItemGroupRow } from './WbsItem';
 import { EstimateDataSource } from './EstimateDataSource';
 import { FieldPath } from '../field/FieldPath';
-import { WbsItemAndFieldName } from "./EstimateItem";
+//import { WbsItemAndFieldName } from "./EstimateItem";
 import { EstimateFieldsLoader } from './EstimateFieldsLoader';
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { of } from "rxjs";
 import { async, TestBed } from "@angular/core/testing";
 
-// TODO: Move to a better place
 export class TranslocoHelper {
     static getServiceStub() {
         return { provide: TranslocoService, useFactory: () => TranslocoHelper.serviceStub };
     }
 
     static createEstimate() {
-        return new Estimate("@test", "test estimate", TestBed.get(TranslocoService));
+        return new Estimate("@test", "test estimate");
     }
 
     static translationEstimateFieldsLoader() {
@@ -49,13 +48,13 @@ describe('WbsItem', () => {
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
-            providers: [TranslocoHelper.getServiceStub()]
+            //imports: [TranslocoTestingModule],
+            //providers: [TranslocoHelper.getServiceStub()]
         }).compileComponents();
     }));
 
     beforeEach(() => {
-        estimate = TranslocoHelper.setup();
+        estimate = new Estimate("@test", "test estimate");//TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate, 10);
     });
 
@@ -68,8 +67,8 @@ describe('WbsItem', () => {
     });
 
     it('parent check', () => {
-        let trans:TranslocoService;
-        let estimate = new Estimate("@test", "test estimate",trans);
+        //let trans:TranslocoService;
+        let estimate = new Estimate("@test", "test estimate");
         EstimateDataSource.buildMockEstimate(estimate);
         let parentcount = 0;
         let wbsItems = estimate.wbsItems.getAll();
@@ -84,8 +83,8 @@ describe('WbsItem', () => {
     });
 
     it('isUnassignedField', () => {
-        let trans:TranslocoService;
-        let estimate = new Estimate("@test", "test estimate",trans);
+        //let trans:TranslocoService;
+        let estimate = new Estimate("@test", "test estimate");
         EstimateDataSource.buildMockEstimate(estimate);
     
         let wbsItems = estimate.wbsItems.getAll();
@@ -107,8 +106,8 @@ describe('WbsItem', () => {
 
 
     it('createUnassignedWbsItem', () => {
-        let trans:TranslocoService;
-        let estimate = new Estimate("@test", "test estimate",trans);
+        //let trans:TranslocoService;
+        let estimate = new Estimate("@test", "test estimate");
         EstimateDataSource.buildMockEstimate(estimate);
     
         let wbsItems = estimate.wbsItems.getAll();
