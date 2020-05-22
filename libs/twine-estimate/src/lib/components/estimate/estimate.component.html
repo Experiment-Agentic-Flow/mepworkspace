@@ -51,8 +51,8 @@
     
     <!-- Chip List -->
     <div *ngIf="isChipRow" #chipListRow id="chipListRow" class="row bg-white">
-      <chip-panel #panelSortList id="panelSortList" maxLength="128" [multiple]="true" [isVisible]="false"
-        [config]="sortChipConfig"></chip-panel>
+      <chip-panel #panelSortList id="panelSortList"  maxLength="128" [multiple]="true" [isVisible]="false"
+        [config]="sortChipConfig" [itemsSource]="chipItems"></chip-panel>
     </div>
 
     <div #estimateGrid id="estimateGrid" class="row">

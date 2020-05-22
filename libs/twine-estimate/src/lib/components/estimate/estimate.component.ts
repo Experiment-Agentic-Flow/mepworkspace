@@ -20,7 +20,7 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, ViewOperationData, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent } from "@hcworkspace/twine-libraries";
+import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -73,8 +73,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
   menuItems: Array<ContextMenuCommand> = [];
   showAddItemScreen: boolean;
   isSidePanel: boolean = false;
-  chipItems: EditingViewSortInfo[]
+  chipItems: EditingViewSortInfo[] = [];
+ 
   isChipRow: boolean = false;
+  readonly sortChipConfig = new FilterChipConfig();
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -1010,6 +1012,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   updateSortGroupInfo(event){
+    debugger;
+    this.isChipRow = true;
+    let item : EditingViewSortInfo;
+   
     console.log(event);
+    item = EditingViewSortInfo.fromViewSortInfo(event);
+    item.name = event[0].fieldDisplayName;
+    this.chipItems.push(item);
+    
+
   }
 }
