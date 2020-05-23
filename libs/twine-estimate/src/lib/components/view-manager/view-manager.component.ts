@@ -49,6 +49,8 @@ export class ViewManagerComponent extends BaseDropdown {
     this.updateVisibleSubItems();
   }
 
+  @Input() defaultViewId: string;
+
   // Result for view managed (dupilcate/delete/etc from EC)
   @Input() set viewManaged(value: ViewOperationData) {
     if (value) {
@@ -133,12 +135,20 @@ export class ViewManagerComponent extends BaseDropdown {
   ngOnChanges(changes: SimpleChanges) {
     //console.log("VM.ngOnChanges", changes);
     if (changes.itemsSource && changes.itemsSource.currentValue) {
-      this.items = BsBaseItem.sourceToItems(
-        this.itemsSource,
-        (text: string) => new BsBaseItem(text),
-        this.textPath,
-        this.keyPath
-      );
+      this.items = [];
+
+      if (this.itemsSource.length > 0) {
+        let first = this.itemsSource[0];
+        if (!this.textPath || !this.keyPath) throw 'textPath and keyPath are required';
+        if (!first.hasOwnProperty(this.textPath) || !first.hasOwnProperty(this.keyPath)) throw `Properties ${this.textPath} and ${this.keyPath} not found`;
+
+        this.itemsSource.forEach((src: EstimateView) => {
+          let item = new ViewItem(src.viewName);
+          item.key = src.viewId;
+          item.type = src.viewType;
+          this.items.push(item);
+        });
+      }
 
       // Reset (in case language switched)
       this.viewSections.clear();
@@ -148,15 +158,14 @@ export class ViewManagerComponent extends BaseDropdown {
       section.title = this.myTl('twineViews');
       this.viewSections.push(section);
 
-      const keyTakeoff = EstimateView.makeViewId(ViewInfoType.TrimbleSupplied, 'Takeoff');
-      let itTakeoff = this.items.firstOrDefault(it => it.key === keyTakeoff);
+      let itTakeoff = this.items.firstOrDefault(it => it.key === ViewInfoKeys.Takeoff);
       if (itTakeoff) {
         this.takeoffItem = itTakeoff;
       }
 
-      this.items.filter(it => it.key.startsWith(ViewInfoType.TrimbleSupplied) && it.key !== keyTakeoff).forEach(it => section.items.push(it));
+      this.items.filter(it => it.type === ViewInfoType.TrimbleSupplied && it.key !== ViewInfoKeys.Takeoff).forEach(it => section.items.push(it));
       
-      const temp = this.items.filter(it => it.key.startsWith(ViewInfoType.User));
+      const temp = this.items.filter(it => it.type === ViewInfoType.User);
       if (temp.length) {
         section = this.findCreateUserViewSection();
         temp.forEach(it => {
@@ -291,10 +300,10 @@ export class ViewManagerComponent extends BaseDropdown {
   private updateVisibleSubItems() {
     if (this.subMenuItems.length > 0) {
       // TODO: In future, logic for other types like project
-      this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
-      this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
-      this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+      this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
     }
   }
 
@@ -322,12 +331,16 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }*/
 
+  shouldDisable(subItem: DropdownItem): boolean {
+    return subItem.key === 'default' && this.defaultViewId === this._selectedValue;
+  }
+
   subMenuClicked(key: string) {
     this.doToggleSubMenu();
     this.showingSubMenu = false;
-    this.onSubItem.emit(key);
     // Also close main menu
     $(`#${this.id}List`).dropdown('toggle');
+    this.onSubItem.emit(key);
   }
 
   private onViewManaged(value: ViewOperationData) {
@@ -383,4 +396,8 @@ class ViewSection {
   get backColor(): string {
     return (this.isExpanded || !this.focused && !this.hovering)? 'white' : '#e2e2e7';
   }
+}
+
+class ViewItem extends BsBaseItem {
+  type: string;
 }

@@ -38,9 +38,13 @@
 
           <ul class="dropdown-menu" id="subMenu">
             <li *ngFor="let subItem of visibleSubItems; let i = index" class="dropdown-Row">
-              <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;" id="subMenuItem{{i}}"
+              <a class="dropdown-item useEllipses centerVertical" [ngClass]="shouldDisable(subItem)? 'disabled' : ''"
+                id="{{subItem.key}}" style="height: 100% !important; line-height: 19px;" 
                 href="javascript:void(0)" tabindex="0" (click)="subMenuClicked(subItem.key)">
-                {{subItem.text}}
+                <span>{{subItem.text}}</span>
+                <div class="item-icon ml-1" style="width: 22px;" *ngIf="shouldDisable(subItem)">
+                  <i class="ticons ticons-check vm-icon"></i>
+                </div>
               </a>
             </li>
           </ul>
