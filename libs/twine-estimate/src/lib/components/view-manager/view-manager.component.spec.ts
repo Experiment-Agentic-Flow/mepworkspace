@@ -58,15 +58,22 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('Should focus properly', () => {
-    testNgOnChange();
+    testNgOnChange([new EstimateView(ViewInfoType.User, 'Copy of Takeoff', '1')]);
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
 
     component.toggleExpandView(component.viewSections[0]);
     expect(component.viewSections[0].isExpanded).toBeTruthy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
+
+    component.toggleExpandView(component.viewSections[1]);
+    expect(component.viewSections[1].isExpanded).toBeTruthy();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
 
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
   });
   
   it('Should expend the inner view drop down on down arrow', () => {
@@ -113,7 +120,7 @@ describe(ViewManagerComponent.name, () => {
   });
   
   it('Should show sub-items properly for User view', () => {
-    const ev = new EstimateView(ViewInfoType.User, 'Copy of Takeoff');
+    const ev = new EstimateView(ViewInfoType.User, 'Copy of Takeoff', '1');
     testNgOnChange([ev]);
     component.selectedValue = ev.viewId
     component.toggleSubMenu();
@@ -134,32 +141,34 @@ describe(ViewManagerComponent.name, () => {
     testNgOnChange();
 
     let vod = new ViewOperationData(MoreKeys.Duplicate);
-    vod.oldView = new EstimateView(ViewInfoType.User, 'My Takeoff');
+    vod.oldView = new EstimateView(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
+    expect(component.items.length).toBe(3);
     expect(component.viewSections.length).toBe(2);
     expect(component.viewSections[1].items.length).toBe(1);
 
     vod.operation = MoreKeys.Delete;
     component.viewManaged = vod;
     expect(component.viewSections[1].items.length).toBe(0);
+    expect(component.items.length).toBe(2);
 
     // Re-add
     vod.operation = MoreKeys.Duplicate;
     component.viewManaged = vod;
 
     vod.operation = ViewInfoKeys.Rename;
-    vod.newView = new EstimateView(ViewInfoType.User, 'Her Takeoff');
+    vod.newView = new EstimateView(ViewInfoType.User, 'Her Takeoff', '1');
     component.viewManaged = vod;
     expect(component.viewSections.length).toBe(2);
   });
 
   function testNgOnChange(extraItems?: any[]) {
-    component.keyPath ="_viewId";
-    component.textPath ="_viewName";
+    component.keyPath ="viewId";
+    component.textPath ="viewName";
     component.itemsSource = [
-      new EstimateView(ViewInfoType.TrimbleSupplied, 'Takeoff'),
-      new EstimateView(ViewInfoType.TrimbleSupplied, 'All Details')
+      new EstimateView(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
+      new EstimateView(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
     ];
 
     if (extraItems) {
