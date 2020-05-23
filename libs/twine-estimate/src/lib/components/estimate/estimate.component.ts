@@ -32,7 +32,7 @@ import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
 //import { EstimateItemColumn } from "../../models/estimate-model";
-import { ViewInfoType, ViewInfoKeys, ViewInfo } from "./spreadsheet/view/ViewInfo";
+import { ViewInfoType, ViewInfoKeys, ViewInfo, ViewSortInfo } from "./spreadsheet/view/ViewInfo";
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
@@ -77,6 +77,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
  
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
+  viewSortInfo: ViewSortInfo[] = [];
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -1022,5 +1023,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.chipItems.push(item);
     
 
+    this.viewSortInfo = [...event];
+    console.log(event);
   }
 }

@@ -14,14 +14,22 @@ import { FieldPath } from '../../spreadsheet/field/FieldPath';
 export class GroupSortPanelComponent implements OnInit {
 
   @Input() selectedView: string;
-  @Output() updatedSortGroupInfo=new EventEmitter<any>();
+  @Output() updatedSortGroupInfo = new EventEmitter<any>();
 
   @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
 
+  @Input('viewSortInfoArray') set setViewSortInfo(value: ViewSortInfo[]) {
+    if (value) {
+      this.viewSortInfoArray = value;
+      this.allSortInfo = this.viewSortInfoArray.map(entry => EditingViewSortInfo.fromViewSortInfo(entry));
+    }
+  }
+
+  viewSortInfoArray: ViewSortInfo[];
   allSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
   isNewGroupSortRow: boolean = false;
-  
+
   private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
 
   constructor() { }
@@ -60,12 +68,11 @@ export class GroupSortPanelComponent implements OnInit {
   }
 
   updateNewSortRow(event) {
-    debugger;
-    let index=this.allSortInfo.findIndex(x=>x.viewSortInfo.fieldDisplayName==event.viewSortInfo.fieldDisplayName)
-    if(index===-1)
-        index = this.allSortInfo.findIndex(x => x.isNewSortRow == true);
+    let index = this.allSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName == event.viewSortInfo.fieldDisplayName)
+    if (index === -1)
+      index = this.allSortInfo.findIndex(x => x.isNewSortRow == true);
     this.allSortInfo[index] = { ...event };
-    let viewSortInfo= this.allSortInfo.map(x=>x.viewSortInfo);
+    let viewSortInfo = this.allSortInfo.map(x => x.viewSortInfo);
     console.log(viewSortInfo);
     this.updatedSortGroupInfo.emit(viewSortInfo);
   }
