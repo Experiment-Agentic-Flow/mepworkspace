@@ -314,13 +314,13 @@ export class ViewManagerComponent extends BaseDropdown {
     $('#subMenu').toggle();
   }
 
-  // Required to close sub-menu when clicking its button then main
+  /* Required to close sub-menu when clicking its button then main
   toggleButtonFocusOut(event: FocusEvent) {
     if (this.showingSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
       $('#subMenu').toggle();
       this.showingSubMenu = false;
     }
-  }
+  }*/
 
   subMenuClicked(key: string) {
     this.doToggleSubMenu();
@@ -377,4 +377,10 @@ class ViewSection {
   title: string;
   items: any[] = [];
   isExpanded = false;
+
+  hovering = false;
+  focused = false;
+  get backColor(): string {
+    return (this.isExpanded || !this.focused && !this.hovering)? 'white' : '#e2e2e7';
+  }
 }
