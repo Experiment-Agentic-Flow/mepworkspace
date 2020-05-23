@@ -34,7 +34,7 @@ describe(ViewPopupComponent.name, () => {
   it('init', () => {
     let helper = new TestHelper(fixture.debugElement);
     let view = new ViewInfo();
-    view.name = "Takeoff";
+    view.name = ViewInfoKeys.Takeoff;
 
     component.init(ViewInfoKeys.Rename, view);
     fixture.detectChanges();
@@ -70,7 +70,7 @@ describe(ViewPopupComponent.name, () => {
     expect(component.validateNameKey()).toBeTruthy();
 
     component.operation = ViewInfoKeys.Rename;
-    component.name.value = "Takeoff";
+    component.name.value = ViewInfoKeys.Takeoff;
     expect(component.validateNameKey()).toBeTruthy();
 
     component.name.value = "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789a";
@@ -82,14 +82,14 @@ describe(ViewPopupComponent.name, () => {
     expect(component.validateNameBlur()).toBeTruthy();
 
     component.operation = ViewInfoKeys.Rename;
-    component.name.value = "Takeoff";
+    component.name.value = ViewInfoKeys.Takeoff;
     expect(component.validateNameBlur()).toBeTruthy();
 
     component.name.value = "";
     expect(component.validateNameBlur()).toBeFalsy();
 
     // TODO: Unique name within User or TWINE as well?
-    component.views = [new EstimateView(ViewInfoType.User, 'View1')];
+    component.views = [new EstimateView(ViewInfoType.User, 'View1', '1')];
     component.name.value = 'View1';
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
