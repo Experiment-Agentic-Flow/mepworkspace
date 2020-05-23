@@ -4,8 +4,8 @@
     <div class="col">
         <div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor"
             (keyup)="onKeyUp($event)">
-            <button #bsButton id="{{id}}Button" class="dropdown-toggle bs-combo"
-                [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
+            <button id="{{id}}Button" class="dropdown-toggle bs-combo"
+                [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
                 [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
                 [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
                 (click)="onClick()" (focus)="onFocus()">

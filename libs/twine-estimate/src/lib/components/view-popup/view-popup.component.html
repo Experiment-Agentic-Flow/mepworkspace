@@ -1,4 +1,4 @@
-<div class="w-100 h-100" style="padding: 40px" *transloco="let t; read: 'estimates.viewPopup'">
+<div class="w-100 h-100" style="padding: 40px" *transloco="let t; read: 'estimates.viewPopup'" tabindex="0" (keydown)="onKeyDown($event)">
   <div class="row">
     <div class="modal-title">{{title}}</div>
   </div>
@@ -13,15 +13,16 @@
     <text-input 
       [id]="id + '-input'"
       [textInput]="name"
+      [alwaysShowLabel]="true"
       [includeMagicLabel]="true"
-      label="{{t('viewName')}}"
+      [label]="inputLabel"
       placeHolder="{{placeholder}}"
       [isCssMedium]="true"
       [escapeKeyReverts]="true"
       [isBubbleErrorToolTip]="true"
       [maxLength]="consts.name.maxLength + 1"
       [title]="toolTipViewName"
-      (editingComplete)="doneInput($event)">
+      (keyup)="onKeyUpInput($event)">
     </text-input>
   </div>
 

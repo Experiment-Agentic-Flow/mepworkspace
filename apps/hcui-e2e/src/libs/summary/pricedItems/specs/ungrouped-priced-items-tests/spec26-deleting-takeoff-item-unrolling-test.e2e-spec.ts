@@ -23,7 +23,7 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "341",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -32,10 +32,10 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
             quantity: 111.00,
-            unitPrice: 6.54,
+            unitPrice: 6.29,
             unitLabor: 0.053,
             discountMultiplier: 1.000,
-            netPrice: 6.54
+            netPrice: 6.29
         },       
     ]
     const takeoffItems = [
