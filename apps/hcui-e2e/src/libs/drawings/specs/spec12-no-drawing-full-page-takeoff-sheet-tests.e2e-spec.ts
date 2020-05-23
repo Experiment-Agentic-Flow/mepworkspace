@@ -10,6 +10,7 @@ import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-w
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { navigateToDrawingsPage, navigateToSystemsPage } from '../../common/utils/navigation-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
 describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     const estimateName = generateUniqueName('NoDrawingsTakeoffSheetTests');
@@ -18,8 +19,8 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     const systemsPage = new SystemsPage();
     const takeoffPage = new TakeoffPage();
     const drawingsPage = new DrawingsPage();
-    const ticksheetPage = new TicksheetPage();
-
+    const estimateSetupPage = new EstimateSetupPage();
+    
     beforeAll(async () => {
         await login();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
@@ -31,7 +32,7 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     });
 
     it('Test01 ensure that add new takeoff button is grayed out when no systems are added', async () => {
-        await secondaryNavigationPage.clickSystemsLink();
+        await estimateSetupPage.clickSystemsLink();
 
         expect(await systemsPage.isBeginTakeoffButtonEnabled()).toBeFalsy();
     });

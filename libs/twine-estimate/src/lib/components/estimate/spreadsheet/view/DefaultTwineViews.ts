@@ -44,8 +44,8 @@ export class DefaultTwineViews {
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.initializeNamedViewsMap();
       //Passing translation string as Field display name for ticket - MEPTW-1781
-      this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('estimates.estimateGrid.fieldDisplayNames.unit');
-      this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('estimates.estimateGrid.fieldDisplayNames.description');
+      this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('columnLabelOverride.estimateItem.takeoffUnit');
+      this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('columnLabelOverride.estimateItem.description');
     });
 
     this.translation.events$
@@ -54,8 +54,8 @@ export class DefaultTwineViews {
       .subscribe(() => {
         this.initializeNamedViewsMap();
         //Passing translation string as Field display name for ticket - MEPTW-1781
-        this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('estimates.estimateGrid.fieldDisplayNames.unit');
-        this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('estimates.estimateGrid.fieldDisplayNames.description');
+        this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('columnLabelOverride.estimateItem.takeoffUnit');
+        this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('columnLabelOverride.estimateItem.description');
       });
   }
 

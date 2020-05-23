@@ -1,7 +1,7 @@
 <div class="row" *transloco="let t; read: 'estimates.viewManager'">
   <div class="col">
     <div [id]="id" class="dropdown" style="border: 1px solid #E2E2E7; background-color: white"
-      (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" (focusout)="onFocusOut()">
+      (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" (focusout)="onFocusOut($event)">
 
       <button id="{{id}}Button" class="dropdown-toggle bs-combo pl-3 pr-3 bs-combo-no-border" data-toggle="dropdown"
         style="background-color: white; color: #363545" [style.border-bottom]="borderBottom" 
@@ -55,14 +55,14 @@
 
           <!-- Just the look for now -->
           <div (click)="restrictDropDownClose($event)">
-            <div class="row align-items-center mt-1 mb-1 section-title">
-              <i class="ticons ticons-search vm-icon"></i>
-              <span style="font-style: italic; color: #8C8B96; cursor: default">{{t('search')}}</span>
+            <div class="row centerVertical section-title" style="cursor: default; height: 37px">
+              <i class="ticons ticons-search vm-icon col-auto"></i>
+              <span class="col" style="font-style: italic; color: #8C8B96;">{{t('search')}}</span>
             </div>
           </div>
 
           <div *ngIf="takeoffItem">
-            <a class="dropdown-item useEllipses centerVertical" style="height: 37px; font-weight: 600; padding-left: 14px;"
+            <a class="dropdown-item centerVertical" style="height: 37px; font-weight: 600; padding-left: 14px;"
               id="takeoff-list" href="javascript:void(0)" tabindex="0" 
               (click)="itemClicked(takeoffItem)" (keyup)="onKeyUpItem($event, takeoffItem)" (keypress)="onKeyPress($event)">
 
@@ -79,8 +79,9 @@
             [ngClass]="section.isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
 
             <ng-container *ngIf="section.items.length > 0">
-              <div id="{{section.viewType}}-view" class="row align-items-center mt-1 mb-1 section-title" tabindex="0"
-                (click)="toggleExpandView(section, $event)" click-on-enter-or-space>
+              <!-- dropdown-item includes section title to up/down nav -->
+              <div id="{{section.viewType}}-view" class="row centerVertical section-title dropdown-item" tabindex="0"
+                (click)="toggleExpandView(section, $event)" click-on-enter-or-space style="height: 37px">
 
                 <i id="{{section.viewType}}-expand-collapse-icon" class="vm-icon"
                   [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'">
