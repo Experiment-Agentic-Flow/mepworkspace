@@ -23,10 +23,14 @@ export class EditingViewSortInfo {
     return this.id == null || this.id == undefined;
   }
 
+  // set itemId(id) {
+  //   this.id=id;
+  // }
+
   static fromViewSortInfo(viewSortInfo: ViewSortInfo): EditingViewSortInfo {
     let editingViewSortInfo: EditingViewSortInfo = new EditingViewSortInfo();
     editingViewSortInfo.viewSortInfo = viewSortInfo;
-    editingViewSortInfo.id = Guid.create().toString();
+    //editingViewSortInfo.id = Guid.create().toString();
     editingViewSortInfo.name = viewSortInfo.fieldDisplayName;
     return editingViewSortInfo;
   }
