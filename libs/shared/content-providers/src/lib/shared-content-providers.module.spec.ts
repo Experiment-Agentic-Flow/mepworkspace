@@ -1,14 +1,14 @@
 import { async, TestBed } from '@angular/core/testing';
-import { ShareContentProvidersModule } from './share-content-providers.module';
+import { SharedContentProvidersModule } from './shared-content-providers.module';
 
 describe('ShareContentProvidersModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ShareContentProvidersModule]
+      imports: [SharedContentProvidersModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(ShareContentProvidersModule).toBeDefined();
+    expect(SharedContentProvidersModule).toBeDefined();
   });
 });

@@ -15,10 +15,10 @@ module.exports = function (config) {
         emitWarning: false,
         global: {
           // TODO: will change it later
-          statements: 75,
-          branches: 43,
+          statements: 77,
+          branches: 45,
           functions: 70,
-          lines: 75,
+          lines: 77,
         }
       }
     }
