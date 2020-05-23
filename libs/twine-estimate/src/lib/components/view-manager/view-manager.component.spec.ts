@@ -58,15 +58,22 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('Should focus properly', () => {
-    testNgOnChange();
+    testNgOnChange([new EstimateView(ViewInfoType.User, 'Copy of Takeoff')]);
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
 
     component.toggleExpandView(component.viewSections[0]);
     expect(component.viewSections[0].isExpanded).toBeTruthy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
+
+    component.toggleExpandView(component.viewSections[1]);
+    expect(component.viewSections[1].isExpanded).toBeTruthy();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
 
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
   });
   
   it('Should expend the inner view drop down on down arrow', () => {
