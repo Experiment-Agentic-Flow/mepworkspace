@@ -28,11 +28,11 @@
       <ul id="{{id}}List" class="dropdown-menu" role="menu"
         [style.width]="menuWidth" [style.height]="menuHeight" [style.font-size]="itemFontSize">
 
-        <div id="manage-view" class="dropdown-item dropdown-submenu row centerVertical" tabindex="0" (click)="restrictDropDownClose($event)">
+        <div id="manage-view" tabindex="0" class="dropdown-item dropdown-submenu row centerVertical" style="cursor: pointer;"
+          (click)="restrictDropDownClose($event); toggleSubMenu($event)" click-on-enter-or-space>
           
           <div class="col pl-3" style="color: #363545; font-size: 14px; font-weight: 600; line-height: 19px;">{{t('manageCurrentView')}}</div>
-          <div class="col-auto pr-2" style="cursor: pointer" tabindex="0" click-on-enter-or-space 
-            (click)="toggleSubMenu($event)" (focusout)="toggleButtonFocusOut($event)">
+          <div class="col-auto pr-2" style="cursor: pointer"><!--(focusout)="toggleButtonFocusOut($event)"-->
             <i class="ticons ticons-chevron_right vm-icon"></i>
           </div>
 
@@ -81,7 +81,9 @@
             <ng-container *ngIf="section.items.length > 0">
               <!-- dropdown-item includes section title to up/down nav -->
               <div id="{{section.viewType}}-view" class="row centerVertical section-header dropdown-item" tabindex="0"
-                click-on-enter-or-space style="height: 37px" (click)="toggleExpandView(section, $event)">
+                click-on-enter-or-space style="height: 37px" (click)="toggleExpandView(section, $event)"
+                [style.background-color]="section.backColor" (focus)="section.focused=true" (focusout)="section.focused=false"
+                (mouseenter)="section.hovering=true" (mouseleave)="section.hovering=false">
 
                 <i id="{{section.viewType}}-expand-collapse-icon" class="vm-icon" style="padding-right: 8px;"
                   [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'">
