@@ -54,16 +54,16 @@ export class GroupSortPanelComponent implements OnInit {
       sortInfoRow.isExpanded = true;
       sortInfoRow.isRowSelected = true;
 
-      // setTimeout(() => {
-      //   if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.bsButton.nativeElement) {
-      //     sortInfoRow.fieldComboBox.bsButton.nativeElement.focus();
-      //   }
-      //   //TODO: need to fix this 
-      //   let divSortGroupRow = sortInfoRow.divSortGroupRow;
-      //   if (divSortGroupRow) {
-      //     divSortGroupRow.scrollIntoView();
-      //   }
-      // }, 0);
+      setTimeout(() => {
+        if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.hierarchicalButton.nativeElement) {
+          sortInfoRow.fieldComboBox.hierarchicalButton.nativeElement.focus();
+        }
+        
+        let divSortGroupRow = sortInfoRow.divSortGroupRow;
+        if (divSortGroupRow) {
+          divSortGroupRow.scrollIntoView();
+        }
+      }, 0);
     }
   }
 

@@ -1,14 +1,14 @@
 import { ViewSortInfo, GroupMode } from "../spreadsheet/view/ViewInfo";
-import { BsComboBoxComponent } from "@hcworkspace/twine-libraries";
 import { DataType } from "../spreadsheet/field/DataType";
 import { Guid } from "guid-typescript";
+import { BsHierarchicalComboBoxComponent } from "@hcworkspace/twine-libraries";
 
 export class EditingViewSortInfo {
   viewSortInfo: ViewSortInfo;
   id: string;
   name: string;
   isRowSelected: boolean = false;
-  fieldComboBox: BsComboBoxComponent;
+  fieldComboBox: BsHierarchicalComboBoxComponent;
   lastFocusElement: HTMLElement;
   divSortGroupRow: HTMLElement;
   isExpanded: boolean = true;
