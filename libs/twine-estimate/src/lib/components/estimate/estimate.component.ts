@@ -77,7 +77,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
   viewSortInfo: ViewSortInfo[] = [];
-
+  
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
@@ -255,6 +255,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onOpenSidePanel() {
     if (this.sidePanel) {
       this.sidePanel.show();
+
+      setTimeout(() => {
+        let element =document.getElementById("addNewSortButton");
+        if(element){
+          element.focus()
+        }
+     }, 0);
     }
   }
   onKeyupOpenSidePanel(event: KeyboardEvent) {

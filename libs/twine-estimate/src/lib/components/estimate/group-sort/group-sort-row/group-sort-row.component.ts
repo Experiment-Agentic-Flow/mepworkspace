@@ -14,6 +14,7 @@ import { select } from '@ngrx/store';
 import { EditingViewSortInfo } from '../editing-group-sort-model';
 import { BsComboBoxComponent } from '@hcworkspace/twine-libraries';
 import { FieldPath } from '../../spreadsheet/field/FieldPath';
+import { BsHierarchicalComboBoxComponent } from '@hcworkspace/twine-libraries';
 
 @Component({
   selector: 'hcworkspace-group-sort-row',
@@ -41,8 +42,8 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  @ViewChild('comboboxField', { static: false })
-  set setComboboxField(value: BsComboBoxComponent) {
+  @ViewChild('bsHierarchicalComboBoxSortPanel', { static: false })
+  set setComboboxField(value: BsHierarchicalComboBoxComponent) {
     if (this.sortRowInfo) {
       this.sortRowInfo.fieldComboBox = value;
     }
@@ -60,7 +61,7 @@ export class GroupSortRowComponent implements OnInit {
   sorts: ViewSortInfo;
   sortRowInfo: EditingViewSortInfo;
   allSortRow: EditingViewSortInfo[];
-
+  selectedField: string;
 
   constructor(public viewStatePreMep: ViewState) { }
 
@@ -105,6 +106,7 @@ export class GroupSortRowComponent implements OnInit {
         }
         else {
           selectedFieldData = this.fieldData.find(x => x.categoryName == "").members.find(x => x.fieldDisplayName = selectedField.text)
+          this.selectedField = selectedFieldData.fieldDisplayName;
         }
         this.constructGroupSortInfo(selectedFieldData);
       }
@@ -112,7 +114,6 @@ export class GroupSortRowComponent implements OnInit {
   }
 
   get sortDataModel(): SortData[] {
-    debugger;
     if (this.sortData) {
       return this.sortData;
     } else {
@@ -189,7 +190,7 @@ export class GroupSortRowComponent implements OnInit {
   toggleSorting() {
     this.sortRowInfo.descending = !this.sortRowInfo.descending;
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
-    this.selectedViewSortInfo.emit(this.sortRowInfo);
+    //this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 
   constructGroupSortInfo(selectedFieldData: any) {
@@ -204,7 +205,7 @@ export class GroupSortRowComponent implements OnInit {
       this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, GroupMode.HeadTotals, null, null, null, null);
     }
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
-    this.selectedViewSortInfo.emit(this.sortRowInfo);
+  //  this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 }
 
