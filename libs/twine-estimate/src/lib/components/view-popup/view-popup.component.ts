@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
+import { Key } from '@grapecity/wijmo';
 import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
 import { EstimateView } from "../../models/estimate-model";
@@ -27,6 +28,7 @@ export class ViewPopupComponent {
 
   title: string;
   placeholder: string;
+  inputLabel: string;
   okText: string = "OK";
   cancelText: string = "Cancel";
   delete: string;
@@ -50,8 +52,10 @@ export class ViewPopupComponent {
     this.views = views;
     this.name.errorCode = '';
 
+    this.inputLabel = operation === MoreKeys.Delete? "" : this.myTl('viewName');
     this.cancelText = this.translation.translate('cancel');
     this.okText = this.translation.translate('ok');
+    // TODO: In future, logic for other types like project
     this.types = [{id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')}];
 
     switch (operation) {
@@ -59,17 +63,18 @@ export class ViewPopupComponent {
       case ViewInfoKeys.SaveAs:
         this.title = this.myTl(operation === ViewInfoKeys.Rename? 'titleRename' : 'titleSaveAs');
         this.placeholder = this.myTl('viewName');
-        this.name.value = view.name;
+        this.name.setInitialValue(view.name);
         break;
       case MoreKeys.Duplicate:
         this.title = this.myTl('titleDuplicate');
         this.placeholder = this.myTl('viewName');
-        this.name.value = `${view.name} (${this.myTl('duplicate')})`;
+        this.name.setInitialValue(`${view.name} (${this.myTl('duplicate')})`);
         break;
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');
         this.placeholder = '';
-        this.name.value = '';
+        this.name.setInitialValue('');
+        
         this.delete = this.translation.translate('delete').toLowerCase();
         this.para1 = this.translation.translate('estimates.viewPopup.deleteP1', {name: view.name});
         this.para2 = this.translation.translate('estimates.viewPopup.deleteP2', {text: this.delete});
@@ -130,8 +135,8 @@ export class ViewPopupComponent {
 
     if (this.views) {
       const ln = this.name.value.toLocaleLowerCase();
-      const uviews = this.views.filter(uv => uv.viewId.startsWith(ViewInfoType.User));
-      if (uviews.any(uv => uv.viewId.toLocaleLowerCase().indexOf(ln) != -1)) {
+      const uviews = this.views.filter(uv => uv.viewType === ViewInfoType.User);
+      if (uviews.any(uv => uv.viewName.toLocaleLowerCase() === ln)) {
         this.name.errorCode = 'viewAlreadyExists';
         return false;
       }
@@ -140,9 +145,14 @@ export class ViewPopupComponent {
     return true;
   }
 
-  doneInput(changed: boolean) {
-    if (changed && !this.name.hasError) {
+  // Don't handle editingComplete in template since it may be fired up during focusout
+  onKeyUpInput(event: KeyboardEvent) {
+    if (event.keyCode == Key.Enter && !this.okDisabled) {
       this.onOk();
     }
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode == Key.Escape) this.onCancel();
   }
 }

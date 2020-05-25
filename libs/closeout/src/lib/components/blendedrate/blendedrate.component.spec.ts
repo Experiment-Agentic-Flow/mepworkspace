@@ -178,4 +178,39 @@ describe('BlendedrateComponent', () => {
     expect(mockData.fringe).toEqual(newValue);
   });
 
+  it('onEditorPreparing() should set the onFocusIn function on the element', () => {
+    const fakeEl = { editorOptions: {onFocusIn: null} };
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
+  });
+
+  it('multiplyOneHundred(n) should n*100 and return stringified result', () => {
+    const input = 42.42;
+    const result = component.multiplyOneHundred(input);
+    expect(result).toEqual('4242.000');
+  });
+
+  it('onFocusInAction() should select all input text', () => {
+    // Arrange
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
+    mockParentEl.appendChild(mockEl);
+
+    // Act
+    component.onFocusInAction({element: mockParentEl});
+
+    // Assert
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
+  });
+
+  it('fetchOpacity() should return opacity value', () => {
+    const newValue = {'opacity': '42.0'};
+    component.currentOpacity = newValue;
+    const result = component.fetchOpacity();
+    expect(result).toEqual(newValue);
+  });
+
 });
