@@ -32,46 +32,51 @@ describe("cost type tab labor field validations", () => {
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
     await itemsPage.assignUnassignACostCategory(0,0);
-    await itemsPage.enterConversion(0, laborConversion);
-    await itemsPage.enterRate(0, laborRate);
   });
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Verify the fields of Labor in cost tab", async () => {
-    expect(await itemsPage.getLaborFieldLabelTexts()).toEqual(jsonItems.costTypeTab.laborField);
+  it("Test01 - Verify the labor cost components populated in the cost type tab", async () => {
+    expect(await itemsPage.getCostInputFieldLabelTexts()).toEqual(jsonItems.costTypeTab.laborCostComponents);
   });
 
-  it("Test02 - Verify the calculation of unit cost for labor", async () => {
+  it("Test02 - Labor unit cost should be automatically populated upon entering labor conversion and labor rate", async () => {
+    await itemsPage.enterConversion(0, laborConversion);
+    await itemsPage.enterRate(0, laborRate);
     laborUnitCost = await Number(laborConversion * laborRate);
-    expect(await itemsPage.getTheLaborEquipmentValueOfProductivityRateUnitCostGrandUnitCost(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
-
+    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
   });
 
-  it("Test03 - Make sure that the grand unit cost is updated - Case 1", async () => {
-    expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getLaborUnitCost());
+  it("Test03 - When a selected cost category is of the type labor then the grand unit cost should be the labor unit cost", async () => {
+    const grandUnitCost = await itemsPage.getGrandUnitCost(0);
+    await console.log(grandUnitCost);
+    expect(await Number(grandUnitCost)).toEqual(laborUnitCost);
   });
 
-  it("Test04 - Verify the change in unit cost when the user edits a field", async () => {
+  it("Test04 - Labor unit cost value has to be calculated automatically when the user edits either labor conversion or labor rate", async () => {
     laborConversion = await Number(generateUniqueName(1, "numeric"));
     laborUnitCost = await Number(laborConversion * laborRate);
     await itemsPage.enterConversion(0, laborConversion);
-    expect(await itemsPage.getTheLaborEquipmentValueOfProductivityRateUnitCostGrandUnitCost(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
+    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
   });
 
-  it("Test05 - Make sure that the grand unit cost is updated - Case 2", async () => {
-    expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getLaborUnitCost());
+  it("Test05 - Make sure that the grand unit cost is updated when the user edits either labor conversion or labor rate", async () => {
+    const grandUnitCost = await itemsPage.getGrandUnitCost(0);
+    expect(await Number(grandUnitCost)).toEqual(laborUnitCost);
   });
 
-  // it("Test07 - Calculate productivity for a given unit cost and rate", async () => {
-  //   expect(await itemsPage.calculateLaborProductivityForGivenUnitCostAndRate(10,5)).toEqual(itemsPage.getLaborProductivity());
-  // });
+  it("Test07 - Labor productivity has to be calculated automatically for a given labor rate when the user edits the labor unit cost", async () => {
+    laborUnitCost = await Number(generateUniqueName(1, "numeric"));
+    await itemsPage.enterUnitCost(0, laborUnitCost);
+    laborConversion = await Number(laborUnitCost / laborRate);
+    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
+  });
 
-  // it("Test08 - After adding cost center the cost type tab info should be nullified", async () => {
-  //   await itemsPage.addCostCenterFromSettingsPanel();
-  //   expect(await itemsPage.getLaborUnitCost()).toBe(null);
-  // });
+  it("Test08 - Make sure that the grand unit cost is updated when the user edits either the labor unit cost", async () => {
+    const grandUnitCost = await itemsPage.getGrandUnitCost(0);
+    expect(await Number(grandUnitCost)).toEqual(laborUnitCost);
+  });
 
 });

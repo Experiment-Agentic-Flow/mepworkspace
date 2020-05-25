@@ -12,17 +12,9 @@ export class ItemsPageGlobals {
   static costCategoryDropdownListItems = new Array();
   static unitsDropdownListItems = new Array();
   static unitsDropdownFilteredListItems = new Array();
-  static costsTabFieldLabelTexts = new Array();
-  static laborFieldLabelTexts = new Array();
-  static equipmentFieldLabelTexts = new Array();
-  static materialFieldLabelTexts = new Array();
-  static subcontractorFieldLabelTexts = new Array();
-  static othersFieldLabelTexts = new Array();
   static costCenterChipCountBeforeAdditionDeletion: number;
   static costCenterChipCountAfterAdditionDeletion: number;
   static retrievedCount: number;
-  static laborUnitCost = "";
-  static laborProductivity = "";
   static equipmentProductivity = "";
   static subcontractorProductivity = "";
   static equipmentUnitCost = "";

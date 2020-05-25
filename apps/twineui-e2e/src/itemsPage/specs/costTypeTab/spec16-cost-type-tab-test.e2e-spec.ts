@@ -35,13 +35,13 @@ describe("cost category order in costs tab", () => {
   });
 
   it("Test01 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected", async () => {
-    expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
+    expect(await itemsPage.getCostCategoryLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 
   //Selecting different cost categories without order
 
   it("Test02 - The cost type tab info has to be retained even if the user deletes the cost category assigned to a CL item", async () => {
-    expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
+    expect(await itemsPage.getCostCategoryLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 
   it("Test03 - Reassigning the unassigned cost category should add the appropriate components in the cost type tab with its default values(Zero)", async () => {

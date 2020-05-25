@@ -16,18 +16,19 @@ const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
 
+const alphanumericCCInput = generateUniqueName(30, "alphanumericCharacters");
+
 const jsonItems = require('../../../itemsPage/testData/data.json');
 const jsonCommon = require('../../../common/testData/data.json');
 
 
-describe("cost center chip allowed characters validation", () => {
+describe("Cost Center chip allowed characters check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
-    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
   });
 
   afterAll(async () => {
@@ -38,20 +39,20 @@ describe("cost center chip allowed characters validation", () => {
     await itemsPage.clickAddCostCenterButton();
     await itemsPage.costCenterTextBox.sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
     await browser.sleep(4000);
-    expect(await itemsPage.getCostCenterText(1)).toBe(jsonItems.expectedText.trimmedText);
+    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(jsonCommon.expectedText.leadingTrailingSpace)).toBe(true);
   });
 
-  it("Test02 - cost center name field should accept alphanumeric characters ", async () => {
+  it("Test02 - Cost center name field should accept alphanumeric characters ", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await itemsPage.costCenterTextBox.sendKeys(generateUniqueName(30, "alphanumericCharacters"), protractor.Key.TAB);
+    await itemsPage.costCenterTextBox.sendKeys(alphanumericCCInput, protractor.Key.TAB);
     await browser.sleep(3000);
-    expect(await itemsPage.getCostCenterText(2)).toBe(ItemsPageGlobals.costCenterName);
+    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(alphanumericCCInput)).toBe(true);
   });
 
   it("Test03 - cost center name field should accept all the special characters ", async () => {
     await itemsPage.clickAddCostCenterButton();
     await itemsPage.costCenterTextBox.sendKeys(jsonCommon.textInput.specialCharacters, protractor.Key.TAB)
     await browser.sleep(3000);
-    expect(await itemsPage.getCostCenterText(3)).toBe(ItemsPageGlobals.costCenterName);
+    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(jsonCommon.textInput.specialCharacters)).toBe(true);
   });
 });

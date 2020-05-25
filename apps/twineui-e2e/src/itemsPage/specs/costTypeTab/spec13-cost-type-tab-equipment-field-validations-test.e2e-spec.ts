@@ -136,7 +136,7 @@ describe("cost type tab equipment field validations", () => {
 
 //   it("Test01 - Verify whether user is able to select Equipment from the cost category dropdown", async () => {
 //     await itemsPage.assignUnassignACostCategory(0,1);
-//     await itemsPage.getCostsTabFieldLabelTexts();
+//     await itemsPage.getCostCategoryLabelTexts();
 //     expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
 //   });
 

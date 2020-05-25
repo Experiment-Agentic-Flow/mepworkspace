@@ -37,17 +37,17 @@ describe("cost type tab subcontractor field validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Verify the fields of Subcontractor in cost tab", async () => {
-    expect(await itemsPage.getSubcontractorFieldLabelTexts()).toEqual(jsonItems.costTypeTab.subcontractorField);
-  });
+  // it("Test01 - Verify the fields of Subcontractor in cost tab", async () => {
+  //   expect(await itemsPage.getSubcontractorFieldLabelTexts()).toEqual(jsonItems.costTypeTab.subcontractorField);
+  // });
 
-  it("Test02 - Verify the calculation of unit cost for Subcontractor", async () => {
-    expect(await itemsPage.getThesubcontractorValueOfProductivityUnitCostGrandUnitCost(0)).toEqual([subcontractorConversion,subcontractorUnitCost,subcontractorUnitCost]);
-  });
+  // it("Test02 - Verify the calculation of unit cost for Subcontractor", async () => {
+  //   expect(await itemsPage.getThesubcontractorValueOfProductivityUnitCostGrandUnitCost(0)).toEqual([subcontractorConversion,subcontractorUnitCost,subcontractorUnitCost]);
+  // });
 
-  it("Test03 - Make sure that the grand unit cost is updated - Case 1", async () => {
-    expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getSubcontractorUnitCost());
-  });
+  // it("Test03 - Make sure that the grand unit cost is updated - Case 1", async () => {
+  //   expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getSubcontractorUnitCost());
+  // });
 });
 
 
@@ -87,7 +87,7 @@ describe("cost type tab subcontractor field validations", () => {
 
 //   it("Test01 - Verify whether user is able to select subcontractor from the cost category dropdown", async () => {
 //     await itemsPage.assignUnassignACostCategory(0,3);
-//     await itemsPage.getCostsTabFieldLabelTexts();
+//     await itemsPage.getCostCategoryLabelTexts();
 //     expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
 //   });
 
