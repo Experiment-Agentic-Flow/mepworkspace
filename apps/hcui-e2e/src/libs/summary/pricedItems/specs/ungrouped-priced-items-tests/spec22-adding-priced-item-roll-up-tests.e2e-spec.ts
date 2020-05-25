@@ -29,12 +29,12 @@ describe('Spec22 - Ungrouped Priced Items - Adding priced items from takeoff tes
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
             quantity: 189,
-            unitPrice: 6.54,
+            unitPrice: 6.29,
             unitLabor: 0.053,
             updatedLabor: 24.000,
             discountMultiplier: 1.000,
             updatedDiscountMultiplier: 9.000,
-            netPrice: 6.54
+            netPrice: 6.29
         },       
     ]
    

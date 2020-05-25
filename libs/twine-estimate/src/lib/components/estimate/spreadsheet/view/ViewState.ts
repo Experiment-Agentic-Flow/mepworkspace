@@ -83,7 +83,7 @@ export class ViewState {
 
         this.forceNextRowRefresh = true;
         this._viewRecManager = new DefaultViewRecManager(this.viewRecTypeId);
-        this._detailItemLevel = -1;
+        this.resetDetailItemLevel();
         this.readOnlyViewInfo = false;
 
         this._fieldChangeTimer = undefined;
@@ -316,7 +316,7 @@ export class ViewState {
 
             this.viewRecManager.descriptionOrNameFieldName = viewInfo.descriptionOrNameFieldName;
             this._freezeColumnsFieldName = viewInfo.freezeColumnsFieldName;
-            this._detailItemLevel = -1;
+            this.resetDetailItemLevel();
 
             this.createFooterRowDataItem();
             this.updateFooterRow();
@@ -377,6 +377,7 @@ export class ViewState {
     set sorts (sorts: ViewSortInfo[])  {
         this._viewInfo.sorts = sorts;
         this._viewInfo.changedByUser = true;
+        this.resetDetailItemLevel();       
         this.refreshGrid();
     }
 
@@ -897,6 +898,9 @@ export class ViewState {
         return this._detailItemLevel;
     }
 
+    private resetDetailItemLevel(): void {
+      this._detailItemLevel = -1;
+    }
 
     // Modify the passed-in CSS style if the column to the left or right of the indexed column is hidden.
     // The modifications to make are stored in CSS as ".grid-colheader-hidden"
@@ -1062,10 +1066,10 @@ export class ViewState {
     }
 
     // This concept will be replaced when we fully implement the command executor stuff.
-    columnFilter(item: ContextMenuCommand): boolean {
+    // columnFilter(item: ContextMenuCommand): boolean {
 
-       return true;
-    }    
+    //    return true;
+    // }    
 }
 
 

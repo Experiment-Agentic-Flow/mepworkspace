@@ -55,7 +55,8 @@
   }
 
   & .ng-dropdown-panel.ng-select-bottom {
-    width: 200px;
+    min-width: 200px;
+    width: auto;
     box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
     border-radius: 0px;
   }
