@@ -5,6 +5,7 @@ import { DataType } from '../../spreadsheet/field/DataType';
 import { EditingViewSortInfo } from '../editing-group-sort-model';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { FieldPath } from '../../spreadsheet/field/FieldPath';
+import { SortInfo } from '../../spreadsheet/field/SortInfo';
 
 @Component({
   selector: 'hcworkspace-group-sort-panel',
@@ -14,7 +15,8 @@ import { FieldPath } from '../../spreadsheet/field/FieldPath';
 export class GroupSortPanelComponent implements OnInit {
 
   @Input() selectedView: string;
-  @Output() updatedSortGroupInfo = new EventEmitter<any>();
+  @Output() updatedSortGroupInfo = new EventEmitter<any>(); 
+  @Output() sortGroupInfo = new EventEmitter<EditingViewSortInfo>(); 
 
   @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
 
@@ -75,5 +77,11 @@ export class GroupSortPanelComponent implements OnInit {
     let viewSortInfo = this.allSortInfo.map(x => x.viewSortInfo);
     console.log(viewSortInfo);
     this.updatedSortGroupInfo.emit(viewSortInfo);
+    this.allSortInfo.forEach(sortInfo =>{
+      sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
+      this.sortGroupInfo.emit(sortInfo);
+    } )
   }
+
+  
 }

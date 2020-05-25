@@ -32,7 +32,7 @@ import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
 //import { EstimateItemColumn } from "../../models/estimate-model";
-import { ViewInfoType, ViewInfoKeys, ViewInfo, ViewSortInfo } from "./spreadsheet/view/ViewInfo";
+import { ViewInfoType, ViewInfoKeys, ViewInfo, ViewSortInfo } from './spreadsheet/view/ViewInfo';
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
@@ -52,6 +52,7 @@ import * as $ from 'jquery';
 import { EditingViewSortInfo } from "./group-sort/editing-group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
+import { Guid } from "guid-typescript";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -1018,19 +1019,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   updateSortGroupInfo(event){
-    debugger;
-    this.isChipRow = true;
-    let item : EditingViewSortInfo;
-
-    console.log(event);
-    item = EditingViewSortInfo.fromViewSortInfo(event);
-    item.name = event[0].fieldDisplayName;
-    this.chipItems.push(item);
-
-
     this.viewSortInfo = [...event];
     console.log(event);
-
     this.viewStatePreMep.sorts = this.viewSortInfo;
+  }
+
+  displayGroupSortChip(viewSortInfo : EditingViewSortInfo){
+    this.isChipRow = true;
+    this.chipItems.push(viewSortInfo)
   }
 }
