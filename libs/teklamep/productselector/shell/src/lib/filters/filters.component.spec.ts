@@ -604,23 +604,43 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [null, null, null, null, true],
-      [undefined, {}, undefined, undefined, true],
-      [FiltersComponentDataMocks.categories[0].name, undefined, FiltersComponentDataMocks.searchInputs[0], null, false],
+      [null, null, null, null, true, true],
+      [undefined, {}, undefined, undefined, true, true],
+      [
+        FiltersComponentDataMocks.categories[0].name,
+        undefined,
+        FiltersComponentDataMocks.searchInputs[0],
+        null,
+        false,
+        false
+      ],
       [
         null,
         FiltersComponentDataMocks.manufacturers,
         null,
         FiltersComponentDataMocks.diametersWithoutNullValues[0].value,
+        false,
         false
+      ],
+      [
+        null,
+        FiltersComponentDataMocks.manufacturers,
+        null,
+        FiltersComponentDataMocks.diametersWithoutNullValues[0].value,
+        true,
+        true
       ]
     )
-    .it('test reset filter button is disabled', (category, manufacturers, searchInput, diameter, expectedResult) => {
-      component.currentCategory = category;
-      component.currentManufacturers = manufacturers;
-      component.searchInput = searchInput;
-      component.currentDiameter = diameter;
+    .it(
+      'test reset filter button is disabled',
+      (category, manufacturers, searchInput, diameter, disabledFilters, expectedResult) => {
+        component.currentCategory = category;
+        component.currentManufacturers = manufacturers;
+        component.searchInput = searchInput;
+        component.currentDiameter = diameter;
+        component.disabledFilters = disabledFilters;
 
-      expect(component.disableResetButton()).toBe(expectedResult);
-    });
+        expect(component.disableResetButton()).toBe(expectedResult);
+      }
+    );
 });
