@@ -73,11 +73,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
   showAddItemScreen: boolean;
   isSidePanel: boolean = false;
   chipItems: EditingViewSortInfo[] = [];
- 
+
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
   viewSortInfo: ViewSortInfo[] = [];
-  
+
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
@@ -162,7 +162,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     // simulate user change of the view
-    //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change 
+    //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change
     // if (this.selectedEstimateView)
     //   this.changeView(this.selectedEstimateView);
   }
@@ -240,7 +240,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  //the below set of lines are called in two places, so created a method instead of repeating the code. 
+  //the below set of lines are called in two places, so created a method instead of repeating the code.
   initializeMenuItems() {
     this._commandInfo.createEntries();
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
@@ -597,7 +597,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
   */
 
-  // trying to move complex logic out of the HTML and put some better error checking in 
+  // trying to move complex logic out of the HTML and put some better error checking in
   public columnToLeftIsHidden(which: number | ColumnInfo): boolean {
     return this.viewStatePreMep.columnToLeftIsHidden(which);
     /*
@@ -608,7 +608,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       index = which;
     else
       index = this.columnToIndex(which as ColumnInfo);
-      
+
     // to left
     index--;
 
@@ -637,7 +637,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     return false;
   }
 
-  // trying to move complex logic out of the HTML and put some better error checking in 
+  // trying to move complex logic out of the HTML and put some better error checking in
   public columnToRightIsHidden(which: number | ColumnInfo): boolean {
     return this.viewStatePreMep.columnToRightIsHidden(which);
     /*
@@ -648,13 +648,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
       index = which;
     else
       index = this.columnToIndex(which as ColumnInfo);
-      
+
     // to right
     index++;
 
     if (index < 0 || index >= columns.length)
       return false;
-    
+
     return columns[index].hidden;
     */
   }
@@ -773,7 +773,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         }
         break;
       case "Enter":
-        if (!this.flexGrid.activeEditor && 
+        if (!this.flexGrid.activeEditor &&
             this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
             this.flexGrid.selection.col == this.flexGrid.selection.col2)
         {
@@ -950,7 +950,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.viewModal.hide();
       return;
     }
-    
+
     let op = data[0];
     let vod: ViewOperationData;
     let ev: EstimateView;
@@ -983,7 +983,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
           view.changedByUser = clone.changedByUser = false;
           // TODO: Restore changed TWINE view
         }
-        
+
         this.viewInfoLoader.addViewInfo(clone);
 
         ev = new EstimateView(clone.type, clone.name);
@@ -1021,14 +1021,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
     debugger;
     this.isChipRow = true;
     let item : EditingViewSortInfo;
-   
+
     console.log(event);
     item = EditingViewSortInfo.fromViewSortInfo(event);
     item.name = event[0].fieldDisplayName;
     this.chipItems.push(item);
-    
+
 
     this.viewSortInfo = [...event];
     console.log(event);
+
+    this.viewStatePreMep.sorts = this.viewSortInfo;
   }
 }
