@@ -31,7 +31,7 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item size from takeo
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
             quantity: 189,
-            unitPrice: 6.54,
+            unitPrice: 6.29,
             unitLabor: 0.053,
             updatedLabor: 24.000,
             discountMultiplier: 1.000,

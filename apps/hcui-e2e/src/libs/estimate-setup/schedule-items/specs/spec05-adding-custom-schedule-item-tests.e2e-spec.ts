@@ -9,7 +9,6 @@ import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
 import { addSystem, assignSheduleListToSystem } from "../../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
 import { createAndAddTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
-import { browser } from "protractor";
 
 describe('Spec05 - Add custom schedule item tests', () => {
   const estimateName = generateUniqueName('AddCustomScheduleItemTests');
