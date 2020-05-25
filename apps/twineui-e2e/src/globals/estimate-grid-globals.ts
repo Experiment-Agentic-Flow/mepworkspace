@@ -10,7 +10,9 @@ export class EstimateGridGlobals {
   static takeoffItemsCountFromHeader: number;
   static takeoffItemdescription = "";
   static listOfItemDescriptionEstGrid = [];
+  static listOfItemCodeEstGrid = [];
   static laborConversion = [];
+  static takeoffQuantity = [];
   static subcontractorConversion = [];
   static materialConversion = [];
   static equipmentConversion = [];
@@ -26,6 +28,7 @@ export class EstimateGridGlobals {
   static extractedEquipmentItems = [];
   static extractedMaterialItems = [];
   static extractedSubcontractorItems = [];
+  static extractedIncompleteTakeoffItems = [];
   static listOfTakeoffItemDescription = [];
   static availableTwineViews = [];
   static listOfItemsInTheTakeoffOrder = [];
@@ -33,6 +36,6 @@ export class EstimateGridGlobals {
   static laborTotalItemValue: number;
   static materialPriceItemValue: number;
   static materialTotalItemValue: number;
-  static takeoffQuantityItemValue: number;
+  static takeoffQuantityValue: number;
   static parentWorkBreakdownsCodeAndDesLeftPane = [];
 }
