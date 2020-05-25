@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DirectlaborComponent } from './directlabor.component';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import {CommonModule} from '@angular/common';
@@ -55,6 +55,7 @@ describe('DirectlaborComponent', () => {
   class BlendedRateMockComponent {
     @Input() currencySymbol$;
     @Input() getValidValue: (newValue: any) => number;
+    @Input() currency$: Observable<string>;
   }
 
   @Component({ template: '', selector: 'mep-crewrate' })

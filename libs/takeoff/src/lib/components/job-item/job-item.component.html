@@ -23,7 +23,7 @@
 
     <div *transloco="let t; read:'ticksheet.customItem'">
       <dxi-item dataField="unitPrice" [label]="{text: t('price')}" editorType="dxNumberBox"
-        [editorOptions]="{format:( currencySymbol$ | async)+'#,##0.00;(#,##0.00)', placeholder: t('enterPrice'), onFocusIn: onFocusInAction, step:0 }" colSpan="5">
+        [editorOptions]="{format:{ style: 'currency', currency: currencySymbol$ | async, useGrouping: true}, placeholder: t('enterPrice'), onFocusIn: onFocusInAction, step:0 }" colSpan="5">
       </dxi-item>
       <dxi-item dataField="laborHours" [label]="{text: t('labor')}" colSpan="5" editorType="dxNumberBox"
         [editorOptions]="{  format: '#,##0.000', placeholder: t('enterLaborHours'), onFocusIn: onFocusInAction, step:0 }">
