@@ -2,6 +2,7 @@ import { browser, by, promise, protractor, element } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
@@ -104,8 +105,11 @@ export class TakeoffPage {
     }
 
     async navigateToDrawingsPage(): Promise<void> {
+        const estimateSetupPage = new EstimateSetupPage();
+        
         await this.clickMenuButton();
-        await this.clickDrawingsLink();
+        await this.clickEstimateSetupLink();
+        await estimateSetupPage.clickDrawingsLink();
     }
 
     async navigateToCloseoutPage(): Promise<void> {

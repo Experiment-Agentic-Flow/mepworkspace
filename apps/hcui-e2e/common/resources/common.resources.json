@@ -1,0 +1,11 @@
+{
+  "AlphaNumericShort": "a1",
+  "AlphaSingle": "a",
+  "AlphaMultiple": "abcdefghijklmnopqrstuvwxyz",
+  "Cancel": "Cancel",
+  "LeadingTrailingSpaces": "   ",
+  "MaxLength": "maxlength",
+  "NumericSingle": "1",
+  "Placeholder": "placeholder",
+  "SpecialCharacters": "!@#$%^&*()_"
+}

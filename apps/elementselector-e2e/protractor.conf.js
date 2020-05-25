@@ -2,9 +2,8 @@
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
 const { SpecReporter } = require('jasmine-spec-reporter');
-const { getExtension } = require('chrome-modheader');
 exports.config = {
-  allScriptsTimeout: 11000,
+  allScriptsTimeout: 30000,
   SELENIUM_PROMISE_MANAGER: false,
   specs: ['./src/**/*.e2e-spec.ts'],
   capabilities: {
@@ -23,8 +22,6 @@ exports.config = {
     require('ts-node').register({
       project: require('path').join(__dirname, './tsconfig.e2e.json')
     });
-    jasmine
-      .getEnv()
-      .addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
+    jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
   }
 };

@@ -7,7 +7,6 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
-import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Spec05 - Grouped Priced Items - Total labor summary Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsTotalLaborSummaryTests');

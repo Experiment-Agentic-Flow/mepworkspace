@@ -7,6 +7,7 @@ import { DataType } from "../field/DataType";
 import { LocaleFormats } from "../util/Region";
 import { FieldFormat, FieldFormatMode, FieldFormatShow } from "../util/FieldFormat";
 import { Undefined } from "../util/undefined";
+import { DataEntryMode } from "../field/FieldInfo";
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {
@@ -131,7 +132,7 @@ export class ViewStateCellEdit {
         if (column == undefined)
             return true;
 
-        if (column.readOnly || column.locked || column.nonEditable)
+        if (column.readOnly || column.locked || column.nonEditable || column.dataEntryMode == DataEntryMode.None)
             return true;
         
         // if (element) {

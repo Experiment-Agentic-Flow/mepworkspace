@@ -12,13 +12,15 @@ import { TranslocoService } from '@ngneat/transloco';
 
 export class EstimateFieldsLoader {
 
+    // Callers, incl. mocks, set it up
+    static translation:TranslocoService;
+
     static getDefaultTemplateFields(typeId: string): Array<TemplateFieldInfo> {
         let fields = new Array<TemplateFieldInfo>();
-        let translation:TranslocoService;
         let templateFields: any[] = [];
 
         if (typeId == TypeId.EstimateItem)
-            templateFields = EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(translation);
+            templateFields = EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(EstimateFieldsLoader.translation);
         else if (typeId == TypeId.WbsItem)
             templateFields = EstimateFieldInfoTemplates.templateFieldsWbsItems;
         else if (typeId == TypeId.WbsType)
@@ -79,9 +81,9 @@ export class EstimateFieldsLoader {
     // we will iterate through all the WbsTypes and all the CostTypes and expand out from the templates.  So there will be a 
     // template for the WsbItem "name" field.  We will generate fields called Minor Section Name, Major Section Name, Division Name, 
     // Location Name, etc. based on the fact that there is a Minor Section WBS and a Major Section WBS, etc. associated with this estimate.
-    static getEstimateItemFieldInfos(translation:TranslocoService, templates?: TemplateFieldInfo[], costTypes?: object[], wbsTypes?: object[]): FieldInfo[] {
+    static getEstimateItemFieldInfos(templates: TemplateFieldInfo[], costTypes?: object[], wbsTypes?: object[]): FieldInfo[] {
         let fields: FieldInfo[] = [];
-        let ifields = templates ? templates : EstimateFieldsLoader.getDefaultTemplateFields(TypeId.EstimateItem);
+        let ifields = templates;// ? templates : EstimateFieldsLoader.getDefaultTemplateFields(TypeId.EstimateItem);
         //let ifields = estimate ? estimate.estimateFieldInfoTemplates.get(EstimateItem.typeId) : EstimateFieldsLoader.getDefaultTemplateFields(EstimateItem.typeId);
         //let costTypes = estimate ? estimate.costTypes.getAll() : [];
         //let wbsTypes = estimate ? estimate.wbsTypes.getAll() : [];
@@ -119,11 +121,6 @@ export class EstimateFieldsLoader {
                             let fieldDisplayName = FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.fieldDisplayName, DataType.String);
                             if (fieldDisplayName != "") {
                                 let fieldName = FieldUtils.resolveFieldNameCurlyKeys(record, valueGetter, ifield.fieldName, DataType.String);
-                                if(!fieldName.toString().startsWith("wbsItemsByCode.")){
-                                    //generating translation key from the field display name and Passing translation string as Field display name for ticket - MEPTW-1781                                    
-                                    let transLocoKey=fieldDisplayName.toString().split(" ").join("_").toLocaleLowerCase();
-                                    fieldDisplayName=translation.translate("estimates.estimateGrid.fieldDisplayNames." + transLocoKey);
-                                }
                                 let field = new FieldInfo(fieldName.toString(), fieldDisplayName.toString(), ifield.dataType, ifield.align, ifield.width, ifield.format);
                                 fields.push(field);
                             }
