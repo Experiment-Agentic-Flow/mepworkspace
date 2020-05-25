@@ -1,11 +1,12 @@
+import { Estimate, EstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 import { TestBed } from "@angular/core/testing";
 import { SummaryService } from "./summary.service";
 import { TestScheduler } from "rxjs/testing";
 import { SummaryConfig } from "@hcworkspace/summary";
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TakeoffSummary } from "../models/takeoff-summary.model";
+import { TakeoffSummary, TakeoffSummaryModel } from "../models/takeoff-summary.model";
 import { LogsFacade } from "@hcworkspace/logger";
-import { TranslocoTestingModule, TranslocoService } from "@ngneat/transloco";
+import { DrawingViewModel } from './../../../../drawings/src/lib/models/drawing-model';
 
 const scheduler = new TestScheduler((actual, expected) => {
   // asserting the two objects are equal
@@ -62,7 +63,7 @@ describe('Summary Services', () => {
     });
   });
 
-  describe('getSummary', () => {
+  describe('getSummaryWithDrawings', () => {
     it('should call httpClient get with correct URL.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
       config.summaryV2_URI = 'http://summary.service';
@@ -70,11 +71,19 @@ describe('Summary Services', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const subject: SummaryService = TestBed.get(SummaryService);
+      const drawings: any = new Array<DrawingViewModel>(); 
+      const singleDrawing: DrawingViewModel = new DrawingViewModel;
+      singleDrawing.id = "123";
+      singleDrawing.name = "smokeyDrawing";
+      drawings[0] = singleDrawing;
+      const estimate: Estimate = new EstimateViewModel("test");
+      estimate.id = "456";
+      estimate.name = "smokeyEstimate";
 
-      subject.getSummary("estimate-id").subscribe();
+      subject.getSummaryWithDrawings(drawings, estimate).subscribe();
 
-      const req = httpTestingController.expectOne('http://summary.service/estimate-id');
-      expect(req.request.method).toEqual('GET');
+      const req = httpTestingController.expectOne(config.summaryV2_URI + '/getsummary');
+      expect(req.request.method).toEqual('POST');
     });
 
     it('should return an observable that emits the result.', () => {
@@ -86,16 +95,27 @@ describe('Summary Services', () => {
       const subject: SummaryService = TestBed.get(SummaryService);
 
       let data: TakeoffSummary;
-      const result = subject.getSummary("estimate-id").subscribe(summary => data = summary);
 
-      const req = httpTestingController.expectOne('http://summary.service/estimate-id');
-      req.flush({ id: 'summary-item-id' });
+      const drawings: any = new Array<DrawingViewModel>(); 
+      const singleDrawing: DrawingViewModel = new DrawingViewModel;
+      singleDrawing.id = "123";
+      singleDrawing.name = "smokeyDrawing";
+      drawings[0] = singleDrawing;
+      const estimate: Estimate = new EstimateViewModel("test");
+      estimate.id = "summary-item-id";
+      estimate.name = "smokeyEstimate";
+      const result = subject.getSummaryWithDrawings(drawings, estimate).subscribe(summary => data = summary);
 
-      expect(data).toEqual(<any>{ id: 'summary-item-id' });
+      const resultToReturn = <any>{ id: 'summary-item-id' };
+
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + '/getsummary');
+      expect(testRequest.request.method).toEqual('POST');
+      testRequest.flush(resultToReturn);
+      expect(data).toEqual(resultToReturn);
     });
   });
 
-  describe('putSummary', () => {
+  describe('putSummaryWithDrawings', () => {
     it('should call httpClient get with correct URL.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
       config.summaryV2_URI = 'http://summary.service';
@@ -103,11 +123,23 @@ describe('Summary Services', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const subject: SummaryService = TestBed.get(SummaryService);
+      //summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate 
 
-      subject.putSummary(<any>{ id: 'estimate-id' }).subscribe();
+      const drawings: any = new Array<DrawingViewModel>(); 
+      const singleDrawing: DrawingViewModel = new DrawingViewModel;
+      singleDrawing.id = "123";
+      singleDrawing.name = "smokeyDrawing";
+      drawings[0] = singleDrawing;
+      const estimate: Estimate = new EstimateViewModel("test");
+      estimate.id = "456";
+      estimate.name = "smokeyEstimate";
+      const summary: TakeoffSummary = new TakeoffSummaryModel();
+      summary.id = "789";
+      
+      subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe();
 
-      const req = httpTestingController.expectOne('http://summary.service/estimate-id');
-      expect(req.request.body).toEqual({ id: 'estimate-id' });
+      const req = httpTestingController.expectOne(config.summaryV2_URI);
+      //expect(req.request.body).toEqual({ id: 'estimate-id' });
       expect(req.request.method).toEqual('PUT');
     });
 
@@ -120,9 +152,20 @@ describe('Summary Services', () => {
       const subject: SummaryService = TestBed.get(SummaryService);
 
       let hasEmitted = false;
-      subject.putSummary(<any>{ id: 'estimate-id' }).subscribe(_ => hasEmitted = true);
 
-      const req = httpTestingController.expectOne('http://summary.service/estimate-id');
+      const drawings: any = new Array<DrawingViewModel>(); 
+      const singleDrawing: DrawingViewModel = new DrawingViewModel;
+      singleDrawing.id = "123";
+      singleDrawing.name = "smokeyDrawing";
+      drawings[0] = singleDrawing;
+      const estimate: Estimate = new EstimateViewModel("test");
+      estimate.id = "456";
+      estimate.name = "smokeyEstimate";
+      const summary: TakeoffSummary = new TakeoffSummaryModel();
+      summary.id = "789";
+      subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe(_ => hasEmitted = true);
+
+      const req = httpTestingController.expectOne(config.summaryV2_URI);
       req.flush('');
 
       expect(hasEmitted).toBeTruthy();
