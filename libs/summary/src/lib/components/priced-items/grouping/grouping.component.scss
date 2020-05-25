@@ -14,7 +14,8 @@ a {
 
 :host ::ng-deep .group-select-container ng-select.ng-select.ng-select-single.ng-select-searchable {
   height: 36px;
-  width: 130px;
+  min-width: 130px;
+  width: auto;
 
   .ng-select-container {
       border-radius: 0;

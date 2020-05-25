@@ -17,9 +17,9 @@ export class DrawingsPage {
     clearSearchBoxIcon = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
     //selectSystemsButton = browser.element(by.id('select-systems-button'));  This refers to Next:Systems button
-    selectDrawingsLink = browser.element(by.id('Drawings'));
-    selectScheduledItemsButton = browser.element(by.id('Schedule Items'));
-    selectSystemsLink = browser.element(by.id('Systems'));
+    selectDrawingsLink = browser.element(by.id('drawings-link'));
+    selectScheduledItemsButton = browser.element(by.id('scheduleitems-link'));
+    selectSystemsLink = browser.element(by.id('systems-link'));
     nextScheduleItemsButton = browser.element(by.id('select-systems-button'));  // This id does not seem to be relevant in naming, need to ask developer to get this rectified ASAP
     nextSystemsButton = browser.element(by.id('btnNextSystems'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
@@ -112,7 +112,7 @@ export class DrawingsPage {
 
     async clickContinueWithoutDrawingsLink(): Promise<void> {
         await this.continueWithoutDrawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl +'/systems', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl +'/estimate-setup/scheduleitems', 120000);
     }
 
     async getContinueWithoutDrawingsLinkText(): Promise<string> {

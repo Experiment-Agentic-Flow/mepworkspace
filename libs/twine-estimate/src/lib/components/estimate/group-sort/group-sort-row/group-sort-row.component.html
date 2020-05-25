@@ -1,0 +1,43 @@
+<div #addNewSortRow id="addNewSortRow" class="row align-items-center sort-row">
+<div class="col mb-3 mt-3" *transloco="let tl; read:'estimates.estimate.groupSort'" >
+  <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
+    <div id="field-combo-box" class="col mr-2">
+      <bs-combo-box #fieldBsCombo [id]="fieldBsCombo" height="40px" width="100%" menuWidth="100%"
+        menuHeight="187px" placeholder="{{tl('placeholderToSelectWbs')}}" fontIcon="true" [icon]="'arrow_drop_down'"
+        [fontSize]="'12px'" iconColor="#363545" iconSize="24px" [cssBorderBottom]="borderBottom"
+        [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
+      </bs-combo-box>
+    </div>
+    <div class="col-auto">
+      <i #expandCollapseIcon id="expandCollapseIcon" class="cursor-pointer" style="font-size: 24px;"
+        [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+         click-on-enter-or-space (keypress)="onKeypressExpandOrCollapse($event)"
+        (click)="toggleExpandSort()" tabindex="0"></i>
+    </div>
+  </div>
+  <div #expandedRow id="expandedRow" *ngIf="isExpandedRow" class="row align-items-center justify-content-between">
+    <div class="col">
+      <div class="row  align-items-center justify-content-between">
+        <div class="col-5">
+          <div class="row align-items-center">
+            <div id="sort-ascending" class="col-auto mr-3 focus-button">
+              <i id="sort-ascending-icon" class="ticons ticons-sort_ascending sort-icon"></i>
+            </div>
+            <div id="sort-descending" class="col-auto focus-button">
+              <i id="sort-descending-icon" class="ticons ticons-sort_decending sort-icon"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-5">
+          <div class="col cursor-pointer">
+            <div class="row align-items-center">
+              <span id="groupby-toggle" class="col-auto mr-2 group-by">{{tl('groupBy')}}</span>
+              <i id="groupby-toggle-icon" ngClass="ticons ticons-toggle_off" class="col-auto focus-button toggle-icon" tabindex="0"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

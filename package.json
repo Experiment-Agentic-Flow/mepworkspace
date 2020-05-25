@@ -14,6 +14,7 @@
     "e2e:hcui": "ng e2e hcui-e2e --protractorConfig apps/hcui-e2e/protractor.conf.js",
     "e2e:feature": "ng e2e hcui-e2e --protractorConfig apps/hcui-e2e/protractor.feature.conf.js",
     "e2e:twineui-e2e": "ng e2e twineui-e2e --protractorConfig apps/twineui-e2e/protractor.conf.js",
+    "affected:all": "./node_modules/.bin/nx affected --target=test --all --parallel --maxParallel=3 --progress=false --watch=false --source-map=true --code-coverage",
     "affected:apps": "./node_modules/.bin/nx affected:apps",
     "affected:libs": "./node_modules/.bin/nx affected:libs",
     "affected:build": "./node_modules/.bin/nx affected:build",
@@ -68,7 +69,6 @@
     "bluebird": "^3.5.4",
     "bootstrap": "^4.3.1",
     "chalk": "^2.4.2",
-    "chrome-modheader": "^1.0.5",
     "core-js": "2.6.5",
     "dateformat": "^3.0.3",
     "deep-object-diff": "^1.1.0",
@@ -108,11 +108,6 @@
     "tslib": "^1.10.0",
     "webdriver-manager": "^12.1.7",
     "zone.js": "^0.10.1"
-  },
-  "chrome-modheader": {
-    "version": "1.0.5",
-    "resolved": "https://registry.npmjs.org/chrome-modheader/-/chrome-modheader-1.0.5.tgz",
-    "integrity": "sha512-1pawW/BjlnOtlCMG6to0P2jPKJAJtJpyk1f1F+BY2YVvGz31UIL7WZBPUJOaKM27wGnFy2JHmZy5b9/Y1nJLbA=="
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^0.802.0",

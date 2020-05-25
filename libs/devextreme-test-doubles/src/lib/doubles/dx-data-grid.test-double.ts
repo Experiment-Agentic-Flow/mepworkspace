@@ -45,7 +45,8 @@ export class DxoHeaderFilterTestDoubleComponent {
 
 @Component({ selector: 'dxo-load-panel', template: '' })
 export class DxoLoadPanelTestDoubleComponent {
-  @Input() enabled
+  @Input() enabled;
+  @Input() text;
 }
 
 @Component({ selector: 'dxo-pager', template: '' })

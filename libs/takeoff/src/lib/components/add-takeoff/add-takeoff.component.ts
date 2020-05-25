@@ -12,6 +12,8 @@ import {
 
 import DataSource from 'devextreme/data/data_source';
 import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+import { NgSelectConfig } from '@ng-select/ng-select';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -95,7 +97,9 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
   @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
 
-  constructor() {}
+  constructor(private config: NgSelectConfig, private translation: TranslocoService) {
+    this.config.notFoundText = translation.translate('ticksheet.notFoundText');
+  }
 
   ngOnInit() {}
 
