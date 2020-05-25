@@ -4,12 +4,13 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CompanySettings, PersistConfig } from '@hcworkspace/data-models/estimate-models';
-import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
-import { LicenseFacade } from '../../../../persist/src/lib/+state/license/license.facade';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
+import { ApplicationSettingsConfig } from '../config/application-settings.config';
+import { StateService } from '../application-services/state.service';
+import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 
-const config: PersistConfig = <any>{
+const config: ApplicationSettingsConfig = {
   companySettingsURI: 'https://companyserviceTest',
   applicationSettingsURI: 'https://applicationsettingsTest'
 };
@@ -18,7 +19,7 @@ let logsFacade: LogsFacade = <any>{
   saveLog() {}
 };
 
-let licenseFacade: LicenseFacade = <any>{
+let appSettingsStateService: StateService = <any>{
   featureAppSettings$: EMPTY
 };
 
@@ -28,9 +29,9 @@ describe('CompanySettingsService', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         CompanySettingsService,
-        { provide: PersistConfigService, useFactory: () => config },
+        { provide: ApplicationSettingsConfigService, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacade }
+        { provide: StateService, useFactory: () => appSettingsStateService }
       ]
     })
   );
@@ -45,8 +46,8 @@ describe('CompanySettingsService', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureAppSettings$ = of(false);
+      const appSettingsStateService: StateService = TestBed.get(StateService);
+      appSettingsStateService.featureAppSettings$ = of(false);
 
       const accountId = '123456';
       const results = [];
@@ -74,8 +75,8 @@ describe('CompanySettingsService', () => {
     it('should call getCompanySettings(accountId) from applicationsettings when featureAppSettings is true', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureAppSettings$ = of(true);
+      const appSettingsStateService: StateService = TestBed.get(StateService);
+      appSettingsStateService.featureAppSettings$ = of(true);
 
       const accountId = '123456';
       const results = [];
@@ -105,8 +106,8 @@ describe('CompanySettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureAppSettings$ = of(false);
+      const appSettingsStateService: StateService = TestBed.get(StateService);
+      appSettingsStateService.featureAppSettings$ = of(false);
 
       const accountId = '123456';
       const companySettingsUri = config.companySettingsURI + '/companysettings/' + accountId;
@@ -138,8 +139,8 @@ describe('CompanySettingsService', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureAppSettings$ = of(false);
+      const appSettingsStateService: StateService = TestBed.get(StateService);
+      appSettingsStateService.featureAppSettings$ = of(false);
 
       const settings = <any>{
         region: 'UK',
@@ -169,8 +170,8 @@ describe('CompanySettingsService', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureAppSettings$ = of(true);
+      const appSettingsStateService: StateService = TestBed.get(StateService);
+      appSettingsStateService.featureAppSettings$ = of(true);
 
       const settings = <any>{
         region: 'UK',
@@ -202,8 +203,8 @@ describe('CompanySettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureAppSettings$ = of(false);
+      const appSettingsStateService: StateService = TestBed.get(StateService);
+      appSettingsStateService.featureAppSettings$ = of(false);
 
       const companySettingsUri = config.companySettingsURI + '/companysettings/';
 

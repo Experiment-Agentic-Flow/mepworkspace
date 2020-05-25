@@ -1,11 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { CompanySettings, PersistConfig } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { Observable, throwError } from 'rxjs';
-import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
 import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
-import { LicenseFacade } from '../../../../persist/src/lib/+state/license/license.facade';
+
+import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
+import { ApplicationSettingsConfig } from '../config/application-settings.config';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -13,16 +15,16 @@ import { LicenseFacade } from '../../../../persist/src/lib/+state/license/licens
 export class CompanySettingsService {
   serviceURI: string;
   constructor(
-    @Inject(PersistConfigService) private env: PersistConfig,
+    @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade,
-    private licenseFacade: LicenseFacade
+    private appSettingsStateService: StateService
   ) {
     this.serviceURI = this.env.companySettingsURI + '/companysettings/';
   }
 
   getCompanySettings(accountId: string): Observable<CompanySettings> {
-    this.licenseFacade.featureAppSettings$.pipe(take(1)).subscribe(isFlagAvailable => {
+    this.appSettingsStateService.featureAppSettings$.pipe(take(1)).subscribe(isFlagAvailable => {
       if (isFlagAvailable) {
         this.serviceURI = this.env.applicationSettingsURI + '/companydata/';
       }
@@ -33,7 +35,7 @@ export class CompanySettingsService {
   }
 
   addCompanySettings(settings: CompanySettings): Observable<CompanySettings> {
-    this.licenseFacade.featureAppSettings$.pipe(take(1)).subscribe(isFlagAvailable => {
+    this.appSettingsStateService.featureAppSettings$.pipe(take(1)).subscribe(isFlagAvailable => {
       if (isFlagAvailable) {
         this.serviceURI = this.env.applicationSettingsURI + '/companydata/';
       }

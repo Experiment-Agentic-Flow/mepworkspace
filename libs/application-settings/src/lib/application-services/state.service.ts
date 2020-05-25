@@ -1,3 +1,10 @@
+import { Observable } from "rxjs";
+import { Customer } from "@hcworkspace/data-models/estimate-models";
+
 export abstract class StateService {
   abstract clearCompanySettings(customerId: string);
+  abstract selectedCustomer$: Observable<Customer>;
+  abstract featureAppSettings$: Observable<boolean>;
+  abstract createLuckinsCustomer(name: string): Observable<string>;
+  abstract createContractManagementDb(): Observable<boolean>;
 }

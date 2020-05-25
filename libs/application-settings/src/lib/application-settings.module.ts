@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import * as fromAppSettings from './+state/application-settings.reducer';
 import { StoreModule } from '@ngrx/store';
@@ -6,6 +6,8 @@ import { ApplicationSettingsFacade } from './+state/application-settings.facade'
 import { EffectsModule } from '@ngrx/effects';
 import { ApplicationSettingsEffects } from './+state/application-settings.effects';
 import { DataPersistence } from '@nrwl/angular';
+import { ApplicationSettingsConfigService } from './config/application-settings-config.service';
+import { ApplicationSettingsConfig } from './config/application-settings.config';
 
 @NgModule({
   imports: [
@@ -22,4 +24,11 @@ import { DataPersistence } from '@nrwl/angular';
   ],
   providers: [ApplicationSettingsFacade]
 })
-export class ApplicationSettingsModule {}
+export class ApplicationSettingsModule {
+  static forRoot(config: ApplicationSettingsConfig): ModuleWithProviders {
+    return {
+      ngModule: ApplicationSettingsModule,
+      providers: [{ provide: ApplicationSettingsConfigService, useValue: config }]
+    };
+  }
+}
