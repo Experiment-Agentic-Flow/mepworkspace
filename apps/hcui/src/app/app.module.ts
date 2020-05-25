@@ -89,6 +89,7 @@ import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import * as wijmo from '@grapecity/wijmo';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -166,7 +167,7 @@ import { ApplicationSettingsStateService } from './module-services/application-s
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DragDropModule,
-    ApplicationSettingsModule
+    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
   ],
   bootstrap: [AppComponent]
 })

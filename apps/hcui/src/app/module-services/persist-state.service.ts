@@ -8,17 +8,9 @@ import { FinalPricingPayloadModel } from 'libs/data-models/estimate-models/src/l
   providedIn: 'root'
 })
 export class PersistStateService extends StateService {
-  constructor(private luckinsService: LuckinsSearchService, private closeoutService: CloseoutService) {
+  constructor(private closeoutService: CloseoutService) {
     super();
   }
-  createLuckinsCustomer(name: string): Observable<string> {
-    return this.luckinsService.createCustomer(name);
-  }
-
-  createContractManagementDb(): Observable<boolean> {
-    return this.luckinsService.createContractManagementDb();
-  }
-
   getFinalPricing(estimateId: any): Observable<FinalPricingPayloadModel> {
     return this.closeoutService.getFinalPricing(estimateId);
   }
