@@ -158,12 +158,12 @@ describe(ViewManagerComponent.name, () => {
 
   it('search', () => {
     testNgOnChange([new EstimateView(ViewInfoType.User, 'My Labor', '1')]);
-    expect(component.searching).toBeFalsy();
+    expect(component.isSearching).toBeFalsy();
 
     component.onSearching('a');
     fixture.detectChanges();
 
-    expect(component.searching).toBeTruthy();
+    expect(component.isSearching).toBeTruthy();
     expect(component.visibleItems.length).toBe(3);
 
     const helper = new TestHelper(fixture.debugElement);
@@ -176,8 +176,23 @@ describe(ViewManagerComponent.name, () => {
 
     component.onSearchCleared();
     fixture.detectChanges();
-    expect(component.searching).toBeFalsy();
+    expect(component.isSearching).toBeFalsy();
     expect(component.visibleItems.length).toBe(3);
+  });
+
+  it('onKeyUpSearch', () => {
+    testNgOnChange();
+    document.getElementById('search-input').focus();
+    component.onKeyUpSearch({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(document.activeElement.id).toBe('manage-view');
+
+    document.getElementById('search-input').focus();
+    component.search.input = 'a';
+    fixture.detectChanges();
+
+    expect(component.isSearching).toBeTruthy();
+    component.onKeyUpSearch({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(document.activeElement.id).toBe('');
   });
 
   function testNgOnChange(extraItems?: any[]) {

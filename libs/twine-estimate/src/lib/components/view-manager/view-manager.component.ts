@@ -376,21 +376,36 @@ export class ViewManagerComponent extends BaseDropdown {
     'height': '100%', 'padding': '0  1.0em'
   }
 
-  searching = false;
+  isSearching = false;
 
   onSearching(input: string) {
-    this.searching = true;
+    this.isSearching = true;
     const lo = input.toLocaleLowerCase();
     this.items.forEach(it => it.visible = it.text.toLocaleLowerCase().indexOf(lo) != -1);
   }
 
   onSearchCleared() {
-    this.searching = false;
+    this.isSearching = false;
     this.items.forEach(it => it.visible = true);
   }
 
   toggleMenu() {
     this.search.input = '';
+  }
+
+  onKeyUpSearch(event: KeyboardEvent) {
+    if (event.keyCode === Key.Up) {
+      document.getElementById('manage-view').focus();
+    } else if (event.keyCode === Key.Down) {
+      if (this.isSearching) {
+        let elem = document.querySelector("#search-result a:first-of-type") as HTMLElement;
+        if (elem) {
+          elem.focus();
+        }
+      } else {
+        document.getElementById('takeoff-list').focus();
+      }
+    }
   }
 
   private _selectedSourceItem: any;

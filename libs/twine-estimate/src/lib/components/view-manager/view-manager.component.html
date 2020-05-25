@@ -60,12 +60,12 @@
           <div (click)="restrictDropDownClose($event)" tabindex="0" class="dropdown-item" style="height: 37px; padding: 0">
             <search [id]="'search'" #search [placeholder]="t('search')" [maxLength]="consts.name.maxLength"
               [iconFontSize]="'24px'" [iconColor]="'#7B7A86'" [rightIconColor]="'#AEAEB6'" [style]="searchStyle"
-              (searching)="onSearching($event)" (searchCleared)="onSearchCleared()">
+              (searching)="onSearching($event)" (searchCleared)="onSearchCleared()" (keyup)="onKeyUpSearch($event)">
             </search>
           </div>
 
           <!-- Search results -->
-          <div *ngIf="searching" id="search-result">
+          <div *ngIf="isSearching" id="search-result">
             <div *ngFor="let item of visibleItems" class="dropdown-Row">
               <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;"
                 [title]="item.text" href="javascript:void(0)" tabindex="0"
@@ -82,7 +82,7 @@
             </div>
           </div>
 
-          <div *ngIf="takeoffItem && !searching">
+          <div *ngIf="takeoffItem && !isSearching">
             <a class="dropdown-item centerVertical" style="height: 37px; font-weight: 600; padding-left: 14px;"
               id="takeoff-list" href="javascript:void(0)" tabindex="0" 
               (click)="itemClicked(takeoffItem)" (keyup)="onKeyUpItem($event, takeoffItem)" (keypress)="onKeyPress($event)">
@@ -96,7 +96,7 @@
             </a>
           </div>
           
-          <ng-container *ngIf="!searching">
+          <ng-container *ngIf="!isSearching">
             <div *ngFor="let section of viewSections"
               [ngClass]="section.isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
 
