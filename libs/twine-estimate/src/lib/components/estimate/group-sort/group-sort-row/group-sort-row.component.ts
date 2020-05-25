@@ -61,7 +61,7 @@ export class GroupSortRowComponent implements OnInit {
   sorts: ViewSortInfo;
   sortRowInfo: EditingViewSortInfo;
   allSortRow: EditingViewSortInfo[];
-  selectedField: string;
+  //selectedField: string;
 
   constructor(public viewStatePreMep: ViewState) { }
 
@@ -119,7 +119,6 @@ export class GroupSortRowComponent implements OnInit {
         this.sortRowInfo.isCreateSave = true;
         this.sortRowInfo.isRowSelected = true;
         this.sortRowInfo.id = Guid.create().toString()
-        let id = this.sortRowInfo.isNewSortRow;
         // We get the Object from sortRowInfo property thats'y i commented it
         // let editSortInfo = new EditingViewSortInfo();
         // editSortInfo.isRowSelected = true;
@@ -127,11 +126,11 @@ export class GroupSortRowComponent implements OnInit {
         if (selectedField.key.indexOf('@') > -1) {
           let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
           selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
-          this.selectedField = selectedFieldData.fieldDisplayName;
+          //this.selectedField = selectedFieldData.fieldDisplayName;
         }
         else {
           selectedFieldData = this.fieldData.find(x => x.categoryName == "").members.find(x => x.fieldDisplayName = selectedField.text)
-          this.selectedField = selectedFieldData.fieldDisplayName;
+          //this.selectedField = selectedFieldData.fieldDisplayName;
         }
         this.constructGroupSortInfo(selectedFieldData);
       }
@@ -147,7 +146,6 @@ export class GroupSortRowComponent implements OnInit {
   }
 
   get disabledMembers(): string[] {
-    debugger;
     return [];
   }
 
@@ -214,7 +212,7 @@ export class GroupSortRowComponent implements OnInit {
   toggleSorting() {
     this.sortRowInfo.descending = !this.sortRowInfo.descending;
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
-    //this.selectedViewSortInfo.emit(this.sortRowInfo);
+    this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 
   constructGroupSortInfo(selectedFieldData: any) {
@@ -229,7 +227,7 @@ export class GroupSortRowComponent implements OnInit {
       this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, null, null, null, null);
     }
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
-  //  this.selectedViewSortInfo.emit(this.sortRowInfo);
+    this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 }
 

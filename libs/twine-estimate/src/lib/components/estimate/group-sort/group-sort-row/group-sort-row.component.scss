@@ -32,3 +32,9 @@
 .sort-selected{
   color:#07599b;
 }
+
+.disabled {
+  color: lightgray;
+  cursor: not-allowed;
+  pointer-events: none;
+}

@@ -32,6 +32,8 @@ export class EditingViewSortInfo {
     editingViewSortInfo.viewSortInfo = viewSortInfo;
     //editingViewSortInfo.id = Guid.create().toString();
     editingViewSortInfo.name = viewSortInfo.fieldDisplayName;
+    editingViewSortInfo.descending = viewSortInfo.descending;
+    editingViewSortInfo.grouping = viewSortInfo.grouping == GroupMode.HeadTotals ? true : false;
     return editingViewSortInfo;
   }
 

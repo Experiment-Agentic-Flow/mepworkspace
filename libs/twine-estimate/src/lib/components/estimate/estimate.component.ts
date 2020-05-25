@@ -1018,9 +1018,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.viewModal.hide();
   }
 
-  updateSortGroupInfo(event){
-    this.viewSortInfo = [...event];
-    console.log(event);
+//Event function get triggers whenever there is any change in Manage Sort/Grouping panel
+  updateSortGroupInfo(allViewSortInfo:ViewSortInfo[]){
+    this.viewSortInfo = [...allViewSortInfo];
+    //console.log(allViewSortInfo);
     this.viewStatePreMep.sorts = this.viewSortInfo;
   }
 
