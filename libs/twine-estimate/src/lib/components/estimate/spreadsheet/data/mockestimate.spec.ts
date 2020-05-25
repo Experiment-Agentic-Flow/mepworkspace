@@ -8,13 +8,14 @@ import { ConditionCriteria } from '../field/ConditionInfo';
 import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
+//import { TranslocoService } from '@ngneat/transloco';
 
 describe('Mock Estimate', () => {
     let estimate: Estimate;
  
     beforeEach(() => {
         //TestBed.configureTestingModule({})
-
+        //let trans:TranslocoService;
         estimate = new Estimate("@test", "test estimate");
     });
 

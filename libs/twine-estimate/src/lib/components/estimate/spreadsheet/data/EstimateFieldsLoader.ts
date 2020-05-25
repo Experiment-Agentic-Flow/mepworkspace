@@ -7,17 +7,20 @@ import { TemplateFieldInfo } from '../field/TemplateFieldInfo';
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TwineException } from '../services/TwineException'
 import { TypeId } from './TypeId'
+import { TranslocoService } from '@ngneat/transloco';
 
 
 export class EstimateFieldsLoader {
 
+    // Callers, incl. mocks, set it up
+    static translation:TranslocoService;
+
     static getDefaultTemplateFields(typeId: string): Array<TemplateFieldInfo> {
         let fields = new Array<TemplateFieldInfo>();
-
         let templateFields: any[] = [];
 
         if (typeId == TypeId.EstimateItem)
-            templateFields = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
+            templateFields = EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(EstimateFieldsLoader.translation);
         else if (typeId == TypeId.WbsItem)
             templateFields = EstimateFieldInfoTemplates.templateFieldsWbsItems;
         else if (typeId == TypeId.WbsType)
@@ -78,9 +81,9 @@ export class EstimateFieldsLoader {
     // we will iterate through all the WbsTypes and all the CostTypes and expand out from the templates.  So there will be a 
     // template for the WsbItem "name" field.  We will generate fields called Minor Section Name, Major Section Name, Division Name, 
     // Location Name, etc. based on the fact that there is a Minor Section WBS and a Major Section WBS, etc. associated with this estimate.
-    static getEstimateItemFieldInfos(templates?: TemplateFieldInfo[], costTypes?: object[], wbsTypes?: object[]): FieldInfo[] {
+    static getEstimateItemFieldInfos(templates: TemplateFieldInfo[], costTypes?: object[], wbsTypes?: object[]): FieldInfo[] {
         let fields: FieldInfo[] = [];
-        let ifields = templates ? templates : EstimateFieldsLoader.getDefaultTemplateFields(TypeId.EstimateItem);
+        let ifields = templates;// ? templates : EstimateFieldsLoader.getDefaultTemplateFields(TypeId.EstimateItem);
         //let ifields = estimate ? estimate.estimateFieldInfoTemplates.get(EstimateItem.typeId) : EstimateFieldsLoader.getDefaultTemplateFields(EstimateItem.typeId);
         //let costTypes = estimate ? estimate.costTypes.getAll() : [];
         //let wbsTypes = estimate ? estimate.wbsTypes.getAll() : [];

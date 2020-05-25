@@ -1,0 +1,13 @@
+{
+  "AlphaNumericLong": "0{param1} This is to add a {param2}",
+  "DuplicateNameError": "{param1} {param2} already exists. Please enter a new name.",
+  "Folder": "Folder",
+  "ItemList": "Item List",
+  "ListLower": "list",
+  "ModalLabel": "{param1} Name",
+  "ModalSubmitButton": "Add {param1}",
+  "ModalTextboxMaxLength": "100",
+  "ModalTitle": "Add New {param1}",
+  "Takeoff": "Takeoff",
+  "TakeoffList": "Takeoff List"
+}

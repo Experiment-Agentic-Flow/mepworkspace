@@ -84,8 +84,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.allTopWbsTypes.forEach( wbsType => {
         let bottomWbsType = this.findBottomWbsType(wbsType);
         this.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, bottomWbsType, false));
-        });
-      this.wbsTypeChoicesForAttributes.sort((a,b) => a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+      });
+      // Fix for build server error: An error was thrown in afterAll
+      this.wbsTypeChoicesForAttributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
   
     });
 
@@ -427,15 +428,18 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   addItemToTakeOff(items: AddEstimateTakeOffItem[]) {
-    let code = '';
-    if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
-      code = this.selectedEstimateWbsItem.code.trim() + ':'
-    }
+
+    //comment out for bugfix/MEPTW-1796 - the item code should be copied as is
+    //let code = '';
+    //if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
+    //  code = this.selectedEstimateWbsItem.code.trim() + ':'
+    //}
+
     this.takeOffList.push(...items.map(item => {
       let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
         ...item,
-        id: Guid.create().toString(),
-        code: `${code}${item.code}`.trim()
+        id: Guid.create().toString()
+        //code: `${code}${item.code}`.trim()  //commenting out for MEPTW-1796
       });
       result.descriptionLogic.setInitialValue(result.description);
       return result;
