@@ -1,13 +1,14 @@
-import { Component, Input, EventEmitter, Output, SimpleChanges, } from '@angular/core';
+import { Component, Input, EventEmitter, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 
+import { SearchComponent } from '../../../../../twine-libraries/src/lib/common/search/search.component';
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
-import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
+import { ViewInfoKeys, ViewInfoType, ViewInfo } from "../estimate/spreadsheet/view/ViewInfo";
 import { ViewOperationData, EstimateView } from "../../models/estimate-model";
 
 @Component({
@@ -20,6 +21,9 @@ import { ViewOperationData, EstimateView } from "../../models/estimate-model";
   ]
 })
 export class ViewManagerComponent extends BaseDropdown {
+  consts = { name: { maxLength: ViewInfo.constraints.name.maxLength } };
+  @ViewChild('search', { static: false }) search: SearchComponent;
+
   // Optional
   @Input() placeholder: string;
 
@@ -378,6 +382,33 @@ export class ViewManagerComponent extends BaseDropdown {
         }
         break;
     }
+  }
+
+  // Search
+  searchStyle: { [key: string]: string } = {
+    'height': '100%', 'padding': '0  1.0em'
+  }
+
+  focusSearch() {
+    // Not ready yet
+    //document.getElementById('search-input').focus();
+  }
+
+  searching = false;
+
+  onSearching(input: string) {
+    this.searching = true;
+    const lo = input.toLocaleLowerCase();
+    this.items.forEach(it => it.visible = it.text.toLocaleLowerCase().indexOf(lo) != -1);
+  }
+
+  onSearchCleared() {
+    this.searching = false;
+    this.items.forEach(it => it.visible = true);
+  }
+
+  toggleMenu() {
+    this.search.input = '';
   }
 
   private _selectedSourceItem: any;
