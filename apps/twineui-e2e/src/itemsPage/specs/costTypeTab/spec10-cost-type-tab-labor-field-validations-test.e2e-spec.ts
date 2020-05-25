@@ -6,17 +6,21 @@ import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navi
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 import { generateRandomDecimalValue, generateUniqueName } from "../../../common/utils/name-helper.util";
+import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
+import { browser } from "protractor";
+import { UnitsTableGlobals } from "apps/twineui-e2e/src/globals/units-table-globals";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const navigateToCLUtil = new NavigateToCLUtil();
+const jsonItems = require('../../../itemsPage/testData/data.json');
 
-const laborConversion: any = Number(generateUniqueName(1, "numeric"));
-const laborRate: any = Number(generateUniqueName(1, "numeric"));
-const laborUnitCost = laborConversion * laborRate;
-
+let laborConversion: number = Number(generateUniqueName(1, "numeric"));
+let laborRate: number = Number(generateUniqueName(1, "numeric"));
+let laborUnitCost: number;
 
 describe("cost type tab labor field validations", () => {
 
@@ -24,7 +28,8 @@ describe("cost type tab labor field validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
     await itemsPage.assignUnassignACostCategory(0,0);
     await itemsPage.enterConversion(0, laborConversion);
@@ -35,32 +40,28 @@ describe("cost type tab labor field validations", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  // it("Test01 - Verify whether user is able to select Labor from the cost category dropdown", async () => {
-  //   await itemsPage.assignUnassignACostCategory(0,0);
-  //   await itemsPage.getCostsTabFieldLabelTexts();
-  //   expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
-  // });
-
-  it("Test02 - Verify the fields of Labor in cost tab", async () => {
-    expect(await itemsPage.getLaborFieldLabelTexts()).toEqual(ItemsPageGlobals.laborFieldLabelTexts);
+  it("Test01 - Verify the fields of Labor in cost tab", async () => {
+    expect(await itemsPage.getLaborFieldLabelTexts()).toEqual(jsonItems.costTypeTab.laborField);
   });
 
-  it("Test03 - Verify the calculation of unit cost for labor", async () => {
-    expect(await itemsPage.getTheLaborValueOfProductivityRateUnitCostGrandUnitCost(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
+  it("Test02 - Verify the calculation of unit cost for labor", async () => {
+    laborUnitCost = await Number(laborConversion * laborRate);
+    expect(await itemsPage.getTheLaborEquipmentValueOfProductivityRateUnitCostGrandUnitCost(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
 
   });
 
-  it("Test04 - Make sure that the grand unit cost is updated - Case 1", async () => {
+  it("Test03 - Make sure that the grand unit cost is updated - Case 1", async () => {
     expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getLaborUnitCost());
   });
 
-  it("Test05 - Verify the change in unit cost when the user edits a field", async () => {
+  it("Test04 - Verify the change in unit cost when the user edits a field", async () => {
+    laborConversion = await Number(generateUniqueName(1, "numeric"));
+    laborUnitCost = await Number(laborConversion * laborRate);
     await itemsPage.enterConversion(0, laborConversion);
-    await itemsPage.enterRate(0, laborRate);
-    expect(await itemsPage.getTheLaborValueOfProductivityRateUnitCostGrandUnitCost(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
+    expect(await itemsPage.getTheLaborEquipmentValueOfProductivityRateUnitCostGrandUnitCost(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
   });
 
-  it("Test06 - Make sure that the grand unit cost is updated - Case 2", async () => {
+  it("Test05 - Make sure that the grand unit cost is updated - Case 2", async () => {
     expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getLaborUnitCost());
   });
 
@@ -72,4 +73,5 @@ describe("cost type tab labor field validations", () => {
   //   await itemsPage.addCostCenterFromSettingsPanel();
   //   expect(await itemsPage.getLaborUnitCost()).toBe(null);
   // });
+
 });
