@@ -376,11 +376,6 @@ export class ViewManagerComponent extends BaseDropdown {
     'height': '100%', 'padding': '0  1.0em'
   }
 
-  focusSearch() {
-    // Not ready yet
-    //document.getElementById('search-input').focus();
-  }
-
   searching = false;
 
   onSearching(input: string) {
