@@ -1,9 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TestHelper } from '../../../test/TestHelper';
-
 import { SearchComponent } from './search.component';
 
 describe(SearchComponent.name, () => {
@@ -13,7 +10,7 @@ describe(SearchComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, TranslocoModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule],
       declarations:[SearchComponent]
     }).compileComponents();
   }));
@@ -33,6 +30,9 @@ describe(SearchComponent.name, () => {
   });
 
   it('should search', () => {
+    component.input = ' ';
+    expect(component.input).toBe('');
+
     component.input = 'abc';
     fixture.detectChanges();
     expect(helper.getById(`${component.id}-clear`).hidden).toBeFalsy();
@@ -41,5 +41,10 @@ describe(SearchComponent.name, () => {
     fixture.detectChanges();
     expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
     expect(component.input.length).toBe(0);
+
+    component.input = 'abc';
+    helper.getById(`${component.id}-clear`).click();
+    fixture.detectChanges();
+    expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
   });
 });

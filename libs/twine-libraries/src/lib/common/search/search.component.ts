@@ -40,7 +40,7 @@ export class SearchComponent {
     this.clearSearch();
     // Input has focus when clicking clear, so give time for focusout to finish
     setTimeout(() => {
-        const elem = document.getElementById(`${this.id}-value-input`) as HTMLInputElement;
+        const elem = document.getElementById(`${this.id}-input`) as HTMLInputElement;
         if (elem) elem.focus()
     }, 250);
   }
