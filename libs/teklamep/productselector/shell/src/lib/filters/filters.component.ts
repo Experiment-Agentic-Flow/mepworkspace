@@ -207,7 +207,7 @@ export class FiltersComponent implements OnInit {
       this.currentDiameter ||
       this.searchInput ||
       (this.currentManufacturers && this.currentManufacturers.length > 0);
-    return !areFilters;
+    return !areFilters || this.disabledFilters;
   }
 
   /**
