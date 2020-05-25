@@ -23,7 +23,6 @@ export class GroupSortPanelComponent implements OnInit {
   @Input('viewSortInfoArray') set setViewSortInfo(value: ViewSortInfo[]) {
     if (value) {
       this.viewSortInfoArray = value;
-      this.allSortInfo = this.viewSortInfoArray.map(entry => EditingViewSortInfo.fromViewSortInfo(entry));
     }
   }
 
