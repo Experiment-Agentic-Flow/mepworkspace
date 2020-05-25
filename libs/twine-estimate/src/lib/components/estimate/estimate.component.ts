@@ -149,7 +149,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // temp code - load all the twine views for the combobox
     viewInfos.forEach(vi => {
       let estimateview = new EstimateView(vi.type, vi.name);
-      // TODO: Pick takeoff view if user doesn't have default one
+      // Pick takeoff view if user doesn't have default one
       if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
         // Reset viewId since the old one may have localized name
         this.selectedEstimateView = EstimateView.makeViewId(vi.type, 'Takeoff');
@@ -419,7 +419,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.selectedEstimateView = value;
     if (value) {
       let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
-      this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
+      if (view)
+        this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
     }
 
     this.menuItems = this.getMenuItems();
@@ -684,14 +685,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
     let displayText = this.viewStatePreMep.getFormattedGridText(row, column);
 
-    if (displayText.length > 0) {
-      let translatedString = this.translation.translate('estimates.views.footerText.' + displayText.toString().split(" ").join("_").toLocaleLowerCase());
-      if (translatedString.toString().startsWith('estimates.views.footerText.')) {
-        return displayText;
-      }
-      else
-        return translatedString;
+    if (column && column.fieldName && column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+      let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+      if (translatedString)
+        displayText = translatedString;
     }
+
+
     return displayText;
     /*
     if (column) {
@@ -957,13 +957,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         vod.oldView = ev;
         this.viewMenuResult = vod;
 
-        // Pick next current
-        ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.User);
-        if (!ev) {
-          ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.TrimbleSupplied);
-        }
+        // Just pick Takeoff as next
         // This might cause new current view to be edited
-        this.changeView(ev.viewId);
+        this.changeView(EstimateView.makeViewId(ViewInfoType.TrimbleSupplied, 'Takeoff'));
         break;
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:

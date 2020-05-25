@@ -25,18 +25,18 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         "Manufacturer",
         "Vendor",
         "Quantity",
-        "Price",
-        "Price Unit",
-        "Discount Multiplier",
-        "Net Price",
-        "Labor Hours",
-        "Total Price",
-        "Total Labor"
+        " Price ($)",
+        " Price Unit",
+        " Discount Multiplier",
+        "Net Price ($)",
+        "Labor (hrs)",
+        "Total Price ($)",
+        " Total Labor (hrs)"
     ]
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "251",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -52,7 +52,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "251",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -68,7 +68,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "252",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -84,7 +84,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         },
         {
             id: '3',
-            fittingEntryId: "2",
+            fittingEntryId: "253",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -94,7 +94,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
             sizeId: '2',
             quantity: 56,
             unitPrice: 0.00,
-            discountMultiplier: 0,
+            discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.000,
         },
@@ -194,6 +194,6 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
 
     it('Test07 ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
         expect(worksheet.getRow(4).getCell(7).value).toEqual(dataArray[3].unitPrice);
-        expect(worksheet.getRow(4).getCell(9).value).toEqual(0);
+        expect(worksheet.getRow(4).getCell(9).value).toEqual(null);
     })
 });

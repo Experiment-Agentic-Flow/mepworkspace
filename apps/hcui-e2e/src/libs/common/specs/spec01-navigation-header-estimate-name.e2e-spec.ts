@@ -3,10 +3,10 @@ import { login } from "../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../pages/secondary-navigation.page";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
-import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { generateUniqueName } from "../utils/name-helper.util";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec01 - Navigation header displays selected estimate name tests', () => {
     const estimateName = generateUniqueName('Nav Header Estimate');
@@ -14,6 +14,7 @@ describe('Spec01 - Navigation header displays selected estimate name tests', () 
     const indexPage = new HoneycombIndexPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const takeoffPage = new TakeoffPage();
+    const estimateSetupPage = new EstimateSetupPage();
 
     beforeAll(async (done) => {
         await login();
@@ -32,16 +33,16 @@ describe('Spec01 - Navigation header displays selected estimate name tests', () 
     });
 
     it('Test02 Should display the selected estimate name in the central navigation header when the systems/picklist route is active', async () => {
-        await secondaryNavigationPage.clickSystemsLink();
+        await estimateSetupPage.clickSystemsLink();
         expect(await indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
     it('Test03 Should display the selected estimate name in the central navigation header when the systems/picklist route is active', async () => {
-        await secondaryNavigationPage.clickScheduleItemsLink();
+        await estimateSetupPage.clickScheduleItemsLink();
         expect(await indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
-    it('FAILING !!! - Test04 Should display the selected estimate name in the central navigation header when the takeoff route is active - *HON-2459*', async () => {
+    it('Test04 Should display the selected estimate name in the central navigation header when the takeoff route is active - *HON-2459*', async () => {
         await secondaryNavigationPage.clickTakeoffLink();
         expect(await indexPage.isEstimateNameDisplayed()).toBeTruthy();
     });

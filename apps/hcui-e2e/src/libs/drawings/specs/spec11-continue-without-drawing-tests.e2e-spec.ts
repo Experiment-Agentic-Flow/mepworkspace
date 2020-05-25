@@ -1,19 +1,19 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteAllEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { login } from '../../authenticate/utils/login-helper.util';
-import { browser, ExpectedConditions } from 'protractor';
+import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
-import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-import { browserWaitUntilElementIsClickable, browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
 describe('Spec11 -Continue without drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('Continue without drawings');
     const drawingName = 'E1.1 - Trimble WCO';
-    const secondaryNavigationPage = new SecondaryNavigationPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
+    const estimateSetupPage = new EstimateSetupPage();
 
     beforeAll(async () => {
         await login();
@@ -39,7 +39,7 @@ describe('Spec11 -Continue without drawings tests', () => {
     });
 
     it('Test04 ensure that "continue without drawings" link is not displayed when a drawing is uploaded', async () => {
-        await secondaryNavigationPage.clickDrawingsLink();
+        await estimateSetupPage.clickDrawingsLink();
         await drawingsPage.uploadSingleFile(drawingName);
         
         expect(await drawingsPage.isContinueWithoutDrawingsLinkDisplayed()).toBeFalsy();

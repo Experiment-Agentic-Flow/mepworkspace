@@ -13,6 +13,7 @@
     <text-input 
       [id]="id + '-input'"
       [textInput]="name"
+      [alwaysShowLabel]="true"
       [includeMagicLabel]="true"
       [label]="inputLabel"
       placeHolder="{{placeholder}}"
@@ -21,7 +22,7 @@
       [isBubbleErrorToolTip]="true"
       [maxLength]="consts.name.maxLength + 1"
       [title]="toolTipViewName"
-      (editingComplete)="doneInput($event)">
+      (keyup)="onKeyUpInput($event)">
     </text-input>
   </div>
 
