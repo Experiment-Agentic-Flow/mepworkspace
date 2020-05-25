@@ -23,7 +23,7 @@ describe('Spec28 - Ungrouped Priced Items - Deleting items from takeoff and summ
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "351",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -32,12 +32,13 @@ describe('Spec28 - Ungrouped Priced Items - Deleting items from takeoff and summ
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
             quantity: 189.00,
-            unitPrice: 6.54,
+            unitPrice: 6.29,
             unitLabor: 0.053,
             updatedLabor: 0.250,
             discountMultiplier: 1.000,
             updatedDiscountMultiplier: 9.000,
-            netPrice: 6.54
+            netPrice: 6.29,
+            catalog:'e2e'
         },       
     ]
     const takeoffItems = [

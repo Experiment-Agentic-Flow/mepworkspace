@@ -19,7 +19,7 @@ describe('Spec03 - Ungrouped Priced Items - Changing Net Price Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "171",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -34,7 +34,7 @@ describe('Spec03 - Ungrouped Priced Items - Changing Net Price Tests', () => {
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "171",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -49,7 +49,7 @@ describe('Spec03 - Ungrouped Priced Items - Changing Net Price Tests', () => {
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "172",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -64,7 +64,7 @@ describe('Spec03 - Ungrouped Priced Items - Changing Net Price Tests', () => {
         },
         {
             id: '3',
-            fittingEntryId: "1",
+            fittingEntryId: "172",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -79,7 +79,7 @@ describe('Spec03 - Ungrouped Priced Items - Changing Net Price Tests', () => {
         },
         {
             id: '4',
-            fittingEntryId: "1",
+            fittingEntryId: "173",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -94,7 +94,7 @@ describe('Spec03 - Ungrouped Priced Items - Changing Net Price Tests', () => {
         },
         {
             id: '5',
-            fittingEntryId: "3",
+            fittingEntryId: "174",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -109,7 +109,7 @@ describe('Spec03 - Ungrouped Priced Items - Changing Net Price Tests', () => {
         },
         {
             id: '6',
-            fittingEntryId: "2",
+            fittingEntryId: "175",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -124,7 +124,7 @@ describe('Spec03 - Ungrouped Priced Items - Changing Net Price Tests', () => {
         },
         {
             id: '7',
-            fittingEntryId: "2",
+            fittingEntryId: "175",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',

@@ -194,6 +194,33 @@
     "elementselector-e2e": {
       "tags": []
     },
+    "shared-content-providers": {
+      "tags": []
+    },
+    "shared-content-search-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-search-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "productselector": {
+      "tags": []
+    },
+    "productselector-e2e": {
+      "tags": []
+    },
+    "teklamep-productselector-shell": {
+      "tags": []
+    },
+    "teklamep-productselector-util": {
+      "tags": []
+    },
+    "teklamep-productselector-gainsight": {
+      "tags": []
+    },
+    "teklamep-shared-utils-pipes-mark-text": {
+      "tags": []
+    },
     "application-settings": {
       "tags": []
     }

@@ -17,7 +17,7 @@ describe('Spec17 - Ungrouped Priced Items - missing labor warning tests', () => 
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "14",
+            fittingEntryId: "301",
             manufacturerName: 'Generic Pipes',
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -30,10 +30,11 @@ describe('Spec17 - Ungrouped Priced Items - missing labor warning tests', () => 
             unitLabor: 0.000,
             discountMultiplier: null,
             netPrice: 0.00,
+            catalog:'e2e'
         },
         {
             id: '1',
-            fittingEntryId: "13",
+            fittingEntryId: "302",
             manufacturerName: 'Anvil',
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -46,10 +47,11 @@ describe('Spec17 - Ungrouped Priced Items - missing labor warning tests', () => 
             unitLabor: 0.332,
             discountMultiplier: 1.000,
             netPrice: 8.37,
+            catalog:'e2e'
         },
         {
             id: '2',
-            fittingEntryId: "15",
+            fittingEntryId: "303",
             manufacturerName: 'Viega',
             systemName: 'Chilled Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -62,10 +64,11 @@ describe('Spec17 - Ungrouped Priced Items - missing labor warning tests', () => 
             unitPrice: 0.00,
             netPrice: 0.00,
             unitLabor: 0.13,
+            catalog:'e2e'
         },
         {
             id: '3',
-            fittingEntryId: "16",
+            fittingEntryId: "304",
             manufacturerName: 'Viega',
             systemName: 'Chilled Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -78,6 +81,7 @@ describe('Spec17 - Ungrouped Priced Items - missing labor warning tests', () => 
             unitPrice: 13.00,
             netPrice: 13.00,
             unitLabor: 0,
+            catalog:'e2e'
         },
     ]
 
