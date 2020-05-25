@@ -16,17 +16,19 @@ const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
+const ccName1 = generateUniqueName(4);
+const ccName2 = generateUniqueName(4);
+
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
 
-describe("add new cost center from cost center container and its impact in costs tab", () => {
+describe("Add new cost center from cost center container", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
-    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.addItem(0);
     await itemsPage.assignUnassignACostCategory(0,0);
   });
@@ -37,27 +39,31 @@ describe("add new cost center from cost center container and its impact in costs
 
   it("Test01- User should be able to add a new cost center by hitting ENTER after he/she completes typing text", async () => {
     await itemsPage.clickAddCostCenterButton();
+    await browser.driver.switchTo().activeElement().sendKeys(ccName1, protractor.Key.ENTER);
     await browser.sleep(3000);
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.ENTER);
-    await browser.sleep(3000);
-    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterBoundingBox(1)).toBe(true);
+    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(ccName1)).toBe(true);
   });
 
-  it("Test02- Verify that newly created cost center chip is in enabled state", async () => {
-    expect(await itemsPage.verifyCostCenterChipIsInEnabledState(1)).toBe(true);
+  it("Test02- The newly added CC chip should be in the selected state by default", async () => {
+    expect(await itemsPage.isACostCenterChipFilterTurnedOn(1)).toBe(true);
   });
 
   it("Test03- Verify whether the added cost center chip is displayed in the cost type tab", async () => {
-    await itemsPage.getCostsTabFieldLabelTexts(); 
-    expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
+    await itemsPage.getCostCategoryLabelTexts(); 
+    expect(await itemsPage.getCostCategoryLabelTexts()).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
   });
 
-  it("Test04- User should be able to add a new cost center by hitting TAB after he/she completes typing text", async () => {
+  // Revisit Test3 assertion
+
+  // test04 - As soon as the user adds a new cost center, the settings panel should be updated with the newly added CC chip 
+
+  it("Test05- User should be able to add a new cost center by hitting TAB after he/she completes typing text", async () => {
     await itemsPage.clickAddCostCenterButton();
+    await browser.driver.switchTo().activeElement().sendKeys(ccName2, protractor.Key.TAB);
     await browser.sleep(3000);
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB);
-    await browser.sleep(3000);
-    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterBoundingBox(2)).toBe(true);
+    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(ccName2)).toBe(true);
   });
+
+  //Test06 - When the user adds another new Cost center in addition to the existing cost centers, the Cost type tab should be updated with the newly added CC information
 
 });

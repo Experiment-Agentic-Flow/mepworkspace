@@ -56,9 +56,9 @@
   "costTypeTab": {
     "noCostCenterAssignedDesc1": "No Cost Fields",
     "noCostCenterAssignedDesc2": "Try enabling a cost center filter to view information.",
-    "laborField" : ["Productivity","Productivity Unit","Crew","Rate","Unit Cost"],
-    "materialField" : ["Price","Price Link","Conversion","Unit","Waste","Unit Cost"],
-    "subcontractorField" : ["Productivity","Productivity Unit","Unit Cost"]
+    "laborCostComponents" : ["Productivity","Productivity Unit","Crew","Rate","Unit Cost"],
+    "materialCostComponents" : ["Price","Price Link","Conversion","Unit","Waste","Unit Cost"],
+    "subcontractorCostComponents" : ["Productivity","Productivity Unit","Unit Cost"]
   },
   "settingsPanel": {
     "costLibrarySharingToggleOnline": "Online",

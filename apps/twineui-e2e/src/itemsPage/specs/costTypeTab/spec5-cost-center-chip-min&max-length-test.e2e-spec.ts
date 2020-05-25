@@ -16,17 +16,19 @@ const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
 
+const singleCharCCInput = generateUniqueName(1);
+const thirtyCharCCInput = generateUniqueName(30);
+
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
 
-describe("cost center chip min&max length validation", () => {
+describe("Cost Center chip min and max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
-    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
   });
 
   afterAll(async () => {
@@ -35,23 +37,20 @@ describe("cost center chip min&max length validation", () => {
 
   it("Test01 - Make sure that cost center name field has no min length restrictions", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await browser.sleep(3000)
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1), protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(singleCharCCInput, protractor.Key.TAB);
     await browser.sleep(3000);
-    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterBoundingBox(1)).toBe(true);
+    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(singleCharCCInput)).toBe(true);
   });
 
   it("Test02 - Cost center name field should accept only 30 characters ", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await browser.sleep(3000)
-    await itemsPage.costCenterTextBox.sendKeys(generateUniqueName(30), protractor.Key.TAB);
+    await itemsPage.costCenterTextBox.sendKeys(thirtyCharCCInput, protractor.Key.TAB);
     await browser.sleep(3000);
-    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterBoundingBox(2)).toBe(true);
+    expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(thirtyCharCCInput)).toBe(true);
   });
 
   it("Test03 - Cost center name field must accept no more than 30 characters long", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await browser.sleep(3000)
     await itemsPage.costCenterTextBox.sendKeys(generateUniqueName(40));
     await browser.sleep(3000)
     expect(await itemsPage.isCostCenterFieldBorderBottomRed()).toBe(true);

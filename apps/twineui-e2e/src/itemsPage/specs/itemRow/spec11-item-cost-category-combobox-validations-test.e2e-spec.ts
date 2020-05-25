@@ -53,11 +53,11 @@ describe("Cost category dropdown field validations", () => {
   });
 
   it("Test04 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected", async () => {
-    expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
+    expect(await itemsPage.getCostCategoryLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 
   it("Test05 - The user should be able to deselect all the cost categories", async () => {
-    await itemsPage.assignUnAssignAllCostCategories();
+    await itemsPage.unAssignAllCostCategories();
     await browser.sleep(2000);
     expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(['']);
   });

@@ -18,14 +18,13 @@ const navigateToCLUtil = new NavigateToCLUtil();
 const jsonItems = require('../../../itemsPage/testData/data.json');
 const jsonCommon = require('../../../common/testData/data.json');
 
-describe("duplicate cost center vaidation", () => {
+describe("Duplicate cost center vaidation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
-    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.addNewCostCenter(1);
   });
 
@@ -35,37 +34,35 @@ describe("duplicate cost center vaidation", () => {
 
   it("Test01 - Make sure that the duplicate cost center error message is not displayed until the user tabs out of the cost center field", async () => {
     await itemsPage.clickAddCostCenterButton();
-    await browser.sleep(3000);
     await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.costCenterName);
     expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - Duplicate check has to be made as soon as the user tabs out of the item code field", async () => {
+  it("Test02 - Duplicate check has to be made as soon as the user tabs out of the cost center text input", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await itemsPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test03 - Verify the duplicate cost center error string", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ARROW_RIGHT);
     expect(await itemsPage.getCostCenterErrorString()).toBe(jsonItems.errorString.duplicateCostCenter);
   });
 
-  it("Test04 - Cost center name field should be case sensitive", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.costCenterName.toLocaleUpperCase(), protractor.Key.ENTER);
-    expect(await itemsPage.getCostCenterErrorString()).toBe(jsonItems.errorString.duplicateCostCenter);
-  });
-
-  it("Test05 - User should be allowed to access other components in the page when there is an error message in cost center name field", async () => {
-    await itemsPage.clickGearIcon();
-    expect(await itemsPage.isSettingsPanelDisplayed()).toBe(true);
-  });
-
-  it("Test06 - Duplicate error message should disappear once the user rectifies the error", async () => {
-    await itemsPage.clickCostCenterFieldLabelText();
-    await itemsPage.clickCostCenterTextBox();
+  it("Test04 - Duplicate error message should disappear once the user rectifies the error", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1));
     expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
-  // Removing the existing cost center from the settings panel should get rid of the duplicate cost center error
+  it("Test05 - Cost center name field should be case insensitive", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.CONTROL), protractor.Key.ARROW_LEFT);
+    await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.costCenterName.toLocaleUpperCase(), protractor.Key.ENTER);
+    expect(await itemsPage.isCostCenterFieldBorderBottomRed()).toBe(true);
+  });
+
+  it("Test06 - User should be allowed to access other components in the page when there is an error message in cost center name field", async () => {
+    await itemsPage.clickGearIcon();
+    expect(await itemsPage.isSettingsPanelDisplayed()).toBe(true);
+  });
+
+  // Removing/editing the existing cost center from the settings panel should get rid of the duplicate cost center error
 });

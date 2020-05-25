@@ -15,7 +15,7 @@ const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-describe("Cost Center default state validation", () => {
+describe("Cost Center Container default state validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -30,25 +30,16 @@ describe("Cost Center default state validation", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Verify whether cost center displayed in items page match with the one the user added during creation", async () => {
+  it("Test01 - Verify whether cost center displayed in items page matches with the one that the user added during creation", async () => {
     expect(await itemsPage.getCostCenterChipText(0)).toBe(CLCreationGlobals.costCenterTextInputBar);
   });
 
   it("Test02 - Verify that the cost center chip added is in enabled state by default ", async () => {
-    expect(await itemsPage.verifyCostCenterChipIsInEnabledState(0)).toBe(true);
+    expect(await itemsPage.isACostCenterChipFilterTurnedOn(0)).toBe(true);
   });
 
-  it("Test03 - Cost type tab should be in selected state once the user enters an item code", async () => {
-    expect(await itemsPage.isCostsTabSelected()).toBe(true);
-  });
-
-  it("Test04 - By default, the cost type tab should be blank even when the CL is created with cost center", async () => {
+  it("Test03 - By default, the cost type tab should be blank even when the CL is created with cost center", async () => {
     expect(await itemsPage.isNoCostFieldsDisplayed(0)).toBe(true);
-  });
-
-  it("Test05 - Verify the description part 1 of cost type tab when there are no cost centers selected", async () => {
-    await itemsPage.clickCostCenterChip(0);
-    expect(await itemsPage.getCostTabDescription(0)).toBe(jsonItems.costTypeTab.noCostCenterAssignedDesc1);
   });
 
 });

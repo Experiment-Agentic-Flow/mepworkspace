@@ -95,20 +95,17 @@ export class ItemsPage {
   wbsDropdownListItems = element.all(by.css("li[class='wbs-droplist-item'][id*='droplistitem']"));
   wbsChipText = element.all(by.css("div[class='chip-text useEllipses'][id*='panelWbsTypes-']"));
   settingsPanel = element(by.id("panel"));
-  costTabLaborFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:Labor']"));
+  costInputFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:']"));
   laborProductivity = element(by.css("input[id*='cost:Labor:conversion']"));
   laborRate = element(by.css("input[id*='cost:Labor:rate']"));
   laborUnitCost = element.all(by.css("input[id*=':unitCost']"));
-  costTabEquipmentFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:Equipment:']"));
   equipmentProductivity = element(by.css("input[id*='cost:Equipment:conversion']"));
   equipmentRate = element(by.css("input[id*='cost:Equipment:rate']"));
   equipmentUnitCost = element.all(by.css("input[id*='unitCost']"));
-  costTabMaterialFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:Material']"));
   materialConversion = element(by.css("input[id*='cost:Material:conversion']"));
   materialPrice = element(by.className("text-input-medium placeholder-text ng-pristine ng-valid ng-touched"));
   materialWaste = element.all(by.css("input[id*=':quantityAdjustment']"));
   materialUnitCost = element.all(by.css("input[id*=':unitCost']"));
-  costTabSubcontractorFieldLabels = element.all(by.css("label[class*='magic-label'][id*=':cost:Subcontractor']"));
   subcontractorConversion = element(by.css("input[id*='cost:Subcontractor:conversion']"));
   subcontractorUnitCost = element.all(by.css("input[id*=':unitCost']"));
   grandUnitCost = element(by.css("[id='grow-'] div:nth-child(2) input[id*=':unitCost']"));
@@ -122,7 +119,7 @@ export class ItemsPage {
   addCostCenter = element(by.id("panelCostCentersAddButton"));
   expandCollapseCCContainer = element(by.id("panelCostCenters-expando-expandoRowButton"));
   costCenterEditBar = element(by.id("center-editorBar"));
-  costCenterError = element(by.id("center-editorError"));
+  costCenterErrorGearPanel = element(by.id("center-editorError"));
   costCenterEditBarTextInput = element(by.id("center-editor"));
 
 
@@ -192,14 +189,14 @@ export class ItemsPage {
     }
   }
 
-  public async enterUnitCost(index: number, value = Number (generateUniqueName(1, "numeric"))) {
+  public async enterUnitCost(index: number, value = Number(generateUniqueName(1, "numeric"))) {
     await this.unitCostTextInput.get(index).click();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
     await browser.sleep(2000);
     await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
   }
 
-  public async enterUnitCostIfExistingValueIsNonZero(index: number, value = Number (generateUniqueName(1, "numeric"))) {
+  public async enterUnitCostIfExistingValueIsNonZero(index: number, value = Number(generateUniqueName(1, "numeric"))) {
     try {
 
       let result = await this.unitCostTextInput.get(index).isDisplayed();
@@ -652,8 +649,7 @@ export class ItemsPage {
     return await this.ccChipContainerLabel.getText();
   };
 
-  public async verifyOnHoverStateinSelectedCostCenterChip(indexNumber: number): Promise<boolean> {
-    await browser.actions().mouseMove(this.costCenterChips.get(indexNumber));
+  public async isACostCenterChipSelected(indexNumber: number): Promise<boolean> {
     const result = await this.costCenterChips.get(indexNumber).getCssValue("background-color");
 
     if (result === jsonCommon.colorCodeRgb.selectedChipBgColor) {
@@ -669,40 +665,7 @@ export class ItemsPage {
     }
   };
 
-  public async verifyOnHoverStateinDeSelectedCostCenterChip(indexNumber: number): Promise<boolean> {
-    await browser.actions().mouseMove(this.costCenterChips.get(indexNumber));
-    const result = await this.costCenterChips.get(indexNumber).getCssValue("border-top-color");
-
-    if (result === jsonCommon.colorCodeRgb.selectedChipBgColor) {
-      return true;
-    }
-
-    else if (result === jsonCommon.colorCodeRgba.selectedChipBgColor) {
-      return true;
-    }
-
-    else {
-      return false;
-    }
-  };
-
-  public async verifyCostCenterChipIsInSelectedState(indexNumber: number): Promise<boolean> {
-    const result = await this.costCenterChips.get(indexNumber).getCssValue("background-color");
-
-    if (result === jsonCommon.colorCodeRgb.selectedChipBgColor) {
-      return true;
-    }
-
-    else if (result === jsonCommon.colorCodeRgba.selectedChipBgColor) {
-      return true;
-    }
-
-    else {
-      return false;
-    }
-  };
-
-  public async verifyCostCenterChipIsInDeSelectedState(indexNumber: number): Promise<boolean> {
+  public async isCostCenterChipDeselected(indexNumber: number): Promise<boolean> {
     const result = await this.costCenterChips.get(indexNumber).getCssValue("background-color");
 
     if (result === jsonCommon.colorCodeRgb.deselectedChipBgColor) {
@@ -718,7 +681,7 @@ export class ItemsPage {
     }
   };
 
-  public async verifyCostCenterChipIsInEnabledState(indexNumber: number): Promise<boolean> {
+  public async isACostCenterChipFilterTurnedOn(indexNumber: number): Promise<boolean> {
     const result = await this.costCenterChips.get(indexNumber).getCssValue("background-color");
 
     if (result === jsonCommon.colorCodeRgb.defaultChipBgColor) {
@@ -741,12 +704,12 @@ export class ItemsPage {
 
   public async clickAddCostCenterButton() {
     await this.addCostCenterButton.click();
+    await browser.sleep(2000);
   };
 
   public async clickCostCenterTextBox() {
     await this.costCenterTextBox.click();
   };
-
 
   public async addNewCostCenter(indexNumber: number) {
     await this.clickAddCostCenterButton();
@@ -755,29 +718,15 @@ export class ItemsPage {
     return ItemsPageGlobals.costCenterName = await this.costCenterChips.get(indexNumber).getAttribute("title");
   };
 
-  public async isCostCenterTextBoxDisplayed(): Promise<boolean> {
-    return await this.costCenterTextBox.isDisplayed().then(() => {
+  public async isNewlyAddedCCChipPopulatedInTheCostCenterContainer(costCenter: string): Promise<boolean> {
+    const costCenterName = costCenter;
+    const ccChip = element(by.xpath("//div[contains(@id,'panelCostCenters-')][@title='" + costCenterName + "']"));
+    return await ccChip.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     });
-  };
-
-  public async isNewlyAddedCCChipPopulatedInTheCostCenterBoundingBox(indexNumber: number): Promise<boolean> {
-    return await (this.costCenterChips.get(indexNumber)).isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
-  };
-
-  public async isErrorDisplayedInCostCenter(): Promise<boolean> {
-    return await this.costCenterError.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
-  };
+  }
 
   public async isSettingsPanelDisplayed(): Promise<boolean> {
     return await this.settingsPanel.isDisplayed().then(() => {
@@ -856,198 +805,105 @@ export class ItemsPage {
     }
   };
 
-  public async getLaborFieldLabelTexts(): Promise<any> {
-    ItemsPageGlobals.laborFieldLabelTexts = await new Array();
-    await this.costTabLaborFieldLabels.each(async (laborFieldLabel) => {
-      await browser.actions().mouseMove(laborFieldLabel).perform();
-      const laborFields = await laborFieldLabel.getText();
-      await ItemsPageGlobals.laborFieldLabelTexts.push(laborFields);
+  public async getCostInputFieldLabelTexts(): Promise<any> {
+    const arr = await [];
+    await this.costInputFieldLabels.each(async (label) => {
+      await browser.actions().mouseMove(label).perform();
+      const laborFields = await label.getText();
+      await arr.push(laborFields);
     });
-    return ItemsPageGlobals.laborFieldLabelTexts;
-  };
-
-  public async getMaterialFieldLabelTexts(): Promise<any> {
-    ItemsPageGlobals.materialFieldLabelTexts = await new Array();
-    await this.costTabMaterialFieldLabels.each(async (materialFieldLabel) => {
-      await browser.actions().mouseMove(materialFieldLabel).perform();
-      const materialField = await materialFieldLabel.getText();
-      await ItemsPageGlobals.materialFieldLabelTexts.push(materialField);
-    });
-    return ItemsPageGlobals.materialFieldLabelTexts;
-  };
-
-  public async calculateLaborUnitCostForGivenProductivityAndRate(productivity: number, rate: number) {
-    await this.laborProductivity.sendKeys(productivity);
-    await this.laborRate.sendKeys(rate, protractor.Key.ENTER);
-    const laborUnitCost = productivity * rate;
-    return laborUnitCost;
-  };
-
-  public async calculateLaborProductivityForGivenUnitCostAndRate(unitCost: number, rate: number) {
-    await this.laborUnitCost.sendKeys(unitCost);
-    await this.laborRate.sendKeys(rate, protractor.Key.ENTER);
-    const laborProductivity = unitCost / rate;
-    return laborProductivity;
-  };
-
-  public async getLaborUnitCost(): Promise<any> {
-    return ItemsPageGlobals.laborUnitCost = await this.laborUnitCost.first().getAttribute("title");
-  };
-
-  public async getLaborProductivity(): Promise<any> {
-    return ItemsPageGlobals.laborProductivity = await this.laborProductivity.getAttribute("title");
-  };
-
-  // public async clearLaborConversionField() {
-  //   for (let i = 10; i > 0; i--) {
-  //     await this.laborProductivity.sendKeys(protractor.Key.BACK_SPACE);
-  //     await this.laborProductivity.sendKeys(protractor.Key.DELETE);
-  //   }
-  // };
-
-  // public async editLaborConversionField(indexNumber: number) {
-  //   await this.clearLaborConversionField();
-  //   await this.laborProductivity.sendKeys(indexNumber, protractor.Key.ENTER);
-  // };
-
-  public async getEquipmentFieldLabelTexts(): Promise<any> {
-    ItemsPageGlobals.equipmentFieldLabelTexts = await new Array();
-    await this.costTabEquipmentFieldLabels.each(async (equipmentFieldLabel) => {
-      await browser.actions().mouseMove(equipmentFieldLabel).perform();
-      const equipmentFields = await equipmentFieldLabel.getText();
-      await ItemsPageGlobals.equipmentFieldLabelTexts.push(equipmentFields);
-    });
-    return ItemsPageGlobals.equipmentFieldLabelTexts;
-  };
-
-  public async calculateEquipmentUnitCostForGivenProductivityAndRate(productivity: number, rate: number) {
-    await this.equipmentProductivity.sendKeys(productivity);
-    await this.equipmentRate.sendKeys(rate, protractor.Key.ENTER);
-    const equipmentUnitCost = productivity * rate;
-    return equipmentUnitCost;
-  };
-
-  public async calculateEquipmentProductivityForGivenUnitCostAndRate(unitCost: number, rate: number) {
-    await this.equipmentUnitCost.sendKeys(unitCost);
-    await this.equipmentRate.sendKeys(rate, protractor.Key.ENTER);
-    const equipmentProductivity = unitCost / rate;
-    console.log(equipmentProductivity);
-    return equipmentProductivity;
-  };
-
-  public async getEquipmentUnitCost(): Promise<any> {
-    return ItemsPageGlobals.equipmentUnitCost = await this.equipmentUnitCost.first().getAttribute("title");
-  };
-
-  public async getEquipmentProductivity(): Promise<any> {
-    return ItemsPageGlobals.equipmentProductivity = await this.equipmentProductivity.getAttribute("title");
-  };
-
-
-  public async getTheLaborEquipmentValueOfProductivityRateUnitCostGrandUnitCost(index: number): Promise<any[]> {
-    let arr: number[] = await [];
-    const result1 = await this.conversionTextInput.get(index).getAttribute("title");
-    const result2 = await this.rateTextInput.get(index).getAttribute("title");
-    const result3 = await this.unitCostInput.get(index).getAttribute("title");
-    const result4 = await this.grandUnitCostInput.get(index).getAttribute("title");
-
-    arr = await [Number(result1), Number(result2), Number(result3), Number(result4)];
     return await arr;
   };
 
-  public async getTheMaterialValueOfPriceConversionWasteUnitCost(index: number): Promise<any[]> {
-    let arr: number[] = await [];
-    const result1 = await this.rateTextInput.get(index).getAttribute("title");
-    const result2 = await this.conversionTextInput.get(index).getAttribute("title");
-    const result3 = await this.unitCostInput.get(index).getAttribute("title");
-    const result4 = await this.grandUnitCostInput.get(index).getAttribute("title");
+  public async getConversion(index: number): Promise<string> {
+    try {
 
-    arr = await [Number(result1), Number(result2), Number(result3), Number(result4)];
-    return await arr;
+      let result = await this.conversionTextInput.get(index).isDisplayed();
+
+      if (result === true) {
+        return await this.conversionTextInput.get(index).getAttribute("title");
+      }
+
+      else {
+        return await "";
+      }
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
-  public async getThesubcontractorValueOfProductivityUnitCostGrandUnitCost(index: number): Promise<any[]> {
-    let arr: number[] = await [];
-    const result1 = await this.conversionTextInput.get(index).getAttribute("title");
-    const result2 = await this.unitCostInput.get(index).getAttribute("title");
-    const result3 = await this.grandUnitCostInput.get(index).getAttribute("title");
+  public async getUnitCost(index: number): Promise<string> {
+    try {
 
-    arr = await [Number(result1), Number(result2), Number(result3)];
-    return await arr;
+      let result = await this.unitCostTextInput.get(index).isDisplayed();
+
+      if (result === true) {
+        return await this.unitCostTextInput.get(index).getAttribute("title");
+      }
+
+      else {
+        return await "";
+      }
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
-  // public async calculateMaterialUnitCostForGivenRateConversionAndWaste(indexRate: number, indexConversion: number, indexWaste: number, price: number, converstion: number, waste: number) {
-  //   await this.rateTextInput.get(indexRate).sendKeys(price);
-  //   await this.conversionTextInput.get(indexConversion).sendKeys(converstion, protractor.Key.ENTER);
-  //   await this.materialWaste.get(indexWaste).sendKeys(waste);
-  //   const materialUnitCost = price * converstion * (1 + waste / 100);
-  //   console.log(materialUnitCost + "Valuessssss");
-  //   return materialUnitCost;
-  // };
+  public async getRate(index: number): Promise<string> {
+    try {
 
-  // public async calculateMaterialProductivityForGivenUnitCostRateAndWaste(conversion: number, waste: number, unitCost: number) {
-  //   await this.materialConversion.sendKeys(conversion);
-  //   await this.materialWaste.sendKeys(waste);
-  //   await this.materialUnitCost.sendKeys(unitCost, protractor.Key.ENTER);
-  //   const materialProductivity = 
-  //   console.log(materialProductivity);
-  //   return materialProductivity;
-  // };
+      let result = await this.rateTextInput.get(index).isDisplayed();
 
-  public async getMaterialUnitCost(): Promise<any> {
-    return ItemsPageGlobals.materialUnitCost = await this.materialUnitCost.first().getAttribute("title");
+      if (result === true) {
+        return await this.rateTextInput.get(index).getAttribute("title");
+      }
+
+      else {
+        return await "";
+      }
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
-  public async getSubcontractorFieldLabelTexts(): Promise<any> {
-    ItemsPageGlobals.subcontractorFieldLabelTexts = await new Array();
-    await this.costTabSubcontractorFieldLabels.each(async (subcontractorFieldLabel) => {
-      await browser.actions().mouseMove(subcontractorFieldLabel).perform();
-      const subcontractorFields = await subcontractorFieldLabel.getText();
-      await ItemsPageGlobals.subcontractorFieldLabelTexts.push(subcontractorFields);
-    });
-    return ItemsPageGlobals.subcontractorFieldLabelTexts;
+  public async getGrandUnitCost(index: number): Promise<string> {
+    try {
+
+      let result = await this.grandUnitCostInput.get(index).isDisplayed();
+
+      if (result === true) {
+        return await this.grandUnitCostInput.get(index).getAttribute("title");
+      }
+
+      else {
+        return await "";
+      }
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
-  public async enterSubcontractorConversion(conversion: number): Promise<any> {
-    await this.subcontractorConversion.sendKeys(conversion, protractor.Key.ENTER);
+  public async getVariousCostComponentsOfACostCategory(index: number): Promise<number[]> {
+    await browser.sleep(2000);
+    let arr = await [];
+    const resultantArr = await [];
+    const result1 = await this.getConversion(index);
+    const result2 = await this.getRate(index);
+    const result3 = await this.getUnitCost(index);
+    const result4 = await this.getGrandUnitCost(index);
+    arr = await [result1, result2, result3, result4];
+    
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] !== "") {
+        await resultantArr.push(Number(arr[i]));
+      }
+    }
+    return await resultantArr;
   };
-
-  public async getSubcontractorProductivity(): Promise<any> {
-    return ItemsPageGlobals.subcontractorProductivity = await this.subcontractorConversion.getAttribute("title");
-  };
-
-  public async calculateSubcontractorProductivityForGivenUnitCost(unitCost: number) {
-    await this.subcontractorUnitCost.sendKeys(unitCost, protractor.Key.ENTER);
-    const subcontractorProductivity = unitCost;
-    return subcontractorProductivity;
-  };
-
-
-  public async getSubcontractorUnitCost(): Promise<any> {
-    return ItemsPageGlobals.subcontractorUnitCost = await this.subcontractorUnitCost.first().getAttribute("title");
-  };
-
-  public async addAllCostCategoryUnitCosts(): Promise<any> {
-    await this.getLaborUnitCost();
-    await this.getEquipmentUnitCost();
-    await this.getMaterialUnitCost();
-    await this.getSubcontractorUnitCost();
-    const grandUnitCost = ItemsPageGlobals.laborUnitCost + ItemsPageGlobals.equipmentUnitCost + ItemsPageGlobals.materialUnitCost + ItemsPageGlobals.subcontractorUnitCost;
-    return grandUnitCost;
-  };
-
-  public async getGrandUnitCost(): Promise<any> {
-    return ItemsPageGlobals.grandUnitCost = await this.grandUnitCost.getAttribute("title");
-  };
-
-  // verifyNewccChipCannotBeAddedWhenThereIsErrorMessageInChipTextField(): void {
-  //   common.borderBottomRed(this.borderBottomCCChip);
-  //   common.retrieveStringAndCompareItWithExpected(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
-  //   browser.driver.switchTo().activeElement().clear();
-  //   this.retrieveCostCenterChipCountAfterAdditionDeletion().then(() => {
-  //     expect(this.costCenterChips.count()).toEqual(MyGlobals.costCenterChipCountAfterAdditionDeletion);
-  //   })
-  // }
 
   public async addCostCenterFromSettingsPanel() {
     await this.clickGearIcon();
@@ -1055,7 +911,6 @@ export class ItemsPage {
     await browser.driver.switchTo().activeElement().sendKeys(jsonItems.inputText.costCenter1, protractor.Key.ENTER);
     await browser.sleep(2000);
     await this.clickCostCenterFieldLabelText();
-    // await this.clickConfirmationModalOkRemoveButton();
   };
 
   public async addMultipleCostCenterChipsToACostLibrary(noOfCCesToBeAdded: number) {
@@ -1103,10 +958,9 @@ export class ItemsPage {
     await this.costTypeTab.click();
   };
 
-  async getItemRowCount(): Promise<number> {
+  public async getItemRowCount(): Promise<number> {
     return await this.itemRow.count();
-  }
-
+  };
 
   public async clearTheItemCodeField(indexNumber: number) {
     await this.clickItemCodeField(indexNumber);
@@ -1193,7 +1047,6 @@ export class ItemsPage {
     await this.costCategoryDropdownListItem.each(async (item) => {
       await browser.actions().mouseMove(item).perform();
       const costCategory = await item.getText();
-      // await costCategory.split(',');
       await item.click();
       await browser.sleep(4000);
       await ItemsPageGlobals.costCategoryDropdownListItems.push(costCategory);
@@ -1201,7 +1054,25 @@ export class ItemsPage {
     return ItemsPageGlobals.costCategoryDropdownListItems;
   };
 
-  public async assignUnassignCostCategoryToAnItem(indexNumber: number): Promise<any> {
+  public async selectAllCostCategoriesFromCostCategoryDropdownReverse() {
+    await this.getCostCategoryDropdownListItemTexts();
+    for (let i = 0; i <= ItemsPageGlobals.costCategoryDropdownListItems.length; i++) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN);
+    }
+    for (let i = 0; i <= ItemsPageGlobals.costCategoryDropdownListItems.length; i++) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER, protractor.Key.ARROW_UP);
+    }
+  }
+
+  public async unAssignAllCostCategories() {
+    await this.costCategoryDropdownListItem.each(async (item) => {
+      await browser.actions().mouseMove(item).perform();
+      await item.click();
+      await browser.sleep(4000);
+    });
+  };
+
+  public async assignUnassignCostCategoryToAnItem(indexNumber: number) {
     await browser.sleep(2000);
     await this.clickCostCategoryCombobox(indexNumber);
     await browser.actions().mouseMove(this.costCategoryDropdownListItem.last()).perform();
@@ -1209,7 +1080,7 @@ export class ItemsPage {
     await this.clickItemCodeField(indexNumber);
   };
 
-  public async getCostCategoryDropdownListItemTexts(): Promise<any> {
+  public async getCostCategoryDropdownListItemTexts(): Promise<string[]> {
     ItemsPageGlobals.costCategoryDropdownListItems = await new Array();
     await this.costCategoryDropdownListItem.each(async (item) => {
       await browser.actions().mouseMove(item).perform();
@@ -1219,7 +1090,7 @@ export class ItemsPage {
     return await ItemsPageGlobals.costCategoryDropdownListItems;
   };
 
-  public async getUnitsDropdownListItemTexts(): Promise<any> {
+  public async getUnitsDropdownListItemTexts(): Promise<string[]> {
     ItemsPageGlobals.unitsDropdownListItems = await new Array();
     await this.unitsComboboxListItems.each(async (item) => {
       await browser.actions().mouseMove(item).perform();
@@ -1229,14 +1100,14 @@ export class ItemsPage {
     return ItemsPageGlobals.unitsDropdownListItems.sort();
   };
 
-  public async getCostsTabFieldLabelTexts(): Promise<any> {
-    ItemsPageGlobals.costsTabFieldLabelTexts = await new Array();
+  public async getCostCategoryLabelTexts(): Promise<any> {
+    const arr = await [];
     await this.costTypeTabLabel.each(async (fieldLabel) => {
       await browser.actions().mouseMove(fieldLabel).perform();
       const costCategory = await fieldLabel.getText();
-      await ItemsPageGlobals.costsTabFieldLabelTexts.push(costCategory);
+      await arr.push(costCategory);
     });
-    return ItemsPageGlobals.costsTabFieldLabelTexts;
+    return await arr;
   };
 
   public async getListOfItemCodes(): Promise<string[]> {
@@ -2012,15 +1883,15 @@ export class ItemsPage {
     await browser.sleep(3000);
   };
 
-  public async getunableToDisableMultiPricingTitle(): Promise<string> {
+  public async getUnableToDisableMultiPricingTitle(): Promise<string> {
     return await this.unableToDisableMultiPricingTitle.getText();
   };
 
-  public async getunableToDisableMultiPricingDescription(indexNumber: number): Promise<string> {
+  public async getuUnableToDisableMultiPricingDescription(indexNumber: number): Promise<string> {
     return await this.unableToDisableMultiPricingDescription.get(indexNumber).getText();
   };
 
-  public async clickunableToDisableMultiPricingOkButton() {
+  public async clickUnableToDisableMultiPricingOkButton() {
     await this.unableToDisableMultiPricingOkButton.click();
     await browser.sleep(2000);
   };
@@ -2070,7 +1941,7 @@ export class ItemsPage {
   };
 
   public async getSettingsPanelCostCenterErrorString(): Promise<string> {
-    return await this.SettingsPanelcostCenterError.getText();
+    return await this.costCenterErrorGearPanel.getText();
   };
 
   public async getCostCenterErrorString(): Promise<string> {

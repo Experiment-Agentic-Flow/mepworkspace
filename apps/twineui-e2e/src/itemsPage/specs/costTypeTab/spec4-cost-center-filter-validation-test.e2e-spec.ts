@@ -40,33 +40,28 @@ describe("cost center filter validation", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Verify the cost type tab has information about cost category", async () => {
-    await itemsPage.getCostCenterText(0);
-    await itemsPage.getCostsTabFieldLabelTexts(); 
-    expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
-  });
-
-  it("Test02 - Verify whether user is able to deselect a cost center chip", async () => {
+  it("Test01 - Verify whether user is able to deselect a cost center chip", async () => {
     await itemsPage.clickCostCenterChip(0);
-    expect(await itemsPage.verifyCostCenterChipIsInDeSelectedState(0)).toBe(true);
+    expect(await itemsPage.isCostCenterChipDeselected(0)).toBe(true);
   });
 
-  it("Test03 - When the user turns a cost center filter off the respective cost center should disappear from the cost type Tab", async () => {
+  it("Test02 - When the user turns a cost center filter off the respective cost center should disappear from the cost type Tab", async () => {
       expect(await itemsPage.isNoCostFieldsDisplayed(0)).toBe(true);
   });
 
-  it("Test04 - De-selecting a cost center chip should not remove the respective cost center chip from the settings panel", async () => {
+  it("Test03 - De-selecting a cost center chip should not remove the respective cost center chip from the settings panel", async () => {
     await itemsPage.getCostCenterText(0);
     await itemsPage.clickGearIcon();
     expect(await itemsPage.getCostCenterChipTextGearPanel(0)).toBe(ItemsPageGlobals.costCenterName);
   });
 
-  it("Test05 - Selecting back a de-selected cost center chip should change the respective chip to display its selected state", async () => {
+  it("Test04 - Selecting back a de-selected cost center chip should change the respective chip to display its selected state", async () => {
     await itemsPage.clickCostCenterChip(0);
-    expect(await itemsPage.verifyCostCenterChipIsInSelectedState(0)).toBe(true);
+    expect(await itemsPage.isACostCenterChipSelected(0)).toBe(true);
   });
 
-  it("Test06 - Selecting back a de-selected cost center chip should populate the previous value in the unit cost", async () => {
-    expect(await itemsPage.getTheLaborValueOfProductivityRateUnitCostGrandUnitCost(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
+  it("Test05 - Selecting back a de-selected cost center chip should populate the previous valid entries in each of the cost field components", async () => {
+    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
   });
+  
 });
