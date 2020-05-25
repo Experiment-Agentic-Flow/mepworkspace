@@ -1,11 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { ItemsPage } from "../../pages/items-page.page";
-import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { CreateNewLibraryUtil } from "../../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { generateRandomDecimalValue, generateUniqueName } from "../../../common/utils/name-helper.util";
 import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
+import { browser } from "protractor";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
@@ -13,6 +14,11 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
+const jsonItems = require('../../../itemsPage/testData/data.json');
+
+let materialConversion: number = Number(generateUniqueName(1, "numeric"));
+let materialRate: number = Number(generateUniqueName(1, "numeric"));
+let materialUnitCost: number;
 
 describe("cost type tab material field validations", () => {
 
@@ -23,41 +29,38 @@ describe("cost type tab material field validations", () => {
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
+    await itemsPage.assignUnassignACostCategory(0,1);
+    await itemsPage.enterConversion(0, materialConversion);
+    await itemsPage.enterRate(0, materialRate);
   });
 
   afterAll(async () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Verify whether user is able to select Material from the cost category dropdown", async () => {
-    await itemsPage.assignUnassignACostCategory(0,2);
-    await itemsPage.getCostsTabFieldLabelTexts();
-    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
+  it("Test01 - Verify the fields of Material in cost tab", async () => {
+    expect(await itemsPage.getMaterialFieldLabelTexts()).toEqual(jsonItems.costTypeTab.materialField);
   });
 
-  it("Test02 - Verify the fields of material in cost tab", async () => {
-    expect(await itemsPage.getMaterialFieldLabelTexts()).toEqual(ItemsPageGlobals.materialFieldLabelTexts);
+  it("Test02 - Verify the calculation of unit cost for Material", async () => {
+    materialUnitCost = await Number(materialConversion * materialRate);
+    expect(await itemsPage.getTheMaterialValueOfPriceConversionWasteUnitCost(0)).toEqual([materialRate,materialConversion,materialUnitCost,materialUnitCost]);
+
   });
 
-  it("Test03 - Verify the calculation of unit cost for material", async () => {
-    expect(await itemsPage.calculateMaterialUnitCostForGivenRateConversionAndWaste(3, 7, 2)).toEqual(itemsPage.getMaterialUnitCost());
-  });
-
-  it("Test04 - Make sure that the grand unit cost is updated - Case 1", async () => {
+  it("Test03 - Make sure that the grand unit cost is updated - Case 1", async () => {
     expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getMaterialUnitCost());
   });
 
-  it("Test05 - Verify the change in unit cost when the user edits a field", async () => {
-    expect(await itemsPage.calculateMaterialUnitCostForGivenRateConversionAndWaste(2, 5, 2)).toEqual(itemsPage.getMaterialUnitCost());
+  it("Test04 - Verify the change in unit cost when the user edits a field", async () => {
+    materialConversion = await Number(generateUniqueName(1, "numeric"));
+    materialUnitCost = await Number(materialConversion * materialRate);
+    await itemsPage.enterConversion(0, materialConversion);
+    expect(await itemsPage.getTheMaterialValueOfPriceConversionWasteUnitCost(0)).toEqual([materialRate,materialConversion,materialUnitCost,materialUnitCost]);
   });
 
-  it("Test06 - Make sure that the grand unit cost is updated - Case 2", async () => {
+  it("Test05 - Make sure that the grand unit cost is updated - Case 2", async () => {
     expect(await itemsPage.getGrandUnitCost()).toEqual(itemsPage.getMaterialUnitCost());
   });
-
-
-  // it("Test06 - Calculate productivity for a given unit cost, rate and waste", async () => {
-  //   expect(await itemsPage.calculateMaterialProductivityForGivenUnitCostRateAndWaste(1,2,3)).toEqual(itemsPage.getEquipmentProductivity());
-  // });
 
 });
