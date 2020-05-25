@@ -122,8 +122,8 @@ export class ItemsPage {
   addCostCenter = element(by.id("panelCostCentersAddButton"));
   expandCollapseCCContainer = element(by.id("panelCostCenters-expando-expandoRowButton"));
   costCenterEditBar = element(by.id("center-editorBar"));
+  costCenterError = element(by.id("center-editorError"));
   costCenterEditBarTextInput = element(by.id("center-editor"));
-  SettingsPanelcostCenterError = element(by.id("center-editorError"));
 
 
   public async getBreadCrumbCLNameText(): Promise<string> {
@@ -166,7 +166,7 @@ export class ItemsPage {
         await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
         await browser.sleep(1000);
         await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
-        await browser.sleep(2000);
+        await browser.sleep(1000);
       }
 
     } catch (error) {
@@ -1177,7 +1177,7 @@ export class ItemsPage {
     return ItemsPageGlobals.wbsTabFieldLabeltexts;
   };
 
-  public async addItem(indexNumber: number, itemCode: string = generateUniqueName(4)) {
+  public async addItem(indexNumber: number, itemCode: string = generateUniqueName(4, "numeric")) {
     await this.clickAddItemButton();
     await browserWaitUntilVisibilityOf(this.newItemCodeInputText, ItemsPage.timeout);
     await this.enterNewItemCode(itemCode);
