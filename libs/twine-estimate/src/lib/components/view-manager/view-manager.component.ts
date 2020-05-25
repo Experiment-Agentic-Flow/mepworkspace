@@ -98,6 +98,11 @@ export class ViewManagerComponent extends BaseDropdown {
     this.initSubMenuItems();
   }
 
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
   private initSubMenuItems() {
     this.subMenuItems.clear();
 
@@ -206,28 +211,10 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  // TODO: Revisit these 3
-  onKeyUp(event: KeyboardEvent) {
-    /*if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
-      // This will flicker the blue line. Still need the line?
-      this.focused = true;
-      if (this.focused) {
-        let element = document.getElementById(this.id);
-
-        if (element) { element.focus(); }
-      }
-      return;
-    }*/
-  }
-
-  onKeyDown(event: KeyboardEvent){}
-
   onKeyUpItem(event: KeyboardEvent, item: BsBaseItem) {
-    if (event.keyCode === Key.Up){
-      let innerElement= document.getElementById('system-views');
-        if(innerElement) { innerElement.focus();}
-    } else {
-      super.onKeyUp(event, item);
+    if (event.keyCode == Key.Space) {
+      this.itemClicked(item);
+      $(`#${this.id}List`).dropdown('toggle');
     }
   }
 
@@ -303,7 +290,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
   private updateVisibleSubItems() {
     if (this.subMenuItems.length > 0) {
-      // TODO: In future, logic for other types like project
+      // TODO: In future, logic to show sub-items based on user's role, estimate's project and project permissions
       this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
       this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;

@@ -29,13 +29,13 @@ describe(ViewManagerComponent.name, () => {
     })
     .overrideModule(MatIconModule, {
       remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
+        declarations: [MatIcon],
+        exports: [MatIcon]
       },
       add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
+        declarations: [MockMatIconComponent],
+        exports: [MockMatIconComponent]
+      }
     })
     .compileComponents();
   }));
