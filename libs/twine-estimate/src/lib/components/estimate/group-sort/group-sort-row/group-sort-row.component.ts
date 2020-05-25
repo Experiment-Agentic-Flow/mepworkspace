@@ -74,12 +74,36 @@ export class GroupSortRowComponent implements OnInit {
     this.fieldData = sortInfoManager.displayCategories;
     console.log(this.fieldData);
     sortInfoManager.displayCategories.forEach(item => {
+      let disabled = false;      
+
       let members = [];
       if (item.categoryName == "") {
-        item.members.forEach(item => { this.sortData.push(new SortData(item.fieldDisplayName, item.iconName, undefined, item.memberNameProperty, item.memberKeyProperty)) });
-      }
+       
+        item.members.forEach(itemData => { 
+          disabled=false;
+          if(this.allSortRow)
+          {
+             var data =  this.allSortRow.filter(x=>x.viewSortInfo.fieldDisplayName == itemData.fieldDisplayName);
+             if(data && data.length >0)
+             {
+                disabled=true;
+             }
+            }
+          this.sortData.push(new SortData(itemData.fieldDisplayName, itemData.iconName, undefined, itemData.memberNameProperty, itemData.memberKeyProperty,disabled));
+         });
+      
+    }
       else {
-        item.members.forEach(item => { members.push({ name: item.fieldDisplayName, id: Guid.create().toString() }) });
+        item.members.forEach(itemData => {
+          disabled=false;
+          var data =  this.allSortRow.filter(x=>x.viewSortInfo.fieldDisplayName == itemData.fieldDisplayName);
+          if(data && data.length >0)
+          {
+             disabled=true;
+          }
+           members.push({ name: itemData.fieldDisplayName, id: Guid.create().toString(),disabled:disabled });
+          
+          });  
         this.sortData.push(new SortData(item.categoryName, item.iconName, members, item.memberNameProperty, item.memberKeyProperty))
       }
     });
@@ -133,7 +157,6 @@ export class GroupSortRowComponent implements OnInit {
       event.preventDefault();
     }
   }
-
 
   get isDisabled(): boolean {
     if (this.sortRowInfo.isNewSortRow) {
@@ -213,13 +236,17 @@ export class GroupSortRowComponent implements OnInit {
 export class SortData {
   public name: string;
   public id: string;
+  public disabled :boolean;
   constructor(public categoryName: string,
     public iconName: string,
     public members?: any[],
     public memberNameProperty?: string,
-    public memberKeyProperty?: string) {
+    public memberKeyProperty?: string,
+    isDisabled :boolean = false
+    ) {
     this.id = Guid.create().toString();
     this.name = categoryName;
+      this.disabled = isDisabled;
 
   }
 }

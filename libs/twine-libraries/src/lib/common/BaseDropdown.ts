@@ -90,18 +90,19 @@ export class HierarchicalItem extends BsBaseItem {
 
       if (textPath && keyPath) {
         // Object must have textPath and keyPath
-        itemsSource.forEach(item => items.push(HierarchicalItem.createHierarchichalItem(itemCreator, item[textPath], item[keyPath], parentId, item[hierarchy], hierarchyTextPath, hierarchyKeyPath, item.iconName)));
+        itemsSource.forEach(item => items.push(HierarchicalItem.createHierarchichalItem(itemCreator, item[textPath], item[keyPath], parentId, item[hierarchy], hierarchyTextPath, hierarchyKeyPath, item.iconName, item.disabled!=null?item.disabled:false)));
       }
     }
 
     return items;
   }
 
-  private static createHierarchichalItem(creator: (text: string) => HierarchicalItem, text: string, key: string, parentId: string, hierarchy: any, hierarchyTextPath: string, hierarchyKeyPath: string, icon:string): HierarchicalItem {
+  private static createHierarchichalItem(creator: (text: string,disabled :boolean) => HierarchicalItem, text: string, key: string, parentId: string, hierarchy: any, hierarchyTextPath: string, hierarchyKeyPath: string, icon:string,disabled:boolean=false): HierarchicalItem {
     // let is just shorter than const:)
-    let bbi = creator(text);
+    let bbi = creator(text,disabled);
     bbi.key = parentId ? `${parentId}@${key}` : key;
     bbi.icon= icon;
+    bbi.disabled = disabled;
     bbi.childList = hierarchy ? HierarchicalItem.sourceToHierachichalItems(hierarchy, (text: string) => new HierarchicalItem(text), hierarchyTextPath, hierarchyKeyPath, bbi.key) : undefined;
     //console.log(`createItem: ${text}`);
     return bbi;

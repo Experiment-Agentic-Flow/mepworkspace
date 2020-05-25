@@ -3,7 +3,7 @@
 }
 
 .bs-combo-border {
-  border: 1px solid #EAEAEF;
+  border: 1px solid #eaeaef;
   cursor: pointer;
   background-color: white;
   position: relative;
@@ -21,20 +21,19 @@
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #F9F9FB;
+  background-color: #f9f9fb;
   width: 8px;
   height: 8px;
   border-width: 0px;
 }
 
-  ::-webkit-scrollbar-track:hover {
-      background-color: #eee;
-  }
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
 
 ::-webkit-scrollbar-thumb {
   background-color: #7b7a86;
   border-radius: 4px;
-  
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -74,7 +73,7 @@
 
 .placeholder-text {
   font-style: italic;
-  color: #9D9DA6;
+  color: #9d9da6;
   padding-left: 6px;
 }
 
@@ -91,11 +90,11 @@
   /* min-width: 150px; */
 }
 
-.iconPadding{
+.iconPadding {
   padding-right: 7px;
 }
 
-.dropdown-submenu{
+.dropdown-submenu {
   border: none;
   margin-top: 3px;
   border-radius: 2px;
@@ -103,15 +102,21 @@
   padding: 0;
 }
 
-.dropdown-menuheight{
+.dropdown-menuheight {
   min-height: 37px;
   height: auto !important;
   padding: 2px;
   margin-top: 8px;
 }
 
-.dropdown-selectedTick{
+.dropdown-selectedTick {
   height: 20px;
   width: 25px;
   margin-left: 15px;
+}
+.field-disabled {
+  pointer-events: none;
+  color: gray;
+  cursor: default;
+  opacity: 0.6;
 }
