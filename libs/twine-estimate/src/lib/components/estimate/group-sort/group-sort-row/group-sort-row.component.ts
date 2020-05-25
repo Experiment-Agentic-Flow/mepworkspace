@@ -103,6 +103,7 @@ export class GroupSortRowComponent implements OnInit {
         if (selectedField.key.indexOf('@') > -1) {
           let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
           selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
+          this.selectedField = selectedFieldData.fieldDisplayName;
         }
         else {
           selectedFieldData = this.fieldData.find(x => x.categoryName == "").members.find(x => x.fieldDisplayName = selectedField.text)
@@ -199,10 +200,10 @@ export class GroupSortRowComponent implements OnInit {
       let fieldName = selectedFieldData.fieldName.split(".", 2).join(".");
       let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), selectedFieldData.dataType, "{{" + fieldName + ".code}} - {{" + fieldName + ".name}}", "Unassigned", fieldName)
       console.log(groupHeadDescriptionName);
-      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, GroupMode.HeadTotals, groupHeadDescriptionName, null, null, null);
+      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, groupHeadDescriptionName, null, null, null);
     }
     else {
-      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, GroupMode.HeadTotals, null, null, null, null);
+      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, null, null, null, null);
     }
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
   //  this.selectedViewSortInfo.emit(this.sortRowInfo);
