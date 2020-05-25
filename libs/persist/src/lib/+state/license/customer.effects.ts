@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { map, switchMap, mergeMap } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 
 import {
   LoadCustomer,
@@ -13,10 +13,7 @@ import {
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
-import { LogsFacade } from '@hcworkspace/logger';
-import { throwError, Observable } from 'rxjs';
-import { CustomerState} from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '@hcworkspace/application-settings';
+import { CustomerState } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class CustomerEffects {
@@ -42,10 +39,9 @@ export class CustomerEffects {
     map((action: CustomerSelected) => action.payload),
     switchMap(payload =>
       this.restlicenseService.addCustomerClaim(payload.accountId, payload.sku).pipe(
-        mergeMap((data) => [
-          new CustomerClaimAdded(),
-          this.appsettingsStateService.clearCompanySettings(payload.accountId)
-        ])
+        map(data => {
+          return new CustomerClaimAdded();
+        })
       )
     )
   );
@@ -63,16 +59,9 @@ export class CustomerEffects {
     )
   );
 
-  private handleError(operation, error): Observable<any> {
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-    return throwError(error);
-  }
-
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CustomerState>,
-    private restlicenseService: RestLicenseService,
-    private appsettingsStateService: StateService,
-    private logsFacade: LogsFacade
+    private restlicenseService: RestLicenseService
   ) {}
 }
