@@ -77,15 +77,6 @@ describe(ViewManagerComponent.name, () => {
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.viewSections[1].isExpanded).toBeFalsy();
   });
-  
-  it('Should expend the inner view drop down on down arrow', () => {
-    testNgOnChange();
-
-    let element = getSectionTitle();
-    component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    expect(element.focus).toBeTruthy();
-  })
 
   it('Should shift focus on key up and down',() => {
     testNgOnChange();

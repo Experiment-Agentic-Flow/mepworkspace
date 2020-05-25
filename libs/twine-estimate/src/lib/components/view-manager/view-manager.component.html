@@ -57,7 +57,7 @@
           </div>
 
           <!-- height and padding overwrite dropdown-item's -->
-          <div (click)="restrictDropDownClose($event)" tabindex="0" class="dropdown-item" style="height: 37px; padding: 0" (focus)="focusSearch()">
+          <div (click)="restrictDropDownClose($event)" tabindex="0" class="dropdown-item" style="height: 37px; padding: 0">
             <search [id]="'search'" #search [placeholder]="t('search')" [maxLength]="consts.name.maxLength"
               [iconFontSize]="'24px'" [iconColor]="'#7B7A86'" [rightIconColor]="'#AEAEB6'" [style]="searchStyle"
               (searching)="onSearching($event)" (searchCleared)="onSearchCleared()">
