@@ -1,5 +1,6 @@
 import { SimpleChange } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing"
 import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../../../../twine-libraries/src/test/TestHelper"
@@ -12,6 +13,7 @@ import { ViewManagerComponent } from './view-manager.component';
 import { MoreKeys } from '@hcworkspace/twine-libraries';
 import { EstimateView } from "../../models/estimate-model";
 import { ViewOperationData } from "../../models/estimate-model";
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
@@ -19,7 +21,7 @@ describe(ViewManagerComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, TranslocoLocaleModule.init(), TranslocoTestingModule],
+      imports: [FormsModule, RouterTestingModule, MatIconModule, TranslocoLocaleModule.init(), TranslocoTestingModule, TwineCommonModule],
       declarations: [ ViewManagerComponent ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
@@ -161,6 +163,30 @@ describe(ViewManagerComponent.name, () => {
     vod.newView = new EstimateView(ViewInfoType.User, 'Her Takeoff', '1');
     component.viewManaged = vod;
     expect(component.viewSections.length).toBe(2);
+  });
+
+  it('search', () => {
+    testNgOnChange([new EstimateView(ViewInfoType.User, 'My Labor', '1')]);
+    expect(component.searching).toBeFalsy();
+
+    component.onSearching('a');
+    fixture.detectChanges();
+
+    expect(component.searching).toBeTruthy();
+    expect(component.visibleItems.length).toBe(3);
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(['search-result']);
+    helper.cantHaveIds(['takeoff-list', 'TrimbleSupplied-view', 'User-view']);
+
+    component.onSearching('ab');
+    fixture.detectChanges();
+    expect(component.visibleItems.length).toBe(1);
+
+    component.onSearchCleared();
+    fixture.detectChanges();
+    expect(component.searching).toBeFalsy();
+    expect(component.visibleItems.length).toBe(3);
   });
 
   function testNgOnChange(extraItems?: any[]) {
