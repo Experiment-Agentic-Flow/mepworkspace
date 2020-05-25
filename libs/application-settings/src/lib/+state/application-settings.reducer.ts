@@ -34,7 +34,6 @@ export function applicationSettingsReducer(
     }
 
     case AppSettingsActionTypes.LoadCompanySettings: {
-      debugger;
       state = {
         ...state,
         isCompanySettingsPending: true,
