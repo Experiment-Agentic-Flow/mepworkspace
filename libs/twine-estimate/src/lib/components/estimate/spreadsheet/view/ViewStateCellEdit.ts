@@ -132,7 +132,7 @@ export class ViewStateCellEdit {
         if (column == undefined)
             return true;
 
-        if (column.readOnly || column.locked || column.nonEditable || column.dataEntryMode == DataEntryMode.None)
+        if (column.readOnly || column.locked || column.nonEditable || column.dataEntryMode != DataEntryMode.TextInput)
             return true;
         
         // if (element) {
