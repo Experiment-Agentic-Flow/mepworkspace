@@ -419,6 +419,7 @@
     "select": "Wählen...",
     "search": "Suchen",
     "delete": "Löschen",
+    "deleteTakeoff": "[Item löschen]",
     "grid": {
       "picklist": "Auswahlliste",
       "itemDescription": "Artikelbezeichnung",
