@@ -75,7 +75,9 @@ describe('SendQuoteComponent', () => {
       attachments: [],
       id: "",
       estimateId: "",
-      dueDate: null
+      dueDate: null,
+      estimate: null,
+      drawings: []
     };
 
     fixture = TestBed.createComponent(SendQuoteComponent);
