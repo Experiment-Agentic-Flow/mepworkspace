@@ -21,7 +21,11 @@ import {
   ApplyPricingUpdate,
   ApplyPricingUpdateError,
   ApplyPricingUpdateSuccess,
-  SaveAndRefreshPage
+  SaveAndRefreshPage,
+  RequestVendorQuote,
+  RequestVendorQuoteSent,
+  RequestVendorQuoteError,
+  SummarySaved
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -52,15 +56,20 @@ describe('SummaryEffects', () => {
         productSku: 'sku'
     },
     customer: {
-        accountId: '123',
-        accountName: 'accname',
-        sku: 'sku'
+      customer: {
+          accountId: '123',
+          accountName: 'accname',
+          sku: 'sku'
+      }
     },
     summary: {
       summary: {
         id: "summary-id",
         pricedItems: []
       }
+    },
+    estimates: {
+      estimateList: [<any>{}]
     }
 }
 
@@ -68,11 +77,13 @@ describe('SummaryEffects', () => {
 
     const summaryService: SummaryService = <any>{
       getSummary() { return of() },
-      putSummary() { return of() }
+      putSummary() { return of() },
+      postVendorQuote() { return of() }
     };
 
     const toastServiceStub = <any>{
-      error(message: string) { }
+      error(message: string) { },
+      success() {}
     }
 
     TestBed.configureTestingModule({
@@ -147,17 +158,38 @@ describe('SummaryEffects', () => {
   });
 
   describe('saveSummary$', () => {
-    it('should call putSummary with summary from state', () => {
+    it('should call putSummary with summary from state and return SummarySaved action when the service returns values', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
 
-      summaryService.putSummary = jasmine.createSpy('putSummary');
+      summaryService.putSummary = jasmine.createSpy('putSummary').and.returnValue(of(<any>{}));
 
       actions$ = hot('-a-|', { a: new SaveSummary() });
-      subject.saveSummary$.subscribe();
+
+      let result: any[] = [];
+      subject.saveSummary$.subscribe(res => result.push(res));
       getTestScheduler().flush();
 
       expect(summaryService.putSummary).toHaveBeenCalledWith(jasmine.any(TakeoffSummaryModel));
+      expect(result.length).toEqual(1);
+      expect(result[0]).toEqual(new SummarySaved(<any>{}));
+    });
+
+    it('should call putSummary with summary from state and return undefined when the service does not return values', () => {
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+
+      summaryService.putSummary = jasmine.createSpy('putSummary').and.returnValue(of(undefined));
+
+      actions$ = hot('-a-|', { a: new SaveSummary() });
+
+      let result: any[] = [];
+      subject.saveSummary$.subscribe(res => result.push(res));
+      getTestScheduler().flush();
+
+      expect(summaryService.putSummary).toHaveBeenCalledWith(jasmine.any(TakeoffSummaryModel));
+      expect(result.length).toEqual(1);
+      expect(result[0]).toEqual(undefined);
     });
 
     it('should handle errors by returning a SummarySaveError action and notify the user', () => {
@@ -247,6 +279,53 @@ describe('SummaryEffects', () => {
       );
 
       expect(logsFacade.saveLog).toHaveBeenCalled();
+    });
+  });
+
+  describe('vendorQuoteRequest$', () => {
+    it('should call postVendorQuote on RequestVendorQuote and return RequestVendorQuoteSent action when the service returns values', () => {
+      actions$ = hot('a', { a: new RequestVendorQuote(<any>{}) });
+
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+
+      const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(<any>{}));
+
+      let result: any[] = [];
+      subject.vendorQuoteRequest$.subscribe(res => result.push(res));
+      getTestScheduler().flush();
+
+      expect(result.length).toEqual(1);
+      expect(result[0]).toEqual(new RequestVendorQuoteSent(<any>{}));
+      expect(requestQuoteSpy).toHaveBeenCalled();
+    });
+
+    it('should call postVendorQuote on RequestVendorQuote and return undefined data when the service does not return values', () => {
+      actions$ = hot('a', { a: new RequestVendorQuote(<any>{}) });
+
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+
+      const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(undefined));
+
+      let result: any[] = [];
+      subject.vendorQuoteRequest$.subscribe(res => result.push(res));
+      getTestScheduler().flush();
+
+      expect(result.length).toEqual(1);
+      expect(result[0]).toBeUndefined();
+      expect(requestQuoteSpy).toHaveBeenCalled();
+    });
+
+    it('should handle errors by returning a RequestVendorQuoteError action and notify the user on RequestVendorQuote', () => {
+      actions$ = hot('a', { a: new RequestVendorQuote(<any>{}) });
+
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+
+      spyOn(summaryService, 'postVendorQuote').and.returnValue(cold('#', {}, 'error!'));
+
+      expect(subject.vendorQuoteRequest$).toBeObservable(hot('a', { a: new RequestVendorQuoteError('error!') }));
     });
   });
 });

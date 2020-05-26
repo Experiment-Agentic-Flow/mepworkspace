@@ -82,7 +82,8 @@ export class SummaryEffects {
       action.payload.tenantName = state.customer.customer.accountName;
       action.payload.estimateId = selectedEstimate.estimateid;
       action.payload.dueDate = selectedEstimate.dueDate;
-      return this.summaryService.postVendorQuote(action.payload).pipe(
+      const region = selectedEstimate.region;
+      return this.summaryService.postVendorQuote(action.payload, region).pipe(
         map(data => {
           if (data) {
             this.toastService.success('Quote request sent.', "summary-toast-success");
