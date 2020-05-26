@@ -160,7 +160,6 @@ describe('EstimateComponent', () => {
         TwineCommonModule,
         TranslocoModule,
         StoreModule.forRoot({}),
-        TwineCommonModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
       ],
