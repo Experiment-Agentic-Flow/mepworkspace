@@ -4,7 +4,6 @@ import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { Observable, throwError } from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
-
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { StateService } from '../application-services/state.service';

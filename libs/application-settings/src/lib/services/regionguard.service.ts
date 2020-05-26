@@ -1,24 +1,26 @@
-import { switchMap } from 'rxjs/operators';
+import { switchMap, tap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { Observable, of, combineLatest } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
-import { MepLicenseApi } from '@hcworkspace/meplicense';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { StateService } from '../application-services/state.service';
+import { ApplicationSettingsFacade } from '../+state/application-settings.facade';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RegionGuardService implements CanActivate {
-  constructor(private customerFacade: CustomerFacade, private appSettingsFacade: ApplicationSettingsFacade, private router: Router, private mepLicenseApi: MepLicenseApi) {}
-
+  constructor(
+    private appSettingsStateService: StateService,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private router: Router
+  ) {}
   canActivate(): Observable<boolean> {
     return combineLatest(
-      this.customerFacade.selectedCustomer$,
+      this.appSettingsStateService.selectedCustomer$,
       this.appSettingsFacade.companySettings$,
       this.appSettingsFacade.isCompanySettingsPending$,
-      this.mepLicenseApi.featureFlagsLoaded$
+      this.appSettingsStateService.featureFlagsLoaded$
     ).pipe(
       filter(
         ([customer, settings, _, flagsWithoutGroupLoaded]) =>
