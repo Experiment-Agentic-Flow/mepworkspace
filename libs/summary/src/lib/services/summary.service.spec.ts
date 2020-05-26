@@ -5,8 +5,8 @@ import { TestScheduler } from "rxjs/testing";
 import { SummaryConfig } from "@hcworkspace/summary";
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary, TakeoffSummaryModel } from "../models/takeoff-summary.model";
-import { LogsFacade } from "@hcworkspace/logger";
 import { DrawingViewModel } from './../../../../drawings/src/lib/models/drawing-model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 const scheduler = new TestScheduler((actual, expected) => {
   // asserting the two objects are equal
@@ -14,9 +14,6 @@ const scheduler = new TestScheduler((actual, expected) => {
   expect(actual).toEqual(expected);
 });
 
-let logsFacadeStub: LogsFacade = <any>{
-  saveLog() {}
-};
 
 let translocoServiceStub: TranslocoService = <any>{
   getActiveLang() {}
@@ -32,7 +29,6 @@ describe('Summary Services', () => {
       providers: [
         SummaryService,
         { provide: SummaryConfig, useValue: {  } },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     });
@@ -186,10 +182,10 @@ describe('Summary Services', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest, 'UK').subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `?culture=${activeCulture}&ui-culture=${activeCulture}`);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `?culture=${activeCulture}&ui-culture=${activeCulture}/vendorquote`);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.summaryV2_URI + `?culture=${activeCulture}&ui-culture=${activeCulture}`);
+      expect(testRequest.request.url).toEqual(config.summaryV2_URI + `?culture=${activeCulture}&ui-culture=${activeCulture}/vendorquote`);
       expect(testRequest.request.body).toEqual(mantaEmailRequest);
     });
 
@@ -207,7 +203,7 @@ describe('Summary Services', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest, 'CH').subscribe();
 
-      const cultureQueryString = `?culture=${specificCulture}&ui-culture=${activeCulture}`
+      const cultureQueryString = `?culture=${specificCulture}&ui-culture=${activeCulture}/vendorquote`
 
       const testRequest = httpTestingController.expectOne(config.summaryV2_URI + cultureQueryString);
 
@@ -230,7 +226,7 @@ describe('Summary Services', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest, 'CH').subscribe();
 
-      const cultureQueryString = `?culture=${specificCulture}&ui-culture=${activeCulture}`
+      const cultureQueryString = `?culture=${specificCulture}&ui-culture=${activeCulture}/vendorquote`
 
       const testRequest = httpTestingController.expectOne(config.summaryV2_URI + cultureQueryString);
 
@@ -253,7 +249,7 @@ describe('Summary Services', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest, 'UK').subscribe(summaryResult => (result = summaryResult));
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `?culture=${activeCulture}&ui-culture=${activeCulture}`);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI +`?culture=${activeCulture}&ui-culture=${activeCulture}/vendorquote`);
       const expectedSummaryResult = <any>{};
       testRequest.flush(expectedSummaryResult);
 

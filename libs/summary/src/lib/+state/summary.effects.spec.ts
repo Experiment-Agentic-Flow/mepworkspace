@@ -95,7 +95,8 @@ describe('SummaryEffects', () => {
 
     const summaryService: SummaryService = <any>{
       getSummaryWithDrawings() { return of() },
-      putSummaryWithDrawings() { return of() }
+      putSummaryWithDrawings() { return of() },
+      postVendorQuote() { return of() }
     };
 
     const toastServiceStub = <any>{
@@ -195,7 +196,7 @@ describe('SummaryEffects', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
 
-      summaryService.putSummary = jasmine.createSpy('putSummary').and.returnValue(of(undefined));
+      summaryService.putSummaryWithDrawings = jasmine.createSpy('putSummary').and.returnValue(of(undefined));
 
       actions$ = hot('-a-|', { a: new SaveSummary() });
 
@@ -203,7 +204,7 @@ describe('SummaryEffects', () => {
       subject.saveSummary$.subscribe(res => result.push(res));
       getTestScheduler().flush();
 
-      expect(summaryService.putSummary).toHaveBeenCalledWith(jasmine.any(TakeoffSummaryModel));
+      expect(summaryService.putSummaryWithDrawings).toHaveBeenCalled();
       expect(result.length).toEqual(1);
       expect(result[0]).toEqual(undefined);
     });

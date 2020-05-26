@@ -4,20 +4,18 @@ import { Injectable } from "@angular/core";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
 import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
-import { LogsFacade } from "@hcworkspace/logger"
 import { MantaEmailRequestModel } from "@hcworkspace/share";
 import { CompositeObjectModel } from '../models/composite-object-model';
-import { Estimate } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, Region } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class SummaryService {
-  constructor(private summaryConfig: SummaryConfig, private httpClient: HttpClient,
-    private logsFacade: LogsFacade) { }
+ 
 
   constructor(
     private summaryConfig: SummaryConfig,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade,
     private translocoService: TranslocoService
   ) {}
 
@@ -43,7 +41,7 @@ export class SummaryService {
 
   postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel, regionData: Region): Observable<TakeoffSummary> {
     return this.httpClient.post<TakeoffSummary>(
-      `${this.summaryConfig.summaryV2_URI}/vendorQuote?${this.buildCultureQueryString(regionData)}`,
+      `${this.summaryConfig.summaryV2_URI}?${this.buildCultureQueryString(regionData)}/vendorquote`,
       mantaEmailRequestModel
     );
   }
