@@ -688,14 +688,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    let displayText = this.viewStatePreMep.getFormattedGridText(row, column);
-
-    if (column && column.fieldName && column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
-      let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
-      if (translatedString)
-        displayText = translatedString;
-    }
-
+    let displayText = "";
+      
+    if (column && column.fieldName) {
+      if (column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+        let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+        if (translatedString)
+          displayText = translatedString;
+        } else if (this.viewStatePreMep.viewRecManager.totalingFieldNames.indexOf(column.fieldName) >= 0) {
+          displayText = this.viewStatePreMep.getFormattedGridText(row, column);
+        }
+      }
 
     return displayText;
     /*
