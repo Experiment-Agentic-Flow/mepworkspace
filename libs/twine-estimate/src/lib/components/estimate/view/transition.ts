@@ -44,7 +44,7 @@ import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
 export class Transition {
     private _estimate: Estimate;
     private allFields: FieldInfo[] = [];
-    private estimateViewManager: EstimateViewManager;
+    public estimateViewManager: EstimateViewManager;
 
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
@@ -174,17 +174,19 @@ export class Transition {
                 
                 //make a local copy of this
                 let estimate = this.estimate;
-                
+
+                this.estimateViewManager.estimate = estimate;
+              
                 estimate.setNextEstimateItemOrder(this.estimateDataSourceParts.estimateItems);
 
                 //DW: Needed?
                 this.viewStatePreMep.clearGridRows();
+                
+                this.estimateDataSourceParts.costTypes = this.getCostTypes(estimate);
+                this.estimateDataSourceParts.wbsTypes = this.getWbsTypes(estimate);
+                this.estimateDataSourceParts.wbsItems = this.getWbsItems(estimate);
+              
                 setTimeout(() => {
-
-                    this.estimateDataSourceParts.costTypes = this.getCostTypes(estimate);
-                    this.estimateDataSourceParts.wbsTypes = this.getWbsTypes(estimate);
-                    this.estimateDataSourceParts.wbsItems = this.getWbsItems(estimate);
-
                     if (estimate.name == "mock estimate")
                         EstimateDataSource.buildMockEstimate(estimate);
                     else
@@ -193,7 +195,6 @@ export class Transition {
                     estimate.repairEstimateItemsOrder(estimate.estimateItems.getAll());
 
                     // now that we have an estimate, we can finalize the viewManager
-                    this.estimateViewManager.estimate = estimate;
                     this.estimateViewManager.viewRecParent = estimate;
                     this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(estimate.costTypes.getAll());
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
