@@ -70,9 +70,8 @@ describe("Add new cost center from cost center container", () => {
   });
 
   it("Test06 - When the user adds another new Cost center in addition to the existing cost centers, the Cost type tab should be updated with the newly added CC information", async () => {
-    await itemsPage.getCostCenterText(2);
     const costCategoryLabelTexts = await itemsPage.getCostCategoryLabelTexts();
-    expect(await costCategoryLabelTexts[2]).toEqual(ItemsPageGlobals.costCategoryDropdownListItems[0] + " (" + ItemsPageGlobals.costCenterName + ")");
+    expect(await costCategoryLabelTexts[2]).toEqual(ItemsPageGlobals.costCategoryDropdownListItems[0] + " (" + ccName2 + ")");
   });
 
 });

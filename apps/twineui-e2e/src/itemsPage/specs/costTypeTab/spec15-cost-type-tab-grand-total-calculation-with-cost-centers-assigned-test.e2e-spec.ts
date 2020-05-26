@@ -28,21 +28,11 @@ describe("cost type tab labor field validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
-    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.addItem(0);
     await itemsPage.clickCostCategoryCombobox(0);
-    await itemsPage.assignUnAssignAllCostCategories();
-    await itemsPage.enterConversion(0, conversion);
-    await itemsPage.enterRate(0, rate);
-    await itemsPage.enterConversion(1, conversion);
-    await itemsPage.enterRate(1, rate);
-    await itemsPage.enterConversion(2, conversion);
-    await itemsPage.enterUnitCost(2, unitcost);
-    await itemsPage.enterConversion(3, conversion);
-    await itemsPage.enterRate(2, rate);
-    await itemsPage.enterUnitCost(4, unitcost);
-    await browser.sleep(2000);
+    await itemsPage.selectAllCostCategoriesFromCostCategoryDropdownReverse();
+    await itemsPage.defineAllTheCostComponentsInTheCostTab();
   });
 
   afterAll(async () => {

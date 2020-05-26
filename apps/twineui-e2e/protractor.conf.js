@@ -190,9 +190,9 @@ exports.config = {
         // './src/**/specs/costTypeTab/spec8-verify-the-order-of-cost-categories-in-costs-tab-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec9-chip-container-expand-collapse-validations-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec10-labor-cost-text-input-fields-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec11-material-cost-text-input-fields-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec12-subcontractor-cost-text-input-fields-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec13-equipment-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec11-equipment-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec12-material-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec13-subcontractor-cost-text-input-fields-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec14-others-cost-text-input-fields-test.e2e-spec.ts',
         './src/**/specs/costTypeTab/spec15-cost-type-tab-grand-total-calculation-with-cost-centers-assigned-test.e2e-spec.ts'
 

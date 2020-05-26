@@ -34,8 +34,8 @@ describe("Verify the order of cost category in cost type tab", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected - Case 1", async () => {
-    await browser.sleep(4000);  
+  it("Test01 - Make sure cost type tab row labels are displayed in the same order in which the cost categories are listed in cost category dropdown list irrespective of the order in which the cost categories were selected", async () => {
+    await browser.sleep(4000);
     expect(await itemsPage.getCostCategoryLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
 });

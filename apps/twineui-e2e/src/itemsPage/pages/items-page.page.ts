@@ -88,7 +88,6 @@ export class ItemsPage {
   unitCostTextInput = element.all(by.css("input[id*=':unitCost']"));
   conversionTextInput = element.all(by.css("input[id*=':conversion']"));
   rateTextInput = element.all(by.css("input[id*=':rate']"));
-  unitCostInput = element.all(by.css("input[id*=':unitCost']"));
   grandUnitCostInput = element.all(by.css("input[id*=':grand:unitCost']"));
   wbsCombobox = element.all(by.className("wbs-cell"));
   wbsDropdownList = element.all(by.css("ul[class='wbs-droplist-container'][id*='droplist']"));
@@ -153,15 +152,58 @@ export class ItemsPage {
     await browser.sleep(3000);
   };
 
+  public async clickConversionTextInput(indexNumber: number) {
+    await this.conversionTextInput.get(indexNumber).click();
+  };
+
+  public async clickRateTextInput(indexNumber: number) {
+    await this.rateTextInput.get(indexNumber).click();
+  };
+
+  public async clickUnitCostTextInput(indexNumber: number) {
+    await this.unitCostTextInput.get(indexNumber).click();
+  };
+
+  public async clearConversion(indexNumber: number) {
+    await this.clickConversionTextInput(indexNumber);
+    const str = await this.getConversion(indexNumber);
+
+    for (let i = 0; i < str.length; i++) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    }
+    await browser.sleep(1000);
+  };
+
+  public async clearRate(indexNumber: number) {
+    await this.clickRateTextInput(indexNumber);
+    const str = await this.getRate(indexNumber);
+
+    for (let i = 0; i < str.length; i++) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    }
+    await browser.sleep(1000);
+  };
+
+  public async clearUnitCost(indexNumber: number) {
+    await this.clickUnitCostTextInput(indexNumber);
+    const str = await this.getUnitCost(indexNumber);
+
+    for (let i = 0; i < str.length; i++) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    }
+    await browser.sleep(1000);
+  };
+
   public async enterConversion(index: number, value: number = Number(generateUniqueName(1, "numeric"))) {
     try {
 
       let result = await this.conversionTextInput.get(index).isDisplayed();
 
       if (result === true) {
-        await this.conversionTextInput.get(index).click();
-        await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a" ,protractor.Key.BACK_SPACE);
-        await browser.sleep(1000);
+        await this.clearConversion(index);
         await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
         await browser.sleep(1000);
       }
@@ -177,11 +219,9 @@ export class ItemsPage {
       let result = await this.rateTextInput.get(index).isDisplayed();
 
       if (result === true) {
-        await this.rateTextInput.get(index).click();
-        await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a" ,protractor.Key.BACK_SPACE);
-        await browser.sleep(1000);
+        await this.clearRate(index);
         await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
-        await browser.sleep(2000);
+        await browser.sleep(1000);
       }
 
     } catch (error) {
@@ -190,10 +230,9 @@ export class ItemsPage {
   }
 
   public async enterUnitCost(index: number, value = Number(generateUniqueName(1, "numeric"))) {
-    await this.unitCostTextInput.get(index).click();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a" ,protractor.Key.BACK_SPACE);
-    await browser.sleep(2000);
+    await this.clearUnitCost(index);
     await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
+    await browser.sleep(1000);
   }
 
   public async enterUnitCostIfExistingValueIsNonZero(index: number, value = Number(generateUniqueName(1, "numeric"))) {
@@ -203,16 +242,29 @@ export class ItemsPage {
 
       if (result === true) {
         const existingValue = await this.unitCostTextInput.get(index).getAttribute("title");
-        if (Number.parseInt(existingValue) === 0) {
-          await this.unitCostTextInput.get(index).click();
-          await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a" ,protractor.Key.BACK_SPACE);
-          await browser.sleep(2000);
+        if (Number(existingValue) === 0) {
+          await this.clearUnitCost(index);
           await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
+          await browser.sleep(1000);
         }
       }
 
     } catch (error) {
 
+    }
+  }
+
+  public async getUnitCostTextInputCount(): Promise<number> {
+    return await this.unitCostTextInput.count();
+  };
+
+  public async defineAllTheCostComponentsInTheCostTab() {
+    const count = await this.getUnitCostTextInputCount();
+
+    for (let i = 0; i < count - 1; i++) {
+      await this.enterConversion(i);
+      await this.enterRate(i);
+      await this.enterUnitCostIfExistingValueIsNonZero(i);
     }
   }
 
@@ -816,13 +868,13 @@ export class ItemsPage {
   };
 
   public async getGrandTotalValue(): Promise<any> {
-    let totalValue:any;
-    const result1 = await this.unitCostInput.get(0).getAttribute("title");
-    const result2 = await this.unitCostInput.get(1).getAttribute("title");
-    const result3 = await this.unitCostInput.get(2).getAttribute("title");
-    const result4 = await this.unitCostInput.get(3).getAttribute("title");
-    const result5 = await this.unitCostInput.get(4).getAttribute("title");
-    totalValue = result1+result2+result3+result4+result5;
+    let totalValue: any;
+    const result1 = await this.unitCostTextInput.get(0).getAttribute("title");
+    const result2 = await this.unitCostTextInput.get(1).getAttribute("title");
+    const result3 = await this.unitCostTextInput.get(2).getAttribute("title");
+    const result4 = await this.unitCostTextInput.get(3).getAttribute("title");
+    const result5 = await this.unitCostTextInput.get(4).getAttribute("title");
+    totalValue = result1 + result2 + result3 + result4 + result5;
     return await totalValue;
   }
 
@@ -840,7 +892,7 @@ export class ItemsPage {
       }
 
     } catch (error) {
-      // console.log(error);
+
     }
   };
 
@@ -858,7 +910,7 @@ export class ItemsPage {
       }
 
     } catch (error) {
-      // console.log(error);
+
     }
   };
 
@@ -876,7 +928,7 @@ export class ItemsPage {
       }
 
     } catch (error) {
-      // console.log(error);
+
     }
   };
 
@@ -894,7 +946,7 @@ export class ItemsPage {
       }
 
     } catch (error) {
-      // console.log(error);
+
     }
   };
 
@@ -907,14 +959,19 @@ export class ItemsPage {
     const result3 = await this.getUnitCost(index);
     const result4 = await this.getGrandUnitCost(index);
     arr = await [result1, result2, result3, result4];
-    
+
     for (let i = 0; i < arr.length; i++) {
-      if (arr[i] !== "") {
+      if (arr[i] !== undefined) {
         await resultantArr.push(Number(arr[i]));
       }
     }
-    await console.log(resultantArr+"Value of arr")
     return await resultantArr;
+  };
+
+  public async isEveryCostComponentValueZero(index: number): Promise<boolean> {
+    let arr = await [];
+    arr = await this.getVariousCostComponentsOfACostCategory(index);
+    return await arr.every(x => x === 0);
   };
 
   public async addCostCenterFromSettingsPanel() {
@@ -1068,11 +1125,12 @@ export class ItemsPage {
 
   public async selectAllCostCategoriesFromCostCategoryDropdownReverse() {
     await this.getCostCategoryDropdownListItemTexts();
-    for (let i = 0; i <= ItemsPageGlobals.costCategoryDropdownListItems.length; i++) {
+    for (let i = 0; i < ItemsPageGlobals.costCategoryDropdownListItems.length; i++) {
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN);
     }
-    for (let i = 0; i <= ItemsPageGlobals.costCategoryDropdownListItems.length; i++) {
+    for (let i = 0; i < ItemsPageGlobals.costCategoryDropdownListItems.length; i++) {
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER, protractor.Key.ARROW_UP);
+      await browser.sleep(2000);
     }
   }
 
