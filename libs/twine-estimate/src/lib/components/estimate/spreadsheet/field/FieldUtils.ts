@@ -55,10 +55,10 @@ export class FieldUtils {
                 typeofValue = typeof value;
             }
 
-            if (typeofValue === "number" && dataType === DataType.String) {
-                value = LocaleFormats.getFormattedNumberText(value, "V4", valueRec/*DVRBCB , valueGetter*/); // TODO we will use a default format for now
-            } else if (typeof value === "boolean" && dataType === DataType.String) {
-                value = value ? "true" : "false";  // TODO 
+            if (typeofValue === "number") { // && dataType === DataType.String) {
+                value = LocaleFormats.getFormattedNumberText(value, "V4:Z+", valueRec/*DVRBCB , valueGetter*/); // TODO we will use a default format for now
+            } else if (typeof value === "boolean") { // && dataType === DataType.String) {
+                value = value ? "true" : "false";  // TODO : localize
             }
 
             if (value)
@@ -67,8 +67,8 @@ export class FieldUtils {
             index = keywordEnd + 2;
         }
 
-        if (dataType === DataType.Number || dataType === DataType.Boolean)
-            output = eval(output);
+        //if (dataType === DataType.Number || dataType === DataType.Boolean)
+        //    output = eval(output);
 
         return output;
     }
