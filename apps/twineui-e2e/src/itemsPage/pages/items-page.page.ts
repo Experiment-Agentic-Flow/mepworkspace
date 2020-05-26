@@ -687,7 +687,11 @@ export class ItemsPage {
   };
 
   public async clickCostCenterChip(indexNumber: number) {
-    return await this.costCenterChips.get(indexNumber).click();
+    try {
+      return await this.costCenterChips.get(indexNumber).click();
+    } catch (error) {
+      
+    }
   };
 
   public async getCostCenterText(indexNumber: number) {
@@ -974,12 +978,16 @@ export class ItemsPage {
     return await arr.every(x => x === 0);
   };
 
-  public async addCostCenterFromSettingsPanel() {
+  public async addCostCenterFromSettingsPanel(costCenter: string = generateUniqueName(4)) {
     await this.clickGearIcon();
-    await this.clickMultiPricingToggle();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonItems.inputText.costCenter1, protractor.Key.ENTER);
-    await browser.sleep(2000);
-    await this.clickCostCenterFieldLabelText();
+    const result = await this.isMultiDimensionalPricingToggleDisabled();
+    if (result === true) {
+      await this.clickMultiPricingToggle();
+      await browser.driver.switchTo().activeElement().sendKeys(costCenter, protractor.Key.ENTER);
+      await browser.sleep(1000);
+      await this.getTypeCostCenterOrLocationTextConfModal();
+      await this.clickCostCenterFieldLabelText();
+    }
   };
 
   public async addMultipleCostCenterChipsToACostLibrary(noOfCCesToBeAdded: number) {
