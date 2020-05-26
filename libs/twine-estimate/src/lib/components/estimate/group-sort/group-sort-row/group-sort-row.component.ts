@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
-import { Key } from '@grapecity/wijmo';
+import { Key, DataType } from '@grapecity/wijmo';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode } from '../../field-list/field-list.model';
 import { ViewState } from '../../spreadsheet/view/ViewState';
 import { InsertColumnManager } from '../../insert-column/insert-column.component';
@@ -8,6 +8,7 @@ import { ViewSortInfo, GroupMode, GroupOverrideDescripOrName } from '../../sprea
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
 import { FieldPath } from '../../spreadsheet/field/FieldPath';
+import { FieldInfo } from '../../spreadsheet/field/FieldInfo';
 import { BsHierarchicalComboBoxComponent, HierarchicalItem } from '@hcworkspace/twine-libraries';
 import { DisplayCategory } from '../../spreadsheet/util/displaycategory';
 
@@ -204,7 +205,9 @@ export class GroupSortRowComponent implements OnInit {
       this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, groupHeadDescriptionName, null, null, null);
     }
     else {
-      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, null, null, null, null);
+      let unassignedTestFieldName = selectedFieldData.dataType == DataType.Number ? undefined : selectedFieldData.fieldName;
+      let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), selectedFieldData.dataType, "{{" + selectedFieldData.fieldName + "}}", "Unassigned", unassignedTestFieldName);
+      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, groupHeadDescriptionName, null, null, null);
     }
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
     this.selectedViewSortInfo.emit(this.sortRowInfo);
