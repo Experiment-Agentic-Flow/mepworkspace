@@ -65,7 +65,7 @@ export class DropdownItem extends BsBaseItem {
 
 export class HierarchicalItem extends BsBaseItem {
   childList: BsBaseItem[];
-  icon:string;
+  icon: string;
 
   static sourceToHierachichalItems(
     itemsSource: any[],
@@ -82,25 +82,25 @@ export class HierarchicalItem extends BsBaseItem {
     // Or provide type info
     if (itemsSource.length > 0) {
       const first = itemsSource[0];
-      
+
       if (!textPath || !keyPath) throw 'textPath and keyPath are required';
       if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath))
         throw `Properties ${textPath} and ${keyPath} not found`;
 
       if (textPath && keyPath) {
         // Object must have textPath and keyPath
-        itemsSource.forEach(item => items.push(HierarchicalItem.createHierarchichalItem(itemCreator, item[textPath], item[keyPath], parentId, item[hierarchy], hierarchyTextPath, hierarchyKeyPath, item.iconName, item.disabled!=null?item.disabled:false)));
+        itemsSource.forEach(item => items.push(HierarchicalItem.createHierarchichalItem(itemCreator, item[textPath], item[keyPath], parentId, item[hierarchy], hierarchyTextPath, hierarchyKeyPath, item.iconName, item.disabled != null ? item.disabled : false)));
       }
     }
 
     return items;
   }
 
-  private static createHierarchichalItem(creator: (text: string,disabled :boolean) => HierarchicalItem, text: string, key: string, parentId: string, hierarchy: any, hierarchyTextPath: string, hierarchyKeyPath: string, icon:string,disabled:boolean=false): HierarchicalItem {
+  private static createHierarchichalItem(creator: (text: string, disabled: boolean) => HierarchicalItem, text: string, key: string, parentId: string, hierarchy: any, hierarchyTextPath: string, hierarchyKeyPath: string, icon: string, disabled: boolean = false): HierarchicalItem {
     // let is just shorter than const:)
-    let bbi = creator(text,disabled);
+    let bbi = creator(text, disabled);
     bbi.key = parentId ? `${parentId}@${key}` : key;
-    bbi.icon= icon;
+    bbi.icon = icon;
     bbi.disabled = disabled;
     bbi.childList = hierarchy ? HierarchicalItem.sourceToHierachichalItems(hierarchy, (text: string) => new HierarchicalItem(text), hierarchyTextPath, hierarchyKeyPath, bbi.key) : undefined;
     //console.log(`createItem: ${text}`);

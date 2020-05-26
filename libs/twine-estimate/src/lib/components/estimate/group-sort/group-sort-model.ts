@@ -1,7 +1,7 @@
 import { ViewSortInfo, GroupMode } from "../spreadsheet/view/ViewInfo";
 import { DataType } from "../spreadsheet/field/DataType";
-import { Guid } from "guid-typescript";
 import { BsHierarchicalComboBoxComponent } from "@hcworkspace/twine-libraries";
+import { Guid } from "guid-typescript";
 
 export class EditingViewSortInfo {
   viewSortInfo: ViewSortInfo;
@@ -13,7 +13,7 @@ export class EditingViewSortInfo {
   divSortGroupRow: HTMLElement;
   isExpanded: boolean = true;
   isCreateSave: boolean = false;
-  
+
   grouping: boolean = false;
   descending: boolean = false;
 
@@ -23,14 +23,9 @@ export class EditingViewSortInfo {
     return this.id == null || this.id == undefined;
   }
 
-  // set itemId(id) {
-  //   this.id=id;
-  // }
-
   static fromViewSortInfo(viewSortInfo: ViewSortInfo): EditingViewSortInfo {
     let editingViewSortInfo: EditingViewSortInfo = new EditingViewSortInfo();
     editingViewSortInfo.viewSortInfo = viewSortInfo;
-    //editingViewSortInfo.id = Guid.create().toString();
     editingViewSortInfo.name = viewSortInfo.fieldDisplayName;
     editingViewSortInfo.descending = viewSortInfo.descending;
     editingViewSortInfo.grouping = viewSortInfo.grouping == GroupMode.HeadTotals ? true : false;
@@ -44,5 +39,22 @@ export class EditingViewSortInfo {
     viewSortInfo.dataType = dto.viewSortInfo.dataType || DataType.String;
     viewSortInfo.grouping = dto.viewSortInfo.grouping || GroupMode.None;
     return viewSortInfo;
+  }
+}
+
+export class SortData {
+  public name: string;
+  public id: string;
+  public disabled: boolean;
+  constructor(public categoryName: string,
+    public iconName: string,
+    public members?: any[],
+    public memberNameProperty?: string,
+    public memberKeyProperty?: string,
+    isDisabled: boolean = false
+  ) {
+    this.id = Guid.create().toString();
+    this.name = categoryName;
+    this.disabled = isDisabled;
   }
 }

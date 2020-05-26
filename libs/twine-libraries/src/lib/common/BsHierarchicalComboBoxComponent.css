@@ -7,7 +7,7 @@
   cursor: pointer;
   background-color: white;
   position: relative;
-  /* Pop up over others 
+  /* Pop up over others
   z-index: 3000;*/
   /* min-width: 150px; */
   width: 230px;
@@ -85,7 +85,7 @@
 .dropdown-Row {
   height: 37px;
   color: #363545;
-  font-family: "Open Sans";
+  font-family: 'Open Sans';
   font-size: 14px;
   /* min-width: 150px; */
 }
@@ -114,6 +114,7 @@
   width: 25px;
   margin-left: 15px;
 }
+
 .field-disabled {
   pointer-events: none;
   color: gray;
