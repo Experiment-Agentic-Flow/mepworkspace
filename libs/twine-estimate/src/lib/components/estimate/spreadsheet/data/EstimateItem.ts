@@ -1554,24 +1554,26 @@ export class EstimateItem extends EstimateItemBase {
         const costItemFieldName = EstimateItem.nameof("costItemsByCode");
         const costIsPopulatedFieldName = CostItem.nameof("isCostItemPopulated");
 
-        costTypes.forEach(ct => {
-            match = FieldPath.makeObjectPath(costItemFieldName, ct.code, "");
-            members = fields.filter(f => f.fieldName.startsWith(match));
+        if (costTypes) {
+            costTypes.forEach(ct => {
+                match = FieldPath.makeObjectPath(costItemFieldName, ct.code, "");
+                members = fields.filter(f => f.fieldName.startsWith(match));
  
-            // for now I will make costIsPopulatedFieldName a dev mode only field 
-            if (environment.production) {
-                let populated = members.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
-                if (populated) {
-                    members.remove(populated);
+                // for now I will make costIsPopulatedFieldName a dev mode only field 
+                if (environment.production) {
+                    let populated = members.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
+                    if (populated) {
+                        members.remove(populated);
+                    }
                 }
-            }
 
-            members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-            category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
+                members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+                category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
 
-            displayCategories.push(category);
-        });
-
+                displayCategories.push(category);
+            });
+        }
+        
         displayCategories.forEach(dc => {
             dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
             dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
