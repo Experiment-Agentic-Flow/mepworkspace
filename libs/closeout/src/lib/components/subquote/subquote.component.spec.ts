@@ -5,6 +5,7 @@ import { ShareModule } from '@hcworkspace/share'
 import { SubContractor } from '@hcworkspace/data-models/estimate-models';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 describe('SubquoteComponent', () => {
   let component: SubquoteComponent;
@@ -34,6 +35,7 @@ describe('SubquoteComponent', () => {
     fixture = TestBed.createComponent(SubquoteComponent);
     component = fixture.componentInstance;
     component.subContractor = foo;
+    component.currencySymbol$ = of("CHF");
     fixture.detectChanges();
   });
 
