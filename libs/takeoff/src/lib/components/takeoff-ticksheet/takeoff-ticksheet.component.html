@@ -631,7 +631,7 @@
       (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)"
       [sizeLov]="sizeLov"
-      [currencySymbol$]="currencySymbol$"
+      [currencySymbol$]="currency$"
     ></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
@@ -657,7 +657,7 @@
       (createCustomSize)="onCreateCustomSize($event)"
       (cancelItem)="onCancelCustomSize($event)"
       [sizeLov]="sizeLov"
-      [currencySymbol$]="currencySymbol$"
+      [currencySymbol$]="currency$"
     ></mep-new-size>
   </div>
   <div *dxTemplate="let data of 'titleTemp2'">

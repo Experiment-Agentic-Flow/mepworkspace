@@ -35,7 +35,7 @@
     </div>
     <div class="total-value">
       <!-- $75.50 -->
-      {{currencySymbol$ | async}}{{(footerPriceTotal$ | async) |translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+      {{(footerPriceTotal$ | async)|translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}}
     </div>
   </div>
 </div>
