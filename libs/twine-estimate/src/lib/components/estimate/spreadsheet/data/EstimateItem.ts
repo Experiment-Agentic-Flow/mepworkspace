@@ -254,6 +254,8 @@ export class EstimateItem extends EstimateItemBase {
             });
         }
         
+        this.copyToWorkBreakDownIds();
+
         let wbsIdKey = FieldPath.nameof<EstimateItemBase>("workBreakDownIds");
         dto[wbsIdKey] = {};
  
@@ -317,6 +319,68 @@ export class EstimateItem extends EstimateItemBase {
         else
             estimateItem.takeoffQuantityAdjusted = 0;
     }   
+
+  loadFromWorkBreakDownIds() {
+      // copy in all the unassigned.  Many will get overwritten
+      this.estimate.wbsTypes.forEach(wt => {
+          this.wbsItems.add(wt.unassignedWbsItem);
+      });
+
+      // wire up correctly
+      Object.keys(this.workBreakDownIds).forEach(wbsTypeCode => {
+          let wbsItemId = this.workBreakDownIds[wbsTypeCode];
+          let wbsItem = this.estimate.wbsItems.getById(wbsItemId);
+          if (wbsItem) {
+              this.wbsItems.add(wbsItem);
+              while (wbsItem.parentWbsItem) {
+                  this.wbsItems.add(wbsItem.parentWbsItem);
+                  wbsItem = wbsItem.parentWbsItem;
+              }
+          }
+      });
+      
+    }
+
+    copyToWorkBreakDownIds() {
+        let wbsTypesToCopy = [];
+        this.workBreakDownIds = {};
+
+        // swlwct only the lowest level wbsTypes
+        this.estimate.wbsTypes.forEach(wt => {
+            if (!wt.wbsHierarchy) {
+                wbsTypesToCopy.push(wt);
+            } else {
+                if (wt.wbsHierarchy.wbsTypes.last() == wt)
+                    wbsTypesToCopy.push(wt);
+            }
+        });
+
+
+        wbsTypesToCopy.forEach(wbsType => {
+            let wbsItem = this.wbsItemsByCode[wbsType.code];
+            if (wbsItem && !wbsItem.isUnassignedWbsItem) {
+                let key = wbsType.code.split("#")[0];
+                this.workBreakDownIds[key] = wbsItem.id;
+            }
+        });
+  }
+  
+  completeCostItems() {
+    this.getCostItemsAsArray().forEach(costItem => {
+        costItem.quantityAdjustmentMethod = costItem.costType.costAdjustmentMethod;
+        costItem.costAdjustmentMethod = costItem.costType.costAdjustmentMethod;
+        
+        costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
+        
+        if (costItem.rate) {
+            costItem.unitCost = costItem.rate * costItem.conversionAdjusted;
+            costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+        } else {
+            costItem.unitCostAdjusted == costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+        }        
+
+    });
+  }
 
 
     // I think we will need an item code field at some point separate from the "code" field, but for now they are the same
@@ -941,6 +1005,7 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     public grandTotalChanged(delta: number): void {
+        /* TODO: someday        
         let wbsItems = this.getWbsItemsAsArray();
         wbsItems.forEach(wbsItem => {
             let oldValue = Undefined.toZero(wbsItem.total);
@@ -948,6 +1013,7 @@ export class EstimateItem extends EstimateItemBase {
             wbsItem.total = oldValue + delta;
             wbsItem.recalcOnFieldChange(FieldPath.nameof<WbsItem>("total"), oldValue, wbsItem.total); //, wbsItem.total - delta, wbsItem.total);
         });
+        */
     }
 
     public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): object {
@@ -1131,6 +1197,28 @@ export class EstimateItem extends EstimateItemBase {
 
         return changes;
     }
+
+    
+    repairInconsistentCalculations(): void {
+        //let breakOnRepairs = true;
+        let estimateItem = this;
+        //let beforeRepairs = this.cl();
+        let total = 0;
+        let totalUnitCost = 0;
+        Object.values(estimateItem.costItemsByCode).forEach(costItem => {
+            total += Undefined.toZero(costItem.totalAdjusted);
+            totalUnitCost += Undefined.toZero(costItem.unitCostAdjusted);
+        });
+
+        if (estimateItem.total != total) {
+            estimateItem.total = total;
+        }
+        
+        if (estimateItem.totalUnitCost != totalUnitCost) {
+            estimateItem.totalUnitCost = totalUnitCost;
+        }
+    }
+
 
     // This is a list of all the fields that total on estimateItems.  It gets built the first time
     // it is needed but is then cached as a static property on the class
@@ -1470,12 +1558,14 @@ export class EstimateItem extends EstimateItemBase {
             match = FieldPath.makeObjectPath(costItemFieldName, ct.code, "");
             members = fields.filter(f => f.fieldName.startsWith(match));
  
-            // not sure this is ready for prime-time, leave it out for now.
-            let populated = members.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
-            if (populated) {
-                members.remove(populated);
+            // for now I will make costIsPopulatedFieldName a dev mode only field 
+            if (environment.production) {
+                let populated = members.firstOrDefault(f => f.fieldName.indexOf(costIsPopulatedFieldName) >= 0);
+                if (populated) {
+                    members.remove(populated);
+                }
             }
- 
+
             members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
             category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
 

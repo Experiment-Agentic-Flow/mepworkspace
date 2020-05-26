@@ -170,6 +170,15 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return this._estimateItemNextOrder;
     }
 
+    public setNextEstimateItemOrder(estimateItems: EstimateItem[]): void {
+        if (this._estimateItemNextOrder == undefined) {
+            let maxOrder = Undefined.toZero(this._estimateItemNextOrder);
+            estimateItems.forEach(ei => { if (ei.order > maxOrder) maxOrder = ei.order + 1 });
+            this._estimateItemNextOrder = maxOrder + 1;
+        }
+    }
+
+
     public repairEstimateItemsOrder(items: EstimateItem[]): EstimateItem[] {
 
         let repaired: EstimateItem[] = [];
