@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
 import { TwineException } from "./TwineException";
-import { ViewInfo, ViewInfoType } from "../view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -13,44 +13,51 @@ import { TranslocoService } from "@ngneat/transloco";
 // is a basic first pass that can be adjusted/extended
 
 @Injectable({ providedIn: "root" })
-//@Injectable()
 export class ViewInfoLoader {
 
     private _userDefinedViews: ViewInfo[] = [];
+    private defaultViewId: string;
 
     //private _viewInfoListSubject = new Subject<ViewInfo[]>();
     //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
     private _defaultTwineViews:  DefaultTwineViews;
     private settingsSection = "Views";
     private settingsKey = "UserViews";
+    private defaultViewKey = "DefaultView";
 
     constructor(
         private translation: TranslocoService,
         private settingsServiceFacade: SettingsServiceFacade) 
     {   
         this.settingsServiceFacade.userAppData$.subscribe(userAppData => {
-            if (!userAppData.value.settings) {
-                userAppData.value.settings = { "Views": { "UserViews": [] } };
-                console.log("Saving settings", userAppData.value.settings)
-                this.settingsServiceFacade.saveUserAppSettings(userAppData);
-            } 
-            else if (userAppData.value.settings[this.settingsSection]) 
+            if (userAppData.value.settings[this.settingsSection]) 
             {
+                let dirty = false;
                 if (userAppData.value.settings[this.settingsSection][this.settingsKey] === null) {
                     userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
-                    console.log("Saving UserViews", userAppData.value.settings)
-                    this.settingsServiceFacade.saveUserAppSettings(userAppData);
+                    dirty = true;
                 }
-
                 const dtos = userAppData.value.settings[this.settingsSection][this.settingsKey];
+
+                if (!userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
+                    userAppData.value.settings[this.settingsSection][this.defaultViewKey] = ViewInfoKeys.Takeoff;
+                    dirty = true;
+                }
+                this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
+                
                 dtos.forEach((dto: any) => {
                     // Reconstruct view from DTO
                     const view = new ViewInfo();
                     Object.assign(view, dto);
                     this._userDefinedViews.push(view);
                 });
-                console.log("Loaded user views", this._userDefinedViews)
+                
+                if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
             }
+            else {
+                userAppData.value.settings = { "Views": { "UserViews": [], "DefaultView": ViewInfoKeys.Takeoff } };
+                this.settingsServiceFacade.saveUserAppSettings(userAppData);
+            } 
         });
 
         // this should be replaced once we have live costtypes and wbses
@@ -60,6 +67,15 @@ export class ViewInfoLoader {
     set defaultTwineViews(value: DefaultTwineViews) {
         this._defaultTwineViews = value;
     }        
+
+    getDefaultViewId(): string {
+        return this.defaultViewId;
+    }
+
+    setDefaultViewId(value: string) {
+        this.defaultViewId = value;
+        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
+    }
 
     getViewInfoList(): ViewInfo[] {
 

@@ -81,7 +81,6 @@ export class HierarchicalItem extends BsBaseItem {
     // Or provide type info
     if (itemsSource.length > 0) {
       const first = itemsSource[0];
-      let type = typeof first;
       
       if (!textPath || !keyPath) throw 'textPath and keyPath are required';
       if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath))
