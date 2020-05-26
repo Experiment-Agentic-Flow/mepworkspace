@@ -124,7 +124,9 @@ export class EstimateFieldInfoTemplates {
             transLocoKey = "wbsItem_" + wbsItemFieldName;
         }
 
-        let fieldDisplayName = transLocoService.translate("fieldDisplayNames.estimateItem." + transLocoKey);
+        let fieldDisplayName = fieldName;
+        if (transLocoService)
+            fieldDisplayName = transLocoService.translate("fieldDisplayNames.estimateItem." + transLocoKey);
         if (fieldDisplayName) {
             // transloco uses curly replacement, so we use [[ ]] instead of {{ }} in our transloco values, and
             // we also put some nicer text for the translator
@@ -149,7 +151,9 @@ export class EstimateFieldInfoTemplates {
                 let fieldName = key;
                 let transLocoKey = fieldName.replace(fieldNamePrefix, transLocoPrefix);
             
-                let fieldDisplayName = transLocoService.translate("fieldDisplayNames.costType." + transLocoKey);
+                let fieldDisplayName = costTypeClone[key];
+                if (transLocoService)
+                    fieldDisplayName = transLocoService.translate("fieldDisplayNames.costType." + transLocoKey);
                 if (fieldDisplayName)
                     costTypeClone[key] = fieldDisplayName;
             }
