@@ -267,6 +267,7 @@ export class ItemsPage {
       await this.enterRate(i);
       await this.enterUnitCostIfExistingValueIsNonZero(i);
     }
+    await browser.sleep(3000);
   }
 
   public async isNewItemRowDisplayed(): Promise<boolean> {
@@ -861,7 +862,7 @@ export class ItemsPage {
     }
   };
 
-  public async getCostInputFieldLabelTexts(): Promise<any> {
+  public async getCostInputFieldLabelTexts(): Promise<string[]> {
     const arr = await [];
     await this.costInputFieldLabels.each(async (label) => {
       await browser.actions().mouseMove(label).perform();
@@ -871,15 +872,37 @@ export class ItemsPage {
     return await arr;
   };
 
-  public async getGrandTotalValue(): Promise<any> {
-    let totalValue: any;
-    const result1 = await this.unitCostTextInput.get(0).getAttribute("title");
-    const result2 = await this.unitCostTextInput.get(1).getAttribute("title");
-    const result3 = await this.unitCostTextInput.get(2).getAttribute("title");
-    const result4 = await this.unitCostTextInput.get(3).getAttribute("title");
-    const result5 = await this.unitCostTextInput.get(4).getAttribute("title");
-    totalValue = Number(result1) + Number(result2) + Number(result3) + Number(result4) + Number(result5);
-    return await totalValue;
+  public async getGrandTotalValue(): Promise<number> {
+    const count = await this.getUnitCostTextInputCount();
+    let total: number = 0;
+    let arr = await [];
+
+    for (let i = 0; i < count - 1; i++) {
+      const result = await this.unitCostTextInput.get(i).getAttribute("title");
+      await arr.push(Number(result));
+    }
+    for (let i = 0; i < arr.length; i++) {
+     total += arr[i]; 
+    }
+    return await total;
+  }
+
+  public async getGrandTotalValueAtCostCenterLevel(costCenterName: string): Promise<number> {
+    const costCenter = costCenterName
+    const costCenterUnitCostTextInput = element.all(by.xpath("//input[contains(@id,'_" + costCenter + ":unitCost')]"));
+
+    const count = await costCenterUnitCostTextInput.count();
+    let total: number = 0;
+    let arr = await [];
+
+    for (let i = 0; i < count; i++) {
+      const result = await this.unitCostTextInput.get(i).getAttribute("title");
+      await arr.push(Number(result));
+    }
+    for (let i = 0; i < arr.length; i++) {
+     total += arr[i]; 
+    }
+    return await total;
   }
 
   public async getConversion(index: number): Promise<string> {
@@ -937,6 +960,7 @@ export class ItemsPage {
   };
 
   public async getGrandUnitCost(index: number): Promise<string> {
+    await browser.sleep(3000);
     try {
 
       let result = await this.grandUnitCostInput.get(index).isDisplayed();
