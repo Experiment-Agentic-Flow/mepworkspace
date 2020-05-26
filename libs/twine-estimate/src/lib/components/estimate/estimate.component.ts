@@ -121,7 +121,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.initialize()
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       //MEPTW-1781 -added to refresh the grid whenever the language gets changed
-      this.getEstimateData();
+      // getEstimateData below is overkill and causing problems
+      this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
       this.initialize();
       this.initializeMenuItems();
     });
@@ -131,7 +132,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         EstimateFieldsLoader.translation = this.translation;
-        this.getEstimateData();
+        // getEstimateData below is overkill and causing problems
+        this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
         this.initialize();
         this.initializeMenuItems();
       });
@@ -519,9 +521,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
     let estimateItems = addEstimateTakeOffItems.map(i => i.toEstimateItem(estimateId));
 
     // update the order field (this really should be the job of the service with the reult coming back from signalR, but we don't have that yet.)
-    estimateItems.forEach(ei => ei.order = this.estimate.getNextEstimateItemOrder());
+    estimateItems.forEach(ei => {
+      ei.order = this.estimate.getNextEstimateItemOrder();
+      ei.completeCostItems();
+    });
 
-    // persist the items
+    if (estimateItems.length) {
+      this.transition.addEstimateItems(this.estimate, estimateItems);
+    }
+
+    // persist the items after we have added them to the estimate
     estimateItems.forEach(estimateItem => {
 
       let dto = new TakeoffServiceEstimateItemDto();
@@ -533,9 +542,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.estimateItemsFacade.addEstimateItem(dto);
     });
 
-    if (estimateItems.length) {
-      this.transition.addEstimateItems(this.estimate, estimateItems);
-    }
   }
 
   showInsertColumnModal() {
@@ -682,14 +688,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    let displayText = this.viewStatePreMep.getFormattedGridText(row, column);
-
-    if (column && column.fieldName && column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
-      let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
-      if (translatedString)
-        displayText = translatedString;
-    }
-
+    let displayText = "";
+      
+    if (column && column.fieldName) {
+      if (column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+        let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+        if (translatedString)
+          displayText = translatedString;
+        } else if (this.viewStatePreMep.viewRecManager.totalingFieldNames.indexOf(column.fieldName) >= 0) {
+          displayText = this.viewStatePreMep.getFormattedGridText(row, column);
+        }
+      }
 
     return displayText;
     /*
@@ -797,17 +806,22 @@ export class EstimateComponent implements OnInit, OnDestroy {
           newItem.order = this.estimate.getNextEstimateItemOrder();
 
           estimateItems.push(newItem);
-          // send to service
-          let dto = new TakeoffServiceEstimateItemDto();
-          TakeoffServiceEstimateItem.loadFromEstimateItem(dto, newItem);
-          //DW: Can use service here
-          this.estimateItemsFacade.addEstimateItem(dto);
+
         }
       });
 
+      // add to estimate locally before we send to service
       if (estimateItems.length) {
         this.transition.addEstimateItems(this.estimate, estimateItems, true);
       }
+
+      estimateItems.forEach(estimateItem => {
+        // send to service
+        let dto = new TakeoffServiceEstimateItemDto();
+        TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
+        //DW: Can use service here
+        this.estimateItemsFacade.addEstimateItem(dto);
+      });
     }
   }
 

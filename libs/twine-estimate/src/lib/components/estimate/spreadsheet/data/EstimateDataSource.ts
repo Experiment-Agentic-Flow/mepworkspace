@@ -57,6 +57,7 @@ export class EstimateDataSource {
                           estimateItemOpt.costItemsByCode = {};
                       
                       estimateItemOpt.costItemsByCode[costType.code] = costItem;
+                      costItem.repairInconsistentCalculations(estimateItemOpt.takeoffQuantityAdjusted);                      
                   }
                   //if (costCenterOpt)
                   //    costCenterOpt.costItems.add(costItem);
@@ -178,6 +179,7 @@ export class EstimateDataSource {
                     }
                 }
 
+                item.recalcGrandTotalAndUnitCost(false);                
             });
 
 
@@ -296,8 +298,11 @@ export class EstimateDataSource {
                             costItem.fromDto(item.costs[costTypeCode]);
                             item.costItemsByCode[costTypeCode] = costItem;
                             costType.costItems.add(costItem);
+                            costItem.repairInconsistentCalculations(item.takeoffQuantityAdjusted);                            
                         }
                     });
+
+                    item.costs = undefined;
                 } else  if (item.costItemsByCode) {
                     Object.keys(item.costItemsByCode).forEach(costTypeCode => {
                         let costType = parts.costTypes.firstOrDefault(ct => ct.code == costTypeCode);
@@ -311,24 +316,8 @@ export class EstimateDataSource {
                 } 
 
                 if (item.workBreakDownIds) {
-
-                    // copy in all the unassigned.  Many will get overwritten
-                    estimate.wbsTypes.forEach(wt => {
-                        item.wbsItems.add(wt.unassignedWbsItem);
-                    });
-
-                    // wire up correctly
-                    Object.keys(item.workBreakDownIds).forEach(wbsTypeCode => {
-                        let wbsItemId = item.workBreakDownIds[wbsTypeCode];
-                        let wbsItem = estimate.wbsItems.getById(wbsItemId);
-                        if (wbsItem) {
-                            item.wbsItems.add(wbsItem);
-                            while (wbsItem.parentWbsItem) {
-                                item.wbsItems.add(wbsItem.parentWbsItem);
-                                wbsItem = wbsItem.parentWbsItem;
-                            }
-                        }
-                    });
+                    item.loadFromWorkBreakDownIds();
+                    item.workBreakDownIds = undefined;
                 }
 
                 item.recalcGrandTotalAndUnitCost(false);
@@ -380,6 +369,7 @@ export class EstimateDataSource {
         allWbsTypes.forEach(wt => {
             if (wt.wbsHierarchyId) {
                 wt.wbsHierarchy = estimate.wbsHierarchies.getById(wt.wbsHierarchyId);
+                wt.wbsHierarchy.wbsTypes.push(wt);
             }
         });
 
@@ -479,11 +469,12 @@ export class EstimateDataSource {
                         let costItem = new CostItem(estimate.id, "");
                         costItem.fromDto(cost);
                         item.costItemsByCode[costTypeCode] = costItem;
-                        
-                        // TODO review if we still need this
                         costType.costItems.add(costItem);
+                        costItem.repairInconsistentCalculations(item.takeoffQuantityAdjusted);
                     }
                 });
+
+                item.costs = undefined;
             } else if (item.costItemsByCode) {
                 // connect
                 Object.keys(item.costItemsByCode).forEach(costTypeCode => {
@@ -491,7 +482,6 @@ export class EstimateDataSource {
                     if (costType) {
                         let costItem = item.costItemsByCode[costTypeCode];
                     
-                        // TODO review if we still need this
                         if (costItem) {
                             costType.costItems.add(costItem);
                         }
@@ -499,16 +489,11 @@ export class EstimateDataSource {
                 });
             }
 
-            // wire wbsItems
-            if (item.workBreakDownIds) {
-                Object.keys(item.workBreakDownIds).forEach(wbsTypeCode => {
-                    let wbsItemId = item.workBreakDownIds[wbsTypeCode];
-                    let wbsItem = estimate.wbsItems.getById(wbsItemId);
-                    if (wbsItem) {
-                        item.wbsItems.add(wbsItem);
-                    }
-                });
-          }
+        // wire wbsItems
+        if (item.workBreakDownIds) {
+            item.loadFromWorkBreakDownIds();
+            item.workBreakDownIds = undefined;
+        }
           
         item.recalcGrandTotalAndUnitCost(false);
 
