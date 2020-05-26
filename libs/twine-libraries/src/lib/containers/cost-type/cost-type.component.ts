@@ -153,7 +153,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   addCostType() {
-    debugger;
     if (!this.hasCostTypeError) {
       var costType = new CostTypeVM();
       costType.name = '';

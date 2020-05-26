@@ -7,9 +7,7 @@ import {
   TemplateRef,
   SimpleChanges,
   EventEmitter,
-  ChangeDetectorRef,
-  ElementRef,
-  ViewChild
+  ChangeDetectorRef
 } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
 import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
@@ -25,7 +23,6 @@ import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
 export class BsComboBoxComponent extends BaseDropdown {
   // Need true for valid itemTemplate
   @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
-  @ViewChild('bsButton', { static: false }) bsButton: ElementRef;
 
   // Optional
   @Input() placeholder: string;

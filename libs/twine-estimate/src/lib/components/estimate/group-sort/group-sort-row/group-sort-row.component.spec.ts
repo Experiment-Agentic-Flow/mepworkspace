@@ -12,13 +12,13 @@ xdescribe('GroupSortRowComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ TwineCommonModule, TranslocoTestingModule, MatIconModule ],
-      declarations: [ GroupSortRowComponent ],
+      imports: [TwineCommonModule, TranslocoTestingModule, MatIconModule],
+      declarations: [GroupSortRowComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

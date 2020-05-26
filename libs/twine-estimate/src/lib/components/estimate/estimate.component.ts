@@ -49,10 +49,9 @@ import { WbsDto } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
 import * as $ from 'jquery';
-import { EditingViewSortInfo } from "./group-sort/editing-group-sort-model";
+import { EditingViewSortInfo } from "./group-sort/group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
-import { Guid } from "guid-typescript";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -78,7 +77,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
   viewSortInfo: ViewSortInfo[] = [];
-  sortChipDelete: EditingViewSortInfo;  
+  sortChipDelete: EditingViewSortInfo;
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -260,11 +259,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.sidePanel.show();
 
       setTimeout(() => {
-        let element =document.getElementById("addNewSortButton");
-        if(element){
+        let element = document.getElementById("addNewSortButton");
+        if (element) {
           element.focus()
         }
-     }, 0);
+      }, 0);
     }
   }
   onKeyupOpenSidePanel(event: KeyboardEvent) {
@@ -701,16 +700,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
     let displayText = "";
-      
+
     if (column && column.fieldName) {
       if (column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
         let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
         if (translatedString)
           displayText = translatedString;
-        } else if (this.viewStatePreMep.viewRecManager.totalingFieldNames.indexOf(column.fieldName) >= 0) {
-          displayText = this.viewStatePreMep.getFormattedGridText(row, column);
-        }
+      } else if (this.viewStatePreMep.viewRecManager.totalingFieldNames.indexOf(column.fieldName) >= 0) {
+        displayText = this.viewStatePreMep.getFormattedGridText(row, column);
       }
+    }
 
     return displayText;
     /*
@@ -784,9 +783,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case "Enter":
         if (!this.flexGrid.activeEditor &&
-            this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
-            this.flexGrid.selection.col == this.flexGrid.selection.col2)
-        {
+          this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
+          this.flexGrid.selection.col == this.flexGrid.selection.col2) {
           event.stopPropagation();
           event.preventDefault();
           this.flexGrid.startEditing();
@@ -937,7 +935,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
-    switch(op) {
+    switch (op) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
         this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.estimateViews);
@@ -1036,23 +1034,20 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.viewModal.hide();
   }
 
-//Event function get triggers whenever there is any change in Manage Sort/Grouping panel
-  updateSortGroupInfo(allViewSortInfo:ViewSortInfo[]){
+  //Event function get triggers whenever there is any change in Manage Sort/Grouping panel
+  updateSortGroupInfo(allViewSortInfo: ViewSortInfo[]) {
     this.viewSortInfo = [...allViewSortInfo];
-    //console.log(allViewSortInfo);
     this.viewStatePreMep.sorts = this.viewSortInfo;
   }
 
-  displayGroupSortChip(viewSortInfo : EditingViewSortInfo){
+  displayGroupSortChip(viewSortInfo: EditingViewSortInfo) {
     this.isChipRow = true;
-    if(this.chipItems.filter(item => item.name == viewSortInfo.name).length == 0)
-    {
+    if (this.chipItems.filter(item => item.name == viewSortInfo.name).length == 0) {
       this.chipItems.push(viewSortInfo)
     }
-    
   }
 
-  onRemoveChip(viewSortInfo : EditingViewSortInfo){
+  onRemoveChip(viewSortInfo: EditingViewSortInfo) {
     this.chipItems.remove(viewSortInfo);
     this.sortChipDelete = viewSortInfo;
   }

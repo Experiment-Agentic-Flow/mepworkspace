@@ -51,16 +51,17 @@
           <!-- Default implementation -->
           <ng-container *ngIf="!useTemplate">
             <!-- Combo item doesn't have url for router link -->
-            <a class="dropdown-item useEllipses centerVertical" tabindex="0" name="dropdownitem" [ngClass]="item?.disabled? 'field-disabled': ''"
-              [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
-              href="javascript:void(0)" (click)="expandHierarchy(i,item)" (keyup)="onTabSelectItem($event, item)"
-              (keypress)="onKeyPress($event)" style="height: 100% !important; color: #363545 !important;">
+            <a class="dropdown-item useEllipses centerVertical" tabindex="0" name="dropdownitem"
+              [ngClass]="item?.disabled? 'field-disabled': ''" [style.text-align]="itemTextAlign"
+              [style.font-size]="itemFontSize" [title]="item.text" href="javascript:void(0)"
+              (click)="expandHierarchy(i,item)" (keyup)="onTabSelectItem($event, item)" (keypress)="onKeyPress($event)"
+              style="height: 100% !important; color: #363545 !important;">
               <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
                 <i [ngClass]="'ticons ticons-' + item.icon"></i>
               </div>{{item.text}}
               <div class="col mr-1" *ngIf="item?.childList?.length > 0" [style.color]="iconColor"
                 [style.cursor]="'pointer'">
-                <div *ngIf="fontIcon" style="float: right;"  [style.font-size]="iconSize" class="centerVertical">
+                <div *ngIf="fontIcon" style="float: right;" [style.font-size]="iconSize" class="centerVertical">
                   <i [ngClass]="isExpanded[i] ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i>
                 </div>
               </div>
@@ -73,11 +74,12 @@
 
           <div *ngIf="item?.childList?.length > 0 && isExpanded[i]" class="dropdown-submenu" [style.width]="menuWidth">
             <div *ngFor="let child of item.childList" class="dropdown-Row" tabindex="-1">
-              <ng-container *ngIf="!useTemplate" >
+              <ng-container *ngIf="!useTemplate">
                 <!-- Combo item doesn't have url for router link -->
-                <a class="dropdown-item useEllipses centerVertical" tabindex="0" name="dropdownchilditem" [ngClass]="child?.disabled? 'field-disabled': ''"
-                  [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="child.text"
-                  href="javascript:void(0)" (click)="itemClicked(child,$event)" (keyup)="onTabSelectItem($event, child)"
+                <a class="dropdown-item useEllipses centerVertical" tabindex="0" name="dropdownchilditem"
+                  [ngClass]="child?.disabled? 'field-disabled': ''" [style.text-align]="itemTextAlign"
+                  [style.font-size]="itemFontSize" [title]="child.text" href="javascript:void(0)"
+                  (click)="itemClicked(child,$event)" (keyup)="onTabSelectItem($event, child)"
                   (keypress)="onKeyPress($event)" style="height: 100% !important">
                   <div style="font-size: 20px;margin-left: 20px;" class="centerVertical iconPadding"></div>
                   {{child.text}}
