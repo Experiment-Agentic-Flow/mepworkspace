@@ -160,7 +160,7 @@ export class ItemsPage {
 
       if (result === true) {
         await this.conversionTextInput.get(index).click();
-        await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
+        await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a" ,protractor.Key.BACK_SPACE);
         await browser.sleep(1000);
         await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
         await browser.sleep(1000);
@@ -178,7 +178,7 @@ export class ItemsPage {
 
       if (result === true) {
         await this.rateTextInput.get(index).click();
-        await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
+        await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a" ,protractor.Key.BACK_SPACE);
         await browser.sleep(1000);
         await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
         await browser.sleep(2000);
@@ -191,7 +191,7 @@ export class ItemsPage {
 
   public async enterUnitCost(index: number, value = Number(generateUniqueName(1, "numeric"))) {
     await this.unitCostTextInput.get(index).click();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.DELETE);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a" ,protractor.Key.BACK_SPACE);
     await browser.sleep(2000);
     await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
   }
@@ -205,7 +205,7 @@ export class ItemsPage {
         const existingValue = await this.unitCostTextInput.get(index).getAttribute("title");
         if (Number.parseInt(existingValue) === 0) {
           await this.unitCostTextInput.get(index).click();
-          await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, protractor.Key.BACK_SPACE);
+          await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a" ,protractor.Key.BACK_SPACE);
           await browser.sleep(2000);
           await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
         }
@@ -638,7 +638,7 @@ export class ItemsPage {
   };
 
   public async getCostCenterText(indexNumber: number) {
-    return ItemsPageGlobals.costCenterName = await this.costCenterChips.get(indexNumber).getText();
+    return ItemsPageGlobals.costCenterName = await this.costCenterChips.get(indexNumber).getAttribute("title");
   };
 
   public async getCostCenterButtonText(): Promise<string> {
@@ -704,7 +704,7 @@ export class ItemsPage {
 
   public async clickAddCostCenterButton() {
     await this.addCostCenterButton.click();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
   };
 
   public async clickCostCenterTextBox() {
@@ -815,6 +815,17 @@ export class ItemsPage {
     return await arr;
   };
 
+  public async getGrandTotalValue(): Promise<any> {
+    let totalValue:any;
+    const result1 = await this.unitCostInput.get(0).getAttribute("title");
+    const result2 = await this.unitCostInput.get(1).getAttribute("title");
+    const result3 = await this.unitCostInput.get(2).getAttribute("title");
+    const result4 = await this.unitCostInput.get(3).getAttribute("title");
+    const result5 = await this.unitCostInput.get(4).getAttribute("title");
+    totalValue = result1+result2+result3+result4+result5;
+    return await totalValue;
+  }
+
   public async getConversion(index: number): Promise<string> {
     try {
 
@@ -829,7 +840,7 @@ export class ItemsPage {
       }
 
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
@@ -847,7 +858,7 @@ export class ItemsPage {
       }
 
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
@@ -865,7 +876,7 @@ export class ItemsPage {
       }
 
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
@@ -883,7 +894,7 @@ export class ItemsPage {
       }
 
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
@@ -902,6 +913,7 @@ export class ItemsPage {
         await resultantArr.push(Number(arr[i]));
       }
     }
+    await console.log(resultantArr+"Value of arr")
     return await resultantArr;
   };
 

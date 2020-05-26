@@ -24,7 +24,8 @@ describe("Duplicate cost center vaidation", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addNewCostCenter(1);
   });
 
@@ -44,7 +45,7 @@ describe("Duplicate cost center vaidation", () => {
   });
 
   it("Test03 - Verify the duplicate cost center error string", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ARROW_RIGHT);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await itemsPage.getCostCenterErrorString()).toBe(jsonItems.errorString.duplicateCostCenter);
   });
 
@@ -54,7 +55,7 @@ describe("Duplicate cost center vaidation", () => {
   });
 
   it("Test05 - Cost center name field should be case insensitive", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.CONTROL), protractor.Key.ARROW_LEFT);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.BACK_SPACE));
     await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.costCenterName.toLocaleUpperCase(), protractor.Key.ENTER);
     expect(await itemsPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });
@@ -64,5 +65,20 @@ describe("Duplicate cost center vaidation", () => {
     expect(await itemsPage.isSettingsPanelDisplayed()).toBe(true);
   });
 
-  // Removing/editing the existing cost center from the settings panel should get rid of the duplicate cost center error
+  it("Test07 - Removing the existing cost center from the settings panel should get rid of the duplicate cost center error", async () => {
+    await itemsPage.clickCCChipRemoveIcon(1);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.remove);
+    await itemsPage.clickConfirmationModalOkRemoveButton();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
+  });
+
+  it("Test08 - Editing the existing cost center from the settings panel should get rid of the duplicate cost center error", async () => {
+    await itemsPage.getCostCenterText(0);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(ItemsPageGlobals.costCenterName, protractor.Key.TAB));
+    await itemsPage.clickGearIcon();
+    await itemsPage.doubleClickCostCenterChip(0);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1), protractor.Key.TAB);
+    expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
+  });
 });

@@ -1,6 +1,6 @@
 {
   "textInput": {
-    "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
+    "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;<>?,./",
     "singleNumeric": "1",
     "leadingTrailingSpace": "  Twine  Est  ",
     "delete": "delete",

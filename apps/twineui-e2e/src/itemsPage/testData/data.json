@@ -58,7 +58,9 @@
     "noCostCenterAssignedDesc2": "Try enabling a cost center filter to view information.",
     "laborCostComponents" : ["Productivity","Productivity Unit","Crew","Rate","Unit Cost"],
     "materialCostComponents" : ["Price","Price Link","Conversion","Unit","Waste","Unit Cost"],
-    "subcontractorCostComponents" : ["Productivity","Productivity Unit","Unit Cost"]
+    "subcontractorCostComponents" : ["Productivity","Productivity Unit","Unit Cost"],
+    "equipmentCostComponents" : ["Productivity","Productivity Unit","Fleet","Rate","Unit Cost"],
+    "othersCostComponents" : ["Unit Cost"]
   },
   "settingsPanel": {
     "costLibrarySharingToggleOnline": "Online",

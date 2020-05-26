@@ -35,38 +35,7 @@ describe("Verify the order of cost category in cost type tab", () => {
   });
 
   it("Test01 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected - Case 1", async () => {
-    const costCategoryLabelTexts = await itemsPage.getCostCategoryLabelTexts();
-    expect(await costCategoryLabelTexts[0]).toEqual(ItemsPageGlobals.costCategoryDropdownListItems[0] + " (" + ItemsPageGlobals.costCenterName + ")");
+    await browser.sleep(4000);  
+    expect(await itemsPage.getCostCategoryLabelTexts()).toEqual(ItemsPageGlobals.costCategoryDropdownListItems);
   });
-
-  // it("Test02 - Verify the fields of Labor in cost tab", async () => {
-  //   await itemsPage.getLaborFieldLabelTexts();
-  //   expect(await ItemsPageGlobals.laborFieldLabelTexts).toEqual(jsonItems.costTypeTab.laborField);
-  // });
-
-  it("Test02 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected - Case 2", async () => {
-    await itemsPage.assignUnassignACostCategory(0, 2);
-    await browser.sleep(2000);
-    await itemsPage.getCostCategoryLabelTexts();
-    // expect(await ItemsPageGlobals.costCategoryDropdownListItems[2] + " (" + ItemsPageGlobals.costCenterName + ")").toEqual(ItemsPageGlobals.costsTabFieldLabelTexts[1]);
-  });
-
-  // it("Test04 - Verify the fields of subcontractor in cost tab", async () => {
-  //   expect(await itemsPage.getSubcontractorFieldLabelTexts()).toEqual(ItemsPageGlobals.subcontractorFieldLabelTexts);
-  // });
-
-  it("Test03 - Make sure cost type tab row labels are displayed in the same order in which cost categories are selected - Case 3", async () => {
-    await itemsPage.assignUnassignACostCategory(0, 1)
-    await browser.sleep(2000);
-    await itemsPage.getCostCategoryLabelTexts();
-    // expect(await ItemsPageGlobals.costCategoryDropdownListItems[1] + " (" + ItemsPageGlobals.costCenterName + ")").toEqual(ItemsPageGlobals.costsTabFieldLabelTexts[1]);
-  });
-
-  // it("Test02 - Verify the fields of material in cost tab", async () => {
-  //   expect(await itemsPage.getMaterialFieldLabelTexts()).toEqual(ItemsPageGlobals.materialFieldLabelTexts);
-  // });
-
-  // Remove everything from this spec file
-
-
 });
