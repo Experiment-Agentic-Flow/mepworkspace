@@ -134,6 +134,35 @@ describe('CrewrateComponent', () => {
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
   });
 
+  it('should not add function to element with onEditorPreparing call', () => {
+    const fakeEl = {
+      parentType: 'invalid',
+      editorOptions: {onFocusIn: null}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeFalsy();
+  });
+
+  it('should select element onEditorPreparing', () => {
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
+    mockParentEl.appendChild(mockEl);
+    spyOn(mockEl, 'select');
+
+    const fakeEl = {
+      parentType: 'dataRow',
+      editorOptions: {onFocusIn: mockParentEl}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
+    expect(mockEl.selectionStart).toEqual(8);
+    expect(mockEl.selectionEnd).toEqual(8);
+  });
+
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
     const fakeEvent = {
       event: {
