@@ -19,7 +19,8 @@ export class EquipmenttabComponent implements OnInit {
   @ViewChild('equipmentGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
-  
+  @Input() currency$: Observable<string>;
+
   private _payloadModel: EquipmentPayloadModel;
   @Input() set payloadModel(updatedPayload) {
     if (!this._payloadModel){
@@ -42,8 +43,8 @@ export class EquipmenttabComponent implements OnInit {
   rateTypesData: string[] = [...Object.values(RateType)];
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   rentalEquipmentColumnWidths = {
-    en: { initialTotal: 100, tax: 60, overhead: 100, markup: 85, total: 100 }, 
-    de: { initialTotal: 132, tax: 71, overhead: 123, markup: 95, total: 123 }, 
+    en: { initialTotal: 100, tax: 60, overhead: 100, markup: 85, total: 100 },
+    de: { initialTotal: 132, tax: 71, overhead: 123, markup: 95, total: 123 },
     fr: { initialTotal: 100, tax: 72, overhead: 100, markup: 102, total: 100 }
   };
   currentColumnWidths;
@@ -51,7 +52,7 @@ export class EquipmenttabComponent implements OnInit {
   constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade,
     private gridService: GridRowManagerService<EquipmentViewModel>) {
 
-    // Multiple users editing the same list of items will keep overwiting each others changes as we only 
+    // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapshot of state without updating from the server.
     this.gridService.rowAdded$.subscribe((addedItem) => {
       this.save.emit(this.generatePayload(addedItem));
@@ -67,7 +68,7 @@ export class EquipmenttabComponent implements OnInit {
 
   private generatePayload(item: EquipmentViewModel) {
     const targetIndex = this._payloadModel.equipmentList.findIndex(x => x.id == item.id);
-    
+
     if (targetIndex === -1) {
       this._payloadModel.equipmentList.push(item);
     }
@@ -106,7 +107,7 @@ export class EquipmenttabComponent implements OnInit {
       adjustedTotal: 0,
       delete: false
     }
-    
+
     this.gridService.initialize(this.dataGrid, config, this._payloadModel.equipmentList);
   }
 

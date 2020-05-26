@@ -119,6 +119,74 @@
               "extractLicenses": true,
               "vendorChunk": false,
               "buildOptimizer": true
+            },
+            "qa-beethoven": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.qa-beethoven.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "qa-phoenix": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.qa-phoenix.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "qa-quantum": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.qa-quantum.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "qa-willow": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.qa-willow.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
             }
           }
         },

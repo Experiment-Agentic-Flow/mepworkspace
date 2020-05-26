@@ -25,11 +25,13 @@ class RouterLinkTestDoubleDirective {
  @Component({ template: '', selector: 'mep-labor' })
   class LaborMockComponent {
     @Input() currencySymbol$: Observable<string>;
+    @Input() currency$: Observable<string>;
   }
 
   @Component({ template: '', selector: 'mep-equipmenttab' })
   class EquipmentMockComponent {
     @Input() currencySymbol$: Observable<string>;
+    @Input() currency$: Observable<string>;
     @Input() payloadModel: EquipmentPayloadModel;
   }
 
@@ -37,6 +39,7 @@ class RouterLinkTestDoubleDirective {
   class GetabMockComponent {
     @Input() currencySymbol$: Observable<string>;
     @Input() payloadModel: GeneralExpensePayloadModel;
+    @Input() currency$: Observable<string>;
   }
 
   @Component({ template: '', selector: 'mep-subgrouplist' })

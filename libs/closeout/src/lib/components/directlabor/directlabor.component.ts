@@ -13,6 +13,7 @@ import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 })
 export class DirectlaborComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
 
   currentRateType: number;

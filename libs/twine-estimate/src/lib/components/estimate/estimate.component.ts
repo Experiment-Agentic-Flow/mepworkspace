@@ -13,7 +13,7 @@ import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 //import { ViewState } from "./view/ViewState";
 import { ViewRow } from "./spreadsheet/view/ViewRow";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
-
+import { Guid } from 'guid-typescript';
 
 //import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
@@ -121,7 +121,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.initialize()
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       //MEPTW-1781 -added to refresh the grid whenever the language gets changed
-      this.getEstimateData();
+      // getEstimateData below is overkill and causing problems
+      this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
       this.initialize();
       this.initializeMenuItems();
     });
@@ -131,7 +132,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         EstimateFieldsLoader.translation = this.translation;
-        this.getEstimateData();
+        // getEstimateData below is overkill and causing problems
+        this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
         this.initialize();
         this.initializeMenuItems();
       });
@@ -146,25 +148,24 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimateViews = [];
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
-    // temp code - load all the twine views for the combobox
     viewInfos.forEach(vi => {
-      let estimateview = new EstimateView(vi.type, vi.name);
-      // Pick takeoff view if user doesn't have default one
-      if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
-        // Reset viewId since the old one may have localized name
-        this.selectedEstimateView = EstimateView.makeViewId(vi.type, 'Takeoff');
-      }
-
+      let estimateview = new EstimateView(vi.type, vi.name, vi.id);
       this.estimateViews.push(estimateview);
     });
+
+    // Double check defaultViewId
+    this.selectedEstimateView = this.viewInfoLoader.getDefaultViewId();
+    const found = viewInfos.firstOrDefault(vi => vi.id === this.selectedEstimateView);
+    if (!found) {
+      this.selectedEstimateView = ViewInfoKeys.Takeoff;
+      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateView);
+    }
 
     // simulate user change of the view
     //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change 
     // if (this.selectedEstimateView)
     //   this.changeView(this.selectedEstimateView);
   }
-
-  // TODO: Add/rename/delete view pops up, requests and responds
 
   ngOnInit() {
     //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
@@ -520,9 +521,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
     let estimateItems = addEstimateTakeOffItems.map(i => i.toEstimateItem(estimateId));
 
     // update the order field (this really should be the job of the service with the reult coming back from signalR, but we don't have that yet.)
-    estimateItems.forEach(ei => ei.order = this.estimate.getNextEstimateItemOrder());
+    estimateItems.forEach(ei => {
+      ei.order = this.estimate.getNextEstimateItemOrder();
+      ei.completeCostItems();
+    });
 
-    // persist the items
+    if (estimateItems.length) {
+      this.transition.addEstimateItems(this.estimate, estimateItems);
+    }
+
+    // persist the items after we have added them to the estimate
     estimateItems.forEach(estimateItem => {
 
       let dto = new TakeoffServiceEstimateItemDto();
@@ -534,9 +542,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.estimateItemsFacade.addEstimateItem(dto);
     });
 
-    if (estimateItems.length) {
-      this.transition.addEstimateItems(this.estimate, estimateItems);
-    }
   }
 
   showInsertColumnModal() {
@@ -683,14 +688,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    let displayText = this.viewStatePreMep.getFormattedGridText(row, column);
-
-    if (column && column.fieldName && column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
-      let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
-      if (translatedString)
-        displayText = translatedString;
-    }
-
+    let displayText = "";
+      
+    if (column && column.fieldName) {
+      if (column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+        let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+        if (translatedString)
+          displayText = translatedString;
+        } else if (this.viewStatePreMep.viewRecManager.totalingFieldNames.indexOf(column.fieldName) >= 0) {
+          displayText = this.viewStatePreMep.getFormattedGridText(row, column);
+        }
+      }
 
     return displayText;
     /*
@@ -798,17 +806,22 @@ export class EstimateComponent implements OnInit, OnDestroy {
           newItem.order = this.estimate.getNextEstimateItemOrder();
 
           estimateItems.push(newItem);
-          // send to service
-          let dto = new TakeoffServiceEstimateItemDto();
-          TakeoffServiceEstimateItem.loadFromEstimateItem(dto, newItem);
-          //DW: Can use service here
-          this.estimateItemsFacade.addEstimateItem(dto);
+
         }
       });
 
+      // add to estimate locally before we send to service
       if (estimateItems.length) {
         this.transition.addEstimateItems(this.estimate, estimateItems, true);
       }
+
+      estimateItems.forEach(estimateItem => {
+        // send to service
+        let dto = new TakeoffServiceEstimateItemDto();
+        TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
+        //DW: Can use service here
+        this.estimateItemsFacade.addEstimateItem(dto);
+      });
     }
   }
 
@@ -931,6 +944,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewInfoLoader.updateViewInfo();
         view.changedByUser = false;
         break;
+      case ViewInfoKeys.Default:
+        this.viewInfoLoader.setDefaultViewId(this.viewStatePreMep.getViewInfo().id);
+        break;
     }
   }
 
@@ -959,7 +975,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
         // Just pick Takeoff as next
         // This might cause new current view to be edited
-        this.changeView(EstimateView.makeViewId(ViewInfoType.TrimbleSupplied, 'Takeoff'));
+        this.changeView(ViewInfoKeys.Takeoff);
         break;
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
@@ -968,15 +984,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
         Object.assign(clone, view);
         clone.name = data[1];
         clone.type = ViewInfoType.User;
+        clone.id = Guid.create().toString();
 
         if (op === ViewInfoKeys.SaveAs) {
           view.changedByUser = clone.changedByUser = false;
-          // TODO: Restore changed TWINE view
+          // TWINE views aren't stored in memory, so no need to reset changed one
         }
         
         this.viewInfoLoader.addViewInfo(clone);
 
-        ev = new EstimateView(clone.type, clone.name);
+        ev = new EstimateView(clone.type, clone.name, clone.id);
         this.estimateViews.push(ev);
         this.viewMenuResult = new ViewOperationData(op);
         this.viewMenuResult.oldView = ev;
@@ -995,7 +1012,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         vod = new ViewOperationData(op);
         // Find and backup
         ev = this.estimateViews.mustFind(e => e.viewType === ViewInfoType.User && e.viewName === oldName);
-        vod.oldView = new EstimateView(ViewInfoType.User, ev.viewName);
+        vod.oldView = new EstimateView(ViewInfoType.User, ev.viewName, view.id);
         // Then update
         ev.viewName = view.name;
         vod.newView = ev;

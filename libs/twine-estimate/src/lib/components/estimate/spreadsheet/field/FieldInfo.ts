@@ -40,7 +40,7 @@ export class FieldInfo implements FieldInfoBase {
     // iconValueMap [{ value: "left", "left_icon" }, { value: "right", "right_icon" }, { value: "center", "center_icon" }, ];
     iconValueMap: [{ value: string | number | boolean, iconName: string }]; 
 
-    constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align: string, width: number, format: string, readOnly: boolean = false) {
+    constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align?: string, width?: number, format?: string, readOnly: boolean = false) {
         this.fieldName = fieldName;
         this.fieldDisplayName = fieldDisplayName;
         this.dataType = dataType;
@@ -51,6 +51,15 @@ export class FieldInfo implements FieldInfoBase {
         //     if (align !== 0)
         //         this.align = align < 0 ? "left" : "right";
         // }
+
+        if (align == undefined)
+            align = (dataType == DataType.Number) ? "right" : "left";
+        
+        if (width == undefined)
+            width = (dataType == DataType.Number) ? 100 : 200;
+
+        if (format == undefined)
+            format = (dataType == DataType.Number) ? "N" : "";
 
         this.align = align;
         this.width = width;
