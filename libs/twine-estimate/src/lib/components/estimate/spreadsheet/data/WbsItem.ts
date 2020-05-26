@@ -615,13 +615,13 @@ export class WbsItem extends WbsItemBase implements WbsItemLike {
         return this.setFieldValue(fieldName, value);
     }   
     
-    getTypeFieldInfos(): FieldInfo[] {
-        // there is a cached verions of this on the wbsType
-        //if (this.wbsType)
-        //    return this.wbsType.wbsItemFieldInfos;
+    // getTypeFieldInfos(): FieldInfo[] {
+    //     // there is a cached verions of this on the wbsType
+    //     //if (this.wbsType)
+    //     //    return this.wbsType.wbsItemFieldInfos;
 
-        return EstimateFieldsLoader.getWbsTypeFieldInfos(this.estimate ? this.estimate.getFieldInfoTemplatesByTypeId(TypeId.WbsType): undefined);
-    }
+    //     return EstimateFieldsLoader.getWbsTypeFieldInfos(this.estimate ? this.estimate.getFieldInfoTemplatesByTypeId(TypeId.WbsType): undefined);
+    // }
 
     public clearWbsItemTotal() {
         this.total = 0;
