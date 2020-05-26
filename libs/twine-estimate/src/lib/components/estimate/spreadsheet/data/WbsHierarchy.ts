@@ -37,6 +37,7 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
     }
 
     private initialize() {
+        this.wbsTypes = [];
     }
 
  
