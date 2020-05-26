@@ -15,6 +15,7 @@ import { AutoCompleteComponent } from './AutoCompleteComponent';
 import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsComboBoxComponent } from './BsComboBoxComponent';
+import { BsHierarchicalComboBoxComponent } from './BsHierarchicalComboBoxComponent';
 import { BsCheckBoxComboBoxComponent } from './BsCheckBoxComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
@@ -82,6 +83,7 @@ import { SearchComponent } from './search/search.component';
     BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
+    BsHierarchicalComboBoxComponent,
     AutoCompleteComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
@@ -140,6 +142,7 @@ import { SearchComponent } from './search/search.component';
     BreadcrumbComponent,
     AutoCompleteComponent,
     BsComboBoxComponent,
+    BsHierarchicalComboBoxComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
     BsSimpleModalComponent,
