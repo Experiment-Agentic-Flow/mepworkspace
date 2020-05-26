@@ -853,7 +853,7 @@ export class CostItem extends CostItemBase {
             break;
 
         case AdjustmentMethod.MarkupPercent:
-            adjustedValue = baseValue * 1 + adjustment / 100;
+            adjustedValue = baseValue * (1 + adjustment / 100);
             break;
 
         case AdjustmentMethod.MarkupAmount:
@@ -861,7 +861,7 @@ export class CostItem extends CostItemBase {
             break;
 
         case AdjustmentMethod.DiscountPercent:
-            adjustedValue = baseValue * 1 - adjustment / 100;
+            adjustedValue = baseValue * (1 - adjustment / 100);
             break;
 
         case AdjustmentMethod.DiscountAmount:
@@ -898,18 +898,22 @@ export class CostItem extends CostItemBase {
             baseValue = adjustedValue / (adjustment == 0 ? 1 : adjustment);
             break;
 
-        case AdjustmentMethod.MarkupPercent:
-            if (1 + adjustment / 100 != 0)
-                baseValue = adjustedValue / (1 + adjustment / 100);
+          case AdjustmentMethod.MarkupPercent: {
+            let divideBy = 1 + adjustment / 100;
+            if (divideBy != 0)
+                baseValue = adjustedValue / divideBy;
+            }
             break;
 
         case AdjustmentMethod.MarkupAmount:
             baseValue = adjustedValue - adjustment;
             break;
 
-        case AdjustmentMethod.DiscountPercent:
-            if (1 - adjustment / 100 != 0)
-                baseValue = adjustedValue / (1 - adjustment / 100);
+          case AdjustmentMethod.DiscountPercent: {
+            let divideBy = 1 - adjustment / 100;
+            if (divideBy != 0)
+                baseValue = adjustedValue / divideBy;
+            }
             break;
 
         case AdjustmentMethod.DiscountAmount:
@@ -974,7 +978,17 @@ export class CostItem extends CostItemBase {
     
     // this attempts to put a cost item in a consistent state
     repairInconsistentCalculations(takeoffQuantityAdjusted?: number): void {
+        let breakOnRepairs = true;
         let costItem = this;//.cloneForCalculation();
+        let beforeRepairs = this.cloneForCalculation();
+
+        if (costItem.costAdjustmentMethod != costItem.costType.costAdjustmentMethod) {
+            costItem.costAdjustmentMethod = costItem.costType.costAdjustmentMethod;
+        }
+
+        if (costItem.quantityAdjustmentMethod != costItem.costType.quantityAdjustmentMethod) {
+            costItem.quantityAdjustmentMethod = costItem.costType.quantityAdjustmentMethod;
+        }
 
         if (costItem.conversionAdjusted != costItem.calculateAdjustedQuantityFromBase(costItem.conversion))
             costItem.conversionAdjusted = costItem.calculateAdjustedQuantityFromBase(costItem.conversion);
@@ -1017,7 +1031,19 @@ export class CostItem extends CostItemBase {
             }
         }
 
-        //this.fromDto(costItem);
+        if (breakOnRepairs) {
+            let defaultRecord = CostItem.defaultRecord();
+            Object.keys(defaultRecord).forEach(key => {
+                if (defaultRecord[key] === 0) {
+                    let before = Undefined.toZero(beforeRepairs[key]);
+                    let after = Undefined.toZero(costItem[key]);
+                    if (before != after) {
+                        // set a breakpoint here
+                        let breakHere = 1;
+                    }
+                }
+            });
+        }
     }
 
     cloneForCalculation(): CostItem {
@@ -1025,9 +1051,6 @@ export class CostItem extends CostItemBase {
 
         costItem.fromDto(this);
         costItem.costType = this.costType;
-
-        // TODO: remove this someday when we don't have so much old data we are using
-        costItem.repairInconsistentCalculations();        
         
         return costItem;
     }

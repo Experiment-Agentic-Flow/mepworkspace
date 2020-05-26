@@ -85,6 +85,7 @@ export class DefaultTwineViews {
         let fieldInfo = this.findField(fieldName);
         if (fieldInfo) {
             let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
+            Object.assign(column, fieldInfo);
             columns.push(column);
         }
     });
@@ -93,6 +94,7 @@ export class DefaultTwineViews {
       let fieldInfo = this.findField(fieldName);
       if (fieldInfo) {
         let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
+        Object.assign(column, fieldInfo);
         let overrideLabel = this.labelOverride[column.fieldName];
         if (overrideLabel)
           column.label = overrideLabel;

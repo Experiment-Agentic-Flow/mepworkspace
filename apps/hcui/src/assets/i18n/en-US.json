@@ -418,6 +418,7 @@
     "notFoundText": "No items found",
     "select": "Select...",
     "search": "Search",
+    "delete": "Delete",
     "grid": {
       "picklist": "Takeoff List",
       "itemDescription": "Item",

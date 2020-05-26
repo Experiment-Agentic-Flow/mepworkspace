@@ -1,14 +1,17 @@
-import { FieldInfo } from './FieldInfo'
+import { FieldInfo } from './FieldInfo';
+import { FieldPath } from './FieldPath';
 import { DataType } from './DataType';
 
-export class TemplateFieldInfo extends FieldInfo {
+export class TemplateFieldInfo  {
     templateTableTypeId: string;
     templateTestProperty: string;
+
+    fieldInfo: FieldInfo;
     //groupIds: string;
     //deleted: number;
 
-    constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align: string, width: number, format: string, templateTableTypeId: string, templateTestProperty: string, isReadOnly: boolean = false) {
-        super(fieldName, fieldDisplayName, dataType, align, width, format, isReadOnly);
+    constructor(fieldInfo: FieldInfo, templateTableTypeId: string, templateTestProperty: string, isReadOnly: boolean = false) {
+        this.fieldInfo = fieldInfo;
         this.templateTableTypeId = templateTableTypeId;
         this.templateTestProperty = templateTestProperty;
     }

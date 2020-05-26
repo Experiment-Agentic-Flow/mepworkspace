@@ -100,7 +100,7 @@ describe('ViewStateColumns', () => {
     });
     
     it('insertedColumns', () => {
-        const ci = new ViewColumnInfo("desc", "Description", DataType.String);;
+        const ci = new ViewColumnInfo("desc", "Description", DataType.String);
         viewState.viewStateColumns.insertedColumns([ci], 0);
         expect(viewInfo.columns.length).toBe(3);
         expect(viewInfo.columns[0].fieldName).toBe("desc");
