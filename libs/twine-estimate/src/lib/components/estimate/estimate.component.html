@@ -179,7 +179,7 @@
           title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [focusOutHide]="true" [isFocusedClosedButton]="false">
           <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoArray]="viewSortInfo"
-            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)">
+            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete">
           </hcworkspace-group-sort-panel>
         </side-panel>
       </div>
