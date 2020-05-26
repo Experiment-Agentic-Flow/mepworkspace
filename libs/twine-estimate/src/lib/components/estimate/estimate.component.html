@@ -3,10 +3,10 @@
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
       <div class="col-auto ml-4" style="width:240px;">
-        <view-manager [id]="'allDetailsViewCombobox'" 
-          [itemsSource]="estimateViews" [selectedValue]="selectedEstimateView" [keyPath]="'_viewId'" [textPath]="'_viewName'"
-          height="48px" width="100%" menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'"
-          [edited]="viewHasBeenEdited" [viewManaged]="viewMenuResult"
+        <view-manager [id]="'allDetailsViewCombobox'" [itemsSource]="estimateViews"
+          [selectedValue]="selectedEstimateView" [keyPath]="'viewId'" [textPath]="'viewName'" height="48px" width="100%"
+          menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'" [edited]="viewHasBeenEdited"
+          [viewManaged]="viewMenuResult" [defaultViewId]="viewInfoLoader.getDefaultViewId()"
           (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)">
         </view-manager>
       </div>
@@ -33,11 +33,13 @@
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()" (keyup)="onKeyupOpenSidePanel($event)">
+      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()"
+        (keyup)="onKeyupOpenSidePanel($event)">
         <div id="add-sort-button" class="row align-items-center">
-          <i id="add-group-sort-icon"  ngClass="ticons ticons ticons-add_circle" class="col-auto"
+          <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
             style="line-height: inherit !important; font-size:23px"></i>
-          <span id="group-sort-button" style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;" class="col-auto">{{tl('groupSort.manageGroup')}}</span>
+          <span id="group-sort-button" style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;"
+            class="col-auto">{{tl('groupSort.manageGroup')}}</span>
         </div>
       </div>
     </div>
@@ -48,11 +50,11 @@
         <div id="estimate-name" class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
       </div>
     </div>
-    
+
     <!-- Chip List -->
     <div *ngIf="isChipRow" #chipListRow id="chipListRow" class="row bg-white">
-      <chip-panel #panelSortList id="panelSortList" maxLength="128" [multiple]="true" [isVisible]="false"
-        [config]="sortChipConfig"></chip-panel>
+      <chip-lite-delete *ngFor="let chip of chipItems" [id]="chip.id + '-sortItems'" class="m-1" [label]="chip.name"
+        (delete)="onRemoveChip(chip)"></chip-lite-delete>
     </div>
 
     <div #estimateGrid id="estimateGrid" class="row">
@@ -85,16 +87,15 @@
                 [style.backgroundColor]="columnHeaderBackgroundColor(i)">
                 <div *ngIf="!column.hidden && columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
                   (click)="unhideColumnLeft(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
-                  style="background-color: #0085c7; width: 8px; cursor: pointer;"
-                  >
+                  style="background-color: #0085c7; width: 8px; cursor: pointer;">
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
-                
+
                 <div [id]="'headerName' + column.fieldName" [title]="column?.fieldDisplayName"
                   [ngClass]="['col-auto', 'headerText', 'centerVertical', 'align-items-center', 'text-truncate']"
-                  [ngStyle]="{'justify-content': 'center', 
-                  'text-align': 'center', 
-                  'cursor': 'default', 
+                  [ngStyle]="{'justify-content': 'center',
+                  'text-align': 'center',
+                  'cursor': 'default',
                   'padding-left': '0px',
                   'width': 'calc(100% - ' + (26 + ((columnToLeftIsHidden(i) || columnToRightIsHidden(i)) ? 8 : 0) + 'px')}">
                   {{ column?.label }}
@@ -105,12 +106,13 @@
                     style="font-size: 15px; color: #6A6976; cursor:pointer;" [svgIcon]="'common:moreicon'"
                     class="more-icon"></mat-icon>
                 </div>
-                <div *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)" [id]="column.fieldName + 'unhideright'"
-                  (click)="unhideColumnRight(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
+                <div *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)"
+                  [id]="column.fieldName + 'unhideright'" (click)="unhideColumnRight(i)"
+                  [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
                   style="background-color: #0085c7; width: 8px;  cursor: pointer;">
                   <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
-                
+
               </div>
             </ng-template>
 
@@ -176,6 +178,13 @@
           </ng-template>
 
         </wj-flex-grid>
+        <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
+          title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
+          [focusOutHide]="true" [isFocusedClosedButton]="false">
+          <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoArray]="viewSortInfo"
+            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete">
+          </hcworkspace-group-sort-panel>
+        </side-panel>
       </div>
     </div>
 
@@ -199,9 +208,5 @@
       <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>
     </hcworkspace-bs-component-modal>
   </div>
-  <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()" title= "{{tl('groupSort.sortPanelTitle')}}" 
-  style="top: 100px; right: 0;" backgroundColor="#F3F3F7" [focusOutHide]="true">
-  <hcworkspace-group-sort-panel [selectedView]= "selectedEstimateView"></hcworkspace-group-sort-panel>
-  </side-panel>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>

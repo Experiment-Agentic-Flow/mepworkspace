@@ -7,7 +7,9 @@ import { EstimateFieldInfoTemplates } from "../spreadsheet/data/EstimateFieldInf
 import { ViewState as ViewStatePreMep } from "../spreadsheet/view/ViewState";
 //import { ViewState } from "./ViewState";
 import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
-
+import { WbsDto as WbsItemDto } from "@hcworkspace/twine-persist";
+import { WbsTypeDto } from "@hcworkspace/twine-persist";
+import { CostTypeDto } from "@hcworkspace/twine-persist";
 // import "../pre-mep/spreadsheet/common/extensions/ArrayExtensions";
 // import "../pre-mep/spreadsheet/common/extensions/StringExtensions";
 // import "../pre-mep/spreadsheet/common/extensions/ObjectExtensions";
@@ -67,6 +69,7 @@ describe('transition', () => {
     });
 
     it('should get-set-WbsTypes', () => {
+        EstimateDataSource.buildMockEstimate(estimate);        
         transition.setWbsTypes([]);
         let got = transition.getWbsTypes(estimate);
         expect(got.length).toBe(0);
@@ -79,6 +82,7 @@ describe('transition', () => {
 
 
     it('should get-set-CostTypes', () => {
+        EstimateDataSource.buildMockEstimate(estimate);
         transition.setCostTypes([]);
         let got = transition.getCostTypes(estimate);
         expect(got.length).toBe(0);
@@ -90,6 +94,7 @@ describe('transition', () => {
     });
     
     it('should get-set-WbsItems', () => {
+        EstimateDataSource.buildMockEstimate(estimate);           
         transition.setWbsItems([]);
         let got = transition.getWbsItems(estimate);
         expect(got.length).toBe(0);
@@ -101,8 +106,7 @@ describe('transition', () => {
     });
 
     it('should get-set-estimate', () => {
-        let trans:TranslocoService;
-        let estimate = new Estimate("","");
+        EstimateDataSource.buildMockEstimate(estimate);
         transition.estimate = estimate;
         let got = transition.estimate;
         expect(got == estimate).toBeTruthy();
@@ -116,4 +120,34 @@ describe('transition', () => {
     //     expect(this.allFields).toBeTruthy();
     // });
 
+     it('should setupFieldInfos', () => {
+        EstimateDataSource.buildMockEstimate(estimate);
+        transition.estimate = estimate;
+        let costType = new CostTypeDto();
+        transition.setCostTypes([ costType]);       
+        transition.setupFieldInfos(estimate);
+
+        expect(transition.viewStatePreMep.viewRecFieldInfos).toBeTruthy();
+    });
+ 
+     it('should handle estimatePartAdded', () => {
+        EstimateDataSource.buildMockEstimate(estimate);
+        transition.estimate = estimate;
+        let wbsType = new WbsTypeDto();
+        transition.setWbsTypes([ wbsType]);
+        let costType = new CostTypeDto();
+        transition.setCostTypes([ costType]);
+        let wbsItem = new WbsItemDto();
+        transition.setWbsItems([ wbsItem]);
+
+        let estimateItem = new EstimateItem(estimate, "");
+        transition.setEstimateItems([estimateItem]);
+       
+        expect(transition.estimateViewManager.estimate == estimate);
+        //expect(transition.estimateDataSourceParts.costTypes.length).toBe(1);
+        //expect(transition.estimateDataSourceParts.wbsTypes.length).toBe(1);
+        //expect(transition.estimateDataSourceParts.wbsItems.length).toBe(1);
+    });
+ 
+  
 });

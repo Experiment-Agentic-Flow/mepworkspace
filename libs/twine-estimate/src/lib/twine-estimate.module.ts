@@ -29,6 +29,7 @@ import { SystemWbsesResolverService } from '@hcworkspace/work-breakdown-structur
 import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.guard';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 import { SearchPipe } from './components/estimate/pipes/search.pipe';
+import { FormatGridValuePipe } from './components/estimate/spreadsheet/pipes/FormatGridValuePipe';
 import { ViewManagerComponent } from './components/view-manager/view-manager.component';
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
 import { GroupSortPanelComponent } from './components/estimate/group-sort/group-sort-panel/group-sort-panel.component';
@@ -73,6 +74,7 @@ export const estimatingRoutes: Route[] = [
     InsertColumnComponent,
     FieldListComponent,
     SearchPipe,
+    FormatGridValuePipe,
     ViewManagerComponent,
     GroupSortPanelComponent,
     GroupSortRowComponent,

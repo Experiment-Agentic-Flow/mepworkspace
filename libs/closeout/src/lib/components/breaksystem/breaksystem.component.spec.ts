@@ -94,6 +94,28 @@ describe('BreaksystemComponent', () => {
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
   });
 
+  it('should not add function to element with onEditorPreparing call if dataField is invalid', () => {
+    const fakeEl = {
+      dataField: 'invalid',
+      parentType: 'dataRow',
+      editorOptions: {onFocusIn: null}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeFalsy();
+  });
+
+  it('should not add function to element with onEditorPreparing call if parentType is invalid', () => {
+    const fakeEl = {
+      dataField: 'factor',
+      parentType: 'invalid',
+      editorOptions: {onFocusIn: null}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeFalsy();
+  });
+
   describe('determineColumnWidths()', () => {
     it('should use the object for English as a default', () => {
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("");
