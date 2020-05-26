@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy, ElementRef, ChangeDetectorRef, HostBinding } from "@angular/core";
+import { Component, ViewChild, OnInit, OnDestroy, Output, ElementRef, ChangeDetectorRef, HostBinding, EventEmitter } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { ActivatedRoute, Params } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto } from "@hcworkspace/twine-persist";
@@ -78,6 +78,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
   viewSortInfo: ViewSortInfo[] = [];
+  sortChipDelete: EditingViewSortInfo;  
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -1027,6 +1028,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   displayGroupSortChip(viewSortInfo : EditingViewSortInfo){
     this.isChipRow = true;
-    this.chipItems.push(viewSortInfo)
+    if(this.chipItems.filter(item => item.name == viewSortInfo.name).length == 0)
+    {
+      this.chipItems.push(viewSortInfo)
+    }
+    
+  }
+
+  onRemoveChip(viewSortInfo : EditingViewSortInfo){
+    this.chipItems.remove(viewSortInfo);
+    this.sortChipDelete = viewSortInfo;
   }
 }
