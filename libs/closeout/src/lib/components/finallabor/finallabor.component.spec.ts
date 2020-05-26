@@ -33,4 +33,10 @@ describe('FinallaborComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit on onLaborChanged', () => {
+    let laborSpy = spyOn(component.laborChanged, 'emit');
+    component.onLaborChanged(null);
+    expect(laborSpy).toHaveBeenCalledWith(null);
+  });
 });
