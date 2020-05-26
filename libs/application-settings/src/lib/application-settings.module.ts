@@ -8,10 +8,21 @@ import { ApplicationSettingsEffects } from './+state/application-settings.effect
 import { DataPersistence } from '@nrwl/angular';
 import { ApplicationSettingsConfigService } from './config/application-settings-config.service';
 import { ApplicationSettingsConfig } from './config/application-settings.config';
+import { RegionSelectionComponent } from './containers/region-selection/region-selection.component';
+import { DxFormModule, DxValidationSummaryModule, DxButtonModule } from 'devextreme-angular';
+import { DxiItemModule } from 'devextreme-angular/ui/nested';
+import { TranslocoModule } from '@ngneat/transloco';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 @NgModule({
   imports: [
     CommonModule,
+    DxFormModule,
+    DxiItemModule,
+    DxButtonModule,
+    DxValidationSummaryModule,
+    UtilsCommonModule,
+    TranslocoModule,
     StoreModule.forFeature(
       fromAppSettings.APPLICATION_SETTINGS_FEATURE_KEY,
       fromAppSettings.applicationSettingsReducer,
@@ -22,6 +33,7 @@ import { ApplicationSettingsConfig } from './config/application-settings.config'
     EffectsModule.forFeature([ApplicationSettingsEffects]),
     EffectsModule.forRoot([DataPersistence])
   ],
+  declarations: [RegionSelectionComponent],
   providers: [ApplicationSettingsFacade]
 })
 export class ApplicationSettingsModule {

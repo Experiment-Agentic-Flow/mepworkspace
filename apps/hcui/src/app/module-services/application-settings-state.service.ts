@@ -9,7 +9,9 @@ import { Customer } from '@hcworkspace/data-models/estimate-models';
   providedIn: 'root'
 })
 export class ApplicationSettingsStateService extends StateService {
+  featureFlagsLoaded$: Observable<boolean>;
   featureAppSettings$: Observable<boolean>;
+  showSwissRegion$: Observable<boolean>;
   selectedCustomer$: Observable<Customer>;
   constructor(
     private appSettingsFacade: ApplicationSettingsFacade,
@@ -20,6 +22,8 @@ export class ApplicationSettingsStateService extends StateService {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
     this.featureAppSettings$ = this.licenseFacade.featureAppSettings$;
+    this.showSwissRegion$ = this.licenseFacade.showSwissRegion$;
+    this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
   }
 
   clearCompanySettings(customerId: string) {
