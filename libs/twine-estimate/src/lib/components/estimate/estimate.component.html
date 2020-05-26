@@ -69,11 +69,14 @@
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <!-- <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
           (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="true"> -->
+          [autoRowHeights]="true"> 
+          [allowDragging]="false" 
+        -->
 
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="false" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)"
-          (keydown)="onKeyDownGrid($event)" [keyActionTab]="2">
+          [autoRowHeights]="false" [selectionMode]="selectionMode" 
+          [keyActionTab]="keyActionTab" [allowSorting]="false" 
+          (keyup)="onKeyUpGrid($event)" (keydown)="onKeyDownGrid($event)" >
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
