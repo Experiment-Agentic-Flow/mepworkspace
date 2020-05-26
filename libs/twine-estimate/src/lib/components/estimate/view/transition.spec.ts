@@ -121,7 +121,6 @@ describe('transition', () => {
     // });
 
      it('should setupFieldInfos', () => {
-        /*
         EstimateDataSource.buildMockEstimate(estimate);;
         transition.estimate = estimate;
         let costType = new CostTypeDto();
@@ -129,7 +128,6 @@ describe('transition', () => {
         transition.setupFieldInfos(estimate);
 
         expect(transition.viewStatePreMep.viewRecFieldInfos).toBeTruthy();
-		*/
     });
  
      it('should handle estimatePartAdded', () => {
