@@ -17,6 +17,7 @@ export class ItemsPage {
   breadcrumb = element(by.id("bcrumb0"));
   bcrumbCLName = element(by.id("bcrumb1"));
   gearIcon = element(by.id("settingsButton"));
+  gearPanel = element(by.id("panel"));
   gearPanelCLNameInput = element(by.id("name-"));
   gearPanelCLNameBar = element(by.id("name-Bar"));
   gearPanelError = element(by.className("speech-bubble speech-bubble-overlay"));
@@ -763,11 +764,10 @@ export class ItemsPage {
     await this.costCenterTextBox.click();
   };
 
-  public async addNewCostCenter(indexNumber: number) {
+  public async addNewCostCenter() {
     await this.clickAddCostCenterButton();
     await this.costCenterTextBox.sendKeys(generateUniqueName(4), protractor.Key.ENTER);
     await browser.sleep(6000);
-    return ItemsPageGlobals.costCenterName = await this.costCenterChips.get(indexNumber).getAttribute("title");
   };
 
   public async isNewlyAddedCCChipPopulatedInTheCostCenterContainer(costCenter: string): Promise<boolean> {
@@ -874,7 +874,7 @@ export class ItemsPage {
     const result3 = await this.unitCostTextInput.get(2).getAttribute("title");
     const result4 = await this.unitCostTextInput.get(3).getAttribute("title");
     const result5 = await this.unitCostTextInput.get(4).getAttribute("title");
-    totalValue = result1 + result2 + result3 + result4 + result5;
+    totalValue = Number(result1) + Number(result2) + Number(result3) + Number(result4) + Number(result5);
     return await totalValue;
   }
 
@@ -1190,9 +1190,27 @@ export class ItemsPage {
   };
 
   public async clickGearIcon() {
-    await this.gearIcon.click();
-    await browser.sleep(1000);
+
+    try {
+
+      let result = await this.gearPanel.isDisplayed();
+
+      if (result === false) {
+        await this.gearIcon.click();
+      }
+
+    } catch (error) {
+
+    }
+    await browser.sleep(3000);
   };
+
+
+
+  // public async clickGearIcon() {
+  //   await this.gearIcon.click();
+  //   await browser.sleep(1000);
+  // };
 
   public async removeCCOrWBS(costCenterOrWBSName: string) {
     const title = await costCenterOrWBSName
@@ -1201,6 +1219,7 @@ export class ItemsPage {
     await chipDeleteIcon.click();
     await browserWaitUntilVisibilityOf(this.removeConfDialog, ItemsPage.timeout);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.remove, protractor.Key.ENTER);
+    await browser.sleep(2000);
   };
 
   public async selectTheNewlyCreatedCCFromTheDropdown() {
