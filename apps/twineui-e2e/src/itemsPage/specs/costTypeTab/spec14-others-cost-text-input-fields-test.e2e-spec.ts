@@ -16,7 +16,9 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
+
 const jsonItems = require('../../../itemsPage/testData/data.json');
+const jsonCostTypeTableData = require('../../../costTypeTable/testData/data.json');
 
 let othersUnitCost: number;
 
@@ -29,7 +31,8 @@ describe("cost type tab others field validations", () => {
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
-    await itemsPage.assignUnassignACostCategory(0,4);
+    await itemsPage.clickCostCategoryCombobox(0);
+    await itemsPage.selectDesiredCostCategory(jsonCostTypeTableData.expectedText.costTypeListItems[4]);
   });
 
   afterAll(async () => {
@@ -40,9 +43,13 @@ describe("cost type tab others field validations", () => {
     expect(await itemsPage.getCostInputFieldLabelTexts()).toEqual(jsonItems.costTypeTab.othersCostComponents);
   });
 
-  it("Test02 - When a selected cost category is of the type others then the grand unit cost should be the others unit cost", async () => {
+  it("Test02 - By default, all the others cost component values should be zero", async () => {
+    expect(await itemsPage.isEveryCostComponentValueZero(0)).toBe(true);
+  });
+
+  it("Test03 - When a selected cost category is of the type others then the grand unit cost should be the others unit cost", async () => {
     othersUnitCost = await Number(generateUniqueName(1, "numeric"));
     await itemsPage.enterUnitCost(0, othersUnitCost);
-    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([NaN,NaN,othersUnitCost,othersUnitCost]);
+    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([othersUnitCost,othersUnitCost]);
   });
 });
