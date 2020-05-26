@@ -13,7 +13,7 @@ import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 //import { ViewState } from "./view/ViewState";
 import { ViewRow } from "./spreadsheet/view/ViewRow";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
-
+import { Guid } from 'guid-typescript';
 
 //import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
@@ -146,25 +146,24 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimateViews = [];
     let viewInfos = this.viewInfoLoader.getViewInfoList();
 
-    // temp code - load all the twine views for the combobox
     viewInfos.forEach(vi => {
-      let estimateview = new EstimateView(vi.type, vi.name);
-      // TODO: Pick takeoff view if user doesn't have default one
-      if (vi.type === ViewInfoType.TrimbleSupplied && vi.key == ViewInfoKeys.ItemTakeoff) {
-        // Reset viewId since the old one may have localized name
-        this.selectedEstimateView = EstimateView.makeViewId(vi.type, 'Takeoff');
-      }
-
+      let estimateview = new EstimateView(vi.type, vi.name, vi.id);
       this.estimateViews.push(estimateview);
     });
+
+    // Double check defaultViewId
+    this.selectedEstimateView = this.viewInfoLoader.getDefaultViewId();
+    const found = viewInfos.firstOrDefault(vi => vi.id === this.selectedEstimateView);
+    if (!found) {
+      this.selectedEstimateView = ViewInfoKeys.Takeoff;
+      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateView);
+    }
 
     // simulate user change of the view
     //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change 
     // if (this.selectedEstimateView)
     //   this.changeView(this.selectedEstimateView);
   }
-
-  // TODO: Add/rename/delete view pops up, requests and responds
 
   ngOnInit() {
     //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
@@ -931,6 +930,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewInfoLoader.updateViewInfo();
         view.changedByUser = false;
         break;
+      case ViewInfoKeys.Default:
+        this.viewInfoLoader.setDefaultViewId(this.viewStatePreMep.getViewInfo().id);
+        break;
     }
   }
 
@@ -957,13 +959,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         vod.oldView = ev;
         this.viewMenuResult = vod;
 
-        // Pick next current
-        ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.User);
-        if (!ev) {
-          ev = this.estimateViews.firstOrDefault(v => v.viewType === ViewInfoType.TrimbleSupplied);
-        }
+        // Just pick Takeoff as next
         // This might cause new current view to be edited
-        this.changeView(ev.viewId);
+        this.changeView(ViewInfoKeys.Takeoff);
         break;
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
@@ -972,15 +970,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
         Object.assign(clone, view);
         clone.name = data[1];
         clone.type = ViewInfoType.User;
+        clone.id = Guid.create().toString();
 
         if (op === ViewInfoKeys.SaveAs) {
           view.changedByUser = clone.changedByUser = false;
-          // TODO: Restore changed TWINE view
+          // TWINE views aren't stored in memory, so no need to reset changed one
         }
         
         this.viewInfoLoader.addViewInfo(clone);
 
-        ev = new EstimateView(clone.type, clone.name);
+        ev = new EstimateView(clone.type, clone.name, clone.id);
         this.estimateViews.push(ev);
         this.viewMenuResult = new ViewOperationData(op);
         this.viewMenuResult.oldView = ev;
@@ -999,7 +998,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         vod = new ViewOperationData(op);
         // Find and backup
         ev = this.estimateViews.mustFind(e => e.viewType === ViewInfoType.User && e.viewName === oldName);
-        vod.oldView = new EstimateView(ViewInfoType.User, ev.viewName);
+        vod.oldView = new EstimateView(ViewInfoType.User, ev.viewName, view.id);
         // Then update
         ev.viewName = view.name;
         vod.newView = ev;

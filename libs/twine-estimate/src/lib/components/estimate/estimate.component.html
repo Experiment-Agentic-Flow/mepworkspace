@@ -4,9 +4,9 @@
       <!-- Button is 2/3 of menu width -->
       <div class="col-auto ml-4" style="width:240px;">
         <view-manager [id]="'allDetailsViewCombobox'" 
-          [itemsSource]="estimateViews" [selectedValue]="selectedEstimateView" [keyPath]="'_viewId'" [textPath]="'_viewName'"
+          [itemsSource]="estimateViews" [selectedValue]="selectedEstimateView" [keyPath]="'viewId'" [textPath]="'viewName'"
           height="48px" width="100%" menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'"
-          [edited]="viewHasBeenEdited" [viewManaged]="viewMenuResult"
+          [edited]="viewHasBeenEdited" [viewManaged]="viewMenuResult" [defaultViewId]="viewInfoLoader.getDefaultViewId()"
           (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)">
         </view-manager>
       </div>

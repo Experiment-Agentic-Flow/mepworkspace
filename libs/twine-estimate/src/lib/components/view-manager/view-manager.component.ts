@@ -1,13 +1,14 @@
-import { Component, Input, EventEmitter, Output, SimpleChanges, } from '@angular/core';
+import { Component, Input, EventEmitter, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 
+import { SearchComponent } from '../../../../../twine-libraries/src/lib/common/search/search.component';
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
-import { ViewInfoKeys, ViewInfoType } from "../estimate/spreadsheet/view/ViewInfo";
+import { ViewInfoKeys, ViewInfoType, ViewInfo } from "../estimate/spreadsheet/view/ViewInfo";
 import { ViewOperationData, EstimateView } from "../../models/estimate-model";
 
 @Component({
@@ -20,6 +21,9 @@ import { ViewOperationData, EstimateView } from "../../models/estimate-model";
   ]
 })
 export class ViewManagerComponent extends BaseDropdown {
+  consts = { name: { maxLength: ViewInfo.constraints.name.maxLength } };
+  @ViewChild('search', { static: false }) search: SearchComponent;
+
   // Optional
   @Input() placeholder: string;
 
@@ -49,6 +53,8 @@ export class ViewManagerComponent extends BaseDropdown {
     this.updateVisibleSubItems();
   }
 
+  @Input() defaultViewId: string;
+
   // Result for view managed (dupilcate/delete/etc from EC)
   @Input() set viewManaged(value: ViewOperationData) {
     if (value) {
@@ -75,6 +81,11 @@ export class ViewManagerComponent extends BaseDropdown {
 
   constructor(private translation: TranslocoService) {
     super();
+
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.initSubMenuItems();
+    });
+
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
@@ -85,6 +96,11 @@ export class ViewManagerComponent extends BaseDropdown {
 
   ngOnInit() {
     this.initSubMenuItems();
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   private initSubMenuItems() {
@@ -128,12 +144,20 @@ export class ViewManagerComponent extends BaseDropdown {
   ngOnChanges(changes: SimpleChanges) {
     //console.log("VM.ngOnChanges", changes);
     if (changes.itemsSource && changes.itemsSource.currentValue) {
-      this.items = BsBaseItem.sourceToItems(
-        this.itemsSource,
-        (text: string) => new BsBaseItem(text),
-        this.textPath,
-        this.keyPath
-      );
+      this.items = [];
+
+      if (this.itemsSource.length > 0) {
+        let first = this.itemsSource[0];
+        if (!this.textPath || !this.keyPath) throw 'textPath and keyPath are required';
+        if (!first.hasOwnProperty(this.textPath) || !first.hasOwnProperty(this.keyPath)) throw `Properties ${this.textPath} and ${this.keyPath} not found`;
+
+        this.itemsSource.forEach((src: EstimateView) => {
+          let item = new ViewItem(src.viewName);
+          item.key = src.viewId;
+          item.type = src.viewType;
+          this.items.push(item);
+        });
+      }
 
       // Reset (in case language switched)
       this.viewSections.clear();
@@ -143,15 +167,14 @@ export class ViewManagerComponent extends BaseDropdown {
       section.title = this.myTl('twineViews');
       this.viewSections.push(section);
 
-      const keyTakeoff = EstimateView.makeViewId(ViewInfoType.TrimbleSupplied, 'Takeoff');
-      let itTakeoff = this.items.firstOrDefault(it => it.key === keyTakeoff);
+      let itTakeoff = this.items.firstOrDefault(it => it.key === ViewInfoKeys.Takeoff);
       if (itTakeoff) {
         this.takeoffItem = itTakeoff;
       }
 
-      this.items.filter(it => it.key.startsWith(ViewInfoType.TrimbleSupplied) && it.key !== keyTakeoff).forEach(it => section.items.push(it));
+      this.items.filter(it => it.type === ViewInfoType.TrimbleSupplied && it.key !== ViewInfoKeys.Takeoff).forEach(it => section.items.push(it));
       
-      const temp = this.items.filter(it => it.key.startsWith(ViewInfoType.User));
+      const temp = this.items.filter(it => it.type === ViewInfoType.User);
       if (temp.length) {
         section = this.findCreateUserViewSection();
         temp.forEach(it => {
@@ -188,28 +211,10 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
-  // TODO: Revisit these 3
-  onKeyUp(event: KeyboardEvent) {
-    /*if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
-      // This will flicker the blue line. Still need the line?
-      this.focused = true;
-      if (this.focused) {
-        let element = document.getElementById(this.id);
-
-        if (element) { element.focus(); }
-      }
-      return;
-    }*/
-  }
-
-  onKeyDown(event: KeyboardEvent){}
-
   onKeyUpItem(event: KeyboardEvent, item: BsBaseItem) {
-    if (event.keyCode === Key.Up){
-      let innerElement= document.getElementById('system-views');
-        if(innerElement) { innerElement.focus();}
-    } else {
-      super.onKeyUp(event, item);
+    if (event.keyCode == Key.Space) {
+      this.itemClicked(item);
+      $(`#${this.id}List`).dropdown('toggle');
     }
   }
 
@@ -241,6 +246,10 @@ export class ViewManagerComponent extends BaseDropdown {
   toggleExpandView(section: ViewSection, event?: MouseEvent) {
     if (event) {
       event.stopPropagation();
+    }
+    const expanded = this.viewSections.firstOrDefault(vs => vs.isExpanded && vs !== section);
+    if (expanded) {
+      expanded.isExpanded = false;
     }
     section.isExpanded = !section.isExpanded;
   }
@@ -281,11 +290,11 @@ export class ViewManagerComponent extends BaseDropdown {
 
   private updateVisibleSubItems() {
     if (this.subMenuItems.length > 0) {
-      // TODO: In future, logic for other types like project
-      this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      // TODO: In future, logic to show sub-items based on user's role, estimate's project and project permissions
+      this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
-      this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
-      this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && !this._selectedItem.key.startsWith(ViewInfoType.TrimbleSupplied);
+      this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+      this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
     }
   }
 
@@ -305,19 +314,24 @@ export class ViewManagerComponent extends BaseDropdown {
     $('#subMenu').toggle();
   }
 
-  /*toggleButtonFocusOut(event: FocusEvent) {
-    if (this.toggledSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
+  /* Required to close sub-menu when clicking its button then main
+  toggleButtonFocusOut(event: FocusEvent) {
+    if (this.showingSubMenu && !(event.relatedTarget && (event.relatedTarget as HTMLElement).id.startsWith("subMenuItem"))) {
       $('#subMenu').toggle();
-      this.toggledSubMenu = false;
+      this.showingSubMenu = false;
     }
   }*/
+
+  shouldDisable(subItem: DropdownItem): boolean {
+    return subItem.key === 'default' && this.defaultViewId === this._selectedValue;
+  }
 
   subMenuClicked(key: string) {
     this.doToggleSubMenu();
     this.showingSubMenu = false;
-    this.onSubItem.emit(key);
     // Also close main menu
     $(`#${this.id}List`).dropdown('toggle');
+    this.onSubItem.emit(key);
   }
 
   private onViewManaged(value: ViewOperationData) {
@@ -332,6 +346,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
         const section = this.findCreateUserViewSection();
         section.items.push(item);
+        this.items.push(item);
         break;
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
@@ -339,6 +354,7 @@ export class ViewManagerComponent extends BaseDropdown {
           item = section.items.firstOrDefault(it => it.key === value.oldView.viewId);
           if (item) {
             section.items.remove(item);
+            this.items.remove(item);
           }
         }
         break;
@@ -355,6 +371,43 @@ export class ViewManagerComponent extends BaseDropdown {
     }
   }
 
+  // Search
+  searchStyle: { [key: string]: string } = {
+    'height': '100%', 'padding': '0  1.0em'
+  }
+
+  isSearching = false;
+
+  onSearching(input: string) {
+    this.isSearching = true;
+    const lo = input.toLocaleLowerCase();
+    this.items.forEach(it => it.visible = it.text.toLocaleLowerCase().indexOf(lo) != -1);
+  }
+
+  onSearchCleared() {
+    this.isSearching = false;
+    this.items.forEach(it => it.visible = true);
+  }
+
+  toggleMenu() {
+    this.search.input = '';
+  }
+
+  onKeyUpSearch(event: KeyboardEvent) {
+    if (event.keyCode === Key.Up) {
+      document.getElementById('manage-view').focus();
+    } else if (event.keyCode === Key.Down) {
+      if (this.isSearching) {
+        let elem = document.querySelector("#search-result a:first-of-type") as HTMLElement;
+        if (elem) {
+          elem.focus();
+        }
+      } else {
+        document.getElementById('takeoff-list').focus();
+      }
+    }
+  }
+
   private _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
@@ -365,4 +418,14 @@ class ViewSection {
   title: string;
   items: any[] = [];
   isExpanded = false;
+
+  hovering = false;
+  focused = false;
+  get backColor(): string {
+    return (this.isExpanded || !this.focused && !this.hovering)? 'white' : '#e2e2e7';
+  }
+}
+
+class ViewItem extends BsBaseItem {
+  type: string;
 }

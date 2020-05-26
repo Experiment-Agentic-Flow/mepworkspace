@@ -24,14 +24,8 @@ describe('BreakpanelComponent', () => {
     langChanges$: of()
   }
   const closeoutFacade = <any>{
-    breakdown$: of(
-      {
-        selectedBreakdown : 0 // Defaults to System
-      }
-    ),
-    get onshowDefineBreakdownDDL() {
-      return of();
-    },
+    breakdown$: of({selectedBreakdown: 0}), // Defaults to System
+    onshowDefineBreakdownDDL: of(),
     BreakdownDefineDDLShow: function() {}
   };
   beforeEach(async(() => {
@@ -48,14 +42,11 @@ describe('BreakpanelComponent', () => {
   }));
 
   beforeEach(() => {
-  
-    
   });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(BreakpanelComponent);
     const component = fixture.componentInstance;
-
     expect(component).toBeTruthy();
   });
 
@@ -67,6 +58,93 @@ describe('BreakpanelComponent', () => {
     });
 
   });
+
+  describe('ngOnInit()', ()=>{
+
+    it('closeoutFacade.breakdown$.subscribe should NOT set selectedBreakdownVal', ()=>{
+      // Arrange
+      const fixture = TestBed.createComponent(BreakpanelComponent);
+      const component = fixture.componentInstance;
+      component.enableTrashIcon = false;
+      const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
+      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+  
+      // Act
+      closeoutFacadeStub.breakdown$ = of({selectedBreakdown: null});
+      component.ngOnInit();
+      fixture.detectChanges();
+  
+      // Assert
+      expect(initSpy).toHaveBeenCalled();
+      expect(component.enableDropdown).toEqual(true);
+      expect(component.selectedBreakdownVal).toBeFalsy();
+    });
+
+    it('closeoutFacade.breakdown$.subscribe should set selectedBreakdownVal to Drawing', ()=>{
+      // Arrange
+      const fixture = TestBed.createComponent(BreakpanelComponent);
+      const component = fixture.componentInstance;
+      component.enableDropdown = false;
+      component.enableTrashIcon = false;
+      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
+      const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
+   
+      // Act
+      closeoutFacadeStub.breakdown$ = of({selectedBreakdown: 1});
+      component.ngOnInit();
+      fixture.detectChanges();
+  
+      // Assert
+      expect(initSpy).toHaveBeenCalled();
+      expect(breakSpy).toHaveBeenCalled();
+      expect(component.enableDropdown).toEqual(true);
+      expect(component.enableTrashIcon).toEqual(true);
+      expect(component.selectedBreakdownVal).toEqual('Drawing');
+    });
+
+    it('closeoutFacade.breakdown$.subscribe should set selectedBreakdownVal to System', ()=>{
+      // Arrange
+      const fixture = TestBed.createComponent(BreakpanelComponent);
+      const component = fixture.componentInstance;
+      component.enableDropdown = false;
+      component.enableTrashIcon = false;
+      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
+      const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
+
+      // Act
+      closeoutFacadeStub.breakdown$ = of({selectedBreakdown: 0});
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      expect(initSpy).toHaveBeenCalled();
+      expect(breakSpy).toHaveBeenCalled();
+      expect(component.enableDropdown).toEqual(true);
+      expect(component.enableTrashIcon).toEqual(true);
+      expect(component.selectedBreakdownVal).toEqual('System');
+    });
+  
+  });
+
+  describe('initShowDefineBreakdownDDL()', () => {
+    it('closeoutFacade.onshowDefineBreakdownDDL.subscribe should set showDefine', ()=>{
+      // Arrange
+      const fixture = TestBed.createComponent(BreakpanelComponent);
+      const component = fixture.componentInstance;
+      component.showDefine = false;
+      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+
+      // Act
+      closeoutFacadeStub.onshowDefineBreakdownDDL = of(true);
+      component.initShowDefineBreakdownDDL();
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.showDefine).toEqual(true);
+    });
+  })
 
   describe('getBreakdownTypes', () => {
     it('should return an array of localized Breakdown types', () => {
