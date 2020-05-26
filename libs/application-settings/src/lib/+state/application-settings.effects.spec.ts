@@ -16,7 +16,7 @@ import { CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-m
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
-import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
+import { hot, cold} from '@nrwl/nx/testing';
 import { DataPersistence, NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -69,7 +69,7 @@ describe('ApplicationSettings Effects', () => {
       actions$ = of(new LoadCompanySettings(accountId));
 
       const companySettingsService = TestBed.get(CompanySettingsService);
-      const toReturnData: CompanySettings = <any>{};
+      const toReturnData: CompanySettings = <any>{region: 'UK'};
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
       let resultData: any = null;
@@ -196,10 +196,20 @@ describe('ApplicationSettings Effects', () => {
       const routerSpy = spyOn(TestBed.get(Router), 'navigate');
 
       subject.navigateToEstimates$.subscribe();
-      getTestScheduler().flush();
 
       expect(logsFacadeSpy).toHaveBeenCalled;
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+    });
+
+    it('should not navigate to estimates and not call saveLog when region is null', () => {
+      actions$ = of(new CompanySettingsLoadedSuccess(<any>{ region: null }));
+      const logsFacadeSpy = spyOn(TestBed.get(LogsFacade), 'saveLog');
+      const routerSpy = spyOn(TestBed.get(Router), 'navigate');
+
+      subject.navigateToEstimates$.subscribe();
+
+      expect(logsFacadeSpy).not.toHaveBeenCalled;
+      expect(routerSpy).not.toHaveBeenCalled;
     });
   });
 });
