@@ -109,9 +109,10 @@ export class UpdateToEstimate {
     // }
 
     updateItem(typeId: string, entity: EstimatingEntity, changedFieldName: string, cascadedChanges: object, changeMethod: string): void {
-      console.log("DW UE updateItem", entity, changedFieldName, JSON.stringify(cascadedChanges));
+        console.log("DW UE updateItem", entity, changedFieldName, JSON.stringify(cascadedChanges));
         
-        if (this.estimateItemService)
+        // facilitate testing
+        if (!this.estimateItemService)
             return;
         
         let dto = new TakeoffServiceEstimateItemDto()
@@ -123,12 +124,12 @@ export class UpdateToEstimate {
             this.estimateItemService.add(dto).subscribe(result => {
             if (result)
                 console.log("UpdateItem Result: " + JSON.stringify(result));
-        },
-        error => { 
-            if (error)
-                console.log("UpdateItem error: " + JSON.stringify(error));
-        });
-      }
+            },
+            error => { 
+                if (error)
+                    console.log("UpdateItem error: " + JSON.stringify(error));
+            });
+        }
         // if (! entity)
         //     throw "updateItem() needs an entity!";
 
@@ -220,13 +221,3 @@ export class UpdateToEstimate {
 
 //     }
 // }
-
-
-export class UpdateToEstimateSimulate {
-    constructor(private estimateItemService: EstimateItemService) {
-        
-    }
-
-    updateItem(typeId: string, entity: EstimatingEntity, fieldName: string, changes: any, changeMethod: string): void {
-    }
-}

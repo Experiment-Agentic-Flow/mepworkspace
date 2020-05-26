@@ -155,3 +155,4 @@ export * from './lib/utils/modal-url-service';
 export * from './lib/utils/nameof';
 export * from './lib/utils/row-helper/row-helper';
 export * from './lib/utils/textinputrules/textinputrules';
+export * from './lib/common/BsHierarchicalComboBoxComponent';

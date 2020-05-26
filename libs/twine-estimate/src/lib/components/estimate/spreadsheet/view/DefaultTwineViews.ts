@@ -85,6 +85,7 @@ export class DefaultTwineViews {
         let fieldInfo = this.findField(fieldName);
         if (fieldInfo) {
             let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
+            Object.assign(column, fieldInfo);
             columns.push(column);
         }
     });
@@ -93,6 +94,7 @@ export class DefaultTwineViews {
       let fieldInfo = this.findField(fieldName);
       if (fieldInfo) {
         let column = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align, fieldInfo.format);
+        Object.assign(column, fieldInfo);
         let overrideLabel = this.labelOverride[column.fieldName];
         if (overrideLabel)
           column.label = overrideLabel;
@@ -213,6 +215,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.labor');
+    view.id = viewName;
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
   }
@@ -259,6 +262,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.equipment');
+    view.id = viewName;
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -308,6 +312,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.materials');
+    view.id = viewName;
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -352,6 +357,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.subcontractor');
+    view.id = viewName;
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -394,6 +400,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.other');
+    view.id = viewName;
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -446,6 +453,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.unitPrices');
+    view.id = viewName;
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -453,7 +461,7 @@ export class DefaultTwineViews {
 
   // create the Unit Prices view
   public createTakeoffView(): ViewInfo {
-    let viewName = "Takeoff"
+    let viewName = ViewInfoKeys.Takeoff;
     let laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
     let equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
     let materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
@@ -538,6 +546,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.takeoff');
+    view.id = viewName;
 
     view.key = ViewInfoKeys.ItemTakeoff;
     view.sortsNotUserChangeable = true;
@@ -610,6 +619,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.allDetails');
+    view.id = viewName;
 
     return view;
   }
@@ -658,6 +668,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.incompleteTakeoff');
+    view.id = viewName;
 
     //console.log(JSON.stringify(view.jsonAble()));
     return view;
@@ -716,6 +727,7 @@ export class DefaultTwineViews {
     let view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name=this.translation.translate('estimates.views.twineViews.labor');
+    view.id = viewName;
 
     console.log(JSON.stringify(view));
     return view;
