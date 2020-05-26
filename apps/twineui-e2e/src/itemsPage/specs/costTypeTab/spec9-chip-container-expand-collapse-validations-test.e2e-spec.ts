@@ -24,7 +24,8 @@ describe("Cost center container expand collapse validations", () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
-    await itemsPage.addNewCostCenter(1);
+    await itemsPage.addNewCostCenter();
+    await itemsPage.getCostCenterText(1);
     await itemsPage.addMultipleCostCenterChipsToACostLibrary(7);
   });
 

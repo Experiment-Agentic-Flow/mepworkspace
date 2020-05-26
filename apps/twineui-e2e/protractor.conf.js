@@ -194,7 +194,9 @@ exports.config = {
         // './src/**/specs/costTypeTab/spec12-material-cost-text-input-fields-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec13-subcontractor-cost-text-input-fields-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec14-others-cost-text-input-fields-test.e2e-spec.ts',
-        './src/**/specs/costTypeTab/spec15-cost-type-tab-grand-total-calculation-with-cost-centers-assigned-test.e2e-spec.ts'
+        // './src/**/specs/costTypeTab/spec15-cost-type-tab-grand-total-calculation-with-cost-centers-assigned-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec16-cost-type-tab-grand-total-calculation-without-cost-centers-assigned-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec17-cost-type-tab-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
