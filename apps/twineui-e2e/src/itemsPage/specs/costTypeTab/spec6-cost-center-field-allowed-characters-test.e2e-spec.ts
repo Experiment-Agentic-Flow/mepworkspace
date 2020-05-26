@@ -28,7 +28,8 @@ describe("Cost Center chip allowed characters check", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
   });
 
   afterAll(async () => {
@@ -52,7 +53,7 @@ describe("Cost Center chip allowed characters check", () => {
   it("Test03 - cost center name field should accept all the special characters ", async () => {
     await itemsPage.clickAddCostCenterButton();
     await itemsPage.costCenterTextBox.sendKeys(jsonCommon.textInput.specialCharacters, protractor.Key.TAB)
-    await browser.sleep(3000);
+    await browser.sleep(5000);
     expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(jsonCommon.textInput.specialCharacters)).toBe(true);
   });
 });

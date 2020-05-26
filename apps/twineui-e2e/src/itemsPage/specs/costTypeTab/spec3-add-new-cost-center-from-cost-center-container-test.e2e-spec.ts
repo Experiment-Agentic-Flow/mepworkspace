@@ -8,6 +8,7 @@ import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-a
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { async } from "q";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
@@ -28,9 +29,11 @@ describe("Add new cost center from cost center container", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
     await itemsPage.assignUnassignACostCategory(0,0);
+    await itemsPage.getCostCategoryDropdownListItemTexts();
   });
 
   afterAll(async () => {
@@ -49,13 +52,15 @@ describe("Add new cost center from cost center container", () => {
   });
 
   it("Test03- Verify whether the added cost center chip is displayed in the cost type tab", async () => {
-    await itemsPage.getCostCategoryLabelTexts(); 
-    expect(await itemsPage.getCostCategoryLabelTexts()).toEqual(ItemsPageGlobals.costsTabFieldLabelTexts);
+    await itemsPage.getCostCenterText(1);
+    const costCategoryLabelTexts = await itemsPage.getCostCategoryLabelTexts();
+    expect(await costCategoryLabelTexts[1]).toEqual(ItemsPageGlobals.costCategoryDropdownListItems[0] + " (" + ItemsPageGlobals.costCenterName + ")");
   });
 
-  // Revisit Test3 assertion
-
-  // test04 - As soon as the user adds a new cost center, the settings panel should be updated with the newly added CC chip 
+  it("Test04- As soon as the user adds a new cost center, the settings panel should be updated with the newly added CC chip", async () => {
+    await itemsPage.clickGearIcon();
+    expect(await itemsPage.getCostCenterChipTextGearPanel(1)).toBe(ItemsPageGlobals.costCenterName);
+  });
 
   it("Test05- User should be able to add a new cost center by hitting TAB after he/she completes typing text", async () => {
     await itemsPage.clickAddCostCenterButton();
@@ -64,6 +69,10 @@ describe("Add new cost center from cost center container", () => {
     expect(await itemsPage.isNewlyAddedCCChipPopulatedInTheCostCenterContainer(ccName2)).toBe(true);
   });
 
-  //Test06 - When the user adds another new Cost center in addition to the existing cost centers, the Cost type tab should be updated with the newly added CC information
+  it("Test06 - When the user adds another new Cost center in addition to the existing cost centers, the Cost type tab should be updated with the newly added CC information", async () => {
+    await itemsPage.getCostCenterText(2);
+    const costCategoryLabelTexts = await itemsPage.getCostCategoryLabelTexts();
+    expect(await costCategoryLabelTexts[2]).toEqual(ItemsPageGlobals.costCategoryDropdownListItems[0] + " (" + ItemsPageGlobals.costCenterName + ")");
+  });
 
 });

@@ -180,19 +180,21 @@ exports.config = {
         // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
 
         /***************************** CL Cost Tab / Cost center chips *****************************/
-        // './src/**/specs/costTypeTab/spec1-cost-center-default-state-validation-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec1-cost-center-container-default-state-validation-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec2-add-cost-center-button-validation-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec3-add-cost-center-button-from-cost-center-container-impacts-in-costs-tab-validation-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec3-add-new-cost-center-from-cost-center-container-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec4-cost-center-filter-validation-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec5-cost-center-chip-min&max-length-validation-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec6-cost-center-field-allowed-characters-validation-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec7-duplicate-cost-center-validation-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec5-cost-center-chip-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec6-cost-center-field-allowed-characters-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec7-duplicate-cost-center-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec8-verify-the-order-of-cost-categories-in-costs-tab-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec9-chip-container-expand-collapse-validations-test.e2e-spec.ts',
-        './src/**/specs/costTypeTab/spec10-labor-cost-text-input-fields-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec11-cost-type-tab-material-field-validations-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec12-cost-type-tab-subcontractor-field-validations-test.e2e-spec.ts',
-        // './src/**/specs/costTypeTab/spec13-cost-type-tab-equipment-field-validations-test.e2e-spec.ts'
+        // './src/**/specs/costTypeTab/spec10-labor-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec11-material-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec12-subcontractor-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec13-equipment-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec14-others-cost-text-input-fields-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec15-cost-type-tab-grand-total-calculation-with-cost-centers-assigned-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
@@ -256,8 +258,8 @@ exports.config = {
 
         /***************************** Views *****************************/
 
-        './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
-        './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
+        // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
+        // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/

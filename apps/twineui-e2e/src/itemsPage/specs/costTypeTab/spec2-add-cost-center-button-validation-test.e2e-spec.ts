@@ -25,9 +25,8 @@ describe("Add cost center button validation", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
-    await itemsPage.addItem(0);
-    await itemsPage.assignUnassignACostCategory(0,0);
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
   });
 
   afterAll(async () => {
@@ -36,7 +35,7 @@ describe("Add cost center button validation", () => {
 
   it("Test01 - User should be able to see a textbox with cursor focus upon clicking + Add cost center icon", async () => {
     await itemsPage.clickAddCostCenterButton();
-    expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
+    expect(await itemsPage.isCostCenterFieldBorderBottomBlue()).toBe(true); 
   });
-  
+
 });
