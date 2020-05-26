@@ -169,4 +169,10 @@ describe('SubquotelistComponent', () => {
     expect(subContractorModel.active).toBeTruthy();
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
   });
+
+  it('onUpdateQuote() should call closeoutFacade.updateQuote()', () => {
+    spyOn(closeoutFacadeStub, 'updateQuote');
+    component.onUpdateQuote(null, 42);
+    expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
+  });
 });
