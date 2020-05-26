@@ -336,7 +336,7 @@
               {{ t('summaryMaterial') }}
             </div>
             <div class="total-value" data-test="total-material">
-              {{ currencySymbol$ | async }}{{ (totalMaterialCost$ | async) | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+              {{(totalMaterialCost$ | async) | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
             </div>
           </div>
         </div>

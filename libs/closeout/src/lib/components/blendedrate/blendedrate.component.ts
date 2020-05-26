@@ -16,6 +16,7 @@ import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/data-model
 export class BlendedrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
   @Input() getValidValue: (newValue: any) => number;
+  @Input() currency$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborModel: LaborPayloadModel;
   percentSymbol = '%';
