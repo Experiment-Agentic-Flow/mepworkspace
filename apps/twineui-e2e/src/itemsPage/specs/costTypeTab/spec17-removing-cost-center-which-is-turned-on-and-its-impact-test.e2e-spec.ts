@@ -22,6 +22,7 @@ const costTypeTablePage = new CostTypeTablePage();
 
 const jsonItems = require('../../../itemsPage/testData/data.json');
 const jsonCommon = require('../../../common/testData/data.json');
+const jsonCostTypeTableData = require('../../../costTypeTable/testData/data.json');
 
 let laborConversion: number = Number(generateUniqueName(1, "numeric"));
 let laborRate: number = Number(generateUniqueName(1, "numeric"));
@@ -36,7 +37,8 @@ describe("Cost center remove impacts in the cost type tab", () => {
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
-    await itemsPage.assignUnassignACostCategory(0,0);
+    await itemsPage.assignUnassignACostCategory(0, 0);
+    await itemsPage.getCostCategoryDropdownListItemTexts();
     await itemsPage.enterConversion(0, laborConversion);
     await itemsPage.enterRate(0, laborRate);
     await itemsPage.clickGearIcon();
@@ -48,32 +50,21 @@ describe("Cost center remove impacts in the cost type tab", () => {
 
   it("Test01 - After removing a cost center from the settings panel verify that cost category label text in the cost type tab is updated appropriately", async () => {
     await itemsPage.removeCCOrWBS(CLCreationGlobals.costCenterTextInputBar);
-    await itemsPage.getCostCategoryDropdownListItemTexts();
     const costCategoryLabelTexts = await itemsPage.getCostCategoryLabelTexts();
     expect(await costCategoryLabelTexts[0]).toEqual(ItemsPageGlobals.costCategoryDropdownListItems[0]);
   });
 
   it("Test02 - Previously defined cost properties for the selected cost category at the cost center level has to be retained even after deleting the cost center from the settings panel", async () => {
     laborUnitCost = await Number(laborConversion * laborRate);
-    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
+    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion, laborRate, laborUnitCost, laborUnitCost]);
   });
 
-  it("Test03 - Removing a deselected cost center and its impact on cost type tab", async () => {
-    await itemsPage.addCostCenterFromSettingsPanel();
-    await itemsPage.clickCostCenterChip(0);
-    await itemsPage.removeCCOrWBS(ItemsPageGlobals.costCenterOrLocationTextConfModal);
-    const costCategoryLabelTexts = await itemsPage.getCostCategoryLabelTexts();
-    expect(await costCategoryLabelTexts[0]).toEqual(ItemsPageGlobals.costCategoryDropdownListItems[0]);
-  });
-
-  it("Test04 - Previously defined cost properties for the selected cost category at the cost center level has to be retained even after deleting the cost center from the settings panel", async () => {
-    laborUnitCost = await Number(laborConversion * laborRate);
-    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
-  });
-
-  // it("Test03 - The cost type tab info has to be retained even if the user deletes the cost category assigned to a CL item", async () => {
-  //   await leftNavigationPage.selectCostLibrariesFromLeftNav();
-  //   await costTypeTablePage.deleteNewlyAddedCostCategory();
-  // });
-
+  it("Test03 - Unassign the cost category and reassign the cost category the values should gets populated in the cost center fields", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    await itemsPage.clickCostCategoryCombobox(0);
+    await itemsPage.selectDesiredCostCategory(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
+    await browser.sleep(2000);
+    await itemsPage.selectDesiredCostCategory(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
+    expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion, laborRate, laborUnitCost, laborUnitCost]);
+  })
 });
