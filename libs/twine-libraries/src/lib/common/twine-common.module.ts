@@ -61,6 +61,7 @@ import { SpinnerComponent } from './spinner/spinner.component';
 import { BsComponentModalComponent } from './modals/bs-component-modal.component';
 import { CreationWizardComponent } from './creation-wizard/creation-wizard.component';
 import { NonDeletedPipe } from './pipes/pipe';
+import { SearchComponent } from './search/search.component';
 
 @NgModule({
   imports: [
@@ -127,7 +128,8 @@ import { NonDeletedPipe } from './pipes/pipe';
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    NonDeletedPipe
+    NonDeletedPipe,
+    SearchComponent
    ],
   exports: [
     ChipLiteModule,
@@ -184,7 +186,8 @@ import { NonDeletedPipe } from './pipes/pipe';
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    NonDeletedPipe
+    NonDeletedPipe,
+    SearchComponent
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [
