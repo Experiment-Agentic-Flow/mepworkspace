@@ -17,10 +17,12 @@ export class SidePanelComponent {
    */
   @Input() width: number;
   @Input() focusOutHide: boolean = false;
+  @Input() isDisabled: boolean = false;
   @Output() close = new EventEmitter();
   @Input() title: string;
   @Input() backgroundColor: string;
   @ViewChild('panel', { static: false }) panel: ElementRef;
+  @Input() isFocusedClosedButton: boolean = true;
 
   defaultColor = "#FFF"
   /**
@@ -53,7 +55,7 @@ export class SidePanelComponent {
     const elem = document.getElementById('closeButton');
     // Must check elem; or for strange reason, UT on build server may fail below test of CosttypeRowComponent.spec.ts
     // should not create cost category name with more than 35 characters
-    if (elem) {
+    if (elem && this.isFocusedClosedButton) {
       elem.focus();
     }
   }
