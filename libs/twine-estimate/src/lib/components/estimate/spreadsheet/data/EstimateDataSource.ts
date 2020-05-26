@@ -217,11 +217,11 @@ export class EstimateDataSource {
 
 
 
-            estimate.estimateFieldInfoTemplates.set(TypeId.EstimateItem, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.EstimateItem));
-            estimate.estimateFieldInfoTemplates.set(TypeId.WbsItem, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.WbsItem));
-            estimate.estimateFieldInfoTemplates.set(TypeId.WbsType, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.WbsType));
-            estimate.estimateFieldInfoTemplates.set(TypeId.CostType, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.CostType));
-            estimate.estimateFieldInfoTemplates.set(TypeId.CostCenter, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.CostCenter));
+            // estimate.estimateFieldInfoTemplates.set(TypeId.EstimateItem, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.EstimateItem));
+            // estimate.estimateFieldInfoTemplates.set(TypeId.WbsItem, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.WbsItem));
+            // estimate.estimateFieldInfoTemplates.set(TypeId.WbsType, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.WbsType));
+            // estimate.estimateFieldInfoTemplates.set(TypeId.CostType, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.CostType));
+            // estimate.estimateFieldInfoTemplates.set(TypeId.CostCenter, EstimateFieldsLoader.getDefaultTemplateFields(TypeId.CostCenter));
 
             estimate.retotalWbsItems();
 

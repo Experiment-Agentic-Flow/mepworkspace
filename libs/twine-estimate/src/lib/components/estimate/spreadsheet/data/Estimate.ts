@@ -47,7 +47,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public testAssembly123: boolean;
     public testAssemblyShowEnd: boolean;
 
-    public estimateFieldInfoTemplates: Map<string, TemplateFieldInfo[]>;
+    //public estimateFieldInfoTemplates: Map<string, TemplateFieldInfo[]>;
     //private _estimateItemFieldInfos: FieldInfo[] | null;
     private _estimateItemTotalsFieldNames: string[] | null;
 
@@ -120,12 +120,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.info.jobUnit = "sqft";
 
         this.tempHideWbsItemEditRows = true;
-        this.estimateFieldInfoTemplates = new Map<string, TemplateFieldInfo[]>();
-        this.estimateFieldInfoTemplates.set(EstimateItem.typeId, []);
-        this.estimateFieldInfoTemplates.set(TypeId.WbsItem, []);
-        this.estimateFieldInfoTemplates.set(TypeId.WbsType, []);
-        this.estimateFieldInfoTemplates.set(TypeId.CostType, []);
-        this.estimateFieldInfoTemplates.set(TypeId.CostCenter, []);
+        // this.estimateFieldInfoTemplates = new Map<string, TemplateFieldInfo[]>();
+        // this.estimateFieldInfoTemplates.set(EstimateItem.typeId, []);
+        // this.estimateFieldInfoTemplates.set(TypeId.WbsItem, []);
+        // this.estimateFieldInfoTemplates.set(TypeId.WbsType, []);
+        // this.estimateFieldInfoTemplates.set(TypeId.CostType, []);
+        // this.estimateFieldInfoTemplates.set(TypeId.CostCenter, []);
 
         this.testAssembly123 = false;
         this.testAssemblyShowEnd = false;
@@ -926,11 +926,11 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return rep;
     }
 
-    public getFieldInfoTemplatesByTypeId(typeId: string): TemplateFieldInfo[] | undefined {
-        let templates = this.estimateFieldInfoTemplates.get(typeId);
+    // public getFieldInfoTemplatesByTypeId(typeId: string): TemplateFieldInfo[] | undefined {
+    //     let templates = this.estimateFieldInfoTemplates.get(typeId);
 
-        return templates;
-    }
+    //     return templates;
+    // }
 
 }            
 
