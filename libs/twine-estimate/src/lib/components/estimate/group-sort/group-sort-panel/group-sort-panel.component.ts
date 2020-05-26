@@ -17,6 +17,7 @@ export class GroupSortPanelComponent implements OnInit {
   @Input() selectedView: string;
   @Output() updatedSortGroupInfo = new EventEmitter<any>(); 
   @Output() sortGroupInfo = new EventEmitter<EditingViewSortInfo>(); 
+  @Input() sortChipDelete: EditingViewSortInfo;
 
   @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
 
@@ -36,6 +37,7 @@ export class GroupSortPanelComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
+    this.allSortInfo.remove(this.sortChipDelete)
   }
 
   get hasNewSortRow(): boolean {
@@ -80,7 +82,5 @@ export class GroupSortPanelComponent implements OnInit {
       sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
       this.sortGroupInfo.emit(sortInfo);
     } )
-  }
-
-  
+  } 
 }
