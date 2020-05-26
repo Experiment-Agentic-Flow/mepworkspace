@@ -20,8 +20,13 @@ export class GroupSortPanelComponent implements OnInit {
     }
   }
 
+  @Input('sortChipDelete') set setDeleteViewSortInfo(value: EditingViewSortInfo) {
+    if (value) {
+      this.allSortInfo.remove(value)
+    }
+  }
+
   @Input() selectedView: string;
-  @Input() sortChipDelete: EditingViewSortInfo;
 
   @Output() updatedSortGroupInfo = new EventEmitter<ViewSortInfo[]>();
   @Output() sortGroupInfo = new EventEmitter<EditingViewSortInfo>();
@@ -35,7 +40,6 @@ export class GroupSortPanelComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    this.allSortInfo.remove(this.sortChipDelete)
   }
 
   get hasNewSortRow(): boolean {
