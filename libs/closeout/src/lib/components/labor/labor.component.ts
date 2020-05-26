@@ -14,6 +14,7 @@ import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 export class LaborComponent implements OnInit, OnDestroy {
 
   @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
@@ -34,7 +35,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   alive = true;
   paramObj = {};
 
-  constructor(private closeoutFacade: CloseoutFacade,  private route: ActivatedRoute) { 
+  constructor(private closeoutFacade: CloseoutFacade,  private route: ActivatedRoute) {
   }
 
   ngOnInit() {

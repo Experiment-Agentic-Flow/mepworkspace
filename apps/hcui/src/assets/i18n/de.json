@@ -418,6 +418,7 @@
     "notFoundText": "[Keine elemente gefunden]",
     "select": "Wählen...",
     "search": "Suchen",
+    "delete": "Löschen",
     "grid": {
       "picklist": "Auswahlliste",
       "itemDescription": "Artikelbezeichnung",
