@@ -7,7 +7,6 @@ import { ViewPopupComponent } from './view-popup.component';
 import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoKeys, ViewInfoType } from '../estimate/spreadsheet/view/ViewInfo';
 import  { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
-import { EstimateView } from '../../models/estimate-model';
 
 describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
@@ -89,7 +88,7 @@ describe(ViewPopupComponent.name, () => {
     expect(component.validateNameBlur()).toBeFalsy();
 
     // TODO: Unique name within User or TWINE as well?
-    component.views = [new EstimateView(ViewInfoType.User, 'View1', '1')];
+    component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'View1', '1')];
     component.name.value = 'View1';
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');

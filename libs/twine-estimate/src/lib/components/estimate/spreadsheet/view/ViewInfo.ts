@@ -420,6 +420,11 @@ export enum ViewInfoType {
     TrimbleSupplied = "TrimbleSupplied" // what Mala is calling a "TWINE view"
 }
 
+export class ViewOperationData {
+    constructor(public operation: string) {}
+    view: ViewInfo;
+}
+
 // something like a WinEst filter
 export class ViewInfo {
     static constraints = {
@@ -830,5 +835,13 @@ export class ViewInfo {
         if (changed) {
             this.changedByUser = true;
         }
+    }
+
+    static createViewInfo(type: ViewInfoType, name: string, id: string) {
+        let vi = new ViewInfo();
+        vi.type = type;
+        vi.name = name;
+        vi.id = id;
+        return vi;
     }
 }
