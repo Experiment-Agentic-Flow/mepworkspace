@@ -55,8 +55,12 @@ export class ViewPopupComponent {
     this.inputLabel = operation === MoreKeys.Delete? "" : this.myTl('viewName');
     this.cancelText = this.translation.translate('cancel');
     this.okText = this.translation.translate('ok');
-    // TODO: In future, logic for other types like project
-    this.types = [{id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')}];
+    
+    if (this.types.length == 0) {
+      // TODO: In future, project and enterprise types
+      this.types = [{id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')}];
+    }
+    // TODO: Use user's role, estimate's project and project permissions to hide types that user can't use
 
     switch (operation) {
       case ViewInfoKeys.Rename:
@@ -89,7 +93,7 @@ export class ViewPopupComponent {
 
   get okDisabled() {
     if (this.operation === MoreKeys.Delete) {
-      return this.name.value.trim() !== this.delete;
+      return this.name.value.trim().toLocaleLowerCase() !== this.delete.toLocaleLowerCase();
     }
     // TODO: SaveAs
     return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
