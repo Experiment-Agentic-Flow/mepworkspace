@@ -15,7 +15,7 @@ export class EditingViewSortInfo {
   isCreateSave: boolean = false;
 
   grouping: boolean = false;
-  descending: boolean = false;
+  descending: boolean = true;
 
   constructor() { }
 

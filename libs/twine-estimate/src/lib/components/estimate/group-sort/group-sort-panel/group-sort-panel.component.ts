@@ -47,7 +47,7 @@ export class GroupSortPanelComponent implements OnInit {
   addNewSortRow() {
     if (!this.hasNewSortRow) {
       this.allSortInfo.forEach(sortRow => (sortRow.isExpanded = false));
-      var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.None);
+      var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
 
       let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
       this.allSortInfo = [...this.allSortInfo, sortInfoRow];
