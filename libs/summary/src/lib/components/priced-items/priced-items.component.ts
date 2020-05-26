@@ -5,7 +5,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, takeWhile, filter, delayWhen } from "rxjs/operators";
+import { map, distinctUntilChanged, take, takeWhile, filter, delayWhen } from "rxjs/operators";  
 import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
@@ -52,8 +52,10 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   summaryView: null,
   attachments: [],
   id: null,
-  estimateId: null,//this is the loosely defined value that end user can provided
+  estimateId: null,//this is the loosely defined value that end user can provide
   dueDate: null, //estimate due date
+  estimate: null,
+  drawings: [],
   //attachedFiles: []
 };
 
@@ -185,6 +187,7 @@ export class PricedItemsComponent implements OnDestroy {
     });
 
     this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
+      //TODO believe we can retire this delayWhen w/the tuned save and get summary routines in takeoff service
       delayWhen(() => this.isUpdating$.pipe(filter(inProgress => !inProgress))),
       watch('pricedItems Grid Datasource', 500),
       map(([items, groups]) => {
