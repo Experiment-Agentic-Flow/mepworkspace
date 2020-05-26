@@ -48,16 +48,16 @@ export class EstimateViewManager implements ViewRecManager {
         
         let changes = entity.recalcOnFieldChange(fieldName, oldValue, newValue);
 
-        let resolved = FieldPath.resolveRecordAndPropertyPath(entity, fieldName);
+        //let resolved = FieldPath.resolveRecordAndPropertyPath(entity, fieldName);
 
-        if (resolved) {
-            entity = resolved.record;
-            fieldName = resolved.fieldName;
+        //if (resolved) {
+            //entity = resolved.record;
+            //fieldName = resolved.fieldName;
             if (this.updateToEstimate)
                 this.updateToEstimate.updateItem(entity.typeId, entity, fieldName, changes, changeMethod);
-        }
+        //}
         
-        return resolved != undefined;
+        return true;//resolved != undefined;
     }
 
     public getViewRecs(): ViewRec[] {
