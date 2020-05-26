@@ -158,7 +158,7 @@ describe('SummaryEffects', () => {
   });
 
   describe('saveSummary$', () => {
-    it('should call putSummary with summary from state and return SummarySaved', () => {
+    it('should call putSummary with summary from state and return SummarySaved action when the service returns values', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
 
@@ -175,7 +175,7 @@ describe('SummaryEffects', () => {
       expect(result[0]).toEqual(new SummarySaved(<any>{}));
     });
 
-    it('should call putSummary with summary from state and return undefined data', () => {
+    it('should call putSummary with summary from state and return undefined when the service does not return values', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
 
@@ -283,7 +283,7 @@ describe('SummaryEffects', () => {
   });
 
   describe('vendorQuoteRequest$', () => {
-    it('should call postVendorQuote with mantaEmailRequestModel on RequestVendorQuote and return RequestVendorQuoteSent action', () => {
+    it('should call postVendorQuote on RequestVendorQuote and return RequestVendorQuoteSent action when the service returns values', () => {
       actions$ = hot('a', { a: new RequestVendorQuote(<any>{}) });
 
       const summaryService: SummaryService = TestBed.get(SummaryService);
@@ -300,7 +300,7 @@ describe('SummaryEffects', () => {
       expect(requestQuoteSpy).toHaveBeenCalled();
     });
 
-    it('should call postVendorQuote with mantaEmailRequestModel on RequestVendorQuote and return undefined data', () => {
+    it('should call postVendorQuote on RequestVendorQuote and return undefined data when the service does not return values', () => {
       actions$ = hot('a', { a: new RequestVendorQuote(<any>{}) });
 
       const summaryService: SummaryService = TestBed.get(SummaryService);

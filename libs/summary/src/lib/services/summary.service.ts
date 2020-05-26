@@ -45,7 +45,7 @@ export class SummaryService {
       specificCulture = uiCulture + '-' + regionData;
     }
 
-    const cultureQueryStrings = encodeURI('culture=' + specificCulture) + '&' + encodeURI('ui-culture=' + uiCulture);
+    const cultureQueryStrings = `${encodeURI('culture=' + specificCulture)}&${encodeURI('ui-culture=' + uiCulture)}`;
     return cultureQueryStrings;
   }
 }
