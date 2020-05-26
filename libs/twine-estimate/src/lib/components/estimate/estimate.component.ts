@@ -18,7 +18,7 @@ import { Guid } from 'guid-typescript';
 //import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
-import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, ViewOperationData, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
+import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
 import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
@@ -32,7 +32,7 @@ import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { DataType } from "./spreadsheet/field/DataType";
 //import { EstimateItemColumn } from "../../models/estimate-model";
-import { ViewInfoType, ViewInfoKeys, ViewInfo, ViewSortInfo } from './spreadsheet/view/ViewInfo';
+import { ViewInfoType, ViewInfoKeys, ViewInfo, ViewSortInfo, ViewOperationData } from './spreadsheet/view/ViewInfo';
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
@@ -64,7 +64,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   public transition: Transition;
 
-  estimateViews: EstimateView[] = [];
+  views: ViewInfo[] = [];
   selectedEstimateView: string;
   //takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
@@ -149,17 +149,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   initialize() {
     //added below line since the method gets called in two more places and records get inserted which leads to multiple entries of same record.
-    this.estimateViews = [];
-    let viewInfos = this.viewInfoLoader.getViewInfoList();
-
-    viewInfos.forEach(vi => {
-      let estimateview = new EstimateView(vi.type, vi.name, vi.id);
-      this.estimateViews.push(estimateview);
-    });
+    this.views = this.viewInfoLoader.getViewInfoList();
 
     // Double check defaultViewId
     this.selectedEstimateView = this.viewInfoLoader.getDefaultViewId();
-    const found = viewInfos.firstOrDefault(vi => vi.id === this.selectedEstimateView);
+    const found = this.views.firstOrDefault(vi => vi.id === this.selectedEstimateView);
     if (!found) {
       this.selectedEstimateView = ViewInfoKeys.Takeoff;
       this.viewInfoLoader.setDefaultViewId(this.selectedEstimateView);
@@ -430,9 +424,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
   changeView(value: string) {
     this.selectedEstimateView = value;
     if (value) {
-      let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
+      let view = this.views.firstOrDefault(ev => ev.id == value);
       if (view)
-        this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
+        this.viewStatePreMep.setViewInfo(view);
     }
 
     this.menuItems = this.getMenuItems();
@@ -938,7 +932,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     switch (op) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.estimateViews);
+        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
         this.viewModal.show();
         break;
       case MoreKeys.Delete:
@@ -946,7 +940,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewModal.show();
         break;
       case ViewInfoKeys.Rename:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.estimateViews);
+        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
         this.viewModal.show();
         break;
       case ViewInfoKeys.Save:
@@ -969,18 +963,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     let op = data[0];
     let vod: ViewOperationData;
-    let ev: EstimateView;
     let view: ViewInfo;
 
     switch (op) {
       case MoreKeys.Delete:
         this.viewInfoLoader.deleteViewInfo(this.viewStatePreMep.getViewInfo());
         // Assume success since facade can't tell failure
-        ev = this.estimateViews.mustFind(v => v.viewId === this.selectedEstimateView);
-        this.estimateViews.remove(ev);
+        view = this.views.mustFind(v => v.id === this.selectedEstimateView);
+        this.views.remove(view);
 
         vod = new ViewOperationData(op);
-        vod.oldView = ev;
+        vod.view = view;
         this.viewMenuResult = vod;
 
         // Just pick Takeoff as next
@@ -1003,30 +996,22 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
         this.viewInfoLoader.addViewInfo(clone);
 
-        ev = new EstimateView(clone.type, clone.name, clone.id);
-        this.estimateViews.push(ev);
+        this.views.push(clone);
         this.viewMenuResult = new ViewOperationData(op);
-        this.viewMenuResult.oldView = ev;
+        this.viewMenuResult.view = clone;
 
         if (op === ViewInfoKeys.SaveAs) {
-          this.changeView(ev.viewId);
+          this.changeView(clone.id);
         }
         break;
       case ViewInfoKeys.Rename:
         // TODO: View type
         view = this.viewStatePreMep.getViewInfo();
-        const oldName = view.name;
         view.name = data[1];
         this.viewInfoLoader.updateViewInfo();
 
         vod = new ViewOperationData(op);
-        // Find and backup
-        ev = this.estimateViews.mustFind(e => e.viewType === ViewInfoType.User && e.viewName === oldName);
-        vod.oldView = new EstimateView(ViewInfoType.User, ev.viewName, view.id);
-        // Then update
-        ev.viewName = view.name;
-        vod.newView = ev;
-
+        vod.view = view;
         this.viewMenuResult = vod;
         break;
     }

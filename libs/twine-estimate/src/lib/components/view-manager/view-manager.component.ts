@@ -8,8 +8,7 @@ import { Subject } from "rxjs";
 import { SearchComponent } from '../../../../../twine-libraries/src/lib/common/search/search.component';
 import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
-import { ViewInfoKeys, ViewInfoType, ViewInfo } from "../estimate/spreadsheet/view/ViewInfo";
-import { ViewOperationData, EstimateView } from "../../models/estimate-model";
+import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 
 @Component({
   selector: 'view-manager',
@@ -151,10 +150,10 @@ export class ViewManagerComponent extends BaseDropdown {
         if (!this.textPath || !this.keyPath) throw 'textPath and keyPath are required';
         if (!first.hasOwnProperty(this.textPath) || !first.hasOwnProperty(this.keyPath)) throw `Properties ${this.textPath} and ${this.keyPath} not found`;
 
-        this.itemsSource.forEach((src: EstimateView) => {
-          let item = new ViewItem(src.viewName);
-          item.key = src.viewId;
-          item.type = src.viewType;
+        this.itemsSource.forEach((src: ViewInfo) => {
+          let item = new ViewItem(src.name);
+          item.key = src.id;
+          item.type = src.type;
           this.items.push(item);
         });
       }
@@ -341,8 +340,8 @@ export class ViewManagerComponent extends BaseDropdown {
     switch (value.operation) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
-        item = new BsBaseItem(value.oldView.viewName);
-        item.key = value.oldView.viewId;
+        item = new BsBaseItem(value.view.name);
+        item.key = value.view.id;
 
         const section = this.findCreateUserViewSection();
         section.items.push(item);
@@ -351,7 +350,7 @@ export class ViewManagerComponent extends BaseDropdown {
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
           const section = this.viewSections[1];
-          item = section.items.firstOrDefault(it => it.key === value.oldView.viewId);
+          item = section.items.firstOrDefault(it => it.key === value.view.id);
           if (item) {
             section.items.remove(item);
             this.items.remove(item);
@@ -361,9 +360,9 @@ export class ViewManagerComponent extends BaseDropdown {
       case ViewInfoKeys.Rename:
         if (this.viewSections.length > 1) {
           const section = this.viewSections[1];
-          item = section.items.firstOrDefault(it => it.key === value.oldView.viewId);
-          item.key = value.newView.viewId;
-          item.text = value.newView.viewName;
+          item = section.items.firstOrDefault(it => it.key === value.view.id);
+          item.key = value.view.id;
+          item.text = value.view.name;
           // TODO: Change?
           this._selectedItem = { ...item };
         }

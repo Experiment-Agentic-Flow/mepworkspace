@@ -24,7 +24,7 @@ export class ViewPopupComponent {
   operation: string;
   private view: ViewInfo;
   readonly name = new TextInputLogic();
-  views: EstimateView[];
+  views: ViewInfo[];
 
   title: string;
   placeholder: string;
@@ -46,7 +46,7 @@ export class ViewPopupComponent {
     return this.translation.translate('estimates.viewPopup.' + key);
   }
 
-  init(operation: string, view: ViewInfo, views?: EstimateView[]) {
+  init(operation: string, view: ViewInfo, views?: ViewInfo[]) {
     this.operation = operation;
     this.view = view;
     this.views = views;
@@ -139,8 +139,8 @@ export class ViewPopupComponent {
 
     if (this.views) {
       const ln = this.name.value.toLocaleLowerCase();
-      const uviews = this.views.filter(uv => uv.viewType === ViewInfoType.User);
-      if (uviews.any(uv => uv.viewName.toLocaleLowerCase() === ln)) {
+      const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
+      if (uviews.any(uv => uv.name.toLocaleLowerCase() === ln)) {
         this.name.errorCode = 'viewAlreadyExists';
         return false;
       }

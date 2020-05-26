@@ -8,11 +8,9 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
 
-import { ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys , ViewOperationData} from "../estimate/spreadsheet/view/ViewInfo";
 import { ViewManagerComponent } from './view-manager.component';
 import { MoreKeys } from '@hcworkspace/twine-libraries';
-import { EstimateView } from "../../models/estimate-model";
-import { ViewOperationData } from "../../models/estimate-model";
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe(ViewManagerComponent.name, () => {
@@ -60,7 +58,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('Should focus properly', () => {
-    testNgOnChange([new EstimateView(ViewInfoType.User, 'Copy of Takeoff', '1')]);
+    testNgOnChange([ViewInfo.createViewInfo(ViewInfoType.User, 'Copy of Takeoff', '1')]);
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.viewSections[1].isExpanded).toBeFalsy();
@@ -100,7 +98,7 @@ describe(ViewManagerComponent.name, () => {
 
   it('Should show sub-items properly for TWINE view', () => {
     testNgOnChange();
-    component.selectedValue = component.itemsSource[0].viewId;
+    component.selectedValue = component.itemsSource[0].id;
     component.toggleSubMenu();
 
     expect(component.visibleSubItems.length).toBe(2);
@@ -108,14 +106,15 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
 
     component.edited = true;
+    fixture.detectChanges();
     expect(component.visibleSubItems.length).toBe(3);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.SaveAs);
   });
   
   it('Should show sub-items properly for User view', () => {
-    const ev = new EstimateView(ViewInfoType.User, 'Copy of Takeoff', '1');
-    testNgOnChange([ev]);
-    component.selectedValue = ev.viewId
+    let extra = ViewInfo.createViewInfo(ViewInfoType.User, 'Copy of Takeoff', '1');
+    testNgOnChange([extra]);
+    component.selectedValue = extra.id
     component.toggleSubMenu();
 
     expect(component.visibleSubItems.length).toBe(4);
@@ -134,7 +133,7 @@ describe(ViewManagerComponent.name, () => {
     testNgOnChange();
 
     let vod = new ViewOperationData(MoreKeys.Duplicate);
-    vod.oldView = new EstimateView(ViewInfoType.User, 'My Takeoff', '1');
+    vod.view = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
     expect(component.items.length).toBe(3);
@@ -151,13 +150,13 @@ describe(ViewManagerComponent.name, () => {
     component.viewManaged = vod;
 
     vod.operation = ViewInfoKeys.Rename;
-    vod.newView = new EstimateView(ViewInfoType.User, 'Her Takeoff', '1');
+    vod.view = ViewInfo.createViewInfo(ViewInfoType.User, 'Her Takeoff', '1');
     component.viewManaged = vod;
     expect(component.viewSections.length).toBe(2);
   });
 
   it('search', () => {
-    testNgOnChange([new EstimateView(ViewInfoType.User, 'My Labor', '1')]);
+    testNgOnChange([ViewInfo.createViewInfo(ViewInfoType.User, 'My Labor', '1')]);
     expect(component.isSearching).toBeFalsy();
 
     component.onSearching('a');
@@ -196,11 +195,11 @@ describe(ViewManagerComponent.name, () => {
   });
 
   function testNgOnChange(extraItems?: any[]) {
-    component.keyPath ="viewId";
-    component.textPath ="viewName";
+    component.keyPath ="id";
+    component.textPath ="name";
     component.itemsSource = [
-      new EstimateView(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
-      new EstimateView(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
+      ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
+      ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
     ];
 
     if (extraItems) {
