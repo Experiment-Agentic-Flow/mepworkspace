@@ -1,5 +1,8 @@
 import {TakeoffList} from '../../models/takeoff-list.model';
 import { itemManagerQuery } from './item-manager.selectors';
+import { ItemManagerObject, PartViewModel } from '../../models/item-manager.model';
+import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 
 describe('ItemManager Selectors', () => {
 
@@ -72,5 +75,166 @@ describe('ItemManager Selectors', () => {
     expect(results[0]).toEqual(<any>  { id: '1001', name: 'List1' });
     expect(results[1]).toEqual(<any>  { id: '1002', name: 'List2' });
     expect(results[2]).toEqual(<any>  { id: '1003', name: 'List3' });
-  })
+  });
+
+  it('should return selected id', () => {
+    let storeState = {
+      itemManager: {  
+        id: "selectedId"
+      }
+    };
+    const results = itemManagerQuery.getSelectedItem(storeState);    
+    expect(results).toEqual("selectedId");
+  });
+
+  it('should return the active area', () => {
+    let mockActiveArea = <ActiveArea>{
+      id: "Active Area",
+      isItemList: false,
+      type: AreaType.ItemLibrary
+    };
+
+    let storeState = {
+      itemManager: {  
+        activeArea: mockActiveArea
+      }
+    };
+    const results = itemManagerQuery.getActiveArea(storeState);    
+    expect(results).toEqual(mockActiveArea);
+  });
+
+  it('should return the parent folders', () => {
+    let mockParentFolders = [
+      <ItemManagerObject>{
+        id: "folder1",
+        name: "name1",
+        childFolders:[],
+        parentFolders: [],
+        isItemList: false
+      },
+      <ItemManagerObject>{
+        id: "folder2",
+        name: "name2",
+        childFolders:[],
+        parentFolders: [],
+        isItemList: false
+      },
+      <ItemManagerObject>{
+        id: "folder3",
+        name: "name3",
+        childFolders:[],
+        parentFolders: [],
+        isItemList: false
+      }
+    ];
+
+    let storeState = {
+      itemManager: {  
+        parentFolders: mockParentFolders
+      }
+    };
+    const results = itemManagerQuery.getParentFolders(storeState);    
+    expect(results).toEqual(mockParentFolders);
+  });
+
+  it('should return the current folder info object', () => {
+    let storeState = {
+      itemManager: {  
+        id: "Current Folder Id",
+        name: "Current Folder",
+        childFolders: [],
+        parentFolders: [],
+        isItemList: false
+      }
+    };
+    const results = itemManagerQuery.getCurrentFolderInfo(storeState);    
+    expect(results).toEqual(<ItemManagerObject>{
+        id: "Current Folder Id",
+        name: "Current Folder",
+        childFolders: [],
+        parentFolders: [],
+        isItemList: false
+    });
+  });
+
+  it('should return part list', () => {
+    let mockPartList = [
+      <PartViewModel>{
+        id: "partId1",
+        name: "partName1",
+        material: "mat",
+        itemType: "pipe",
+        jointType: "",
+        size: "",
+        manufacturer: "",
+        costs: [],
+        trimbleLabor: 42,
+        mcaaLabor: 42,
+        quantityType: "",
+        context: "",
+        catalog: "",
+        estimateId: "",
+        version: ""
+      },
+      <PartViewModel>{
+        id: "partId2",
+        name: "partName2",
+        material: "mat2",
+        itemType: "hub",
+        jointType: "",
+        size: "",
+        manufacturer: "",
+        costs: [],
+        trimbleLabor: 42,
+        mcaaLabor: 42,
+        quantityType: "",
+        context: "",
+        catalog: "",
+        estimateId: "",
+        version: ""
+      }
+    ]
+
+    let storeState = {
+      itemManager: {  
+        partList: mockPartList
+      }
+    };
+    const results = itemManagerQuery.getPartList(storeState);    
+    expect(results).toEqual(mockPartList);
+  });
+
+  it('should return part filters', () => {
+    let storeState = {
+      itemManager: {  
+        partFilters: [
+          "Copper",
+          "Iron",
+          "Part"
+        ]
+      }
+    };
+    const results = itemManagerQuery.getPartFilters(storeState);    
+    expect(results).toEqual(["Copper", "Iron", "Part"]);
+  });
+
+  it('should return selected part filter', () => {
+    let storeState = {
+      itemManager: {  
+        selectedFilter: "Copper"
+      }
+    };
+    const results = itemManagerQuery.getSelectedPartFilter(storeState);    
+    expect(results).toEqual("Copper");
+  });
+
+  it('should return selected item id', () => {
+    let storeState = {
+      itemManager: {  
+        selectedItemId: "Selected Item Id"
+      }
+    };
+    const results = itemManagerQuery.getSelectedItemId(storeState);    
+    expect(results).toEqual("Selected Item Id");
+  });
 });

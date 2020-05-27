@@ -434,6 +434,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     this.menuItems = this.getMenuItems();
+
+    //On View changes, the Sort/Group applied should be removed
+    this.viewSortInfo = [];
+    this.chipItems = [];
   }
 
   menuInit(sender: Menu) {

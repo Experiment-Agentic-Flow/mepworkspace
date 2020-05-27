@@ -100,6 +100,15 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('setSelectedItemFilter', () => {
+    it('should dispatch an action to set selected item filter', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.setSelectedItemFilter("test-filter");
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.setSelectedItemFilter("test-filter"));
+    });
+  });
+
   describe('loadTakeoffLists', () => {
     it('should dispatch an action to get takeoff lists', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
