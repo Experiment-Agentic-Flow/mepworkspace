@@ -44,8 +44,6 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  @Input() isNewSortRow: boolean = false;
-  @Input() isExpandedRow: boolean = false;
   @Output() close = new EventEmitter();
   @Output() selectedViewSortInfo = new EventEmitter<EditingViewSortInfo>();
 
