@@ -28,7 +28,6 @@ export class ItemManagerComponent implements OnInit {
   navDataItems: NavigationElement[];
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
-  _activeFolderInfo$: any;
   selectedItemId$: Observable<string>;
   header$: Observable<string>;
   breadCrumbs$: Observable<BreadCrumb[]>;
@@ -108,7 +107,6 @@ export class ItemManagerComponent implements OnInit {
 
   ngOnDestroy() {
     this.alive = false;
-    if (this._activeFolderInfo$) { this._activeFolderInfo$.unsubscribe(); }
   }
 
   editButtonClick() {
