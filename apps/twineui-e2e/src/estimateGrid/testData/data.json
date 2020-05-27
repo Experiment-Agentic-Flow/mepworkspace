@@ -186,5 +186,10 @@
       "Sort Column A-Z",
       "Sort Column Z-A"
     ]
+  },
+  "groupSort": {
+    "manageGroupSortText": "Manage Group/Sort",
+    "addGroupSortText": "Add Group/Sort",
+    "manageGroupSortPanelText": "Manage Grouping/Sorting"
   }
 }

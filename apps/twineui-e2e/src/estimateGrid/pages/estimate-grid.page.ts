@@ -88,6 +88,14 @@ export class EstimateGridPage {
   sortColumnZToA = element(by.xpath("//div[contains(text(),'Sort Column Z-A')]"));
   verticalCue = element.all(by.css("div[class='col-auto h-100 align-items-center']"));
   noWBSAvailable = element(by.xpath("//span[contains(text(),'No WBS available')]"));
+  manageGroupSortIcon = element.all(by.css("i[class='col-auto ticons ticons-add_circle']"));
+  addGroupSortIcon = element(by.id("add-circle-icon"));
+  manageGroupSortText = element(by.id("group-sort-button"));
+  addGroupSortText = element.all(by.css("span[class='col-auto']"));
+  manageGroupSortPanel = element(by.id("sidePanel"));
+  closeButton = element(by.id("closeButton"));
+  manageGroupSortPanelHeader = element(by.css("div[class='col panel-title']"));
+  sortDropDown = element(by.id("[object Object]Button"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -96,7 +104,7 @@ export class EstimateGridPage {
   public async clickAddItemsButton() {
     await this.addItems.click();
     await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
-    await browser.sleep(5000);
+    await browser.sleep(8000);
   };
 
   public async createNewEstimateAndClickAddItemsButton() {
@@ -117,6 +125,62 @@ export class EstimateGridPage {
 
   public async clickAvailableViewsCombobox() {
     await this.availableViewsCombobox.click();
+  };
+
+  public async clickManageGroupSort() {
+    await this.manageGroupSortIcon.get(0).click();
+  };
+
+  public async clickAddGroupSort() {
+    await this.addGroupSortIcon.click();
+  };
+
+  public async clickXIconInPanel() {
+    await this.closeButton.click();
+  };
+  
+  public async getManageGroupSortText(): Promise<string> {
+    return await this.manageGroupSortText.getText();
+  };
+
+  public async getAddGroupSortText(): Promise<string> {
+    return await this.addGroupSortText.get(1).getText();
+  };
+
+  public async getManageGroupSortPanelHeaderText(): Promise<string> {
+    return await this.manageGroupSortPanelHeader.getText();
+  }; 
+
+  public async isManageGroupSortIconDisplayed(): Promise<boolean> {
+    return await this.manageGroupSortIcon.get(0).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };  
+
+  public async isSortDropDownDisplayed(): Promise<boolean> {
+    return await this.sortDropDown.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isAddGroupSortIconDisplayed(): Promise<boolean> {
+    return await this.addGroupSortIcon.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isGroupSortPanelDisplayed(): Promise<boolean> {
+    return await this.manageGroupSortPanel.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async isAvailableViewsDropdownListDisplayed(): Promise<boolean> {
