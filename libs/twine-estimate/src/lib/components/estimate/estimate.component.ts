@@ -61,9 +61,13 @@ import { ViewRec } from "./spreadsheet/view/ViewRec";
   styleUrls: ['./estimate.component.css']
 })
 export class EstimateComponent implements OnInit, OnDestroy {
+
+  @Output() isFocusedSidePanel = new EventEmitter<boolean>();
+
   public estimate: Estimate;
   private unsubscribe = new Subject<void>();
   public transition: Transition;
+  isForceOpenSidePanel :boolean = false;
 
   estimateViews: EstimateView[] = [];
   selectedEstimateView: string;
@@ -278,6 +282,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
   onCloseSidePanel() {
     this.isSidePanel = false;
+  }
+
+  onFocusedSidePanel(event){
+      this.isForceOpenSidePanel = true;
+  }
+
+  ResetForceFocusedSidePanel(){
+    let element =document.getElementById("addNewSortButton");
+    if(element){
+      element.focus()
+    }
+    this.isForceOpenSidePanel = false;
   }
 
   ngAfterViewChecked() {
