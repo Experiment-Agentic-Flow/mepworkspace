@@ -6,8 +6,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { ViewPopupComponent } from './view-popup.component';
 import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
-import { ViewInfo, ViewInfoKeys, ViewInfoType } from '../estimate/spreadsheet/view/ViewInfo';
-import  { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
+import { ViewInfo, ViewInfoKeys, ViewInfoType, ViewColumnInfo } from '../estimate/spreadsheet/view/ViewInfo';
+import { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
 
 describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
@@ -63,8 +63,6 @@ describe(ViewPopupComponent.name, () => {
     fixture.detectChanges();
     expect(component.okDisabled).toBeFalsy();
     expect(component.inputLabel).toBe('');
-
-    // TODO: SaveAs
   });
 
   it('validateNameKey', () => {
@@ -90,12 +88,22 @@ describe(ViewPopupComponent.name, () => {
     component.name.value = "";
     expect(component.validateNameBlur()).toBeFalsy();
 
-    component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'View1', '1')];
-    component.name.value = 'View1';
+    component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1')];
+    component.name.value = 'User1';
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
 
-    // TODO: viewReplacePrompt
+    component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1'), ViewInfo.createViewInfo(ViewInfoType.User, 'User2', '2')];
+    component.operation = ViewInfoKeys.SaveAs;
+    component.name.value = 'User1';
+
+    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.name.errorCode).toBe('viewReplacePrompt');
+    expect(component.replacing).toBeTruthy();
+    expect(component.okDisabled).toBeTruthy();
+
+    component.yesReplace = true;
+    expect(component.okDisabled).toBeFalsy();
   });
 
   it('onOk', () => {
@@ -126,7 +134,27 @@ describe(ViewPopupComponent.name, () => {
 
     expect(views.length).toBe(1);
     expect(views[0].type).toBe(ViewInfoType.TrimbleSupplied);
+  });
 
-    // TODO: SaveAs
+  it('onOk - SaveAs', () => {
+    let view = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'Takeoff', 'Takeoff');
+    let views = [view]; 
+
+    component.init(ViewInfoKeys.SaveAs, view, views);
+    component.name.value = 'User1';
+    component.onOk();
+    fixture.detectChanges();
+
+    expect(views.length).toBe(2);
+    expect(views[1].type).toBe(ViewInfoType.User);
+    expect(views[1].name).toBe(component.name.value);
+    expect(views[1].columns.length).toBe(0);
+
+    views[0].columns = [{} as ViewColumnInfo];
+    component.validateNameBlur();
+    component.yesReplace = true;
+    component.onOk();
+    fixture.detectChanges();
+    expect(views[1].columns.length).toBe(1);
   });
 });

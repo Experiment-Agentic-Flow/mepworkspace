@@ -1072,7 +1072,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // TODO: Restore from backup
         data.view.changedByUser = false;
 
-        console.log("SaveAs", data.clone.name, data.clone.type)
         if (!this.viewInfoLoader.getByNameAndType(data.clone.name, data.clone.type)) {
           // Add cloned
           this.viewInfoLoader.addViewInfo(data.clone);
@@ -1085,7 +1084,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.changeView(data.clone.id);
 
         // TODO: Reset TV/UV
-        // TWINE views aren't stored in memory, so no need to reset changed one
         break;
     }
 

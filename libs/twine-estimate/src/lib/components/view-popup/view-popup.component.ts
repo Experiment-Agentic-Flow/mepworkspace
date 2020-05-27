@@ -36,6 +36,8 @@ export class ViewPopupComponent {
   para2: string;
 
   types: DropdownItem[] = [];
+  yesReplace = false;
+  private replacingId: string;
 
   constructor(private translation: TranslocoService) {
     this.name.validatorKey = () => this.validateNameKey();
@@ -218,16 +220,5 @@ export class ViewPopupComponent {
 
   get replacing() {
     return this.name.errorCode === "viewReplacePrompt";
-  }
-
-  yesReplace = false;
-  private replacingId: string;
-
-  yesChange(event: Event) {
-    this.yesReplace = (event.target as HTMLInputElement).checked;
-  }
-
-  onKeyUpYes(event: KeyboardEvent) {
-    console.log("onKeyUpYes", event.keyCode)
   }
 }

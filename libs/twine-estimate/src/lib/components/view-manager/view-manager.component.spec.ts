@@ -129,7 +129,6 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.SaveAs);
   });
 
-  // TODO: Break it based on cases
   it('set viewManaged', () => {
     testNgOnChange();
 
