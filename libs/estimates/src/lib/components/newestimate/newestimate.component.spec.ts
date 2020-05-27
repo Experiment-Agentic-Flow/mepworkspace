@@ -1227,33 +1227,33 @@ describe('NewestimateComponent', () => {
     });
 
     it('should set "CH Labour" and "Metric scale" when CH Feature Flag is set on create estimate', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCHLicense$ = of(true);
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(true);
 
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    component.estimateViewModel = new EstimateViewModel("test");
-    component.estimateViewModel.name = 'testName';
-    component.estimateViewModel.estimateid ='testEstimateId';
-    component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect(LaborUnits.CHLabour).toEqual(component.estimateViewModel.laborUnits);
-    expect(MeasurementSystem.MetricScale).toEqual(component.estimateViewModel.measurementSystem);
+      expect(LaborUnits.CHLabour).toEqual(component.estimateViewModel.laborUnits);
+      expect(MeasurementSystem.MetricScale).toEqual(component.estimateViewModel.measurementSystem);
     });
 
     it('should not show the "CH Labour" as an option when CH feature flag is disabled', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCHLicense$ = of(false);
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(false);
 
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    const emits = [];
-    component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
-    expect(emits).not.toContain(LaborUnits.CHLabour);
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits).not.toContain(LaborUnits.CHLabour);
     });
 
     it('should show Labour Units and Measurement Units option when CH license if false', () => {
