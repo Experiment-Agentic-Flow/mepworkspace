@@ -418,22 +418,22 @@ describe('EstimateItem', () => {
 
     // });
 
-    it('recalcOnFieldChange', () => {
-        let recs = estimate.estimateItems.getAll();
-        let item = recs[0];
-        let unlikelyvalue = -1.23456789;
+    // it('recalcOnFieldChange', () => {
+    //     let recs = estimate.estimateItems.getAll();
+    //     let item = recs[0];
+    //     let unlikelyvalue = -1.23456789;
 
-        // Just use all methods to inc. branches
-        // TODO: Better way
-        // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, unlikelyvalue)).toBeTruthy();
-        // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, unlikelyvalue)).toBeTruthy();
-        // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, unlikelyvalue)).toBeTruthy();
-        // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffUnit"), undefined, "unlikelyvalue")).toBeTruthy();
-        // expect(item.recalcOnFieldChange(EstimateItem.nameof("total"), undefined, unlikelyvalue)).toBeTruthy();
-        // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
-        // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
-        // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
-    });
+    //     // Just use all methods to inc. branches
+    //     // TODO: Better way
+    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, unlikelyvalue)).toBeTruthy();
+    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityMultiplier"), undefined, unlikelyvalue)).toBeTruthy();
+    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantityAdjusted"), undefined, unlikelyvalue)).toBeTruthy();
+    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("takeoffUnit"), undefined, "unlikelyvalue")).toBeTruthy();
+    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("total"), undefined, unlikelyvalue)).toBeTruthy();
+    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
+    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
+    //     // expect(item.recalcOnFieldChange(EstimateItem.nameof("totalUnitCost"), undefined, unlikelyvalue)).toBeTruthy();
+    // });
 
     it('recalcOnFieldChange - cost', () => {
         let recs = estimate.estimateItems.getAll();

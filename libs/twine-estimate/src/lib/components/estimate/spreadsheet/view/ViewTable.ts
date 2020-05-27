@@ -428,7 +428,7 @@ export class ViewTable {
                             }
 
                             let value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.display, groupDescripOrName.dataType);
-                            if (groupDescripOrName.displayUnassigned) {
+                            if (groupDescripOrName.displayUnassigned && groupDescripOrName.fieldNameTestUnassigned) {
                                 let valueTest = this.getFieldValue(copyFrom, groupDescripOrName.fieldNameTestUnassigned);
                                 if (!valueTest)
                                     value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType);
