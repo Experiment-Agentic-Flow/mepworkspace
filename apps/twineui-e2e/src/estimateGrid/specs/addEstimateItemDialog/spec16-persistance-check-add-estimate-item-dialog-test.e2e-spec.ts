@@ -39,7 +39,7 @@ describe("Add Estimate Item dialog persistance check", () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3, 2, 1);
-    await createNewLibraryUtil.createWithNewCLWithCLItems();
+    await createNewLibraryUtil.createNewCLWithCLItems();
     await estimateGridPage.createNewEstimateAndClickAddItemsButton();
     await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costLibraryName);
     // await estimateGridPage.clickExpandCollapseIconWBSPane(0);

@@ -825,7 +825,7 @@ export class ViewState {
         let text = "";
         try {
             if (row != undefined && column != undefined) {
-                if (!(ViewRow.isDummyRow(row) || ViewRow.isEmptyBottomRow(row)))
+                if (!ViewRow.isDummyRow(row))
                     text = this.getFormattedText(row.dataItem, column.fieldName, column.dataType, column.format);
             }
             else {
@@ -870,7 +870,7 @@ export class ViewState {
 
   public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
     let text = "";
-    if (row && !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row)) {
+    if (row && !ViewRow.isDummyRow(row)) {
       // TEMP code, waiting for full spec for row header
       if (row instanceof ViewGroupRow || row instanceof WjGroupRow)
         text += row.isCollapsed ? "  +    " : "  -    ";

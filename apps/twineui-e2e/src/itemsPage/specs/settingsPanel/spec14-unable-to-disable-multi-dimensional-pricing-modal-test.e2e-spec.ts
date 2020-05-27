@@ -35,20 +35,20 @@ describe("Unable to Disable Multi-Dimensional Pricing validation", () => {
   });
 
   afterAll(async () => {
-    await itemsPage.clickunableToDisableMultiPricingOkButton();
+    await itemsPage.clickUnableToDisableMultiPricingOkButton();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Verify the title of Unable to Disable Multi-Dimensional Pricing prompt", async () => {
-    expect(await itemsPage.getunableToDisableMultiPricingTitle()).toBe(jsonItems.settingsPanel.unableToDisableHeader);
+    expect(await itemsPage.getUnableToDisableMultiPricingTitle()).toBe(jsonItems.settingsPanel.unableToDisableHeader);
   });
 
   it("Test02 - Verify the description part 1 of Unable to Disable Multi-Dimensional Pricing prompt", async () => {
-    expect(await itemsPage.getunableToDisableMultiPricingDescription(0)).toBe(jsonItems.settingsPanel.unableToDisableDesc1);
+    expect(await itemsPage.getuUnableToDisableMultiPricingDescription(0)).toBe(jsonItems.settingsPanel.unableToDisableDesc1);
   });
 
   it("Test03 - Verify the description part 2 of Unable to Disable Multi-Dimensional Pricing prompt", async () => {
-    expect(await itemsPage.getunableToDisableMultiPricingDescription(1)).toBe(jsonItems.settingsPanel.unableToDisableDesc2);
+    expect(await itemsPage.getuUnableToDisableMultiPricingDescription(1)).toBe(jsonItems.settingsPanel.unableToDisableDesc2);
   });
 
 });

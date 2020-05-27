@@ -30,7 +30,7 @@ describe("Item Duplicate validations", () => {
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(4), protractor.Key.TAB);
     await itemsPage.getDescriptionText(0);
     await itemsPage.assignAnUnit(0);
-    await itemsPage.assignUnassignACostCategory(0);
+    await itemsPage.assignUnassignACostCategory(0, 0);
     await itemsPage.getCostCategoryComboBoxValue(0);
   });
 
@@ -61,7 +61,7 @@ describe("Item Duplicate validations", () => {
   it("Test04 - Ensure that the cost type tab information is duplicated upon duplicating an item row", async () => {
     await browser.sleep(5000);
     await itemsPage.clickCostsTab();
-    expect(await itemsPage.getCostsTabFieldLabelTexts()).toEqual(ItemsPageGlobals.costCategoryComboboxValue);
+    expect(await itemsPage.getCostCategoryLabelTexts()).toEqual(ItemsPageGlobals.costCategoryComboboxValue);
   });
 
   it("Test05 - Ensure that the description is duplicated", async () => {

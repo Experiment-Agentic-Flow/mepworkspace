@@ -35,7 +35,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   activeCommand = null;
   alive = true;
   currencySymbol$: Observable<string>;
-  currency: string;
+  currency$ = this.estimatesFacade.currency$;
   isEUContent: boolean;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();

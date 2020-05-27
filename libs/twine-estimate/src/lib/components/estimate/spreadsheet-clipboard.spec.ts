@@ -42,10 +42,10 @@ describe('RowClipboard', () => {
     row1.dataItem = {id: '1'};
     row1._idx = 0;
 
-    let row2 = ViewRow.createDummyRow();
+    let row2 = ViewRow.createPaddingRow();
     row2._idx = 1;
 
-    let row3 = ViewRow.createDummyRow();
+    let row3 = ViewRow.createPaddingRow();
     row3._idx = 2;
 
     rows = new Array<ViewRow>();

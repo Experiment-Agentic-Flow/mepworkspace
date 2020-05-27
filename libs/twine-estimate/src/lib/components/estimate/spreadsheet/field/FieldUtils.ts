@@ -15,7 +15,7 @@ export class FieldUtils {
 
     // This takes a string like "{{wbsItems.Division.code}} : {{wbsItems.Division.name}}" and replaces the keys with 
     // values using valueGetter.getFieldValue().  Example: "3000 : Concrete"
-    static resolveFieldNameCurlyKeys(valueRec: object, valueGetter: FieldValueGetter | undefined, input: string, dataType: DataType): string | number | boolean {
+    static resolveFieldNameCurlyKeys(valueRec: object, valueGetter: FieldValueGetter | undefined, input: string, dataTypeOutput: DataType): string | number | boolean {
         let output: string = "";
         let index: number = 0;
         const length = input.length;
@@ -46,19 +46,19 @@ export class FieldUtils {
             let typeofValue = typeof value;
 
             if (typeofValue === "undefined") {
-                if (dataType === DataType.Number) {
+                if (dataTypeOutput === DataType.Number) {
                     value = 0;
-                } else if (dataType === DataType.Boolean) {
+                } else if (dataTypeOutput === DataType.Boolean) {
                     value = false;
                 }
 
                 typeofValue = typeof value;
             }
 
-            if (typeofValue === "number" && dataType === DataType.String) {
-                value = LocaleFormats.getFormattedNumberText(value, "V4", valueRec/*DVRBCB , valueGetter*/); // TODO we will use a default format for now
-            } else if (typeof value === "boolean" && dataType === DataType.String) {
-                value = value ? "true" : "false";  // TODO 
+            if (typeofValue === "number" && dataTypeOutput === DataType.String) {
+                value = LocaleFormats.getFormattedNumberText(value, "V4:Z+", valueRec/*DVRBCB , valueGetter*/); // TODO we will use a default format for now
+            } else if (typeof value === "boolean" && dataTypeOutput === DataType.String) {
+                value = value ? "true" : "false";  // TODO : localize
             }
 
             if (value)
@@ -67,7 +67,7 @@ export class FieldUtils {
             index = keywordEnd + 2;
         }
 
-        if (dataType === DataType.Number || dataType === DataType.Boolean)
+        if (dataTypeOutput === DataType.Number || dataTypeOutput === DataType.Boolean)
             output = eval(output);
 
         return output;
