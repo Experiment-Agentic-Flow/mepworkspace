@@ -17,24 +17,24 @@ export class ViewRow extends wjRow {
 
     parentRow: ViewRow;
 
-    private static _dummyRowData = {id: "dummyRowData"};
+    private static _paddingRowData = {id: "paddingRowData"};
     private static _emptyBottomRowData = { id: "emptyBottomRowData" };
    
-    public static isDummyRow(row: { dataItem: object }): boolean{
-        return row.dataItem == ViewRow._dummyRowData;
+    public static isPaddingRow(row: { dataItem: object }): boolean{
+        return row.dataItem == ViewRow._paddingRowData;
     }
 
     public static isEmptyBottomRow(row: {dataItem: object}): boolean {
         return row.dataItem == ViewRow._emptyBottomRowData;
     }
 
-    public static isRealRow(row: {dataItem: object}): boolean {
-        return !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row);
+    public static isDummyRow(row: {dataItem: object}): boolean {
+        return ViewRow.isPaddingRow(row) || ViewRow.isEmptyBottomRow(row);
     }
 
-    public static createDummyRow(): ViewRow{
+    public static createPaddingRow(): ViewRow{
         let row = new ViewRow();
-        row.dataItem = ViewRow._dummyRowData;
+        row.dataItem = ViewRow._paddingRowData;
         return row;
     }
 
