@@ -181,10 +181,10 @@
           </ng-template>
 
         </wj-flex-grid>
-        <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()" [isForceOpenPanel] ="isForceOpenSidePanel"
-          title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"  (UndoChangesForForceOpenSidePanel)="ResetForceFocusedSidePanel()"
+        <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
+          title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [focusOutHide]="true" [isFocusedClosedButton]="false">
-          <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoArray]="viewSortInfo" (isFocusedSidePanel)="onFocusedSidePanel($event)"
+          <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoArray]="viewSortInfo"
             (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete">
           </hcworkspace-group-sort-panel>
         </side-panel>

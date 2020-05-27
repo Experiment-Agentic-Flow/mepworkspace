@@ -30,7 +30,6 @@ export class GroupSortPanelComponent implements OnInit {
 
   @Output() updatedSortGroupInfo = new EventEmitter<ViewSortInfo[]>();
   @Output() sortGroupInfo = new EventEmitter<EditingViewSortInfo>();
-  @Output() isFocusedSidePanel = new EventEmitter<boolean>();
 
   viewSortInfoArray: ViewSortInfo[];
   allSortInfo: EditingViewSortInfo[] = [];
@@ -83,9 +82,5 @@ export class GroupSortPanelComponent implements OnInit {
       sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
       this.sortGroupInfo.emit(sortInfo);
     })
-  }
-
-  onFocusedSidePanel(event) {
-    this.isFocusedSidePanel.emit(event);
   }
 }
