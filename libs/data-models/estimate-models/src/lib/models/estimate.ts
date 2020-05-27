@@ -10,7 +10,8 @@ export enum MeasurementSystem {
 export enum LaborUnits {
   MCAALabor = "MCAA Labor",
   TrimbleLabor = "Trimble Labor",
-  UKLabour = "UK Labour"
+  UKLabour = "UK Labour",
+  CHLabour = "CH Labour"
 }
 
 export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
