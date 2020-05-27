@@ -1069,13 +1069,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewMenuResult = data;
         break;
       case ViewInfoKeys.SaveAs:
-        if (data.view.id === data.clone.id) {
-          this.viewInfoLoader.updateViewInfo();
-        } else {
+        if (data.clone) {
+          // Add cloned
           this.viewInfoLoader.addViewInfo(data.clone);
+          this.viewMenuResult = data;
+          this.changeView(data.clone.id);
+        } else {
+          // Update copied
+          this.viewInfoLoader.updateViewInfo();
+          this.viewMenuResult = data;
+          this.changeView(data.view.id);
         }
-        this.viewMenuResult = data;
-        this.changeView(data.clone.id);
 
         // TODO: Reset TV/UV
         // TWINE views aren't stored in memory, so no need to reset changed one
