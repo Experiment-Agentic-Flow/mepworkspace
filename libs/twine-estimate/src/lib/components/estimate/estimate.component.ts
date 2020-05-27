@@ -13,7 +13,6 @@ import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 //import { ViewState } from "./view/ViewState";
 import { ViewRow } from "./spreadsheet/view/ViewRow";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
-import { Guid } from 'guid-typescript';
 
 //import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
@@ -936,7 +935,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewModal.show();
         break;
       case MoreKeys.Delete:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo());
+        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
         this.viewModal.show();
         break;
       case ViewInfoKeys.Rename:
@@ -954,65 +953,44 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Tuple of operation and name; in the future, + type
-  closeViewModal(data: [string, string]) {
+  closeViewModal(data: ViewOperationData) {
     if (!data) {
+      // Cancel
       this.viewModal.hide();
       return;
     }
 
-    let op = data[0];
-    let vod: ViewOperationData;
-    let view: ViewInfo;
+    let op = data.operation;
+    let view = this.viewStatePreMep.getViewInfo();
 
+    // May use command pattern
     switch (op) {
       case MoreKeys.Delete:
-        this.viewInfoLoader.deleteViewInfo(this.viewStatePreMep.getViewInfo());
-        // Assume success since facade can't tell failure
-        view = this.views.mustFind(v => v.id === this.selectedEstimateView);
-        this.views.remove(view);
-
-        vod = new ViewOperationData(op);
-        vod.view = view;
-        this.viewMenuResult = vod;
-
+        this.viewInfoLoader.deleteViewInfo(view);
+        this.viewMenuResult = data;
         // Just pick Takeoff as next
         // This might cause new current view to be edited
         this.changeView(ViewInfoKeys.Takeoff);
         break;
-      case MoreKeys.Duplicate:
-      case ViewInfoKeys.SaveAs:
-        view = this.viewStatePreMep.getViewInfo();
-        const clone = new ViewInfo();
-        Object.assign(clone, view);
-        clone.name = data[1];
-        clone.type = ViewInfoType.User;
-        clone.id = Guid.create().toString();
-
-        if (op === ViewInfoKeys.SaveAs) {
-          view.changedByUser = clone.changedByUser = false;
-          // TWINE views aren't stored in memory, so no need to reset changed one
-        }
-
-        this.viewInfoLoader.addViewInfo(clone);
-
-        this.views.push(clone);
-        this.viewMenuResult = new ViewOperationData(op);
-        this.viewMenuResult.view = clone;
-
-        if (op === ViewInfoKeys.SaveAs) {
-          this.changeView(clone.id);
-        }
-        break;
       case ViewInfoKeys.Rename:
-        // TODO: View type
-        view = this.viewStatePreMep.getViewInfo();
-        view.name = data[1];
         this.viewInfoLoader.updateViewInfo();
+        this.viewMenuResult = data;
+        break;
+      case MoreKeys.Duplicate:
+        this.viewInfoLoader.addViewInfo(data.clone);
+        this.viewMenuResult = data;
+        break;
+      case ViewInfoKeys.SaveAs:
+        if (data.view.id === data.clone.id) {
+          this.viewInfoLoader.updateViewInfo();
+        } else {
+          this.viewInfoLoader.addViewInfo(data.clone);
+        }
+        this.viewMenuResult = data;
+        this.changeView(data.clone.id);
 
-        vod = new ViewOperationData(op);
-        vod.view = view;
-        this.viewMenuResult = vod;
+        // TODO: Reset TV/UV
+        // TWINE views aren't stored in memory, so no need to reset changed one
         break;
     }
 

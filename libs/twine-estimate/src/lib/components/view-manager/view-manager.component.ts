@@ -333,24 +333,26 @@ export class ViewManagerComponent extends BaseDropdown {
     this.onSubItem.emit(key);
   }
 
-  private onViewManaged(value: ViewOperationData) {
+  private onViewManaged(data: ViewOperationData) {
     let item: BsBaseItem;
 
     // All User for now
-    switch (value.operation) {
+    switch (data.operation) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
-        item = new BsBaseItem(value.view.name);
-        item.key = value.view.id;
+        if (data.view.id !== data.clone.id) {
+          item = new BsBaseItem(data.clone.name);
+          item.key = data.clone.id;
 
-        const section = this.findCreateUserViewSection();
-        section.items.push(item);
-        this.items.push(item);
+          const section = this.findCreateUserViewSection();
+          section.items.push(item);
+          this.items.push(item);
+        }
         break;
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
           const section = this.viewSections[1];
-          item = section.items.firstOrDefault(it => it.key === value.view.id);
+          item = section.items.firstOrDefault(it => it.key === data.view.id);
           if (item) {
             section.items.remove(item);
             this.items.remove(item);
@@ -360,9 +362,9 @@ export class ViewManagerComponent extends BaseDropdown {
       case ViewInfoKeys.Rename:
         if (this.viewSections.length > 1) {
           const section = this.viewSections[1];
-          item = section.items.firstOrDefault(it => it.key === value.view.id);
-          item.key = value.view.id;
-          item.text = value.view.name;
+          item = section.items.mustFind(it => it.key === data.view.id);
+          //item.key = data.view.id;
+          item.text = data.view.name;
           // TODO: Change?
           this._selectedItem = { ...item };
         }

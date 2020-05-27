@@ -26,6 +26,12 @@
     </text-input>
   </div>
 
+  <div *ngIf="replacing" style="width: 384px; margin-top: 10px; font-size: 14px" class="centerVertical pl-2">
+    {{t('replace')}} 
+    <input type="checkbox" id="yes" class="mx-2" [(ngModel)]="yesReplace" click-on-enter/>
+    {{t('replaceYes')}}
+  </div>
+
   <div *ngIf="operation !== 'delete'" style="width: 384px; height: 87px; padding-top: 30px">
     <input-label [label]="t('viewType')" inputId="{{id}}-combo-label" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
     <bs-combo-box id="{{id}}-combo" [itemsSource]="types" [selectedValue]="'User'" [disabled]="true"

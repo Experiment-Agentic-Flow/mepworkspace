@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -14,7 +15,7 @@ describe(ViewPopupComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TwineCommonModule, TranslocoModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule, RouterTestingModule, TwineCommonModule, TranslocoModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations:[ViewPopupComponent]
     }).compileComponents();
   }));
@@ -32,10 +33,10 @@ describe(ViewPopupComponent.name, () => {
 
   it('init', () => {
     let helper = new TestHelper(fixture.debugElement);
-    let view = new ViewInfo();
-    view.name = ViewInfoKeys.Takeoff;
+    let view = ViewInfo.createViewInfo(ViewInfoType.User, 'UV1', '1');
+    let views = [view];
 
-    component.init(ViewInfoKeys.Rename, view);
+    component.init(ViewInfoKeys.Rename, view, views);
     fixture.detectChanges();
 
     helper.cantHaveIds([`${component.id}-paras`]);
@@ -47,11 +48,11 @@ describe(ViewPopupComponent.name, () => {
     fixture.detectChanges();
     expect(component.okDisabled).toBeFalsy();
 
-    component.init(MoreKeys.Duplicate, view);
+    component.init(MoreKeys.Duplicate, view, views);
     fixture.detectChanges();
     expect(component.okDisabled).toBeFalsy();
 
-    component.init(MoreKeys.Delete, view);
+    component.init(MoreKeys.Delete, view, views);
     fixture.detectChanges();
     expect(component.okDisabled).toBeTruthy();
 
@@ -87,10 +88,11 @@ describe(ViewPopupComponent.name, () => {
     component.name.value = "";
     expect(component.validateNameBlur()).toBeFalsy();
 
-    // TODO: Unique name within User or TWINE as well?
     component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'View1', '1')];
     component.name.value = 'View1';
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
   });
+
+  // TODO: onOk
 });

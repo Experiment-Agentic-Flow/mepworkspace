@@ -129,30 +129,42 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.SaveAs);
   });
 
+  // TODO: Break it based on cases
   it('set viewManaged', () => {
     testNgOnChange();
 
     let vod = new ViewOperationData(MoreKeys.Duplicate);
-    vod.view = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '1');
+    vod.view = component.itemsSource[0];
+    vod.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
     expect(component.items.length).toBe(3);
     expect(component.viewSections.length).toBe(2);
     expect(component.viewSections[1].items.length).toBe(1);
 
-    vod.operation = MoreKeys.Delete;
+    let clone = vod.clone;
+    vod = new ViewOperationData(MoreKeys.Delete);
+    vod.view = clone;
     component.viewManaged = vod;
     expect(component.viewSections[1].items.length).toBe(0);
     expect(component.items.length).toBe(2);
 
-    // Re-add
-    vod.operation = MoreKeys.Duplicate;
+    // Re-add and select
+    vod = new ViewOperationData(MoreKeys.Duplicate);
+    vod.view = component.itemsSource[0];
+    vod.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
-    vod.operation = ViewInfoKeys.Rename;
+    component.selectedValue = vod.clone.id;
+    expect(component.selectedItem).toBeDefined();
+    expect(component.selectedItem.text).toBe(vod.clone.name);
+
+    vod = new ViewOperationData(ViewInfoKeys.Rename);
     vod.view = ViewInfo.createViewInfo(ViewInfoType.User, 'Her Takeoff', '1');
+
     component.viewManaged = vod;
     expect(component.viewSections.length).toBe(2);
+    expect(component.selectedItem.text).toBe(vod.view.name);
   });
 
   it('search', () => {

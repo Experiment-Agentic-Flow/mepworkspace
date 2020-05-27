@@ -10,7 +10,7 @@ import { ConditionInfo, ConditionCriteria } from '../field/ConditionInfo'
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './ViewRec'
 //import { ViewInfoDto } from "common/dto/ViewInfo"
 import { FieldValueGetter } from '../field/FieldInfo'
-
+import { Guid } from 'guid-typescript';
 // ViewInfo is like a WInEst Filter
 
 
@@ -423,6 +423,7 @@ export enum ViewInfoType {
 export class ViewOperationData {
     constructor(public operation: string) {}
     view: ViewInfo;
+    clone: ViewInfo;
 }
 
 // something like a WinEst filter
@@ -431,8 +432,9 @@ export class ViewInfo {
         name: { minLength: 1, maxLength: 100 }
     };
 
-    // Ids are just unique English names like Takeoff for TWINE views, and Guid for others.
-    // But if they're stored in own Mongo DB, then all are Guid
+    // Since TWINE views aren't stored in DB, their ids will be generated on the fly and different across sessions.
+    // This makes it impossible to find default TWINE view after reading its id, hence just use their English names as ids.
+    // But User views will use Guid as id though.
     id: string;
 
     name: string;
@@ -837,11 +839,34 @@ export class ViewInfo {
         }
     }
 
-    static createViewInfo(type: ViewInfoType, name: string, id: string) {
+    static createViewInfo(type: ViewInfoType, name: string, id: string): ViewInfo {
         let vi = new ViewInfo();
         vi.type = type;
         vi.name = name;
         vi.id = id;
         return vi;
+    }
+
+    static clone(view: ViewInfo, name: string): ViewInfo {
+        let clone = new ViewInfo();
+        Object.assign(clone, view);
+        clone.id = Guid.create().toString();
+        // Apply values
+        clone.name = name;
+        // TODO: For other types
+        clone.type = ViewInfoType.User;
+        return clone;
+    }
+
+    static copy(source: ViewInfo, target: ViewInfo) {
+        // Back up
+        const oldName = target.name;
+        const oldId = target.id;
+
+        Object.assign(target, source);
+
+        // Restore
+        target.name = oldName;
+        target.id = oldId;
     }
 }
