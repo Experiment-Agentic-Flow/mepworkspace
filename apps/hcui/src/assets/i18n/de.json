@@ -303,7 +303,7 @@
     "header": {
       "rentalEquipment": "Leihausrüstung",
       "generalExpenses": "Allgemeine Kosten",
-      "subContractors": "Subunternehmer",
+      "subContractors": "[Subunternehmer]",
       "finalPricing": "Endgültige Preisgestaltung"
     },
     "laborTab": {
