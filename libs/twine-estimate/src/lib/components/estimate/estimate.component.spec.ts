@@ -16,12 +16,12 @@ import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeof
 import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
-import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
+//import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
+//import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { of } from 'rxjs';
-import { CostDto } from '@hcworkspace/twine-persist';
-import { CostTypeDto } from '@hcworkspace/twine-persist';
-import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
+//import { CostDto } from '@hcworkspace/twine-persist';
+//import { CostTypeDto } from '@hcworkspace/twine-persist';
+//import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
 //import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { FieldListComponent } from './field-list/field-list.component';
@@ -223,10 +223,27 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
   });
   
-  // it('should create', () => {
-  //   expect(component).toBeTruthy();
+  it('should create', () => {
+     expect(component).toBeTruthy();
+  });
+
+  // it('should hide and unhide column to left', () => {
+  //   console.log("Columns ", component.viewStatePreMep.viewStateColumns);
+  //   component.viewStatePreMep.viewStateColumns.hideColumn(2);
+  //   expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
+
+  //   component.unhideColumnLeft(3);
+  //   expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
   // });
 
+  // it('should hide and unhide column to right', () => {
+  //   component.viewStatePreMep.viewStateColumns.hideColumn(2);
+  //   expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
+
+  //   component.unhideColumnRight(1);
+  //   expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
+  // });
+ 
   // it('should hide popup', () => {
   //   component.estimateAddItemPopup = undefined;
   //   component.hideEstimateAddItemPopup(undefined, 'cancel');

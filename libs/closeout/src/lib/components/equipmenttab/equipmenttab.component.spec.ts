@@ -300,6 +300,16 @@ describe('EquipmenttabComponent', () => {
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 
+  it('should call gridService.addRow on addEquipment call', () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    let eqSpy = spyOn(gridServiceStub, 'addRow');
+    subject.addEquipment();
+    expect(eqSpy).toHaveBeenCalled();
+  });
+
   describe('determineColumnWidths()', () => {
     it('should use the object for English as a default', () => {
       const fixture = TestBed.createComponent(EquipmenttabComponent);

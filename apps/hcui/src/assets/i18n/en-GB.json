@@ -420,6 +420,7 @@
     "select": "Select...",
     "search": "Search",
     "delete": "Delete",
+    "deleteTakeoff": "Delete Takeoff",
     "grid": {
       "picklist": "Takeoff List",
       "itemDescription": "Item",

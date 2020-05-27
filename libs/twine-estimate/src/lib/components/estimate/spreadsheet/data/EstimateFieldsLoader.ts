@@ -86,7 +86,7 @@ export class EstimateFieldsLoader {
         let ifields = templates;
 
         if (ifields == undefined)
-            return fieldInfos
+            return fieldInfos;
 
         for (let ifield of ifields) {
 
