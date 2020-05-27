@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Key } from '@grapecity/wijmo';
-import { Guid } from 'guid-typescript';
 import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 import { DropdownItem } from '@hcworkspace/twine-libraries';
@@ -127,48 +126,35 @@ export class ViewPopupComponent {
         // TODO: View type
         break;
       case MoreKeys.Duplicate:
-        vpd.clone = new ViewInfo();
-        Object.assign(vpd.clone, this.view);
-        vpd.clone.name = this.name.value;
-        vpd.clone.type = ViewInfoType.User;
-        vpd.clone.id = Guid.create().toString();
-
+        vpd.clone = ViewInfo.clone(this.view, this.name.value);
         // Add it to the list
         this.views.push(vpd.clone);
         break;
       case ViewInfoKeys.SaveAs:
-        // Change TV, SaveAs UV
+        // Change TV, SaveAs UV (changing UV uses same logic but w/ UV instead)
         // a) No  replace -> Add -> Steps: clear TV.edited, clone TV as UV, add UV, reset TV
         // b) Yes replace -> Upd -> Steps: clear TV.edited, clone TV as UV, replace UV0 w/ UV, reset TV
-        // Change UV, Save As UV
-        // a) No  replace -> Add -> Steps: clear UV.edited, clone UV as UV1, add UV1, reset UV
-        // b) Yes replace -> Upd -> Steps: clear UV.edited, clone UV as UV1, replace UV0 w/ UV1, reset UV
+        // Test Cases:
+        // Takeoff view has columns: TQ, Unit (Un), LP, LUC
+        // 1. Remove TQ from Takeoff and save as User1 -> columns: Un, LP, LUC; Takeoff should be restored
+        // 2. Remove Un from Takeoff and save as User2 -> columns: TQ, LP, LUC; Takeoff should be restored
+        // 3. Remove LP from User2 and save as User1 -> columns: TQ, LUC; User2 should be restored
 
+        // TODO: Restore from backup
         this.view.changedByUser = false;
 
-        if (vpd.view.type === ViewInfoType.TrimbleSupplied) {
-          if (!this.yesReplace) {
-            // Clone
-            vpd.clone = ViewInfo.clone(this.view, this.name.value);
-            this.views.push(vpd.clone);
-          } else {
-            // Copy
-            vpd.clone = this.views.mustFind(uv => uv.id === this.replacingId);
-            ViewInfo.copy(this.view, vpd.clone);
-          }
-          // TODO: Reset TV
-          // TWINE views aren't stored in memory, so no need to reset changed one
+        if (!this.yesReplace) {
+          // Clone and add
+          vpd.clone = ViewInfo.clone(this.view, this.name.value);
+          this.views.push(vpd.clone);
         } else {
-          if (!this.yesReplace) {
-            // Clone
-            vpd.clone = ViewInfo.clone(this.view, this.name.value);
-            this.views.push(vpd.clone);
-          } else {
-            // Copy
-            vpd.clone = this.views.mustFind(uv => uv.id === this.replacingId);
-          }
-          // TODO: Reset UV
+          // Find, copy and assign back
+          let found = this.views.mustFind(uv => uv.id === this.replacingId);
+          ViewInfo.copy(this.view, found);
+          vpd.view = found;
         }
+        // TODO: Reset TV/UV
+        // TWINE views aren't stored in memory, so no need to reset changed one
         break;
     }
 
