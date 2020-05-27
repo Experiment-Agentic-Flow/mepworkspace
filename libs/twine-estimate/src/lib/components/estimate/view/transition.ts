@@ -83,7 +83,7 @@ export class Transition {
 
     initialize() {
         // lets gets some fields loaded, will reload when we have costtypes or wbstypes yet
-        this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(this.translation),[], []);
+        this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),[], []);
 
         this.viewStatePreMep.viewRecFieldInfos = this.allFields;
 
@@ -144,8 +144,8 @@ export class Transition {
         return this._estimate;
     }
 
-    private totalingFieldNames(costTypes: CostType[]): string[] {
-        //let costTypes: CostType[] = this.estimateDataSourceParts.costTypes;
+    private totalingFieldNames(estimate: Estimate): string[] {
+        let costTypes = estimate.costTypes.getAll()
         let fieldNames: string[] = [];
 
         fieldNames.push(FieldPath.nameof<EstimateItem>("total"));
@@ -196,7 +196,7 @@ export class Transition {
 
                     // now that we have an estimate, we can finalize the viewManager
                     this.estimateViewManager.viewRecParent = estimate;
-                    this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(estimate.costTypes.getAll());
+                    this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(estimate);
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
                     this.viewStatePreMep.gridDataHasChanged();
@@ -223,9 +223,9 @@ export class Transition {
     setupFieldInfos(estimate: Estimate) {
         if (estimate && estimate.costTypes && estimate.costTypes.length) {
             let costTypes = estimate.costTypes.getAll();
-          let costTypesTranslated = costTypes;//.map(ct => EstimateFieldInfoTemplates.translateCostTypeDisplayNames(ct, this.translation));
+            let costTypesTranslated = costTypes.map(ct => EstimateFieldInfoTemplates.translateCostTypeDisplayNames(ct, this.translation));
     
-            this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(this.translation), costTypesTranslated, estimate.wbsTypes.getAll());
+            this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypesTranslated, estimate.wbsTypes.getAll());
 
             this.viewStatePreMep.viewRecFieldInfos = this.allFields;
         

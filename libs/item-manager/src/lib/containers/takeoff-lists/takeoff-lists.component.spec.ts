@@ -235,6 +235,26 @@ describe('TakeoffListsComponent', () => {
     expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({id: '', isItemList: false, type:  AreaType.TakeoffLists});
   });
 
+  describe('editItem', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      
+      expect(component.editItem).toThrowError("Method not implemented.")
+    
+    });
+  });
+
+  describe('deleteItem', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+      
+      expect(component.deleteItem).toThrowError("Method not implemented.")
+    
+    });
+  });
+
   describe('populateNavItems', () => {
 
     it('should call itemManagerFacade.setHeader passing in the name ', () => {
@@ -266,7 +286,59 @@ describe('TakeoffListsComponent', () => {
           {name: "itemManager.takeoffLists", path: '/itemmanager/takeofflists' },
          ]);
       });
-
-      
   });
+
+  describe('selectTakeOffList', () => {
+    it('should set the selected item in state to the takkeoff list id ', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      component.selectTakeOffList(<any>{id: "takeoff list id"})
+     
+      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith("takeoff list id");
+    });
+
+    it('should set the selected item in state to undefined if the takeoff list is null', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      component.selectTakeOffList(null);
+     
+      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
+    });
+  });
+
+  describe('clearSelectedItem', () => {
+    it('should set the selected item to undefined ', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      component.clearSelectedItem();
+     
+      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should set the selected item in state to undefined if the takeoff list is null', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+
+      const fixture = TestBed.createComponent(TakeoffListsComponent);
+      const component = fixture.componentInstance;
+
+      component.selectTakeOffList(null);
+     
+      expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
+    });
+  });
+
+
 });

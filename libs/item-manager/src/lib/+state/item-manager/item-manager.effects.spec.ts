@@ -1,5 +1,5 @@
 import { TestBed, async } from '@angular/core/testing';
-import { Observable, ReplaySubject, of } from 'rxjs';
+import { Observable, ReplaySubject, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule, DataPersistence } from '@nrwl/angular';
 import { ItemManagerEffects } from './item-manager.effects';
@@ -11,6 +11,7 @@ import { ItemManagerService } from '../../services/item-manager.service';
 import { StateService } from '@hcworkspace/persist';
 import { ItemManagerObject, Origin, Discriminator } from '../../models/item-manager.model';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { getTestScheduler } from 'jasmine-marbles';
 
 describe('Item Manager Effects', () => {
 
@@ -50,7 +51,7 @@ describe('Item Manager Effects', () => {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
       },
-      translateObject() { }
+      translateObject() { return "translation" }
     };
     const featureApiService = {
       region$: of('region')
@@ -87,6 +88,20 @@ describe('Item Manager Effects', () => {
     expect(result).toEqual(ItemManagerActions.loadFolderSuccess(mockFolder));
   });
 
+  it('should fire a loadFolderError action with loadFolder error', () => {
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadFolder = jasmine.createSpy('loadFolder').and.returnValue(throwError("Load folder error"));
+    let result;
+    subject.loadFolder$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.loadFolderError("translation");
+
+    // Act
+    actions$.next(ItemManagerActions.loadFolder("test-folder-id", Origin.ItemManager, Discriminator.US));
+
+    // Assert
+    expect(result).toEqual(expectedResult);
+  });
+
   it('should make an API request to save a folder', () => {
     const service: ItemManagerService = TestBed.get(ItemManagerService);
     service.saveFolder = jasmine.createSpy('saveFolder').and.returnValue(of(mockFolder));
@@ -99,6 +114,20 @@ describe('Item Manager Effects', () => {
     // Assert
     expect(service.saveFolder).toHaveBeenCalledWith(mockFolder);
     expect(result).toEqual(ItemManagerActions.saveFolderSuccess(mockFolder));
+  });
+
+  it('should fire a saveFolderError action with saveFolder error', () => {
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.saveFolder = jasmine.createSpy('saveFolder').and.returnValue(throwError("Save folder error"));
+    let result;
+    subject.saveFolder$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.saveFolderError("translation");
+
+    // Act
+    actions$.next(ItemManagerActions.saveFolder(new ItemManagerObject("US")));
+
+    // Assert
+    expect(result).toEqual(expectedResult);
   });
 
   it('should make an API request to save an item list', () => {
@@ -129,6 +158,20 @@ describe('Item Manager Effects', () => {
     // Assert
     expect(service.editFolder).toHaveBeenCalledWith(mockFolder);
     expect(result).toEqual(ItemManagerActions.editFolderSuccess(mockFolder));
+  });
+
+  it('should fire an editFolderError action with editFolder error', () => {
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.editFolder = jasmine.createSpy('editFolder').and.returnValue(throwError("Edit folder error"));
+    let result;
+    subject.editFolder$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.editFolderError("translation");
+
+    // Act
+    actions$.next(ItemManagerActions.editFolder(new ItemManagerObject("US")));
+
+    // Assert
+    expect(result).toEqual(expectedResult);
   });
 
   it('should make an API request to edit an item list', () => {
@@ -176,6 +219,19 @@ describe('Item Manager Effects', () => {
     expect(result).toBeFalsy(ItemManagerActions.loadTakeoffListsFailed(mockTakeoffList));
   });
 
+  it('should fire a loadTakeoffListFailed action with loadTakeoffList error', () => {
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadTakeoffLists = jasmine.createSpy('loadTakeoffLists').and.returnValue(throwError("Load takeoff list error"));
+    let result;
+    subject.loadTakeoffLists$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.loadTakeoffListsFailed("translation");
+
+    // Act
+    actions$.next(ItemManagerActions.loadTakeoffLists());
+
+    // Assert
+    expect(result).toEqual(expectedResult);
+  });
 
   it('should make an API request to load an itemList', () => {
     let mockItemList = Object.assign({}, mockFolder);
@@ -190,6 +246,20 @@ describe('Item Manager Effects', () => {
     // Assert
     expect(service.loadItemList).toHaveBeenCalled();
     expect(result).toEqual(ItemManagerActions.loadItemListSuccess(mockItemList));
+  });
+
+  it('should fire a loadItemListError action with loadItemList error', () => {
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.loadItemList = jasmine.createSpy('loadItemList').and.returnValue(throwError("Load item list error"));
+    let result;
+    subject.loadItemList$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.loadItemListError("translation");
+
+    // Act
+    actions$.next(ItemManagerActions.loadItemList("list-id", Origin.ItemManager, Discriminator.US));
+
+    // Assert
+    expect(result).toEqual(expectedResult);
   });
 
   it('should make an API request and fail to load an itemList', () => {
@@ -224,6 +294,21 @@ describe('Item Manager Effects', () => {
     expect(service.saveTakeoffList).toHaveBeenCalledWith(<any>mockTakeoffList, 'region');
     expect(emits[0]).toEqual(ItemManagerActions.addTakeoffListSuccess(mockTakeoffList));
   });
+
+  it('should fire an addTakeoffListFailed action with addTakeoffList error', () => {
+    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    service.saveTakeoffList = jasmine.createSpy('saveTakeoffList').and.returnValue(throwError("Add takeoff list error"));
+    let result;
+    subject.addTakeoffList$.subscribe(action => result = action);
+    let expectedResult = ItemManagerActions.addTakeoffListFailed("translation");
+
+    // Act
+    actions$.next(ItemManagerActions.addTakeoffList("test"));
+
+    // Assert
+    expect(result).toEqual(expectedResult);
+  });
+
 
   it('should set the created takeoffList as the currently selected item', () => {
     const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);

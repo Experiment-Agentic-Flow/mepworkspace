@@ -22,4 +22,16 @@ describe('SwitchRateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('onCancel() should emit', ()=>{
+    const emitSpy = spyOn(component.cancelSwitch, 'emit');
+    component.onCancel(null);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('onSwitch() should emit', ()=>{
+    const emitSpy = spyOn(component.switchRate, 'emit');
+    component.onSwitch(null);
+    expect(emitSpy).toHaveBeenCalled();
+  });
 });
