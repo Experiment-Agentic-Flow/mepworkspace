@@ -6,6 +6,7 @@ import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/ut
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { WBSService } from "../../wbsTable/util/wbs-service-helper.util";
 import { WBSGlobals } from "../../globals/wbs-global";
+import { async } from "q";
 
 const wbsService = new WBSService();
 const jsonCommon = require('../../common/testData/data.json');
@@ -222,7 +223,7 @@ export class ItemsPage {
       if (result === true) {
         await this.clearRate(index);
         await browser.driver.switchTo().activeElement().sendKeys(value, protractor.Key.TAB);
-        await browser.sleep(1000);
+        await browser.sleep(2000);
       }
 
     } catch (error) {
@@ -266,6 +267,29 @@ export class ItemsPage {
       await this.enterConversion(i);
       await this.enterRate(i);
       await this.enterUnitCostIfExistingValueIsNonZero(i);
+    }
+    await browser.sleep(3000);
+  }
+
+  public async defineAllTheCostComponentsAtCostCenterLevelInTheCostTab(noOfCostCenters: number = 1) {
+    const count = await this.getUnitCostTextInputCount();
+
+    for (let i = 0; i < count - noOfCostCenters; i++) {
+      try {
+        await this.enterConversion(i); 
+      } catch (error) {
+        
+      }
+      try {
+        await this.enterRate(i); 
+      } catch (error) {
+        
+      }
+      try {
+        await this.enterUnitCostIfExistingValueIsNonZero(i); 
+      } catch (error) {
+        
+      }
     }
     await browser.sleep(3000);
   }
@@ -872,7 +896,7 @@ export class ItemsPage {
     return await arr;
   };
 
-  public async getGrandTotalValue(): Promise<number> {
+  public async getCumulativeUnitCost(): Promise<number> {
     const count = await this.getUnitCostTextInputCount();
     let total: number = 0;
     let arr = await [];
@@ -887,16 +911,16 @@ export class ItemsPage {
     return await total;
   }
 
-  public async getGrandTotalValueAtCostCenterLevel(costCenterName: string): Promise<number> {
-    const costCenter = costCenterName
+  public async getCumulativeUnitCostAtCostCenterLevel(costCenterName: string): Promise<number> {
+    const costCenter = costCenterName;
     const costCenterUnitCostTextInput = element.all(by.xpath("//input[contains(@id,'_" + costCenter + ":unitCost')]"));
 
     const count = await costCenterUnitCostTextInput.count();
     let total: number = 0;
-    let arr = await [];
+    const arr = await [];
 
     for (let i = 0; i < count; i++) {
-      const result = await this.unitCostTextInput.get(i).getAttribute("title");
+      const result = await costCenterUnitCostTextInput.get(i).getAttribute("title");
       await arr.push(Number(result));
     }
     for (let i = 0; i < arr.length; i++) {
@@ -960,7 +984,7 @@ export class ItemsPage {
   };
 
   public async getGrandUnitCost(index: number): Promise<string> {
-    await browser.sleep(3000);
+    await browser.sleep(2000);
     try {
 
       let result = await this.grandUnitCostInput.get(index).isDisplayed();
@@ -977,6 +1001,16 @@ export class ItemsPage {
 
     }
   };
+
+  public async getGrandUnitCostOfDifferentCostCenters(): Promise<number[]> {
+    const arr = await [];
+    await browser.sleep(2000);
+    await this.grandUnitCostInput.each(async (textInput) => {
+      const unitCost = await textInput.getAttribute("title");
+      await arr.push(Number(unitCost));
+    })
+    return await arr;
+  }
 
   public async getVariousCostComponentsOfACostCategory(index: number): Promise<number[]> {
     await browser.sleep(2000);

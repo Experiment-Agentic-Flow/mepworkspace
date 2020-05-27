@@ -28,7 +28,7 @@ let laborConversion: number = Number(generateUniqueName(1, "numeric"));
 let laborRate: number = Number(generateUniqueName(1, "numeric"));
 let laborUnitCost: number;
 
-describe("Cost center remove impacts in the cost type tab", () => {
+describe("Cost center remove and its impact in the cost type tab", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -59,10 +59,9 @@ describe("Cost center remove impacts in the cost type tab", () => {
     expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion, laborRate, laborUnitCost, laborUnitCost]);
   });
 
-  it("Test03 - Unassign the cost category and reassign the cost category the values should gets populated in the cost center fields", async () => {
+  it("Test03 - Reassigning the unassigned cost category should add the appropriate cost components in the cost type tab along with its previous applicable values", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    await itemsPage.clickCostCategoryCombobox(0);
-    await itemsPage.selectDesiredCostCategory(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
+    await itemsPage.assignUnassignACostCategory(0,0);
     await browser.sleep(2000);
     await itemsPage.selectDesiredCostCategory(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
     expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion, laborRate, laborUnitCost, laborUnitCost]);
