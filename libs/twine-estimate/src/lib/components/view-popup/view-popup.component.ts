@@ -4,6 +4,7 @@ import { Key } from '@grapecity/wijmo';
 import { Guid } from 'guid-typescript';
 import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
+import { DropdownItem } from '@hcworkspace/twine-libraries';
 
 @Component({
   selector: 'view-popup',
@@ -35,11 +36,18 @@ export class ViewPopupComponent {
   para1: string;
   para2: string;
 
-  types: {id: string, name: string}[] = [];
+  types: DropdownItem[] = [];
 
   constructor(private translation: TranslocoService) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
+
+    // TODO: In future, project and enterprise types
+    let di = new DropdownItem(this.translation.translate('estimates.viewManager.userDefinedViews'));
+    di.key = ViewInfoType.User;
+    di.icon = 'user';
+    this.types.push(di);
+    // TODO: Use user's role, estimate's project and project permissions to hide types that user can't use
   }
 
   myTl(key: string): string {
@@ -54,13 +62,8 @@ export class ViewPopupComponent {
 
     this.inputLabel = operation === MoreKeys.Delete? "" : this.myTl('viewName');
     this.cancelText = this.translation.translate('cancel');
-    this.okText = this.translation.translate('ok');
-    
-    if (this.types.length == 0) {
-      // TODO: In future, project and enterprise types
-      this.types = [{id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')}];
-    }
-    // TODO: Use user's role, estimate's project and project permissions to hide types that user can't use
+    this.okText = this.translation.translate(operation !== MoreKeys.Delete? 'estimates.viewManager.save' : 'ok');
+    this.types[0].text = this.translation.translate('estimates.viewManager.userDefinedViews');
 
     switch (operation) {
       case ViewInfoKeys.Rename:
