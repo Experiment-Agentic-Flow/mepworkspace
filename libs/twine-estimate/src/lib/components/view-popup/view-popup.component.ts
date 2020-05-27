@@ -140,21 +140,18 @@ export class ViewPopupComponent {
         // 2. Remove Un from Takeoff and save as User2 -> columns: TQ, LP, LUC; Takeoff should be restored
         // 3. Remove LP from User2 and save as User1 -> columns: TQ, LUC; User2 should be restored
 
-        // TODO: Restore from backup
-        this.view.changedByUser = false;
-
         if (!this.yesReplace) {
           // Clone and add
           vpd.clone = ViewInfo.clone(this.view, this.name.value);
           this.views.push(vpd.clone);
         } else {
-          // Find, copy and assign back
-          let found = this.views.mustFind(uv => uv.id === this.replacingId);
-          ViewInfo.copy(this.view, found);
-          vpd.view = found;
+          // Find and copy
+          vpd.clone = this.views.mustFind(uv => uv.id === this.replacingId);
+          ViewInfo.copy(this.view, vpd.clone);
         }
-        // TODO: Reset TV/UV
-        // TWINE views aren't stored in memory, so no need to reset changed one
+
+        // Clear since it's cloned/copied
+        vpd.clone.changedByUser = false;
         break;
     }
 

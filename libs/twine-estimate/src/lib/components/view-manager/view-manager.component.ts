@@ -340,7 +340,7 @@ export class ViewManagerComponent extends BaseDropdown {
     switch (data.operation) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
-        if (data.clone) {
+        if (!this.items.any(it => it.key === data.clone.id)) {
           item = new BsBaseItem(data.clone.name);
           item.key = data.clone.id;
 
