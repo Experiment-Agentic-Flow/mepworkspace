@@ -8,14 +8,14 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot } from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 
 import { CloseoutEffects } from './closeout.effects';
 import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from './services/closeout.service';
-import { LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated, UpdateSubContractorsPricingModel, SubContractorUpdated, UpdateTotals, FinalPricingTotalsUpdated, UpdateMaterialPricingModel, MaterialPricingUpdated, UpdateLaborPricingModel, LaborPricingUpdated, LoadTotalLabor, TotalLaborLoaded } from './closeout.actions';
-import { RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingPayloadModel, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel, AllLaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated, UpdateSubContractorsPricingModel, SubContractorUpdated, UpdateTotals, FinalPricingTotalsUpdated, UpdateMaterialPricingModel, MaterialPricingUpdated, UpdateLaborPricingModel, LaborPricingUpdated, LoadTotalLabor, TotalLaborLoaded, CloseoutDataInitialized, CloseoutDataInitializedError, LaborLoadError, CreateFinalPricingPayloadModelSaveError } from './closeout.actions';
+import { RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingPayloadModel, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel, AllLaborPayloadModel, Estimate } from '@hcworkspace/data-models/estimate-models';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -61,7 +61,7 @@ describe('CloseoutEffects', () => {
     const fp : FinalPricingPayloadModel = <any> {
       estimateId: "abc"
     }
-  
+
     const initialState  = {
       closeout: {
         labor: null,
@@ -85,7 +85,7 @@ describe('CloseoutEffects', () => {
         subcontractorAdjusted: false
       }
     };
-  
+
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -96,7 +96,7 @@ describe('CloseoutEffects', () => {
         { provide: CloseoutService, useValue: closeoutServiceStub },
         provideMockStore({ initialState }),
         provideMockActions(() => actions)],
-        
+
     });
 
     effects = TestBed.get(CloseoutEffects);
@@ -161,8 +161,8 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'updateFinalPricingTotals').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new UpdateTotals(data) });    
-      
+      actions = hot('-a-|', { a: new UpdateTotals(data) });
+
       expect(effects.updateFinalPricingTotals$).toBeObservable( hot('-a-|', { a: new FinalPricingTotalsUpdated(response) }) );
     });
 
@@ -173,9 +173,19 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'updateMaterialPricing').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new UpdateMaterialPricingModel(data) });    
+      actions = hot('-a-|', { a: new UpdateMaterialPricingModel(data) });
 
       expect(effects.updateMaterialFinalPricing$).toBeObservable( hot('-a-|', { a: new MaterialPricingUpdated(response) }) );
+    });
+
+    it('should emit an error action when there has been error on update material final pricing', () => {
+      const data: MaterialPricingModel = <any> {};
+      const closeoutService = TestBed.get(CloseoutService);
+      spyOn(closeoutService, 'updateMaterialPricing').and.returnValue(cold('#', {}, 'error!'));
+
+      actions = hot('a', { a: new UpdateMaterialPricingModel(data) });
+
+      expect(effects.updateMaterialFinalPricing$).toBeObservable(hot('a', { a: new CreateFinalPricingPayloadModelSaveError('error!') }));
     });
 
     it('should update labor final pricing', () => {
@@ -185,9 +195,19 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'updateLaborPricing').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new UpdateLaborPricingModel(data) });    
+      actions = hot('-a-|', { a: new UpdateLaborPricingModel(data) });
 
       expect(effects.updateLaborFinalPricing$).toBeObservable( hot('-a-|', { a: new LaborPricingUpdated(response) }) );
+    });
+
+    it('should emit an error action when there has been error on update labor final pricing', () => {
+      const data: LaborPricingModel = <any> {};
+      const closeoutService = TestBed.get(CloseoutService);
+      spyOn(closeoutService, 'updateLaborPricing').and.returnValue(cold('#', {}, 'error!'));
+
+      actions = hot('a', { a: new UpdateLaborPricingModel(data) });
+
+      expect(effects.updateLaborFinalPricing$).toBeObservable(hot('a', { a: new CreateFinalPricingPayloadModelSaveError('error!') }));
     });
 
     it('should load total labor', () => {
@@ -196,9 +216,18 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'getTotalLabor').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new LoadTotalLabor() });    
+      actions = hot('-a-|', { a: new LoadTotalLabor() });
       expect(effects.loadTotalLabor$).toBeObservable( hot('-a-|', { a: new TotalLaborLoaded(response) }) );
     })
+
+    it('should emit an error action when there has been error on get total labor', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      spyOn(closeoutService, 'getTotalLabor').and.returnValue(cold('#', {}, 'error!'));
+
+      actions = hot('a', { a: new LoadTotalLabor() });
+
+      expect(effects.loadTotalLabor$).toBeObservable(hot('a', { a: new LaborLoadError('error!') }));
+    });
 
   })
 });
