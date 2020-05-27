@@ -201,14 +201,14 @@ export class GroupSortRowComponent implements OnInit {
     let grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
     if (selectedFieldData.fieldName.indexOf("wbsItemsByCode.") > -1) {
       let fieldName = selectedFieldData.fieldName.split(".", 2).join(".");
-      let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), selectedFieldData.dataType, "{{" + fieldName + ".code}} - {{" + fieldName + ".name}}", "Unassigned", fieldName)
+      let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), DataType.String, "{{" + fieldName + ".code}} - {{" + fieldName + ".name}}", "Unassigned", fieldName)
       this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, groupHeadDescriptionName, null, null, null);
     }
     else {
       let unassignedTestFieldName = selectedFieldData.dataType == DataType.Number ? undefined : selectedFieldData.fieldName;
-      let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), selectedFieldData.dataType, "{{" + selectedFieldData.fieldName + "}}", "Unassigned", unassignedTestFieldName);
+      let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), DataType.String, "{{" + selectedFieldData.fieldName + "}}", "Unassigned", unassignedTestFieldName);
       this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, groupHeadDescriptionName, null, null, null);
-    }
+    }   
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
     this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
