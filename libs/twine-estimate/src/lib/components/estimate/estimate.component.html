@@ -34,7 +34,7 @@
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()"
-        (keyup)="onKeyupOpenSidePanel($event)">
+        (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
         <div id="add-sort-button" class="row align-items-center">
           <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
             style="line-height: inherit !important; font-size:23px"></i>
