@@ -189,12 +189,12 @@ exports.config = {
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
 
-        // './src/**/specs/manageGroupSort/spec1-manage-group-sort-validation-test.e2e-spec.ts',
+        './src/**/specs/manageGroupSort/spec1-manage-group-sort-button-test.e2e-spec.ts',
 
         /***************************** Views *****************************/
 
-        './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
-        './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
+        // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
+        // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
