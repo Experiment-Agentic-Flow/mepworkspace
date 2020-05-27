@@ -48,7 +48,7 @@ describe('Verify Region Selection Screen Functionalities', () => {
     expect(await getEstimateRegion(estimateName)).toContain('CH');
     expect(await getEstimateCurrency(estimateName)).toContain('CHF');
     expect(await getEstimateMesaurementUnit(estimateName)).toContain('Metric (centimeters, meters)');
-    expect(await getEstimateLaborUnit(estimateName)).toContain('Trimble Labor');
+    expect(await getEstimateLaborUnit(estimateName)).toContain('CHLabour');
     expect(await getEstimateStatus(estimateName)).toContain('Draft');
     await drawingsPage.clickBackToEstimatesLink(estimateName);
   });
@@ -58,7 +58,7 @@ describe('Verify Region Selection Screen Functionalities', () => {
     expect(await getEstimateRegion(estimateName_Edit)).toContain('CH');
     expect(await getEstimateCurrency(estimateName)).toContain('CHF');
     expect(await getEstimateMesaurementUnit(estimateName)).toContain('Metric (centimeters, meters)');
-    expect(await getEstimateLaborUnit(estimateName)).toContain('Trimble Labor');
+    expect(await getEstimateLaborUnit(estimateName)).toContain('CHLabour');
     expect(await getEstimateStatus(estimateName)).toContain('Draft');
   });
   it('Test08 Ensure estimate duplicated with the region specific to the user', async () => {
@@ -67,7 +67,7 @@ describe('Verify Region Selection Screen Functionalities', () => {
     expect(await getEstimateRegion(estimateName_Duplicate)).toContain('CH');
     expect(await getEstimateCurrency(estimateName)).toContain('CHF');
     expect(await getEstimateMesaurementUnit(estimateName)).toContain('Metric (centimeters, meters)');
-    expect(await getEstimateLaborUnit(estimateName)).toContain('Trimble Labor');
+    expect(await getEstimateLaborUnit(estimateName)).toContain('CHLabour');
     expect(await getEstimateStatus(estimateName)).toContain('Draft');
   });
   it('Test09 Ensure ContractMangementFlag for CH region', async () => {
