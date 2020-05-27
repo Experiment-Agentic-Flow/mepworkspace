@@ -37,11 +37,16 @@ export class TakeoffServiceEstimateItem {
             estimateItem.invalidItem = true;
         }
         else {
+            let stopAtDescrip = "U210333";
             
             let json = JSON.parse(payload);
            
             estimateItem.fromDto(json);
             
+            if (estimateItem.description == stopAtDescrip) {
+                let breakhere = 1;
+            }
+
             // TODO: remove at some point
             // we were saving data that was not fully-formed, fix it up
             EstimateItem.initializeCalculationValues(estimateItem);
@@ -50,7 +55,7 @@ export class TakeoffServiceEstimateItem {
             if (estimateItem.costs) {
                 Object.keys(estimateItem.costs).forEach(costTypeCode => {
                     let cost = estimateItem.costs[costTypeCode];
-                    CostItem.initializeCalculationValues(cost);
+                    CostItem.initializeCalculationValues(cost, estimateItem.takeoffQuantityAdjusted);
                     estimateItem.totalUnitCost += Undefined.toZero(cost.unitCostAdjusted);
                     estimateItem.total += Undefined.toZero(cost.totalAdjusted);                              
                 });
