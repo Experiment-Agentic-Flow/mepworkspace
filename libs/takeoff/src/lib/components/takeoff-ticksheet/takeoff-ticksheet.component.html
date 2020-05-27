@@ -454,7 +454,7 @@
                       <i
                           class="ticons ticons-trash_outline"
                           id="deleteTakeoffImage"
-                          title="Delete Takeoff"
+                          title="{{ t('deleteTakeoff') }}"
                         ></i>
                     </div>
                   </div>
@@ -573,7 +573,7 @@
     <div *ngIf="!(ticksheetCollapsed$ | async)" style="position: absolute; bottom: 1px; left: 0px;">
       <div *ngIf="enableOST">
         <button id="delete-selected-row" *ngIf="editIndex >= 0 && pendingRunTakeoffId == null" class="t-button delete-button --small" (click)="deleteSelectedRow()">
-          Delete
+          {{ 'ticksheet.delete' | transloco }}
         </button>
 
         <div id="input_container" *transloco="let t; read:'ticksheet'">
@@ -631,7 +631,7 @@
       (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)"
       [sizeLov]="sizeLov"
-      [currencySymbol$]="currencySymbol$"
+      [currencySymbol$]="currency$"
     ></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
@@ -657,7 +657,7 @@
       (createCustomSize)="onCreateCustomSize($event)"
       (cancelItem)="onCancelCustomSize($event)"
       [sizeLov]="sizeLov"
-      [currencySymbol$]="currencySymbol$"
+      [currencySymbol$]="currency$"
     ></mep-new-size>
   </div>
   <div *dxTemplate="let data of 'titleTemp2'">

@@ -5,7 +5,7 @@
 
   <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail" [selectedEstimateId]="selectedEstimateId$ | async"
     [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
-    (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencySymbol$]="currencySymbol$"
+    (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencySymbol$]="currencySymbol$" [currency$]="currency$"
     [showTakeoffInstructions]="showTakeoffInstructions$ | async"
     [showScaleInstructions]="showScaleInstructions$ | async"
     [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)
@@ -16,7 +16,7 @@
 
 <div class="footer">
   <div class="pricing-button">
-    <mep-ticksheet-totals [fullScreenTicksheet]="true" [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
+    <mep-ticksheet-totals [fullScreenTicksheet]="true" [currencySymbol$]="currency$" [align]="'horizontal'"></mep-ticksheet-totals>
     <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()">{{t('footer.nextSummary')}}
     </button>
   </div>

@@ -1,0 +1,42 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ContentSearchComponent } from './content-search.component';
+import { MockComponent } from 'ng-mocks';
+import { SearchPanelComponent } from '../../content-panels/search-panel/search-panel.component';
+import { By } from '@angular/platform-browser';
+import { ResultsPanelComponent } from '../../content-panels/results-panel/results-panel.component';
+
+describe('ContentSearchComponent', () => {
+  let component: ContentSearchComponent;
+  let fixture: ComponentFixture<ContentSearchComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ 
+        ContentSearchComponent, 
+        MockComponent(SearchPanelComponent),
+        MockComponent(ResultsPanelComponent)
+      ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ContentSearchComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should display the content search panel', () => {
+    const searchPanelComponent = fixture.debugElement.query(By.directive(SearchPanelComponent)).injector.get(SearchPanelComponent);
+    expect(searchPanelComponent).not.toBe(null);
+  });
+
+  it('should display the content search results panel', () => {
+    const searchPanelComponent = fixture.debugElement.query(By.directive(ResultsPanelComponent)).injector.get(ResultsPanelComponent);
+    expect(searchPanelComponent).not.toBe(null);
+  });
+});

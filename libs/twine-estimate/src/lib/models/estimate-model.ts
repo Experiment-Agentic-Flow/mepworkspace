@@ -375,29 +375,11 @@ export enum Views {
   LaborView = 3
 }
 */
+
+// May use ViewInfo instead
 export class EstimateView {
-  static viewIdSep = ".";
-
-  // These three aren't properties, so html and specs must use _viewId and _viewName or hasOwnProperty will return false
-  get viewId() { return this._viewId; }
-
-  get viewName() { return this._viewName; }
-  set viewName(value: string) { 
-    this._viewName = value;
-    this._viewId = EstimateView.makeViewId(this.viewType, value);
+  constructor(public viewType: string, public viewName: string, public viewId: string) {
   }
-
-  constructor(public viewType: string, viewName: string) {
-    this._viewName = viewName;
-    this._viewId = EstimateView.makeViewId(this.viewType, viewName);
-  }
-
-  static makeViewId(type: string, name: string): string {
-    return type + EstimateView.viewIdSep + name;
-  }
-
-  private _viewName: string;
-  private _viewId: string;
 }
 
 export class ViewOperationData {
