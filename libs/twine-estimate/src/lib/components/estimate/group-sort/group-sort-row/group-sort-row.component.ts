@@ -48,6 +48,7 @@ export class GroupSortRowComponent implements OnInit {
   @Input() isExpandedRow: boolean = false;
   @Output() close = new EventEmitter();
   @Output() selectedViewSortInfo = new EventEmitter<EditingViewSortInfo>();
+  @Output() isFocusedSidePanel = new EventEmitter<boolean>();
 
   public fieldData: DisplayCategory[] = [];
   public sortData: SortData[] = [];
@@ -115,6 +116,7 @@ export class GroupSortRowComponent implements OnInit {
           selectedFieldData = this.fieldData.find(x => x.categoryName == "").members.find(x => x.fieldDisplayName == selectedField.text)
         }
         this.constructGroupSortInfo(selectedFieldData);
+        this.isFocusedSidePanel.emit(true)
       }
     }
   }
@@ -183,6 +185,7 @@ export class GroupSortRowComponent implements OnInit {
     this.sortRowInfo.grouping = !this.sortRowInfo.grouping;
     this.sortRowInfo.viewSortInfo.grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
     this.selectedViewSortInfo.emit(this.sortRowInfo);
+    this.isFocusedSidePanel.emit(true);
   }
 
   onKeyUpGrouping(event: KeyboardEvent) {

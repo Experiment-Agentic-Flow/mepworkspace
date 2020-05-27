@@ -23,6 +23,9 @@ export class SidePanelComponent {
   @Input() backgroundColor: string;
   @ViewChild('panel', { static: false }) panel: ElementRef;
   @Input() isFocusedClosedButton: boolean = true;
+  // It is to open the slidepanel forcefully when focusout gets called for some events which is not tracked since the element is not visible(eg: Combobox dropdowm)
+  @Input() isForceOpenPanel: boolean = false;
+  @Output() UndoChangesForForceOpenSidePanel = new EventEmitter();
 
   defaultColor = "#FFF"
   /**
@@ -77,8 +80,14 @@ export class SidePanelComponent {
   }
 
   onFocusOut(event: FocusEvent) {
-    if (this.focusOutHide && (event.relatedTarget == null || (this.panel && !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)))) {
+    if (this.focusOutHide && this.isForceOpenPanel===false && (event.relatedTarget == null || (this.panel && !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)))) {
       this.hide();
+    }
+    else {
+      if (this.UndoChangesForForceOpenSidePanel && this.isForceOpenPanel) {
+        this.isForceOpenPanel = false;
+        this.UndoChangesForForceOpenSidePanel.emit();
+      }
     }
   }
 
