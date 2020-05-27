@@ -1138,5 +1138,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onRemoveChip(viewSortInfo: EditingViewSortInfo) {
     this.chipItems.remove(viewSortInfo);
     this.sortChipDelete = viewSortInfo;
+    this.viewSortInfo.remove(viewSortInfo.viewSortInfo)
+    this.updateSortGroupInfo(this.viewSortInfo);
   }
 }
