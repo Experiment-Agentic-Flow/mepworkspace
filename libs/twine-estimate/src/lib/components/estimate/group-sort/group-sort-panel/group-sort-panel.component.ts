@@ -15,8 +15,9 @@ export class GroupSortPanelComponent implements OnInit {
   @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
 
   @Input('viewSortInfoArray') set setViewSortInfo(value: ViewSortInfo[]) {
-    if (value) {
-      this.viewSortInfoArray = value;
+    if (value.length == 0) {
+      //On View changes, the Sort/Group applied should be removed and the panel should be empty
+      this.allSortInfo = [];
     }
   }
 
@@ -31,7 +32,6 @@ export class GroupSortPanelComponent implements OnInit {
   @Output() updatedSortGroupInfo = new EventEmitter<ViewSortInfo[]>();
   @Output() sortGroupInfo = new EventEmitter<EditingViewSortInfo>();
 
-  viewSortInfoArray: ViewSortInfo[];
   allSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
   isNewGroupSortRow: boolean = false;

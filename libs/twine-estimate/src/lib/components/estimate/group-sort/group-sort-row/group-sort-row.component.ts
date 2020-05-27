@@ -197,6 +197,7 @@ export class GroupSortRowComponent implements OnInit {
     this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 
+  //the Sort and Grouping information in the form of ViewSortInfo is constructed in the below function, which will be passed to grid. 
   constructGroupSortInfo(selectedFieldData: FieldInfo) {
     let grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
     if (selectedFieldData.fieldName.indexOf("wbsItemsByCode.") > -1) {
