@@ -6,7 +6,7 @@ export class CloseoutSubcontractorsPage {
 
   addSubcontractorGroupButton = browser.element(by.id('btnAddSubContractorGroup'));
   addQuoteButton = browser.element(by.id('btnAddSubContractor'));
-  lumpSumTextBox = browser.element(by.id('lumpSum'));
+  lumpSumTextBox = browser.element(by.css('#lumpSum .dx-texteditor-input'));
   useQuote = browser.element(by.id('spanUseSubContractorQuote'));
 
   subTotal = browser.element(by.css('.subtotal-section'));
@@ -35,7 +35,7 @@ export class CloseoutSubcontractorsPage {
   }
 
   async getLumpSum(): Promise<string> {
-    return await this.lumpSumTextBox.getAttribute('ng-reflect-format');
+    return await this.lumpSumTextBox.getAttribute('value');
   }
 
   async getSubTotal(): Promise<string> {
