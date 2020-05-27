@@ -52,22 +52,26 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
             _flexGrid.cellEditEnding.addHandler(
                 (s: FlexGrid, e: CellEditEndingEventArgs) => {
-                    this.lastActiveEditorValue = _flexGrid.activeEditor.value;
+                    if (!e.cancel) {
+                        this.lastActiveEditorValue = _flexGrid.activeEditor.value;
 
-                    const column = this._columns[e.col];
-                    const viewRec = s.rows[e.row].dataItem as ViewRec;
+                        const column = this._columns[e.col];
+                        const viewRec = s.rows[e.row].dataItem as ViewRec;
 
-                    let cancel = this._viewState.viewStateCellEdit.cellEditEnding(this.lastActiveEditorValue, viewRec, column);
-                    if (cancel)
-                        e.stayInEditMode = true;  // TODO: figure out how to indicate error to user
+                        let cancel = this._viewState.viewStateCellEdit.cellEditEnding(this.lastActiveEditorValue, viewRec, column);
+                        if (cancel)
+                            e.stayInEditMode = true;  // TODO: figure out how to indicate error to user
+                    }
                 });
         
             _flexGrid.cellEditEnded.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
-                    const column = this._columns[e.col];
-                    const viewRec = s.rows[e.row].dataItem as ViewRec;
+                    if (!e.cancel) {
+                        const column = this._columns[e.col];
+                        const viewRec = s.rows[e.row].dataItem as ViewRec;
 
-                    this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
+                        this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
+                    }
                 });
 
             _flexGrid.beginningEdit.addHandler(
@@ -112,6 +116,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                             // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
                             let intervalId = setInterval(() => {
                                 if (_flexGrid.activeEditor) {
+                                    _flexGrid.activeEditor.style.textAlign = column.align;
+                                    _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
                                     _flexGrid.activeEditor.value = textValue;
                                     clearInterval(intervalId);
                                 } else if (maxWaitMilli < 0) {
@@ -547,6 +553,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
                     //OTM viewState.loadColumnHeaderHiddenColumnStyle(columnIndex, cell.style);
                 }
+
+                //this does not get updated every time the selection changes, so this doesn't work here
+                //if (this.grid.selection.col == columnIndex)
+                    //cell.style.backgroundColor = "green";
 
             }
             else if (panel.cellType === CellType.RowHeader)

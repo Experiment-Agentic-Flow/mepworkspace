@@ -47,8 +47,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public testAssembly123: boolean;
     public testAssemblyShowEnd: boolean;
 
-    public estimateFieldInfoTemplates: Map<string, TemplateFieldInfo[]>;
-    private _estimateItemFieldInfos: FieldInfo[] | null;
+    //public estimateFieldInfoTemplates: Map<string, TemplateFieldInfo[]>;
+    //private _estimateItemFieldInfos: FieldInfo[] | null;
     private _estimateItemTotalsFieldNames: string[] | null;
 
     public estimateItems: RepositoryById<EstimateItem>;
@@ -79,7 +79,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     // putting prodUnits here is handy, but might put it somewhere else someday
     public prodUnits: { id: string, name: string }[] = [];
 
-    constructor(estimateId: string, name: string = "",private translation:TranslocoService) {
+    constructor(estimateId: string, name: string = "") {
         super(Estimate.typeId, estimateId);
 
         this.name = name;
@@ -103,7 +103,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this._mapRepositories.set(TypeId.CostCenter, this.costCenters);
 
         //this._nextNewRecordId = 0;
-        this._estimateItemFieldInfos = null;
+        //this._estimateItemFieldInfos = null;
         this._estimateItemTotalsFieldNames = null;
         this._keyWbsTypeFieldName = null;
 
@@ -120,12 +120,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.info.jobUnit = "sqft";
 
         this.tempHideWbsItemEditRows = true;
-        this.estimateFieldInfoTemplates = new Map<string, TemplateFieldInfo[]>();
-        this.estimateFieldInfoTemplates.set(EstimateItem.typeId, []);
-        this.estimateFieldInfoTemplates.set(TypeId.WbsItem, []);
-        this.estimateFieldInfoTemplates.set(TypeId.WbsType, []);
-        this.estimateFieldInfoTemplates.set(TypeId.CostType, []);
-        this.estimateFieldInfoTemplates.set(TypeId.CostCenter, []);
+        // this.estimateFieldInfoTemplates = new Map<string, TemplateFieldInfo[]>();
+        // this.estimateFieldInfoTemplates.set(EstimateItem.typeId, []);
+        // this.estimateFieldInfoTemplates.set(TypeId.WbsItem, []);
+        // this.estimateFieldInfoTemplates.set(TypeId.WbsType, []);
+        // this.estimateFieldInfoTemplates.set(TypeId.CostType, []);
+        // this.estimateFieldInfoTemplates.set(TypeId.CostCenter, []);
 
         this.testAssembly123 = false;
         this.testAssemblyShowEnd = false;
@@ -170,6 +170,15 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return this._estimateItemNextOrder;
     }
 
+    public setNextEstimateItemOrder(estimateItems: EstimateItem[]): void {
+        if (this._estimateItemNextOrder == undefined) {
+            let maxOrder = Undefined.toZero(this._estimateItemNextOrder);
+            estimateItems.forEach(ei => { if (ei.order > maxOrder) maxOrder = ei.order + 1 });
+            this._estimateItemNextOrder = maxOrder + 1;
+        }
+    }
+
+
     public repairEstimateItemsOrder(items: EstimateItem[]): EstimateItem[] {
 
         let repaired: EstimateItem[] = [];
@@ -207,26 +216,26 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
         let resolved = entity.resolveToUpdateableEntityAndField(entity, fieldName);
         if (resolved != undefined && this.updateToDbEstimate) {
-            this.updateToDbEstimate.updateItem(entity.typeId, resolved.entity, [resolved.fieldName], changeMethod);
+          this.updateToDbEstimate.updateItem(entity.typeId, resolved.entity, resolved.fieldName, {}, changeMethod);
         }
     }
 
-    get estimateItemFieldInfos(): FieldInfo[] {
-        if (this._estimateItemFieldInfos == null)
-            this._estimateItemFieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation,this.getFieldInfoTemplatesByTypeId(EstimateItem.typeId), this.costTypes.getAll(), this.wbsTypes.getAll());
+    // get estimateItemFieldInfos(): FieldInfo[] {
+    //     if (this._estimateItemFieldInfos == null)
+    //         this._estimateItemFieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation,this.getFieldInfoTemplatesByTypeId(EstimateItem.typeId), this.costTypes.getAll(), this.wbsTypes.getAll());
 
-        return this._estimateItemFieldInfos;
-    }
+    //     return this._estimateItemFieldInfos;
+    // }
 
-    set estimateItemFieldInfos(value: FieldInfo[]) {
-        this._estimateItemFieldInfos = value;
-        this._estimateItemTotalsFieldNames = null; // force reload
-    }
+    // set estimateItemFieldInfos(value: FieldInfo[]) {
+    //     this._estimateItemFieldInfos = value;
+    //     this._estimateItemTotalsFieldNames = null; // force reload
+    // }
 
     get estimateItemTotalsFieldNames(): string[] {
         if (this._estimateItemTotalsFieldNames)
             return this._estimateItemTotalsFieldNames;
-
+/*
         const wbsItemsDot = EstimateItem.getWbsItemsByCodeFieldName() + ".";
         const costItemsDot = EstimateItem.getCostItemsByCodeFieldName() + ".";
         const fieldNames: string[] = [];
@@ -243,6 +252,19 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
             if (include)
                 fieldNames.push(entry.fieldName);
+        });
+*/
+        let fieldNames: string[] = [];
+
+        fieldNames.push(FieldPath.nameof<EstimateItem>("total"));
+        fieldNames.push(FieldPath.nameof<EstimateItem>("grossTotal"));
+
+        this.costTypes.forEach(ct => {
+            let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
+            if ((ct.costTypeFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0)
+                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
         });
 
         this._estimateItemTotalsFieldNames = fieldNames;
@@ -313,7 +335,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     estimateIsLoaded(): void {
         this.ensureDefaultCostType();
         this.ensureKeyWbsType();
-        this._estimateItemFieldInfos = null;
+        //this._estimateItemFieldInfos = null;
         this._estimateItemTotalsFieldNames = null;
     }
 
@@ -790,21 +812,22 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return FieldPath.getValueFromPropertyPath(this, fieldName);
     }
 
-    public getFieldInfoList(typeId: string): FieldInfo[] {
-        if (typeId == EstimateItem.typeId)
-            return this.estimateItemFieldInfos;
-        /* TODO
-        if (typeId == CostType.typeId)
-            return EstimateFieldsLoader.getCostTypeFieldInfos(this);
+    // public getFieldInfoList(typeId: string): FieldInfo[] {
+    //     if (typeId == EstimateItem.typeId)
+    //         return this.estimateItemFieldInfos;
+    //     /* TODO
+    //     if (typeId == CostType.typeId)
+    //         return EstimateFieldsLoader.getCostTypeFieldInfos(this);
 
-        if (typeId == WbsType.typeId)
-            return EstimateFieldsLoader.getWbsTypeFieldInfos(this);
-        */
-        return [];
-    }
+    //     if (typeId == WbsType.typeId)
+    //         return EstimateFieldsLoader.getWbsTypeFieldInfos(this);
+    //     */
+    //     return [];
+    // }
 
     private getNextGroupRowId(): string {
-        return "#" + (++this._nextGroupRowId);
+        // create dummy id, prefix it with a special char just for easy identifying when debugging  
+        return "%" + (++this._nextGroupRowId);
     }
 
     gridGroupRowFactory(params: { typeId: string }, optTemplateRec?: EstimatingEntity): EstimatingGroupEntity {
@@ -903,11 +926,11 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return rep;
     }
 
-    public getFieldInfoTemplatesByTypeId(typeId: string): TemplateFieldInfo[] | undefined {
-        let templates = this.estimateFieldInfoTemplates.get(typeId);
+    // public getFieldInfoTemplatesByTypeId(typeId: string): TemplateFieldInfo[] | undefined {
+    //     let templates = this.estimateFieldInfoTemplates.get(typeId);
 
-        return templates;
-    }
+    //     return templates;
+    // }
 
 }            
 

@@ -53,6 +53,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() showTakeoffInstructions: boolean;
   @Input() showScaleInstructions: boolean;
   @Input() selectedEstimateId: string;
+  @Input() currency$: Observable<string>;
   @Output() takeoffTicksheetCanvasEvent = new EventEmitter<CanvasCommandRequest>();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   @Output() scaleChangedEvent = new EventEmitter<Scale>();

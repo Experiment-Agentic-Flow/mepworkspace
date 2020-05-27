@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
 import { TwineException } from "./TwineException";
-import { ViewInfo, ViewInfoType } from "../view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -13,44 +13,51 @@ import { TranslocoService } from "@ngneat/transloco";
 // is a basic first pass that can be adjusted/extended
 
 @Injectable({ providedIn: "root" })
-//@Injectable()
 export class ViewInfoLoader {
 
     private _userDefinedViews: ViewInfo[] = [];
+    private defaultViewId: string;
 
     //private _viewInfoListSubject = new Subject<ViewInfo[]>();
     //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
     private _defaultTwineViews:  DefaultTwineViews;
     private settingsSection = "Views";
     private settingsKey = "UserViews";
+    private defaultViewKey = "DefaultView";
 
     constructor(
         private translation: TranslocoService,
         private settingsServiceFacade: SettingsServiceFacade) 
     {   
         this.settingsServiceFacade.userAppData$.subscribe(userAppData => {
-            if (!userAppData.value.settings) {
-                userAppData.value.settings = { "Views": { "UserViews": [] } };
-                console.log("Saving settings", userAppData.value.settings)
-                this.settingsServiceFacade.saveUserAppSettings(userAppData);
-            } 
-            else if (userAppData.value.settings[this.settingsSection]) 
+            if (userAppData.value.settings[this.settingsSection]) 
             {
+                let dirty = false;
                 if (userAppData.value.settings[this.settingsSection][this.settingsKey] === null) {
                     userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
-                    console.log("Saving UserViews", userAppData.value.settings)
-                    this.settingsServiceFacade.saveUserAppSettings(userAppData);
+                    dirty = true;
                 }
-                this._userDefinedViews = userAppData.value.settings[this.settingsSection][this.settingsKey];
+                const dtos = userAppData.value.settings[this.settingsSection][this.settingsKey];
 
-                if (this._userDefinedViews.length == 1 && this._userDefinedViews[0] === null) {
-                    this._userDefinedViews.removeAtIndex(0);
-                    userAppData.value.settings[this.settingsSection][this.settingsKey].removeAtIndex(0)
-                    this.settingsServiceFacade.saveUserAppSettings(userAppData);
-                    console.log("Fixed null element", userAppData, this._userDefinedViews)
+                if (!userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
+                    userAppData.value.settings[this.settingsSection][this.defaultViewKey] = ViewInfoKeys.Takeoff;
+                    dirty = true;
                 }
-                console.log("Loaded user views", this._userDefinedViews)
+                this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
+                
+                dtos.forEach((dto: any) => {
+                    // Reconstruct view from DTO
+                    const view = new ViewInfo();
+                    Object.assign(view, dto);
+                    this._userDefinedViews.push(view);
+                });
+                
+                if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
             }
+            else {
+                userAppData.value.settings = { "Views": { "UserViews": [], "DefaultView": ViewInfoKeys.Takeoff } };
+                this.settingsServiceFacade.saveUserAppSettings(userAppData);
+            } 
         });
 
         // this should be replaced once we have live costtypes and wbses
@@ -60,6 +67,15 @@ export class ViewInfoLoader {
     set defaultTwineViews(value: DefaultTwineViews) {
         this._defaultTwineViews = value;
     }        
+
+    getDefaultViewId(): string {
+        return this.defaultViewId;
+    }
+
+    setDefaultViewId(value: string) {
+        this.defaultViewId = value;
+        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
+    }
 
     getViewInfoList(): ViewInfo[] {
 
@@ -99,20 +115,12 @@ export class ViewInfoLoader {
     }
 
     // TODO: this need to talk to the service
-    public updateViewInfo(viewInfo: ViewInfo, patch?: object) {
+    // It just updates the array; callers must get current view and update it first
+    public updateViewInfo() {
 
         // TODO: this is all temp code
 
-
-        // TODO: Revisit
-        if (patch) {
-            if (patch['name']) {
-                viewInfo.name = patch['name'];
-            }
-            // TODO: Type
-        }
-
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.saveUserViews();
     }
 
     // TODO: this need to talk to the service
@@ -126,7 +134,7 @@ export class ViewInfoLoader {
             this._userDefinedViews.remove(found);
         }
 
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.saveUserViews();
     }
 
     // TODO: this need to talk to the service
@@ -139,7 +147,12 @@ export class ViewInfoLoader {
             this._userDefinedViews.push(viewInfo);
         }
 
+        this.saveUserViews();
+    }
+
+    private saveUserViews() {
         // TODO: Callback for caller
+        // The views are saved as DTOs
         this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
  }

@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { TwineCommonModule, CostLibraryWithCostCenterResolverService, UserAppDataResolverService } from '@hcworkspace/twine-libraries'
+import { TwineCommonModule, CostLibraryWithCostCenterResolverService, UserAppDataResolverService, TwineLibrariesModule } from '@hcworkspace/twine-libraries'
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
@@ -29,6 +29,7 @@ import { SystemWbsesResolverService } from '@hcworkspace/work-breakdown-structur
 import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.guard';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 import { SearchPipe } from './components/estimate/pipes/search.pipe';
+import { FormatGridValuePipe } from './components/estimate/spreadsheet/pipes/FormatGridValuePipe';
 import { ViewManagerComponent } from './components/view-manager/view-manager.component';
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
 import { GroupSortPanelComponent } from './components/estimate/group-sort/group-sort-panel/group-sort-panel.component';
@@ -58,8 +59,9 @@ export const estimatingRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,
-    WjInputModule
-  ],
+    WjInputModule,
+    TwineLibrariesModule
+    ],
   declarations: [
     EstimatesComponent,
     EstimateComponent,
@@ -72,6 +74,7 @@ export const estimatingRoutes: Route[] = [
     InsertColumnComponent,
     FieldListComponent,
     SearchPipe,
+    FormatGridValuePipe,
     ViewManagerComponent,
     GroupSortPanelComponent,
     GroupSortRowComponent,

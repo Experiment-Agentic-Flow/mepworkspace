@@ -1,5 +1,6 @@
 import { SimpleChange } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing"
 import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../../../../twine-libraries/src/test/TestHelper"
@@ -12,6 +13,7 @@ import { ViewManagerComponent } from './view-manager.component';
 import { MoreKeys } from '@hcworkspace/twine-libraries';
 import { EstimateView } from "../../models/estimate-model";
 import { ViewOperationData } from "../../models/estimate-model";
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
@@ -19,7 +21,7 @@ describe(ViewManagerComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, TranslocoLocaleModule.init(), TranslocoTestingModule],
+      imports: [FormsModule, RouterTestingModule, MatIconModule, TranslocoLocaleModule.init(), TranslocoTestingModule, TwineCommonModule],
       declarations: [ ViewManagerComponent ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
@@ -27,13 +29,13 @@ describe(ViewManagerComponent.name, () => {
     })
     .overrideModule(MatIconModule, {
       remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
+        declarations: [MatIcon],
+        exports: [MatIcon]
       },
       add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
+        declarations: [MockMatIconComponent],
+        exports: [MockMatIconComponent]
+      }
     })
     .compileComponents();
   }));
@@ -58,25 +60,23 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('Should focus properly', () => {
-    testNgOnChange();
+    testNgOnChange([new EstimateView(ViewInfoType.User, 'Copy of Takeoff', '1')]);
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
 
     component.toggleExpandView(component.viewSections[0]);
     expect(component.viewSections[0].isExpanded).toBeTruthy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
+
+    component.toggleExpandView(component.viewSections[1]);
+    expect(component.viewSections[1].isExpanded).toBeTruthy();
+    expect(component.viewSections[0].isExpanded).toBeFalsy();
 
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
+    expect(component.viewSections[1].isExpanded).toBeFalsy();
   });
-  
-  it('Should expend the inner view drop down on down arrow', () => {
-    testNgOnChange();
-
-    let element = getSectionTitle();
-    component.onKeyDown( {keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    component.onKeyDown( {keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    expect(element.focus).toBeTruthy();
-  })
 
   it('Should shift focus on key up and down',() => {
     testNgOnChange();
@@ -113,7 +113,7 @@ describe(ViewManagerComponent.name, () => {
   });
   
   it('Should show sub-items properly for User view', () => {
-    const ev = new EstimateView(ViewInfoType.User + '.Copy of Takeoff', 'Copy of Takeoff');
+    const ev = new EstimateView(ViewInfoType.User, 'Copy of Takeoff', '1');
     testNgOnChange([ev]);
     component.selectedValue = ev.viewId
     component.toggleSubMenu();
@@ -134,32 +134,73 @@ describe(ViewManagerComponent.name, () => {
     testNgOnChange();
 
     let vod = new ViewOperationData(MoreKeys.Duplicate);
-    vod.oldView = new EstimateView(ViewInfoType.User + '.My Takeoff', 'My Takeoff');
+    vod.oldView = new EstimateView(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
+    expect(component.items.length).toBe(3);
     expect(component.viewSections.length).toBe(2);
     expect(component.viewSections[1].items.length).toBe(1);
 
     vod.operation = MoreKeys.Delete;
     component.viewManaged = vod;
     expect(component.viewSections[1].items.length).toBe(0);
+    expect(component.items.length).toBe(2);
 
     // Re-add
     vod.operation = MoreKeys.Duplicate;
     component.viewManaged = vod;
 
     vod.operation = ViewInfoKeys.Rename;
-    vod.newView = new EstimateView(ViewInfoType.User + '.Her Takeoff', 'Her Takeoff');
+    vod.newView = new EstimateView(ViewInfoType.User, 'Her Takeoff', '1');
     component.viewManaged = vod;
     expect(component.viewSections.length).toBe(2);
+  });
+
+  it('search', () => {
+    testNgOnChange([new EstimateView(ViewInfoType.User, 'My Labor', '1')]);
+    expect(component.isSearching).toBeFalsy();
+
+    component.onSearching('a');
+    fixture.detectChanges();
+
+    expect(component.isSearching).toBeTruthy();
+    expect(component.visibleItems.length).toBe(3);
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(['search-result']);
+    helper.cantHaveIds(['takeoff-list', 'TrimbleSupplied-view', 'User-view']);
+
+    component.onSearching('ab');
+    fixture.detectChanges();
+    expect(component.visibleItems.length).toBe(1);
+
+    component.onSearchCleared();
+    fixture.detectChanges();
+    expect(component.isSearching).toBeFalsy();
+    expect(component.visibleItems.length).toBe(3);
+  });
+
+  it('onKeyUpSearch', () => {
+    testNgOnChange();
+    document.getElementById('search-input').focus();
+    component.onKeyUpSearch({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(document.activeElement.id).toBe('manage-view');
+
+    document.getElementById('search-input').focus();
+    component.search.input = 'a';
+    fixture.detectChanges();
+
+    expect(component.isSearching).toBeTruthy();
+    component.onKeyUpSearch({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    expect(document.activeElement.id).toBe('');
   });
 
   function testNgOnChange(extraItems?: any[]) {
     component.keyPath ="viewId";
     component.textPath ="viewName";
     component.itemsSource = [
-      {viewName: 'Takeoff', viewId: ViewInfoType.TrimbleSupplied + '.Takeoff'}, 
-      {viewName: 'All Details', viewId: ViewInfoType.TrimbleSupplied + '.All Details'}
+      new EstimateView(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
+      new EstimateView(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
     ];
 
     if (extraItems) {

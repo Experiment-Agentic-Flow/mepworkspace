@@ -418,6 +418,8 @@
     "notFoundText": "No items found",
     "select": "Select...",
     "search": "Search",
+    "delete": "Delete",
+    "deleteTakeoff": "Delete Takeoff",
     "grid": {
       "picklist": "Takeoff List",
       "itemDescription": "Item",
@@ -529,6 +531,7 @@
     "breakdown": "Breakdown",
     "system": "System",
     "drawing": "Drawing",
+    "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
     "removeBreakdown": "Remove Breakdown",

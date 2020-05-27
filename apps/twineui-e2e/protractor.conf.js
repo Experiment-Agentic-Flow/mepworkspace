@@ -193,14 +193,9 @@ exports.config = {
 
         /***************************** Views *****************************/
 
-        // './src/**/specs/views/spec1-views-dropdown-test.e2e-spec.ts',
-        // './src/**/specs/views/spec2-all-details-view-test.e2e-spec.ts',
-        // './src/**/specs/views/spec3-labor-view-test.e2e-spec.ts',
-        // './src/**/specs/views/spec4-materials-view-test.e2e-spec.ts',
-        // './src/**/specs/views/spec5-equipment-view-test.e2e-spec.ts',
-        // './src/**/specs/views/spec6-subcontractor-view-test.e2e-spec.ts',
-        // './src/**/specs/views/spec7-incomplete-takeoff-view-test.e2e-spec.ts',
-        // './src/**/specs/views/spec8-unit-prices-view-test.e2e-spec.ts'
+        './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
+        './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
+        // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 

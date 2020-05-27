@@ -17,6 +17,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 export class GetabComponent {
   @ViewChild('generalExpenseGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
   @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
   _payloadModel: GeneralExpensePayloadModel;
@@ -44,15 +45,15 @@ export class GetabComponent {
   languageCode;
   currentColumnWidths;
   getabColumnWidths = {
-    en: { description: 200, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 100, markup: 85, adjustedTotal: 100 }, 
-    de: { description: 200, quantity: 70, cost: 100, initialTotal: 132, tax: 100, overhead: 122, markup: 94, adjustedTotal: 123 }, 
-    fr: { description: 200, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 122, markup: 101, adjustedTotal: 100 }, 
+    en: { description: 200, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 100, markup: 85, adjustedTotal: 100 },
+    de: { description: 200, quantity: 70, cost: 100, initialTotal: 132, tax: 100, overhead: 122, markup: 94, adjustedTotal: 123 },
+    fr: { description: 200, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 122, markup: 101, adjustedTotal: 100 },
   }
 
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade,
     private gridService: GridRowManagerService<GeneralExpenseViewModel>) {
 
-    // Multiple users editing the same list of items will keep overwiting each others changes as we only 
+    // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapsnot of state without updating from the server.
     this.gridService.rowAdded$.subscribe((addedItem) => {
       this.save.emit(this.generatePayload(addedItem));
@@ -72,7 +73,7 @@ export class GetabComponent {
 
   private generatePayload(item: GeneralExpenseViewModel) {
     const targetIndex = this._payloadModel.generalExpenseList.findIndex(x => x.id == item.id);
-    
+
     if (targetIndex === -1) {
       this._payloadModel.generalExpenseList.push(item);
     }
@@ -107,7 +108,7 @@ export class GetabComponent {
     };
 
     this.gridService.initialize(this.dataGrid, config, this._payloadModel.generalExpenseList);
-    
+
   }
 
   onKeyPress(e) {
@@ -131,21 +132,15 @@ export class GetabComponent {
   }
 
   determineColumnWidths(): object {
-
-    let currentLang = this.getabColumnWidths.en; // english default
     const language = this._getBrowserCultureLang().toLowerCase();
-    switch (language) {
-      case "de":
-      case "de-de":
-      case "de-ch":
-        currentLang = this.getabColumnWidths.de;
-        break;
-      case "fr":
-      case "fr-fr":
-      case "fr-ca":
-        currentLang = this.getabColumnWidths.fr;
-        break;
+    let dashIndex = language.indexOf('-');
+
+    let baseLang = dashIndex == -1 ? language : language.substr(0,dashIndex);
+    let currentLangWidths = this.getabColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
+
+    if(currentLangWidths == null || currentLangWidths == undefined) {
+      currentLangWidths = this.getabColumnWidths.en; // english default
     }
-    return currentLang;
+    return currentLangWidths;
   }
 }

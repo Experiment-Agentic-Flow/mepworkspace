@@ -70,7 +70,9 @@ export class ViewStateColumns {
         let index = insertedAtIndex;
 
         fieldInfos.forEach(fieldInfo => {
-            let vci = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, fieldInfo.width, fieldInfo.align); 
+            let vci = new ViewColumnInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType); 
+            Object.assign(vci, fieldInfo);
+
             this.viewInfo.insertColumn(vci, index);
             ++index;
         });

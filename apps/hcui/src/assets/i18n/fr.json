@@ -418,6 +418,8 @@
     "notFoundText": "[Aucun élément trouvé]",
     "select": "Sélectionner...",
     "search": "Chercher",
+    "delete": "Supprimer",
+    "deleteTakeoff": "[Supprimer l'élément]",
     "grid": {
       "picklist": "Liste de lancement",
       "itemDescription": "Description des éléments",
@@ -529,6 +531,7 @@
     "breakdown": "Répartition ",
     "system": "Système",
     "drawing": "Dessin",
+    "select": "[Sélectionner]",
     "removeSystemBreakdown": "Supprimer la répartition du système ?",
     "removeDrawingBreakdown": "Supprimer la répartition du dessin ?",
     "removeBreakdown": "Supprimer la répartition",
