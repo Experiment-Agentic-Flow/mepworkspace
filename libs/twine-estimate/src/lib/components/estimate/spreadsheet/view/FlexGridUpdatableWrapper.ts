@@ -15,7 +15,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
     private _wijmoColumns: WijmoColumn[] = [];
     private _columns: ColumnInfo[] = [];
-    private _numberOfDummyRows = 100;
+    private _numberOfPaddingRows = 100;
     public includeEmptyBottomRow = true;
     private lastActiveEditorValue: string;
 
@@ -41,7 +41,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                 (s: FlexGrid, e: CellRangeEventArgs) => {
                     let rowIndex = e.row;
                     let row = s.rows[rowIndex];
-                    if (row && ViewRow.isDummyRow(row))
+                    if (row && ViewRow.isPaddingRow(row))
                         e.cancel = true;
                 });
           
@@ -144,12 +144,12 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return this._wijmoColumns;
     }
 
-    get numberOfDummyRows(): number {
-        return this._numberOfDummyRows;
+    get numberOfPaddingRows(): number {
+        return this._numberOfPaddingRows;
     }
 
-    set numberOfDummyRows(value: number) {
-        this._numberOfDummyRows = value;
+    set numberOfPaddingRows(value: number) {
+        this._numberOfPaddingRows = value;
     }
 
     invalidate(fullUpdate?: boolean): void {
@@ -259,8 +259,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
             }
 
-            for (let rowIndex = rows.length; rowIndex < this.numberOfDummyRows; ++rowIndex) {
-                let row = ViewRow.createDummyRow();
+            for (let rowIndex = rows.length; rowIndex < this.numberOfPaddingRows; ++rowIndex) {
+                let row = ViewRow.createPaddingRow();
                 this._flexGrid.rows.push(row);
             }
 
