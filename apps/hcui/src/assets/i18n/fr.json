@@ -303,7 +303,7 @@
     "header": {
       "rentalEquipment": "Matériel de location",
       "generalExpenses": "Dépenses générales",
-      "subContractors": "Sous-contractants",
+      "subContractors": "[Sous-traitant]",
       "finalPricing": "Tarification définitive"
     },
     "laborTab": {
