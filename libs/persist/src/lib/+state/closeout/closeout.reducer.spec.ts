@@ -1,4 +1,4 @@
-import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated, ResetFinalPricing } from './closeout.actions';
+import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated, ResetFinalPricing, TotalLaborLoaded, LaborLoadError, CreateLaborPayloadModelSaved, CreateLaborPayloadModelSaveError, EquipmentLoaded, EquipmentLoadError, CreateEquipmentPayloadModelSaved, CreateEquipmentPayloadModelSaveError, GeneralExpenseLoaded, GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError, CreateSubPayloadModelSaved } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
@@ -88,6 +88,135 @@ describe('Closeout Reducer', () => {
       expect(result.finalTotalsUpdated).toEqual(false);
     });
 
+    it('should set laborLoaded and breakdownLoaded to true on TotalLaborLoaded', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new TotalLaborLoaded(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.labor).toEqual(action.payload.labor);
+      expect(result.breakdown).toEqual(action.payload.breakdown);
+      expect(result.laborLoaded).toBe(true);
+      expect(result.breakdownLoaded).toBe(true);
+    });
+
+    it('should set laborLoaded to false on LaborLoadError', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new LaborLoadError(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.laborLoaded).toBe(false);
+    });
+
+    it('should set laborLoaded to true on CreateLaborPayloadModelSaved', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new CreateLaborPayloadModelSaved(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.labor).toEqual(action.payload);
+      expect(result.laborLoaded).toBe(true);
+    });
+
+    it('should set laborLoaded to false on CreateLaborPayloadModelSaveError', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new CreateLaborPayloadModelSaveError(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.laborLoaded).toBe(false);
+    });
+
+    it('should set equipmentLoaded to true on EquipmentLoaded', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new EquipmentLoaded(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.equipment).toEqual(action.payload);
+      expect(result.equipmentLoaded).toBe(true);
+    });
+
+    it('should set equipmentLoaded to false on EquipmentLoadError', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new EquipmentLoadError(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.equipmentLoaded).toBe(false);
+    });
+
+    it('should set equipmentLoaded to true on CreateEquipmentPayloadModelSaved', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new CreateEquipmentPayloadModelSaved(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.equipment).toEqual(action.payload);
+      expect(result.equipmentLoaded).toBe(true);
+    });
+
+    it('should set equipmentLoaded to false on CreateEquipmentPayloadModelSaveError', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new CreateEquipmentPayloadModelSaveError(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.equipmentLoaded).toBe(false);
+    });
+
+    it('should set generalExpenseLoaded to true on GeneralExpenseLoaded', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new GeneralExpenseLoaded(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.generalExpense).toEqual(action.payload);
+      expect(result.generalExpenseLoaded).toBe(true);
+    });
+
+    it('should set generalExpenseLoaded to false on GeneralExpenseLoadError', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new GeneralExpenseLoadError(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.generalExpenseLoaded).toBe(false);
+    });
+
+    it('should set generalExpenseLoaded to true on CreateGeneralExpensePayloadModelSaved', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new CreateGeneralExpensePayloadModelSaved(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.generalExpense).toEqual(action.payload);
+      expect(result.generalExpenseLoaded).toBe(true);
+    });
+
+    it('should set generalExpenseLoaded to false on CreateGeneralExpensePayloadModelSaveError', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new CreateGeneralExpensePayloadModelSaveError(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.generalExpenseLoaded).toBe(false);
+    });
+
+    it('should set subLoaded to true on SubLoaded', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new SubLoaded(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.sub).toEqual(action.payload);
+      expect(result.subLoaded).toBe(true);
+    });
+
+    it('should set subLoaded to false on SubLoadError', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new SubLoadError(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.subLoaded).toBe(false);
+    });
+
+    it('should set subLoaded to true on CreateSubPayloadModelSaved', () => {
+      const closeouts = createCloseout('PRODUCT-aaa');
+      const action = new CreateSubPayloadModelSaved(closeouts);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+
+      expect(result.sub).toEqual(action.payload);
+      expect(result.subLoaded).toBe(true);
+    });
   });
 
   describe('unknown action', () => {

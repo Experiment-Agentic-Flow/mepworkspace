@@ -3,7 +3,7 @@ import { of, EMPTY } from 'rxjs';
 
 import { CustomerFacade } from './customer.facade';
 
-import { LoadCustomer } from './customer.actions';
+import { LoadCustomer, SaveCustomer, CustomerSelected, SelectCurrentCustomer, CustomerSelectedError } from './customer.actions';
 import { CustomerPartialState } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
 import { CustomerState, Customer } from '@hcworkspace/data-models/estimate-models';
@@ -105,4 +105,45 @@ describe('CustomerFacade', () => {
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(customer.sku);
   });
+
+  it('saveCustomer() should dispatch a SaveCustomer action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new CustomerFacade(store);
+    facade.saveCustomer(createCustomer, "12")
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(SaveCustomer));
+  });
+
+  it('selectCustomer() should dispatch a CustomerSelected action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new CustomerFacade(store);
+    facade.selectCustomer(createCustomer);
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(CustomerSelected));
+  });
+
+  it('selectCurrentCustomer() should dispatch a SelectCurrentCustomer action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new CustomerFacade(store);
+    facade.selectCurrentCustomer(createCustomer);
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(SelectCurrentCustomer));
+  });
+
+  it('selectCurrentCustomer() should dispatch a CustomerSelectedError action when customer is null', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new CustomerFacade(store);
+    facade.selectCurrentCustomer(null);
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(CustomerSelectedError));
+  });
+
 });
