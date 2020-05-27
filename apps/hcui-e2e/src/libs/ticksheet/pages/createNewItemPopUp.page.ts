@@ -5,7 +5,7 @@ export enum CreateNewItemFormFields {
   ChooseTakeoffList = 'Choose Takeoff List',
   ItemName = 'Item name',
   Price = 'Price',
-  Labour = 'Labour (Hours)',
+  Labour = 'Labor (Hours)',
   Size1 = 'Size One',
   Size2 = 'Size Two',
   Size3 = 'Size Three',

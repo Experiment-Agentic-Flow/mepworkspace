@@ -31,15 +31,6 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
     overhead: 0,
     calculated: false,
     subContractors: null,
-    // subContractors: [
-    //   {
-    //     id: null,
-    //     name: '[Add Quote]',
-    //     using: false,
-    //     lumpSum: 0,
-    //     deleted: false
-    //   }
-    // ],
     total: 0,
     deleted: false
   }

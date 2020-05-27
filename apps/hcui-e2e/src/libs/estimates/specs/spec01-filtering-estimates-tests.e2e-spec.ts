@@ -5,7 +5,7 @@ import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../pages/create-estimate-pop-up.page';
 
-describe('Spec01 - Filtering estimates tests', () => {
+xdescribe('Spec01 - Filtering estimates tests', () => {
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
 
@@ -17,14 +17,14 @@ describe('Spec01 - Filtering estimates tests', () => {
 
     beforeAll(async (done) => {
         await login();
-        await deleteAllEstimates(); 
+        await deleteAllEstimates();
         await createNewEstimates([estimateName1, estimateName2, estimateName3, estimateName4, estimateName5], EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.clickBackToEstimatesLink(estimateName5);
         done();
     })
 
-    afterAll(async(done) => {
-        await deleteEstimate(estimateName1,estimateName2, estimateName3, estimateName4, estimateName5);
+    afterAll(async (done) => {
+        await deleteEstimate(estimateName1, estimateName2, estimateName3, estimateName4, estimateName5);
         done();
     });
 

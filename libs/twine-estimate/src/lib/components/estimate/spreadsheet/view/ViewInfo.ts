@@ -394,6 +394,9 @@ export class ViewConditionInfo implements ConditionInfo {
 
 export enum ViewInfoKeys {
     ItemTakeoff = "ItemTakeoff",
+    // Id of default TWINE view
+    Takeoff = "Takeoff",
+    // View operations
     Default = "default",
     Rename = "rename",
     // Can factor these out
@@ -423,6 +426,8 @@ export class ViewInfo {
         name: { minLength: 1, maxLength: 100 }
     };
 
+    // Ids are just unique English names like Takeoff for TWINE views, and Guid for others.
+    // But if they're stored in own Mongo DB, then all are Guid
     id: string;
 
     name: string;

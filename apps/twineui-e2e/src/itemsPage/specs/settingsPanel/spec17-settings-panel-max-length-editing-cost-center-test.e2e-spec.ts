@@ -46,7 +46,7 @@ describe("Max length check upon editing a cost center chip", () => {
   });
 
   it("Test02 - Verify the max length error string upon editing a cost center chip", async () => {
-    expect(await itemsPage.getCostCenterErrorString()).toBe(jsonCLCreationData.errorString.maxLength30char);
+    expect(await itemsPage.getSettingsPanelCostCenterErrorString()).toBe(jsonCLCreationData.errorString.maxLength30char);
   });
 
   it("Test03 - On clearing the 31st character, max length error message has to disappear while editing a cost center chip", async () => {

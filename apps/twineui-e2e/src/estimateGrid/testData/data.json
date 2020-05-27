@@ -20,9 +20,9 @@
     "deselectedRowAddEstimateDialog": "rgba(232, 232, 232, 1)"
   },
   "availableViews": {
-    "twineViewsSectionHeader": "TWINE Views (8)",
+    "twineViewsSectionHeader": "TWINE Views (7)",
+    "takeoffList": "Takeoff",
     "twineViews": [
-      "Takeoff",
       "All Details",
       "Labor",
       "Materials",
@@ -186,5 +186,10 @@
       "Sort Column A-Z",
       "Sort Column Z-A"
     ]
+  },
+  "groupSort": {
+    "manageGroupSortText": "Manage Group/Sort",
+    "addGroupSortText": "Add Group/Sort",
+    "manageGroupSortPanelText": "Manage Grouping/Sorting"
   }
 }
