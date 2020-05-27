@@ -214,7 +214,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'final':
-        this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonText = this.translocoService.translate('closeout.backToAllEstimates');
         this.nextButtonVisible = false;
         this.showLabor = false;
         this.showEquipment = false;
@@ -260,7 +260,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'subContractors':
-        this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonText = this.translocoService.translate('closeout.backToAllEstimates');
         this.nextButtonVisible = false;
         this.selectedPanel = 'final';
         this.showLabor = false;
