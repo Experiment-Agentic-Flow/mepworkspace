@@ -258,7 +258,8 @@
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "No matches found",
     "estimateAlreadyExists": "Duplicate Estimate names not permitted",
-    "viewAlreadyExists": "Duplicate View names not permitted"
+    "viewAlreadyExists": "Duplicate View names not permitted",
+    "viewReplacePrompt": "\"{{name}}\" already exists"
   },
   "costLibrary": {
     "title": "Cost Libraries",
@@ -484,7 +485,9 @@
       "duplicate": "Duplicate",
       "titleDelete": "Confirm Delete Current View",
       "deleteP1": "Are you sure you want to delete the current view \"{{name}}\"?",
-      "deleteP2": "Type \"{{text}}\" and click OK to confirm."
+      "deleteP2": "Type \"{{text}}\" and click OK to confirm.",
+      "replace": "Do you want to replace it?",
+      "replaceYes": "Yes"
     }
   },
 

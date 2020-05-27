@@ -1,9 +1,9 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Key } from '@grapecity/wijmo';
+import { Guid } from 'guid-typescript';
 import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
-import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
-import { EstimateView } from "../../models/estimate-model";
+import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 
 @Component({
   selector: 'view-popup',
@@ -19,7 +19,7 @@ export class ViewPopupComponent {
   };
 
   @Input() id: string;
-  @Output() close = new EventEmitter();
+  @Output() close = new EventEmitter<ViewOperationData>();
 
   operation: string;
   private view: ViewInfo;
@@ -46,7 +46,7 @@ export class ViewPopupComponent {
     return this.translation.translate('estimates.viewPopup.' + key);
   }
 
-  init(operation: string, view: ViewInfo, views?: ViewInfo[]) {
+  init(operation: string, view: ViewInfo, views: ViewInfo[]) {
     this.operation = operation;
     this.view = view;
     this.views = views;
@@ -68,6 +68,10 @@ export class ViewPopupComponent {
         this.title = this.myTl(operation === ViewInfoKeys.Rename? 'titleRename' : 'titleSaveAs');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(view.name);
+        if (operation === ViewInfoKeys.SaveAs) {
+          this.yesReplace = false;
+          this.replacingId = undefined;
+        }
         break;
       case MoreKeys.Duplicate:
         this.title = this.myTl('titleDuplicate');
@@ -91,24 +95,80 @@ export class ViewPopupComponent {
     }, 0);
   }
 
-  get okDisabled() {
-    if (this.operation === MoreKeys.Delete) {
-      return this.name.value.trim().toLocaleLowerCase() !== this.delete.toLocaleLowerCase();
-    }
-    // TODO: SaveAs
-    return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
-  }
-
   get toolTipViewName() {
     return this.name.hasValue ? this.name.value : "";
   }
 
-  onOk() {
+  get okDisabled() {
     if (this.operation === MoreKeys.Delete) {
-      this.close.emit([this.operation, undefined]);
-    } else {
-      this.close.emit([this.operation, this.name.value]);
+      return this.name.value.trim().toLocaleLowerCase() !== this.delete.toLocaleLowerCase();
     }
+    if (this.operation !== ViewInfoKeys.SaveAs) {
+      return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
+    }
+    if (this.replacing && this.yesReplace) return false;
+    return this.name.hasError || !this.name.hasValue
+  }
+
+  onOk() {
+    let vpd = new ViewOperationData(this.operation);
+    vpd.view = this.view;
+
+    switch (this.operation) {
+      case MoreKeys.Delete:
+        this.views.remove(this.view);
+        break;
+      case ViewInfoKeys.Rename:
+        this.view.name = this.name.value;
+        // TODO: View type
+        break;
+      case MoreKeys.Duplicate:
+        vpd.clone = new ViewInfo();
+        Object.assign(vpd.clone, this.view);
+        vpd.clone.name = this.name.value;
+        vpd.clone.type = ViewInfoType.User;
+        vpd.clone.id = Guid.create().toString();
+
+        // Add it to the list
+        this.views.push(vpd.clone);
+        break;
+      case ViewInfoKeys.SaveAs:
+        // Change TV, SaveAs UV
+        // a) No  replace -> Add -> Steps: clear TV.edited, clone TV as UV, add UV, reset TV
+        // b) Yes replace -> Upd -> Steps: clear TV.edited, clone TV as UV, replace UV0 w/ UV, reset TV
+        // Change UV, Save As UV
+        // a) No  replace -> Add -> Steps: clear UV.edited, clone UV as UV1, add UV1, reset UV
+        // b) Yes replace -> Upd -> Steps: clear UV.edited, clone UV as UV1, replace UV0 w/ UV1, reset UV
+
+        this.view.changedByUser = false;
+
+        if (vpd.view.type === ViewInfoType.TrimbleSupplied) {
+          if (!this.yesReplace) {
+            // Clone
+            vpd.clone = ViewInfo.clone(this.view, this.name.value);
+            this.views.push(vpd.clone);
+          } else {
+            // Copy
+            vpd.clone = this.views.mustFind(uv => uv.id === this.replacingId);
+            ViewInfo.copy(this.view, vpd.clone);
+          }
+          // TODO: Reset TV
+          // TWINE views aren't stored in memory, so no need to reset changed one
+        } else {
+          if (!this.yesReplace) {
+            // Clone
+            vpd.clone = ViewInfo.clone(this.view, this.name.value);
+            this.views.push(vpd.clone);
+          } else {
+            // Copy
+            vpd.clone = this.views.mustFind(uv => uv.id === this.replacingId);
+          }
+          // TODO: Reset UV
+        }
+        break;
+    }
+
+    this.close.emit(vpd);
   }
 
   onCancel() {
@@ -139,9 +199,18 @@ export class ViewPopupComponent {
 
     if (this.views) {
       const ln = this.name.value.toLocaleLowerCase();
+      // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
-      if (uviews.any(uv => uv.name.toLocaleLowerCase() === ln)) {
-        this.name.errorCode = 'viewAlreadyExists';
+      const found = uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
+
+      if (found) {
+        if (this.operation !== ViewInfoKeys.SaveAs) {
+          this.name.errorCode = 'viewAlreadyExists';
+        } else {
+          this.name.errorCode = 'viewReplacePrompt';
+          this.name.errorArgs = { name: this.name.value };
+          this.replacingId = found.id;
+        }
         return false;
       }
     }
@@ -158,5 +227,20 @@ export class ViewPopupComponent {
 
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode == Key.Escape) this.onCancel();
+  }
+
+  get replacing() {
+    return this.name.errorCode === "viewReplacePrompt";
+  }
+
+  yesReplace = false;
+  private replacingId: string;
+
+  yesChange(event: Event) {
+    this.yesReplace = (event.target as HTMLInputElement).checked;
+  }
+
+  onKeyUpYes(event: KeyboardEvent) {
+    console.log("onKeyUpYes", event.keyCode)
   }
 }

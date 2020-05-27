@@ -15,6 +15,7 @@ import { TranslocoService } from "@ngneat/transloco";
 @Injectable({ providedIn: "root" })
 export class ViewInfoLoader {
 
+    // TODO: Better management for views
     private _userDefinedViews: ViewInfo[] = [];
     private defaultViewId: string;
 

@@ -376,6 +376,7 @@ export class ViewState {
 
     set sorts (sorts: ViewSortInfo[])  {
         this._viewInfo.sorts = sorts;
+        // TODO: Back up for later reset
         this._viewInfo.changedByUser = true;
         this.resetDetailItemLevel();       
         this.refreshGrid();
@@ -454,8 +455,10 @@ export class ViewState {
     //
       
     columnsChanged(byUser: boolean): void {
-        if (byUser)
+        if (byUser) {
+            // TODO: Back up for later reset
             this._viewInfo.changedByUser = true;
+        }
 
         this.updateColumns(this._viewInfo.columns);
 
