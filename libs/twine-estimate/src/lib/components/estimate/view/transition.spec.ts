@@ -121,7 +121,7 @@ describe('transition', () => {
     // });
 
      it('should setupFieldInfos', () => {
-        EstimateDataSource.buildMockEstimate(estimate);;
+        EstimateDataSource.buildMockEstimate(estimate);
         transition.estimate = estimate;
         let costType = new CostTypeDto();
         transition.setCostTypes([ costType]);       
@@ -131,7 +131,7 @@ describe('transition', () => {
     });
  
      it('should handle estimatePartAdded', () => {
-        EstimateDataSource.buildMockEstimate(estimate);;
+        EstimateDataSource.buildMockEstimate(estimate);
         transition.estimate = estimate;
         let wbsType = new WbsTypeDto();
         transition.setWbsTypes([ wbsType]);
