@@ -80,15 +80,15 @@ export class SidePanelComponent {
   }
 
   onFocusOut(event: FocusEvent) {
-    if (this.focusOutHide && this.isForceOpenPanel===false && (event.relatedTarget == null || (this.panel && !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)))) {
+    if (this.focusOutHide && (event.relatedTarget == null || (this.panel && !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)))) {
       this.hide();
     }
-    else {
-      if (this.UndoChangesForForceOpenSidePanel && this.isForceOpenPanel) {
-        this.isForceOpenPanel = false;
-        this.UndoChangesForForceOpenSidePanel.emit();
-      }
-    }
+    // else {
+    //   if (this.UndoChangesForForceOpenSidePanel && this.isForceOpenPanel) {
+    //     this.isForceOpenPanel = false;
+    //     this.UndoChangesForForceOpenSidePanel.emit();
+    //   }
+    // }
   }
 
   @HostListener('document:keyup', ['$event.keyCode'])
