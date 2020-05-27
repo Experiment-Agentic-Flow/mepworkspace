@@ -103,6 +103,11 @@ export class EstimateGridPage {
   materialUnitCostCells = element.all(by.id("cellcostItemsByCode.Material.unitCost"));
   equipmentUnitCostCells = element.all(by.id("cellcostItemsByCode.Equipment.unitCost"));
   // laborUnitCostCells = element.all(by.css("div[id='cellcostItemsByCode.Labor.unitCost'] div"));
+  manageGroupSortButton = element(by.id("add-sort-button"));
+  addGroupSortButton = element(by.id("addNewSortButton"));
+  manageGroupSortPanel = element(by.id("sidePanel"));
+  closeButtonRightPanel = element(by.id("closeButton"));
+  newSortRowRightPanel = element(by.id("addNewSortRow"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -111,7 +116,7 @@ export class EstimateGridPage {
   public async clickAddItemsButton() {
     await this.addItems.click();
     await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
-    await browser.sleep(5000);
+    await browser.sleep(8000);
   };
 
   public async createNewEstimateAndClickAddItemsButton() {
@@ -132,6 +137,34 @@ export class EstimateGridPage {
 
   public async clickAvailableViewsCombobox() {
     await this.availableViewsCombobox.click();
+  };
+
+  public async clickManageGroupSort() {
+    await this.manageGroupSortButton.click();
+  };
+
+  public async clickAddGroupSort() {
+    await this.addGroupSortButton.click();
+  };
+
+  public async clickXButtonRightPanel() {
+    await this.closeButtonRightPanel.click();
+  };
+
+  public async isManageGroupSortPanelDisplayed(): Promise<boolean> {
+    return await this.manageGroupSortPanel.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isNewSortRowDisplayedInRightPanel(): Promise<boolean> {
+    return await this.newSortRowRightPanel.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async isAvailableViewsDropdownListDisplayed(): Promise<boolean> {
