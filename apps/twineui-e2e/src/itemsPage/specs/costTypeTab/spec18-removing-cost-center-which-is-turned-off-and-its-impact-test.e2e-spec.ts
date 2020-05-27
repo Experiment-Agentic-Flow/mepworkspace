@@ -60,4 +60,11 @@ describe("Cost center remove impacts in the cost type tab", () => {
     expect(await itemsPage.getVariousCostComponentsOfACostCategory(0)).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
   });
 
+  it("Test03 - Make sure that the changes made to the various cost component values in the cost type tab are saved", async () => {
+    await itemsPage.clickBreadCrumb();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await itemsPage.clickExpandCollapseIcon(0);
+    expect(await itemsPage.getGrandUnitCostOfDifferentCostCenters()).toEqual([laborConversion,laborRate,laborUnitCost,laborUnitCost]);
+  });
+
 });

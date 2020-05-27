@@ -9,6 +9,7 @@ import { generateRandomDecimalValue, generateUniqueName } from "../../../common/
 import { NavigateToCLUtil } from "../../../costLibraryCards/utils/navigation-helper.util";
 import { browser } from "protractor";
 import { UnitsTableGlobals } from "apps/twineui-e2e/src/globals/units-table-globals";
+import { async } from "q";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
@@ -16,9 +17,10 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
+
 const jsonItems = require('../../../itemsPage/testData/data.json');
 
-describe("cost type tab grand total calculation without cost center validations", () => {
+describe("Validate grand unit cost calculation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -35,9 +37,15 @@ describe("cost type tab grand total calculation without cost center validations"
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Make sure that the grand unit cost is updated with all the unit cost total value", async () => {
+  it("Test01 - When there are no cost centers attached to a CL, grand unit cost should be the sum of all the unit costs", async () => {
     const grandUnitCost = await itemsPage.getGrandUnitCost(0);
-    expect(await itemsPage.getGrandTotalValue()).toEqual(Number(grandUnitCost));
+    expect(await itemsPage.getCumulativeUnitCost()).toEqual(Number(grandUnitCost));
+  });
+
+  it("Test02 - Make sure that the grand unit cost is updated upon editing any of the cost component value", async () => {
+    await itemsPage.enterRate(0, Number(generateUniqueName(1, "numeric")));
+    const grandUnitCost = await itemsPage.getGrandUnitCost(0);
+    expect(await itemsPage.getCumulativeUnitCost()).toEqual(Number(grandUnitCost));
   });
 
 });
