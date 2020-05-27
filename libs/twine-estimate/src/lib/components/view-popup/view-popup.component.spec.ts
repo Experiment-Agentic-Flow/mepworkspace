@@ -63,6 +63,8 @@ describe(ViewPopupComponent.name, () => {
     fixture.detectChanges();
     expect(component.okDisabled).toBeFalsy();
     expect(component.inputLabel).toBe('');
+
+    // TODO: SaveAs
   });
 
   it('validateNameKey', () => {
@@ -92,7 +94,39 @@ describe(ViewPopupComponent.name, () => {
     component.name.value = 'View1';
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
+
+    // TODO: viewReplacePrompt
   });
 
-  // TODO: onOk
+  it('onOk', () => {
+    let view = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'Takeoff', 'Takeoff');
+    let views = [view]; 
+    component.init(MoreKeys.Duplicate, view, views);
+    component.name.value = 'My Takeoff';
+    component.onOk();
+    fixture.detectChanges();
+
+    expect(views.length).toBe(2);
+
+    let dup = views[1];
+    expect(dup.name).toBe(component.name.value);
+    expect(dup.type).toBe(ViewInfoType.User);
+    expect(dup.id !== view.id).toBeTruthy();
+
+    component.init(ViewInfoKeys.Rename, views[1], views);
+    component.name.value = 'His Takeoff';
+    component.onOk();
+    fixture.detectChanges();
+
+    expect(views[1].name).toBe(component.name.value);
+
+    component.init(MoreKeys.Delete, views[1], views);
+    component.onOk();
+    fixture.detectChanges();
+
+    expect(views.length).toBe(1);
+    expect(views[0].type).toBe(ViewInfoType.TrimbleSupplied);
+
+    // TODO: SaveAs
+  });
 });

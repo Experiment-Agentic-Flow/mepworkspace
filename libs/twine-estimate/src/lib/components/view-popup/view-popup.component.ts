@@ -47,7 +47,6 @@ export class ViewPopupComponent {
     di.key = ViewInfoType.User;
     di.icon = 'user';
     this.types.push(di);
-    // TODO: Use user's role, estimate's project and project permissions to hide types that user can't use
   }
 
   myTl(key: string): string {
@@ -63,6 +62,8 @@ export class ViewPopupComponent {
     this.inputLabel = operation === MoreKeys.Delete? "" : this.myTl('viewName');
     this.cancelText = this.translation.translate('cancel');
     this.okText = this.translation.translate(operation !== MoreKeys.Delete? 'estimates.viewManager.save' : 'ok');
+
+    // TODO: Use user's role, estimate's project and project permissions to hide types that user can't use
     this.types[0].text = this.translation.translate('estimates.viewManager.userDefinedViews');
 
     switch (operation) {
