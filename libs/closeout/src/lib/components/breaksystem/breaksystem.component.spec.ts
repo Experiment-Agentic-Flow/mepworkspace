@@ -10,12 +10,42 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 describe('BreaksystemComponent', () => {
   let component: BreaksystemComponent;
   let fixture: ComponentFixture<BreaksystemComponent>;
-  const closeoutFacade = <any>{
-    get breakdown$() {
-      return of();
-    }
-  };
+  let dummyBreakdown: Breakdown;
+  let dummyPayload: BreakdownPayloadModel;
+
   beforeEach(async(() => {
+    dummyBreakdown = {
+      id: "7",
+      name: "dummyBreak",
+      initialHours: 0,
+      factor: 0,
+      adjHours: 0,
+      globalAdjHours: 0,
+      globalAdjHoursDisplay: '',
+      totalHours: 0,
+      adjHoursDisplay: ''
+    }
+
+    dummyPayload = {
+      id: "1",
+      estimateId: "3",
+      selectedBreakdown: null,
+      globalFactors: [],
+      systemBreakdowns: [
+        dummyBreakdown
+      ],
+      drawingBreakdowns: [],
+      unfactoredLaborHours: 0,
+      totalLaborFactor: 0,
+      totalLaborHours: 0
+    }
+
+    const closeoutFacade = <any>{
+      get breakdown$() {
+        return of(dummyPayload);
+      }
+    };
+  
     TestBed.configureTestingModule({
       declarations: [ BreaksystemComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
@@ -37,33 +67,15 @@ describe('BreaksystemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit()', ()=>{
+    it('closeoutFacade.breakdown$.subscribe should set a value on updatedBreakdownPayload', ()=>{
+      // Values already set during component onInit
+      expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
+      expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
+    });  
+  });
 
   it('should update factor and emit with dataSourceUpdating', () => {
-    const dummyBreakdown: Breakdown = {
-      id: "7",
-      name: "dummyBreak",
-      initialHours: 0,
-      factor: 0,
-      adjHours: 0,
-      globalAdjHours: 0,
-      globalAdjHoursDisplay: '',
-      totalHours: 0,
-      adjHoursDisplay: ''
-    }
-
-    const dummyPayload: BreakdownPayloadModel = {
-      id: "1",
-      estimateId: "3",
-      selectedBreakdown: null,
-      globalFactors: [],
-      systemBreakdowns: [
-        dummyBreakdown
-      ],
-      drawingBreakdowns: [],
-      unfactoredLaborHours: 0,
-      totalLaborFactor: 0,
-      totalLaborHours: 0
-    }
     component.updatedBreakdownPayload = dummyPayload;
     spyOn(component.systemBreakdownsChanged, 'emit');
     component.dataSourceUpdating("7", {factor: 1.8});
@@ -80,6 +92,28 @@ describe('BreaksystemComponent', () => {
 
     component.onEditorPreparing(fakeEl);
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
+  });
+
+  it('should not add function to element with onEditorPreparing call if dataField is invalid', () => {
+    const fakeEl = {
+      dataField: 'invalid',
+      parentType: 'dataRow',
+      editorOptions: {onFocusIn: null}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeFalsy();
+  });
+
+  it('should not add function to element with onEditorPreparing call if parentType is invalid', () => {
+    const fakeEl = {
+      dataField: 'factor',
+      parentType: 'invalid',
+      editorOptions: {onFocusIn: null}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeFalsy();
   });
 
   describe('determineColumnWidths()', () => {

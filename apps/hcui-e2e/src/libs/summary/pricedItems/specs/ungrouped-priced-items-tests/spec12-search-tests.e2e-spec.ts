@@ -15,7 +15,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "261",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -26,11 +26,12 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
             unitPrice: 6.54,
             unitLabor: 0.0455,
             discountMultiplier: 1.000,
-            netPrice: 6.54
+            netPrice: 6.54,
+            catalog:'e2e'
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "261",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: '',
@@ -41,11 +42,12 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
             unitPrice: 6.54,
             unitLabor: 0.0455,
             discountMultiplier: 1.000,
-            netPrice: 6.54
+            netPrice: 6.54,
+            catalog:'e2e'
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "262",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -56,11 +58,12 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog:'e2e'
         },
         {
             id: '3',
-            fittingEntryId: "1",
+            fittingEntryId: "262",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -71,11 +74,12 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1.000,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog:'e2e'
         },
         {
             id: '4',
-            fittingEntryId: "1",
+            fittingEntryId: "263",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -86,11 +90,12 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
             unitPrice: 4589.99,
             unitLabor: 2.333,
             discountMultiplier: 1.000,
-            netPrice: 4589.99
+            netPrice: 4589.99,
+            catalog:'e2e'
         },
         {
             id: '5',
-            fittingEntryId: "3",
+            fittingEntryId: "264",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -101,11 +106,12 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
             unitPrice: 49.99,
             unitLabor: 0.250,
             discountMultiplier: 1.000,
-            netPrice: 49.99
+            netPrice: 49.99,
+            catalog:'e2e'
         },
         {
             id: '6',
-            fittingEntryId: "2",
+            fittingEntryId: "265",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -117,10 +123,11 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
             discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.333,
+            catalog:'e2e'
         },
         {
             id: '7',
-            fittingEntryId: "2",
+            fittingEntryId: "265",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -132,6 +139,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
             discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.333,
+            catalog:'e2e'
         }]
 
     beforeAll(async (done) => {

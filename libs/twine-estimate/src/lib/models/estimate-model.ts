@@ -375,13 +375,10 @@ export enum Views {
   LaborView = 3
 }
 */
-export class EstimateView {
-  viewName: string;
-  viewId: string;
 
-  constructor(_viewId: string, _viewName: string) {
-    this.viewId = _viewId;
-    this.viewName = _viewName;
+// May use ViewInfo instead
+export class EstimateView {
+  constructor(public viewType: string, public viewName: string, public viewId: string) {
   }
 }
 

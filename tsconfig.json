@@ -72,7 +72,14 @@
       "@hcworkspace/teklamep/shared/state": ["libs/teklamep/shared/state/src/index.ts"],
       "@hcworkspace/teklamep/shared/set-extend": [
         "libs/teklamep/shared/data-access-msds/src/lib/set-extend/set-extend.ts"
-      ]
+      ],
+      "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
+      "@hcworkspace/shared/content-search/data-access": ["libs/shared/content-search/data-access/src/index.ts"],
+      "@hcworkspace/shared/content-search/feature": ["libs/shared/content-search/feature/src/index.ts"],
+      "@hcworkspace/teklamep/productselector/shell": ["libs/teklamep/productselector/shell/src/index.ts"],
+      "@hcworkspace/teklamep/productselector/util": ["libs/teklamep/productselector/util/src/index.ts"],
+      "@hcworkspace/teklamep/productselector/gainsight": ["libs/teklamep/productselector/gainsight/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/pipes/mark-text": ["libs/teklamep/shared/utils/pipes/mark-text/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

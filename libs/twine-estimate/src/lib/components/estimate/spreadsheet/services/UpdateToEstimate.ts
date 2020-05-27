@@ -7,7 +7,12 @@ import { EstimatingEntity } from '../data/TwineRec'
 // import { AddItemToEstimate} from '../services/AddItemToEstimate'
 // //OTM import { MessageService } from 'common/messaging/MessageService'
 // //OTM import { AddItemToEstimateMessages } from '../Messages'
-
+import { EstimateItemService } from "@hcworkspace/twine-persist";
+import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
+import { TakeoffServiceEstimateItem } from "../../../../models/viewmodel/takeoffservice-estimateitem";
+import { TypeId } from '../data/TypeId';
+import { EstimateItem } from '../data/EstimateItem';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 
 // =======================================================
 //
@@ -23,6 +28,11 @@ import { EstimatingEntity } from '../data/TwineRec'
 
 @Injectable({ providedIn: "root" })
 export class UpdateToEstimate {
+
+  constructor(private estimateItemService: EstimateItemService) {
+      
+  }
+  
     // private _pendingUpdates: PendingChange[];
     // private _failedToUpdateItems: FailedToUpdate[];
 
@@ -98,8 +108,28 @@ export class UpdateToEstimate {
     //     this._failedToUpdateItems.push(new FailedToUpdate(pendingChange, error));
     // }
 
-    updateItem(typeId: string, entity: EstimatingEntity, changes: object, changeMethod: string): void {
-        console.log("DW UE updateItem", entity, JSON.stringify(changes))
+    updateItem(typeId: string, entity: EstimatingEntity, changedFieldName: string, cascadedChanges: object, changeMethod: string): void {
+        console.log("DW UE updateItem", entity, changedFieldName, JSON.stringify(cascadedChanges));
+        
+        // facilitate testing
+        if (!this.estimateItemService)
+            return;
+        
+        let dto = new TakeoffServiceEstimateItemDto()
+
+      // test whether 'add' as an update works.
+        if (typeId == TypeId.EstimateItem) {
+            let estimateItem = entity as EstimateItem;
+            TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
+            this.estimateItemService.add(dto).subscribe(result => {
+            if (result)
+                console.log("UpdateItem Result: " + JSON.stringify(result));
+            },
+            error => { 
+                if (error)
+                    console.log("UpdateItem error: " + JSON.stringify(error));
+            });
+        }
         // if (! entity)
         //     throw "updateItem() needs an entity!";
 
@@ -191,9 +221,3 @@ export class UpdateToEstimate {
 
 //     }
 // }
-
-
-export class UpdateToEstimateSimulate {
-    updateItem(typeId: string, entity: EstimatingEntity, fieldNames: string[], changeMethod: string): void {
-    }
-}

@@ -42,7 +42,7 @@ describe('DefaultTwineViews', () => {
     }));
 
     beforeEach(() => {
-        estimate = TranslocoHelper.setup();
+        estimate = new Estimate("@test", "test estimate");//TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate);
 
         wbsTypes = estimate.wbsTypes.getAll();
@@ -52,7 +52,7 @@ describe('DefaultTwineViews', () => {
         spyOn(FieldUtils, 'resolveFieldNameCurlyKeys').and.returnValue("");
 
         let translation = TestBed.get(TranslocoService);
-        allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation, EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(translation), costTypes, wbsTypes);
+        allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypes);
 
         laborCostType = costTypes.firstOrDefault(ct => ct.isLaborCostType);
         matCostType = costTypes.firstOrDefault(ct => ct.isMaterialCostType);

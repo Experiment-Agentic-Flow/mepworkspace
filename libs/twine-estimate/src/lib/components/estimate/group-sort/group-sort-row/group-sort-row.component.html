@@ -1,43 +1,60 @@
-<div #addNewSortRow id="addNewSortRow" *ngIf="isNewSortRow" class="row align-items-center sort-row">
-<div class="col mb-3 mt-3" *transloco="let tl; read:'estimates.estimate.groupSort'" >
-  <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
-    <div class="col mr-2">
-      <bs-combo-box #bsComboBoxSortPanel [id]="rightPanel" height="40px" width="100%" menuWidth="100%"
-        menuHeight="187px" placeholder="{{tl('placeholderToSelectWbs')}}" fontIcon="true" [icon]="'arrow_drop_down'"
-        [fontSize]="'12px'" iconColor="#363545" iconSize="24px" [cssBorderBottom]="borderBottom"
-        [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
-      </bs-combo-box>
-    </div>
-    <div class="col-auto">
-      <i #expandCollapseIcon id="expandCollapseIcon" class="cursor-pointer" style="font-size: 24px;"
-        [ngClass]="isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
-         click-on-enter-or-space (keypress)="onKeypressExpandOrCollapse($event)"
-        (click)="toggleExpandSort()" tabindex="0"></i>
-    </div>
-  </div>
-  <div #expandedRow id="expandedRow" *ngIf="isExpandedRow" class="row align-items-center justify-content-between">
-    <div class="col">
-      <div class="row  align-items-center justify-content-between">
-        <div class="col-5">
-          <div class="row align-items-center">
-            <div class="col-auto mr-3 focus-button">
-              <i class="ticons ticons-sort_decending sort-icon"></i>
-            </div>
-            <div class="col-auto focus-button">
-              <i class="ticons ticons-sort_ascending sort-icon"></i>
-            </div>
+<div #addNewSortRow id="addNewSortRow" class="row align-items-center sort-row">
+  <div class="col mb-3 mt-3" *transloco="let tl; read:'estimates.estimate.groupSort'">
+    <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
+      <div class="col mr-2">
+        <bs-hierarchical-combo-box #bsHierarchicalComboBoxSortPanel *ngIf="isEditable; else nonSelectedRowName"
+          [id]="rightPanel" height="40px" width="100%" menuWidth="100%" [hierarchy]="'members'"
+          [isHierarchyAvailable]="true" [itemsSource]="sortData" (onItem)="onSelectedField($event)"
+          [itemFontIcon]="true" menuHeight="187px" placeholder="{{tl('placeholderToSelectWbs')}}" fontIcon="true"
+          [icon]="'arrow_drop_down'" [fontSize]="'12px'" iconColor="#363545" iconSize="24px" [disabled]="isDisabled"
+          isCssNoBorder="true" isCssNoBorder="true">
+        </bs-hierarchical-combo-box>
+      </div>
+      <ng-template #nonSelectedRowName>
+        <div class="row">
+          <div class="col mr-2 text-truncate">
+            <span class="unit-row-label text-truncate"> {{sortRowInfo.viewSortInfo.fieldDisplayName}} </span>
           </div>
         </div>
-        <div class="col-5">
-          <div class="col cursor-pointer">
+      </ng-template>
+      <div class="col-auto">
+        <i #expandCollapseIcon id="expandCollapseIcon" class="cursor-pointer" style="font-size: 24px;"
+          [ngClass]="sortRowInfo?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+          click-on-enter-or-space (click)="toggleExpandSort()" (keypress)="onKeypressExpandOrCollapse($event)"
+          tabindex="0"></i>
+      </div>
+    </div>
+    <div #expandedRow id="expandedRow" *ngIf="sortRowInfo?.isExpanded"
+      class="row align-items-center justify-content-between">
+      <div class="col">
+        <div class="row  align-items-center justify-content-between" [ngClass]="{'disabled':isEditable}">
+          <div class="col-5">
             <div class="row align-items-center">
-              <span class="col-auto mr-2 group-by">{{tl('groupBy')}}</span>
-              <i ngClass="ticons ticons-toggle_off" class="col-auto focus-button toggle-icon" tabindex="0"></i>
+              <div class="col-auto mr-3 focus-button" (click)="toggleSorting()"
+                [ngClass]="{'sort-selected':!sortRowInfo.descending}">
+                <i class="ticons ticons-sort_ascending sort-icon"></i>
+              </div>
+              <div class="col-auto focus-button" (click)="toggleSorting()"
+                [ngClass]="{'sort-selected':sortRowInfo.descending}">
+                <i class="ticons ticons-sort_decending sort-icon"></i>
+              </div>
+            </div>
+          </div>
+          <div class="col-5">
+            <div class="col cursor-pointer">
+              <div class="row align-items-center">
+                <span class="col-auto mr-2 group-by">{{ tl('groupBy') }}</span>
+                <div id="toggleOnlineSwitch" tabindex="0" (keyup)="onKeyUpGrouping($event)" (click)="toggleGroup()">
+                  <i ngClass="ticons ticons-toggle_off" *ngIf="!sortRowInfo.grouping"
+                    class="col-auto focus-button toggle-icon" tabindex="0"></i>
+                  <i ngClass="ticons ticons-toggle_on" *ngIf="sortRowInfo.grouping"
+                    class="col-auto focus-button toggle-icon" style="color: #005f9e;" tabindex="0"></i>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 </div>

@@ -3,7 +3,7 @@
    <div class="subtotal-section">
      <div style="text-align: right">
        <div style="padding-top: 10px">{{ t('subTotal') }}</div>
-       <p *ngIf="subContractorGroup.calculated" style="font-weight: bold" >  {{ currencySymbol$ | async }}{{ subContractorGroup.subtotal | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
+       <p *ngIf="subContractorGroup.calculated" style="font-weight: bold" > {{subContractorGroup.subtotal | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
        <p *ngIf="!subContractorGroup.calculated" style="font-weight: bold">{{ t('subcontractorsTab.notCalculated') }}</p>
      </div>
    </div>
@@ -31,7 +31,7 @@
    </div>
    <div class="total-cost-subgroup">
      <div style="padding-top: 10px">{{ t('totalCost') }}</div>
-     <p *ngIf="subContractorGroup.calculated" style="font-weight: bold"> {{ currencySymbol$ | async }}{{ subContractorGroup.total | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
+     <p *ngIf="subContractorGroup.calculated" style="font-weight: bold"> {{subContractorGroup.total | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
      <p *ngIf="!subContractorGroup.calculated" style="font-weight: bold">{{ t('subcontractorsTab.notCalculated') }}</p>
    </div>
  </div>

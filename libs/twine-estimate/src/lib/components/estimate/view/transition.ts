@@ -30,6 +30,8 @@ import { TranslocoService } from "@ngneat/transloco";
 import { StopWatch } from '../spreadsheet/view/StopWatch';
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
+import { EstimateItemService } from "@hcworkspace/twine-persist";
+import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed 
@@ -42,7 +44,7 @@ import { Subject } from "rxjs";
 export class Transition {
     private _estimate: Estimate;
     private allFields: FieldInfo[] = [];
-    private estimateViewManager: EstimateViewManager;
+    public estimateViewManager: EstimateViewManager;
 
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
@@ -52,10 +54,11 @@ export class Transition {
     constructor(
         public viewStatePreMep: ViewState,
         public estimateLoader: EstimateLoader,
+        private estimateItemsService: EstimateItemService,        
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
-        this.estimateViewManager = new EstimateViewManager(undefined);
+        this.estimateViewManager = new EstimateViewManager(new UpdateToEstimate(this.estimateItemsService));
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
@@ -80,7 +83,7 @@ export class Transition {
 
     initialize() {
         // lets gets some fields loaded, will reload when we have costtypes or wbstypes yet
-        this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(this.translation),[], []);
+        this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),[], []);
 
         this.viewStatePreMep.viewRecFieldInfos = this.allFields;
 
@@ -88,7 +91,6 @@ export class Transition {
 
         this.estimateDataSourceParts = new EstimateDataSourceParts();
         this.estimateDataSourceParts.estimateItems = undefined;
-        // Is it for other thing?
         this.estimateDataSourceParts.estimateItems = undefined;
         this.estimateDataSourceParts.wbsItems = undefined;
         this.estimateDataSourceParts.costTypes = undefined;
@@ -142,8 +144,8 @@ export class Transition {
         return this._estimate;
     }
 
-    private totalingFieldNames(costTypes: CostType[]): string[] {
-        //let costTypes: CostType[] = this.estimateDataSourceParts.costTypes;
+    private totalingFieldNames(estimate: Estimate): string[] {
+        let costTypes = estimate.costTypes.getAll()
         let fieldNames: string[] = [];
 
         fieldNames.push(FieldPath.nameof<EstimateItem>("total"));
@@ -173,46 +175,33 @@ export class Transition {
                 //make a local copy of this
                 let estimate = this.estimate;
 
+                this.estimateViewManager.estimate = estimate;
+              
+                estimate.setNextEstimateItemOrder(this.estimateDataSourceParts.estimateItems);
+
                 //DW: Needed?
                 this.viewStatePreMep.clearGridRows();
+                
+                this.estimateDataSourceParts.costTypes = this.getCostTypes(estimate);
+                this.estimateDataSourceParts.wbsTypes = this.getWbsTypes(estimate);
+                this.estimateDataSourceParts.wbsItems = this.getWbsItems(estimate);
+              
                 setTimeout(() => {
-
-                    this.estimateDataSourceParts.costTypes = this.getCostTypes();
-                    this.estimateDataSourceParts.wbsTypes = this.getWbsTypes();
-                    this.estimateDataSourceParts.wbsItems = this.getWbsItems();
-
                     if (estimate.name == "mock estimate")
                         EstimateDataSource.buildMockEstimate(estimate);
-                    else {
-                        // estimateDataSourceParts may have null estimateItems
+                    else
                         this.estimateLoader.loadMongo(estimate, this.estimateDataSourceParts);
-                    }
             
                     estimate.repairEstimateItemsOrder(estimate.estimateItems.getAll());
 
                     // now that we have an estimate, we can finalize the viewManager
-                    this.estimateViewManager.estimate = estimate;
                     this.estimateViewManager.viewRecParent = estimate;
-                    this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(estimate.costTypes.getAll());
-                    //this.estimateViewManager.updateToEstimate = new UpdateToEstimate();
-
-                    this.viewStatePreMep.gridDataHasChanged();
-                    this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.buildTemplateFieldsEstimateItems(this.translation), estimate.costTypes.getAll(),estimate.wbsTypes.getAll());
-                    //Comments below line cost type views having some problem. will revisit later.
-                    //this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(EstimateFieldInfoTemplates.templateFieldsEstimateItemsBasedInsertStory, estimate.costTypes.getAll(), (estimate.wbsTypes.getAll() || []).filter(wt => wt.parentWbsTypeId != null));
-                    //this.allFields.forEach(f => console.log(JSON.stringify(f)));
-
-                    this.viewStatePreMep.viewRecFieldInfos = this.allFields;
-                    
-                    this.viewStatePreMep.insertColumnManager.displayCategories = this.getFieldDisplayCategories();
-                    this.viewStatePreMep.insertColumnManager.disabledMembers = this.viewStatePreMep.columns.map(c => c.fieldName);
-                    
-
+                    this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(estimate);
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
-                    // estimate may be null!
-                    let keyWbsType = this.estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
-                    this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.translation,this.allFields, this.estimate.costTypes.getAll(), keyWbsType);
+                    this.viewStatePreMep.gridDataHasChanged();
+                    
+                    this.setupFieldInfos(estimate);
 
                     let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
@@ -220,13 +209,30 @@ export class Transition {
                     }
 
                     // for the next go around
-                    this.estimateDataSourceParts.estimateItems = undefined;
-                    this.estimate = undefined;
+                    //this.estimateDataSourceParts.estimateItems = undefined;
+                    //this.estimate = undefined;
                 }, 0);
             }
         }
         catch (error) {
             //alert("oops: estimatePartAdded: " + JSON.stringify(error));
+        }
+    }
+
+    
+    setupFieldInfos(estimate: Estimate) {
+        if (estimate && estimate.costTypes && estimate.costTypes.length) {
+            let costTypes = estimate.costTypes.getAll();
+            let costTypesTranslated = costTypes.map(ct => EstimateFieldInfoTemplates.translateCostTypeDisplayNames(ct, this.translation));
+    
+            this.allFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypesTranslated, estimate.wbsTypes.getAll());
+
+            this.viewStatePreMep.viewRecFieldInfos = this.allFields;
+        
+            this.viewStatePreMep.insertColumnManager.displayCategories = this.getFieldDisplayCategories();
+      
+            let keyWbsType = estimate.wbsTypes.firstOrDefault(wt => wt.isKeyType) as WbsType;
+            this.viewInfoLoader.defaultTwineViews = new DefaultTwineViews(this.translation, this.allFields, estimate.costTypes.getAll(), keyWbsType);
         }
     }
 
@@ -240,13 +246,13 @@ export class Transition {
         this.estimatePartAdded();
     }
 
-    getWbsTypes(): WbsType[] {
+    getWbsTypes(estimate: Estimate): WbsType[] {
         let wbsTypes: WbsType[] = [];
 
         if (this.wbsTypeDtos) {
             try {
                 this.wbsTypeDtos.forEach(wbsTypeDto => {
-                    let wbsType = new WbsType(this.estimate.id, wbsTypeDto.id, wbsTypeDto.name, wbsTypeDto.code, 0, wbsTypeDto.parentWorkBreakDownTypeId);
+                    let wbsType = new WbsType(estimate.id, wbsTypeDto.id, wbsTypeDto.name, wbsTypeDto.code, 0, wbsTypeDto.parentWorkBreakDownTypeId);
                     wbsType.defaultObjectKeys().forEach(key => {
                         if (wbsType[key] == undefined && wbsTypeDto[key] != undefined)
                             wbsType[key] = wbsTypeDto[key];
@@ -275,13 +281,13 @@ export class Transition {
         this.estimatePartAdded();
     }
 
-    getWbsItems(): WbsItem[] {
+    getWbsItems(estimate: Estimate): WbsItem[] {
         let wbsItems: WbsItem[] = [];
 
         if (this.wbsItemDtos) {
             try {
                 this.wbsItemDtos.forEach(wi => {
-                    let wbsItem = new WbsItem(this.estimate.id, wi.id, wi.name, wi.workBreakDownTypeId, wi.parentWorkBreakDownId);
+                    let wbsItem = new WbsItem(estimate.id, wi.id, wi.name, wi.workBreakDownTypeId, wi.parentWorkBreakDownId);
                     wbsItem.defaultObjectKeys().forEach(key => {
                         if (wbsItem[key] == undefined && wi[key] != undefined)
                             wbsItem[key] = wi[key];
@@ -304,13 +310,13 @@ export class Transition {
         this.estimatePartAdded();
     }
 
-    getCostTypes(): CostType[] {
+    getCostTypes(estimate: Estimate): CostType[] {
 
         let costTypes: CostType[] = [];
         if (this.costTypeDtos)
             try {
                 this.costTypeDtos.forEach(ct => {
-                    let costType = new CostType(this.estimate.id, ct.id, ct.name, ct.code);
+                    let costType = new CostType(estimate.id, ct.id, ct.name, ct.code);
                     costType.fromDto(ct);
                     costTypes.push(costType);
 
