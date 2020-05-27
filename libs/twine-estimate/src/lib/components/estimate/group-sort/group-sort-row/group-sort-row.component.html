@@ -30,12 +30,13 @@
         <div class="row  align-items-center justify-content-between" [ngClass]="{'disabled':isEditable}">
           <div class="col-5">
             <div class="row align-items-center">
-              <div class="col-auto mr-3 focus-button cursor-pointer" id="sortAscending" tabindex="0" click-on-enter-or-space (click)="toggleSorting()"
+              <div class="col-auto mr-3 focus-button cursor-pointer" id="sortAscending" tabindex="0"
+                click-on-enter-or-space (click)="toggleSortDirection()"
                 [ngClass]="{'sort-selected':!sortRowInfo.descending}">
                 <i class="ticons ticons-sort_ascending sort-icon"></i>
               </div>
-              <div class="col-auto focus-button cursor-pointer" id="sortDescending" tabindex="0" click-on-enter-or-space (click)="toggleSorting()"
-                [ngClass]="{'sort-selected':sortRowInfo.descending}">
+              <div class="col-auto focus-button cursor-pointer" id="sortDescending" tabindex="0" click-on-enter-or-space
+                (click)="toggleSortDirection()" [ngClass]="{'sort-selected':sortRowInfo.descending}">
                 <i class="ticons ticons-sort_decending sort-icon"></i>
               </div>
             </div>

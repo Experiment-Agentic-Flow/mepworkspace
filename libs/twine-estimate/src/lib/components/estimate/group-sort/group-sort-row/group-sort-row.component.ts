@@ -106,7 +106,7 @@ export class GroupSortRowComponent implements OnInit {
         this.sortRowInfo.isCreateSave = true;
         this.sortRowInfo.isRowSelected = true;
         this.sortRowInfo.id = Guid.create().toString()
-        let selectedFieldData: any;
+        let selectedFieldData: FieldInfo;
         if (selectedField.key.indexOf('@') > -1) {
           let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
           selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
@@ -187,13 +187,14 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  toggleSorting() {
+  toggleSortDirection() {
     this.sortRowInfo.descending = !this.sortRowInfo.descending;
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
     this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 
-  constructGroupSortInfo(selectedFieldData: any) {
+  //the Sort and Grouping information in the form of ViewSortInfo is constructed in the below function, which will be passed to grid. 
+  constructGroupSortInfo(selectedFieldData: FieldInfo) {
     let grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
     if (selectedFieldData.fieldName.indexOf("wbsItemsByCode.") > -1) {
       let fieldName = selectedFieldData.fieldName.split(".", 2).join(".");
