@@ -47,7 +47,7 @@ exports.config = {
         // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
         // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
         // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts',
-        
+
         /***************************** Cost Library Creation Wizard *****************************/
 
         // './src/**/specs/spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
@@ -72,7 +72,7 @@ exports.config = {
         // './src/**/specs/spec20-cl-cl-wizard-create-button-validations-test.e2e-spec.ts',
 
         /***************************** Cost Library Cards *****************************/
-        
+
         // './src/**/specs/spec1-cost-library-cards-all-delete-validation-test.e2e-spec.ts',
         // './src/**/specs/spec2-cost-library-cards-add-cl-button-validations-test.e2e-spec.ts',
         // "./src/**/specs/spec3-verify-the-order-of-cl-cards-test.e2e-spec.ts",
@@ -82,7 +82,7 @@ exports.config = {
         // "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts",
 
         /***************************** System Level Tables *****************************/
-        
+
         // './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
         // './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
         // './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
@@ -112,7 +112,7 @@ exports.config = {
         // './src/**/spec8-estimate-delete-undo-validations-test.e2e-spec.ts',
 
         /***************************** CL Item Row *****************************/
-        
+
         // './src/**/specs/itemRow/spec1-add-item-button-test.e2e-spec.ts',
         // './src/**/specs/itemRow/spec2-blank-item-code-test.e2e-spec.ts',
         // './src/**/specs/itemRow/spec3-add-new-item-test.e2e-spec.ts',
@@ -160,6 +160,76 @@ exports.config = {
         // './src/**/specs/settingsPanel/spec16-settings-panel-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
         // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
 
+        /***************************** CL Settings Panel Row *****************************/
+        // './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec3-cl-name-settings-panel-max-length-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec4-cl-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec5-duplicate-cl-name-settings-panel-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec6-edit-cl-name-settings-panel-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec7-settings-panel-toggle-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec8-cost-center-modal-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec9-cost-center-modal-ok-buttons-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec10-cost-center-remove-modal-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec11-cost-center-remove-modal-remove-button-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec12-wbs-remove-modal-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec13-wbs-remove-modal-remove-button-validation-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec14-unable-to-disable-multi-dimensional-pricing-modal-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec15-settings-panel-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec16-settings-panel-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
+        // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
+
+        /***************************** CL Cost Tab / Cost center chips *****************************/
+        // './src/**/specs/costTypeTab/spec1-cost-center-container-default-state-validation-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec2-add-cost-center-button-validation-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec3-add-new-cost-center-from-cost-center-container-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec4-cost-center-filter-validation-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec5-cost-center-chip-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec6-cost-center-field-allowed-characters-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec7-duplicate-cost-center-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec8-verify-the-order-of-cost-categories-in-costs-tab-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec9-chip-container-expand-collapse-validations-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec10-labor-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec11-equipment-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec12-material-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec13-subcontractor-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec14-others-cost-text-input-fields-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec15-grand-unit-cost-calculation-without-cost-centers-test.e2e-spec.ts',
+        './src/**/specs/costTypeTab/spec16-grand-unit-cost-calculation-at-cost-center-level-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec17-removing-cost-center-which-is-turned-on-and-its-impact-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec18-removing-cost-center-which-is-turned-off-and-its-impact-test.e2e-spec.ts'
+
+        /***************************** Estimate Creation Wizard *****************************/
+
+        // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
+        // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
+        // './src/**/spec3-blank-estimate-name-test.e2e-spec.ts',
+        // './src/**/spec4-estimate-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec5-estimate-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec6-duplicate-estimate-name-validations-test.e2e-spec.ts',
+        // "./src/**/spec7-blank-project-size-test.e2e-spec.ts",
+        // "./src/**/spec8-estimate-project-size-min&max-length-test.e2e-spec.ts",
+        // "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
+        // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts"
+        // './src/**/spec8-estimate-delete-undo-validations-test.e2e-spec.ts',
+        // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/spec6-estimate-delete-cofirmation-modal-test.e2e-spec.ts',
+        // './src/**/specs/spec1-add-item-button-test.e2e-spec.ts',
+        // './src/**/specs/spec2-blank-item-code-test.e2e-spec.ts',
+        // './src/**/specs/spec3-add-new-item-test.e2e-spec.ts',
+        // './src/**/specs/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec10-item-units-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec12-item-more-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec13-item-delete-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec14-item-undo-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
+
         /***************************** Add Item To Estimate Dialog *****************************/
         // './src/**/specs/addEstimateItemDialog/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec2-cl-and-wbs-selection-and-its-impact-in-the-left-pane-test.e2e-spec.ts',
@@ -191,8 +261,8 @@ exports.config = {
 
         /***************************** Views *****************************/
 
-        './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
-        './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
+        // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
+        // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/

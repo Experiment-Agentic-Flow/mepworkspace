@@ -27,19 +27,40 @@
     ]
   },
   "buttonText": {
-    "addItem": "ADD ITEM"
+    "addItem": "ADD ITEM",
+    "addCostCenter": "+ Add Cost Center"
+  },
+  "expectedText": {
+    "trimmedText": "Twine Est",
+    "costcenters": "COST CENTERS:"
   },
   "errorString": {
-    "duplicateItemCode": "Duplicate Item Codes are not permitted"
+    "duplicateItemCode": "Duplicate Item Codes are not permitted",
+    "duplicateCostCenter": "Duplicate Cost Center names not permitted",
+    "maxLength30char": "Name cannot be more than 30 characters long"
   },
   "inputText": {
     "wbsTextInputValidSearchTerm": "FORMAT",
-    "wbsSingleCharSearchTerm": "U", 
+    "wbsSingleCharSearchTerm": "U",
     "unitsValidInput": "sq",
-    "unitsInValidInput": "HHH"
+    "unitsInValidInput": "HHH",
+    "costCenter1": "east",
+    "costCenter2": "west",
+    "costCenter3": "California",
+    "input30Characters": "abcdefghijklmnopqrstuvwxyzabcd",
+    "input40Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmn"
   },
   "wbsTypeDropdown": {
     "reset": "(Unassigned)"
+  },
+  "costTypeTab": {
+    "noCostCenterAssignedDesc1": "No Cost Fields",
+    "noCostCenterAssignedDesc2": "Try enabling a cost center filter to view information.",
+    "laborCostComponents" : ["Productivity","Productivity Unit","Crew","Rate","Unit Cost"],
+    "materialCostComponents" : ["Price","Price Link","Conversion","Unit","Waste","Unit Cost"],
+    "subcontractorCostComponents" : ["Productivity","Productivity Unit","Unit Cost"],
+    "equipmentCostComponents" : ["Productivity","Productivity Unit","Fleet","Rate","Unit Cost"],
+    "othersCostComponents" : ["Unit Cost"]
   },
   "settingsPanel": {
     "costLibrarySharingToggleOnline": "Online",
