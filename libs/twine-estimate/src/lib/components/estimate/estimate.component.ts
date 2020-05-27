@@ -61,6 +61,7 @@ import { ViewRec } from "./spreadsheet/view/ViewRec";
   styleUrls: ['./estimate.component.css']
 })
 export class EstimateComponent implements OnInit, OnDestroy {
+
   public estimate: Estimate;
   private unsubscribe = new Subject<void>();
   public transition: Transition;
