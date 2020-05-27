@@ -69,7 +69,7 @@ describe('TestGridComponent', () => {
     for (let i = 0; i < reals.length; i++) {
       expect(component.flexGrid.rows[i].isReadOnly).toBeFalsy();
     }
-    for (let i = reals.length; i < component.wrapper.numberOfDummyRows; i++) {
+    for (let i = reals.length; i < component.wrapper.numberOfPaddingRows; i++) {
       expect(component.flexGrid.rows[i].isReadOnly).toBeTruthy();
     }
 
