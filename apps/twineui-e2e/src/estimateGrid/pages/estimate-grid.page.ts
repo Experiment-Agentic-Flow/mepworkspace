@@ -103,14 +103,11 @@ export class EstimateGridPage {
   materialUnitCostCells = element.all(by.id("cellcostItemsByCode.Material.unitCost"));
   equipmentUnitCostCells = element.all(by.id("cellcostItemsByCode.Equipment.unitCost"));
   // laborUnitCostCells = element.all(by.css("div[id='cellcostItemsByCode.Labor.unitCost'] div"));
-  manageGroupSortIcon = element.all(by.css("i[class='col-auto ticons ticons-add_circle']"));
-  addGroupSortIcon = element(by.id("add-circle-icon"));
-  manageGroupSortText = element(by.id("group-sort-button"));
-  addGroupSortText = element.all(by.css("span[class='col-auto']"));
+  manageGroupSortButton = element(by.id("add-sort-button"));
+  addGroupSortButton = element(by.id("addNewSortButton"));
   manageGroupSortPanel = element(by.id("sidePanel"));
-  closeButton = element(by.id("closeButton"));
-  manageGroupSortPanelHeader = element(by.css("div[class='col panel-title']"));
-  sortDropDown = element(by.id("[object Object]Button"));
+  closeButtonRightPanel = element(by.id("closeButton"));
+  newSortRowRightPanel = element(by.id("addNewSortRow"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -143,55 +140,27 @@ export class EstimateGridPage {
   };
 
   public async clickManageGroupSort() {
-    await this.manageGroupSortIcon.get(0).click();
+    await this.manageGroupSortButton.click();
   };
 
   public async clickAddGroupSort() {
-    await this.addGroupSortIcon.click();
+    await this.addGroupSortButton.click();
   };
 
-  public async clickXIconInPanel() {
-    await this.closeButton.click();
-  };
-  
-  public async getManageGroupSortText(): Promise<string> {
-    return await this.manageGroupSortText.getText();
+  public async clickXButtonRightPanel() {
+    await this.closeButtonRightPanel.click();
   };
 
-  public async getAddGroupSortText(): Promise<string> {
-    return await this.addGroupSortText.get(1).getText();
-  };
-
-  public async getManageGroupSortPanelHeaderText(): Promise<string> {
-    return await this.manageGroupSortPanelHeader.getText();
-  }; 
-
-  public async isManageGroupSortIconDisplayed(): Promise<boolean> {
-    return await this.manageGroupSortIcon.get(0).isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
-  };  
-
-  public async isSortDropDownDisplayed(): Promise<boolean> {
-    return await this.sortDropDown.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
-  };
-
-  public async isAddGroupSortIconDisplayed(): Promise<boolean> {
-    return await this.addGroupSortIcon.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
-  };
-
-  public async isGroupSortPanelDisplayed(): Promise<boolean> {
+  public async isManageGroupSortPanelDisplayed(): Promise<boolean> {
     return await this.manageGroupSortPanel.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isNewSortRowDisplayedInRightPanel(): Promise<boolean> {
+    return await this.newSortRowRightPanel.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
