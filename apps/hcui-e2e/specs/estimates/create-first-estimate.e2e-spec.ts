@@ -16,7 +16,7 @@ describe('Create first estimate', () => {
 
   beforeAll(async () => {
     if (!(await _headerPage.IsUserSettingsDisplayed())) {
-      await _navigationHelper.EstimatesPage();
+      await _navigationHelper.Estimates();
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }

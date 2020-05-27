@@ -15,6 +15,7 @@ export class CreateEstimatePage {
   EstimateIdTextbox = element(by.css('[name="estimateid"]'));
   EstimateNameTextbox = element(by.css('[name="name"]'));
   EstimatorNameTextbox = element(by.css('[name="estimatorName"]'));
+  Labels = element.all(by.css('dx-field-item-label-text'));
   LaborUnitsCombobox = element.all(by.css('[name="laborUnits"]'));
   MeasurementUnitsRadioButtons = element.all(by.css('[class="dx-item-content"]'));
   TodayButton = element(by.css('[aria-label="Today"]'));
@@ -25,6 +26,7 @@ export class CreateEstimatePage {
   MetricUnitsRadioButton = element(by.cssContainingText('[class="dx-item-content"]', 'Metric (centimeters, meters)'));
   CreateEstimateButtonOnPopup = element(by.id('btnCreateNewEstimate'));
   DateTimeValue = element(by.css('[class="dx-texteditor-container"]'));
+  Title = element(by.css('.dx-popup-title'));
 
   public async ClickBidDateTimeCalendarIcon(): Promise<any> {
     await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.BidDateTimeCalendarIcon);
@@ -84,7 +86,42 @@ export class CreateEstimatePage {
     await browser.sleep(500);
   }
 
-  public async SelectMeasurementUnitsRadioButton(measurementUnits): Promise<any> {
+  public async GetBidDateAndTimeLabel() {
+    return _eventHandler.GetElementText(this.Labels.get(2));
+  }
+
+  public async GetEstimateIdLabel() {
+    return _eventHandler.GetElementText(this.Labels.get(1));
+  }
+
+  public async GetEstimateNameLabel() {
+    return _eventHandler.GetElementText(this.Labels.get(0));
+  }
+
+  public async GetLaborUnitsLabel() {
+    return _eventHandler.GetElementText(this.Labels.get(3));
+  }
+
+  public async GetMeasurementUnitsLabel() {
+    return _eventHandler.GetElementText(this.Labels.get(4));
+  }
+
+  public async GetTitleText() {
+    return _eventHandler.GetElementText(this.Title);
+  }
+
+  public async IsCreateEstimateTitleDisplayed() {
+    return await this.Title.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+
+public async SelectMeasurementUnitsRadioButton(measurementUnits): Promise<any> {
     await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.MeasurementUnitsRadioButtons);
 
     let index = 0;
