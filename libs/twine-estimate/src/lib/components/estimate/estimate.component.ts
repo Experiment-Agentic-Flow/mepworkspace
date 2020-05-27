@@ -52,6 +52,7 @@ import * as $ from 'jquery';
 import { EditingViewSortInfo } from "./group-sort/group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
+import { ViewRec } from "./spreadsheet/view/ViewRec";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -99,11 +100,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter, private translation: TranslocoService,
     private _commandInfo: CommandInfo,
-    private costtypefacade: CosttypesFacade,
-    private readonly estimatesFacade: EstimatesFacade,
+    //private costtypefacade: CosttypesFacade,
+    //private readonly estimatesFacade: EstimatesFacade,
     private readonly estimateItemsFacade: EstimateItemsFacade,
-    private readonly systemWbsFacade: SystemwbsesFacade,
-    private readonly wbsItemsFacade: WbsItemsFacade,
+    //private readonly systemWbsFacade: SystemwbsesFacade,
+    //private readonly wbsItemsFacade: WbsItemsFacade,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
@@ -145,6 +146,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   get selectionMode(): SelectionMode {
     return SelectionMode.MultiRange;
+  }
+
+  get keyActionTab(): KeyAction {
+    return KeyAction.MoveAcross;
   }
 
   initialize() {
@@ -625,6 +630,24 @@ export class EstimateComponent implements OnInit, OnDestroy {
     */
   }
 
+  public columnHeaderBackgroundColor(columnIndex: number): string {
+    let c1 = Math.min(this.flexGrid.selection.col, this.flexGrid.selection.col2);
+    let c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
+    if (columnIndex >= c1 && columnIndex <= c2)
+      return "#DDDDDD";
+    
+    return "#EEEEEE";
+  }
+
+  public rowHeaderBackgroundColor(rowIndex: number): string {
+    let r1 = Math.min(this.flexGrid.selection.row, this.flexGrid.selection.row2);
+    let r2 = Math.max(this.flexGrid.selection.row, this.flexGrid.selection.row2);
+    if (rowIndex >= r1 && rowIndex <= r2)
+      return "#DDDDDD";
+
+    return "#EEEEEE";
+  }
+
   public columnIsLastVisible(columnIndex: number) {
     //find the last visible column
     let lastVisible = 0;
@@ -790,6 +813,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.flexGrid.startEditing();
         }
         break;
+      case "Delete":
+        this.deleteCells();
+        break;
     }
   }
 
@@ -876,10 +902,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // don't operate on cells for now
-    if (this.flexGrid.selection.col == this.flexGrid.selection.col2 && this.flexGrid.selection.row == this.flexGrid.selection.row2) {
+    // make sure only rows are selected
+    let allSelectionsAreRows = true;
+    this.flexGrid.selectedRanges.forEach(range => {
+      console.log("Range: ", range);
+      if (range.leftCol != 0 || range.rightCol != this.flexGrid.columns.length - 1) {
+        allSelectionsAreRows = false;
+      }
+    });
+    if (!allSelectionsAreRows)
       return;
-    }
 
     // With MultiRange selection mode, some rows may be selected whole (by clicking their row headers) while others may be partial.
     // Deleting partial ones may be trated as deleting their cells to be implemented in future.
@@ -895,6 +927,57 @@ export class EstimateComponent implements OnInit, OnDestroy {
       // Call this after above or refreshing grid upon deleting all rows may leave some there
       this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
     }
+  }
+
+  deleteCells() {
+    if (!this.flexGrid) {
+      return;
+    }
+
+    // make sure no rows are selected
+    let rowIsSelected = false;
+    this.flexGrid.selectedRanges.forEach(range => {
+      console.log("DeleteCells: " + this.flexGrid.columns.length, range)
+      if (range.leftCol == 0 && range.rightCol == this.flexGrid.columns.length - 1) {
+        rowIsSelected = true;
+      }
+    });
+    if (rowIsSelected)
+      return;
+
+    this.flexGrid.selectedRanges.forEach(range => {
+      let c1 = Math.min(range.col, range.col2);
+      let c2 = Math.max(range.col, range.col2);
+      let r1 = Math.min(range.row, range.row2);
+      let r2 = Math.max(range.row, range.row2);
+      let r: number;
+      let c: number;
+
+      for (r = r1; r <= r2; r++) {
+        for (c = c1; c <= c2; c++) {
+          const column = this.viewStatePreMep.columns[c];
+          if (column.hidden)
+            continue;
+
+          let dataType = column.dataType;
+          let value: any;
+
+          if (dataType == DataType.String)
+            value = "";
+          else if (dataType == DataType.Number)
+            value = 0;
+          else if (dataType == DataType.Boolean)
+            value = false;
+          else
+            value = undefined, false, true;
+
+          //console.log(r, c, value);
+          
+          const viewRec = this.flexGrid.rows[r].dataItem as ViewRec;
+          let cancel = this.viewStatePreMep.viewStateCellEdit.cellEditEnded(value, viewRec, column);
+        }
+      }
+    });
   }
 
   /* May not need these two

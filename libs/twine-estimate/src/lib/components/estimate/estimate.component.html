@@ -69,11 +69,14 @@
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <!-- <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
           (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="true"> -->
+          [autoRowHeights]="true"> 
+          [allowDragging]="false" 
+        -->
 
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="false" [selectionMode]="selectionMode" (keyup)="onKeyUpGrid($event)"
-          (keydown)="onKeyDownGrid($event)" [keyActionTab]="2">
+          [autoRowHeights]="false" [selectionMode]="selectionMode" 
+          [keyActionTab]="keyActionTab" [allowSorting]="false" 
+          (keyup)="onKeyUpGrid($event)" (keydown)="onKeyDownGrid($event)" >
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
@@ -83,7 +86,8 @@
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
               <div class="row align-items-center" [id]="'header' + column.fieldName"
                 (mouseenter)="onMouseEnterColumnHeader(column.fieldName)"
-                (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)">
+                (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)"
+                [style.backgroundColor]="columnHeaderBackgroundColor(i)">
                 <div *ngIf="!column.hidden && columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
                   (click)="unhideColumnLeft(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
                   style="background-color: #0085c7; width: 8px; cursor: pointer;">
@@ -170,7 +174,9 @@
           <!-- Grid row headers -->
           <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell"
             let-isGroupRow="cell.row.level != null">
-            <div style.width="40px" (click)="toggleCollapseExpand(cell.row)" style="font-weight: bold">
+            <div (click)="toggleCollapseExpand(cell.row)" 
+              style="padding-top:9px; padding-bottom:30px"
+              [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)">
               {{getRowHeaderText(cell.row)}}</div>
           </ng-template>
 
