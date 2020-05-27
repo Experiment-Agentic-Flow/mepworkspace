@@ -46,7 +46,7 @@ describe('GroupSortPanelComponent', () => {
     expect(component.allSortInfo.length).toBe(1);
   });
 
-  it('should check add unit 2', () => {
+  it('should check add sort row 2', () => {
     component.selectedView = "Takeoff View"
     let sortInfo = new EditingViewSortInfo();
     sortInfo.id = "2";
@@ -67,7 +67,7 @@ describe('GroupSortPanelComponent', () => {
     fromViewSortInfo.and.returnValue(sortInfo);
     component.addNewSortRow();
     expect(component.allSortInfo.length).toBe(1);
-  })
+  });
 
   it('should check add sort- mock editing sort row to check scrollIntoView', () => {
     let sortInfo = new EditingViewSortInfo();
@@ -75,11 +75,11 @@ describe('GroupSortPanelComponent', () => {
     let newSort = sortInfo;
     newSort.id = undefined;
     newSort.divSortGroupRow = document.createElement('div');
-    let fromUnitVM = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
-    fromUnitVM.and.returnValue(newSort)
+    let fromSortVM = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
+    fromSortVM.and.returnValue(newSort)
     component.addNewSortRow();
     expect(component.allSortInfo.length).toBe(1);
-  })
+  });
 
   it('should update new sort row', () => {
     component.selectedView = "Takeoff View"
@@ -98,5 +98,5 @@ describe('GroupSortPanelComponent', () => {
     component.updateNewSortRow(sortData);
     expect(component.allSortInfo.length).toBe(1);
     expect(component.allSortInfo[0].viewSortInfo.fieldDisplayName).not.toEqual(sortData.viewSortInfo.fieldDisplayName);
-  })
+  });
 });
