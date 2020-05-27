@@ -33,7 +33,6 @@ export class LaborComponent implements OnInit, OnDestroy {
   isLaborLanded:boolean;
   showDirectLaborTotal: boolean;
   alive = true;
-  paramObj = {};
 
   constructor(private closeoutFacade: CloseoutFacade,  private route: ActivatedRoute) {
   }
@@ -57,11 +56,9 @@ export class LaborComponent implements OnInit, OnDestroy {
 
     // Grab query parameters (https://alligator.io/angular/query-parameters/)
     if(this.route.queryParamMap){
-      this.route.queryParamMap.subscribe(params => {
-        this.paramObj = {...params.keys, ...params};
-
-        if(this.paramObj["params"] && this.paramObj["params"]["laborSection"]) {
-          switch (this.paramObj["params"]["laborSection"]) {
+      this.route.queryParamMap.subscribe(paramMap => {
+        if(paramMap["params"] && paramMap["params"]["laborSection"]) {
+          switch (paramMap["params"]["laborSection"]) {
             case "DirectLabor":
               this.setVisibility('mep-crewrate');
               break;
