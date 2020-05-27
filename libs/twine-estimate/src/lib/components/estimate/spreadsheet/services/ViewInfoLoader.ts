@@ -79,7 +79,7 @@ export class ViewInfoLoader {
     }
 
     getViewInfoList(): ViewInfo[] {
-
+        
         // TODO: this is all temp code
 
         let list: ViewInfo[] = [];
@@ -94,6 +94,9 @@ export class ViewInfoLoader {
 
         //  and then user's
         this._userDefinedViews.forEach(vi => list.push(vi));
+        // Hm, there's an inconsistency here:
+        // 1. If user changes a TWINE view and switches estimate, then the change will be lost (w/o prompting user to save as)
+        // 2. But for user view, the changes STAYS (even after switching back from CL)
 
         return list;
     }        
