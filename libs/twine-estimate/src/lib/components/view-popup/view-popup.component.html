@@ -34,7 +34,7 @@
 
   <div *ngIf="operation !== 'delete'" style="width: 384px; height: 87px; padding-top: 30px">
     <input-label [label]="t('viewType')" inputId="{{id}}-combo-label" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
-    <bs-combo-box id="{{id}}-combo" [itemsSource]="types" [selectedValue]="'User'" [disabled]="true"
+    <bs-combo-box id="{{id}}-combo" [itemFontIcon]="true" [items]="types" [selectedValue]="'User'" [disabled]="true"
       [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%">      
     </bs-combo-box>
   </div>

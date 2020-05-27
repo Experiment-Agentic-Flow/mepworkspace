@@ -124,7 +124,7 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleSubItems[3].key).toBe(MoreKeys.Delete);
 
     component.edited = true;
-    expect(component.visibleSubItems.length).toBe(6);
+    expect(component.visibleSubItems.length).toBe(5);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Save);
     expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.SaveAs);
   });

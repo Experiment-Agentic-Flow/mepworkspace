@@ -6,7 +6,7 @@ import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 
 import { SearchComponent } from '../../../../../twine-libraries/src/lib/common/search/search.component';
-import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
+import { BsBaseItem, BaseDropdown, DropdownItem } from '@hcworkspace/twine-libraries';
 import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
 import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 
@@ -292,7 +292,7 @@ export class ViewManagerComponent extends BaseDropdown {
       // TODO: In future, logic to show sub-items based on user's role, estimate's project and project permissions
       this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
-      this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+      this.findsubMenu(ViewInfoKeys.Rename).visible = !this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
     }
   }
