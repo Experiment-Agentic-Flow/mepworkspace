@@ -9,7 +9,7 @@ export class SpreadsheetClipboard {
     this.rowItemIds.clear();
     
     SpreadsheetClipboard.getRowsFromSelectedRanges(selectedRanges, gridRows, numCols).forEach((row: ViewRow) => {
-      if (ViewRow.isRealRow(row)) {
+      if (! ViewRow.isDummyRow(row)) {
         this.rowItemIds.push(row.dataItem['id']);
       }
     });
@@ -23,7 +23,7 @@ export class SpreadsheetClipboard {
     if (Object.keys(this.itemsToDelete).length == 0) {
       // Remember rows
       SpreadsheetClipboard.getRowsFromSelectedRanges(selectedRanges, gridRows, numCols).forEach((row: ViewRow) => {
-        if (ViewRow.isRealRow(row)) {
+        if (!ViewRow.isDummyRow(row)) {
           this.itemsToDelete[row.index] = [row.dataItem['id'], false];
         }
       });

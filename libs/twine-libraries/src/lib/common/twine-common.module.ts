@@ -15,6 +15,7 @@ import { AutoCompleteComponent } from './AutoCompleteComponent';
 import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsComboBoxComponent } from './BsComboBoxComponent';
+import { BsHierarchicalComboBoxComponent } from './BsHierarchicalComboBoxComponent';
 import { BsCheckBoxComboBoxComponent } from './BsCheckBoxComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
@@ -60,6 +61,7 @@ import { SpinnerComponent } from './spinner/spinner.component';
 import { BsComponentModalComponent } from './modals/bs-component-modal.component';
 import { CreationWizardComponent } from './creation-wizard/creation-wizard.component';
 import { NonDeletedPipe } from './pipes/pipe';
+import { SearchComponent } from './search/search.component';
 
 @NgModule({
   imports: [
@@ -81,6 +83,7 @@ import { NonDeletedPipe } from './pipes/pipe';
     BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
+    BsHierarchicalComboBoxComponent,
     AutoCompleteComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
@@ -125,7 +128,8 @@ import { NonDeletedPipe } from './pipes/pipe';
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    NonDeletedPipe
+    NonDeletedPipe,
+    SearchComponent
    ],
   exports: [
     ChipLiteModule,
@@ -138,6 +142,7 @@ import { NonDeletedPipe } from './pipes/pipe';
     BreadcrumbComponent,
     AutoCompleteComponent,
     BsComboBoxComponent,
+    BsHierarchicalComboBoxComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
     BsSimpleModalComponent,
@@ -181,7 +186,8 @@ import { NonDeletedPipe } from './pipes/pipe';
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    NonDeletedPipe
+    NonDeletedPipe,
+    SearchComponent
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [

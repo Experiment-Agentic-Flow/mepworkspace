@@ -25,8 +25,8 @@
           [allowEditing]="true" [cssClass]="'editable-cell'" width="200"
           [editorOptions]="{ placeholder: t('rentalEquipmentTab.descriptionPlaceholder') }">
 
-          <dxi-validation-rule 
-            type="required" 
+          <dxi-validation-rule
+            type="required"
             message="{{ t('rentalEquipmentTab.descriptionRequired') }}">
           </dxi-validation-rule>
         </dxi-column>
@@ -98,8 +98,8 @@
           [cssClass]="'editable-cell'"
           editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
           <div *dxTemplate="let data of 'commandTemplate'">
-            <span (click)="deleteEquipmentItem(data)" 
-              title="{{ t('rentalEquipmentTab.deleteEquipment') }}" 
+            <span (click)="deleteEquipmentItem(data)"
+              title="{{ t('rentalEquipmentTab.deleteEquipment') }}"
               class="btn deleteEquipmentItemIcon">
               <i class="ticons ticons-trash_outline" id="deleteEquipmentImage"></i>
             </span>
@@ -138,12 +138,12 @@
       </div>
 
       <!-- Cell Templates-->
-     
+
      <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>
-      
+
       <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         <div style="font-weight: bold;">
@@ -163,14 +163,14 @@
   <div class="closeout-footer-equipcost">
     <div class="closeout-footer-title"> {{ t('equipmentInitialCost') }}</div>
     <div class="closeout-footer-value">
-      {{ (currencySymbol$ | async) }}{{(equipment$ | async)?.equipmentInitialCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      {{(equipment$ | async)?.equipmentInitialCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
     </div>
   </div>
 
   <div class="closeout-footer-totalcost">
     <div class="closeout-footer-title">{{ t('totalEquipmentCost') }}</div>
     <div class="closeout-footer-value">
-      {{ (currencySymbol$ | async) }}{{(equipment$ | async)?.equipmentTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      {{(equipment$ | async)?.equipmentTotalCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
     </div>
   </div>
 </div>
