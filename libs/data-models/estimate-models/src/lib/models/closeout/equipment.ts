@@ -9,10 +9,10 @@ export interface EquipmentPayloadModel {
 }
 
 export enum RateType {
-  Hourly = "Hourly",
-  Daily = "Daily",
-  Weekly = "Weekly",
-  Monthly = "Monthly",
+  Hours = "closeout.rentalEquipmentTab.rateTypeList.hours",
+  Days = "closeout.rentalEquipmentTab.rateTypeList.days",
+  Weeks = "closeout.rentalEquipmentTab.rateTypeList.weeks",
+  Months = "closeout.rentalEquipmentTab.rateTypeList.months",
 }
 
 export interface EquipmentViewModel {

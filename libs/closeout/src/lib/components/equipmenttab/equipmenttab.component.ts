@@ -40,7 +40,8 @@ export class EquipmenttabComponent implements OnInit {
   }
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
-  rateTypesData: string[] = [...Object.values(RateType)];
+  rateTypesData: string[] = [...this.translocoService.translate(Object.values(RateType))];
+  // rateTypesData: string[] = [...Object.values(RateType)];
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   rentalEquipmentColumnWidths = {
     en: { initialTotal: 100, tax: 60, overhead: 100, markup: 85, total: 100 },
@@ -50,7 +51,7 @@ export class EquipmenttabComponent implements OnInit {
   currentColumnWidths;
 
   constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade,
-    private gridService: GridRowManagerService<EquipmentViewModel>) {
+    private gridService: GridRowManagerService<EquipmentViewModel>, private translocoService: TranslocoService) {
 
     // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapshot of state without updating from the server.
@@ -98,7 +99,7 @@ export class EquipmenttabComponent implements OnInit {
       equipment: null,
       quantity: 0,
       rentalLength: 0,
-      rateType: RateType.Hourly,
+      rateType: this.translocoService.translate(RateType.Days),
       rentalRate: 0,
       initialTotal: 0,
       tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
