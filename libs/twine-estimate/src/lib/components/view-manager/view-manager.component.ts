@@ -5,9 +5,8 @@ import * as $ from 'jquery';
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 
-import { SearchComponent } from '../../../../../twine-libraries/src/lib/common/search/search.component';
-import { BsBaseItem, BaseDropdown, DropdownItem } from '@hcworkspace/twine-libraries';
-import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
+import { BsBaseItem, BaseDropdown, DropdownItem, SearchComponent } from '@hcworkspace/twine-libraries';
+import { MoreKeys } from '@hcworkspace/twine-libraries';
 import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 
 @Component({

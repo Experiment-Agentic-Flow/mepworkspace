@@ -10,8 +10,7 @@ import { Key } from '@grapecity/wijmo';
 
 import { ViewInfo, ViewInfoType, ViewInfoKeys , ViewOperationData} from "../estimate/spreadsheet/view/ViewInfo";
 import { ViewManagerComponent } from './view-manager.component';
-import { MoreKeys } from '@hcworkspace/twine-libraries';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { MoreKeys, TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;

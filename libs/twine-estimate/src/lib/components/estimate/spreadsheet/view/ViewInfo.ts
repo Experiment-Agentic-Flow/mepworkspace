@@ -849,13 +849,13 @@ export class ViewInfo {
         return vi;
     }
 
-    static clone(view: ViewInfo, name: string): ViewInfo {
+    static clone(view: ViewInfo, values: object): ViewInfo {
         let clone = ViewInfo.cloneView(view);
         clone.id = Guid.create().toString();
         // Apply values
-        clone.name = name;
-        // TODO: For other types
-        clone.type = ViewInfoType.User;
+        Object.keys(values).forEach(key => {
+            if (clone.hasOwnProperty(key)) clone[key] = values[key];
+        });
         return clone;
     }
 
