@@ -1,9 +1,8 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Key } from '@grapecity/wijmo';
-import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
+import { TextInputLogic, TextInputValidator, MoreKeys, DropdownItem } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
-import { DropdownItem } from '@hcworkspace/twine-libraries';
 
 @Component({
   selector: 'view-popup',
@@ -128,7 +127,8 @@ export class ViewPopupComponent {
         // TODO: View type
         break;
       case MoreKeys.Duplicate:
-        vpd.clone = ViewInfo.clone(this.view, this.name.value);
+        // TODO: For other types
+        vpd.clone = ViewInfo.clone(this.view, {name: this.name.value, type: ViewInfoType.User});
         // Add it to the list
         this.views.push(vpd.clone);
         break;
@@ -144,7 +144,7 @@ export class ViewPopupComponent {
 
         if (!this.yesReplace) {
           // Clone and add
-          vpd.clone = ViewInfo.clone(this.view, this.name.value);
+          vpd.clone = ViewInfo.clone(this.view, {name: this.name.value, type: ViewInfoType.User});
           this.views.push(vpd.clone);
         } else {
           // Find and copy
@@ -187,22 +187,20 @@ export class ViewPopupComponent {
 
     this.name.value = this.name.value.trim();
 
-    if (this.views) {
-      const ln = this.name.value.toLocaleLowerCase();
-      // For now, view names are unique within each type
-      const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
-      const found = uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
+    const ln = this.name.value.toLocaleLowerCase();
+    // For now, view names are unique within each type
+    const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
+    const found = uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
 
-      if (found) {
-        if (this.operation !== ViewInfoKeys.SaveAs) {
-          this.name.errorCode = 'viewAlreadyExists';
-        } else {
-          this.name.errorCode = 'viewReplacePrompt';
-          this.name.errorArgs = { name: this.name.value };
-          this.replacingId = found.id;
-        }
-        return false;
+    if (found) {
+      if (this.operation !== ViewInfoKeys.SaveAs) {
+        this.name.errorCode = 'viewAlreadyExists';
+      } else {
+        this.name.errorCode = 'viewReplacePrompt';
+        this.name.errorArgs = { name: this.name.value };
+        this.replacingId = found.id;
       }
+      return false;
     }
 
     return true;
