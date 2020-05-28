@@ -168,7 +168,7 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown {
       let hierarchicalElementList = this.items.filter(x => x.childList != undefined && x.childList.length > 0);
       selectedItem = hierarchicalElementList.find(x => x.childList.indexOf(item) > -1);
 
-      if(selectedItem.childList.find(i=>i.disabled)) return;
+      if(selectedItem.childList.find(i=>i.disabled && i==item)) return;
 
       if (selectedItem) {
         this._selectedItem = selectedItem;
