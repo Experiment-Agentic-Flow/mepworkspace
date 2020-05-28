@@ -24,6 +24,8 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   gridDisabled: boolean;
   alive = true;
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
+  isUkLicense: boolean;
+  isChLicense: boolean;
 
 
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { }
@@ -43,6 +45,14 @@ export class CrewrateComponent implements OnInit, OnDestroy {
       });
 
       this.dataSource.load().done(() => { });
+    });
+
+    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUkLicense => {
+      this.isUkLicense = isUkLicense;
+    });
+
+    this.licenseFacade.isCHLicenseFlag$.pipe(take(1)).subscribe(isChLicense => {
+      this.isChLicense = isChLicense;
     });
   }
 
@@ -120,14 +130,12 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.licenseFacade.isUkLicenseFlag$.pipe(
-      take(1)).
-      subscribe( flag => {
-        if(flag) {
-          this.dataGrid.instance.columnOption("burden", "visible", false);
-          this.dataGrid.instance.columnOption("fringe", "visible", false);
-          this.dataGrid.instance.columnOption("total", "visible", false)
-        }
-      });
+    if(this.isUkLicense) {
+      this.dataGrid.instance.columnOption("burden", "visible", false);
+      this.dataGrid.instance.columnOption("fringe", "visible", false);
+      this.dataGrid.instance.columnOption("total", "visible", false);
+    } else if(this.isChLicense) {
+        this.dataGrid.instance.columnOption("fringe", "visible", false);
+    }
   }
 }

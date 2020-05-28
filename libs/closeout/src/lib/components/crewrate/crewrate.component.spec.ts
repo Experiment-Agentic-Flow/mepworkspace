@@ -43,6 +43,9 @@ describe('CrewrateComponent', () => {
   const licenseFacadeStub = <any> {
     get isUkLicenseFlag$() {
       return of(true);
+    },
+    get isCHLicenseFlag$() {
+      return of(false);
     }
   }
 
@@ -209,6 +212,24 @@ describe('CrewrateComponent', () => {
       fixture.detectChanges();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
+
+    it('should hide "Fringe" column for CH license', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'isCHLicenseFlag$').and.returnValue(of(true));
+
+      fixture = TestBed.createComponent(CrewrateComponent);
+      component = fixture.componentInstance;
+      component.dataGrid = <any> {
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
+      };
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
     });
   });
 
