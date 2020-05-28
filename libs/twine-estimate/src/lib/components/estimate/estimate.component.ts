@@ -431,14 +431,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (value) {
       let view = this.views.firstOrDefault(ev => ev.id == value);
       if (view)
-        this.viewStatePreMep.setViewInfo(view);
+        this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
+
+      if (view.viewType != "User") {
+        //On View changes, the Sort/Group applied should be removed
+        this.viewSortInfo = [];
+        this.chipItems = [];
+      }
     }
 
     this.menuItems = this.getMenuItems();
 
-    //On View changes, the Sort/Group applied should be removed
-    this.viewSortInfo = [];
-    this.chipItems = [];
   }
 
   menuInit(sender: Menu) {
@@ -1125,5 +1128,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onRemoveChip(viewSortInfo: EditingViewSortInfo) {
     this.chipItems.remove(viewSortInfo);
     this.sortChipDelete = viewSortInfo;
+    this.viewSortInfo.remove(viewSortInfo.viewSortInfo)
+    this.updateSortGroupInfo(this.viewSortInfo);
   }
 }
