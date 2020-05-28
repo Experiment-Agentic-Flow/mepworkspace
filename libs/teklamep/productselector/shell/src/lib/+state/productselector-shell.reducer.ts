@@ -81,6 +81,7 @@ export interface FiltersState {
   showCategoriesLoadingScreen: boolean;
   showManufacturersLoadingScreen: boolean;
   showDiametersLoadingScreen: boolean;
+  areFiltersDisabled: boolean;
 }
 
 /**
@@ -99,7 +100,8 @@ export const initialFiltersState: FiltersState = {
 
   showCategoriesLoadingScreen: false,
   showManufacturersLoadingScreen: false,
-  showDiametersLoadingScreen: false
+  showDiametersLoadingScreen: false,
+  areFiltersDisabled: false
 };
 
 /**
@@ -206,6 +208,13 @@ const filtersReducer = createReducer(
       selectedManufacturers: [],
       selectedDiameter: null,
       searchedWord: null
+    })
+  ),
+  on(
+    PSActions.changeFiltersDisabledStatus,
+    (state, { newValue }): FiltersState => ({
+      ...state,
+      areFiltersDisabled: newValue
     })
   )
 );
@@ -331,6 +340,16 @@ export const getManufacturersLoadingScreen = createSelector(
 export const getDiametersLoadingScreen = createSelector(
   getFiltersState,
   (state: FiltersState) => state.showDiametersLoadingScreen
+);
+
+/**
+ * Filters disabled state selector
+ */
+export const getFiltersDisabledStatus = createSelector(
+  getFiltersState,
+  (state: FiltersState) => ({
+    areFiltersDisabled: state.areFiltersDisabled
+  })
 );
 
 // -----------------------------------------PRODUCTS------------------------------------

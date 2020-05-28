@@ -439,13 +439,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
       let view = this.estimateViews.firstOrDefault(ev => ev.viewId == value);
       if (view)
         this.viewStatePreMep.setViewInfoByNameAndType(view.viewName, view.viewType as ViewInfoType);
+
+      if (view.viewType != "User") {
+        //On View changes, the Sort/Group applied should be removed
+        this.viewSortInfo = [];
+        this.chipItems = [];
+      }
     }
 
     this.menuItems = this.getMenuItems();
 
-    //On View changes, the Sort/Group applied should be removed
-    this.viewSortInfo = [];
-    this.chipItems = [];
   }
 
   menuInit(sender: Menu) {

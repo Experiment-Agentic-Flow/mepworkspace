@@ -216,7 +216,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -235,7 +236,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -254,7 +256,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -273,7 +276,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -292,7 +296,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -311,7 +316,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -330,7 +336,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -349,7 +356,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -368,7 +376,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -387,7 +396,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -406,7 +416,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -425,7 +436,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -444,7 +456,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -463,7 +476,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -482,7 +496,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -501,7 +516,8 @@ describe('PSShell reducer', () => {
             searchedWord: null,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -520,7 +536,8 @@ describe('PSShell reducer', () => {
             searchedWord: StateMocks.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -539,7 +556,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -558,7 +576,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: true,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -577,7 +596,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -596,7 +616,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: true,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -615,7 +636,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -634,7 +656,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: true
+            showDiametersLoadingScreen: true,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -653,7 +676,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -672,7 +696,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -691,7 +716,8 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ],
         [
@@ -710,7 +736,48 @@ describe('PSShell reducer', () => {
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,
-            showDiametersLoadingScreen: false
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
+          }
+        ],
+        [
+          // Disable filters
+          PSActions.changeFiltersDisabledStatus({
+            newValue: true
+          }),
+          {
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory: PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers: PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter: PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            showCategoriesLoadingScreen: false,
+            showManufacturersLoadingScreen: false,
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: true
+          }
+        ],
+        [
+          // Enable filters
+          PSActions.changeFiltersDisabledStatus({
+            newValue: false
+          }),
+          {
+            manufacturers: PsShellReducer.initialFiltersState.manufacturers,
+            categories: PsShellReducer.initialFiltersState.categories,
+            diameters: PsShellReducer.initialFiltersState.diameters,
+            suggestions: PsShellReducer.initialFiltersState.suggestions,
+            selectedCategory: PsShellReducer.initialFiltersState.selectedCategory,
+            selectedManufacturers: PsShellReducer.initialFiltersState.selectedManufacturers,
+            selectedDiameter: PsShellReducer.initialFiltersState.selectedDiameter,
+            searchedWord: PsShellReducer.initialFiltersState.searchedWord,
+            showCategoriesLoadingScreen: false,
+            showManufacturersLoadingScreen: false,
+            showDiametersLoadingScreen: false,
+            areFiltersDisabled: false
           }
         ]
       )
