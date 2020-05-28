@@ -13,8 +13,8 @@ import { FieldValueGetter } from '../field/FieldInfo'
 import { Guid } from 'guid-typescript';
 // ViewInfo is like a WInEst Filter
 
-
-
+declare const require: any;
+const cloneDeep = require("lodash.clonedeep");
 
 // something like a WinEst fieldinfo+spreadcol
 export class ViewColumnInfo implements ColumnInfo {
@@ -850,8 +850,7 @@ export class ViewInfo {
     }
 
     static clone(view: ViewInfo, name: string): ViewInfo {
-        let clone = new ViewInfo();
-        Object.assign(clone, view);
+        let clone = ViewInfo.cloneView(view);
         clone.id = Guid.create().toString();
         // Apply values
         clone.name = name;
@@ -865,10 +864,14 @@ export class ViewInfo {
         const oldName = target.name;
         const oldId = target.id;
 
-        Object.assign(target, source);
+        target = ViewInfo.cloneView(source);
 
         // Restore
         target.name = oldName;
         target.id = oldId;
+    }
+
+    static cloneView(view: ViewInfo): ViewInfo {
+        return cloneDeep(view);
     }
 }
