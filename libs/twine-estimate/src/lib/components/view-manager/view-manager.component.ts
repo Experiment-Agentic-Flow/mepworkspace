@@ -33,6 +33,7 @@ export class ViewManagerComponent extends BaseDropdown {
     return this.subMenuItems.filter(i => i.visible);
   }
   @Output() onSubItem = new EventEmitter<string>();
+  @Output() promptSave = new EventEmitter<string>();
 
   get selectedItem() {
     return this._selectedItem;
@@ -200,13 +201,14 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   itemClicked(item: BsBaseItem) {
-    this._selectedItem = item;
-    this.onItem.next(item.key);
-
-    let button = document.getElementById(this.id + 'Button');
-    if (button) {
-      button.focus();
+    if (this.edited) {
+      this.promptSave.emit(item.key);
+    } else {
+      this._selectedItem = item;
+      this.onItem.next(item.key);
     }
+    let elem = document.getElementById(this.id + 'Button');
+    if (elem) elem.focus();
   }
 
   onKeyUpItem(event: KeyboardEvent, item: BsBaseItem) {

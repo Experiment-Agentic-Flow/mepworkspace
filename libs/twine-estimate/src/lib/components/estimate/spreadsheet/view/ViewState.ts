@@ -464,12 +464,12 @@ export class ViewState {
         //    this._viewInfoLoader.updateViewInfo(this._viewInfo);
     }
 
-    restoreView(viewId: string): ViewInfo {
-        let view = this._viewInfoLoader.restoreView(viewId);
-        if (this._viewInfo && this._viewInfo.id === viewId) {
-            this._viewInfo = view;
+    restoreView(view: ViewInfo): ViewInfo {
+        let found = this._viewInfoLoader.restoreView(view);
+        if (this._viewInfo && this._viewInfo.id === view.id) {
+            this._viewInfo = found;
         }
-        return view;
+        return found;
     }
    
     

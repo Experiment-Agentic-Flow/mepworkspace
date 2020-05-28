@@ -130,8 +130,12 @@ export class ViewInfoLoader {
         return viewInfo;
     }
 
-    restoreView(viewId: string): ViewInfo {
-        let found = this._userDefinedViews.mustFind(uv => uv.id === viewId);
+    restoreView(view: ViewInfo): ViewInfo {
+        if (view.type === ViewInfoType.TrimbleSupplied) {
+            return this._defaultTwineViews.getViewByName(view.name);
+        }
+
+        let found = this._userDefinedViews.mustFind(uv => uv.id === view.id);
         // Give them clone, for restoration when needed
         return ViewInfo.cloneView(found);
     }

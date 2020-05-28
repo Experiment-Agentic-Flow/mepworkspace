@@ -408,7 +408,9 @@
         "groupBy": "nl - Group By",
         "ascendingIcon": "nl - Ascending",
         "descendingIcon": "nl - Descending"
-      }
+      },
+      "saveViewTitle": "nl - Confirm Save View",
+      "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?"
     },
     "title": "nl - Estimates",
     "createButton": "nl - + CREATE ESTIMATE",
