@@ -187,20 +187,22 @@ export class ViewPopupComponent {
 
     this.name.value = this.name.value.trim();
 
-    const ln = this.name.value.toLocaleLowerCase();
-    // For now, view names are unique within each type
-    const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
-    const found = uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
+    if (this.views) {
+      const ln = this.name.value.toLocaleLowerCase();
+      // For now, view names are unique within each type
+      const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
+      const found = uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
 
-    if (found) {
-      if (this.operation !== ViewInfoKeys.SaveAs) {
-        this.name.errorCode = 'viewAlreadyExists';
-      } else {
-        this.name.errorCode = 'viewReplacePrompt';
-        this.name.errorArgs = { name: this.name.value };
-        this.replacingId = found.id;
+      if (found) {
+        if (this.operation !== ViewInfoKeys.SaveAs) {
+          this.name.errorCode = 'viewAlreadyExists';
+        } else {
+          this.name.errorCode = 'viewReplacePrompt';
+          this.name.errorArgs = { name: this.name.value };
+          this.replacingId = found.id;
+        }
+        return false;
       }
-      return false;
     }
 
     return true;
