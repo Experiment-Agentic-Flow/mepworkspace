@@ -403,7 +403,9 @@
         "noSortApplied": "No Sort/Group Applied",
         "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
         "placeholderToSelectWbs": "Select a field to sort on...",
-        "groupBy": "Group By"  
+        "groupBy": "Group By",
+        "ascendingIcon": "Ascending",
+        "descendingIcon": "Descending"
       }
     },
     "title": "Estimates",
