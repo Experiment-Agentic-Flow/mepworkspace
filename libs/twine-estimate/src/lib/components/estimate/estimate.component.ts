@@ -496,6 +496,21 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this._viewState.estimateColumns[index].allowSorting = false;//(!this._viewState.estimateColumns[index].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
   }
 
+  clickCell(event: MouseEvent, cell: any) {
+    if (this.flexGrid.selection.isSingleCell && 
+        this.flexGrid.selection.row == cell.row.index &&
+        this.flexGrid.selection.col == cell.col.index) {
+          //console.log("click", cell.row.index, cell.col.index);
+          event.preventDefault();
+          event.stopPropagation();
+        }
+  }
+
+  dblClickCell(event: MouseEvent, cell: any) {
+    //console.log("dblclick", cell.row.index, cell.col.index);
+    this.flexGrid.startEditing();
+  }
+
   _gridWrapper: FlexGridUpdatableWrapper;
 
   showEstimateAddItemPopup() {
@@ -1138,5 +1153,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onRemoveChip(viewSortInfo: EditingViewSortInfo) {
     this.chipItems.remove(viewSortInfo);
     this.sortChipDelete = viewSortInfo;
+    this.viewSortInfo.remove(viewSortInfo.viewSortInfo)
+    this.updateSortGroupInfo(this.viewSortInfo);
   }
 }
