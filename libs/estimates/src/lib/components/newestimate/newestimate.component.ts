@@ -91,7 +91,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
 
-        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense) {
+        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense && !this.isCHLicense) {
           return true;
         }
         return false;
@@ -107,8 +107,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
               this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-            } else {
-              this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+            } else if(this.isCHLicense) {
+                this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
+                this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+              } else {
+                this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
           }
         };
@@ -123,7 +126,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) {
             return false;
           }
-          if (laborUnit === LaborUnits.UKLabour) {
+          if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
             return false;
           }
           return true;
@@ -150,8 +153,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
         this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-      } else {
-        this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+      } else if(this.isCHLicense) {
+          this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
+          this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+        } else {
+          this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       }
     }
 
@@ -222,7 +228,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
 
-    this.setEstimateCurrency();
+    this.setEstimateBasedOnRegion();
 
     if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {
       this.estimateViewModel.mcaaLaborChosen = true;
@@ -289,14 +295,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     })
   }
 
-  setEstimateCurrency() {
+  setEstimateBasedOnRegion() {
     if (this.isUkLicense) {
       this.estimateViewModel.currency = Currency.GBP;
       this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
       this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else if (this.isCHLicense) {
       this.estimateViewModel.currency = Currency.CHF;
-      this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+      this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
       this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else {
       this.estimateViewModel.currency = Currency.USD;

@@ -61,6 +61,7 @@ import { ViewRec } from "./spreadsheet/view/ViewRec";
   styleUrls: ['./estimate.component.css']
 })
 export class EstimateComponent implements OnInit, OnDestroy {
+
   public estimate: Estimate;
   private unsubscribe = new Subject<void>();
   public transition: Transition;
@@ -441,6 +442,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     this.menuItems = this.getMenuItems();
+
+    //On View changes, the Sort/Group applied should be removed
+    this.viewSortInfo = [];
+    this.chipItems = [];
   }
 
   menuInit(sender: Menu) {
@@ -489,6 +494,21 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onContextMenu(index: number) {
     // sorting on columsn is not allowed at the moment while we work on view UI */
     //this._viewState.estimateColumns[index].allowSorting = false;//(!this._viewState.estimateColumns[index].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
+  }
+
+  clickCell(event: MouseEvent, cell: any) {
+    if (this.flexGrid.selection.isSingleCell && 
+        this.flexGrid.selection.row == cell.row.index &&
+        this.flexGrid.selection.col == cell.col.index) {
+          //console.log("click", cell.row.index, cell.col.index);
+          event.preventDefault();
+          event.stopPropagation();
+        }
+  }
+
+  dblClickCell(event: MouseEvent, cell: any) {
+    //console.log("dblclick", cell.row.index, cell.col.index);
+    this.flexGrid.startEditing();
   }
 
   _gridWrapper: FlexGridUpdatableWrapper;
@@ -1133,5 +1153,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onRemoveChip(viewSortInfo: EditingViewSortInfo) {
     this.chipItems.remove(viewSortInfo);
     this.sortChipDelete = viewSortInfo;
+    this.viewSortInfo.remove(viewSortInfo.viewSortInfo)
+    this.updateSortGroupInfo(this.viewSortInfo);
   }
 }

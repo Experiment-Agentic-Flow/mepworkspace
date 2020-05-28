@@ -300,10 +300,11 @@
     "taxRequiredMessage": "La taxe est une valeur requise",
     "markupMessage": "La majoration doit être un nombre entre 0 et 100",
     "markupRequired": "La majoration est une valeur requise",
+    "backToAllEstimates": "[Retour aux estimations]",
     "header": {
       "rentalEquipment": "Matériel de location",
       "generalExpenses": "Dépenses générales",
-      "subContractors": "Sous-contractants",
+      "subContractors": "[Sous-traitant]",
       "finalPricing": "Tarification définitive"
     },
     "laborTab": {

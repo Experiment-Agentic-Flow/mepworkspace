@@ -21,3 +21,8 @@ export async function waitForExpectedConditionsUsingAndOperator(ele1, txt1, ele2
   const containsEC2 = await EC.textToBePresentInElementValue(ele2, txt2);
   await browser.wait(EC.and(containsEC1, containsEC2), 1000);
 };
+
+export async function waitForElement(ele) {
+  const EC = await protractor.ExpectedConditions;
+  await browser.wait(EC.visibilityOf(ele), 40000);
+};
