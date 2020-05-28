@@ -5,7 +5,7 @@
     </div>
     <div class="dx-field-value">
       <dx-select-box
-        [disabled]="disciplines.length === 1"
+        [disabled]="disciplines.length === 1 || disabledFilters"
         #discipline
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(discipline) }"
@@ -36,6 +36,7 @@
     </div>
     <div class="dx-field-value">
       <dx-select-box
+        [disabled]="disabledFilters"
         class="input"
         [ngClass]="{ 'red-margins': displayRedBorder(fitting) }"
         #fitting
