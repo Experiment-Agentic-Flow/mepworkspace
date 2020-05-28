@@ -37,7 +37,13 @@ export class ViewInfoLoader {
                     userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
                     dirty = true;
                 }
-                const dtos = userAppData.value.settings[this.settingsSection][this.settingsKey];
+                const dtos: any[] = userAppData.value.settings[this.settingsSection][this.settingsKey];
+                // Fix accidental TWINE views
+                let tviews = dtos.filter(dto => dto['type'] === ViewInfoType.TrimbleSupplied);
+                if (tviews.length) {
+                    dirty = true;
+                    tviews.forEach(tv => tv['type'] = ViewInfoType.User);
+                }
 
                 if (!userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
                     userAppData.value.settings[this.settingsSection][this.defaultViewKey] = ViewInfoKeys.Takeoff;

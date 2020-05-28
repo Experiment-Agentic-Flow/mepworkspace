@@ -1,7 +1,7 @@
 import { Component, ViewChild, OnInit, OnDestroy, Output, ElementRef, ChangeDetectorRef, HostBinding, EventEmitter } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { ActivatedRoute, Params } from "@angular/router";
-import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto } from "@hcworkspace/twine-persist";
+import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstiateItemDeleteRequest, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto } from "@hcworkspace/twine-persist";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
@@ -19,7 +19,10 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig } from "@hcworkspace/twine-libraries";
+import { 
+  BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig, 
+  SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType
+} from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -100,11 +103,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter, private translation: TranslocoService,
     private _commandInfo: CommandInfo,
-    //private costtypefacade: CosttypesFacade,
-    //private readonly estimatesFacade: EstimatesFacade,
-    private readonly estimateItemsFacade: EstimateItemsFacade,
-    //private readonly systemWbsFacade: SystemwbsesFacade,
-    //private readonly wbsItemsFacade: WbsItemsFacade,
+    private readonly snackbarService: SnackbarService,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
@@ -570,8 +569,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (!dto.groupId) {
         dto.groupId = this.estimate.id;
       }
-      //DW: Can use service here
-      this.estimateItemsFacade.addEstimateItem(dto);
+      this.estimateItemsService.add(dto);
     });
 
   }
@@ -871,8 +869,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // send to service
         let dto = new TakeoffServiceEstimateItemDto();
         TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
-        //DW: Can use service here
-        this.estimateItemsFacade.addEstimateItem(dto);
+        this.estimateItemsService.add(dto);
       });
     }
   }
@@ -935,8 +932,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     if (this.clipboard.rowItemIds.length > 0) {
       this.clipboard.rowItemIds.forEach(id => {
-        //DW: Can use service here
-        this.estimateItemsFacade.deleteEstimateItem(id, this.estimate.id);
+        this.estimateItemsService.delete({itemId: id, estimateId: this.estimate.id} as EstiateItemDeleteRequest);
       });
 
       EstimateDataSource.deleteEstimateItemsByIds(this.estimate, this.clipboard.rowItemIds);
@@ -1052,6 +1048,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         const view = this.viewStatePreMep.getViewInfo();
         this.viewInfoLoader.updateViewInfo(view);
         view.changedByUser = false;
+        this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         break;
       case ViewInfoKeys.Default:
         this.viewInfoLoader.setDefaultViewId(this.viewStatePreMep.getViewInfo().id);
@@ -1074,6 +1071,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       case MoreKeys.Delete:
         this.viewInfoLoader.deleteViewInfo(view);
         this.viewMenuResult = data;
+        this.showSnackbar(this.translation.translate('estimates.snackbar.viewDeleteSuccess'), SnackbarEntryActionType.None);
         // Just pick Takeoff as next
         // This might cause new current view to be edited
         this.changeView(ViewInfoKeys.Takeoff);
@@ -1082,10 +1080,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // Edited view won't have Rename
         this.viewInfoLoader.updateViewInfo(view);
         this.viewMenuResult = data;
+        this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         break;
       case MoreKeys.Duplicate:
         this.viewInfoLoader.addViewInfo(data.clone);
         this.viewMenuResult = data;
+        this.showSnackbar(this.translation.translate('estimates.snackbar.viewDuplicateSuccess'), SnackbarEntryActionType.None);
         break;
       case ViewInfoKeys.SaveAs:
         // Restore from backup, or changed UV may be saved along.
@@ -1105,11 +1105,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.viewInfoLoader.updateViewInfo(data.clone);
           this.viewMenuResult = data;
         }
+        this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         this.changeView(data.clone.id);
         break;
     }
 
     this.viewModal.hide();
+  }
+
+  // Snackbar stuff
+  showSnackbar(message: string, actionType: SnackbarEntryActionType) {
+    this.snackbarService.show("hcworkspace-estimates", SnackbarEntryMessageType.Success, message, actionType);
   }
 
   //Event function get triggers whenever there is any change in Manage Sort/Grouping panel

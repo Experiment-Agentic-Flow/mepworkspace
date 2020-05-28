@@ -854,7 +854,9 @@ export class ViewInfo {
         clone.id = Guid.create().toString();
         // Apply values
         Object.keys(values).forEach(key => {
-            if (clone.hasOwnProperty(key)) clone[key] = values[key];
+            if (clone.hasOwnProperty(key)) {
+                clone[key] = values[key];
+            }
         });
         return clone;
     }
@@ -863,12 +865,14 @@ export class ViewInfo {
         // Back up
         const oldName = target.name;
         const oldId = target.id;
+        const oldType = target.type;
 
         target = ViewInfo.cloneView(source);
 
         // Restore
         target.name = oldName;
         target.id = oldId;
+        target.type = oldType;
 
         return target;
     }
