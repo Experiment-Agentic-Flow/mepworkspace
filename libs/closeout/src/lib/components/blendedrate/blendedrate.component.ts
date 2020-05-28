@@ -29,6 +29,8 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   enabledOpacity = {'opacity': '1.0'};
   currentOpacity = {'opacity': '1.0'};
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
+  isUkLicense: boolean;
+  isChLicense: boolean;
 
 
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { }
@@ -47,6 +49,11 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
         })
       }))
     );
+
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+        this.isUkLicense = featureFlagData.TruEst_UKLicense;
+        this.isChLicense = featureFlagData.TruEst_SwissLicense;
+    });
   }
 
   dataSourceUpdating(key: any, update: any): any {
@@ -99,15 +106,13 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.licenseFacade.isUkLicenseFlag$.pipe(
-      take(1)).
-      subscribe( flag => {
-        if(flag) {
-          this.dataGrid.instance.columnOption("burden", "visible", false);
-          this.dataGrid.instance.columnOption("fringe", "visible", false);
-          this.dataGrid.instance.columnOption("total", "visible", false);
-          this.dataGrid.instance.columnOption("cost", "alignment", 'left');
-        }
-    });
+    if(this.isUkLicense) {
+      this.dataGrid.instance.columnOption("burden", "visible", false);
+      this.dataGrid.instance.columnOption("fringe", "visible", false);
+      this.dataGrid.instance.columnOption("total", "visible", false);
+      this.dataGrid.instance.columnOption("cost", "alignment", 'left');
+    } else if(this.isChLicense) {
+        this.dataGrid.instance.columnOption("fringe", "visible", false);
+    }
   }
 }
