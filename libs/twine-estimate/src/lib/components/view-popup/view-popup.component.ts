@@ -148,8 +148,9 @@ export class ViewPopupComponent {
           this.views.push(vpd.clone);
         } else {
           // Find and copy
-          vpd.clone = this.views.mustFind(uv => uv.id === this.replacingId);
-          ViewInfo.copy(this.view, vpd.clone);
+          let found = this.views.mustFind(uv => uv.id === this.replacingId);
+          let index = this.views.indexOf(found);
+          this.views[index] = vpd.clone = ViewInfo.copy(this.view, found);
         }
 
         // Clear since it's cloned/copied

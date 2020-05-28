@@ -7,6 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ViewPopupComponent } from './view-popup.component';
 import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoKeys, ViewInfoType, ViewColumnInfo } from '../estimate/spreadsheet/view/ViewInfo';
+import { DataType } from '../estimate/spreadsheet/field/DataType';
 import { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
 
 describe(ViewPopupComponent.name, () => {
@@ -150,7 +151,7 @@ describe(ViewPopupComponent.name, () => {
     expect(views[1].name).toBe(component.name.value);
     expect(views[1].columns.length).toBe(0);
 
-    views[0].columns = [{} as ViewColumnInfo];
+    views[0].columns = [new ViewColumnInfo("code", "Code", DataType.String)];
     component.validateNameBlur();
     component.yesReplace = true;
     component.onOk();

@@ -859,7 +859,7 @@ export class ViewInfo {
         return clone;
     }
 
-    static copy(source: ViewInfo, target: ViewInfo) {
+    static copy(source: ViewInfo, target: ViewInfo): ViewInfo {
         // Back up
         const oldName = target.name;
         const oldId = target.id;
@@ -869,6 +869,8 @@ export class ViewInfo {
         // Restore
         target.name = oldName;
         target.id = oldId;
+
+        return target;
     }
 
     static cloneView(view: ViewInfo): ViewInfo {
