@@ -72,12 +72,15 @@ export class GroupSortPanelComponent implements OnInit {
   }
 
   updateNewSortRow(editingViewSortInfo: EditingViewSortInfo) {
-    let index = this.allSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName == editingViewSortInfo.viewSortInfo.fieldDisplayName)
+    let index = this.allSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName == editingViewSortInfo.viewSortInfo.fieldDisplayName && x.id == editingViewSortInfo.id)
     if (index === -1) { index = this.allSortInfo.findIndex(x => x.isNewSortRow == true); }
     this.allSortInfo[index] = editingViewSortInfo;
-    let viewSortInfo: ViewSortInfo[] = this.allSortInfo.map(x => x.viewSortInfo);
+    //Remove the empty data
+    let allSortInfo=this.allSortInfo.filter(entry=> !entry.isNewSortRow);
+    console.log(allSortInfo)
+    let viewSortInfo: ViewSortInfo[] = allSortInfo.map(x => x.viewSortInfo);
     this.updatedSortGroupInfo.emit(viewSortInfo);
-    this.allSortInfo.forEach(sortInfo => {
+    allSortInfo.forEach(sortInfo => {
       sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
       this.sortGroupInfo.emit(sortInfo);
     })
