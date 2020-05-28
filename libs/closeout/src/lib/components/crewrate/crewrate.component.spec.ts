@@ -38,16 +38,18 @@ describe('CrewrateComponent', () => {
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
     LaborLandingShow(x: boolean) {}
-  }
+  };
+
+  const featureToggleData: any = {
+    TruEst_UKLicense: true,
+    TruEst_SwissLicense: false
+  };
 
   const licenseFacadeStub = <any> {
-    get isUkLicenseFlag$() {
-      return of(true);
-    },
-    get isCHLicenseFlag$() {
-      return of(false);
+    get featureFlagData$() {
+      return of(featureToggleData);
     }
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -200,7 +202,7 @@ describe('CrewrateComponent', () => {
 
     it('should display "Burden" and "Fringe" columns for US license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: false, TruEst_UKLicense: false }));
 
       fixture = TestBed.createComponent(CrewrateComponent);
       component = fixture.componentInstance;
@@ -216,8 +218,7 @@ describe('CrewrateComponent', () => {
 
     it('should hide "Fringe" column for CH license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
-      spyOnProperty(licenseFacade, 'isCHLicenseFlag$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: true, TruEst_UKLicense: false }));
 
       fixture = TestBed.createComponent(CrewrateComponent);
       component = fixture.componentInstance;
