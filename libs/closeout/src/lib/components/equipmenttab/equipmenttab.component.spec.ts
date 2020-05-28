@@ -99,7 +99,7 @@ describe('EquipmenttabComponent', () => {
         equipment: null,
         quantity: 0,
         rentalLength: 0,
-        rateType: RateType.Hourly,
+        rateType: this.translocoService.translate(RateType.Hours),
         rentalRate: 0,
         initialTotal: 0,
         tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
