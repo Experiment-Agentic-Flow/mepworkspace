@@ -1032,7 +1032,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case ViewInfoKeys.Save:
         const view = this.viewStatePreMep.getViewInfo();
-        this.viewInfoLoader.updateViewInfo();
+        this.viewInfoLoader.updateViewInfo(view);
         view.changedByUser = false;
         break;
       case ViewInfoKeys.Default:
@@ -1061,7 +1061,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.changeView(ViewInfoKeys.Takeoff);
         break;
       case ViewInfoKeys.Rename:
-        this.viewInfoLoader.updateViewInfo();
+        // Edited view won't have Rename
+        this.viewInfoLoader.updateViewInfo(view);
         this.viewMenuResult = data;
         break;
       case MoreKeys.Duplicate:
@@ -1069,8 +1070,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewMenuResult = data;
         break;
       case ViewInfoKeys.SaveAs:
-        // TODO: Restore from backup
-        data.view.changedByUser = false;
+        // Restore from backup, or changed UV may be saved along.
+        if (data.view.type !== ViewInfoType.TrimbleSupplied) {
+          let found = this.views.mustFind(uv => uv.id === data.view.id);
+          let index = this.views.indexOf(found);
+          this.views[index] = data.view = this.viewStatePreMep.restoreView(data.view.id);
+        }
+        // If needed, restore TV
 
         if (!this.viewInfoLoader.getByNameAndType(data.clone.name, data.clone.type)) {
           // Add cloned
@@ -1078,12 +1084,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.viewMenuResult = data;
         } else {
           // Update copied
-          this.viewInfoLoader.updateViewInfo();
+          this.viewInfoLoader.updateViewInfo(data.clone);
           this.viewMenuResult = data;
         }
         this.changeView(data.clone.id);
-
-        // TODO: Reset TV/UV
         break;
     }
 

@@ -15,7 +15,6 @@ import { TranslocoService } from "@ngneat/transloco";
 @Injectable({ providedIn: "root" })
 export class ViewInfoLoader {
 
-    // TODO: Better management for views
     private _userDefinedViews: ViewInfo[] = [];
     private defaultViewId: string;
 
@@ -48,8 +47,7 @@ export class ViewInfoLoader {
                 
                 dtos.forEach((dto: any) => {
                     // Reconstruct view from DTO
-                    const view = new ViewInfo();
-                    Object.assign(view, dto);
+                    let view = ViewInfo.cloneView(dto);
                     this._userDefinedViews.push(view);
                 });
                 
@@ -93,7 +91,10 @@ export class ViewInfoLoader {
         });
 
         //  and then user's
-        this._userDefinedViews.forEach(vi => list.push(vi));
+        this._userDefinedViews.forEach(vi => {
+            // Give them clone, for restoration when needed
+            list.push(ViewInfo.cloneView(vi));
+        });
         // Hm, there's an inconsistency here:
         // 1. If user changes a TWINE view and switches estimate, then the change will be lost (w/o prompting user to save as)
         // 2. But for user view, the changes STAYS (even after switching back from CL)
@@ -109,20 +110,34 @@ export class ViewInfoLoader {
     // TODO: this is assuming we have all viewInfos downloaded from server, should
     // probably return an Observable in case that is not true in the future
     public getByNameAndType(name: string, type: ViewInfoType): ViewInfo {
-        let viewInfo = this._userDefinedViews.firstOrDefault(vi => vi.name === name && vi.type == type);
+        if (type === ViewInfoType.TrimbleSupplied) {
+            return this._defaultTwineViews.getViewByName(name);
+        }
 
-        if (!viewInfo && type == ViewInfoType.TrimbleSupplied) {
-            viewInfo = this._defaultTwineViews.getViewByName(name);
+        let viewInfo = this._userDefinedViews.firstOrDefault(vi => vi.name === name);
+
+        if (viewInfo) {
+            // Give them clone, for restoration when needed
+            return ViewInfo.cloneView(viewInfo);
         }
 
         return viewInfo;
     }
 
+    restoreView(viewId: string): ViewInfo {
+        let found = this._userDefinedViews.mustFind(uv => uv.id === viewId);
+        // Give them clone, for restoration when needed
+        return ViewInfo.cloneView(found);
+    }
+
     // TODO: this need to talk to the service
     // It just updates the array; callers must get current view and update it first
-    public updateViewInfo() {
+    public updateViewInfo(view: ViewInfo) {
 
         // TODO: this is all temp code
+        // Copy clone
+        let found = this._userDefinedViews.mustFind(uv => uv.id === view.id);
+        found = ViewInfo.cloneView(view);
 
         this.saveUserViews();
     }

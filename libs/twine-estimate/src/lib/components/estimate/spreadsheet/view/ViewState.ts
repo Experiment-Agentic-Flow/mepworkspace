@@ -376,7 +376,6 @@ export class ViewState {
 
     set sorts (sorts: ViewSortInfo[])  {
         this._viewInfo.sorts = sorts;
-        // TODO: Back up for later reset
         this._viewInfo.changedByUser = true;
         this.resetDetailItemLevel();       
         this.refreshGrid();
@@ -456,7 +455,6 @@ export class ViewState {
       
     columnsChanged(byUser: boolean): void {
         if (byUser) {
-            // TODO: Back up for later reset
             this._viewInfo.changedByUser = true;
         }
 
@@ -466,6 +464,13 @@ export class ViewState {
         //    this._viewInfoLoader.updateViewInfo(this._viewInfo);
     }
 
+    restoreView(viewId: string): ViewInfo {
+        let view = this._viewInfoLoader.restoreView(viewId);
+        if (this._viewInfo && this._viewInfo.id === viewId) {
+            this._viewInfo = view;
+        }
+        return view;
+    }
    
     
 // getFormattedGridText(row: { dataItem: object }, column: { binding: string, dataType: DataType, format: string }) {
