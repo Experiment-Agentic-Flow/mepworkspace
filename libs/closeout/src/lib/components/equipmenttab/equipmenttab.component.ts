@@ -40,8 +40,8 @@ export class EquipmenttabComponent implements OnInit {
   }
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
-  rateTypesData: string[] = [...this.translocoService.translate(Object.values(RateType))];
-  // rateTypesData: string[] = [...Object.values(RateType)];
+  rateTypesData: any[]; 
+
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   rentalEquipmentColumnWidths = {
     en: { initialTotal: 100, tax: 60, overhead: 100, markup: 85, total: 100 },
@@ -65,6 +65,29 @@ export class EquipmenttabComponent implements OnInit {
       deletedItem.delete = true;
       this.save.emit(this.generatePayload(deletedItem));
     });
+
+    this.setRateTypes();
+  }
+
+  private setRateTypes() {
+    this.rateTypesData = [];
+    for (let key in RateType) {
+      switch(key) {
+        default:
+        case (RateType.Hourly):
+          this.rateTypesData.push({key: key, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.hours')});
+          break;
+        case (RateType.Daily):
+          this.rateTypesData.push({key: key, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.days')});
+          break;
+        case (RateType.Weekly):
+          this.rateTypesData.push({key: key, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.weeks')});
+        break;
+        case (RateType.Monthly):
+          this.rateTypesData.push({key: key, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.months')});
+        break;
+      }
+    }
   }
 
   private generatePayload(item: EquipmentViewModel) {
@@ -99,7 +122,7 @@ export class EquipmenttabComponent implements OnInit {
       equipment: null,
       quantity: 0,
       rentalLength: 0,
-      rateType: this.translocoService.translate(RateType.Days),
+      rateType: RateType.Hourly,
       rentalRate: 0,
       initialTotal: 0,
       tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
