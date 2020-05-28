@@ -8,6 +8,7 @@
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
+  "yes": "nl - Yes",
   "duplicate": "Dupliceren",
   "undo": "ONGEDAAN MAKEN",
   "retry": "OPNIEUW",
@@ -476,8 +477,12 @@
       "titleDelete": "nl - Confirm Delete Current View",
       "deleteP1": "nl - Are you sure you want to delete the current view \"{{name}}\"?",
       "deleteP2": "nl - Type \"{{text}}\" and click OK to confirm.",
-      "replace": "nl - Do you want to replace it?",
-      "replaceYes": "nl - Yes"
+      "replace": "nl - Do you want to replace it?"
+    },
+    "snackbar": {
+      "viewDuplicateSuccess": "nl - View successfully duplicated.",
+      "viewUpdateSuccess": "nl - View successfully updated.",
+      "viewDeleteSuccess": "nl - View successfully deleted."
     }
   },
 

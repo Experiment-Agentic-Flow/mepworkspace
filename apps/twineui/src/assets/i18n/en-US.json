@@ -8,6 +8,7 @@
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
+  "yes": "Yes",
   "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
@@ -490,6 +491,11 @@
       "deleteP2": "Type \"{{text}}\" and click OK to confirm.",
       "replace": "Do you want to replace it?",
       "replaceYes": "Yes"
+    },
+    "snackbar": {
+      "viewDuplicateSuccess": "View successfully duplicated.",
+      "viewUpdateSuccess": "View successfully updated.",
+      "viewDeleteSuccess": "View successfully deleted."
     }
   },
 

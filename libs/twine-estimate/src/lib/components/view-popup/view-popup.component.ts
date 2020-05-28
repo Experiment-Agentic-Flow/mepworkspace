@@ -38,7 +38,7 @@ export class ViewPopupComponent {
   yesReplace = false;
   private replacingId: string;
 
-  constructor(private translation: TranslocoService) {
+  constructor(public translation: TranslocoService) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
 
