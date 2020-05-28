@@ -50,12 +50,9 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
       }))
     );
 
-    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUkLicense => {
-      this.isUkLicense = isUkLicense;
-    });
-
-    this.licenseFacade.isCHLicenseFlag$.pipe(take(1)).subscribe(isChLicense => {
-      this.isChLicense = isChLicense;
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+        this.isUkLicense = featureFlagData.TruEst_UKLicense;
+        this.isChLicense = featureFlagData.TruEst_SwissLicense;
     });
   }
 

@@ -42,14 +42,16 @@ describe('BlendedrateComponent', () => {
     get labor$() {return of(dummyPayload) ;},
   }
 
+  const featureToggleData: any = {
+    TruEst_UKLicense: true,
+    TruEst_SwissLicense: false
+  };
+
   const licenseFacadeStub = <any> {
-    get isUkLicenseFlag$() {
-      return of(true);
-    },
-    get isCHLicenseFlag$() {
-      return of(false);
+    get featureFlagData$() {
+      return of(featureToggleData);
     }
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -121,7 +123,7 @@ describe('BlendedrateComponent', () => {
 
     it('should display "Burden", "Fringe" and "Total columns" for US license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: false, TruEst_UKLicense: false }));
 
       fixture = TestBed.createComponent(BlendedrateComponent);
       component = fixture.componentInstance;
@@ -137,8 +139,7 @@ describe('BlendedrateComponent', () => {
 
     it('should hide "Fringe" column for CH license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
-      spyOnProperty(licenseFacade, 'isCHLicenseFlag$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: true, TruEst_UKLicense: false }));
 
       fixture = TestBed.createComponent(BlendedrateComponent);
       component = fixture.componentInstance;
