@@ -63,7 +63,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     parser: (value) => {
       const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
     }
-  }
+  };
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
     private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
