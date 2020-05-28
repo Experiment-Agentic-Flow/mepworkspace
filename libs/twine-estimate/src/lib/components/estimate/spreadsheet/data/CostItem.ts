@@ -781,7 +781,7 @@ export class CostItem extends CostItemBase {
                         //needTotalsPageRecalc = valueBefore != valueAfter;
 
                         //costItem.unitCost = value;
-                        costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                        costItem.unitCost = costItem.calculateBaseCostFromAdjusted(costItem.unitCostAdjusted);
                         costItem.total = takeoffQuantityAdjusted * costItem.unitCost;
                         costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
                         if (costItem.rate != 0) {
@@ -810,16 +810,19 @@ export class CostItem extends CostItemBase {
 
     private getChanges(costItem: CostItem, fieldNameExclude?: string): object {
         let changes = {};
-        Object.keys(this).forEach(key => {
-            let changed = false;
-            if (this[key] == undefined && (costItem[key] === 0 || costItem[key] === "" || costItem[key] === false)) {
+        let combined = { ...this, ...costItem };
+        let keys = Object.keys(combined);
+        
+        keys.forEach(key => {
+            let oldValue = this[key];
+            let newValue = costItem[key];
+            if (oldValue == undefined && (newValue === 0 || newValue === "" || newValue === false)) {
                 // nothing to do 
-            } else if (costItem[key] == undefined && (this[key] === 0 || this[key] === "" || this[key] === false)) {
+            } else if (newValue == undefined && (oldValue === 0 || oldValue === "" || oldValue === false)) {
                 // nothing to do 
-            } else if (key != fieldNameExclude && this[key] != costItem[key]) {
-                changes[key] = costItem[key];
+            } else if (key != fieldNameExclude && oldValue != newValue) {
+                changes[key] = newValue;
             }
-                
         });
 
         return changes;
