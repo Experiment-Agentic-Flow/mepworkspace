@@ -123,7 +123,9 @@
             <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
               <div class="row" [id]="'cell' + column.fieldName">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
-                  [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}">
+                  [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}"
+                  (mousedown)="clickCell($event, cell)"
+                  (dblclick)="dblClickCell($event, cell)">
                   {{getFormattedGridText(cell.row, column)}}
                 </div>
               </div>
