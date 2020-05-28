@@ -197,7 +197,8 @@ export class StateMocks {
         selectedCategory: StateMocks.categories[0],
         selectedManufacturers: StateMocks.selectedManufacturers,
         selectedDiameter: StateMocks.diameters[0].value,
-        searchedWord: StateMocks.searchedWord
+        searchedWord: StateMocks.searchedWord,
+        areFiltersDisabled: false
       },
       TrimbleId: {
         trimbleId: 'test_trimbleId'
