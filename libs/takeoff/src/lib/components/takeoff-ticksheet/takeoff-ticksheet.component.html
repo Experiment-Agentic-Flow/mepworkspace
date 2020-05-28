@@ -606,7 +606,14 @@
   (onInitialized)="onInitialized($event)"
 >
   <div *dxTemplate="let data of 'content'">
-    <mep-search-item></mep-search-item>
+  
+    <div *featureToggle="'TruEst_ContentSearch'">
+      <mep-content-search (cancel)="onCancelContentSearch($event)"></mep-content-search>
+    </div>
+    <div *featureToggleWhenDisabled="'TruEst_ContentSearch'">
+      <mep-search-item></mep-search-item>
+    </div>
+  
   </div>
   <div *dxTemplate="let data of 'searchTitle'">
     <div class="popup-center-title">Let's see if this item already exists</div>

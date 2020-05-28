@@ -9,16 +9,11 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/nx';
 
-import { LicenseEffects } from './license.effects';
 import { LicenseFacade } from './license.facade';
 
 import { License } from '@hcworkspace/meplicense';
 import { LicenseLoaded, RequestInitialFeatureFlags } from './license.actions';
-import {
-  LicenseState,
-  initialStateLicense,
-  licenseReducer,
-} from './license.reducer';
+import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
 import { PersistConfigService } from '../../config/services/persist-config.service';
@@ -26,7 +21,6 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { licenseQuery } from './license.selectors';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
-
 
 interface TestSchema {
   license: LicenseState;
@@ -55,7 +49,6 @@ describe('LicenseFacade', () => {
 
   describe('used in NgModule', () => {
     beforeEach(() => {
-
       const logsFacade: LogsFacade = <any>{
         get allLogs$() { return; },
         loadUserLogs() { },
@@ -63,7 +56,10 @@ describe('LicenseFacade', () => {
       }
 
       const featureAPI: MepFeatureService = <any>{
-        get mepFeatureFlags$() { return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_MCAA_Labor', 'truEst_Schedule_Items', 'truest_SwissLicense']); }
+        get mepFeatureFlags$() {
+          return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_MCAA_Labor',
+            'truEst_Schedule_Items', 'truest_SwissLicense', 'truest_ContentSearch']);
+        }
       }
 
       @NgModule({
@@ -179,6 +175,24 @@ describe('LicenseFacade', () => {
         };
         if (selector === licenseQuery.featureFlagData) {
           return of(<FeatureToggleData><unknown>{ TruEst_Schedule_Items: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureScheduleItems$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureScheduleItems$ should return whether the current user has the TruEst_ContentSearch feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_ContentSearch: true });
         }
       });
       const facade = TestBed.get(LicenseFacade);
@@ -311,7 +325,7 @@ describe('LicenseFacade', () => {
           return of(true);
         };
         if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_UKLicense: true, TruEst_SwissLicense: false});
+          return of(<FeatureToggleData>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
         }
       });
       const facade: LicenseFacade = TestBed.get(LicenseFacade);

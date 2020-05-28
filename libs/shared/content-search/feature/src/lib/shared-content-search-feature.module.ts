@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { DxButtonModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
 import { ContentSearchComponent } from './container/content-search/content-search.component';
 import { SearchPanelComponent } from './content-panels/search-panel/search-panel.component';
@@ -6,7 +7,8 @@ import { ResultsPanelComponent } from './content-panels/results-panel/results-pa
 
 @NgModule({
   imports: [
-    CommonModule
+    CommonModule,
+    DxButtonModule
   ],
   exports: [
     ContentSearchComponent
