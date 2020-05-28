@@ -212,8 +212,10 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown {
     }
   }
 
-  onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
-    super.onKeyUp(event, item);
+  onTabSelectItem(event: KeyboardEvent,index: number, item: BsBaseItem) {
+    if (event.keyCode === Key.Space) {
+    this.expandHierarchy(index,item);
+    }
   }
 
   onFocusOut() {
