@@ -408,7 +408,9 @@
         "groupBy": "Group By",
         "ascendingIcon": "Ascending",
         "descendingIcon": "Descending"
-      }
+      },
+      "saveViewTitle": "Confirm Save View",
+      "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?"
     },
     "title": "Estimates",
     "createButton": "+ CREATE ESTIMATE",

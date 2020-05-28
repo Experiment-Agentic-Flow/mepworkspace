@@ -21,7 +21,7 @@ import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */Add
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
 import { 
   BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig, 
-  SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType
+  SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, BsConfirmModalComponent, ConfirmModalData
 } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
@@ -94,6 +94,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('viewPopup', { static: false }) viewPopup: ViewPopupComponent;
   @ViewChild('estimateGrid', { static: false }) estimateGrid: ElementRef;
   @ViewChild('chipListRow', { static: false }) chipListRow: ElementRef;
+  @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -423,24 +424,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
       */
       return true;
     });
-  }
-
-  changeView(value: string) {
-    this.selectedEstimateView = value;
-    if (value) {
-      let view = this.views.firstOrDefault(ev => ev.id == value);
-      if (view)
-        this.viewStatePreMep.setViewInfoByNameAndType(view.name, view.type as ViewInfoType);
-
-      if (view.type != "User") {
-        //On View changes, the Sort/Group applied should be removed
-        this.viewSortInfo = [];
-        this.chipItems = [];
-      }
-    }
-
-    this.menuItems = this.getMenuItems();
-
   }
 
   menuInit(sender: Menu) {
@@ -1020,7 +1003,74 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }*/
 
-  // View menu
+  // Views
+  // TODO: Factor out as much as possible to minimize component dependency
+  private viewToChange: string;
+
+  changeView(value: string) {
+    this.viewToChange = value;
+    this.doChangeView();
+    this.viewToChange = undefined;
+  }
+
+  onPromptSave(value: string) {
+    this.viewToChange = value;
+
+    const data = new ConfirmModalData();
+    data.width = "460px";
+
+    data.title = this.translation.translate('estimates.estimate.saveViewTitle');
+    data.paragraphs = [this.translation.translate('estimates.estimate.saveViewPara', {name: this.viewStatePreMep.getViewInfo().name})];
+    data.cancelText = this.translation.translate('cancel');
+    data.okText = this.translation.translate('ok');
+    data.confirmText = '';
+
+    this.confirmModal.init(data);
+    this.confirmModal.show();
+  }
+
+  private doChangeView() {
+    this.selectedEstimateView = this.viewToChange;
+    if (this.viewToChange) {
+      let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
+      if (view)
+        this.viewStatePreMep.setViewInfoByNameAndType(view.name, view.type as ViewInfoType);
+
+      if (view.type != "User") {
+        //On View changes, the Sort/Group applied should be removed
+        this.viewSortInfo = [];
+        this.chipItems = [];
+      }
+    }
+
+    this.menuItems = this.getMenuItems();
+  }
+
+  confirmOk() {
+    const view = this.viewStatePreMep.getViewInfo();
+    if (view.type === ViewInfoType.TrimbleSupplied) {
+      this.viewPopup.init(ViewInfoKeys.SaveAs, view, this.views);
+      this.viewModal.show();
+    } else {
+      this.saveView();
+      this.doChangeView();
+      this.viewToChange = undefined;
+    }
+  }
+
+  confirmCancel() {
+    this.restoreView(this.viewStatePreMep.getViewInfo());
+    this.doChangeView();
+    this.viewToChange = undefined;
+  }
+
+  private restoreView(view: ViewInfo): ViewInfo {
+    let index = this.views.indexOf(this.views.mustFind(uv => uv.id === view.id));
+    let found = this.viewStatePreMep.restoreView(view);
+    this.views[index] = found;
+    return found;
+  }
+
   get viewModalStyle(): { [key: string]: string } {
     return { 'width': '464px', 'left': 'calc(50% - 232px)', 'height': '385px', 'top': 'calc(50% - 192px)' };
   }
@@ -1045,10 +1095,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewModal.show();
         break;
       case ViewInfoKeys.Save:
-        const view = this.viewStatePreMep.getViewInfo();
-        this.viewInfoLoader.updateViewInfo(view);
-        view.changedByUser = false;
-        this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
+        this.saveView();
         break;
       case ViewInfoKeys.Default:
         this.viewInfoLoader.setDefaultViewId(this.viewStatePreMep.getViewInfo().id);
@@ -1056,10 +1103,21 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
+  private saveView() {
+    const view = this.viewStatePreMep.getViewInfo();
+    this.viewInfoLoader.updateViewInfo(view);
+    view.changedByUser = false;
+    this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
+  }
+
   closeViewModal(data: ViewOperationData) {
     if (!data) {
       // Cancel
       this.viewModal.hide();
+      if (this.viewToChange) {
+        this.doChangeView();
+        this.viewToChange = undefined;
+      }
       return;
     }
 
@@ -1089,24 +1147,25 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case ViewInfoKeys.SaveAs:
         // Restore from backup, or changed UV may be saved along.
-        if (data.view.type !== ViewInfoType.TrimbleSupplied) {
-          let found = this.views.mustFind(uv => uv.id === data.view.id);
-          let index = this.views.indexOf(found);
-          this.views[index] = data.view = this.viewStatePreMep.restoreView(data.view.id);
-        }
-        // If needed, restore TV
+        data.view = this.restoreView(data.view);
 
         if (!this.viewInfoLoader.getByNameAndType(data.clone.name, data.clone.type)) {
           // Add cloned
           this.viewInfoLoader.addViewInfo(data.clone);
-          this.viewMenuResult = data;
         } else {
           // Update copied
           this.viewInfoLoader.updateViewInfo(data.clone);
-          this.viewMenuResult = data;
         }
+
+        this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
-        this.changeView(data.clone.id);
+
+        if (!this.viewToChange) {
+          this.changeView(data.clone.id);
+        } else {
+          this.doChangeView();
+        }
+        
         break;
     }
 

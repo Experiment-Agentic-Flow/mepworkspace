@@ -7,7 +7,7 @@
           [selectedValue]="selectedEstimateView" [keyPath]="'id'" [textPath]="'name'" height="48px" width="100%"
           menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'" [edited]="viewHasBeenEdited"
           [viewManaged]="viewMenuResult" [defaultViewId]="viewInfoLoader.getDefaultViewId()"
-          (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)">
+          (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)" (promptSave)="onPromptSave($event)">
         </view-manager>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
@@ -215,3 +215,4 @@
   </div>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
