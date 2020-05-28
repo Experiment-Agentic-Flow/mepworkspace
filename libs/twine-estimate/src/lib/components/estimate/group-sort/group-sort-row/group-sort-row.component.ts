@@ -175,7 +175,8 @@ export class GroupSortRowComponent implements OnInit {
   toggleGroup() {
     this.sortRowInfo.grouping = !this.sortRowInfo.grouping;
     this.sortRowInfo.viewSortInfo.grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
-    document.getElementById("toggleGroupingSwitch").focus();
+
+    document.getElementById("toggleGroupingSwitch-"+this.sortRowInfo.id).focus();
     this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 

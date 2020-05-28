@@ -134,7 +134,8 @@ describe('PropertiesTableComponent', () => {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting']
+      fittingsList: ['test-fitting'],
+      areFiltersDisabled: false
     },
     TrimbleId: {
       trimbleId: 'test_trimbleId'
