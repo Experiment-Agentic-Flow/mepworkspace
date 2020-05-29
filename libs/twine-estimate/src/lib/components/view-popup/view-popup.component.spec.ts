@@ -1,13 +1,14 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { ViewPopupComponent } from './view-popup.component';
 import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
-import { ViewInfo, ViewInfoKeys, ViewInfoType } from '../estimate/spreadsheet/view/ViewInfo';
-import  { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
-import { EstimateView } from '../../models/estimate-model';
+import { ViewInfo, ViewInfoKeys, ViewInfoType, ViewColumnInfo } from '../estimate/spreadsheet/view/ViewInfo';
+import { DataType } from '../estimate/spreadsheet/field/DataType';
+import { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
 
 describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
@@ -15,7 +16,7 @@ describe(ViewPopupComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TwineCommonModule, TranslocoModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule, RouterTestingModule, TwineCommonModule, TranslocoModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations:[ViewPopupComponent]
     }).compileComponents();
   }));
@@ -33,10 +34,10 @@ describe(ViewPopupComponent.name, () => {
 
   it('init', () => {
     let helper = new TestHelper(fixture.debugElement);
-    let view = new ViewInfo();
-    view.name = ViewInfoKeys.Takeoff;
+    let view = ViewInfo.createViewInfo(ViewInfoType.User, 'UV1', '1');
+    let views = [view];
 
-    component.init(ViewInfoKeys.Rename, view);
+    component.init(ViewInfoKeys.Rename, view, views);
     fixture.detectChanges();
 
     helper.cantHaveIds([`${component.id}-paras`]);
@@ -48,11 +49,11 @@ describe(ViewPopupComponent.name, () => {
     fixture.detectChanges();
     expect(component.okDisabled).toBeFalsy();
 
-    component.init(MoreKeys.Duplicate, view);
+    component.init(MoreKeys.Duplicate, view, views);
     fixture.detectChanges();
     expect(component.okDisabled).toBeFalsy();
 
-    component.init(MoreKeys.Delete, view);
+    component.init(MoreKeys.Delete, view, views);
     fixture.detectChanges();
     expect(component.okDisabled).toBeTruthy();
 
@@ -88,10 +89,73 @@ describe(ViewPopupComponent.name, () => {
     component.name.value = "";
     expect(component.validateNameBlur()).toBeFalsy();
 
-    // TODO: Unique name within User or TWINE as well?
-    component.views = [new EstimateView(ViewInfoType.User, 'View1', '1')];
-    component.name.value = 'View1';
+    component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1')];
+    component.name.value = 'User1';
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
+
+    component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1'), ViewInfo.createViewInfo(ViewInfoType.User, 'User2', '2')];
+    component.operation = ViewInfoKeys.SaveAs;
+    component.name.value = 'User1';
+
+    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.name.errorCode).toBe('viewReplacePrompt');
+    expect(component.replacing).toBeTruthy();
+    expect(component.okDisabled).toBeTruthy();
+
+    component.yesReplace = true;
+    expect(component.okDisabled).toBeFalsy();
+  });
+
+  it('onOk', () => {
+    let view = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'Takeoff', 'Takeoff');
+    let views = [view]; 
+    component.init(MoreKeys.Duplicate, view, views);
+    component.name.value = 'My Takeoff';
+    component.onOk();
+    fixture.detectChanges();
+
+    expect(views.length).toBe(2);
+
+    let dup = views[1];
+    expect(dup.name).toBe(component.name.value);
+    expect(dup.type).toBe(ViewInfoType.User);
+    expect(dup.id !== view.id).toBeTruthy();
+
+    component.init(ViewInfoKeys.Rename, views[1], views);
+    component.name.value = 'His Takeoff';
+    component.onOk();
+    fixture.detectChanges();
+
+    expect(views[1].name).toBe(component.name.value);
+
+    component.init(MoreKeys.Delete, views[1], views);
+    component.onOk();
+    fixture.detectChanges();
+
+    expect(views.length).toBe(1);
+    expect(views[0].type).toBe(ViewInfoType.TrimbleSupplied);
+  });
+
+  it('onOk - SaveAs', () => {
+    let view = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'Takeoff', 'Takeoff');
+    let views = [view]; 
+
+    component.init(ViewInfoKeys.SaveAs, view, views);
+    component.name.value = 'User1';
+    component.onOk();
+    fixture.detectChanges();
+
+    expect(views.length).toBe(2);
+    expect(views[1].type).toBe(ViewInfoType.User);
+    expect(views[1].name).toBe(component.name.value);
+    expect(views[1].columns.length).toBe(0);
+
+    views[0].columns = [new ViewColumnInfo("code", "Code", DataType.String)];
+    component.validateNameBlur();
+    component.yesReplace = true;
+    component.onOk();
+    fixture.detectChanges();
+    expect(views[1].columns.length).toBe(1);
   });
 });

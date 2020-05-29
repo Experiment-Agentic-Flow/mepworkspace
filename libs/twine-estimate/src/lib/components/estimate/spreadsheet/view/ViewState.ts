@@ -454,8 +454,9 @@ export class ViewState {
     //
       
     columnsChanged(byUser: boolean): void {
-        if (byUser)
+        if (byUser) {
             this._viewInfo.changedByUser = true;
+        }
 
         this.updateColumns(this._viewInfo.columns);
 
@@ -463,6 +464,13 @@ export class ViewState {
         //    this._viewInfoLoader.updateViewInfo(this._viewInfo);
     }
 
+    restoreView(view: ViewInfo): ViewInfo {
+        let found = this._viewInfoLoader.restoreView(view);
+        if (this._viewInfo && this._viewInfo.id === view.id) {
+            this._viewInfo = found;
+        }
+        return found;
+    }
    
     
 // getFormattedGridText(row: { dataItem: object }, column: { binding: string, dataType: DataType, format: string }) {
@@ -825,7 +833,7 @@ export class ViewState {
         let text = "";
         try {
             if (row != undefined && column != undefined) {
-                if (!(ViewRow.isDummyRow(row) || ViewRow.isEmptyBottomRow(row)))
+                if (!ViewRow.isDummyRow(row))
                     text = this.getFormattedText(row.dataItem, column.fieldName, column.dataType, column.format);
             }
             else {
@@ -870,7 +878,7 @@ export class ViewState {
 
   public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
     let text = "";
-    if (row && !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row)) {
+    if (row && !ViewRow.isDummyRow(row)) {
       // TEMP code, waiting for full spec for row header
       if (row instanceof ViewGroupRow || row instanceof WjGroupRow)
         text += row.isCollapsed ? "  +    " : "  -    ";

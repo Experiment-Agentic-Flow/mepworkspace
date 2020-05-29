@@ -29,7 +29,7 @@ export class InsertColumnComponent implements OnInit {
 
   searchTextLogic: TextInputLogic = new TextInputLogic();
   searchTextMinLength: number = SEARCH_TEXT_MIN_LENGTH;
-  
+
   public insertColumnManager: InsertColumnManager;
 
   ngOnInit() {
@@ -61,7 +61,7 @@ export class InsertColumnComponent implements OnInit {
     if (selectedColumns && selectedColumns.length > 0) {
       selectedColumns.forEach(column => { column.isAdded = true; });
       this._viewState.onInsertColumn(...selectedColumns);
-      
+
       this.onClose();
     }
   }
@@ -69,7 +69,7 @@ export class InsertColumnComponent implements OnInit {
   onInsertColumn() {
     if (this.insertColumnManager && this.insertColumnManager.insertedCallback)
       this.insertColumnManager.insertedCallback(this.selectedIds);
-    
+
     this.onClose();
   }
 
@@ -93,7 +93,7 @@ export class InsertColumnComponent implements OnInit {
   get disabledMembers(): string[] {
     return this.insertColumnManager ? this.insertColumnManager.disabledMembers : [];
   }
-  
+
 /*
   getFieldInfo(columns: InsertEstimateItemColumn[]): FieldInfo[] {
     let fields = []

@@ -38,13 +38,18 @@ describe('CrewrateComponent', () => {
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
     LaborLandingShow(x: boolean) {}
-  }
+  };
+
+  const featureToggleData: any = {
+    TruEst_UKLicense: true,
+    TruEst_SwissLicense: false
+  };
 
   const licenseFacadeStub = <any> {
-    get isUkLicenseFlag$() {
-      return of(true);
+    get featureFlagData$() {
+      return of(featureToggleData);
     }
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -134,6 +139,35 @@ describe('CrewrateComponent', () => {
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
   });
 
+  it('should not add function to element with onEditorPreparing call', () => {
+    const fakeEl = {
+      parentType: 'invalid',
+      editorOptions: {onFocusIn: null}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeFalsy();
+  });
+
+  it('should select element onEditorPreparing', () => {
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
+    mockParentEl.appendChild(mockEl);
+    spyOn(mockEl, 'select');
+
+    const fakeEl = {
+      parentType: 'dataRow',
+      editorOptions: {onFocusIn: mockParentEl}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
+    expect(mockEl.selectionStart).toEqual(8);
+    expect(mockEl.selectionEnd).toEqual(8);
+  });
+
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
     const fakeEvent = {
       event: {
@@ -168,7 +202,7 @@ describe('CrewrateComponent', () => {
 
     it('should display "Burden" and "Fringe" columns for US license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: false, TruEst_UKLicense: false }));
 
       fixture = TestBed.createComponent(CrewrateComponent);
       component = fixture.componentInstance;
@@ -180,6 +214,23 @@ describe('CrewrateComponent', () => {
       fixture.detectChanges();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
+
+    it('should hide "Fringe" column for CH license', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: true, TruEst_UKLicense: false }));
+
+      fixture = TestBed.createComponent(CrewrateComponent);
+      component = fixture.componentInstance;
+      component.dataGrid = <any> {
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
+      };
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
     });
   });
 

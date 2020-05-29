@@ -152,6 +152,145 @@ describe('ItemManagerListComponent', () => {
         expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo);
       });
     }));
+
+    it('should set the newItemcreator to a function that returns an object', () => {
+     
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      const createdItem = component.collectionView.newItemCreator();
+
+      expect(createdItem).toEqual({
+        id: "",
+        itemName: null,
+        detailedMaterial: null,
+        itemType: null,
+        jointType: null,
+        size: "No Size",
+        manufacturer: null,
+        price: 0,
+        multiplier: 1.000,
+        netPrice: 0,
+        trimbleLabor: 0,
+        mcaaLabor: 0,
+        customLabor: 0.000,
+        takeoffList: null,
+        countLength: "Count"
+      })
+      
+  });
+
+    it('currentFolderInfo$ should only emit once if the current folder info stays the same', fakeAsync(()  => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const mockFolderInfo1 = <any>{
+        id: "mock",
+        name: "Mock Folder",
+        isItemList: false,
+        parentFolders: [
+          {
+            id: "mock",
+            name: "Mock Folder",
+            isItemList: false
+          }          
+        ],
+        childFolders: [
+          {
+            id: "mockitem1",
+            name: "Mock Item List 1",
+            isItemList: true,
+            sortOrder: 1
+          }
+        ]
+      }; 
+      
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo1, mockFolderInfo1, mockFolderInfo1);     
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const emits = [];
+      
+      component.currentFolderInfo$.subscribe(e => emits.push(e));
+      tick(10);
+      fixture.detectChanges();
+      tick(10);
+      expect(emits.length).toEqual(1);
+    }));
+
+   it('currentFolderInfo$ should emit if the current folder info in state has changed', fakeAsync(()  => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const mockFolderInfo1 = <any>{
+        id: "mock",
+        name: "Mock Folder",
+        isItemList: false,
+        parentFolders: [
+          {
+            id: "mock",
+            name: "Mock Folder",
+            isItemList: false
+          }          
+        ],
+        childFolders: [
+          {
+            id: "mockitem1",
+            name: "Mock Item List 1",
+            isItemList: true,
+            sortOrder: 1
+          }
+        ]
+      }; 
+
+      const mockFolderInfo2 = <any>{
+        id: "mock",
+        name: "Mock Folder",
+        isItemList: false,
+        parentFolders: [
+          {
+            id: "mock1",
+            name: "Mock Folder",
+            isItemList: false
+          }          
+        ],
+        childFolders: [
+          {
+            id: "mockitem1",
+            name: "Mock Item List 1",
+            isItemList: true,
+            sortOrder: 1
+          }
+        ]
+      }; 
+
+      const mockFolderInfo3 = <any>{
+        id: "mock",
+        name: "Mock Folder",
+        isItemList: false,
+        parentFolders: [
+          {
+            id: "mock2",
+            name: "Mock Folder",
+            isItemList: false
+          }          
+        ],
+        childFolders: [
+          {
+            id: "mockitem1",
+            name: "Mock Item List 1",
+            isItemList: true,
+            sortOrder: 1
+          }
+        ]
+      }; 
+
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo1, mockFolderInfo2, mockFolderInfo3);     
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const emits = [];
+     
+      component.currentFolderInfo$.subscribe(e => emits.push(e));
+      tick(10);
+      fixture.detectChanges();
+      tick(10);
+      expect(emits.length).toEqual(3);
+    }));
   });
 
   describe('NgAfterViewInit', () => {
@@ -175,6 +314,18 @@ describe('ItemManagerListComponent', () => {
       component.ngAfterViewInit();
             
       expect(itemManagerFacadeStub.loadItemList).toHaveBeenCalledWith('LIS_123456',Origin.ItemManager,'UK');
+    });
+  });
+
+  describe('processFilter', () => {
+    it('set _filter to the value passed in', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      component.processFilter("test filter data");
+      
+      expect(component._filter).toEqual("test filter data");
+    
     });
   });
 
@@ -221,6 +372,46 @@ describe('ItemManagerListComponent', () => {
           { name: 'Mock Item List 1', path: '' }
         ]);
       }));
+  });
+
+  describe('editItem', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      
+      expect(component.editItem).toThrowError("Method not implemented.")
+    
+    });
+  });
+
+  describe('deleteItem', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      
+      expect(component.deleteItem).toThrowError("Method not implemented.")
+    
+    });
+  });
+
+  describe('clearSelectedItem', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      
+      expect(component.clearSelectedItem).toThrowError("Method not implemented.")
+    
+    });
+  });
+
+  describe('addItem', () => {
+    it('should throw not implemented error', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      
+      expect(component.addItem).toThrowError("Method not implemented.")
+    
+    });
   });
 
 

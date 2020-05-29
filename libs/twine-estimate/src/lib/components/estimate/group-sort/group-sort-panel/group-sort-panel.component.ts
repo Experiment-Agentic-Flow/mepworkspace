@@ -1,8 +1,7 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { Key } from '@grapecity/wijmo';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { DataType } from '../../spreadsheet/field/DataType';
-import { EditingViewSortInfo } from '../editing-group-sort-model';
+import { EditingViewSortInfo } from '../group-sort-model';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { FieldPath } from '../../spreadsheet/field/FieldPath';
 
@@ -13,12 +12,29 @@ import { FieldPath } from '../../spreadsheet/field/FieldPath';
 })
 export class GroupSortPanelComponent implements OnInit {
 
+  @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
+
+  @Input('viewSortInfoArray') set setViewSortInfo(value: ViewSortInfo[]) {
+    if (value.length == 0) {
+      //On View changes, the Sort/Group applied should be removed and the panel should be empty
+      this.allSortInfo = [];
+    }
+  }
+
+  @Input('sortChipDelete') set setDeleteViewSortInfo(value: EditingViewSortInfo) {
+    if (value) {
+      this.allSortInfo.remove(value)
+    }
+  }
+
   @Input() selectedView: string;
+
+  @Output() updatedSortGroupInfo = new EventEmitter<ViewSortInfo[]>();
+  @Output() sortGroupInfo = new EventEmitter<EditingViewSortInfo>();
 
   allSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
   isNewGroupSortRow: boolean = false;
-
   private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
 
   constructor() { }
@@ -26,21 +42,47 @@ export class GroupSortPanelComponent implements OnInit {
   ngOnInit() {
   }
 
-  addSortRow() {
-    this.isNewGroupSortRow = true;
-    this.isExpanded = true;
-
-    let element = document.getElementById("bsComboBoxSortPanel");
-
-    if (element) {
-      element.focus();
-    }
+  get hasNewSortRow(): boolean {
+    return this.allSortInfo.any(
+      sortItem => sortItem.isNewSortRow
+    );
   }
 
   addNewSortRow() {
-    var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.None);
+    if (!this.hasNewSortRow) {
+      var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
 
-    let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
-    this.allSortInfo = [...this.allSortInfo, sortInfoRow];
+      let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
+      this.allSortInfo = [...this.allSortInfo, sortInfoRow];
+
+      sortInfoRow.isExpanded = true;
+      sortInfoRow.isRowSelected = true;
+
+      setTimeout(() => {
+        if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.hierarchicalButton.nativeElement) {
+          sortInfoRow.fieldComboBox.hierarchicalButton.nativeElement.focus();
+        }
+
+        let divSortGroupRow = sortInfoRow.divSortGroupRow;
+        if (divSortGroupRow) {
+          divSortGroupRow.scrollIntoView();
+        }
+      }, 0);
+    }
+  }
+
+  updateNewSortRow(editingViewSortInfo: EditingViewSortInfo) {
+    let index = this.allSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName == editingViewSortInfo.viewSortInfo.fieldDisplayName && x.id == editingViewSortInfo.id)
+    if (index === -1) { index = this.allSortInfo.findIndex(x => x.isNewSortRow == true); }
+    this.allSortInfo[index] = editingViewSortInfo;
+    //Remove the empty data
+    let allSortInfo=this.allSortInfo.filter(entry=> !entry.isNewSortRow);
+    console.log(allSortInfo)
+    let viewSortInfo: ViewSortInfo[] = allSortInfo.map(x => x.viewSortInfo);
+    this.updatedSortGroupInfo.emit(viewSortInfo);
+    allSortInfo.forEach(sortInfo => {
+      sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
+      this.sortGroupInfo.emit(sortInfo);
+    })
   }
 }
