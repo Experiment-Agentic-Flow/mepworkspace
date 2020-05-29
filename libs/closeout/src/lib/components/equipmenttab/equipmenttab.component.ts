@@ -40,7 +40,7 @@ export class EquipmenttabComponent implements OnInit {
   }
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
-  rateTypesData: any[]; 
+  rateTypesData: {key: RateType; value: string}[];
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   rentalEquipmentColumnWidths = {
@@ -70,25 +70,13 @@ export class EquipmenttabComponent implements OnInit {
   }
 
   private setRateTypes() {
-    this.rateTypesData = [];
-    for (let key in RateType) {
-      switch(key) {
-        default:
-        case (RateType.Hourly):
-          this.rateTypesData.push({key: key, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.hours')});
-          break;
-        case (RateType.Daily):
-          this.rateTypesData.push({key: key, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.days')});
-          break;
-        case (RateType.Weekly):
-          this.rateTypesData.push({key: key, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.weeks')});
-        break;
-        case (RateType.Monthly):
-          this.rateTypesData.push({key: key, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.months')});
-        break;
-      }
-    }
-  }
+​    this.rateTypesData = [
+​      { key: RateType.Hourly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.hours') },
+​      { key: RateType.Daily, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.days')},
+      { key: RateType.Weekly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.weeks')},
+      { key: RateType.Monthly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.months')},
+​    ];
+  ​}
 
   private generatePayload(item: EquipmentViewModel) {
     const targetIndex = this._payloadModel.equipmentList.findIndex(x => x.id == item.id);
