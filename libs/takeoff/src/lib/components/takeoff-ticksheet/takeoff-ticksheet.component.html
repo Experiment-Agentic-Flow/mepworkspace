@@ -608,10 +608,10 @@
   <div *dxTemplate="let data of 'content'">
   
     <div *featureToggle="'TruEst_ContentSearch'">
-      <mep-content-search (cancel)="onCancelContentSearch($event)"></mep-content-search>
+      <mep-content-search (cancel)="onCancelContentSearch($event)" data-test="new-content-search"></mep-content-search>
     </div>
     <div *featureToggleWhenDisabled="'TruEst_ContentSearch'">
-      <mep-search-item></mep-search-item>
+      <mep-search-item data-test="old-item-search"></mep-search-item>
     </div>
   
   </div>
