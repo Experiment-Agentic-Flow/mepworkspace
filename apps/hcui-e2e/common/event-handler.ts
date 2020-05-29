@@ -1,4 +1,4 @@
-import { browser, protractor } from 'protractor/built';
+import { browser, protractor, element } from 'protractor/built';
 import * as CommonResources from '../common/resources/common.resources.json';
 import { BrowserWaitHelper } from './helpers/common/browser-wait.helper';
 
@@ -39,6 +39,19 @@ export class EventHandler {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
     await browser.sleep(100);
     return await element.getText();
+  }
+
+  public async GetValueFromRadioButton(element) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    let value = null;
+    let count = await element.count();
+    for (let i = 0; i < count; i++) {
+      value = await element.get(i).getAttribute('aria-checked');
+      if (value == 'true') {
+        return await element.get(i).getText();
+      }
+    }
+    return null;
   }
 
   public async MouseDown(element) {
