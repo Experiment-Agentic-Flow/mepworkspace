@@ -15,7 +15,7 @@ export class FieldUtils {
 
     // This takes a string like "{{wbsItems.Division.code}} : {{wbsItems.Division.name}}" and replaces the keys with 
     // values using valueGetter.getFieldValue().  Example: "3000 : Concrete"
-    static resolveFieldNameCurlyKeys(valueRec: object, valueGetter: FieldValueGetter | undefined, input: string, dataTypeOutput: DataType): string | number | boolean {
+    static resolveFieldNameCurlyKeys(valueRec: object, valueGetter: FieldValueGetter | undefined, input: string, dataTypeOutput: DataType, dataTypeMap?: { [fieldName: string]: DataType }): string | number | boolean {
         let output: string = "";
         let index: number = 0;
         const length = input.length;
@@ -46,12 +46,17 @@ export class FieldUtils {
             let typeofValue = typeof value;
 
             if (typeofValue === "undefined") {
-                if (dataTypeOutput === DataType.Number) {
-                    value = 0;
-                } else if (dataTypeOutput === DataType.Boolean) {
-                    value = false;
+                if (dataTypeMap && dataTypeMap[fieldName]) {
+                    let dataTypeValue = dataTypeMap[fieldName];
+                    if (dataTypeValue === DataType.Number) {
+                        value = 0;
+                    } else if (dataTypeValue === DataType.Boolean) {
+                        value = false;
+                    } else {
+                        value = "";
+                    }
                 }
-
+                
                 typeofValue = typeof value;
             }
 
@@ -158,7 +163,7 @@ export class FieldUtils {
             }
 
             if (missingValue2) {
-                cmp = -1;
+                cmp = 1;
                 if (orderUnassignedField)
                     cmp = orderUnassignedField(entity2, fieldName);
                 if (descending)

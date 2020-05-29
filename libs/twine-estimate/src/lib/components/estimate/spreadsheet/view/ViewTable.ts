@@ -427,11 +427,11 @@ export class ViewTable {
                                 this.copyFieldValue(viewRec, copyFrom, fieldName);
                             }
 
-                            let value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.display, groupDescripOrName.dataType);
+                            let value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.display, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
                             if (groupDescripOrName.displayUnassigned && groupDescripOrName.fieldNameTestUnassigned) {
                                 let valueTest = this.getFieldValue(copyFrom, groupDescripOrName.fieldNameTestUnassigned);
                                 if (!valueTest)
-                                    value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType);
+                                    value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
                             }
                         
                             this.setFieldValue(viewRec, groupDescripOrName.fieldNameOfColumn, value);
