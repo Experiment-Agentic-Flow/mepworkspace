@@ -160,7 +160,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
+    if (this.estimateViewModel && !this.estimateViewModel.measurementSystem) {
+      this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
+    }
+
     this.spyCreateEstimatePopupVisible();
     this.spyEditEstimatePopupVisible();
   }
