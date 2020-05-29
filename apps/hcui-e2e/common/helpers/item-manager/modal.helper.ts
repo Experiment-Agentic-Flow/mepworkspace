@@ -3,7 +3,7 @@ import { ModalPage } from '../../../page-models/item-manager/modal.page';
 import { ItemManagerHelper } from './item-manager.helper';
 
 export class ModalHelper {
-  ModalPage;
+  ModalPage: ModalPage;
 
   constructor() {
     this.ModalPage = new ModalPage();

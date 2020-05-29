@@ -3,27 +3,31 @@ import * as logonResources from '../../../common/resources/authentication/valid-
 import * as regionsResources from '../../../common/resources/regions/regions.resources.json';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
 import { HeaderPage } from '../../../page-models/common/header.page';
+import { RegionPage } from '../../../page-models/common/region.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
+import { resetRegionSettings } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 import { LogonHelper } from '../authentication/logon.helper';
 
 export class NavigationHelper {
-  EstimatesPage;
-  HeaderPage;
-  LogonHelper;
-
   constructor() {
     this.EstimatesPage = new EstimatesPage();
     this.HeaderPage = new HeaderPage();
     this.LogonHelper = new LogonHelper();
+    this.RegionPage = new RegionPage();
   }
+
+  EstimatesPage: EstimatesPage;
+  HeaderPage: HeaderPage;
+  LogonHelper: LogonHelper;
+  RegionPage: RegionPage;
 
   public async DirectlyTo(page) {
     await browser.driver.get(browser.baseUrl + page);
   }
 
   public async CreateEstimate(email?, password?, region?) {
-    region == null ? this.Estimates() : this.EstimatesViaRegion(email, password, region);
-    await this.EstimatesPage.clickCreateYourFirstEstimateButton();
+    region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region);
+    await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
   }
 
   public async Estimates() {
@@ -35,8 +39,13 @@ export class NavigationHelper {
   public async EstimatesViaRegion(email, password, region = regionsResources.UnitedStates) {
     await this.Logon();
     await this.LogonHelper.Logon(email, password);
-
-    await this.EstimatesPage.ClickAcceptEULA();
+    await browser.sleep(1000);
+    await resetRegionSettings(browser.params.regionLogin.customerName);
+    await browser.sleep(1000);
+    await this.EstimatesPage.ClickAcceptEULA(4000);
+    await this.RegionPage.ClickRegionComboboxArrow();
+    await this.RegionPage.SelectValueFromRegionCombobox(region);
+    await this.RegionPage.ClickContinueButton();
   }
 
   public async ItemManager() {
