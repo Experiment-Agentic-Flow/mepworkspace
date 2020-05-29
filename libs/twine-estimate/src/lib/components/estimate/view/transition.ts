@@ -205,7 +205,7 @@ export class Transition {
 
                     let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
-                        this.viewStatePreMep.setViewInfoByNameAndType(viewInfo.name, viewInfo.type);
+                        this.viewStatePreMep.setViewInfoByNameAndType(viewInfo);
                     }
 
                     // for the next go around

@@ -1,7 +1,7 @@
 import { Component, ViewChild, OnInit, OnDestroy, Output, ElementRef, ChangeDetectorRef, HostBinding, EventEmitter } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { ActivatedRoute, Params } from "@angular/router";
-import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstiateItemDeleteRequest, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto } from "@hcworkspace/twine-persist";
+import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstiateItemDeleteRequest, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto, MEPEstimateDto } from "@hcworkspace/twine-persist";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
@@ -182,39 +182,44 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .subscribe((params: Params) => {
         this.takeoffLoading = true;
         this.viewStatePreMep.clearGridRows();
-
-        let estimateId = params['estimateId'];
-        const watch = new StopWatch();
-        watch.begin('EC.ngOnInit');
-
-        // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
-        forkJoin([
-          this.costTypeService.getAllCostTypes(), this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
-          this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
-        ])
-          .pipe(takeUntil(this.unsubscribe))
-          .subscribe(([ct, wt, wi, es, ei]) => {
-            // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-            StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
-            this.takeoffLoading = false;
-
-            this.transition.setCostTypes(ct);
-            this.transition.setWbsTypes(wt);
-            this.transition.setWbsItems(wi);
-
-            this.estimate = new Estimate(es.id, es.name);
-            this.transition.estimate = this.estimate;
-
-            this.estimateItemsLoaded(ei);
-
-            //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
-            //So loading the grid after fetching data.
-            if (this.selectedEstimateView)
-              this.changeView(this.selectedEstimateView);
-
-            watch.end();
-          });
+        this.gotEstimate(params['estimateId']);
       });
+  }
+
+  gotEstimate(estimateId: string) {
+    const watch = new StopWatch();
+    watch.begin('EC.gotEstimate');
+
+    // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
+    forkJoin([
+      this.costTypeService.getAllCostTypes(), this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
+      this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
+    ])
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(([ct, wt, wi, es, ei]) => {
+      this.gotEstimateData([ct, wt, wi, es, ei]);
+      watch.end();
+    });
+  }
+  
+  gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
+    // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+    //StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
+    this.takeoffLoading = false;
+
+    this.transition.setCostTypes(data[0]);
+    this.transition.setWbsTypes(data[1]);
+    this.transition.setWbsItems(data[2]);
+
+    this.estimate = new Estimate(data[3].id, data[3].name);
+    this.transition.estimate = this.estimate;
+
+    this.estimateItemsLoaded(data[4]);
+
+    //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
+    //So loading the grid after fetching data.
+    if (this.selectedEstimateView)
+      this.changeView(this.selectedEstimateView);
   }
 
   private estimateItemsLoaded(result: any) {
@@ -290,110 +295,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  /*ngOnInitOld() {
-    this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(mepEstimateServiceEstimateDto => {
-      if (mepEstimateServiceEstimateDto) {
-        this.estimate = new Estimate(mepEstimateServiceEstimateDto.id, mepEstimateServiceEstimateDto.name);
-        this.transition.estimate = this.estimate;
-      }
-    });
-
-    this.estimateItemsFacade.selectedEstimateItems$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      //this._viewState.estimates = [];
-      this.takeoffLoading = false;
-      this.eiLoaded(result);
-    });
-
-
-    this.estimatesFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-      if (error) {
-        if (error.type === 'select') {
-          console.log("Error occured while select estimate", error.message)
-        }
-      }
-    });
-
-    this.estimateItemsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-      if (error) {
-        if (error.type === 'select') {
-          this.takeoffLoading = false;
-          console.log("Error occured while select estimate items", error.message)
-        }
-        else if (error.type === 'add') {
-          console.log("Error occured while adding estimate item", error.message);
-        }
-      }
-    });
-
-    this.route.params
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((params: Params) => {
-        this.takeoffLoading = true;
-        this.viewStatePreMep.clearGridRows();
-        let estimateId = params['estimateId'];
-        this.estimatesFacade.selectEstimate(estimateId);
-        this.estimateItemsFacade.selectEstimateItems(estimateId);
-      });
-
-    this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
-      //this._viewState.costTypes = allCostTypes.map(costType => EstimateCostType.fromDto(costType));
-
-      // TODO: why does this fire when allCostTypes is []?
-
-      if (allCostTypes && allCostTypes.length)
-        this.transition.setCostTypes(allCostTypes);
-
-    });
-
-    // this.systemWbsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-    //   if (error) {
-    //     if (error.type) {
-    //       console.log("Error occured, systemWbsFacade: " + error.type.toString(), error.message)
-    //     }
-    //   }
-    // });
-
-    //   this.wbsItemsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-    // if (error) {
-    //   if (error.type) {
-    //     console.log("Error occured, wbsItemsFacade: " + error.type.toString(), error.message)
-    //   }
-    // }
-    //   });
-
-    this.systemWbsFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystemWbses => {
-      //this._viewState.wbsTypes = allSystemWbses.map(wt => new EstimateWbsType(wt));
-
-      // TODO: why does this fire when allSystemWbses is []?
-
-      if (allSystemWbses && allSystemWbses.length)
-        this.transition.setWbsTypes(allSystemWbses);
-    });
-
-    this.wbsItemsFacade.allWbsItems$.pipe(takeUntil(this.unsubscribe)).subscribe(allWbsItems => {
-      //this._viewState.wbsItems = allWbsItems.map(w => new EstimateWbsItem(w));
-
-      // TODO: why does this fire when allWbsItems is []?
-
-      if (allWbsItems && allWbsItems.length)
-        this.transition.setWbsItems(allWbsItems);
-    });
-
-    this.costtypefacade.loadAllCostTypes();
-    this.systemWbsFacade.loadAllSystemWbses('all');
-    this.wbsItemsFacade.loadAll();
-    this.appconfigFacade.setNavMenuExpand(false);
-    //this.selectedEstimateView = Views.TakeOffView;
-    //this._viewState.refreshDetailsByView();
-  }*/
-
   ngOnDestroy() {
-    /*this.estimatesFacade.clearEstimatesState();
-    this.estimateItemsFacade.clearEstimateItemsState();
-    this.costtypefacade.clearCostType();
-    this.systemWbsFacade.clearSystemwbsesState();
-    this.systemWbsFacade.clearSelectedWbsTypes();
-    this.wbsItemsFacade.clearWbsItemsState();*/
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
@@ -505,19 +407,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
     this._gridWrapper = new FlexGridUpdatableWrapper(flex, this.viewStatePreMep);
-
     this.viewStatePreMep.initialize(flex, this._gridWrapper);
-
-
     this.menu.setupGrid(this._gridWrapper);
   }
 
-
   hideEstimateAddItemPopup(event: any, type: string) {
     if (type === 'ok') {
-
       let addEstimateTakeOffItems = event as AddEstimateTakeOffItem[];
-
       this.processAddedEstimateItems(addEstimateTakeOffItems);
     }
 
@@ -1034,7 +930,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
       if (view)
-        this.viewStatePreMep.setViewInfoByNameAndType(view.name, view.type as ViewInfoType);
+        this.viewStatePreMep.setViewInfoByNameAndType(view);
 
       if (view.type != ViewInfoType.User) {
         //On View changes, the Sort/Group applied should be removed

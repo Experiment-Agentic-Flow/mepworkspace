@@ -16,21 +16,25 @@ import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeof
 import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
+import { SelectionMode } from "@grapecity/wijmo.grid";
 //import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { of } from 'rxjs';
 //import { CostDto } from '@hcworkspace/twine-persist';
-//import { CostTypeDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto, WbsTypeDto, WbsDto } from '@hcworkspace/twine-persist';
 //import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
 //import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { FieldListComponent } from './field-list/field-list.component';
 import { SearchPipe } from './pipes/search.pipe';
-import { CosttypeService } from '@hcworkspace/twine-persist';
-import { WbsTypeService } from '@hcworkspace/twine-persist';
-import { WbsService } from '@hcworkspace/twine-persist';
-import { EstimateService } from '@hcworkspace/twine-persist';
-import { EstimateItemService } from '@hcworkspace/twine-persist';
+import { 
+  CosttypeService,
+  WbsTypeService, 
+  WbsService,
+  EstimateService,
+  EstimateItemService,
+  MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto
+} from '@hcworkspace/twine-persist';
 import { ViewManagerComponent } from '../view-manager/view-manager.component';
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
 import { SettingsHelper } from './view/transition.spec';
@@ -225,6 +229,32 @@ describe('EstimateComponent', () => {
   
   it('should create', () => {
      expect(component).toBeTruthy();
+     expect(component.selectionMode).toBe(SelectionMode.MultiRange);
+  });
+
+  it('initialize', () => {
+    component.initialize();
+    expect(component.selectedEstimateView).toBe('Takeoff');
+    // TODO: Setup the 8 Trimble Views
+    /*expect(component.views.length).toBe(8);
+    expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(8);
+    expect(component.views[0].name).toBe('Takeoff');
+    expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);*/
+  });
+
+  it('gotEstimateData', () => {
+    // TODO: Complete setup
+    let ct: CostTypeDto[] = [];
+    let wt: WbsTypeDto[] = [];
+    let wi: WbsDto[] = [];
+    let es = new MEPEstimateDto();
+    let ei: any = { };
+    ei.auditList = new Array<TakeoffServiceEstimateItemDto>();
+    
+    component.gotEstimateData([ct, wt, wi, es, ei]);
+    expect(component.takeoffLoading).toBeFalsy();
+    // TODO: More
+    // component.selectedEstimateView = "Takeoff";
   });
 
   // it('should hide and unhide column to left', () => {

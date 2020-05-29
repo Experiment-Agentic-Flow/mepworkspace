@@ -395,40 +395,8 @@ export class ViewManagerComponent extends BaseDropdown {
   toggleMenu() {
     this.search.input = '';
   }
-
-  onFocusMcv() {
-    // TODO: Delete when done for downKeyMcv
-    console.log("onFocusMcv")
-  }
-
-  // For some reason, Down key doesn't nav to search on dev site, but does on my local
-  private downKeyMcv = false;
-
-  onKeyDownMcv(event: KeyboardEvent) {
-    if (event.keyCode == Key.Down) {
-      this.downKeyMcv = true;
-    }
-  }
-  onKeyUpMcv(event: KeyboardEvent) {
-    // If Down is stuck on MCV
-    if (event.keyCode === Key.Down && this.downKeyMcv) {
-      console.log("who got focus?", document.activeElement.id);
-      if (document.activeElement.id != 'search') {
-        let elem = document.getElementById('search');
-        if (elem) elem.focus();
-        console.log("who get focus?", document.activeElement.id);
-      }
-      this.downKeyMcv = false;
-    }
-  }
-
-  onFocusSearch(){
-    if (this.downKeyMcv) {
-      console.log("onFocusSearch clearing downKeyMcv")
-      this.downKeyMcv = false;
-    }
-  }
-  onKeyUpSearch(event: KeyboardEvent) {
+  
+  /*onKeyUpSearch(event: KeyboardEvent) {
     if (event.keyCode === Key.Up) {
       document.getElementById('manage-view').focus();
     } else if (event.keyCode === Key.Down) {
@@ -439,7 +407,7 @@ export class ViewManagerComponent extends BaseDropdown {
         document.getElementById('takeoff-list').focus();
       }
     }
-  }
+  }*/
 
   private _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
