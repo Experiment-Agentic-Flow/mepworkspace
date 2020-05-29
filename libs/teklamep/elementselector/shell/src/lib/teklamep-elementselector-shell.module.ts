@@ -8,14 +8,7 @@ import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpClientModule } from '@angular/common/http';
-import {
-  DxListModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTooltipModule,
-  DxTreeViewModule
-} from 'devextreme-angular';
-
+import { TeklamepSharedDevextremeImportsModule } from '@hcworkspace/teklamep/shared/devextreme-imports';
 import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
 import {
   reducerFilters,
@@ -43,11 +36,7 @@ import { TeklamepElementselectorGainsightModule } from '@hcworkspace/teklamep/el
   imports: [
     CommonModule,
     HttpClientModule,
-    DxSelectBoxModule,
-    DxTreeViewModule,
-    DxListModule,
-    DxTooltipModule,
-    DxTextBoxModule,
+    TeklamepSharedDevextremeImportsModule,
     TeklamepElementselectorUtilModule,
     TeklamepSharedButtonsModule,
     TeklamepSharedLoadingScreenModule,
