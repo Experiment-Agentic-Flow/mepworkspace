@@ -9,8 +9,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DuplicateEstimateViewModel, Estimate, draft, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, AuthFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
-
 import { Currency } from '@hcworkspace/utils-common';
+import { StateService } from '../../application-services/state.service';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -41,6 +41,10 @@ describe('DupestimateComponent', () => {
       get featureFlagData$() { return of( {TruEst_Schedule_Items: true}  )}
     }
 
+    const stateServiceStub = {
+      isCHLicense$: EMPTY
+    }
+
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, FeatureToggleModule],
       declarations: [DupestimateComponent],
@@ -51,7 +55,8 @@ describe('DupestimateComponent', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: Store, useFactory: () => storeStub },
-        { provide: Router, useValue: {} }
+        { provide: Router, useValue: {} },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ]
     })
       .compileComponents();
