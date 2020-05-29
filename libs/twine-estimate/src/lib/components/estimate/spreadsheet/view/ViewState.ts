@@ -286,12 +286,9 @@ export class ViewState {
     /*
     */
 
-    public setViewInfoByNameAndType(name: string, type: ViewInfoType = ViewInfoType.TrimbleSupplied) {
+    public setViewInfoByNameAndType(viewinfo: ViewInfo) {
         try {
-            let viewinfo = this._viewInfoLoader.getByNameAndType(name, type);
-
-            if (viewinfo)
-                this.setViewInfo(viewinfo);
+            this.setViewInfo(viewinfo);
         }
         catch (error) {
             alert("oops  setViewInfoByName: " + JSON.stringify(error));
