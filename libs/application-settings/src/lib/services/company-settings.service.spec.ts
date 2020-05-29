@@ -7,7 +7,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
-import { StateService } from '../application-services/state.service';
+import { AppSettingsStateService } from '../application-services/state.service';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 
 const config: ApplicationSettingsConfig = {
@@ -19,7 +19,7 @@ let logsFacade: LogsFacade = <any>{
   saveLog() {}
 };
 
-let appSettingsStateService: StateService = <any>{
+let appSettingsStateService: AppSettingsStateService = <any>{
   featureAppSettings$: EMPTY
 };
 
@@ -31,7 +31,7 @@ describe('CompanySettingsService', () => {
         CompanySettingsService,
         { provide: ApplicationSettingsConfigService, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: StateService, useFactory: () => appSettingsStateService }
+        { provide: AppSettingsStateService, useFactory: () => appSettingsStateService }
       ]
     })
   );
@@ -46,7 +46,7 @@ describe('CompanySettingsService', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const appSettingsStateService: StateService = TestBed.get(StateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(false);
 
       const accountId = '123456';
@@ -75,7 +75,7 @@ describe('CompanySettingsService', () => {
     it('should call getCompanySettings(accountId) from applicationsettings when featureAppSettings is true', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const appSettingsStateService: StateService = TestBed.get(StateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(true);
 
       const accountId = '123456';
@@ -106,7 +106,7 @@ describe('CompanySettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const appSettingsStateService: StateService = TestBed.get(StateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(false);
 
       const accountId = '123456';
@@ -139,7 +139,7 @@ describe('CompanySettingsService', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const appSettingsStateService: StateService = TestBed.get(StateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(false);
 
       const settings = <any>{
@@ -170,7 +170,7 @@ describe('CompanySettingsService', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const appSettingsStateService: StateService = TestBed.get(StateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(true);
 
       const settings = <any>{
@@ -203,7 +203,7 @@ describe('CompanySettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const appSettingsStateService: StateService = TestBed.get(StateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(false);
 
       const companySettingsUri = config.companySettingsURI + '/companysettings/';

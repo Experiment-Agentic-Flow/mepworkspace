@@ -6,7 +6,7 @@ import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
-import { StateService } from '../application-services/state.service';
+import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +17,7 @@ export class CompanySettingsService {
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade,
-    private appSettingsStateService: StateService
+    private appSettingsStateService: AppSettingsStateService
   ) {
     this.serviceURI = this.env.companySettingsURI + '/companysettings/';
   }

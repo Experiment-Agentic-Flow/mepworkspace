@@ -26,23 +26,13 @@ describe('ApplicationSettings Selectors', () => {
     storeStateNotLoaded = {
       applicationSettings: {
         isCompanySettingsPending: false,
-        companySettings: settings,
+        companySettings: <CompanySettings>{ region: null },
         selectedCustomerId: null
       }
     };
   });
 
-  it('getIsCustomerSelected should return false when selectedCustomerId is null', () => {
-    const result = applicationSettingsQuery.getIsCustomerSelected(storeStateNotLoaded);
-    expect(result).toBeFalsy();
-  });
-
-  it('getIsCustomerSelected should return true when selectedCustomerId is not null', () => {
-    const result = applicationSettingsQuery.getIsCustomerSelected(storeState);
-    expect(result).toBeTruthy();
-  });
-
-  it('getCompanySettings should return the company settings when getIsCustomerSelected is true', () => {
+  it('getCompanySettings should return the company settings object', () => {
     const result = applicationSettingsQuery.getCompanySettings(storeState);
 
     expect(result).not.toBeNull();
@@ -52,11 +42,6 @@ describe('ApplicationSettings Selectors', () => {
       luckinsIdentifier: '1222312313',
       contractManagementEnabled: true
     });
-  });
-
-  it('getCompanySettings should return null company settings when getIsCustomerSelected is false', () => {
-    const result = applicationSettingsQuery.getCompanySettings(storeStateNotLoaded);
-    expect(result).toBe(null);
   });
 
   it('getCompanySettingsPending should return the "isCompanySettingsPending" status', () => {
@@ -72,6 +57,7 @@ describe('ApplicationSettings Selectors', () => {
   });
 
   it('getRegion should return null when companySettings is null', () => {
+    storeStateNotLoaded.companySettings = null;
     const result = applicationSettingsQuery.getRegion(storeStateNotLoaded);
     expect(result).toBeNull();
   });

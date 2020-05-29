@@ -4,17 +4,9 @@ import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 const getAppSettingsState = createFeatureSelector<ApplicationSettingsState>(APPLICATION_SETTINGS_FEATURE_KEY);
 
-const getIsCustomerSelected = createSelector(
-  getAppSettingsState,
-  (state: ApplicationSettingsState) => {
-    return state.selectedCustomerId != null ? true : false;
-  }
-);
-
 const getCompanySettings = createSelector(
-  getIsCustomerSelected,
   getAppSettingsState,
-  (isCustomerSelected: boolean, state: ApplicationSettingsState) => (isCustomerSelected ? state.companySettings : null)
+  (state: ApplicationSettingsState) => state.companySettings
 );
 
 const getCompanySettingsPending = createSelector(
@@ -28,7 +20,6 @@ const getRegion = createSelector(
 );
 
 export const applicationSettingsQuery = {
-  getIsCustomerSelected,
   getCompanySettings,
   getCompanySettingsPending,
   getRegion

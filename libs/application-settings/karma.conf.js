@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/application-settings')
+      dir: join(__dirname, '../../coverage/libs/application-settings'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 99,
+          branches: 90,
+          functions: 97,
+          lines: 99,
+        }
+      }
     }
   });
 };

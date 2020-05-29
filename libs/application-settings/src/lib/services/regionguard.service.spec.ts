@@ -4,14 +4,14 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { StateService } from '../application-services/state.service';
+import { AppSettingsStateService } from '../application-services/state.service';
 
 describe('RegionGuardService', () => {
   const routerStub: Router = <any>{
     navigate: () => {}
   };
 
-  const appSettingsStateServiceStub: StateService = <any>{
+  const appSettingsStateServiceStub: AppSettingsStateService = <any>{
     get selectedCustomer$() {
       return of(<any>{ accountId: 'testId123' });
     },
@@ -34,7 +34,7 @@ describe('RegionGuardService', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
-        { provide: StateService, useFactory: () => appSettingsStateServiceStub },
+        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: Router, useValue: routerStub }
       ]
@@ -47,7 +47,7 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should filter null customer', () => {
-    const appSettingsStateServiceStub = TestBed.get(StateService);
+    const appSettingsStateServiceStub = TestBed.get(AppSettingsStateService);
     const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
     spyOnProperty(appSettingsStateServiceStub, 'selectedCustomer$').and.returnValue(of(null));
     const loadCompanySettingsSpy = spyOn(applicationSettingsFacade, 'loadCompanySettings');
@@ -63,7 +63,7 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should filter null customer accountId', () => {
-    const appSettingsStateServiceStub = TestBed.get(StateService);
+    const appSettingsStateServiceStub = TestBed.get(AppSettingsStateService);
     const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
     spyOnProperty(appSettingsStateServiceStub, 'selectedCustomer$').and.returnValue(of(<any>{ accountId: null }));
     const loadCompanySettingsSpy = spyOn(applicationSettingsFacade, 'loadCompanySettings');
@@ -86,7 +86,7 @@ describe('RegionGuardService', () => {
 
   it('canActivate should filter when featureFlagsLoaded$ is false', () => {
     const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-    const appSettingsStateServiceStub = TestBed.get(StateService);
+    const appSettingsStateServiceStub = TestBed.get(AppSettingsStateService);
     spyOnProperty(appSettingsStateServiceStub, 'featureFlagsLoaded$').and.returnValue(of(false));
     const loadCompanySettingsSpy = spyOn(applicationSettingsFacade, 'loadCompanySettings');
     const router = TestBed.get(Router);

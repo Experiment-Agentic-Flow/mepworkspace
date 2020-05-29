@@ -9,7 +9,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 
 import { Directive, Input } from '@angular/core';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
-import { StateService } from '../../application-services/state.service';
+import { AppSettingsStateService } from '../../application-services/state.service';
 
 describe('RegionSelectionComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -20,7 +20,7 @@ describe('RegionSelectionComponent', () => {
 
   let component: RegionSelectionComponent;
   let fixture: ComponentFixture<RegionSelectionComponent>;
-  let appSettingsStateServiceStub: StateService;
+  let appSettingsStateServiceStub: AppSettingsStateService;
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
@@ -55,7 +55,7 @@ describe('RegionSelectionComponent', () => {
       declarations: [RegionSelectionComponent, BusyStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useValue: appSettingsStateServiceStub },
+        { provide: AppSettingsStateService, useValue: appSettingsStateServiceStub },
         { provide: ApplicationSettingsFacade, useValue: appSettingsFacadeStub },
         { provide: Router, useValue: routerStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
@@ -118,7 +118,7 @@ describe('RegionSelectionComponent', () => {
   });
 
   it('should remove Switzerland option from dropdown when showSwissRegion$ is false', () => {
-    const appSettingsStateService = TestBed.get(StateService);
+    const appSettingsStateService = TestBed.get(AppSettingsStateService);
     appSettingsStateService.showSwissRegion$ = of(false);
 
     fixture = TestBed.createComponent(RegionSelectionComponent);

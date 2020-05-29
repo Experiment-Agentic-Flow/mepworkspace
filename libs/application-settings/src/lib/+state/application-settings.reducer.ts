@@ -44,14 +44,17 @@ export function applicationSettingsReducer(
 
     case AppSettingsActionTypes.ClearCompanySettings: {
       let settings = state.companySettings;
-      if (action.payload !== settings.tenant) {
+      let customerId = state.selectedCustomerId;
+      if (state.selectedCustomerId !== action.payload) {
         //reset companySettings only when customer is changed
         settings = <CompanySettings>{ region: null };
+        customerId = null;
       }
       state = {
         ...state,
-        selectedCustomerId: action.payload,
-        companySettings: settings
+        selectedCustomerId: customerId,
+        companySettings: settings,
+        isCompanySettingsPending: false
       };
       break;
     }

@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApplicationSettingsFacade, StateService } from '@hcworkspace/application-settings';
+import {
+  ApplicationSettingsFacade,
+  AppSettingsStateService
+} from '@hcworkspace/application-settings';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
@@ -8,7 +11,7 @@ import { Customer } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
   providedIn: 'root'
 })
-export class ApplicationSettingsStateService extends StateService {
+export class ApplicationSettingsApiService extends AppSettingsStateService {
   featureFlagsLoaded$: Observable<boolean>;
   featureAppSettings$: Observable<boolean>;
   showSwissRegion$: Observable<boolean>;
