@@ -198,7 +198,7 @@ describe('LicenseFacade', () => {
       const facade = TestBed.get(LicenseFacade);
 
       const emits = [];
-      facade.featureScheduleItems$.subscribe(data => emits.push(data));
+      facade.featureFlagContentSearch$.subscribe(data => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
