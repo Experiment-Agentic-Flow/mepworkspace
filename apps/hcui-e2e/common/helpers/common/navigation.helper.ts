@@ -39,9 +39,9 @@ export class NavigationHelper {
   public async EstimatesViaRegion(email, password, region = regionsResources.UnitedStates) {
     await this.Logon();
     await this.LogonHelper.Logon(email, password);
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await resetRegionSettings(browser.params.regionLogin.customerName);
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.EstimatesPage.ClickAcceptEULA(4000);
     await this.RegionPage.ClickRegionComboboxArrow();
     await this.RegionPage.SelectValueFromRegionCombobox(region);
