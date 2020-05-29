@@ -196,7 +196,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'ge':
-        this.nextButtonText = 'Sub-contractors';
+        this.nextButtonText = this.translocoService.translate('closeout.header.subContractors');
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = true;
@@ -205,7 +205,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'subContractors':
-        this.nextButtonText = 'Final Pricing';
+        this.nextButtonText = this.translocoService.translate('closeout.header.finalPricing');
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
@@ -214,7 +214,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'final':
-        this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonText = this.translocoService.translate('closeout.backToAllEstimates');
         this.nextButtonVisible = false;
         this.showLabor = false;
         this.showEquipment = false;
@@ -240,7 +240,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     const selectedPanel = this.selectedPanel;
     switch (selectedPanel) {
       case 'equipment':
-        this.nextButtonText = 'Sub-contractors';
+        this.nextButtonText = this.translocoService.translate('closeout.header.subContractors');
         this.selectedPanel = 'ge';
         this.showLabor = false;
         this.showEquipment = false;
@@ -250,7 +250,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'ge':
-        this.nextButtonText = 'Final Pricing';
+        this.nextButtonText = this.translocoService.translate('closeout.header.finalPricing');
         this.selectedPanel = 'subContractors';
         this.showLabor = false;
         this.showEquipment = false;
@@ -260,7 +260,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'subContractors':
-        this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonText = this.translocoService.translate('closeout.backToAllEstimates');
         this.nextButtonVisible = false;
         this.selectedPanel = 'final';
         this.showLabor = false;

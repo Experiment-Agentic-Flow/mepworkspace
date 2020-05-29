@@ -10,12 +10,12 @@ export class BaseGridWrapper {
     return this._flexGrid;
   }
 
-  get numberOfDummyRows(): number {
-    return this._numberOfDummyRows;
+  get numberOfPaddingRows(): number {
+    return this._numberOfPaddingRows;
   }
 
-  set numberOfDummyRows(value: number) {
-      this._numberOfDummyRows = value;
+  set numberOfPaddingRows(value: number) {
+      this._numberOfPaddingRows = value;
   }
 
   static createColumn(binding: string, header: string): any {
@@ -58,7 +58,7 @@ export class BaseGridWrapper {
     // TODO: Add back backup
     // TODO: Dummy new row
 
-    for (let rowIndex = data.length; rowIndex < this.numberOfDummyRows; ++rowIndex) {
+    for (let rowIndex = data.length; rowIndex < this.numberOfPaddingRows; ++rowIndex) {
       const row = new Row();
       row.isReadOnly = true;
       this._flexGrid.rows.push(row);
@@ -86,7 +86,7 @@ export class BaseGridWrapper {
   // TODO: Footer row
 
   protected _flexGrid: FlexGrid;
-  protected _numberOfDummyRows = 10;
+  protected _numberOfPaddingRows = 10;
 }
 
 @Component({

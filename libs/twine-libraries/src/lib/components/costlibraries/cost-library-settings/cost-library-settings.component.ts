@@ -73,7 +73,7 @@ export class CostLibrarySettingsComponent {
 
     public myTl(key: string): string {
         return this.translation.translate('costLibrarySetting.' + key);
-      }
+    }
 
     ngOnInit() {
         this.service.get().subscribe(

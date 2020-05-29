@@ -15,7 +15,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
     private _wijmoColumns: WijmoColumn[] = [];
     private _columns: ColumnInfo[] = [];
-    private _numberOfDummyRows = 100;
+    private _numberOfPaddingRows = 100;
     public includeEmptyBottomRow = true;
     private lastActiveEditorValue: string;
 
@@ -41,7 +41,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                 (s: FlexGrid, e: CellRangeEventArgs) => {
                     let rowIndex = e.row;
                     let row = s.rows[rowIndex];
-                    if (row && ViewRow.isDummyRow(row))
+                    if (row && ViewRow.isPaddingRow(row))
                         e.cancel = true;
                 });
           
@@ -116,9 +116,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                             // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
                             let intervalId = setInterval(() => {
                                 if (_flexGrid.activeEditor) {
+                                    _flexGrid.activeEditor.focus();
                                     _flexGrid.activeEditor.style.textAlign = column.align;
-                                    _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
                                     _flexGrid.activeEditor.value = textValue;
+                                    _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
                                     clearInterval(intervalId);
                                 } else if (maxWaitMilli < 0) {
                                     clearInterval(intervalId);
@@ -144,12 +145,12 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return this._wijmoColumns;
     }
 
-    get numberOfDummyRows(): number {
-        return this._numberOfDummyRows;
+    get numberOfPaddingRows(): number {
+        return this._numberOfPaddingRows;
     }
 
-    set numberOfDummyRows(value: number) {
-        this._numberOfDummyRows = value;
+    set numberOfPaddingRows(value: number) {
+        this._numberOfPaddingRows = value;
     }
 
     invalidate(fullUpdate?: boolean): void {
@@ -259,8 +260,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
             }
 
-            for (let rowIndex = rows.length; rowIndex < this.numberOfDummyRows; ++rowIndex) {
-                let row = ViewRow.createDummyRow();
+            for (let rowIndex = rows.length; rowIndex < this.numberOfPaddingRows; ++rowIndex) {
+                let row = ViewRow.createPaddingRow();
                 this._flexGrid.rows.push(row);
             }
 
@@ -553,6 +554,10 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
                     //OTM viewState.loadColumnHeaderHiddenColumnStyle(columnIndex, cell.style);
                 }
+
+                //this does not get updated every time the selection changes, so this doesn't work here
+                //if (this.grid.selection.col == columnIndex)
+                    //cell.style.backgroundColor = "green";
 
             }
             else if (panel.cellType === CellType.RowHeader)

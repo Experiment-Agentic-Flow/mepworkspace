@@ -34,7 +34,7 @@ export class FieldPath {
     }
 
     static getValueFromPropertyPath(dataItem: object, fieldName: string): object | undefined {
-        if (dataItem == undefined)
+        if (dataItem == undefined || fieldName == undefined)
             return undefined;
 
         let havePath = fieldName.indexOf(".") > 0;
@@ -61,7 +61,7 @@ export class FieldPath {
 
     // returns the object that had the property set (normally dataItem, may be a descendant property of dataItem)
     static setValueFromPropertyPath(dataItem: object, fieldName: string, value: any/*DVRBCB, createPath: boolean = true*/): any {
-        if (dataItem == undefined)
+        if (dataItem == undefined || fieldName == undefined)
             return undefined;
 
         let havePath = fieldName.indexOf(".") > 0;
