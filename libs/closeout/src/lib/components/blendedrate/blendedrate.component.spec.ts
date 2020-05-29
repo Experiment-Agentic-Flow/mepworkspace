@@ -42,11 +42,16 @@ describe('BlendedrateComponent', () => {
     get labor$() {return of(dummyPayload) ;},
   }
 
+  const featureToggleData: any = {
+    TruEst_UKLicense: true,
+    TruEst_SwissLicense: false
+  };
+
   const licenseFacadeStub = <any> {
-    get isUkLicenseFlag$() {
-      return of(true);
+    get featureFlagData$() {
+      return of(featureToggleData);
     }
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -118,7 +123,7 @@ describe('BlendedrateComponent', () => {
 
     it('should display "Burden", "Fringe" and "Total columns" for US license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: false, TruEst_UKLicense: false }));
 
       fixture = TestBed.createComponent(BlendedrateComponent);
       component = fixture.componentInstance;
@@ -130,6 +135,23 @@ describe('BlendedrateComponent', () => {
       fixture.detectChanges();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
+
+    it('should hide "Fringe" column for CH license', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: true, TruEst_UKLicense: false }));
+
+      fixture = TestBed.createComponent(BlendedrateComponent);
+      component = fixture.componentInstance;
+      component.dataGrid = <any> {
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
+      };
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
     });
   });
 

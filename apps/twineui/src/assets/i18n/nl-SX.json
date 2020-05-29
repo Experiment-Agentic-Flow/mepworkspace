@@ -8,6 +8,7 @@
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
+  "yes": "nl - Yes",
   "duplicate": "Dupliceren",
   "undo": "ONGEDAAN MAKEN",
   "retry": "OPNIEUW",
@@ -258,7 +259,8 @@
     "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
     "noMatchesFound": "Geen overeenkomsten gevonden",
     "estimateAlreadyExists": "nl - Duplicate Estimate names not permitted",
-    "viewAlreadyExists": "nl - Duplicate View names not permitted"
+    "viewAlreadyExists": "nl - Duplicate View names not permitted",
+    "viewReplacePrompt": "\"{{name}}\" already exists"
   },
   "costLibrary": {
     "title": "Kostenbibliotheken",
@@ -406,7 +408,9 @@
         "groupBy": "nl - Group By",
         "ascendingIcon": "nl - Ascending",
         "descendingIcon": "nl - Descending"
-      }
+      },
+      "saveViewTitle": "nl - Confirm Save View",
+      "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?"
     },
     "title": "nl - Estimates",
     "createButton": "nl - + CREATE ESTIMATE",
@@ -474,7 +478,13 @@
       "duplicate": "nl - Duplicate",
       "titleDelete": "nl - Confirm Delete Current View",
       "deleteP1": "nl - Are you sure you want to delete the current view \"{{name}}\"?",
-      "deleteP2": "nl - Type \"{{text}}\" and click OK to confirm."
+      "deleteP2": "nl - Type \"{{text}}\" and click OK to confirm.",
+      "replace": "nl - Do you want to replace it?"
+    },
+    "snackbar": {
+      "viewDuplicateSuccess": "nl - View successfully duplicated.",
+      "viewUpdateSuccess": "nl - View successfully updated.",
+      "viewDeleteSuccess": "nl - View successfully deleted."
     }
   },
 
