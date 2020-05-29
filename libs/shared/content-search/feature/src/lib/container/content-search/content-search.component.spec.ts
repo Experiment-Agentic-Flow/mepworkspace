@@ -41,4 +41,10 @@ describe('ContentSearchComponent', () => {
     const searchPanelComponent = fixture.debugElement.query(By.directive(ResultsPanelComponent)).injector.get(ResultsPanelComponent);
     expect(searchPanelComponent).not.toBe(null);
   });
+
+  it('should display the content search actions panel', () => {
+    const actionPanelComponent = fixture.debugElement.query(By.directive(ActionPanelComponent)).injector.get(ActionPanelComponent);
+    expect(actionPanelComponent).not.toBe(null);
+  });
+
 });
