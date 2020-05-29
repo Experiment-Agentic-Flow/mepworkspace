@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { Observable, of, combineLatest } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
+import { AppSettingsStateService } from '../application-services/state.service';
 import { ApplicationSettingsFacade } from '../+state/application-settings.facade';
 
 @Injectable({
@@ -11,7 +11,7 @@ import { ApplicationSettingsFacade } from '../+state/application-settings.facade
 })
 export class RegionGuardService implements CanActivate {
   constructor(
-    private appSettingsStateService: StateService,
+    private appSettingsStateService: AppSettingsStateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router
   ) {}
@@ -23,8 +23,8 @@ export class RegionGuardService implements CanActivate {
       this.appSettingsStateService.featureFlagsLoaded$
     ).pipe(
       filter(
-        ([customer, settings, _, flagsWithoutGroupLoaded]) =>
-          customer != null && customer.accountId != null && settings != null && flagsWithoutGroupLoaded
+        ([customer, companySettings, _, flagsWithoutGroupLoaded]) =>
+          customer != null && customer.accountId != null && companySettings != null && flagsWithoutGroupLoaded
       ),
       switchMap(([customer, companySettings, isCompanySettingsPending]) => {
         if (companySettings.region && companySettings.region.length > 0) {
