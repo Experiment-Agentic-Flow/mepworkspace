@@ -3,14 +3,14 @@ import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { Observable, of, combineLatest } from 'rxjs';
 import { Region } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../application-services/state.service';
+import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RegionalSettingsService {
   isSwissRegionFeature: boolean;
-  constructor(private appSettingsStateService: StateService) {}
+  constructor(private appSettingsStateService: AppSettingsStateService) {}
 
   public buildSettings(region: Region): Observable<any> {
     switch (region) {

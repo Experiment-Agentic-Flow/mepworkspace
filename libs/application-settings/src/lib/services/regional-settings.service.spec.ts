@@ -3,9 +3,9 @@ import { RegionalSettingsService } from './regional-settings.service';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { USSettings, CASettings, Region } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../application-services/state.service';
+import { AppSettingsStateService } from '../application-services/state.service';
 
-let appSettingsstateServiceStub: StateService = <any>{
+let appSettingsstateServiceStub: AppSettingsStateService = <any>{
   createLuckinsCustomer: () => {},
   createContractManagementDb: () => {},
   selectedCustomer$: of(<any>{ accountId: '123', accountName: 'name' })
@@ -17,7 +17,7 @@ describe('RegionalSettingsService', () => {
       imports: [StoreModule.forRoot({})],
       providers: [
         RegionalSettingsService,
-        { provide: StateService, useFactory: () => appSettingsstateServiceStub }
+        { provide: AppSettingsStateService, useFactory: () => appSettingsstateServiceStub }
       ]
     })
   );

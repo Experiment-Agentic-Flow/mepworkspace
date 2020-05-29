@@ -4,7 +4,12 @@ import {
   ApplicationSettingsState
 } from './application-settings.reducer';
 import { UKSettings, CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { LoadCompanySettings, CompanySettingsLoaded, ApplicationSettingsError, ClearCompanySettings } from './application-settings.actions';
+import {
+  LoadCompanySettings,
+  CompanySettingsLoaded,
+  ApplicationSettingsError,
+  ClearCompanySettings
+} from './application-settings.actions';
 
 describe('ApplicationSettings Reducer', () => {
   describe('valid ApplicationSettings actions', () => {
@@ -78,7 +83,7 @@ describe('ApplicationSettings Reducer', () => {
 
       const result: ApplicationSettingsState = applicationSettingsReducer(state, action);
 
-      expect(result.selectedCustomerId).toEqual(action.payload);
+      expect(result.selectedCustomerId).toBeNull();
       expect(result.isCompanySettingsPending).toBeFalsy();
       expect(result.companySettings).toEqual(<any>{ region: null });
     });

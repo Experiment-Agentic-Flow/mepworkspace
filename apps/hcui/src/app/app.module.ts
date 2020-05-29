@@ -75,7 +75,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
+import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
 import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/estimates';
 import { EstimatesStateService } from './module-services/estimates-state.service';
@@ -87,7 +87,7 @@ import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import * as wijmo from '@grapecity/wijmo';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 
 @NgModule({
@@ -106,7 +106,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService},
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService

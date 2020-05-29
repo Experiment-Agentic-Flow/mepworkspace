@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxiItemComponent } from 'devextreme-angular/ui/nested';
 import { Router } from '@angular/router';
 import { CompanySettings, RegionRecord, Customer } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
+import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 
 @Component({
@@ -34,7 +34,7 @@ export class RegionSelectionComponent implements OnInit {
   isRegionSaved: boolean = false;
   showBusy: boolean = false;
   constructor(
-    private appSettingsStateService: StateService,
+    private appSettingsStateService: AppSettingsStateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService
