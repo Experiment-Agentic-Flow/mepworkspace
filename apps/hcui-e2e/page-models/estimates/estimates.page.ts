@@ -1,10 +1,6 @@
-import { by, element, browser } from 'protractor/built';
-import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
-import { SelectableItem } from '../../../../libs/teklamep/elementselector/util/src/lib/selectable-item';
+import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/event-handler';
-import { DateTime } from '@grapecity/wijmo';
-import { protractor } from 'protractor/built/ptor';
-import { time } from 'jasmine-marbles';
+import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
 export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
 export var _eventHandler: EventHandler = new EventHandler();
@@ -23,9 +19,6 @@ export class EstimatesPage {
   AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
     .element(by.css('.dx-popup-bottom'))
     .element(by.css('.modal-delete-button'));
-
-
-
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
   EditButton = element(by.css('[data-test="estimate-edit"]'));
