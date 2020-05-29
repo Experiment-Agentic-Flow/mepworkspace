@@ -1034,7 +1034,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
       if (view)
-        this.viewStatePreMep.setViewInfoByNameAndType(view.name, view.type as ViewInfoType);
+        this.viewStatePreMep.setViewInfoByNameAndType(view);
 
       if (view.type != ViewInfoType.User) {
         //On View changes, the Sort/Group applied should be removed
