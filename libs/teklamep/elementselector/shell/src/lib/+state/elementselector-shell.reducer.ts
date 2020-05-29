@@ -34,6 +34,7 @@ export interface FiltersState {
   discipline: string;
   fitting: string;
   selectedProductLine: string;
+  areFiltersDisabled: boolean;
 }
 
 /**
@@ -95,7 +96,8 @@ export const initialFiltersState: FiltersState = {
   fittingsList: [],
   discipline: 'Piping',
   fitting: '',
-  selectedProductLine: undefined
+  selectedProductLine: undefined,
+  areFiltersDisabled: false
 };
 
 /**
@@ -154,6 +156,13 @@ export const getCurrentFitting = createSelector(
   (state: FiltersState) => ({
     fitting: state.fitting,
     productline: state.selectedProductLine
+  })
+);
+
+export const getFiltersDisabledStatus = createSelector(
+  getFiltersState,
+  (state: FiltersState) => ({
+    areFiltersDisabled: state.areFiltersDisabled
   })
 );
 
@@ -359,6 +368,13 @@ const filtersReducer = createReducer(
     (state, { newSelectedProductLine }): FiltersState => ({
       ...state,
       selectedProductLine: newSelectedProductLine ? newSelectedProductLine : undefined
+    })
+  ),
+  on(
+    ESActions.changeFiltersDisabledStatus,
+    (state, { newValue }): FiltersState => ({
+      ...state,
+      areFiltersDisabled: newValue
     })
   )
 );
