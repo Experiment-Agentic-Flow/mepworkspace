@@ -2261,6 +2261,15 @@
             "tsConfig": ["libs/teklamep/shared/devextreme-test-doubles/tsconfig.lib.json"],
             "exclude": ["**/node_modules/**", "!libs/teklamep/shared/devextreme-test-doubles/**"]
           }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/devextreme-test-doubles/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/devextreme-test-doubles/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/devextreme-test-doubles/karma.conf.js",
+            "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
+          }
         }
       },
       "schematics": {
