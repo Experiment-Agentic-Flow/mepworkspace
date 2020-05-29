@@ -20,13 +20,7 @@ export class UserInfoService {
   }
 
   getUserInfo(): Observable<UserDetails> {
-    return this.httpClient
-      .get<IUserInfo>(this.identityUrl, {
-        headers: new HttpHeaders({
-          Authorization: `Bearer ${UserConfig.AccessToken}`
-        })
-      })
-      .pipe(map(userInfo => this.convertToUserDetails(userInfo)));
+    return this.httpClient.get<IUserInfo>(this.identityUrl).pipe(map(userInfo => this.convertToUserDetails(userInfo)));
   }
 
   private convertToUserDetails(userInfo: IUserInfo) {
