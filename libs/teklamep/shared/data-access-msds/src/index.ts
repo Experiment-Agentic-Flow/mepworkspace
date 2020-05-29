@@ -12,3 +12,4 @@ export * from './lib/enums/eType';
 export * from './lib/set-extend/value.entity';
 export * from './lib/services/data-access-msds.service';
 export * from './lib/services/msds.attributes';
+export * from './lib/interceptors/authorization-interceptor.service';

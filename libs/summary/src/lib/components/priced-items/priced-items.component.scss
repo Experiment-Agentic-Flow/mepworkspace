@@ -173,3 +173,22 @@
         width: 16px;
     }
 }
+
+/// HON-3804 priced-items-grid background-color bleed-through when rows selected, maybe from a devextreme update?
+:host ::ng-deep #priced-items-grid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused) {
+  & > tr > td {
+    background-color: $col_gray_half;
+  }
+  & > td {
+    background-color: $col_gray_half;
+  }
+}
+:host ::ng-deep #priced-items-grid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused):hover {
+  & > tr > td {
+    background-color: $col_yellow_pale_darkened;
+  }
+  & > td {
+    background-color: $col_yellow_pale_darkened;
+  }
+}
+/// End fix HON-3804 ///
