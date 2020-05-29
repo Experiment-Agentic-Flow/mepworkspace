@@ -9,7 +9,7 @@
         <div style="padding: 15px 0" *ngFor="let para of paragraphs">{{para}}</div>
       </div>
 
-      <table class="modal-input-outer-div">
+      <table class="modal-input-outer-div" *ngIf="showInput">
         <tr>
           <td style="width: 40%;">
             <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>

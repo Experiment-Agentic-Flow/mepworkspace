@@ -373,19 +373,19 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   addItem() {
-
+    throw new Error("Method not implemented.");
   }
 
   editItem() {
-
+    throw new Error("Method not implemented.");
   }
 
   deleteItem() {
-
+    throw new Error("Method not implemented.");
   }
 
   clearSelectedItem() {
-
+    throw new Error("Method not implemented.");
   }
 
   ngOnDestroy() {

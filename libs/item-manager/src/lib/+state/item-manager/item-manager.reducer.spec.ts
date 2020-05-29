@@ -101,6 +101,52 @@ describe('Item Manager Reducer', () => {
         expect(newState.childFolders.length).toBe(2);
         expect(newState.childFolders).toEqual([testFolder, testFolder2]);
       });
+
+      it('should update state with loadFolderSuccess', () => {
+        let initialState: ItemManagerState = <any>{
+          childFolders: [<ItemManagerObject>{
+            id: "initial child",
+            name: "childinit1",
+            childFolders:[],
+            parentFolders: [],
+            isItemList: false
+          }],
+          parentFolders: [<ItemManagerObject>{
+            id: "initial parent",
+            name: "parentinit1",
+            childFolders:[],
+            parentFolders: [],
+            isItemList: false
+          }],
+          id: "initial id",
+          name: "initial name",
+          isItemList: true
+        };
+
+        let mockPayload = {
+          id: "newId",
+          name: "newName",
+          childFolders: [],
+          parentFolders: [],
+          isItemList: false,
+          parentId: "parentId",
+          sortOrder: 0,
+          partList: [],
+          version: "0",
+          origin: Origin.ItemManager,
+          discriminator: Discriminator.UK
+        }
+        const action = ItemManagerActions.loadFolderSuccess(mockPayload);
+
+        let newState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.id).toBe("newId");
+        expect(newState.name).toBe("newName");
+        expect(newState.childFolders.length).toBe(0);
+        expect(newState.parentFolders.length).toBe(0);
+        expect(newState.isItemList).toEqual(false);
+      });
     });
 
     describe('Save Folder', () => {
@@ -143,6 +189,34 @@ describe('Item Manager Reducer', () => {
         let initialState: ItemManagerState = <any> {
               partList: []
           };
+
+          const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
+          const newState = itemManagerReducer(initialState, initialAction);
+
+          expect(newState.partList.length).toBe(1);
+      });
+
+      it('should load item list with child folders', () => {
+        let initialState: ItemManagerState = <any> {
+              partList: []
+          };
+
+          let newTestFolder = testFolderWithParts;
+          newTestFolder.childFolders = [
+            <ItemManagerObject>{
+              id: 'childFolder',
+              name: 'childName',
+              parentId: null,
+              sortOrder: 0,
+              isItemList: false,
+              partList: [],
+              parentFolders: [],
+              childFolders: [],
+              version: null,
+              origin: null,
+              discriminator: null
+            }
+          ]
 
           const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
           const newState = itemManagerReducer(initialState, initialAction);
@@ -250,7 +324,18 @@ describe('Item Manager Reducer', () => {
       });
     });
 
+    describe('Set Selected Item Filter', () => {
+      it('should set the selected item filter string into store', () => {
+        const selectedFilter: string = 'Copper';
+        const initialState : ItemManagerState = <any>{
+          selectedFilter: ""
+        };
 
+        const action = ItemManagerActions.setSelectedItemFilter(selectedFilter);
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.selectedFilter).toBe(selectedFilter);
+      });
+    });
 
     describe('Unknown Action', () => {
       it('should return the initial state', () => {

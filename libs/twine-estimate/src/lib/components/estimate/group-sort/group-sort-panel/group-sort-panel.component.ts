@@ -15,8 +15,9 @@ export class GroupSortPanelComponent implements OnInit {
   @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
 
   @Input('viewSortInfoArray') set setViewSortInfo(value: ViewSortInfo[]) {
-    if (value) {
-      this.viewSortInfoArray = value;
+    if (value.length == 0) {
+      //On View changes, the Sort/Group applied should be removed and the panel should be empty
+      this.allSortInfo = [];
     }
   }
 
@@ -31,7 +32,6 @@ export class GroupSortPanelComponent implements OnInit {
   @Output() updatedSortGroupInfo = new EventEmitter<ViewSortInfo[]>();
   @Output() sortGroupInfo = new EventEmitter<EditingViewSortInfo>();
 
-  viewSortInfoArray: ViewSortInfo[];
   allSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
   isNewGroupSortRow: boolean = false;
@@ -50,7 +50,6 @@ export class GroupSortPanelComponent implements OnInit {
 
   addNewSortRow() {
     if (!this.hasNewSortRow) {
-      this.allSortInfo.forEach(sortRow => (sortRow.isExpanded = false));
       var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
 
       let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
@@ -73,12 +72,15 @@ export class GroupSortPanelComponent implements OnInit {
   }
 
   updateNewSortRow(editingViewSortInfo: EditingViewSortInfo) {
-    let index = this.allSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName == editingViewSortInfo.viewSortInfo.fieldDisplayName)
+    let index = this.allSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName == editingViewSortInfo.viewSortInfo.fieldDisplayName && x.id == editingViewSortInfo.id)
     if (index === -1) { index = this.allSortInfo.findIndex(x => x.isNewSortRow == true); }
     this.allSortInfo[index] = editingViewSortInfo;
-    let viewSortInfo: ViewSortInfo[] = this.allSortInfo.map(x => x.viewSortInfo);
+    //Remove the empty data
+    let allSortInfo=this.allSortInfo.filter(entry=> !entry.isNewSortRow);
+    console.log(allSortInfo)
+    let viewSortInfo: ViewSortInfo[] = allSortInfo.map(x => x.viewSortInfo);
     this.updatedSortGroupInfo.emit(viewSortInfo);
-    this.allSortInfo.forEach(sortInfo => {
+    allSortInfo.forEach(sortInfo => {
       sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
       this.sortGroupInfo.emit(sortInfo);
     })

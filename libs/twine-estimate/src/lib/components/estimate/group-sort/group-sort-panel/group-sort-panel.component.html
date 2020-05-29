@@ -1,7 +1,7 @@
 <div class="m-3 h-100" *transloco="let tl; read:'estimates.estimate.groupSort'">
   <div>
     <div class="row mb-2">
-      <div id="addNewSortButton" class="col-auto pr-3 focus-button mt-3" style=" cursor: pointer;" tabindex="0"
+      <div id="addNewSortButton" class="col-auto pr-3 focus-button mt-3 mb-3" style=" cursor: pointer;" title="{{tl('addGroupSort')}}" tabindex="0"
         (click)="addNewSortRow()" click-on-enter-or-space>
         <div id="add-sort-group" class="row align-items-center">
           <i id="add-circle-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
@@ -12,7 +12,7 @@
       </div>
     </div>
     <ng-template #noSortGroupApplied>
-      <div class="row align-items-center" style="height: 165px; border-top: 1px solid #d0cfcf; margin-top: 25px;">
+      <div class="row align-items-center" style="height: 165px; border-top: 1px solid #d0cfcf; margin-top: 20px;">
         <div id="no-sort-applied-icon" class="col-auto" id="no-items-selected-icon">
           <mat-icon svgIcon="common:emptystateitem" inline="true" style="margin-right: 5px; width: 105px; height: 80px">
           </mat-icon>
