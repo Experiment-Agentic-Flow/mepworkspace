@@ -351,8 +351,7 @@ describe('DataAccessMsdsService', () => {
       (service as any).getOnePage({
         url: 'urlTest',
         httpClient,
-        httpGetWithBearer: (service as any).httpGetWithBearer,
-        getHttpHeadersWithBearer: (service as any).getHttpHeadersWithBearer,
+        httpGet: (service as any).httpGet,
         pageToken: 12,
         pageNumber: 1
       })
@@ -363,36 +362,13 @@ describe('DataAccessMsdsService', () => {
           nextParams: {
             url: 'urlTest',
             httpClient,
-            httpGetWithBearer: (service as any).httpGetWithBearer,
-            getHttpHeadersWithBearer: (service as any).getHttpHeadersWithBearer,
+            httpGet: (service as any).httpGet,
             pageToken: 1,
             pageNumber: 2
           }
         }
       })
     );
-  });
-
-  it('getHttpHeadersWithBearer', () => {
-    spyOnProperty(UserConfig, 'AccessToken').and.returnValue('accessTokenTest');
-    const userConfigAccesToken = new HttpHeaders();
-    userConfigAccesToken.set('Authorization', `Bearer ${UserConfig.AccessToken}`);
-
-    const resultHeaders = (service as any).getHttpHeadersWithBearer();
-
-    expect(resultHeaders.lazyUpdate[0].name).toEqual('Authorization');
-    expect(resultHeaders.lazyUpdate[0].value).toEqual(`Bearer ${UserConfig.AccessToken}`);
-  });
-
-  it('getHttpHeadersWithBearerUndefined', () => {
-    spyOnProperty(UserConfig, 'AccessToken').and.returnValue(undefined);
-
-    const userConfigAccesToken = new HttpHeaders();
-    userConfigAccesToken.set('Authorization', `Bearer ${UserConfig.AccessToken}`);
-
-    const resultHeaders = (service as any).getHttpHeadersWithBearer();
-
-    expect(resultHeaders.lazyUpdate).toEqual(null);
   });
 
   using.cases([EType.String, '-'], [EType.Number, NaN]).it('getNoPropertyValue', (type, expectedResult) => {
