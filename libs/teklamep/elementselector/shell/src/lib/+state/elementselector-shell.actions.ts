@@ -35,6 +35,12 @@ export const changeDiscipline = createAction('[Filters] ChangeDiscipline', props
 /** Change Fitting Action */
 export const changeFitting = createAction('[Filters] ChangeFitting', props<{ newFitting: string }>());
 
+/** Change Filters Disabled State */
+export const changeFiltersDisabledStatus = createAction(
+  '[Filters] ChangeFiltersDisabledStatus',
+  props<{ newValue: boolean }>()
+);
+
 /** Change ProductLine Action */
 export const changeProductLine = createAction(
   '[TreeView] ChangeProductLine',

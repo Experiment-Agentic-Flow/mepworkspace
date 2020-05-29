@@ -54,7 +54,7 @@
             <a class="dropdown-item useEllipses centerVertical" tabindex="0" name="dropdownitem"
               [ngClass]="item?.disabled? 'field-disabled': ''" [style.text-align]="itemTextAlign"
               [style.font-size]="itemFontSize" [title]="item.text" href="javascript:void(0)"
-              (click)="expandHierarchy(i,item)" (keyup)="onTabSelectItem($event, item)" (keypress)="onKeyPress($event)"
+              (click)="expandHierarchy(i,item)" (keyup)="onTabSelectItem($event,i, item)" (keypress)="onKeyPress($event)"
               style="height: 100% !important; color: #363545 !important;">
               <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
                 <i [ngClass]="'ticons ticons-' + item.icon"></i>

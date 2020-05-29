@@ -51,7 +51,7 @@
         </dxi-column>
 
         <dxi-column dataField="rateType" headerCellTemplate="rentalRateTypeHeaderCell" cellTemplate="defaultCell" dataType="text" [width]="85" [cssClass]="'editable-cell'">
-          <dxo-lookup [dataSource]="rateTypesData"></dxo-lookup>
+          <dxo-lookup [dataSource]="rateTypesData" valueExpr="key" displayExpr="value"></dxo-lookup>
         </dxi-column>
 
         <dxi-column dataField="rentalRate" headerCellTemplate="rentalRateHeaderCell" cellTemplate="precisionTwoCell"

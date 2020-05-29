@@ -46,7 +46,8 @@ describe('PSEffects', () => {
       showCategoriesLoadingScreen: false,
       showManufacturersLoadingScreen: false,
       showDiametersLoadingScreen: false,
-      error: null
+      error: null,
+      areFiltersDisabled: false
     },
     Error: {
       error: null,

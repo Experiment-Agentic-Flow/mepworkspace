@@ -163,6 +163,8 @@ export class ProductSelectorShellComponent implements OnInit {
 
       this.handlerService.handleError(error);
 
+      this.disableUiInteractions();
+
       if (!error.status) {
         return;
       }
@@ -191,6 +193,17 @@ export class ProductSelectorShellComponent implements OnInit {
         this.sendErrorHandlingInfo(warning.name, AptrinsicService.tagWarning);
       }
     });
+  }
+
+  /**
+   * Disable the UI interaction for the user (when an error occurs)
+   */
+  private disableUiInteractions() {
+    this.productStore.dispatch(fromPSShellAction.selectProduct({ selectedProduct: null }));
+    this.filterStore.dispatch(fromPSShellAction.changeFiltersDisabledStatus({ newValue: true }));
+    this.productStore.dispatch(
+      fromPSShellAction.showHideProductListLoadingScreen({ showProductListLoadingScreen: true })
+    );
   }
 
   /**

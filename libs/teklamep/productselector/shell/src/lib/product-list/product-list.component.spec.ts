@@ -40,7 +40,8 @@ const mockedState = {
     showCategoriesLoadingScreen: false,
     showManufacturersLoadingScreen: false,
     showDiametersLoadingScreen: false,
-    error: undefined
+    error: undefined,
+    areFiltersDisabled: false
   },
   Products: {
     lastLoadedProducts: [],

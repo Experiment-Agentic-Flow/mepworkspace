@@ -82,7 +82,8 @@ const mockedState = {
     showCategoriesLoadingScreen: false,
     showManufacturersLoadingScreen: false,
     showDiametersLoadingScreen: false,
-    error: undefined
+    error: undefined,
+    areFiltersDisabled: false
   },
   Products: {
     lastLoadedProducts: [],
@@ -262,6 +263,7 @@ describe('ProductSelectorShellComponent', () => {
         spyOn(window[component.boundObjectName], 'setErrorCode');
         spyOn((component as any).handlerService, 'handleError');
         spyOn(component as any, 'sendErrorHandlingInfo');
+        spyOn(component as any, 'disableUiInteractions');
 
         (component as any).currentError = undefined;
 
@@ -276,6 +278,7 @@ describe('ProductSelectorShellComponent', () => {
         expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(handleErrorCallTimes);
         expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(sendErrorInfoCalledTimes);
         if (sendErrorInfoCalledTimes === 1) {
+          expect((component as any).disableUiInteractions).toHaveBeenCalled();
           expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledWith(
             mockedError.status.toString(),
             mockedError.status === 404 ? AptrinsicService.tagWarning : AptrinsicService.tagError
@@ -364,6 +367,22 @@ describe('ProductSelectorShellComponent', () => {
       [AptrinsicService.tagManufacturer]: testProduct.manufacturerName,
       [AptrinsicService.tagId]: testProduct.id
     });
+  });
+
+  it('disableUiInteractions', () => {
+    spyOn((component as any).productStore, 'dispatch');
+
+    (component as any).disableUiInteractions();
+
+    expect((component as any).productStore.dispatch).toHaveBeenCalledWith(
+      fromPSShellAction.selectProduct({ selectedProduct: null })
+    );
+    expect((component as any).filterStore.dispatch).toHaveBeenCalledWith(
+      fromPSShellAction.changeFiltersDisabledStatus({ newValue: true })
+    );
+    expect((component as any).productStore.dispatch).toHaveBeenCalledWith(
+      fromPSShellAction.showHideProductListLoadingScreen({ showProductListLoadingScreen: true })
+    );
   });
 
   it('SetSelectedItem', () => {

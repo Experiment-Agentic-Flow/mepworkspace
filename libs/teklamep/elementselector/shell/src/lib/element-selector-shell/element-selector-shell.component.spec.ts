@@ -128,7 +128,8 @@ describe('ElementSelectorShellComponent', () => {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting']
+      fittingsList: ['test-fitting'],
+      areFiltersDisabled: false
     },
     TrimbleId: {
       trimbleId: 'test_trimbleId'
@@ -385,6 +386,7 @@ describe('ElementSelectorShellComponent', () => {
         spyOn(window[component.boundObjectName], 'setErrorCode');
         spyOn((component as any).handlerService, 'handleError');
         spyOn(component as any, 'sendErrorHandlingInfo');
+        spyOn(component as any, 'disableUiInteraction');
 
         (component as any).currentError = undefined;
 
@@ -399,6 +401,7 @@ describe('ElementSelectorShellComponent', () => {
         expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(handleErrorCallTimes);
         expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(sendErrorInfoCalledTimes);
         if (sendErrorInfoCalledTimes === 1) {
+          expect((component as any).disableUiInteraction).toHaveBeenCalled();
           expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledWith(
             mockedError.status.toString(),
             mockedError.status === 404 ? AptrinsicService.tagWarning : AptrinsicService.tagError
@@ -424,6 +427,22 @@ describe('ElementSelectorShellComponent', () => {
       expect((component as any).handlerService.toggleWarning).toHaveBeenCalled();
       expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(sendErrorHandlingInfoCalledTimes);
     });
+
+  it('disableUiInteractions', () => {
+    spyOn((component as any).storeTrimbleId, 'dispatch');
+
+    (component as any).disableUiInteraction();
+
+    expect((component as any).storeTrimbleId.dispatch).toHaveBeenCalledWith(
+      actions.foundTrimbleId({ trimbleId: null })
+    );
+    expect((component as any).storeFilters.dispatch).toHaveBeenCalledWith(
+      actions.changeFiltersDisabledStatus({ newValue: true })
+    );
+    expect((component as any).productsStore.dispatch).toHaveBeenCalledWith(
+      actions.showTreeViewLoadingScreen({ showTreeViewLoading: true, manufacturers: [], noContent: false })
+    );
+  });
 
   using
     .cases(['place', AptrinsicService.placeButton], ['edit', AptrinsicService.editButton])

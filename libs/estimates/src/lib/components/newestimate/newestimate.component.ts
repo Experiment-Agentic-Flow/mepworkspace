@@ -63,7 +63,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     parser: (value) => {
       const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
     }
-  }
+  };
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
     private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
@@ -158,6 +158,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         } else {
           this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       }
+    }
+
+    if (this.estimateViewModel && !this.estimateViewModel.measurementSystem) {
+      this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
     }
 
     this.spyCreateEstimatePopupVisible();
@@ -306,6 +310,17 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
+  }
+
+  getMeasurementSystemFromRegion(region: string) {
+    const measurementLookup = {
+       'US': MeasurementSystem.UsScale,
+       'UK': MeasurementSystem.MetricScale,
+       'CA': MeasurementSystem.MetricScale,
+       'CH': MeasurementSystem.MetricScale
+    };
+
+    return measurementLookup[region];
   }
 
   ngOnDestroy() {
