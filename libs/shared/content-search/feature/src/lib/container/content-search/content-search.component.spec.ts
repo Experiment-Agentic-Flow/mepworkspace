@@ -4,6 +4,7 @@ import { MockComponent } from 'ng-mocks';
 import { SearchPanelComponent } from '../../content-panels/search-panel/search-panel.component';
 import { By } from '@angular/platform-browser';
 import { ResultsPanelComponent } from '../../content-panels/results-panel/results-panel.component';
+import { ActionPanelComponent } from '../../content-panels/action-panel/action-panel.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -14,7 +15,8 @@ describe('ContentSearchComponent', () => {
       declarations: [ 
         ContentSearchComponent, 
         MockComponent(SearchPanelComponent),
-        MockComponent(ResultsPanelComponent)
+        MockComponent(ResultsPanelComponent),
+        MockComponent(ActionPanelComponent)
       ]
     })
     .compileComponents();
