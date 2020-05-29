@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter } from "@angular/core"
+import { Component, Input, Output, EventEmitter } from "@angular/core"
 import { Key } from '@grapecity/wijmo';
 import { BsBaseModal, BaseModalData } from "./bs-base-modal"
 
@@ -27,6 +27,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
   validatorBlur: (logic: any) => boolean;
   inputLength: number;
 
+  @Input() showInput = true;
   inputLabel: string;
   confirmText: string = "";
 

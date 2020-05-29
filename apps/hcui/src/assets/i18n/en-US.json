@@ -300,6 +300,7 @@
     "taxRequiredMessage": "Tax is a required value",
     "markupMessage": "Markup must be a number between 0 and 100",
     "markupRequired": "Markup is a required value",
+    "backToAllEstimates": "Back to All Estimates",
     "header": {
       "rentalEquipment": "Rental Equipment",
       "generalExpenses": "General Expenses",
@@ -389,7 +390,13 @@
       "rentalLength": "Rental Length",
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Equipment Initial Cost",
-      "totalEquipmentCost": "Total Equipment Cost"
+      "totalEquipmentCost": "Total Equipment Cost",
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      } 
     },
     "finalPricingTab": {
       "material": "Material",
