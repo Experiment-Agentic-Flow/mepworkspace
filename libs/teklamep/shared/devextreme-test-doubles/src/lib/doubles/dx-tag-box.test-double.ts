@@ -19,4 +19,5 @@ export class DxTagBoxTestDoubleComponent {
   @Input() showDropDownButton;
   @Input() value;
   @Input() noDataText;
+  @Input() disabled;
 }

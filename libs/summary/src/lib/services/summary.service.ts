@@ -41,7 +41,7 @@ export class SummaryService {
 
   postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel, regionData: Region): Observable<TakeoffSummary> {
     return this.httpClient.post<TakeoffSummary>(
-      `${this.summaryConfig.summaryV2_URI}?${this.buildCultureQueryString(regionData)}/vendorquote`,
+      `${this.summaryConfig.summaryV2_URI}/vendorquote?${this.buildCultureQueryString(regionData)}`,
       mantaEmailRequestModel
     );
   }

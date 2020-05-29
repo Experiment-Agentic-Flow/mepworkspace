@@ -3,8 +3,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemFilterComponent } from './item-filter.component';
 
 describe('ItemFilterComponent', () => {
-  let component: ItemFilterComponent;
-  let fixture: ComponentFixture<ItemFilterComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -14,12 +12,29 @@ describe('ItemFilterComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ItemFilterComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    
   });
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(ItemFilterComponent);
+    const component = fixture.componentInstance;
+
     expect(component).toBeTruthy();
   });
+
+  describe('setActiveFilter', () => {
+    it('filterSelected should emit the selectedFilter string', () => {
+      const fixture = TestBed.createComponent(ItemFilterComponent);
+      const component = fixture.componentInstance;
+
+      component.filterSelected.emit = jasmine.createSpy('emit');
+
+      component.setActiveFilter('test filter');
+
+      expect(component.filterSelected.emit).toHaveBeenCalledWith("test filter");
+    });
+  
+
+  });
+
 });

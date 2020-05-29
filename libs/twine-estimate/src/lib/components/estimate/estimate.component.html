@@ -3,11 +3,11 @@
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
       <div class="col-auto ml-4" style="width:240px;">
-        <view-manager [id]="'allDetailsViewCombobox'" [itemsSource]="estimateViews"
-          [selectedValue]="selectedEstimateView" [keyPath]="'viewId'" [textPath]="'viewName'" height="48px" width="100%"
+        <view-manager [id]="'allDetailsViewCombobox'" [itemsSource]="views"
+          [selectedValue]="selectedEstimateView" [keyPath]="'id'" [textPath]="'name'" height="48px" width="100%"
           menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'" [edited]="viewHasBeenEdited"
           [viewManaged]="viewMenuResult" [defaultViewId]="viewInfoLoader.getDefaultViewId()"
-          (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)">
+          (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)" (promptSave)="onPromptSave($event)">
         </view-manager>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
@@ -34,7 +34,7 @@
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()"
-        (keyup)="onKeyupOpenSidePanel($event)">
+        (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
         <div id="add-sort-button" class="row align-items-center">
           <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
             style="line-height: inherit !important; font-size:23px"></i>
@@ -123,7 +123,9 @@
             <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
               <div class="row" [id]="'cell' + column.fieldName">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
-                  [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}">
+                  [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}"
+                  (mousedown)="clickCell($event, cell)"
+                  (dblclick)="dblClickCell($event, cell)">
                   {{getFormattedGridText(cell.row, column)}}
                 </div>
               </div>
@@ -213,3 +215,4 @@
   </div>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>

@@ -454,8 +454,9 @@ export class ViewState {
     //
       
     columnsChanged(byUser: boolean): void {
-        if (byUser)
+        if (byUser) {
             this._viewInfo.changedByUser = true;
+        }
 
         this.updateColumns(this._viewInfo.columns);
 
@@ -463,6 +464,13 @@ export class ViewState {
         //    this._viewInfoLoader.updateViewInfo(this._viewInfo);
     }
 
+    restoreView(view: ViewInfo): ViewInfo {
+        let found = this._viewInfoLoader.restoreView(view);
+        if (this._viewInfo && this._viewInfo.id === view.id) {
+            this._viewInfo = found;
+        }
+        return found;
+    }
    
     
 // getFormattedGridText(row: { dataItem: object }, column: { binding: string, dataType: DataType, format: string }) {
