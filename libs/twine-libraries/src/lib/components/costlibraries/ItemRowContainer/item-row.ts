@@ -171,8 +171,11 @@ export class ItemRow {
         if (costs) {
             Object.keys(costs).forEach(key => {
                 const unitCost = costs[key].unitCost;
-                if (unitCost)
-                    gci.unitCost += unitCost;
+                if (unitCost) {
+                    if (!costCenter || costCenter == costs[key].costCenter) {
+                        gci.unitCost += unitCost;
+                    }
+                }
 
                 // TODO: fix when cost have totals
                 //const total = costs[key].total;
