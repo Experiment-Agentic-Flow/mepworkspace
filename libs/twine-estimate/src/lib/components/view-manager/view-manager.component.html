@@ -28,8 +28,7 @@
         [style.width]="menuWidth" [style.height]="menuHeight" [style.font-size]="itemFontSize">
 
         <div id="manage-view" tabindex="0" class="dropdown-item dropdown-submenu row centerVertical" style="cursor: pointer;"
-          (click)="restrictDropDownClose($event); toggleSubMenu($event)" click-on-enter-or-space
-          (focus)="onFocusMcv()" (keydown)="onKeyDownMcv($event)" (keyup)="onKeyUpMcv($event)">
+          (click)="restrictDropDownClose($event); toggleSubMenu($event)" click-on-enter-or-space>
           
           <div class="col pl-3" style="color: #363545; font-size: 14px; font-weight: 600; line-height: 19px;">{{t('manageCurrentView')}}</div>
           <div class="col-auto pr-2" style="cursor: pointer"><!--(focusout)="toggleButtonFocusOut($event)"-->
@@ -57,13 +56,13 @@
             <span>{{t('totalViews')}}: {{visibleItems?.length}} </span>
           </div>
 
-          <!-- height and padding overwrite dropdown-item's -->
-          <div (click)="restrictDropDownClose($event)" tabindex="0" class="dropdown-item" style="height: 37px; padding: 0" (focus)="onFocusSearch()">
-            <search [id]="'search'" #search [placeholder]="t('search')" [maxLength]="consts.name.maxLength"
-              [iconFontSize]="'24px'" [iconColor]="'#7B7A86'" [rightIconColor]="'#AEAEB6'" [style]="searchStyle"
-              (searching)="onSearching($event)" (searchCleared)="onSearchCleared()" (keyup)="onKeyUpSearch($event)">
-            </search>
-          </div>
+          <!-- height and padding overwrite dropdown-item's; search must have tapindex to focus -->
+          <search tabindex="0" class="dropdown-item" style="height: 37px; padding: 0"
+            [id]="'search'" #search [placeholder]="t('search')" [maxLength]="consts.name.maxLength"
+            [iconFontSize]="'24px'" [iconColor]="'#7B7A86'" [rightIconColor]="'#AEAEB6'" [style]="searchStyle"
+            (searching)="onSearching($event)" (searchCleared)="onSearchCleared()" (click)="restrictDropDownClose($event)">
+            <!--(keyup)="onKeyUpSearch($event)"-->
+          </search>
 
           <!-- Search results -->
           <div *ngIf="isSearching" id="search-result">
