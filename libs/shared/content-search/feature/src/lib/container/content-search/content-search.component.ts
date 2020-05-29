@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 
 @Component({
   selector: 'mep-content-search',
@@ -7,14 +7,8 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 })
 export class ContentSearchComponent implements OnInit {
 
-  @Output() cancel: EventEmitter<any> = new EventEmitter();
-
   constructor() { }
 
   ngOnInit() {
-  }
-
-  onCancel() {
-    this.cancel.emit();
   }
 }

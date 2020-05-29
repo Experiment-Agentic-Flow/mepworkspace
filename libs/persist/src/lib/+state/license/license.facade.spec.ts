@@ -185,7 +185,7 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
-    it('featureScheduleItems$ should return whether the current user has the TruEst_ContentSearch feature flag', () => {
+    it('featureFlagContentSearch$ should return whether the current user has the TruEst_ContentSearch feature flag', () => {
       const mockStore = TestBed.get(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
         if (selector === licenseQuery.featureFlagsAcquired) {

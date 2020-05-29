@@ -608,7 +608,8 @@
   <div *dxTemplate="let data of 'content'">
   
     <div *featureToggle="'TruEst_ContentSearch'">
-      <mep-content-search (cancel)="onCancelContentSearch($event)" data-test="new-content-search"></mep-content-search>
+      <mep-content-search data-test="new-content-search"></mep-content-search>
+      <dx-button text="Cancel" id="btnCancel" (onClick)="onCancelContentSearch()" style="margin-top: 15px;"></dx-button>
     </div>
     <div *featureToggleWhenDisabled="'TruEst_ContentSearch'">
       <mep-search-item data-test="old-item-search"></mep-search-item>
