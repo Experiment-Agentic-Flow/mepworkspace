@@ -1,9 +1,6 @@
-import { by, element, browser } from 'protractor/built';
-import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
-import { SelectableItem } from '../../../../libs/teklamep/elementselector/util/src/lib/selectable-item';
+import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/event-handler';
-import { DateTime } from '@grapecity/wijmo';
-import { protractor } from 'protractor/built/ptor';
+import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
 export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
 export var _eventHandler: EventHandler = new EventHandler();
@@ -22,9 +19,6 @@ export class EstimatesPage {
   AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
     .element(by.css('.dx-popup-bottom'))
     .element(by.css('.modal-delete-button'));
-
-
-
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
   EditButton = element(by.css('[data-test="estimate-edit"]'));
@@ -70,10 +64,10 @@ export class EstimatesPage {
     await this.EditButton.click();
   }
 
-  public async ClickAcceptEULA(): Promise<any> {
+  public async ClickAcceptEULA(timeout = 8000): Promise<any> {
     await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AcceptEULAButton);
     await this.AcceptEULAButton.click();
-    await browser.sleep(8000);
+    await browser.sleep(timeout);
   }
 
   public async ReturnAllDrawingNames(): Promise<any> {

@@ -83,6 +83,11 @@ exports.config = {
       browserLocale:process.env.E2E_BROWSER_LOCALE,
       currencyLocale: process.env.E2E_CURRENCY_LOCALE
     },
+    regionLogin: {
+      email: process.env.E2E_REGION_EMAIL,
+      password: process.env.E2E_REGION_PASSWORD,
+      customerName: process.env.E2E_REGION_CUSTOMER_NAME
+    },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,
       password: process.env.E2E_SEED_USER_PWD,
