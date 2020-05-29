@@ -2,11 +2,15 @@ import { by, element, browser } from 'protractor/built';
 import { EventHandler } from '../../common/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
-export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-export var _eventHandler: EventHandler = new EventHandler();
-export var _timeout = 60000;
-
 export class CreateEstimatePage {
+  constructor(){
+    this.BrowserWaitHelper = new BrowserWaitHelper();
+    this.EventHandler = new EventHandler();
+  }
+
+  BrowserWaitHelper: BrowserWaitHelper;
+  EventHandler: EventHandler;
+
   BidDateCombobox = element(by.css('.dx-datebox'))
     .element(by.css('.dx-texteditor-input-container'))
     .element(by.tagName('input'));
@@ -29,85 +33,85 @@ export class CreateEstimatePage {
   Title = element(by.css('.dx-popup-title'));
 
   public async ClickBidDateTimeCalendarIcon(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.BidDateTimeCalendarIcon);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.BidDateTimeCalendarIcon);
     await this.BidDateTimeCalendarIcon.click();
   }
 
   public async ClickTodayButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.TodayButton);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.TodayButton);
     await this.TodayButton.click();
   }
 
   public async ClickDoneButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DoneButton);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.DoneButton);
     await this.DoneButton.click();
   }
 
   public async ClickUsCustomaryUnitsRadioButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.UsCustomaryUnitsRadioButton);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.UsCustomaryUnitsRadioButton);
     await this.UsCustomaryUnitsRadioButton.click();
   }
 
   public async ClickMetricUnitsRadioButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.MetricUnitsRadioButton);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.MetricUnitsRadioButton);
     await this.MetricUnitsRadioButton.click();
   }
 
   public async ClickCreateEstimateButtonOnPopup(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.CreateEstimateButtonOnPopup);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.CreateEstimateButtonOnPopup);
     await this.CreateEstimateButtonOnPopup.click();
   }
 
   public async ReturnDateTimeValue(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DateTimeValue);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.DateTimeValue);
     return await this.DateTimeValue.getText();
   }
 
   public async ClickCreateEstimateButton(): Promise<any> {
-    await _eventHandler.Click(this.CreateEstimateButton);
+    await this.EventHandler.Click(this.CreateEstimateButton);
     await browser.sleep(1000);
   }
   public async EnterValueInBidDateCombobox(bidDate): Promise<any> {
-    await _eventHandler.Click(this.BidDateCombobox);
-    await _eventHandler.SendKeys(bidDate);
+    await this.EventHandler.Click(this.BidDateCombobox);
+    await this.EventHandler.SendKeys(bidDate);
     await browser.sleep(500);
   }
 
   public async EnterValueInEstimateIdTextbox(estimateId): Promise<any> {
-    await _eventHandler.Click(this.EstimateIdTextbox);
-    await _eventHandler.SendKeys(estimateId);
+    await this.EventHandler.Click(this.EstimateIdTextbox);
+    await this.EventHandler.SendKeys(estimateId);
     await browser.sleep(500);
   }
 
   public async EnterValueInEstimateNameTextbox(estimateName): Promise<any> {
     await browser.sleep(1000);
-    await _eventHandler.Click(this.EstimateNameTextbox);
-    await _eventHandler.SendKeys(estimateName);
+    await this.EventHandler.Click(this.EstimateNameTextbox);
+    await this.EventHandler.SendKeys(estimateName);
     await browser.sleep(500);
   }
 
   public async GetBidDateAndTimeLabel() {
-    return _eventHandler.GetElementText(this.Labels.get(2));
+    return this.EventHandler.GetElementText(this.Labels.get(2));
   }
 
   public async GetEstimateIdLabel() {
-    return _eventHandler.GetElementText(this.Labels.get(1));
+    return this.EventHandler.GetElementText(this.Labels.get(1));
   }
 
   public async GetEstimateNameLabel() {
-    return _eventHandler.GetElementText(this.Labels.get(0));
+    return this.EventHandler.GetElementText(this.Labels.get(0));
   }
 
   public async GetLaborUnitsLabel() {
-    return _eventHandler.GetElementText(this.Labels.get(3));
+    return this.EventHandler.GetElementText(this.Labels.get(3));
   }
 
   public async GetMeasurementUnitsLabel() {
-    return _eventHandler.GetElementText(this.Labels.get(4));
+    return this.EventHandler.GetElementText(this.Labels.get(4));
   }
 
   public async GetTitleText() {
-    return _eventHandler.GetElementText(this.Title);
+    return this.EventHandler.GetElementText(this.Title);
   }
 
   public async IsCreateEstimateTitleDisplayed() {
@@ -122,7 +126,7 @@ export class CreateEstimatePage {
   }
 
 public async SelectMeasurementUnitsRadioButton(measurementUnits): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.MeasurementUnitsRadioButtons);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.MeasurementUnitsRadioButtons);
 
     let index = 0;
     let count = await this.MeasurementUnitsRadioButtons.count();
@@ -141,7 +145,7 @@ public async SelectMeasurementUnitsRadioButton(measurementUnits): Promise<any> {
   }
 
   public async SelectValueFromLaborUnitsCombobox(laborUnits): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.LaborUnitsCombobox);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.LaborUnitsCombobox);
 
     let index = 0;
     let count = await this.LaborUnitsCombobox.count();

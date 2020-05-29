@@ -4,6 +4,7 @@ import { SelectableItem } from '../../../../libs/teklamep/elementselector/util/s
 import { EventHandler } from '../../common/event-handler';
 import { DateTime } from '@grapecity/wijmo';
 import { protractor } from 'protractor/built/ptor';
+import { time } from 'jasmine-marbles';
 
 export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
 export var _eventHandler: EventHandler = new EventHandler();
@@ -70,10 +71,10 @@ export class EstimatesPage {
     await this.EditButton.click();
   }
 
-  public async ClickAcceptEULA(): Promise<any> {
+  public async ClickAcceptEULA(timeout = 8000): Promise<any> {
     await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AcceptEULAButton);
     await this.AcceptEULAButton.click();
-    await browser.sleep(8000);
+    await browser.sleep(timeout);
   }
 
   public async ReturnAllDrawingNames(): Promise<any> {

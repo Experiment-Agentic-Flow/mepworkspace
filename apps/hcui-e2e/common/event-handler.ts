@@ -2,11 +2,17 @@ import { browser, protractor } from 'protractor/built';
 import * as CommonResources from '../common/resources/common.resources.json';
 import { BrowserWaitHelper } from './helpers/common/browser-wait.helper';
 
-export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-
 export class EventHandler {
+  BrowserWaitHelper: BrowserWaitHelper;
+
+  constructor() {
+    this.BrowserWaitHelper = new BrowserWaitHelper();
+  }
+
   public async Click(element, index?, timeout?) {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(element, timeout);
+    timeout == null
+      ? await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element)
+      : await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element, timeout);
     index == null ? await element.click() : await element.get(index).click();
   }
 
@@ -20,17 +26,17 @@ export class EventHandler {
   }
 
   public async GetElementMaxLength(element) {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
     return await element.getAttribute(CommonResources.MaxLength);
   }
 
   public async GetElementPlaceholder(element) {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
     return await element.getAttribute(CommonResources.Placeholder);
   }
 
   public async GetElementText(element) {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
     await browser.sleep(100);
     return await element.getText();
   }
@@ -54,6 +60,27 @@ export class EventHandler {
       .actions()
       .mouseMove(element)
       .perform();
+  }
+
+  public async SelectValueFromElement(element, value, timeout?) {
+    timeout == null
+      ? await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element)
+      : await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element, timeout);
+    let index = 0;
+    let count = await element.count();
+    for (let i = 0; i < count; i++) {
+      index = await element
+        .get(i)
+        .getText()
+        .then(function(test) {
+          if (test == value) {
+            index = i;
+          }
+          return index;
+        });
+    }
+    this.Click(element, index);
+    await browser.sleep(500);
   }
 
   public async SendKeys(value: string) {
