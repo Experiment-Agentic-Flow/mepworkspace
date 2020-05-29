@@ -160,6 +160,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
     }
 
+    if (this.estimateViewModel && !this.estimateViewModel.measurementSystem) {
+      this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
+    }
+
     this.spyCreateEstimatePopupVisible();
     this.spyEditEstimatePopupVisible();
   }
@@ -306,6 +310,17 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
+  }
+
+  getMeasurementSystemFromRegion(region: string) {
+    const measurementLookup = {
+       'US': MeasurementSystem.UsScale,
+       'UK': MeasurementSystem.MetricScale,
+       'CA': MeasurementSystem.MetricScale,
+       'CH': MeasurementSystem.MetricScale
+    };
+
+    return measurementLookup[region];
   }
 
   ngOnDestroy() {
