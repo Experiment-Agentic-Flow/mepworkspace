@@ -949,7 +949,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.viewPopup.init(ViewInfoKeys.SaveAs, view, this.views);
       this.viewModal.show();
     } else {
-      this.saveView();
+      this.saveView(view);
       this.doChangeView();
       this.viewToChange = undefined;
     }
@@ -977,31 +977,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
+    const view = this.viewStatePreMep.getViewInfo();
+
     switch (op) {
-      case MoreKeys.Duplicate:
-      case ViewInfoKeys.SaveAs:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
-      case MoreKeys.Delete:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
-      case ViewInfoKeys.Rename:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
       case ViewInfoKeys.Save:
-        this.saveView();
+        this.saveView(view);
         break;
       case ViewInfoKeys.Default:
-        this.viewInfoLoader.setDefaultViewId(this.viewStatePreMep.getViewInfo().id);
+        this.viewInfoLoader.setDefaultViewId(view.id);
+        break;
+      default:
+        this.viewPopup.init(op, view, this.views);
+        this.viewModal.show();
         break;
     }
   }
 
-  private saveView() {
-    const view = this.viewStatePreMep.getViewInfo();
+  private saveView(view: ViewInfo) {
     this.viewInfoLoader.updateViewInfo(view);
     view.changedByUser = false;
     this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
@@ -1019,21 +1011,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     let op = data.operation;
-    let view = this.viewStatePreMep.getViewInfo();
 
     // May use command pattern
     switch (op) {
       case MoreKeys.Delete:
-        this.viewInfoLoader.deleteViewInfo(view);
+        this.viewInfoLoader.deleteViewInfo(data.view);
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewDeleteSuccess'), SnackbarEntryActionType.None);
         // Just pick Takeoff as next
-        // This might cause new current view to be edited
         this.changeView(ViewInfoKeys.Takeoff);
         break;
       case ViewInfoKeys.Rename:
         // Edited view won't have Rename
-        this.viewInfoLoader.updateViewInfo(view);
+        this.viewInfoLoader.updateViewInfo(data.view);
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         break;

@@ -422,7 +422,7 @@ export enum ViewInfoType {
 
 export class ViewOperationData {
     constructor(public operation: string) {}
-    // Original view; its props may change for Rename. Delete doesn't use it.
+    // Original view
     view: ViewInfo;
     // New view; mainly for Duplicate and SaveAs
     clone: ViewInfo;

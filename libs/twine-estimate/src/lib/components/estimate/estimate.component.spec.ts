@@ -367,7 +367,7 @@ describe('EstimateComponent', () => {
 
   describe('closeViewModal', () => {
     it(MoreKeys.Duplicate, () => {
-      let data = new ViewOperationData(MoreKeys.Delete);
+      let data = new ViewOperationData(MoreKeys.Duplicate);
       data.view = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
       data.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '2');
       spyOn(component.snackbarService.onShow, 'emit');
@@ -378,8 +378,11 @@ describe('EstimateComponent', () => {
     });
 
     it(ViewInfoKeys.Rename, () => {
-      let data = new ViewOperationData(MoreKeys.Delete);
-      data.view = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '2');
+      // Add 1 UV
+      component.viewInfoLoader.addViewInfo(ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1'));
+
+      let data = new ViewOperationData(ViewInfoKeys.Rename);
+      data.view = ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1');
       spyOn(component.snackbarService.onShow, 'emit');
 
       component.closeViewModal(data);
