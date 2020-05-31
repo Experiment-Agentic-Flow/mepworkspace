@@ -123,7 +123,9 @@ export class ViewPopupComponent {
         this.views.remove(this.view);
         break;
       case ViewInfoKeys.Rename:
-        this.view.name = this.name.value;
+        // Put new name in clone to keep view intact (to reduce calling VS.getVI)
+        vpd.clone = new ViewInfo();        
+        vpd.clone.name = this.name.value;
         // TODO: View type
         break;
       case MoreKeys.Duplicate:
