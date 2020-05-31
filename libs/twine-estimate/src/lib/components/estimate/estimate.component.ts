@@ -94,7 +94,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('viewPopup', { static: false }) viewPopup: ViewPopupComponent;
   @ViewChild('estimateGrid', { static: false }) estimateGrid: ElementRef;
   @ViewChild('chipListRow', { static: false }) chipListRow: ElementRef;
-  @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+  @ViewChild('confirmModal', { static: false }) confirmModal: BsConfirmModalComponent;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -104,7 +104,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter, private translation: TranslocoService,
     private _commandInfo: CommandInfo,
-    private readonly snackbarService: SnackbarService,
+    public readonly snackbarService: SnackbarService,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
@@ -903,8 +903,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   // TODO: Factor out as much as possible to minimize component dependency
   private viewToChange: string;
 
-  changeView(value: string) {
-    this.viewToChange = value;
+  changeView(viewId: string) {
+    this.viewToChange = viewId;
     this.doChangeView();
     this.viewToChange = undefined;
   }
@@ -929,13 +929,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.selectedEstimateView = this.viewToChange;
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
-      if (view)
+      if (view) {
         this.viewStatePreMep.setViewInfoByNameAndType(view);
 
-      if (view.type != ViewInfoType.User) {
-        //On View changes, the Sort/Group applied should be removed
-        this.viewSortInfo = [];
-        this.chipItems = [];
+        if (view.type != ViewInfoType.User) {
+          //On View changes, the Sort/Group applied should be removed
+          this.viewSortInfo = [];
+          this.chipItems = [];
+        }
       }
     }
 

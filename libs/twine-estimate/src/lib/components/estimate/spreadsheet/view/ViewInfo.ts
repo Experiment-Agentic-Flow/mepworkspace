@@ -881,3 +881,8 @@ export class ViewInfo {
         return cloneDeep(view);
     }
 }
+
+export class ViewSettingsDto {
+    DefaultView = ViewInfoKeys.Takeoff;
+    UserViews: ViewInfo[] = [];
+}

@@ -87,7 +87,7 @@ export class ViewPopupComponent {
         this.placeholder = '';
         this.name.setInitialValue('');
         
-        this.delete = this.translation.translate('delete').toLowerCase();
+        this.delete = this.translation.translate('delete').toLocaleLowerCase();
         this.para1 = this.translation.translate('estimates.viewPopup.deleteP1', {name: view.name});
         this.para2 = this.translation.translate('estimates.viewPopup.deleteP2', {text: this.delete});
         break;

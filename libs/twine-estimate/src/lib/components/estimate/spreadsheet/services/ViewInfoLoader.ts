@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
 import { TwineException } from "./TwineException";
-import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -60,7 +60,7 @@ export class ViewInfoLoader {
                 if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
             }
             else {
-                userAppData.value.settings = { "Views": { "UserViews": [], "DefaultView": ViewInfoKeys.Takeoff } };
+                userAppData.value.settings = { "Views": new ViewSettingsDto() };
                 this.settingsServiceFacade.saveUserAppSettings(userAppData);
             } 
         });
