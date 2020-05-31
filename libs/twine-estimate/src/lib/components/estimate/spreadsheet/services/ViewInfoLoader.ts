@@ -130,6 +130,11 @@ export class ViewInfoLoader {
         return viewInfo;
     }
 
+    getById(viewId: string): ViewInfo {
+        // User views for now
+        return this._userDefinedViews.firstOrDefault(uv => uv.id === viewId);
+    }
+
     restoreView(view: ViewInfo): ViewInfo {
         if (view.type === ViewInfoType.TrimbleSupplied) {
             return this._defaultTwineViews.getViewByName(view.name);
@@ -146,8 +151,8 @@ export class ViewInfoLoader {
 
         // TODO: this is all temp code
         // Copy clone
-        let found = this._userDefinedViews.mustFind(uv => uv.id === view.id);
-        found = ViewInfo.cloneView(view);
+        let index = ViewInfo.findIndex(this._userDefinedViews, uv => uv.id === view.id);
+        this._userDefinedViews[index] = ViewInfo.cloneView(view);
 
         this.saveUserViews();
     }
