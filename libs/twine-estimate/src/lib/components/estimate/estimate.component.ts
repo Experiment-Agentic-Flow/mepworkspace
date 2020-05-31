@@ -1023,7 +1023,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case ViewInfoKeys.Rename:
         // Edited view won't have Rename
-        this.viewInfoLoader.updateViewInfo(data.view);
+        this.viewInfoLoader.updateViewInfo(this.viewStatePreMep.getViewInfo());
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         break;

@@ -383,6 +383,7 @@ describe('EstimateComponent', () => {
 
       let data = new ViewOperationData(ViewInfoKeys.Rename);
       data.view = ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1');
+      component.viewStatePreMep.setViewInfo(data.view);
       spyOn(component.snackbarService.onShow, 'emit');
 
       component.closeViewModal(data);
