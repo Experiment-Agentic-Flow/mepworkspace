@@ -366,7 +366,7 @@ export class ViewManagerComponent extends BaseDropdown {
           const section = this.viewSections[1];
           item = section.items.mustFind(it => it.key === data.view.id);
           //item.key = data.view.id;
-          item.text = data.clone.name;
+          item.text = data.view.name;
           // TODO: Change?
           this._selectedItem = { ...item };
         }
