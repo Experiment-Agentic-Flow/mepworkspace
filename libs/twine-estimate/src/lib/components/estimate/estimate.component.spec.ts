@@ -263,9 +263,9 @@ describe('EstimateComponent', () => {
   describe('changeView', () => {
     it('no change', () => {
       // Setup
-      let vi = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
+      let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
-      component.views = [vi, ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'Labor', '2')];
+      component.views = [vi, ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2')];
   
       component.changeView('2');
       fixture.detectChanges();
@@ -292,7 +292,7 @@ describe('EstimateComponent', () => {
   
     it('confirmOk', () => {
       // Setup
-      let vi = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
+      let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
   
       component.confirmOk();
@@ -304,8 +304,8 @@ describe('EstimateComponent', () => {
 
     it('confirmCancel', () => {
       // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '2'));
-      let uv = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '2');
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
+      let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
       component.views = [uv];
       component.viewStatePreMep.setViewInfo(uv);
       uv.changedByUser = true;
@@ -339,14 +339,14 @@ describe('EstimateComponent', () => {
     });
     it(ViewInfoKeys.Default, () => {
       expect(component.viewInfoLoader.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
-      component.viewStatePreMep.setViewInfo(ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'Labor', '2'));
+      component.viewStatePreMep.setViewInfo(ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2'));
       component.onViewMenu(ViewInfoKeys.Default);
       expect(component.viewInfoLoader.getDefaultViewId()).toBe('2');
     });
     it(ViewInfoKeys.Save, () => {
       // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '2'));
-      let uv = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '2');
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
+      let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
       component.views = [uv];
       component.viewStatePreMep.setViewInfo(uv);
       uv.changedByUser = true;
@@ -368,8 +368,8 @@ describe('EstimateComponent', () => {
   describe('closeViewModal', () => {
     it(MoreKeys.Duplicate, () => {
       let data = new ViewOperationData(MoreKeys.Duplicate);
-      data.view = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
-      data.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '2');
+      data.view = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
+      data.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
       spyOn(component.snackbarService.onShow, 'emit');
 
       component.closeViewModal(data);
@@ -379,10 +379,10 @@ describe('EstimateComponent', () => {
 
     it(ViewInfoKeys.Rename, () => {
       // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1'));
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
 
       let data = new ViewOperationData(ViewInfoKeys.Rename);
-      data.view = ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1');
+      data.view = ViewInfo.create(ViewInfoType.User, 'User1', '1');
       component.viewStatePreMep.setViewInfo(data.view);
       spyOn(component.snackbarService.onShow, 'emit');
 
@@ -393,8 +393,8 @@ describe('EstimateComponent', () => {
 
     it(MoreKeys.Delete, () => {
       let data = new ViewOperationData(MoreKeys.Delete);
-      data.view = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '2');
-      component.views = [ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)];
+      data.view = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
+      component.views = [ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)];
       spyOn(component.snackbarService.onShow, 'emit');
 
       component.closeViewModal(data);
@@ -406,14 +406,14 @@ describe('EstimateComponent', () => {
 
     it(ViewInfoKeys.SaveAs, () => {
       // Add 1 UV
-      component.viewInfoLoader.addViewInfo(ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1'));
-      component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1')];
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
+      component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
       component.viewStatePreMep.setViewInfo(component.views[0]);
 
       let data = new ViewOperationData(ViewInfoKeys.SaveAs);
       data.view = component.views[0];
       data.view.changedByUser = true;
-      data.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'User2', '2');
+      data.clone = ViewInfo.create(ViewInfoType.User, 'User2', '2');
 
       component.closeViewModal(data);
       expect(component.selectedEstimateView).toBe('2');

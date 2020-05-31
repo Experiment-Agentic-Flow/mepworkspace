@@ -342,6 +342,7 @@ export class ViewManagerComponent extends BaseDropdown {
     switch (data.operation) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
+        item = this.items.firstOrDefault(it => it.key === data.clone.id);
         if (!this.items.any(it => it.key === data.clone.id)) {
           item = new BsBaseItem(data.clone.name);
           item.key = data.clone.id;
@@ -350,6 +351,7 @@ export class ViewManagerComponent extends BaseDropdown {
           section.items.push(item);
           this.items.push(item);
         }
+        item.text = data.clone.name;
         break;
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
