@@ -205,12 +205,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public static isPseudoId(id: string): boolean {
         return id && id.startsWith("@");
     }
-
-    public newRecordCreated(/*typeId: string, */entity: EstimatingEntity) {
+/*
+    public newRecordCreated(typeId: string, entity: EstimatingEntity) {
         if (this.addItemToDbEstimate)  
-            this.addItemToDbEstimate.addNewItem(entity.typeId, entity);
+            this.addItemToDbEstimate.addNewItem(entity.typeId, entity.estimate, entity, "");
     }
-
+*/
     public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string) {
         //const userName = "Dan"; // TODO: fix
 

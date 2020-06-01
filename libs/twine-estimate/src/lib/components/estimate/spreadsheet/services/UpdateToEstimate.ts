@@ -7,6 +7,7 @@ import { EstimatingEntity } from '../data/TwineRec'
 // import { AddItemToEstimate} from '../services/AddItemToEstimate'
 // //OTM import { MessageService } from 'common/messaging/MessageService'
 // //OTM import { AddItemToEstimateMessages } from '../Messages'
+import { EstimateService } from "@hcworkspace/twine-persist";
 import { EstimateItemService } from "@hcworkspace/twine-persist";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { TakeoffServiceEstimateItem } from "../../../../models/viewmodel/takeoffservice-estimateitem";
@@ -29,7 +30,7 @@ import { JsonPatch } from '@hcworkspace/twine-persist';
 @Injectable({ providedIn: "root" })
 export class UpdateToEstimate {
 
-  constructor(private estimateItemService: EstimateItemService) {
+  constructor(private estimateService: EstimateService, private estimateItemService: EstimateItemService) {
       
   }
   

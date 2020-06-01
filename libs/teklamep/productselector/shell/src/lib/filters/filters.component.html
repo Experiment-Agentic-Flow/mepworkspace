@@ -10,6 +10,7 @@
         (onValueChanged)="onSearch($event)"
         showClearButton="true"
         [value]="searchInput"
+        [disabled]="disabledFilters"
       >
         <div *dxTemplate="let data of 'item'">
           <div [innerHTML]="data | markText: searchInput"></div>
@@ -45,6 +46,7 @@
         [value]="currentCategory"
         (onValueChanged)="selectCategory($event)"
         [ngClass]="{ 'red-margins': displayRedBorder(category) }"
+        [disabled]="disabledFilters"
       >
       </dx-select-box>
       <div *ngIf="showCategoriesLoadingScreen" class="filter-loading-screen-container">
@@ -81,6 +83,7 @@
         [value]="currentManufacturers"
         (onValueChanged)="selectManufacturers($event)"
         [ngClass]="{ 'red-margins': displayRedBorder(manufacturer) }"
+        [disabled]="disabledFilters"
       ></dx-tag-box>
       <div *ngIf="showManufacturersLoadingScreen" class="filter-loading-screen-container">
         <hcworkspace-dropdown-loading-screen loadingPhrase="Loading" class="filter-loading-screen">
@@ -112,6 +115,7 @@
         [grouped]="true"
         displayExpr="displayValue"
         [ngClass]="{ 'red-margins': displayRedBorder(diameter) }"
+        [disabled]="disabledFilters"
       ></dx-select-box>
       <div *ngIf="showDiametersLoadingScreen" class="filter-loading-screen-container">
         <hcworkspace-dropdown-loading-screen loadingPhrase="Loading" class="filter-loading-screen">

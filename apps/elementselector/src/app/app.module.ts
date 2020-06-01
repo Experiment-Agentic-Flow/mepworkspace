@@ -19,6 +19,7 @@ import {
 import { environment } from '../environments/environment';
 import { httpLoader } from './transloco.loader';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
+import { AuthorizationInterceptor } from '@hcworkspace/teklamep/shared/data-access-msds';
 
 @NgModule({
   declarations: [AppComponent],
@@ -44,6 +45,11 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
   ],
   providers: [
     ErrorHandlerService,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthorizationInterceptor,
+      multi: true
+    },
     {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpErrorInterceptor,

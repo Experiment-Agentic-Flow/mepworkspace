@@ -16,7 +16,7 @@
     <div *transloco="let t; read:'estimates'">
     <dxi-item dataField="estimateid" cssClass="form-row" [label]="{text: t('estimateID')}"
       [editorOptions]="{ placeholder: t('idNumberJob') }">
-      <dxi-validation-rule *ngIf="isUkLicense" type="required" message="{{'estimates.estimateIdRequired' | transloco}}"></dxi-validation-rule>
+      <dxi-validation-rule *ngIf="isUkLicense || isCHLicense" type="required" message="{{'estimates.estimateIdRequired' | transloco}}"></dxi-validation-rule>
       <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken"
         message="{{t('idUsed')}}">
       </dxi-validation-rule>

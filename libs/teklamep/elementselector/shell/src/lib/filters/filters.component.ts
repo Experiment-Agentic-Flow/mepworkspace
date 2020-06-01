@@ -39,6 +39,7 @@ export class FiltersComponent implements OnInit {
   errorData: HttpErrorResponse;
   isFitting = true;
   inputContains = true;
+  disabledFilters = false;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly translocoService: TranslocoService,
@@ -50,6 +51,10 @@ export class FiltersComponent implements OnInit {
       if (data.fittingsList && data.fittingsList.length > 0) {
         this.populateAndTranslateCategories(data.fittingsList, data.fitting);
       }
+    });
+
+    this.filtersStore.pipe(select(fromESShellReducer.getFiltersDisabledStatus)).subscribe(data => {
+      this.disabledFilters = data.areFiltersDisabled;
     });
 
     if (util.disciplines && util.disciplines.length > 0) {
