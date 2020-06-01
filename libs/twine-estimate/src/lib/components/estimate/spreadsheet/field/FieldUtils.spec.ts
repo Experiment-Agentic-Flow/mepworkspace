@@ -65,7 +65,7 @@ describe('FieldUtils', () => {
    
         cmp = FieldUtils.compareFields({ name: 1, code: "3" }, { name: undefined, code: "2" }, sorts);
 
-        expect(cmp).toBeLessThan(0);
+        expect(cmp).toBeGreaterThan(0);
 
     });
 });

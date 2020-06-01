@@ -212,13 +212,15 @@ export class GroupOverrideDescripOrName {
     display: string; // curlykeys string
     displayUnassigned: string; // curlykeys string
     fieldNameTestUnassigned: string;
+    dataTypeMap: { [fieldName: string]: DataType };
 
-    constructor(fieldNameOfColumn: string, dataType: DataType, display: string, displayUnassigned: string, fieldNameTestUnassigned: string) {
+    constructor(fieldNameOfColumn: string, dataType: DataType, display: string, displayUnassigned: string, fieldNameTestUnassigned: string, dataTypeMap?: { [fieldName: string]: DataType }) {
         this.fieldNameOfColumn = fieldNameOfColumn;
         this.dataType = dataType;
         this.display = display;
         this.displayUnassigned = displayUnassigned;
         this.fieldNameTestUnassigned = fieldNameTestUnassigned;
+        this.dataTypeMap = dataTypeMap;
     }
 
 }
