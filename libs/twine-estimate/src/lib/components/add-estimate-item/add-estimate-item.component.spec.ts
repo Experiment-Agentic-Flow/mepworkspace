@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, SettingsServiceFacade } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { ElementRef } from '@angular/core';
@@ -23,6 +23,7 @@ import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { ItemDto } from '@hcworkspace/twine-persist';
 import { LibraryDataDto } from '@hcworkspace/twine-persist';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -67,7 +68,7 @@ describe('AddEstimateItemComponent', () => {
       costLibrariesWithCostCenters: () => { }
     };
 
-    const settingsServiceFacade = <any>{
+    const appSettingsFacadeStub = <any>{
       get userAppData$() {
         return of({});
       },
@@ -102,7 +103,7 @@ describe('AddEstimateItemComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -586,7 +587,7 @@ describe('AddEstimateItemComponent', () => {
 
     //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
     component.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, wbsType2, false));
-    
+
     //click on the first choice
     component.handleClickAttribute(0);
 

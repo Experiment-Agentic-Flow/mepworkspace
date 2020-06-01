@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, SettingsServiceFacade, UserAppDataViewModel, WbsTypeEntity } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take } from 'rxjs/operators';
 import { Subject, combineLatest } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
@@ -9,6 +9,8 @@ import { CostCenterDto } from '@hcworkspace/twine-persist';
 import { ItemDto } from '@hcworkspace/twine-persist';
 import { Guid } from 'guid-typescript';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -61,14 +63,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   constructor(private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
-    private settingsServiceFacade: SettingsServiceFacade) { }
+    private applicationSettingsFacade: ApplicationSettingsFacade) { }
 
   ngOnInit() {
 
     combineLatest([
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$,
-      this.settingsServiceFacade.userAppData$
+      this.applicationSettingsFacade.userAppData$
     ]).pipe(take(1)).subscribe(([costLibraries, wbsTypes, userAppData]) => {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
       this.allWbsTypes = wbsTypes;
@@ -87,7 +89,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       });
       // Fix for build server error: An error was thrown in afterAll
       this.wbsTypeChoicesForAttributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
-  
+
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
@@ -289,7 +291,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
 
     this.userAppData.value.estimateTakeoffItemsPickWindow = this.addEstimateItemUserAppData;
-    this.settingsServiceFacade.saveUserAppSettings(this.userAppData);
+    this.applicationSettingsFacade.saveUserAppSettings(this.userAppData);
   }
 
   formWbses(wbses: AddEstimateWbsItem[]): AddEstimateWbsItem[] {

@@ -1,4 +1,4 @@
-import { SettingsServiceDto, CreateSettingsServiceDto } from '@hcworkspace/settings-service';
+import { SettingsServiceDto, CreateSettingsServiceDto } from "./company-settings.model";
 
 export class UserAppDataViewModel {
   id: string;
@@ -12,7 +12,7 @@ export class UserAppDataViewModel {
 
   toDto(): SettingsServiceDto | CreateSettingsServiceDto {
     let dto: SettingsServiceDto | CreateSettingsServiceDto;
-    
+
     if (this.id) {
       dto = new SettingsServiceDto(this);
     }

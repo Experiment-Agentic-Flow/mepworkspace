@@ -6,8 +6,8 @@ import { Observable, Subject } from "rxjs";
 import { TwineException } from "./TwineException";
 import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
-import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
+import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -27,10 +27,10 @@ export class ViewInfoLoader {
 
     constructor(
         private translation: TranslocoService,
-        private settingsServiceFacade: SettingsServiceFacade) 
-    {   
-        this.settingsServiceFacade.userAppData$.subscribe(userAppData => {
-            if (userAppData.value.settings[this.settingsSection]) 
+        private applicationSettingsFacade: ApplicationSettingsFacade)
+    {
+        this.applicationSettingsFacade.userAppData$.subscribe(userAppData => {
+            if (userAppData.value.settings[this.settingsSection])
             {
                 let dirty = false;
                 if (userAppData.value.settings[this.settingsSection][this.settingsKey] === null) {
@@ -50,28 +50,28 @@ export class ViewInfoLoader {
                     dirty = true;
                 }
                 this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
-                
+
                 dtos.forEach((dto: any) => {
                     // Reconstruct view from DTO
                     let view = ViewInfo.cloneView(dto);
                     this._userDefinedViews.push(view);
                 });
-                
-                if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
+
+                if (dirty) this.applicationSettingsFacade.saveUserAppSettings(userAppData);
             }
             else {
                 userAppData.value.settings = { "Views": { "UserViews": [], "DefaultView": ViewInfoKeys.Takeoff } };
-                this.settingsServiceFacade.saveUserAppSettings(userAppData);
-            } 
+                this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+            }
         });
 
         // this should be replaced once we have live costtypes and wbses
-        this._defaultTwineViews = new DefaultTwineViews(this.translation, [], []);        
+        this._defaultTwineViews = new DefaultTwineViews(this.translation, [], []);
     }
 
     set defaultTwineViews(value: DefaultTwineViews) {
         this._defaultTwineViews = value;
-    }        
+    }
 
     getDefaultViewId(): string {
         return this.defaultViewId;
@@ -79,15 +79,15 @@ export class ViewInfoLoader {
 
     setDefaultViewId(value: string) {
         this.defaultViewId = value;
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
+        this.applicationSettingsFacade.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
     }
 
     getViewInfoList(): ViewInfo[] {
-        
+
         // TODO: this is all temp code
 
         let list: ViewInfo[] = [];
-        
+
         // add in the twine views
         let names = this._defaultTwineViews.getViewNames();
         names.forEach(name => {
@@ -106,13 +106,13 @@ export class ViewInfoLoader {
         // 2. But for user view, the changes STAYS (even after switching back from CL)
 
         return list;
-    }        
-    
+    }
+
 
     //get viewInfoList$(): Observable<ViewInfo[]> {
     //    return this._viewInfoListObservable;
     //}
-    
+
     // TODO: this is assuming we have all viewInfos downloaded from server, should
     // probably return an Observable in case that is not true in the future
     public getByNameAndType(name: string, type: ViewInfoType): ViewInfo {
@@ -168,7 +168,7 @@ export class ViewInfoLoader {
 
     // TODO: this need to talk to the service
     public addViewInfo(viewInfo: ViewInfo) {
-        
+
         // TODO: this is all temp code
 
         let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
@@ -182,7 +182,7 @@ export class ViewInfoLoader {
     private saveUserViews() {
         // TODO: Callback for caller
         // The views are saved as DTOs
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.applicationSettingsFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
  }
 

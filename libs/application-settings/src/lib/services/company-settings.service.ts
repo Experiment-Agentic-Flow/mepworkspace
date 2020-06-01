@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, SettingsServiceDto, CreateSettingsServiceDto } from '@hcworkspace/data-models/estimate-models';
 import { Observable, throwError } from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -42,6 +42,24 @@ export class CompanySettingsService {
     return this.httpClient
       .post<CompanySettings>(this.serviceURI, settings)
       .pipe(catchError(error => this.handleError('save Company Settings', error)));
+  }
+
+  // User Data
+  getUserData(): Observable<SettingsServiceDto> {
+    return this.httpClient.get<SettingsServiceDto>(this.env.companySettingsURI + `/userdata`);
+  }
+
+  saveUserData(data: SettingsServiceDto): Observable<SettingsServiceDto> {
+    return this.httpClient.post<SettingsServiceDto>(this.env.companySettingsURI + '/userdata', data);
+  }
+
+  // User App Data
+  getUserAppData(): Observable<SettingsServiceDto> {
+    return this.httpClient.get<SettingsServiceDto>(this.env.companySettingsURI + `/userappdata`);
+  }
+
+  saveUserAppData(data: CreateSettingsServiceDto | SettingsServiceDto): Observable<SettingsServiceDto> {
+    return this.httpClient.post<SettingsServiceDto>(this.env.companySettingsURI + '/userappdata', data);
   }
 
   private handleError(operation, error): Observable<any> {

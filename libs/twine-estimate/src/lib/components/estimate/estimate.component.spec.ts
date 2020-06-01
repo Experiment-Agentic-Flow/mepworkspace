@@ -13,7 +13,7 @@ import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate
 import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeoff-items.component';
-import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 //import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
@@ -142,7 +142,7 @@ describe('EstimateComponent', () => {
       clearWbsItemsState: () => { }
     };
 
-    const settingsServiceFacade = <any>{
+    const appSettingsFacadeStub = <any>{
       get userAppData$() {
         return of({});
       },
@@ -185,7 +185,7 @@ describe('EstimateComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        TranslocoHelper.getServiceStub(), 
+        TranslocoHelper.getServiceStub(),
         SettingsHelper.getFacadeStub(),
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
@@ -222,7 +222,7 @@ describe('EstimateComponent', () => {
     // component.estimateAddItemPopup.hide();
     fixture.detectChanges();
   });
-  
+
   it('should create', () => {
      expect(component).toBeTruthy();
   });
@@ -243,7 +243,7 @@ describe('EstimateComponent', () => {
   //   component.unhideColumnRight(1);
   //   expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
   // });
- 
+
   // it('should hide popup', () => {
   //   component.estimateAddItemPopup = undefined;
   //   component.hideEstimateAddItemPopup(undefined, 'cancel');

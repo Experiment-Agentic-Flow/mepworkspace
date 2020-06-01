@@ -3,7 +3,7 @@ import { ApplicationSettingsState, ApplicationSettingsPartialState } from './app
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, UKSettings, UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings } from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
@@ -12,7 +12,9 @@ describe('ApplicationSettings Facade', () => {
   const initialState: ApplicationSettingsState = {
     companySettings: <CompanySettings>{ region: null },
     isCompanySettingsPending: false,
-    selectedCustomerId: null
+    selectedCustomerId: null,
+    userAppDataLoaded: false,
+    userAppSettings: <UserAppDataViewModel>{ value: null }
   };
 
   const settings: CompanySettings = {

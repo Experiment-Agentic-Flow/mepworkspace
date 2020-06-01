@@ -14,7 +14,13 @@ import {
   AddCompanySettings,
   CompanySettingsLoadedSuccess,
   BuildCompanySettings,
-  ApplicationSettingsError
+  ApplicationSettingsError,
+  LoadUserAppSettings,
+  UserAppSettingsLoaded,
+  UserAppSettingsLoadError,
+  SaveUserAppSettings,
+  UserAppSettingsSaved,
+  UserAppSettingsSaveError
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/nx';
@@ -83,6 +89,37 @@ export class ApplicationSettingsEffects {
       }
     })
   );
+
+  @Effect() loadUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadUserAppSettings, {
+    run: (action: LoadUserAppSettings, state: ApplicationSettingsState) => {
+      return this.companySettingsService.getUserAppData().pipe(
+        map(data => {
+          console.log("effect userAppsettings loaded", data);
+          return new UserAppSettingsLoaded(data);
+        })
+      );
+    },
+
+    onError: (action: LoadUserAppSettings, error) => {
+      console.error('Error', error);
+      return new UserAppSettingsLoadError(error);
+    }
+  });
+
+  @Effect() saveUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveUserAppSettings, {
+    run: (action: SaveUserAppSettings, state: ApplicationSettingsState) => {
+      return this.companySettingsService.saveUserAppData(action.payload.toDto()).pipe(
+        map(data => {
+          return new UserAppSettingsSaved(data);
+        })
+      );
+    },
+
+    onError: (action: SaveUserAppSettings, error) => {
+      console.error('Error', error);
+      return new UserAppSettingsSaveError(error);
+    }
+  });
 
   private handleError(operation, error): Observable<any> {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');

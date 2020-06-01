@@ -65,9 +65,6 @@ import {
   estimateItemsReducer,
   initialEstimateItemsState
 } from './+state/estimate-items/estimate-items.reducer';
-import { SettingsServiceEffects } from './+state/settings-service/settings-service.effects';
-import { SettingsServiceFacade } from './+state/settings-service/settings-service.facade';
-import { SETTINGSSERVICE_FEATURE_KEY, settingsServiceReducer, initialSettingServiceState } from './+state/settings-service/settings-service.reducer';
 
 @NgModule({
   imports: [
@@ -97,9 +94,7 @@ import { SETTINGSSERVICE_FEATURE_KEY, settingsServiceReducer, initialSettingServ
     EffectsModule.forFeature([EstimateItemsEffects]),
     StoreModule.forFeature(ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, {
       initialState: initialEstimateItemsState
-    }),
-    StoreModule.forFeature(SETTINGSSERVICE_FEATURE_KEY, settingsServiceReducer),
-    EffectsModule.forFeature([SettingsServiceEffects])
+    })
   ],
   providers: [
     CostLibrariesFacade,
@@ -111,8 +106,7 @@ import { SETTINGSSERVICE_FEATURE_KEY, settingsServiceReducer, initialSettingServ
     FeatureFacade,
     AppconfigFacade,
     EstimatesFacade,
-    EstimateItemsFacade,
-    SettingsServiceFacade
+    EstimateItemsFacade
   ]
 })
 export class TwinePersistModule {
