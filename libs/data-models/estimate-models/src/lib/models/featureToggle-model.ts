@@ -11,6 +11,7 @@ export interface IFeatureToggle {
   TruEst_TakeoffListMgmt: boolean;
   TruEst_Application_Settings: boolean;
   TruEst_Dev_ShowSwissRegion: boolean;
+  TruEst_ContentSearch: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -27,6 +28,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_TakeoffListMgmt: boolean;
   TruEst_Application_Settings: boolean;
   TruEst_Dev_ShowSwissRegion: boolean;
+  TruEst_ContentSearch: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -42,5 +44,6 @@ export const initialFeatureData: FeatureToggleData = {
   TRUEST_ITEMMANAGER: false,
   TruEst_TakeoffListMgmt: false,
   TruEst_Application_Settings: false,
-  TruEst_Dev_ShowSwissRegion: false
+  TruEst_Dev_ShowSwissRegion: false,
+  TruEst_ContentSearch: false
 }
