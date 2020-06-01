@@ -520,7 +520,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                         let weight = "normal";
                         let textIndent = "0px"
                         
-                        if (column.fieldName) {
+                        if (column.fieldName === viewState.descriptionOrNameFieldName) {
                             textIndent = "" + (level * 20) + "px";
                         }
 
