@@ -5,7 +5,7 @@ import * as ContentSearchActions from '../+state/content-search.actions';
 import { contentSearchQuery } from '../+state/content-search.selectors';
 
 @Injectable({ providedIn: 'root' })
-export class SearchService {
+export class ContentSearchFacade {
   searchTerm$ = this.store.pipe(select(contentSearchQuery.getSearchTerm));
   searchResults$ = this.store.pipe(select(contentSearchQuery.getSearchResults));
 
