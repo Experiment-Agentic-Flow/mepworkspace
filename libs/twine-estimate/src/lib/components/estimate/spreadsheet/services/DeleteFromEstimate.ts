@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core'
 import { EstimatingEntity } from '../data/TwineRec'
+import { EstimateService } from "@hcworkspace/twine-persist";
 import { EstimateItemService } from "@hcworkspace/twine-persist";
 import { TypeId } from '../data/TypeId';
 import { EstimateItem } from '../data/EstimateItem';
@@ -8,7 +9,7 @@ import { EstimateItem } from '../data/EstimateItem';
 @Injectable({ providedIn: "root" })
 export class DeleteFromEstimate {
 
-    constructor(private estimateItemService: EstimateItemService) {
+    constructor(private estimateService: EstimateService, private estimateItemService: EstimateItemService) {
         
     }
   

@@ -31,6 +31,7 @@ import { StopWatch } from '../spreadsheet/view/StopWatch';
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { EstimateItemService } from "@hcworkspace/twine-persist";
+import { EstimateService } from '@hcworkspace/twine-persist';
 import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
 import { DeleteFromEstimate } from "../spreadsheet/services/DeleteFromEstimate";
 import { AddItemToEstimate } from '../spreadsheet/services/AddItemToEstimate';
@@ -56,11 +57,12 @@ export class Transition {
     constructor(
         public viewStatePreMep: ViewState,
         public estimateLoader: EstimateLoader,
+        private estimateService: EstimateService,        
         private estimateItemsService: EstimateItemService,        
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
-        this.estimateViewManager = new EstimateViewManager(new AddItemToEstimate(this.estimateItemsService), new DeleteFromEstimate(this.estimateItemsService), new UpdateToEstimate(this.estimateItemsService));
+        this.estimateViewManager = new EstimateViewManager(new AddItemToEstimate(this.estimateService, this.estimateItemsService), new DeleteFromEstimate(this.estimateService, this.estimateItemsService), new UpdateToEstimate(this.estimateService, this.estimateItemsService));
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;

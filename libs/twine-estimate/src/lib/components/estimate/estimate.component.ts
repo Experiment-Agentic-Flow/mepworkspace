@@ -120,7 +120,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep, this.clipboard);
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
-    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimateItemsService, this.translation, this.viewInfoLoader);
+    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
