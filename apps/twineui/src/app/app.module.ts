@@ -57,8 +57,9 @@ import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
-import { SettingsServiceModule } from '@hcworkspace/settings-service';
-import { settingsServiceConfig } from './module-configs/settings-service-config';
+import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
+import { applicationSettingsConfig } from './module-configs/settings-service-config';
+import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
 import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
 import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
@@ -75,6 +76,9 @@ const env = browserWindow['__environment'] || {}
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepAuthApi, useExisting: MepAuthApiService },
     { provide: TeklaLicenseApi, useExisting: TeklaLicenseApiService },
+    // For now, Twine doesn't need AppSettingsStateService calls.
+    // Since it is abstract class, I'm providing it as service here and returning empty value.
+    { provide: AppSettingsStateServiceInterface, useExisting: ''},
     {
       provide: HTTP_INTERCEPTORS,
       useClass: TwineHttpInterceptService,
@@ -120,7 +124,7 @@ const env = browserWindow['__environment'] || {}
     FeatureToggleModule,
     MepauthenticateModule.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
-    SettingsServiceModule.forRoot(settingsServiceConfig),
+    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,

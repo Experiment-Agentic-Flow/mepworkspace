@@ -1,10 +1,12 @@
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsActionTypes, ApplicationSettingsAction } from './application-settings.actions';
 
 export interface ApplicationSettingsState {
   isCompanySettingsPending: boolean;
   companySettings: CompanySettings;
   selectedCustomerId: string;
+  userAppDataLoaded: boolean;
+  userAppSettings: UserAppDataViewModel;
 }
 
 export const APPLICATION_SETTINGS_FEATURE_KEY = 'applicationSettings';
@@ -16,7 +18,9 @@ export interface ApplicationSettingsPartialState {
 export const initialStateAppSettings: ApplicationSettingsState = {
   companySettings: <CompanySettings>{ region: null },
   isCompanySettingsPending: false,
-  selectedCustomerId: null
+  selectedCustomerId: null,
+  userAppDataLoaded: false,
+  userAppSettings: <UserAppDataViewModel>{ value: null }
 };
 
 export function applicationSettingsReducer(
@@ -63,6 +67,17 @@ export function applicationSettingsReducer(
       state = {
         ...state,
         isCompanySettingsPending: false
+      };
+      break;
+    }
+
+    case AppSettingsActionTypes.UserAppSettingsLoaded: {
+      let data = new UserAppDataViewModel();
+      data.loadFromDto(action.payload);
+      state = {
+        ...state,
+        userAppSettings: data,
+        userAppDataLoaded: true
       };
       break;
     }

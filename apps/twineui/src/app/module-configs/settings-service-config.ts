@@ -1,7 +1,8 @@
 import { environment } from "../../environments/environment";
-import { SettingsServiceConfig } from "@hcworkspace/settings-service";
+import { ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 
-export const settingsServiceConfig: SettingsServiceConfig =
+export const applicationSettingsConfig: ApplicationSettingsConfig =
 {
-  settingsServiceURI: environment.companySettingsURI
+  companySettingsURI: environment.companySettingsURI,
+  applicationSettingsURI: environment.applicationSettingsURI
 }

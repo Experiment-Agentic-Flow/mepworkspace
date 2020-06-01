@@ -17,7 +17,7 @@ import { Key } from '@grapecity/wijmo';
 import { FeatureFacade } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AppconfigFacade, SettingsServiceFacade, CustomerFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
+import { AppconfigFacade, CustomerFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { Router } from "@angular/router";
 import { AppBusy } from './+state/app.actions';
 import { EffectsModule } from '@ngrx/effects';
@@ -34,6 +34,7 @@ import { PrimaryButtonComponent } from 'libs/twine-libraries/src/lib/common/butt
 import { Storage } from './+state/app.reducer';
 import { SpinnerComponent } from 'libs/twine-libraries/src/lib/common/spinner/spinner.component';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 interface TestSchema {
   app: AppState;
@@ -66,8 +67,8 @@ const appConfigFacadeStub = {
   setNavMenuExpand() { return of(); }
 };
 
-const settingsServiceFacade = <any>{
-  loadAll: () => {
+const appSettingsFacade = <any>{
+  loadUserApp: () => {
 
   }
 }
@@ -150,7 +151,7 @@ describe('AppComponent', () => {
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
         { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub }
       ]
     }).compileComponents();
