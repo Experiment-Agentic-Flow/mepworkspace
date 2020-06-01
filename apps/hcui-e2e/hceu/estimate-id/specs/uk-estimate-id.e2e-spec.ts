@@ -21,14 +21,12 @@ describe('Verify Estimate ID for UK specific user', () => {
   it('Test 001 Ensure Estimate Name, Estimate ID, Estimator Name are mandatory fields for UK user in Create Estimate UI', async () => {
     expect(await createEstimatePopUpPage.isEstimateNameMandatoryDisplayed()).toBe(true);
     expect(await createEstimatePopUpPage.isEstimateIDMandatoryDisplayed()).toBe(true);
-    expect(await createEstimatePopUpPage.isEstimatorNameMandatoryDisplayed()).toBe(true);
   });
 
   it('Test 002 Ensure Estimate Name and Estimate ID validation messages are shown properly for UK user in Create Estimate UI', async () => {
     await createEstimatePopUpPage.saveCreateEstimateWithoutData();
     expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateName);
     expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateID);
-    await createEstimatePopUpPage.switchToCancelEstimate();
     await createEstimatePopUpPage.cancelEstimate();
   });
 
@@ -36,14 +34,12 @@ describe('Verify Estimate ID for UK specific user', () => {
     await editEstimate(estimateName);
     expect(await createEstimatePopUpPage.isEstimateNameMandatoryDisplayed()).toBe(true);
     expect(await createEstimatePopUpPage.isEstimateIDMandatoryDisplayed()).toBe(true);
-    expect(await createEstimatePopUpPage.isEstimatorNameMandatoryDisplayed()).toBe(true);
   });
 
   it('Test 004 Ensure Estimate Name and Estimate ID validation messages are shown properly for UK user in Edit Estimate UI', async () => {
     await createEstimatePopUpPage.saveEditEstimateWithoutData();
     expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateName);
     expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateID);
-    await createEstimatePopUpPage.switchToCancelEstimate();
     await createEstimatePopUpPage.cancelEstimate();
   });
 
