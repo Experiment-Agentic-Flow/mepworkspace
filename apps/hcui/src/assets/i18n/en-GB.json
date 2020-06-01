@@ -391,7 +391,13 @@
       "rentalLength": "Rental Length",
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Prelims Initial Cost",
-      "totalEquipmentCost": "Total Prelims Cost"
+      "totalEquipmentCost": "Total Prelims Cost",
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      } 
     },
     "finalPricingTab": {
       "material": "Material",

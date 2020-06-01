@@ -12,7 +12,6 @@ import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
 import { EType } from '../enums/eType';
 import { Value } from '../set-extend/value.entity';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import '@hcworkspace/teklamep/shared/set-extend'; // Global declared extension cannot be used without this import
 import * as msdsAttributes from './msds.attributes';
 
@@ -267,7 +266,7 @@ export class DataAccessMsdsService {
       return EMPTY;
     }
     const url = `${this.baseUrl}${modelUrl}/${id}`;
-    return this.httpGetWithBearer(url);
+    return this.httpGet(url);
   }
 
   /**
@@ -390,8 +389,7 @@ export class DataAccessMsdsService {
     return this.batchGetOnePage(this.getOnePage, {
       url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
       httpClient: this.httpClient,
-      httpGetWithBearer: this.httpGetWithBearer,
-      getHttpHeadersWithBearer: this.getHttpHeadersWithBearer,
+      httpGet: this.httpGet,
       pageToken: false,
       pageNumber: this.currentPage
     }).pipe(
@@ -454,7 +452,7 @@ export class DataAccessMsdsService {
   getSuggestionsList(searchedWord: string): Observable<any> {
     if (searchedWord && searchedWord.length > 0) {
       const url = `${this.baseUrl}ComponentCollections/suggestions?phrase=${encodeURIComponent(searchedWord)}`;
-      return this.httpGetWithBearer(url);
+      return this.httpGet(url);
     }
     return EMPTY;
   }
@@ -509,8 +507,7 @@ export class DataAccessMsdsService {
     return this.batchGet(this.getOnePage, {
       url,
       httpClient: this.httpClient,
-      httpGetWithBearer: this.httpGetWithBearer,
-      getHttpHeadersWithBearer: this.getHttpHeadersWithBearer,
+      httpGet: this.httpGet,
       pageToken: false,
       pageNumber: this.firstPage
     }).pipe(
@@ -560,30 +557,12 @@ export class DataAccessMsdsService {
   }
 
   /**
-   * Gets http headers including an authorization bearer
-   * @returns http headers
-   */
-  public getHttpHeadersWithBearer(): HttpHeaders {
-    let headers = new HttpHeaders();
-    if (UserConfig.AccessToken) {
-      headers = headers.set('Authorization', `Bearer ${UserConfig.AccessToken}`);
-    }
-    return headers;
-  }
-
-  /**
-   * Http get with bearer
+   * Http get
    * @param url request
    * @returns http response
    */
-  httpGetWithBearer(
-    url: string,
-    httpClient: HttpClient = this.httpClient,
-    getHttpHeadersWithBearer = this.getHttpHeadersWithBearer
-  ) {
-    return httpClient.get(url, {
-      headers: getHttpHeadersWithBearer()
-    });
+  httpGet(url: string, httpClient: HttpClient = this.httpClient) {
+    return httpClient.get(url);
   }
 
   /**
@@ -591,12 +570,12 @@ export class DataAccessMsdsService {
    * @param url, http, pageToken, pageNumber
    * @returns one page
    */
-  getOnePage({ url, httpClient, httpGetWithBearer, getHttpHeadersWithBearer, pageToken, pageNumber }): Observable<any> {
+  getOnePage({ url, httpClient, httpGet, pageToken, pageNumber }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
     url = url.replace(regex, 'CurrentPage=' + pageNumber);
 
-    return httpGetWithBearer(url, httpClient, getHttpHeadersWithBearer).pipe(
+    return httpGet(url, httpClient).pipe(
       map((data: any) => {
         ++pageNumber;
         return {
@@ -604,8 +583,7 @@ export class DataAccessMsdsService {
           nextParams: {
             url,
             httpClient,
-            httpGetWithBearer,
-            getHttpHeadersWithBearer,
+            httpGet,
             pageToken: data.moreItems,
             pageNumber
           }

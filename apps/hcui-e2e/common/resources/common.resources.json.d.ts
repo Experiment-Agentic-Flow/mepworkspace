@@ -5,9 +5,11 @@ interface Resource {
   Cancel: string;
   LeadingTrailingSpaces: string;
   MaxLength: string;
+  Metric: string;
   NumericSingle: string;
   Placeholder: string;
   SpecialCharacters: string;
+  USCustomaryUnits: string;
 }
 declare const value: Resource;
 export = value;
