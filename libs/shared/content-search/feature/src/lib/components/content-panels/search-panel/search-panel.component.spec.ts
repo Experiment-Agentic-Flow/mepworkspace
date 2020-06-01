@@ -2,12 +2,12 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SearchPanelComponent } from './search-panel.component';
 import { ContentHostDirective } from '../content-host.directive';
-import { ContentComponentKey, ContentSearchBarComponent } from '../../../models/content-search-component';
 import { of } from 'rxjs';
 import { ComponentFactoryResolver, ComponentRef } from '@angular/core';
 import { ComponentRegistrationService } from '../../../services/component-registration.service';
 import { CatalogService } from '../../../services/catalog.service';
-import { SearchBarComponent } from '../../default-components/search-bar/search-bar.component';
+import { SearchBarComponent } from '@hcworkspace/shared/content-search/ui';
+import { ContentComponentKey, ContentSearchBarComponent } from '../../../models/content-search-component';
 
 describe('SearchPanelComponent', () => {
   let component: SearchPanelComponent;

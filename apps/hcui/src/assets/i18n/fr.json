@@ -111,7 +111,7 @@
       "cleargroupingQuote": "Clear quote grouping",
       "drawing": "[Dessin]",
       "system": "[Système]",
-      "itemType":"[Type d'article]",
+      "itemType": "[Type d'article]",
       "manufacturer": "[Fabricant]",
       "vendor": "[Vendeur]",
       "quote": "[Devis]",
@@ -396,7 +396,7 @@
         "days": "Jours",
         "weeks": "Semaines",
         "months": "Mois"
-      } 
+      }
     },
     "finalPricingTab": {
       "material": "Matériaux",
@@ -644,7 +644,8 @@
   "contentSearch": {
     "defaultComponents": {
       "searchBar": {
-        "searchTextPlaceHolder": "[Tapez ici pour rechercher]"
+        "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
+        "search": "Chercher"
       }
     }
   }

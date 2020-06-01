@@ -33,7 +33,7 @@ describe('SearchBarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should check search click', () => {
+  it('should emit the entered search term when the user clicks the search button', () => {
     let searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
     component.searchText = 'sample search item';
     fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click();
@@ -41,7 +41,7 @@ describe('SearchBarComponent', () => {
     expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
   });
 
-  it('should call onSearch when click enter from search input', () => {
+  it('should emit the entered search term when the user presses the enter key from the search input', () => {
     let searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
     component.searchText = 'sample search item';
     const input = fixture.debugElement.query(By.css('#contentSearchText'));

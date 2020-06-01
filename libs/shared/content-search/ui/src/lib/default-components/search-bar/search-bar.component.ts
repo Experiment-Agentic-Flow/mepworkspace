@@ -1,6 +1,5 @@
-import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
-import { DxFormComponent } from 'devextreme-angular';
-import { ContentSearchBarComponent } from '../../../models/content-search-component';
+import { Component, OnInit, EventEmitter } from '@angular/core';
+import { ContentSearchBarComponent } from '@hcworkspace/shared/content-search/feature';
 
 @Component({
   selector: 'mep-content-search-search-bar',
@@ -8,8 +7,6 @@ import { ContentSearchBarComponent } from '../../../models/content-search-compon
   styleUrls: ['./search-bar.component.scss']
 })
 export class SearchBarComponent implements OnInit, ContentSearchBarComponent {
-
-  @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
 
