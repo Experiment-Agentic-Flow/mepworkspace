@@ -12,11 +12,11 @@ import { ContentProvider } from '../models/content-provider';
 export class ContentProviderFacade {
   private searchProviderMap = new Map<string, ContentSearchProvider>();
 
-  contentProviders$ = this.store.pipe(select(contentSearchQuery.getContentProviders),
+  contentProviders$ = this.store.select(contentSearchQuery.getContentProviders).pipe(
     map(providers => providers.map(p => <ContentProvider> { ...p, searchProvider: this.searchProviderMap.get(p.id) }))
   );
 
-  selectedContentProvider$ = this.store.pipe(select(contentSearchQuery.getSelectedProvider),
+  selectedContentProvider$ = this.store.select(contentSearchQuery.getSelectedProvider).pipe(
     withLatestFrom(this.contentProviders$),
     map(([selectedId, providers]) => providers.find(p => p.id === selectedId))
   );

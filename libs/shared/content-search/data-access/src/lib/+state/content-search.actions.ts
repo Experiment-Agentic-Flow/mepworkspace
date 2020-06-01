@@ -8,6 +8,9 @@ export const loadSearchResultsSuccess = createAction(
   '[Content Search] SEARCH_RESULTS_LOAD_SUCCESS',
   (payload: any[]) => ({payload}),
 );
+export const loadSearchResultsFailed = createAction(
+  '[Content Search] SEARCH_RESULTS_LOAD_FAILED'
+);
 export const addContentProvider = createAction(
   '[Content Search] CONTENT_PROVIDER_ADD',
   (payload: { id: string, name: string}) => ({payload}),
@@ -21,7 +24,8 @@ const contentSearchActions = union({
   updateSearchTerm,
   loadSearchResultsSuccess,
   addContentProvider,
-  selectContentProvider
+  selectContentProvider,
+  loadSearchResultsFailed
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;

@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentSearchFacade } from './content-search.facade';
 import { ContentProviderFacade } from './content-provider.facade';
 import { provideMockStore } from '@ngrx/store/testing';
+import * as ContentSearchActions from '../+state/content-search.actions';
+import { Store } from '@ngrx/store';
 
 describe('ContentProviderFacade', () => {
 
@@ -18,4 +19,35 @@ describe('ContentProviderFacade', () => {
     const subject = TestBed.get(ContentProviderFacade);
     expect(subject).toBeTruthy();
   });
+
+  describe('addContentProvider', () => {
+    it('should dispatch an action to add the registering content provider', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentProviderFacade>TestBed.get(ContentProviderFacade);
+
+      const providerId = subject.addContentProvider('provider-name', <any>{});
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.addContentProvider(<any>{ id: providerId, name: 'provider-name' }));
+    });
+  });
+
+  describe('selectContentProvider', () => {
+    it('should dispatch an action to select the specified content provider', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentProviderFacade>TestBed.get(ContentProviderFacade);
+
+      subject.selectContentProvider('provider-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.selectContentProvider('provider-id'))
+    });
+  });
+
+  describe('contentProviders$', () => {
+  });
+
+  describe('selectedContentProvider$', () => {
+  });
+  
 });
