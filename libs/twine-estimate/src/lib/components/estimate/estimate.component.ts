@@ -126,11 +126,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     //this.initialize()
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      //MEPTW-1781 -added to refresh the grid whenever the language gets changed
-      // getEstimateData below is overkill and causing problems
-      this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-      this.initialize();
-      this.initializeMenuItems();
+      this.gotLanguage();
     });
 
     this.translation.events$
@@ -138,11 +134,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         EstimateFieldsLoader.translation = this.translation;
-        // getEstimateData below is overkill and causing problems
-        this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-        this.initialize();
-        this.initializeMenuItems();
+        this.gotLanguage();
       });
+  }
+
+  // Public for UT
+  gotLanguage() {
+    //MEPTW-1781 -added to refresh the grid whenever the language gets changed
+    // getEstimateData below is overkill and causing problems
+    this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
+    //this.initialize();
+    this.initializeMenuItems();
   }
 
   get selectionMode(): SelectionMode {
@@ -198,14 +200,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     ])
     .pipe(takeUntil(this.unsubscribe))
     .subscribe(([ct, wt, wi, es, ei]) => {
+      // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+      StopWatch.log(`Recv: est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items, ct: ${ct.length} items`);
+
       this.gotEstimateData([ct, wt, wi, es, ei]);
       watch.end();
     });
   }
   
   gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
-    // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-    //StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
     this.takeoffLoading = false;
 
     this.transition.setCostTypes(data[0]);
@@ -217,6 +220,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     this.estimateItemsLoaded(data[4]);
 
+    this.initialize();
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
     if (this.selectedEstimateView)
@@ -730,7 +734,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   queryClipboardPaste(): boolean {
     return this._commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
-    }
+  }
   
   clipboardPaste() {
     if (this.queryClipboardPaste())
@@ -960,7 +964,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
       if (view) {
-        this.viewStatePreMep.setViewInfoByNameAndType(view);
+        this.viewStatePreMep.setViewInfo(view);
 
         if (view.type != ViewInfoType.User) {
           //On View changes, the Sort/Group applied should be removed
