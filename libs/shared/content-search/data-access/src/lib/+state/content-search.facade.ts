@@ -6,8 +6,8 @@ import { contentSearchQuery } from '../+state/content-search.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchFacade {
-  searchTerm$ = this.store.pipe(select(contentSearchQuery.getSearchTerm));
-  searchResults$ = this.store.pipe(select(contentSearchQuery.getSearchResults));
+  searchTerm$ = this.store.select(contentSearchQuery.getSearchTerm);
+  searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
 
   constructor(private store: Store<ContentSearchPartialState>) {
   }
