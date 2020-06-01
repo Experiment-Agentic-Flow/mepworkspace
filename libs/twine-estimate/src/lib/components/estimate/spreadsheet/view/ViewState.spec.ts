@@ -95,7 +95,7 @@ describe('ViewState', () => {
 */
     it('setViewInfo', () => {
         let vrm = new DefaultViewRecManager("dummy");
-        vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
+        //vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
         vrm.setViewRecs(recs);
 
         viewState.viewRecManager = vrm;
@@ -110,7 +110,7 @@ describe('ViewState', () => {
     
     it('viewHasGrouping', () => {
         let vrm = new DefaultViewRecManager("dummy");
-        vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
+        //vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
         vrm.setViewRecs(recs);
 
         viewState.viewRecManager = vrm;
@@ -130,7 +130,7 @@ describe('ViewState', () => {
 
     it('getFormattedText', () => {
         let vrm = new DefaultViewRecManager("dummy");
-        vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
+        //vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
         vrm.setViewRecs(recs);
 
         viewState.viewRecManager = vrm;
@@ -147,7 +147,7 @@ describe('ViewState', () => {
   
     it('getFormattedGridFooterText', () => {
         let vrm = new DefaultViewRecManager("dummy");
-        vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
+        //vrm.fieldChangeRecalcer = SimpleRec.recalcOnFieldChange;
         vrm.setViewRecs(recs);
 
         viewState.viewRecManager = vrm;
