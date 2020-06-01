@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ContentSearchComponent } from './content-search.component';
 import { MockComponent } from 'ng-mocks';
 import { SearchPanelComponent } from '../../content-panels/search-panel/search-panel.component';
@@ -12,6 +13,9 @@ describe('ContentSearchComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [
+        DevextremeTestDoublesModule
+      ],
       declarations: [ 
         ContentSearchComponent, 
         MockComponent(SearchPanelComponent),
