@@ -101,9 +101,6 @@ export class ViewInfoLoader {
             // Give them clone, for restoration when needed
             list.push(ViewInfo.cloneView(vi));
         });
-        // Hm, there's an inconsistency here:
-        // 1. If user changes a TWINE view and switches estimate, then the change will be lost (w/o prompting user to save as)
-        // 2. But for user view, the changes STAYS (even after switching back from CL)
 
         return list;
     }        
