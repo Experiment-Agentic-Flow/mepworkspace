@@ -34,7 +34,7 @@ describe(ViewPopupComponent.name, () => {
 
   it('init', () => {
     let helper = new TestHelper(fixture.debugElement);
-    let view = ViewInfo.createViewInfo(ViewInfoType.User, 'UV1', '1');
+    let view = ViewInfo.create(ViewInfoType.User, 'UV1', '1');
     let views = [view];
 
     component.init(ViewInfoKeys.Rename, view, views);
@@ -89,14 +89,15 @@ describe(ViewPopupComponent.name, () => {
     component.name.value = "";
     expect(component.validateNameBlur()).toBeFalsy();
 
-    component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1')];
-    component.name.value = 'User1';
+    let views = [ViewInfo.create(ViewInfoType.User, 'User1', '1'), ViewInfo.create(ViewInfoType.User, 'User2', '2')];
+    component.init(MoreKeys.Duplicate, views[0], views);
+    component.name.value = 'User2';
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
 
-    component.views = [ViewInfo.createViewInfo(ViewInfoType.User, 'User1', '1'), ViewInfo.createViewInfo(ViewInfoType.User, 'User2', '2')];
-    component.operation = ViewInfoKeys.SaveAs;
-    component.name.value = 'User1';
+    views = [ViewInfo.create(ViewInfoType.User, 'User1', '1'), ViewInfo.create(ViewInfoType.User, 'User2', '2')];
+    component.init(ViewInfoKeys.SaveAs, views[0], views);
+    component.name.value = 'User2';
 
     expect(component.validateNameBlur()).toBeFalsy();
     expect(component.name.errorCode).toBe('viewReplacePrompt');
@@ -108,7 +109,7 @@ describe(ViewPopupComponent.name, () => {
   });
 
   it('onOk', () => {
-    let view = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'Takeoff', 'Takeoff');
+    let view = ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Takeoff', 'Takeoff');
     let views = [view]; 
     component.init(MoreKeys.Duplicate, view, views);
     component.name.value = 'My Takeoff';
@@ -138,7 +139,7 @@ describe(ViewPopupComponent.name, () => {
   });
 
   it('onOk - SaveAs', () => {
-    let view = ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'Takeoff', 'Takeoff');
+    let view = ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Takeoff', 'Takeoff');
     let views = [view]; 
 
     component.init(ViewInfoKeys.SaveAs, view, views);
