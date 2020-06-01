@@ -244,19 +244,39 @@ describe('EstimateComponent', () => {
     expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
   });
 
-  it('gotEstimateData', () => {
-    // TODO: Complete setup
-    let ct: CostTypeDto[] = [];
-    let wt: WbsTypeDto[] = [];
-    let wi: WbsDto[] = [];
-    let es = new MEPEstimateDto();
+  it('gotEstimate', () => {
+    const ctSvc = TestBed.get(CosttypeService);
+    const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([]));
+    
+    const wtSrv = TestBed.get(WbsTypeService);
+    const spy2 = spyOn(wtSrv, 'get').and.returnValue(of([]));
+
+    const wiSvc = TestBed.get(WbsService);
+    const spy3 = spyOn(wiSvc, 'get').and.returnValue(of([]));
+
+    let estimate = new MEPEstimateDto();
+    estimate.id = '1';
+    estimate.name = 'test';
+    const esSvc = TestBed.get(EstimateService);
+    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+
     let ei: any = { };
     ei.auditList = new Array<TakeoffServiceEstimateItemDto>();
-    
-    component.gotEstimateData([ct, wt, wi, es, ei]);
+    const eiSvc = TestBed.get(EstimateItemService);
+    const spy5 = spyOn(eiSvc, 'getById').and.returnValue(of(ei));
+
+    component.gotEstimate('1');
+
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
+    expect(spy3).toHaveBeenCalled();
+    expect(spy4).toHaveBeenCalled();
+    expect(spy5).toHaveBeenCalled();
+
     expect(component.takeoffLoading).toBeFalsy();
-    // TODO: More
-    // component.selectedEstimateView = "Takeoff";
+    expect(component.estimate).toBeDefined();
+    expect(component.estimate.id).toBe('1');
+    expect(component.estimate.name).toBe('test');
   });
 
   // View UTs
