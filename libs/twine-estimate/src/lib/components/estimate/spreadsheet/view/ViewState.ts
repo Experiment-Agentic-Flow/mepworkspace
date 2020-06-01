@@ -294,9 +294,9 @@ export class ViewState {
         if (this._viewRecManager)
             this._viewRecManager.viewRecTypeId = value;
     }
-    /*
-    */
 
+    /* May not needed
+    */
     public setViewInfoByNameAndType(viewinfo: ViewInfo) {
         try {
             this.setViewInfo(viewinfo);
