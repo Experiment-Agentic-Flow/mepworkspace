@@ -799,8 +799,14 @@ export class ViewTable {
                 let rowCurrent: ViewRow | undefined;
                 let rowNext: ViewRow | undefined;
 
-                while (sortedRowsIndex < sortedRows.length - 1) {
+                while (sortedRowsIndex < sortedRows.length) {
                     rowCurrent = sortedRows[sortedRowsIndex];
+                    // last item?
+                    if (sortedRowsIndex == sortedRows.length - 1) {
+                        rowNext = rowCurrent;
+                        break;
+                    }
+
                     rowNext = sortedRows[sortedRowsIndex + 1];
 
                     viewRecCurrent = rowCurrent.dataItem;
