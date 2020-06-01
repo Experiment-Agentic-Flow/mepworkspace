@@ -315,9 +315,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   getMeasurementSystemFromRegion(region: string) {
     const measurementLookup = {
        'US': MeasurementSystem.UsScale,
-       'UK': MeasurementSystem.MetricScale,
-       'CA': MeasurementSystem.MetricScale,
-       'CH': MeasurementSystem.MetricScale
+       // commented out deliberately as the below are not a part of acceptance criteria, but these may be needed in the future.
+       // 'UK': MeasurementSystem.MetricScale,
+       // 'CA': MeasurementSystem.MetricScale,
+       // 'CH': MeasurementSystem.MetricScale
     };
 
     return measurementLookup[region];
