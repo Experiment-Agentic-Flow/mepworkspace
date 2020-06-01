@@ -5,9 +5,11 @@ import { ContentSearchComponent } from './container/content-search/content-searc
 import { SearchPanelComponent } from './content-panels/search-panel/search-panel.component';
 import { ResultsPanelComponent } from './content-panels/results-panel/results-panel.component';
 import { ActionPanelComponent } from './content-panels/action-panel/action-panel.component';
+import { SharedContentSearchDataAccessModule } from '@hcworkspace/shared/content-search/data-access';
 
 @NgModule({
   imports: [
+    SharedContentSearchDataAccessModule,
     CommonModule,
     DxButtonModule
   ],
