@@ -157,6 +157,12 @@ export const showHideDiametersLoadingScreen = createAction(
   props<{ showDiametersLoadingScreen: boolean }>()
 );
 
+/** Change Filters Disabled State */
+export const changeFiltersDisabledStatus = createAction(
+  '[Filters] ChangeFiltersDisabledStatus',
+  props<{ newValue: boolean }>()
+);
+
 /** Show/hide Diameters Loading Screen Action */
 export const showHideProductListLoadingScreen = createAction(
   '[Products] Show/hide product list loading screen',

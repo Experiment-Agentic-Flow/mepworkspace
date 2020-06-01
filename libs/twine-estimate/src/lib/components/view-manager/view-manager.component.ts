@@ -5,11 +5,9 @@ import * as $ from 'jquery';
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 
-import { SearchComponent } from '../../../../../twine-libraries/src/lib/common/search/search.component';
-import { BsBaseItem, BaseDropdown, DropdownItem } from '../../../../../twine-libraries/src/lib/common/BaseDropdown';
-import { MoreKeys } from '../../../../../twine-libraries/src/lib/common/MoreMenuComponent';
-import { ViewInfoKeys, ViewInfoType, ViewInfo } from "../estimate/spreadsheet/view/ViewInfo";
-import { ViewOperationData, EstimateView } from "../../models/estimate-model";
+import { BsBaseItem, BaseDropdown, DropdownItem, SearchComponent } from '@hcworkspace/twine-libraries';
+import { MoreKeys } from '@hcworkspace/twine-libraries';
+import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 
 @Component({
   selector: 'view-manager',
@@ -35,6 +33,7 @@ export class ViewManagerComponent extends BaseDropdown {
     return this.subMenuItems.filter(i => i.visible);
   }
   @Output() onSubItem = new EventEmitter<string>();
+  @Output() promptSave = new EventEmitter<string>();
 
   get selectedItem() {
     return this._selectedItem;
@@ -151,10 +150,10 @@ export class ViewManagerComponent extends BaseDropdown {
         if (!this.textPath || !this.keyPath) throw 'textPath and keyPath are required';
         if (!first.hasOwnProperty(this.textPath) || !first.hasOwnProperty(this.keyPath)) throw `Properties ${this.textPath} and ${this.keyPath} not found`;
 
-        this.itemsSource.forEach((src: EstimateView) => {
-          let item = new ViewItem(src.viewName);
-          item.key = src.viewId;
-          item.type = src.viewType;
+        this.itemsSource.forEach((src: ViewInfo) => {
+          let item = new ViewItem(src.name);
+          item.key = src.id;
+          item.type = src.type;
           this.items.push(item);
         });
       }
@@ -202,13 +201,14 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   itemClicked(item: BsBaseItem) {
-    this._selectedItem = item;
-    this.onItem.next(item.key);
-
-    let button = document.getElementById(this.id + 'Button');
-    if (button) {
-      button.focus();
+    if (this.edited) {
+      this.promptSave.emit(item.key);
+    } else {
+      this._selectedItem = item;
+      this.onItem.next(item.key);
     }
+    let elem = document.getElementById(this.id + 'Button');
+    if (elem) elem.focus();
   }
 
   onKeyUpItem(event: KeyboardEvent, item: BsBaseItem) {
@@ -293,8 +293,9 @@ export class ViewManagerComponent extends BaseDropdown {
       // TODO: In future, logic to show sub-items based on user's role, estimate's project and project permissions
       this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
-      this.findsubMenu(ViewInfoKeys.Rename).visible = this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+      this.findsubMenu(ViewInfoKeys.Rename).visible = !this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+      this.findsubMenu(MoreKeys.Duplicate).visible = !this.edited;
     }
   }
 
@@ -334,24 +335,26 @@ export class ViewManagerComponent extends BaseDropdown {
     this.onSubItem.emit(key);
   }
 
-  private onViewManaged(value: ViewOperationData) {
+  private onViewManaged(data: ViewOperationData) {
     let item: BsBaseItem;
 
     // All User for now
-    switch (value.operation) {
+    switch (data.operation) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
-        item = new BsBaseItem(value.oldView.viewName);
-        item.key = value.oldView.viewId;
+        if (!this.items.any(it => it.key === data.clone.id)) {
+          item = new BsBaseItem(data.clone.name);
+          item.key = data.clone.id;
 
-        const section = this.findCreateUserViewSection();
-        section.items.push(item);
-        this.items.push(item);
+          const section = this.findCreateUserViewSection();
+          section.items.push(item);
+          this.items.push(item);
+        }
         break;
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
           const section = this.viewSections[1];
-          item = section.items.firstOrDefault(it => it.key === value.oldView.viewId);
+          item = section.items.firstOrDefault(it => it.key === data.view.id);
           if (item) {
             section.items.remove(item);
             this.items.remove(item);
@@ -361,9 +364,9 @@ export class ViewManagerComponent extends BaseDropdown {
       case ViewInfoKeys.Rename:
         if (this.viewSections.length > 1) {
           const section = this.viewSections[1];
-          item = section.items.firstOrDefault(it => it.key === value.oldView.viewId);
-          item.key = value.newView.viewId;
-          item.text = value.newView.viewName;
+          item = section.items.mustFind(it => it.key === data.view.id);
+          //item.key = data.view.id;
+          item.text = data.view.name;
           // TODO: Change?
           this._selectedItem = { ...item };
         }
@@ -392,21 +395,19 @@ export class ViewManagerComponent extends BaseDropdown {
   toggleMenu() {
     this.search.input = '';
   }
-
-  onKeyUpSearch(event: KeyboardEvent) {
+  
+  /*onKeyUpSearch(event: KeyboardEvent) {
     if (event.keyCode === Key.Up) {
       document.getElementById('manage-view').focus();
     } else if (event.keyCode === Key.Down) {
       if (this.isSearching) {
         let elem = document.querySelector("#search-result a:first-of-type") as HTMLElement;
-        if (elem) {
-          elem.focus();
-        }
+        if (elem) elem.focus();
       } else {
         document.getElementById('takeoff-list').focus();
       }
     }
-  }
+  }*/
 
   private _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;

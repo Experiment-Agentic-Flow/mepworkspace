@@ -1,9 +1,8 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Key } from '@grapecity/wijmo';
-import { TextInputLogic, TextInputValidator, MoreKeys } from '@hcworkspace/twine-libraries';
-import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
-import { EstimateView } from "../../models/estimate-model";
+import { TextInputLogic, TextInputValidator, MoreKeys, DropdownItem } from '@hcworkspace/twine-libraries';
+import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 
 @Component({
   selector: 'view-popup',
@@ -19,12 +18,12 @@ export class ViewPopupComponent {
   };
 
   @Input() id: string;
-  @Output() close = new EventEmitter();
+  @Output() close = new EventEmitter<ViewOperationData>();
 
   operation: string;
   private view: ViewInfo;
   readonly name = new TextInputLogic();
-  views: EstimateView[];
+  views: ViewInfo[];
 
   title: string;
   placeholder: string;
@@ -35,18 +34,26 @@ export class ViewPopupComponent {
   para1: string;
   para2: string;
 
-  types: {id: string, name: string}[] = [];
+  types: DropdownItem[] = [];
+  yesReplace = false;
+  private replacingId: string;
 
-  constructor(private translation: TranslocoService) {
+  constructor(public translation: TranslocoService) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
+
+    // TODO: In future, project and enterprise types
+    let di = new DropdownItem(this.translation.translate('estimates.viewManager.userDefinedViews'));
+    di.key = ViewInfoType.User;
+    di.icon = 'user';
+    this.types.push(di);
   }
 
   myTl(key: string): string {
     return this.translation.translate('estimates.viewPopup.' + key);
   }
 
-  init(operation: string, view: ViewInfo, views?: EstimateView[]) {
+  init(operation: string, view: ViewInfo, views: ViewInfo[]) {
     this.operation = operation;
     this.view = view;
     this.views = views;
@@ -54,13 +61,10 @@ export class ViewPopupComponent {
 
     this.inputLabel = operation === MoreKeys.Delete? "" : this.myTl('viewName');
     this.cancelText = this.translation.translate('cancel');
-    this.okText = this.translation.translate('ok');
-    
-    if (this.types.length == 0) {
-      // TODO: In future, project and enterprise types
-      this.types = [{id: ViewInfoType.User, name: this.translation.translate('estimates.viewManager.userDefinedViews')}];
-    }
+    this.okText = this.translation.translate(operation !== MoreKeys.Delete? 'estimates.viewManager.save' : 'ok');
+
     // TODO: Use user's role, estimate's project and project permissions to hide types that user can't use
+    this.types[0].text = this.translation.translate('estimates.viewManager.userDefinedViews');
 
     switch (operation) {
       case ViewInfoKeys.Rename:
@@ -68,6 +72,10 @@ export class ViewPopupComponent {
         this.title = this.myTl(operation === ViewInfoKeys.Rename? 'titleRename' : 'titleSaveAs');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(view.name);
+        if (operation === ViewInfoKeys.SaveAs) {
+          this.yesReplace = false;
+          this.replacingId = undefined;
+        }
         break;
       case MoreKeys.Duplicate:
         this.title = this.myTl('titleDuplicate');
@@ -91,24 +99,66 @@ export class ViewPopupComponent {
     }, 0);
   }
 
-  get okDisabled() {
-    if (this.operation === MoreKeys.Delete) {
-      return this.name.value.trim().toLocaleLowerCase() !== this.delete.toLocaleLowerCase();
-    }
-    // TODO: SaveAs
-    return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
-  }
-
   get toolTipViewName() {
     return this.name.hasValue ? this.name.value : "";
   }
 
-  onOk() {
+  get okDisabled() {
     if (this.operation === MoreKeys.Delete) {
-      this.close.emit([this.operation, undefined]);
-    } else {
-      this.close.emit([this.operation, this.name.value]);
+      return this.name.value.trim().toLocaleLowerCase() !== this.delete.toLocaleLowerCase();
     }
+    if (this.operation !== ViewInfoKeys.SaveAs) {
+      return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
+    }
+    if (this.replacing && this.yesReplace) return false;
+    return this.name.hasError || !this.name.hasValue
+  }
+
+  onOk() {
+    let vpd = new ViewOperationData(this.operation);
+    vpd.view = this.view;
+
+    switch (this.operation) {
+      case MoreKeys.Delete:
+        this.views.remove(this.view);
+        break;
+      case ViewInfoKeys.Rename:
+        this.view.name = this.name.value;
+        // TODO: View type
+        break;
+      case MoreKeys.Duplicate:
+        // TODO: For other types
+        vpd.clone = ViewInfo.clone(this.view, {name: this.name.value, type: ViewInfoType.User});
+        // Add it to the list
+        this.views.push(vpd.clone);
+        break;
+      case ViewInfoKeys.SaveAs:
+        // Change TV, SaveAs UV (changing UV uses same logic but w/ UV instead)
+        // a) No  replace -> Add -> Steps: clear TV.edited, clone TV as UV, add UV, reset TV
+        // b) Yes replace -> Upd -> Steps: clear TV.edited, clone TV as UV, replace UV0 w/ UV, reset TV
+        // Test Cases:
+        // Takeoff view has columns: TQ, Unit (Un), LP, LUC
+        // 1. Remove TQ from Takeoff and save as User1 -> columns: Un, LP, LUC; Takeoff should be restored
+        // 2. Remove Un from Takeoff and save as User2 -> columns: TQ, LP, LUC; Takeoff should be restored
+        // 3. Remove LP from User2 and save as User1 -> columns: TQ, LUC; User2 should be restored
+
+        if (!this.yesReplace) {
+          // Clone and add
+          vpd.clone = ViewInfo.clone(this.view, {name: this.name.value, type: ViewInfoType.User});
+          this.views.push(vpd.clone);
+        } else {
+          // Find and copy
+          let found = this.views.mustFind(uv => uv.id === this.replacingId);
+          let index = this.views.indexOf(found);
+          this.views[index] = vpd.clone = ViewInfo.copy(this.view, found);
+        }
+
+        // Clear since it's cloned/copied
+        vpd.clone.changedByUser = false;
+        break;
+    }
+
+    this.close.emit(vpd);
   }
 
   onCancel() {
@@ -139,9 +189,18 @@ export class ViewPopupComponent {
 
     if (this.views) {
       const ln = this.name.value.toLocaleLowerCase();
-      const uviews = this.views.filter(uv => uv.viewType === ViewInfoType.User);
-      if (uviews.any(uv => uv.viewName.toLocaleLowerCase() === ln)) {
-        this.name.errorCode = 'viewAlreadyExists';
+      // For now, view names are unique within each type
+      const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
+      const found = uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
+
+      if (found) {
+        if (this.operation !== ViewInfoKeys.SaveAs) {
+          this.name.errorCode = 'viewAlreadyExists';
+        } else {
+          this.name.errorCode = 'viewReplacePrompt';
+          this.name.errorArgs = { name: this.name.value };
+          this.replacingId = found.id;
+        }
         return false;
       }
     }
@@ -158,5 +217,9 @@ export class ViewPopupComponent {
 
   onKeyDown(event: KeyboardEvent) {
     if (event.keyCode == Key.Escape) this.onCancel();
+  }
+
+  get replacing() {
+    return this.name.errorCode === "viewReplacePrompt";
   }
 }

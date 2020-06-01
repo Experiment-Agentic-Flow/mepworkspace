@@ -10,11 +10,11 @@ import { ConditionInfo, ConditionCriteria } from '../field/ConditionInfo'
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './ViewRec'
 //import { ViewInfoDto } from "common/dto/ViewInfo"
 import { FieldValueGetter } from '../field/FieldInfo'
-
+import { Guid } from 'guid-typescript';
 // ViewInfo is like a WInEst Filter
 
-
-
+declare const require: any;
+const cloneDeep = require("lodash.clonedeep");
 
 // something like a WinEst fieldinfo+spreadcol
 export class ViewColumnInfo implements ColumnInfo {
@@ -212,13 +212,15 @@ export class GroupOverrideDescripOrName {
     display: string; // curlykeys string
     displayUnassigned: string; // curlykeys string
     fieldNameTestUnassigned: string;
+    dataTypeMap: { [fieldName: string]: DataType };
 
-    constructor(fieldNameOfColumn: string, dataType: DataType, display: string, displayUnassigned: string, fieldNameTestUnassigned: string) {
+    constructor(fieldNameOfColumn: string, dataType: DataType, display: string, displayUnassigned: string, fieldNameTestUnassigned: string, dataTypeMap?: { [fieldName: string]: DataType }) {
         this.fieldNameOfColumn = fieldNameOfColumn;
         this.dataType = dataType;
         this.display = display;
         this.displayUnassigned = displayUnassigned;
         this.fieldNameTestUnassigned = fieldNameTestUnassigned;
+        this.dataTypeMap = dataTypeMap;
     }
 
 }
@@ -420,14 +422,23 @@ export enum ViewInfoType {
     TrimbleSupplied = "TrimbleSupplied" // what Mala is calling a "TWINE view"
 }
 
+export class ViewOperationData {
+    constructor(public operation: string) {}
+    // Original view; its props may change for Rename. Delete doesn't use it.
+    view: ViewInfo;
+    // New view; mainly for Duplicate and SaveAs
+    clone: ViewInfo;
+}
+
 // something like a WinEst filter
 export class ViewInfo {
     static constraints = {
         name: { minLength: 1, maxLength: 100 }
     };
 
-    // Ids are just unique English names like Takeoff for TWINE views, and Guid for others.
-    // But if they're stored in own Mongo DB, then all are Guid
+    // Since TWINE views aren't stored in DB, their ids will be generated on the fly and different across sessions.
+    // This makes it impossible to find default TWINE view after reading its id, hence just use their English names as ids.
+    // But User views will use Guid as id though.
     id: string;
 
     name: string;
@@ -830,5 +841,45 @@ export class ViewInfo {
         if (changed) {
             this.changedByUser = true;
         }
+    }
+
+    static createViewInfo(type: ViewInfoType, name: string, id: string): ViewInfo {
+        let vi = new ViewInfo();
+        vi.type = type;
+        vi.name = name;
+        vi.id = id;
+        return vi;
+    }
+
+    static clone(view: ViewInfo, values: object): ViewInfo {
+        let clone = ViewInfo.cloneView(view);
+        clone.id = Guid.create().toString();
+        // Apply values
+        Object.keys(values).forEach(key => {
+            if (clone.hasOwnProperty(key)) {
+                clone[key] = values[key];
+            }
+        });
+        return clone;
+    }
+
+    static copy(source: ViewInfo, target: ViewInfo): ViewInfo {
+        // Back up
+        const oldName = target.name;
+        const oldId = target.id;
+        const oldType = target.type;
+
+        target = ViewInfo.cloneView(source);
+
+        // Restore
+        target.name = oldName;
+        target.id = oldId;
+        target.type = oldType;
+
+        return target;
+    }
+
+    static cloneView(view: ViewInfo): ViewInfo {
+        return cloneDeep(view);
     }
 }

@@ -427,11 +427,11 @@ export class ViewTable {
                                 this.copyFieldValue(viewRec, copyFrom, fieldName);
                             }
 
-                            let value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.display, groupDescripOrName.dataType);
+                            let value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.display, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
                             if (groupDescripOrName.displayUnassigned && groupDescripOrName.fieldNameTestUnassigned) {
                                 let valueTest = this.getFieldValue(copyFrom, groupDescripOrName.fieldNameTestUnassigned);
                                 if (!valueTest)
-                                    value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType);
+                                    value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
                             }
                         
                             this.setFieldValue(viewRec, groupDescripOrName.fieldNameOfColumn, value);
@@ -799,8 +799,14 @@ export class ViewTable {
                 let rowCurrent: ViewRow | undefined;
                 let rowNext: ViewRow | undefined;
 
-                while (sortedRowsIndex < sortedRows.length - 1) {
+                while (sortedRowsIndex < sortedRows.length) {
                     rowCurrent = sortedRows[sortedRowsIndex];
+                    // last item?
+                    if (sortedRowsIndex == sortedRows.length - 1) {
+                        rowNext = rowCurrent;
+                        break;
+                    }
+
                     rowNext = sortedRows[sortedRowsIndex + 1];
 
                     viewRecCurrent = rowCurrent.dataItem;

@@ -8,12 +8,9 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
 
-import { ViewInfoType, ViewInfoKeys } from "../estimate/spreadsheet/view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys , ViewOperationData} from "../estimate/spreadsheet/view/ViewInfo";
 import { ViewManagerComponent } from './view-manager.component';
-import { MoreKeys } from '@hcworkspace/twine-libraries';
-import { EstimateView } from "../../models/estimate-model";
-import { ViewOperationData } from "../../models/estimate-model";
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { MoreKeys, TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
@@ -60,7 +57,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('Should focus properly', () => {
-    testNgOnChange([new EstimateView(ViewInfoType.User, 'Copy of Takeoff', '1')]);
+    testNgOnChange([ViewInfo.createViewInfo(ViewInfoType.User, 'Copy of Takeoff', '1')]);
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.viewSections[1].isExpanded).toBeFalsy();
@@ -100,7 +97,7 @@ describe(ViewManagerComponent.name, () => {
 
   it('Should show sub-items properly for TWINE view', () => {
     testNgOnChange();
-    component.selectedValue = component.itemsSource[0].viewId;
+    component.selectedValue = component.itemsSource[0].id;
     component.toggleSubMenu();
 
     expect(component.visibleSubItems.length).toBe(2);
@@ -108,14 +105,15 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
 
     component.edited = true;
-    expect(component.visibleSubItems.length).toBe(3);
+    fixture.detectChanges();
+    expect(component.visibleSubItems.length).toBe(2);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.SaveAs);
   });
   
   it('Should show sub-items properly for User view', () => {
-    const ev = new EstimateView(ViewInfoType.User, 'Copy of Takeoff', '1');
-    testNgOnChange([ev]);
-    component.selectedValue = ev.viewId
+    let extra = ViewInfo.createViewInfo(ViewInfoType.User, 'Copy of Takeoff', '1');
+    testNgOnChange([extra]);
+    component.selectedValue = extra.id
     component.toggleSubMenu();
 
     expect(component.visibleSubItems.length).toBe(4);
@@ -125,7 +123,7 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleSubItems[3].key).toBe(MoreKeys.Delete);
 
     component.edited = true;
-    expect(component.visibleSubItems.length).toBe(6);
+    expect(component.visibleSubItems.length).toBe(4);
     expect(component.visibleSubItems[0].key).toBe(ViewInfoKeys.Save);
     expect(component.visibleSubItems[1].key).toBe(ViewInfoKeys.SaveAs);
   });
@@ -134,30 +132,41 @@ describe(ViewManagerComponent.name, () => {
     testNgOnChange();
 
     let vod = new ViewOperationData(MoreKeys.Duplicate);
-    vod.oldView = new EstimateView(ViewInfoType.User, 'My Takeoff', '1');
+    vod.view = component.itemsSource[0];
+    vod.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
     expect(component.items.length).toBe(3);
     expect(component.viewSections.length).toBe(2);
     expect(component.viewSections[1].items.length).toBe(1);
 
-    vod.operation = MoreKeys.Delete;
+    let clone = vod.clone;
+    vod = new ViewOperationData(MoreKeys.Delete);
+    vod.view = clone;
     component.viewManaged = vod;
     expect(component.viewSections[1].items.length).toBe(0);
     expect(component.items.length).toBe(2);
 
-    // Re-add
-    vod.operation = MoreKeys.Duplicate;
+    // Re-add and select
+    vod = new ViewOperationData(MoreKeys.Duplicate);
+    vod.view = component.itemsSource[0];
+    vod.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
-    vod.operation = ViewInfoKeys.Rename;
-    vod.newView = new EstimateView(ViewInfoType.User, 'Her Takeoff', '1');
+    component.selectedValue = vod.clone.id;
+    expect(component.selectedItem).toBeDefined();
+    expect(component.selectedItem.text).toBe(vod.clone.name);
+
+    vod = new ViewOperationData(ViewInfoKeys.Rename);
+    vod.view = ViewInfo.createViewInfo(ViewInfoType.User, 'Her Takeoff', '1');
+
     component.viewManaged = vod;
     expect(component.viewSections.length).toBe(2);
+    expect(component.selectedItem.text).toBe(vod.view.name);
   });
 
   it('search', () => {
-    testNgOnChange([new EstimateView(ViewInfoType.User, 'My Labor', '1')]);
+    testNgOnChange([ViewInfo.createViewInfo(ViewInfoType.User, 'My Labor', '1')]);
     expect(component.isSearching).toBeFalsy();
 
     component.onSearching('a');
@@ -180,7 +189,7 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleItems.length).toBe(3);
   });
 
-  it('onKeyUpSearch', () => {
+  /*it('onKeyUpSearch', () => {
     testNgOnChange();
     document.getElementById('search-input').focus();
     component.onKeyUpSearch({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
@@ -193,14 +202,14 @@ describe(ViewManagerComponent.name, () => {
     expect(component.isSearching).toBeTruthy();
     component.onKeyUpSearch({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
     expect(document.activeElement.id).toBe('');
-  });
+  });*/
 
   function testNgOnChange(extraItems?: any[]) {
-    component.keyPath ="viewId";
-    component.textPath ="viewName";
+    component.keyPath ="id";
+    component.textPath ="name";
     component.itemsSource = [
-      new EstimateView(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
-      new EstimateView(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
+      ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
+      ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
     ];
 
     if (extraItems) {

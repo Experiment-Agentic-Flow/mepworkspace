@@ -11,5 +11,4 @@ export class ContentSearchComponent implements OnInit {
 
   ngOnInit() {
   }
-
 }
