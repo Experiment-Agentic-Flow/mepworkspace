@@ -82,6 +82,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   readonly sortChipConfig = new FilterChipConfig();
   viewSortInfo: ViewSortInfo[] = [];
   sortChipDelete: EditingViewSortInfo;
+  removeEmptyField: string = "false";
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -267,9 +268,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         let element = document.getElementById("addNewSortButton");
         if (element) {
           element.focus()
+          this.removeEmptyField = "false";
         }
       }, 0);
     }
+  }
+
+  removeEmptyRow(){
+    this.removeEmptyField = "true";
   }
   onKeyupOpenSidePanel(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
@@ -962,8 +968,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (view)
         this.viewStatePreMep.setViewInfoByNameAndType(view);
 
-      if (view.type != ViewInfoType.User) {
+      if (view.type == ViewInfoType.User) {
         //On View changes, the Sort/Group applied should be removed
+        this.viewSortInfo = [];
+        this.chipItems = [];
+        //assign the saved sort/group details
+        this.viewSortInfo = this.viewStatePreMep.sorts;
+      }
+      else{
+        //On View changes, the Sort/Group applied should be removed. Have added these case because by default the array contains two sorts for twine views
         this.viewSortInfo = [];
         this.chipItems = [];
       }
