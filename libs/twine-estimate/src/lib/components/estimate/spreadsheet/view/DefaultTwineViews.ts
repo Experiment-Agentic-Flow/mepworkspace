@@ -104,7 +104,8 @@ export class DefaultTwineViews {
       }
     });
 
-    if (fieldNames.length == columns.length) console.log(`${viewName} created ${columns.length} columns from ${fieldNames.length} names`)
+    // Uncomment if to warn when numbers of columns mismatch
+    //if (fieldNames.length == columns.length) console.log(`${viewName} created ${columns.length} columns from ${fieldNames.length} names`)
     return columns;
   }
 
