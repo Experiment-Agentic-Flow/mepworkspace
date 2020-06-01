@@ -5,7 +5,7 @@ import { AppComponent } from './app.component';
 import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
@@ -16,9 +16,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
 import { ProductSetupService } from './services/product-setup.service';
 import * as specLocalization from 'devextreme/localization';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { MockProviderContentAdapter } from '@hcworkspace/shared/content-providers';
-import { ContentSearchProvider } from '@hcworkspace/shared/content-search/data-access';
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -85,10 +82,6 @@ describe('AppComponent', () => {
       getProduct() { }
     };
 
-    const contentSearchServiceStub: ContentSearchService = <any>{
-      addContent() { }
-    };
-
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
@@ -114,8 +107,7 @@ describe('AppComponent', () => {
         { provide: MepAuthConfigService, useValue: {} },
         { provide: LoggerConfigService, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: ProductSetupService, useFactory: () => productSetupStub },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub }
+        { provide: ProductSetupService, useFactory: () => productSetupStub }
       ]
     }).compileComponents();
   }));

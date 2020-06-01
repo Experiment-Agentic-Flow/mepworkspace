@@ -5,10 +5,10 @@ import { ContentSearchComponent } from './container/content-search/content-searc
 import { ActionPanelComponent } from './components/content-panels/action-panel/action-panel.component';
 import { SearchPanelComponent } from './components/content-panels/search-panel/search-panel.component';
 import { ResultsPanelComponent } from './components/content-panels/results-panel/results-panel.component';
-import { SearchBarComponent } from './components/default-components/search-bar/search-bar.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ContentHostDirective } from './components/content-panels/content-host.directive';
+import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 
 @NgModule({
   imports: [
@@ -16,6 +16,7 @@ import { ContentHostDirective } from './components/content-panels/content-host.d
     DxButtonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
+    SharedContentSearchUiModule
   ],
   exports: [
     ContentSearchComponent
@@ -25,9 +26,8 @@ import { ContentHostDirective } from './components/content-panels/content-host.d
     SearchPanelComponent,
     ResultsPanelComponent,
     ActionPanelComponent,
-    SearchBarComponent,
     ContentHostDirective
   ],
-  entryComponents: [SearchBarComponent]
+  entryComponents: []
 })
 export class SharedContentSearchFeatureModule {}

@@ -23,6 +23,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog, AuditTrailRecord, CreateJobItemModel, CustomSizeData, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -320,6 +321,10 @@ describe('TakeoffTicksheetComponent', () => {
     isEUContent$: of(false)
   };
 
+  const contentSearchServiceStub: ContentSearchService = <any>{
+    addContent() { }
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -364,7 +369,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: ContentDataFacade, useFactory: () => contentDataFacade },
         { provide: StateService, useFactory: () => ticksheetStateServiceStub },
         { provide: MepFeatureConfigService, useValue: {} },
-        { provide: LicenseFacade, useValue: <any>{} }
+        { provide: LicenseFacade, useValue: <any>{} },
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub }
       ]
     }).compileComponents();
   }));
@@ -2564,5 +2570,23 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(result).toEqual('foobar');
+  })
+
+  it('should call the content search\'s add content based on feature flag - TruEst_ContentSearch', () => {
+    const contentSearchService = TestBed.get(ContentSearchService);
+    const addContentStub = spyOn(contentSearchService, 'addContent');
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    fixture.detectChanges();
+    expect(addContentStub).not.toHaveBeenCalled();
+
+    const component = fixture.componentInstance;
+    const featureFlagData = new FeatureToggleData();
+    featureFlagData.TruEst_ContentSearch = true;
+    component.featureFlagData$ = of(featureFlagData);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(addContentStub).toHaveBeenCalled();
   })
 });

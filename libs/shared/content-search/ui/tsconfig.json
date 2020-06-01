@@ -1,0 +1,7 @@
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["jasmine"]
+  },
+  "include": ["**/*.ts", "../feature/src/lib/models/content-search-component.ts"]
+}
