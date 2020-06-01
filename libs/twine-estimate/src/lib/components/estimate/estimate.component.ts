@@ -67,7 +67,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   public estimate: Estimate;
   private unsubscribe = new Subject<void>();
   public transition: Transition;
-
+  private clipboard: SpreadsheetClipboard;
   views: ViewInfo[] = [];
   selectedEstimateView: string;
   //takeoffItems: EstimateItemDto[];
@@ -114,9 +114,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private changeDetectionRef: ChangeDetectorRef
   ) {
 
+    this.clipboard = new SpreadsheetClipboard();
     //this.viewState.initialize(this.flexGrid)
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-    this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
+    this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep, this.clipboard);
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
     this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimateItemsService, this.translation, this.viewInfoLoader);
@@ -672,18 +673,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onKeyUpGrid(event: KeyboardEvent) {
     switch (event.code) {
       case "Delete":
-        this.deleteRows();
+            //this.deleteRows();
+            this.clipboardDelete();            
         break;
       case "KeyC":
         if (event.ctrlKey) {
           console.log("Ctrl-C")
-          this.copyRows();
+          this.clipboardCopy();
         }
         break;
       case "KeyV":
         if (event.ctrlKey) {
           console.log("Ctrl-V")
-          this.pasteRows();
+          this.clipboardPaste();
         }
         break;
     }
@@ -707,20 +709,36 @@ export class EstimateComponent implements OnInit, OnDestroy {
         }
         break;
       case "Delete":
-        this.deleteCells();
+        //this.deleteCells();
+        this.clipboardDelete();
         break;
     }
   }
 
   // Copy/paste rows
-  private clipboard = new SpreadsheetClipboard();
 
-  copyRows() {
-    if (this.flexGrid) {
-      this.clipboard.rememberRowItemIds(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
-    }
+
+  queryClipboardCopy(): boolean {
+    return this._commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
+  }
+  
+  clipboardCopy() {
+    if (this.queryClipboardCopy())
+      this._commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
   }
 
+
+  queryClipboardPaste(): boolean {
+    return this._commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
+    }
+  
+  clipboardPaste() {
+    if (this.queryClipboardPaste())
+      this._commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
+  }
+
+/*
+    
   pasteRows() {
     if (this.flexGrid && this.clipboard.rowItemIds.length) {
       let estimateItems: EstimateItem[] = [];
@@ -752,44 +770,55 @@ export class EstimateComponent implements OnInit, OnDestroy {
       });
     }
   }
-
+*/
   onKeyUpCopy(event: KeyboardEvent) {
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-      this.copyRows();
+      this.clipboardCopy();
     }
   }
 
   onKeyUpPaste(event: KeyboardEvent) {
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-      this.pasteRows();
+      this.clipboardPaste();
     }
   }
-
+/*
   onCopied() {
     this.copyRows();
   }
-
+*/
   // User must select a dummy row to paste, or FlexGrid may paste to cells
   // Uncomment and finish below to cancel pasting cells
   /*onPasting(event: CellRangeEventArgs): boolean {
     // TODO: Logic here
     return false;
-  }*/
-
+  }
+  */
+/*
   onPasted() {
     this.pasteRows();
   }
-
+*/
   // TODO: Pasting and pasted cell
 
   // Delete rows
   onKeyUpDelete(event: KeyboardEvent) {
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-      this.deleteRows();
+        //this.deleteRows();
+        this.clipboardDelete();
     }
   }
 
-  deleteRows() {
+  queryClipboardDelete(): boolean {
+    return this._commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
+  }
+  
+  clipboardDelete() {
+    if (this.queryClipboardDelete())
+      this._commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
+  }
+
+/*
     if (!this.flexGrid) {
       return;
     }
@@ -870,7 +899,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       }
     });
   }
-
+    */
   /* May not need these two
   onDeletingRow(): boolean {
     this.clipboard.rememberRows(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
@@ -897,7 +926,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       // Reset
       this.clipboard.itemsToDelete = {};
     }
-  }*/
+  }
+  */
 
   // Views
   // TODO: Factor out as much as possible to minimize component dependency

@@ -10,6 +10,8 @@ import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
 import { UpdateToEstimate } from '../services/UpdateToEstimate';
+import { DeleteFromEstimate } from '../services/DeleteFromEstimate';
+
 // import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 // import { async, TestBed } from "@angular/core/testing";
 // import { TranslocoHelper } from './WbsItem.spec';
@@ -29,7 +31,7 @@ describe('EstimateViewManager', () => {
         estimate = new Estimate("", "");//TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate, 10);
 
-        estimateViewManager = new EstimateViewManager(new UpdateToEstimate(undefined));
+        estimateViewManager = new EstimateViewManager(new DeleteFromEstimate(undefined), new UpdateToEstimate(undefined));
         estimateViewManager.viewRecParent = estimate;
     });
 

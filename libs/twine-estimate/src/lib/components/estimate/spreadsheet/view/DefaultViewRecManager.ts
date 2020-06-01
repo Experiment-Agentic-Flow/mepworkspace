@@ -10,7 +10,7 @@ export class DefaultViewRecManager implements ViewRecManager {
     public fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     public recordTypeIdGetter: (dataItem: object) => string;
-    public fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => object;
+    public recordDeleteCheckerAllowed: (dataItem: object) => boolean;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
     public totalingFieldNames: string[] = [];
     public descriptionOrNameFieldName: string; 
@@ -51,5 +51,10 @@ export class DefaultViewRecManager implements ViewRecManager {
 
         return { viewRecs: viewRecs, fieldName: fieldName };
     }
+
+    rowWasDeleted (viewRec: ViewRec, changeMethod: string): boolean {
+        return true;
+    }
+
 }
 

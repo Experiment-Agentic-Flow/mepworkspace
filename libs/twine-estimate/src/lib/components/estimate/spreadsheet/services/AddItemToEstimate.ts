@@ -5,7 +5,12 @@ import { EstimatingEntity } from '../data/TwineRec'
 // import { WindowProvider } from '../common/WindowProvider';
 // //OTM import { MessageService } from 'common/messaging/MessageService'
 // //OTM import { AddItemToEstimateMessages} from '../Messages'
-
+import { EstimateItemService } from "@hcworkspace/twine-persist";
+import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
+import { TakeoffServiceEstimateItem } from "../../../../models/viewmodel/takeoffservice-estimateitem";
+import { Estimate } from '../data/Estimate';
+import { EstimateItem } from '../data/EstimateItem';
+import { EstimateDataSource } from "../data/EstimateDataSource";
 // =======================================================
 //
 // This meant as very general post tool designed for our SQL estimateing/costlibrary.  
@@ -23,6 +28,10 @@ import { EstimatingEntity } from '../data/TwineRec'
 
 @Injectable({ providedIn: "root" })
 export class AddItemToEstimate {
+
+    constructor(private estimateItemService: EstimateItemService) {
+      
+    }
   //   private _failedToAddItems: FailedToAdd[];
   //   private _pendingIncompleteItems: { entity: EstimatingEntity, typeId: string }[];
 
@@ -141,25 +150,34 @@ export class AddItemToEstimate {
   //       this._failedToAddItems.push (new FailedToAdd(entity, error));
   //   }
 
-    addNewItem(typeId: string, entity: EstimatingEntity) {
-    //     if (!entity)
-    //         throw "addNewItem() needs a record!";
+    // NOTE: we send the estimate separately, to allow us to (someday) save items to a different estimate from whence they came
+    addNewItem(typeId: string, estimate: Estimate, entity: EstimatingEntity, addMethod: string): void {
+        let estimateItems = [entity as EstimateItem];
+    
+        estimateItems.forEach(estimateItem => {
+            estimateItem.id = estimate.getNewRecordId();
+            estimateItem.order = estimate.getNextEstimateItemOrder();
+        });
 
-    //     if (entity.isIncomplete) {
-    //         this._pendingIncompleteItems.push({ entity: entity, typeId: typeId });
-    //     } else {
-    //         const idOriginal = entity.id;
-    //         const values = entity.createDictionaryForServer();
-    //         this.addRecordToServer(
-    //             entity.serverRoute,
-    //             values,
-    //             (dto: any) => {
-    //                 this.receiveNewRecordFromServer(typeId, entity, idOriginal, dto);
-    //             },
-    //             (error: any) => {
-    //                 this.processErrorFromServer(typeId, entity, error);
-    //             });
-    //     }
+        EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+
+        // facilitate testing
+        if (!this.estimateItemService)
+            return;
+
+        estimateItems.forEach(estimateItem => {
+            // send to service
+            let dto = new TakeoffServiceEstimateItemDto();
+            TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
+            this.estimateItemService.add(dto).subscribe(result => {
+                if (result)
+                    console.log("UpdateItem Result: " + JSON.stringify(result));
+            },
+                error => {
+                    if (error)
+                        console.log("UpdateItem error: " + JSON.stringify(error));
+                });
+        });
      }
 }
 
