@@ -109,6 +109,10 @@ export class ViewState {
         this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory);
     }
 
+    get grid(): FlexGridUpdatableWrapper {
+        return this._grid;
+    }
+
     // temp
     public filterClicked() {
         
@@ -182,13 +186,20 @@ export class ViewState {
         return true;
     }
 
+    public recordDeleteAllowed(dataItem: object): boolean {
+        if (this.viewRecManager.recordDeleteCheckerAllowed)
+            return this.viewRecManager.recordDeleteCheckerAllowed(dataItem);
+
+        return true;
+    }
+/*
     public recalcOnFieldChange(dataItem: object, fieldName: string, oldValue: any, newValue: any): object {
         if (this.viewRecManager.fieldChangeRecalcer)
             return this.viewRecManager.fieldChangeRecalcer(dataItem, fieldName, oldValue, newValue);
 
         return {};
     }
-
+*/
     public getRecTypeId(dataItem: object): string {
         if (this._recordTypeIdGetter)
             return this._recordTypeIdGetter(dataItem);
@@ -714,13 +725,53 @@ export class ViewState {
     }
 
     
-    // ========================================================
-    //
-    //  some small utils used by code that is managing cell edits
-    //
+    queryDeleteSelection(): boolean {
+        return true;
+    }
 
+    deleteSelection() {
+        if (!this._grid) {
+            return;
+        }
 
+        let cells = this._grid.getSelectedCells();
+
+        if (cells != undefined) {
+            cells.forEach(cell => {
+                const column = this.columns[cell.colIndex];
+
+                let dataType = column.dataType;
+                let value: number | string | boolean | Date;
+
+                if (dataType == DataType.String)
+                    value = "";
+                else if (dataType == DataType.Number)
+                    value = 0;
+                else if (dataType == DataType.Boolean)
+                    value = false;
+                else if (dataType == DataType.Date)
+                    value = new Date(0);
+
+                if (value != undefined) {
+                    const row = this.viewTable.getRowByIndex(cell.rowIndex);
+                    const viewRec = row.dataItem as ViewRec;
+                    const method = "CellEdit";//// TODO: need standard way to name change methods
+                    const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
+                    return this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                }
+            });
+        } else {
+            let rows = this._grid.getSelectedRows();
  
+            if (rows != undefined) {
+                rows.forEach(row => {
+                    const viewRec = row.dataItem as ViewRec;
+                    this.deleteItemsByIds([viewRec.id])
+                    this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
+                });
+            }
+        }
+    }
     
     //=====================================================================================
     //
