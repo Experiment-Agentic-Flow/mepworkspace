@@ -67,6 +67,7 @@ export const initialCostTypeState: CosttypesState = {
   restoredCostTypeId: undefined,
   deletedCostTypeId: undefined,
   duplicatedId: undefined,
+  duplicated: undefined,
   createdId: undefined,
   created: undefined,
   updated: undefined,
@@ -134,7 +135,6 @@ export function costtypesReducer(
       const updatedCostType = {
         ...costType,
         isDeleted: true,
-        updated: null
       };
 
       const costTypesList = [...state.list];
