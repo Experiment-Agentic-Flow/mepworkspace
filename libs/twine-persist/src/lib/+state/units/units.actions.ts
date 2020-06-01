@@ -16,6 +16,7 @@ export enum UnitsActionTypes {
   RestoreUnit = '[Units] Unit Restore',
   UnitRestored = '[Units] Unit Restored',
   ClearCreatedUnit = '[Units] Clear Created Unit',
+  ClearUpdatedUnit = '[Units] Clear Updated Unit',
   ClearUnits = '[Units] Clear Units',
   ClearUnitsError = '[Units] Clear Units Error',
   ClearDeletedUnit = '[Units] Clear Deleted Unit',
@@ -93,7 +94,9 @@ export class ClearDeletedUnit implements Action {
 export class ClearCreatedUnit implements Action {
   readonly type = UnitsActionTypes.ClearCreatedUnit;
 }
-
+export class ClearUpdatedUnit implements Action {
+  readonly type = UnitsActionTypes.ClearUpdatedUnit;
+}
 export class ClearRestoredUnit implements Action {
   readonly type = UnitsActionTypes.ClearRestoredUnit;
 }
@@ -111,6 +114,7 @@ export type UnitsAction = LoadUnits |
   RestoreUnit |
   UnitRestored |
   ClearCreatedUnit |
+  ClearUpdatedUnit |
   ClearUnitsError |
   ClearDeletedUnit |
   ClearRestoredUnit |
@@ -129,6 +133,7 @@ export const fromUnitsActions = {
   RestoreUnit,
   UnitRestored,
   ClearCreatedUnit,
+  ClearUpdatedUnit,
   ClearUnitsError,
   ClearDeletedUnit,
   ClearRestoredUnit,
