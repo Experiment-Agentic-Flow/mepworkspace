@@ -650,5 +650,12 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "stickyNoteText": "Enter your note"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "Type here to search"
+      }
+    }
   }
 }

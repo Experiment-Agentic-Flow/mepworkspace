@@ -651,5 +651,12 @@
     "perimeter": "[Umfang]",
     "area": "[Bereich]",
     "stickyNoteText": "[Geben Sie Ihre Notiz ein]"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "[Schreibe hier um zu suchen]"
+      }
+    }
   }
 }
