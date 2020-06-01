@@ -28,6 +28,7 @@ import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.compon
 import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 import { takeoffReducer } from './+state/takeoff.reducer';
 import { TakeoffEffects } from './+state/takeoff.effects';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 
 export const takeoffRoutes: Route[] = [
   { path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }
@@ -63,6 +64,7 @@ export const ticksheetRoutes: Route[] = [
     NgSelectModule,
     LuckinsModule,
     ContentDataModule,
+    SharedContentSearchFeatureModule,
     TranslocoModule,
     FeatureToggleModule,
     TranslocoLocaleModule.init()
@@ -76,7 +78,6 @@ export const ticksheetRoutes: Route[] = [
     NewSizeComponent,
     TakeoffinstructComponent,
     AddTakeoffComponent
-
   ],
   providers: [SettingsService, MEPCanvasProvider],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
