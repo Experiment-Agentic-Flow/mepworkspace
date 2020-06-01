@@ -295,7 +295,7 @@ export class ViewManagerComponent extends BaseDropdown {
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
       this.findsubMenu(ViewInfoKeys.Rename).visible = !this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
-      this.findsubMenu(MoreKeys.Duplicate).visible = !this.edited;
+      this.findsubMenu(MoreKeys.Duplicate).visible =  !this.edited;
     }
   }
 
