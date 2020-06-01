@@ -14,8 +14,10 @@ export class CosttypesFacade {
   error$ = this.store.pipe(select(costtypesQuery.getError));
   getCreated$ = this.store.pipe(select(costtypesQuery.getCreated));
   createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
+  getUpdated$ = this.store.pipe(select(costtypesQuery.getUpdated));
   updateError$ = this.store.pipe(select(costtypesQuery.getUpdatedError));
   duplicatedCostTypeId$ = this.store.pipe(select(costtypesQuery.getDuplicatedCostTypeId));
+  getDuplicatedCostType$ = this.store.pipe(select(costtypesQuery.getDuplicatedCostType));
   restoredCostType$ = this.store.pipe(select(costtypesQuery.getRestoredCostType));
   deletedCostType$ = this.store.pipe(select(costtypesQuery.getDeletedCostType));
 
