@@ -49,8 +49,10 @@ export interface CosttypesState {
   error?: any; // last none error (if any)
   created?: CostTypeDto;
   createdId?: string | number;
+  updated?: CostTypeDto;
   updatedError?: { costType: CostTypeDto, error: string };
   duplicatedId?: string;
+  duplicated? : CostTypeDto;
   restoredCostTypeId?: string;
   deletedCostTypeId?: string;
 }
@@ -67,6 +69,7 @@ export const initialCostTypeState: CosttypesState = {
   duplicatedId: undefined,
   createdId: undefined,
   created: undefined,
+  updated: undefined,
   updatedError: undefined,
 };
 
@@ -79,7 +82,8 @@ export function costtypesReducer(
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
+        updated: null
       };
       break;
     }
@@ -99,7 +103,8 @@ export function costtypesReducer(
       state = {
         ...state,
         list: costTypeList,
-        loaded: true
+        loaded: true,
+        updated: action.payload
       };
       break;
     }
@@ -128,7 +133,8 @@ export function costtypesReducer(
 
       const updatedCostType = {
         ...costType,
-        isDeleted: true
+        isDeleted: true,
+        updated: null
       };
 
       const costTypesList = [...state.list];
@@ -177,7 +183,8 @@ export function costtypesReducer(
       state = {
         ...state,
         list: [...state.list, action.payload],
-        duplicatedId: action.payload.id
+        duplicatedId: action.payload.id,
+        duplicated: action.payload
       };
       break;
     }
@@ -224,8 +231,17 @@ export function costtypesReducer(
     case CosttypesActionTypes.ClearDuplicatedCostType: {
       state = {
         ...state,
-        duplicatedId: undefined
+        duplicatedId: undefined,
+        duplicated: undefined
       }
+      break;
+    }
+    
+    case CosttypesActionTypes.ClearUpdatedCostType: {
+      state = {
+        ...state,
+        updated: undefined
+      };
       break;
     }
   }
