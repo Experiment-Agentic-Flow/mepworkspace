@@ -9,12 +9,12 @@ import { HeaderPage } from '../../../page-models/common/header.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 import { TakeoffListsPage } from '../../../page-models/item-manager/takeoff-lists/takeoff-lists.page';
 
-export var _navigationHelper: NavigationHelper = new NavigationHelper();
-export var _takeoffListsPage: TakeoffListsPage = new TakeoffListsPage();
-export var _modalPage: ModalPage = new ModalPage();
-export var _modalHelper: ModalHelper = new ModalHelper();
-
 describe('Add Takeoff List', () => {
+  let _navigationHelper = new NavigationHelper();
+  let _takeoffListsPage = new TakeoffListsPage();
+  let _modalPage = new ModalPage();
+  let _modalHelper = new ModalHelper();
+
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.ItemManager();

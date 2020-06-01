@@ -4,6 +4,7 @@ import { MockComponent } from 'ng-mocks';
 import { SearchPanelComponent } from '../../content-panels/search-panel/search-panel.component';
 import { By } from '@angular/platform-browser';
 import { ResultsPanelComponent } from '../../content-panels/results-panel/results-panel.component';
+import { ActionPanelComponent } from '../../content-panels/action-panel/action-panel.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -14,7 +15,8 @@ describe('ContentSearchComponent', () => {
       declarations: [ 
         ContentSearchComponent, 
         MockComponent(SearchPanelComponent),
-        MockComponent(ResultsPanelComponent)
+        MockComponent(ResultsPanelComponent),
+        MockComponent(ActionPanelComponent)
       ]
     })
     .compileComponents();
@@ -39,4 +41,10 @@ describe('ContentSearchComponent', () => {
     const searchPanelComponent = fixture.debugElement.query(By.directive(ResultsPanelComponent)).injector.get(ResultsPanelComponent);
     expect(searchPanelComponent).not.toBe(null);
   });
+
+  it('should display the content search actions panel', () => {
+    const actionPanelComponent = fixture.debugElement.query(By.directive(ActionPanelComponent)).injector.get(ActionPanelComponent);
+    expect(actionPanelComponent).not.toBe(null);
+  });
+
 });
