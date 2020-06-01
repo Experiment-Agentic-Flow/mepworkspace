@@ -31,7 +31,10 @@ import { StopWatch } from '../spreadsheet/view/StopWatch';
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { EstimateItemService } from "@hcworkspace/twine-persist";
+import { EstimateService } from '@hcworkspace/twine-persist';
 import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
+import { DeleteFromEstimate } from "../spreadsheet/services/DeleteFromEstimate";
+import { AddItemToEstimate } from '../spreadsheet/services/AddItemToEstimate';
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed 
@@ -54,16 +57,17 @@ export class Transition {
     constructor(
         public viewStatePreMep: ViewState,
         public estimateLoader: EstimateLoader,
+        private estimateService: EstimateService,        
         private estimateItemsService: EstimateItemService,        
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
-        this.estimateViewManager = new EstimateViewManager(new UpdateToEstimate(this.estimateItemsService));
+        this.estimateViewManager = new EstimateViewManager(new AddItemToEstimate(this.estimateService, this.estimateItemsService), new DeleteFromEstimate(this.estimateService, this.estimateItemsService), new UpdateToEstimate(this.estimateService, this.estimateItemsService));
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
         this.estimateViewManager.fieldChangeCheckerRequiresRetotal = EstimateItem.fieldChangeRequiresRecalc;
-        this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
+        //this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
         this.initialize();
