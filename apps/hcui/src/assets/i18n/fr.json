@@ -640,5 +640,12 @@
     "perimeter": "[Périmètre]",
     "area": "[Région]",
     "stickyNoteText": "[Entrez votre note]"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "[Tapez ici pour rechercher]"
+      }
+    }
   }
 }
