@@ -14,6 +14,7 @@ export class UnitsFacade {
   allUnits$ = this.store.pipe(select(unitsQuery.getAllUnits));
   getCreated$ = this.store.pipe(select(unitsQuery.getCreated));
   createdId$ = this.store.pipe(select(unitsQuery.getCreatedId));
+  getUpdated$ = this.store.pipe(select(unitsQuery.getUpdated));
   deletedUnit$ = this.store.pipe(select(unitsQuery.getDeletedUnit));
   unitsError$ = this.store.pipe(select(unitsQuery.getUnitsError));
   restoredUnit$ = this.store.pipe(select(unitsQuery.getRestoredUnit));
