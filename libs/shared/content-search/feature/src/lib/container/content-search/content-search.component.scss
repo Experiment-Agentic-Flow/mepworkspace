@@ -26,10 +26,5 @@
     border: 1px solid lightcoral;
     display: flex;
     flex: 1;
-    height: 300px;
-
-    //!!!TODO Why is this needed, when dxo-scrolling is used in the grid?
-    overflow-y: scroll;
-    overflow-x: hidden;
   }
 }
