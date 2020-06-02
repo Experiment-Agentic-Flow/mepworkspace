@@ -336,13 +336,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       );
     }
 
-    this.featureFlagData$.subscribe(data => {
-      if (data && data.TruEst_ContentSearch) {
+    this.featureFlagData$.pipe(
+      takeWhile(() => this.alive),
+      filter(data => data && data.TruEst_ContentSearch),
+    )
+      .subscribe(() => {
         const providerConfig = new ContentProviderConfig();
         providerConfig.providerName = 'Mock Provider'
         providerConfig.searchProvider = this.mockProviderContentAdapter;
         this.contentSearchService.addContentProvider(providerConfig);
-      }
     });
   }
 

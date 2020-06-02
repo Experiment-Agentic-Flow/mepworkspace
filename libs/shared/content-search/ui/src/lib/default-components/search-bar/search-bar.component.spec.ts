@@ -14,9 +14,9 @@ describe('SearchBarComponent', () => {
     TestBed.configureTestingModule({
       declarations: [SearchBarComponent],
       imports: [
-        FormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
+        FormsModule
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -37,28 +37,26 @@ describe('SearchBarComponent', () => {
 
   it('should emit the entered search term when the user clicks the search button', () => {
     let searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
-
     const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
     searchInput.value = 'sample search item';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-
     fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click();
     fixture.detectChanges();
+    
     expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
   });
 
   it('should emit the entered search term when the user presses the enter key from the search input', () => {
     let searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
-
-    const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+    const debugElement = fixture.debugElement.query(By.css('#contentSearchInput'));
+    const searchInput: HTMLInputElement = debugElement.nativeElement;
     searchInput.value = 'sample search item';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-
-    const input = fixture.debugElement.query(By.css('#contentSearchInput'));
-    input.triggerEventHandler('keyup.enter', {});
+    debugElement.triggerEventHandler('keyup.enter', {});
     fixture.detectChanges();
+    
     expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
   })
 });

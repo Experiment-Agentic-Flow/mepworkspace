@@ -8,9 +8,9 @@ import { FormsModule } from '@angular/forms';
 @NgModule({
   imports: [
     CommonModule,
-    FormsModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    FormsModule
   ],
   exports: [SearchBarComponent],
   declarations: [SearchBarComponent],

@@ -19,8 +19,8 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { 
-  BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig, 
+import {
+  BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig,
   SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, BsConfirmModalComponent, ConfirmModalData
 } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
@@ -82,6 +82,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   readonly sortChipConfig = new FilterChipConfig();
   viewSortInfo: ViewSortInfo[] = [];
   sortChipDelete: EditingViewSortInfo;
+  removeEmptyField: string = "false";
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -125,24 +126,30 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
     //this.initialize()
+    // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      //MEPTW-1781 -added to refresh the grid whenever the language gets changed
-      // getEstimateData below is overkill and causing problems
-      this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-      this.initialize();
-      this.initializeMenuItems();
+      this.gotLanguage();
     });
 
+    // Received after language changes, # of languages, e.g. nl-SX then en-US after switching to nl from en (in AppComp)
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         EstimateFieldsLoader.translation = this.translation;
-        // getEstimateData below is overkill and causing problems
-        this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-        this.initialize();
-        this.initializeMenuItems();
+        this.gotLanguage();
       });
+  }
+
+  // Public for UT
+  gotLanguage() {
+    //MEPTW-1781 -added to refresh the grid whenever the language gets changed
+    // getEstimateData below is overkill and causing problems
+    // Calling below maybe too early since some data aren't loaded yet
+    this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
+    // It may load data prematurely
+    this.initialize();
+    this.initializeMenuItems();
   }
 
   get selectionMode(): SelectionMode {
@@ -198,14 +205,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     ])
     .pipe(takeUntil(this.unsubscribe))
     .subscribe(([ct, wt, wi, es, ei]) => {
+      // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+      StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+
       this.gotEstimateData([ct, wt, wi, es, ei]);
       watch.end();
     });
   }
-  
+
   gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
-    // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-    //StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
     this.takeoffLoading = false;
 
     this.transition.setCostTypes(data[0]);
@@ -216,6 +224,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.transition.estimate = this.estimate;
 
     this.estimateItemsLoaded(data[4]);
+
+    // Call again to make sure view columns are created properly
+    this.initialize();
 
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
@@ -267,9 +278,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         let element = document.getElementById("addNewSortButton");
         if (element) {
           element.focus()
+          this.removeEmptyField = "false";
         }
       }, 0);
     }
+  }
+
+  removeEmptyRow(){
+    this.removeEmptyField = "true";
   }
   onKeyupOpenSidePanel(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
@@ -378,7 +394,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   clickCell(event: MouseEvent, cell: any) {
-    if (this.flexGrid.selection.isSingleCell && 
+    if (this.flexGrid.selection.isSingleCell &&
         this.flexGrid.selection.row == cell.row.index &&
         this.flexGrid.selection.col == cell.col.index) {
           //console.log("click", cell.row.index, cell.col.index);
@@ -529,7 +545,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     let c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
     if (columnIndex >= c1 && columnIndex <= c2)
       return "#DDDDDD";
-    
+
     return "#EEEEEE";
   }
 
@@ -674,7 +690,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     switch (event.code) {
       case "Delete":
             //this.deleteRows();
-            this.clipboardDelete();            
+            this.clipboardDelete();
         break;
       case "KeyC":
         if (event.ctrlKey) {
@@ -721,7 +737,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   queryClipboardCopy(): boolean {
     return this._commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
   }
-  
+
   clipboardCopy() {
     if (this.queryClipboardCopy())
       this._commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
@@ -730,15 +746,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   queryClipboardPaste(): boolean {
     return this._commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
-    }
-  
+  }
+
   clipboardPaste() {
     if (this.queryClipboardPaste())
       this._commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
   }
 
 /*
-    
+
   pasteRows() {
     if (this.flexGrid && this.clipboard.rowItemIds.length) {
       let estimateItems: EstimateItem[] = [];
@@ -812,7 +828,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   queryClipboardDelete(): boolean {
     return this._commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
   }
-  
+
   clipboardDelete() {
     if (this.queryClipboardDelete())
       this._commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
@@ -892,7 +908,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
             value = undefined, false, true;
 
           //console.log(r, c, value);
-          
+
           const viewRec = this.flexGrid.rows[r].dataItem as ViewRec;
           let cancel = this.viewStatePreMep.viewStateCellEdit.cellEditEnded(value, viewRec, column);
         }
@@ -960,17 +976,24 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
       if (view) {
-        this.viewStatePreMep.setViewInfoByNameAndType(view);
+        this.viewStatePreMep.setViewInfo(view);
 
-        if (view.type != ViewInfoType.User) {
-          //On View changes, the Sort/Group applied should be removed
-          this.viewSortInfo = [];
-          this.chipItems = [];
-        }
+      if (view.type == ViewInfoType.User) {
+        //On View changes, the Sort/Group applied should be removed
+        this.viewSortInfo = [];
+        this.chipItems = [];
+        //assign the saved sort/group details
+        this.viewSortInfo = this.viewStatePreMep.sorts;
+      }
+      else{
+        //On View changes, the Sort/Group applied should be removed. Have added these case because by default the array contains two sorts for twine views
+        this.viewSortInfo = [];
+        this.chipItems = [];
       }
     }
 
     this.menuItems = this.getMenuItems();
+    }
   }
 
   confirmOk() {
@@ -1082,7 +1105,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         } else {
           this.doChangeView();
         }
-        
+
         break;
     }
 

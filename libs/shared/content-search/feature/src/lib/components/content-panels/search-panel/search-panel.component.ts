@@ -2,7 +2,6 @@ import { Component, OnInit, ComponentFactoryResolver, ViewChild } from '@angular
 import { ComponentRegistrationService } from '../../../services/component-registration.service';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { takeWhile, map, take } from 'rxjs/operators';
-import { ContentHostDirective } from '../content-host.directive';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentSearchBarComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
