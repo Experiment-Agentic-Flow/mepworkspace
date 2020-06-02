@@ -12,10 +12,13 @@ import {
   ApplicationSettingsError,
   LoadUserAppSettings,
   UserAppSettingsLoaded,
-  UserAppSettingsLoadError
+  UserAppSettingsLoadError,
+  SaveUserAppSettings,
+  UserAppSettingsSaved,
+  UserAppSettingsSaveError
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, UKSettings, UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, UKSettings, UserAppDataViewModel, UserDataModelValue, EstimateTakeOffItemsPickWindow } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
@@ -240,6 +243,50 @@ describe('ApplicationSettings Effects', () => {
       const error = 'error happened!';
       spyOn(companySettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
       expect(subject.loadUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsLoadError(error) }));
+    });
+  });
+
+  describe('saveUserAppSettings$', () => {
+    const estimateTakeoffItemsPickWindow: EstimateTakeOffItemsPickWindow = {
+      selectedCostCenterId: '1',
+      selectedCostLibraryId: '21',
+      selectedWbsTypeId: '7'
+    };
+
+    const userDataModelValue: UserDataModelValue = {
+      estimateTakeoffItemsPickWindow: estimateTakeoffItemsPickWindow,
+      settings: {}
+    };
+
+    const userAppData: UserAppDataViewModel = {
+      id: '11',
+      value: userDataModelValue,
+      toDto(): UserAppDataViewModel { return },
+      loadFromDto() { }
+    };
+
+    it('should return a SaveUserAppSettings action with a SaveUserAppSettings payload', () => {
+      const companySettingsService = TestBed.get(CompanySettingsService);
+      const serviceSpy = spyOn(companySettingsService, 'saveUserAppData').and.returnValue(
+        of(userAppData)
+      );
+
+      actions$ = of(new SaveUserAppSettings(userAppData));
+
+      let resultData = [];
+      subject.saveUserAppSettings$.subscribe(d => resultData.push(d));
+
+      expect(resultData[0]).toEqual(new UserAppSettingsSaved(userAppData));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should catchError when an error happens', () => {
+      actions$ = hot('a', { a: new SaveUserAppSettings(userAppData) });
+
+      const companySettingsService = TestBed.get(CompanySettingsService);
+      const error = 'error!';
+      spyOn(companySettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, error));
+      expect(subject.saveUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsSaveError(error) }));
     });
   });
 });
