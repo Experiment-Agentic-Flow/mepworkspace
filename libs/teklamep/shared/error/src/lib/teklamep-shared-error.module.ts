@@ -5,7 +5,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MessageAlertComponent } from './message-alert/message-alert.component';
-import { DxToastModule, DxButtonModule } from 'devextreme-angular';
+import { TeklamepSharedDevextremeImportsModule } from '@hcworkspace/teklamep/shared/devextreme-imports';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { HttpClientModule } from '@angular/common/http';
@@ -15,8 +15,7 @@ import { ErrorHandlerService } from './error-service/error-handler.service';
 @NgModule({
   imports: [
     CommonModule,
-    DxToastModule,
-    DxButtonModule,
+    TeklamepSharedDevextremeImportsModule,
     NgbModule,
     AngularFontAwesomeModule,
     HttpClientModule,
