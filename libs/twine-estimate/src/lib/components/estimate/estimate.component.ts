@@ -144,9 +144,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
   gotLanguage() {
     //MEPTW-1781 -added to refresh the grid whenever the language gets changed
     // getEstimateData below is overkill and causing problems
-    // Calling below maybe too early since some data aren't loaded yet
-    this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-    // It may load data prematurely
+    // No need to call below since it skips null est
+    //this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
+    // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
     this.initialize();
     this.initializeMenuItems();
   }
@@ -224,7 +224,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     this.estimateItemsLoaded(data[4]);
 
-    // Call again to make sure view columns are created properly
+    // At this time, TWINE views can be created properly since cost types are loaded
     this.initialize();
 
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
