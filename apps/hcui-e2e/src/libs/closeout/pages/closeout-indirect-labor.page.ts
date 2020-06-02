@@ -34,6 +34,7 @@ export class CloseoutIndirectLaborPage {
     // Totals
     totalIndirectLaborHours = element(by.css('[class="closeout-footer-hours"]')).element(by.css('[class="closeout-footer-value"]'));
 
+    hoursHeader = element(by.css('[data-test-header="hours"]'));
     costHeader = element(by.css('[data-test-header="cost"]'));
     totalHeader = element(by.css('[data-test-header="total"]'));
     burdenTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Burden"]'));
@@ -42,6 +43,9 @@ export class CloseoutIndirectLaborPage {
     burdenTextBoxes = browser.element.all(by.css('[data-test-field="burden"]'));
     fringeTextBoxes = browser.element.all(by.css('[data-test-field="fringe"]'));
     hourlyCostTextBoxes = browser.element.all(by.css('[data-test-field="hourlyCost"]'));
+    hoursTextBoxes = browser.element.all(by.css('[data-test-field="hours"]'));
+    costTextBoxes = browser.element.all(by.css('[data-test-field="cost"]'));
+    totalTextBoxes = browser.element.all(by.css('[data-test-field="total"]'));
     projectTotal = element.all(by.css('.total-value')).last();
     totalIndirectLabourCost = element.all(by.css('.closeout-footer-value')).last();
     totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
@@ -255,6 +259,30 @@ export class CloseoutIndirectLaborPage {
         return await this.totalIndirectLabourCostFooterTitle.getText();
     }
 
+    async isHoursColumnTitleDisplayed(): Promise<boolean> {
+        return this.hoursHeader.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
+    async isCostColumnTitleDisplayed(): Promise<boolean> {
+        return this.costHeader.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isTotalColumnTitleDisplayed(): Promise<boolean> {
+        return this.totalHeader.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
     async isBurdenColumnTitleDisplayed(): Promise<boolean> {
         return this.burdenTitle.isDisplayed().then(() => {
             return true;
@@ -277,6 +305,24 @@ export class CloseoutIndirectLaborPage {
         }, () => {
             return false;
         })
+    }
+
+    async isHoursColumnTextboxesDisplayed(): Promise<number> {
+        return this.hoursTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
+    async isCostColumnTextboxesDisplayed(): Promise<number> {
+        return this.costTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
+    async isTotalColumnTextboxesDisplayed(): Promise<number> {
+        return this.totalTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
     }
 
     async isBurdenColumnTextboxesDisplayed(): Promise<number> {

@@ -101,6 +101,23 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
   }); 
 
+  it('Test04 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
+    await closeoutPage.clickLaborTab();
+    await closeoutPage.clickIndirectLaborStartButton();
+    expect(await closeoutIndirectLabourPage.isHoursColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isCostColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isBurdenColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isFringeColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutIndirectLabourPage.isHourlyCostColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isTotalColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isHoursColumnTextboxesDisplayed()).toBe(3);
+    expect(await closeoutIndirectLabourPage.isCostColumnTextboxesDisplayed()).toBe(3);
+    expect(await closeoutIndirectLabourPage.isBurdenColumnTextboxesDisplayed()).toBe(3);
+    expect(await closeoutIndirectLabourPage.isFringeColumnTextboxesDisplayed()).toBe(0);
+    expect(await closeoutIndirectLabourPage.isHourlyCostColumnTextboxesDisplayed()).toBe(3);
+    expect(await closeoutIndirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
+  });
+
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
     done();
