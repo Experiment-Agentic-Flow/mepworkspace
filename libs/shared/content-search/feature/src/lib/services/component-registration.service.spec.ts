@@ -24,7 +24,7 @@ describe('ComponentRegistrationService', () => {
     it('should provide the correct component for the specified key', () => {
         const subject: ComponentRegistrationService = TestBed.get(ComponentRegistrationService);
         subject.registerComponent('1', 'search-component-key', SearchBarComponent);
-        subject.registerComponent('2', 'search-component-Key', MockSearchBarComponent);
+        subject.registerComponent('2', 'search-component-key', MockSearchBarComponent);
 
         let registeredComponent = subject.getRegisteredComponent('1', 'search-component-key');
         expect(registeredComponent).toBe(SearchBarComponent);
