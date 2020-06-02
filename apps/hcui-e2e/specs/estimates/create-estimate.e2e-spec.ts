@@ -1,34 +1,42 @@
 import { Estimate } from '../../common/data-setup/estimates/estimate';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
+import { EstimatesHelper } from '../../common/helpers/estimates/estimates.helper';
 import { FirstEstimatesHelper } from '../../common/helpers/estimates/first-estimates.helper';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
+import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
-export var _navigationHelper: NavigationHelper = new NavigationHelper();
-
-describe('Create estimate', () => {
-  const _estimate = new Estimate();
+describe('Create estimate after Create First Estimate has been created', () => {
+  let _navigationHelper = new NavigationHelper();
+  let _estimate = new Estimate();
+  let _headerPage = new HeaderPage();
+  let _estimatesHelper = new EstimatesHelper();
 
   beforeAll(async () => {
-    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await new NavigationHelper().Estimates();
+    if (!(await _headerPage.IsUserSettingsDisplayed())) {
+      await _navigationHelper.Estimates();
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }
     await new FirstEstimatesHelper().CreateFirstEstimate(_estimate);
   });
+  beforeEach(async () => {
+    await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+    await new EstimatesPage().ClickCreateEstimateButton();
+  });
+  afterAll(async () => {
+    await _estimatesHelper.DeleteEstimate(_estimate.EstimateName);
+  });
 
-  // it('Test01 Create new estimate', async () => {
-  //   await new EstimateHelper().findUserName();
-  //   await expect(await new HeaderPage().getEstimateName()).toBe(await EstimateHelper.estimateName);
-  // });
-
-  it('Test01 Create new estimate', async () => {
-    try {
-      // create estimate
-      // Verify
-    } finally {
-      // delete estimate
-    }
+  describe('Happy Path', () => {
+    it('Create new estimate - Valid Parameters', async () => {
+      let estimate = await _estimatesHelper.InitializeEstimate(_estimate);
+      try {
+        await _estimatesHelper.CreateEstimate(estimate);
+        await expect(await _headerPage.GetEstimateName()).toBe(estimate.EstimateName);
+      } finally {
+        await _estimatesHelper.DeleteEstimate(estimate.EstimateName);
+      }
+    });
   });
 });
