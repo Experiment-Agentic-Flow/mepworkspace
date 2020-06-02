@@ -22,8 +22,7 @@ export class CatalogService {
       map(([selectedCatalogId, catalogs]) => catalogs.find(c => c.id === selectedCatalogId)) 
     );
 
-    this.catalogsSubject.next([])
-
+    this.catalogsSubject.next([]);
   }
 
   addContentCatalog(contentCatalog: ContentSearchCatalog) {
