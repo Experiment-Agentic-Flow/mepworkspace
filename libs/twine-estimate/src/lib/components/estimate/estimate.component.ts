@@ -94,7 +94,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('viewPopup', { static: false }) viewPopup: ViewPopupComponent;
   @ViewChild('estimateGrid', { static: false }) estimateGrid: ElementRef;
   @ViewChild('chipListRow', { static: false }) chipListRow: ElementRef;
-  @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+  @ViewChild('confirmModal', { static: false }) confirmModal: BsConfirmModalComponent;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -104,7 +104,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter, private translation: TranslocoService,
     private _commandInfo: CommandInfo,
-    private readonly snackbarService: SnackbarService,
+    public readonly snackbarService: SnackbarService,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
@@ -933,8 +933,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   // TODO: Factor out as much as possible to minimize component dependency
   private viewToChange: string;
 
-  changeView(value: string) {
-    this.viewToChange = value;
+  changeView(viewId: string) {
+    this.viewToChange = viewId;
     this.doChangeView();
     this.viewToChange = undefined;
   }
@@ -959,13 +959,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.selectedEstimateView = this.viewToChange;
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
-      if (view)
+      if (view) {
         this.viewStatePreMep.setViewInfoByNameAndType(view);
 
-      if (view.type != ViewInfoType.User) {
-        //On View changes, the Sort/Group applied should be removed
-        this.viewSortInfo = [];
-        this.chipItems = [];
+        if (view.type != ViewInfoType.User) {
+          //On View changes, the Sort/Group applied should be removed
+          this.viewSortInfo = [];
+          this.chipItems = [];
+        }
       }
     }
 
@@ -978,7 +979,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.viewPopup.init(ViewInfoKeys.SaveAs, view, this.views);
       this.viewModal.show();
     } else {
-      this.saveView();
+      this.saveView(view);
       this.doChangeView();
       this.viewToChange = undefined;
     }
@@ -1006,31 +1007,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
+    const view = this.viewStatePreMep.getViewInfo();
+
     switch (op) {
-      case MoreKeys.Duplicate:
-      case ViewInfoKeys.SaveAs:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
-      case MoreKeys.Delete:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
-      case ViewInfoKeys.Rename:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
       case ViewInfoKeys.Save:
-        this.saveView();
+        this.saveView(view);
         break;
       case ViewInfoKeys.Default:
-        this.viewInfoLoader.setDefaultViewId(this.viewStatePreMep.getViewInfo().id);
+        this.viewInfoLoader.setDefaultViewId(view.id);
+        break;
+      default:
+        this.viewPopup.init(op, view, this.views);
+        this.viewModal.show();
         break;
     }
   }
 
-  private saveView() {
-    const view = this.viewStatePreMep.getViewInfo();
+  private saveView(view: ViewInfo) {
     this.viewInfoLoader.updateViewInfo(view);
     view.changedByUser = false;
     this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
@@ -1048,21 +1041,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     let op = data.operation;
-    let view = this.viewStatePreMep.getViewInfo();
 
     // May use command pattern
     switch (op) {
       case MoreKeys.Delete:
-        this.viewInfoLoader.deleteViewInfo(view);
+        this.viewInfoLoader.deleteViewInfo(data.view);
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewDeleteSuccess'), SnackbarEntryActionType.None);
         // Just pick Takeoff as next
-        // This might cause new current view to be edited
         this.changeView(ViewInfoKeys.Takeoff);
         break;
       case ViewInfoKeys.Rename:
         // Edited view won't have Rename
-        this.viewInfoLoader.updateViewInfo(view);
+        this.viewInfoLoader.updateViewInfo(this.viewStatePreMep.getViewInfo());
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         break;
@@ -1075,7 +1066,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // Restore from backup, or changed UV may be saved along.
         data.view = this.restoreView(data.view);
 
-        if (!this.viewInfoLoader.getByNameAndType(data.clone.name, data.clone.type)) {
+        if (!this.viewInfoLoader.getById(data.clone.id)) {
           // Add cloned
           this.viewInfoLoader.addViewInfo(data.clone);
         } else {

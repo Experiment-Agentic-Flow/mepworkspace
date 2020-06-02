@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
 import { TwineException } from "./TwineException";
-import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -60,7 +60,7 @@ export class ViewInfoLoader {
                 if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
             }
             else {
-                userAppData.value.settings = { "Views": { "UserViews": [], "DefaultView": ViewInfoKeys.Takeoff } };
+                userAppData.value.settings = { "Views": new ViewSettingsDto() };
                 this.settingsServiceFacade.saveUserAppSettings(userAppData);
             } 
         });
@@ -101,9 +101,6 @@ export class ViewInfoLoader {
             // Give them clone, for restoration when needed
             list.push(ViewInfo.cloneView(vi));
         });
-        // Hm, there's an inconsistency here:
-        // 1. If user changes a TWINE view and switches estimate, then the change will be lost (w/o prompting user to save as)
-        // 2. But for user view, the changes STAYS (even after switching back from CL)
 
         return list;
     }        
@@ -130,6 +127,11 @@ export class ViewInfoLoader {
         return viewInfo;
     }
 
+    getById(viewId: string): ViewInfo {
+        // User views for now
+        return this._userDefinedViews.firstOrDefault(uv => uv.id === viewId);
+    }
+
     restoreView(view: ViewInfo): ViewInfo {
         if (view.type === ViewInfoType.TrimbleSupplied) {
             return this._defaultTwineViews.getViewByName(view.name);
@@ -146,8 +148,8 @@ export class ViewInfoLoader {
 
         // TODO: this is all temp code
         // Copy clone
-        let found = this._userDefinedViews.mustFind(uv => uv.id === view.id);
-        found = ViewInfo.cloneView(view);
+        let index = ViewInfo.findIndex(this._userDefinedViews, uv => uv.id === view.id);
+        this._userDefinedViews[index] = ViewInfo.cloneView(view);
 
         this.saveUserViews();
     }

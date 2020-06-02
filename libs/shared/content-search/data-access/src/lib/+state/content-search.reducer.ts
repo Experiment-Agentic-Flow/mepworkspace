@@ -44,5 +44,6 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
       break;
     }
   }
+  state['t'] = 2
   return state;
 }
