@@ -5,7 +5,9 @@
   "Cancel": "Cancel",
   "LeadingTrailingSpaces": "   ",
   "MaxLength": "maxlength",
+  "Metric": "Metric (centimeters, meters)",
   "NumericSingle": "1",
   "Placeholder": "placeholder",
-  "SpecialCharacters": "!@#$%^&*()_"
+  "SpecialCharacters": "!@#$%^&*()_",
+  "USCustomaryUnits": "US customary units (feet, inches)"
 }

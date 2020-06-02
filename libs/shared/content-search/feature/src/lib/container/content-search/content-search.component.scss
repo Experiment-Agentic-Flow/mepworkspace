@@ -1,10 +1,11 @@
 #content-search-view {
   border: 1px solid red;
-  min-height: 100%;
   display: flex;
   flex-direction: column;
   padding: 15px;
+  height: 385px;
 }
+
 #search-panel {
   border: 1px solid green;
   width: 50%;
@@ -21,17 +22,15 @@
 
 #main-container {
   border: 1px solid blue;
-  flex: 1;
   display: flex;
+  flex: 1;
   flex-direction: row;
 
   #search-results-panel {
     border: 1px solid lightcoral;
     display: flex;
+    flex: 1;
     align-items: center;
     justify-content: center;
-    flex: 1;
   }
 }
-
-
