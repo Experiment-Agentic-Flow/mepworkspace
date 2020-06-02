@@ -9,7 +9,7 @@ export class ComponentRegistrationService {
   constructor() { }
 
   registerComponent<T>(parentId: string, componentKey: string, component: Type<T>) {
-    this.componentMap[parentId] = this.componentMap[parentId] || { componentKey: null };
+    this.componentMap[parentId] = this.componentMap[parentId] || { };
     this.componentMap[parentId][componentKey] = component;
   }
 
