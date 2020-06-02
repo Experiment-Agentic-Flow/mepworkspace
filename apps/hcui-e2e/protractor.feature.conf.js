@@ -14,10 +14,11 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/schedule-items/specs/spec01*.ts',
-    './src/**/schedule-items/specs/spec02*.ts',
-    './src/**/schedule-items/specs/spec03*.ts',
-    './src/**/schedule-items/specs/spec05*.ts',
+    // './src/**/schedule-items/specs/spec01*.ts',
+    // './src/**/schedule-items/specs/spec02*.ts',
+    // './src/**/schedule-items/specs/spec03*.ts',
+    // './src/**/schedule-items/specs/spec05*.ts',
+    // './**/visual-create-estimate-US.e2e-spec.ts'
      ],
 
   capabilities: {
@@ -30,7 +31,7 @@ exports.config = {
       args: [
         "--disable-gpu",
         '--start-maximized',
-        '--headless'
+        // '--headless'
       ]
     },
   },
@@ -67,6 +68,11 @@ exports.config = {
       username: process.env.E2E_USER_NAME,
       password: process.env.E2E_USER_PWD,
       customerId: process.env.E2E_USER_CUSTOMER_ID
+    },
+    regionLogin: {
+      email: process.env.E2E_REGION_EMAIL,
+      password: process.env.E2E_REGION_PASSWORD,
+      customerName: process.env.E2E_REGION_CUSTOMER_NAME
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,

@@ -13,9 +13,9 @@ describe('NextGen Estimating Logon Page', () => {
   beforeEach(async () => {
     if (isLoggedIn) {
       await _navigationHelper.Logout();
-      await _navigationHelper.LogonPage();
+      await _navigationHelper.Logon();
     } else {
-      await _navigationHelper.LogonPage();
+      await _navigationHelper.Logon();
     }
   });
 

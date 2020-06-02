@@ -1366,6 +1366,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.takeoffFacade.endNewRun(true, event);
   }
 
+  onCancelContentSearch() {
+    this.contentDataService.setSearchItemStatus(false);
+  }
+
   @HostListener('window:mouseup', ['$event'])
   mouseUp(event){
     if(this.isEditing) {
@@ -1380,9 +1384,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           } else{
             this.saveData();
           }
-
       }
     }
   }
-
 }

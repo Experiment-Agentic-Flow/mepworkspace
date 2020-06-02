@@ -1,7 +1,7 @@
 import { Component, ViewChild, OnInit, OnDestroy, Output, ElementRef, ChangeDetectorRef, HostBinding, EventEmitter } from "@angular/core";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { ActivatedRoute, Params } from "@angular/router";
-import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstiateItemDeleteRequest, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto } from "@hcworkspace/twine-persist";
+import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstiateItemDeleteRequest, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto, MEPEstimateDto } from "@hcworkspace/twine-persist";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
@@ -67,7 +67,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   public estimate: Estimate;
   private unsubscribe = new Subject<void>();
   public transition: Transition;
-
+  private clipboard: SpreadsheetClipboard;
   views: ViewInfo[] = [];
   selectedEstimateView: string;
   //takeoffItems: EstimateItemDto[];
@@ -94,7 +94,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('viewPopup', { static: false }) viewPopup: ViewPopupComponent;
   @ViewChild('estimateGrid', { static: false }) estimateGrid: ElementRef;
   @ViewChild('chipListRow', { static: false }) chipListRow: ElementRef;
-  @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+  @ViewChild('confirmModal', { static: false }) confirmModal: BsConfirmModalComponent;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -104,7 +104,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter, private translation: TranslocoService,
     private _commandInfo: CommandInfo,
-    private readonly snackbarService: SnackbarService,
+    public readonly snackbarService: SnackbarService,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
@@ -114,34 +114,41 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private changeDetectionRef: ChangeDetectorRef
   ) {
 
+    this.clipboard = new SpreadsheetClipboard();
     //this.viewState.initialize(this.flexGrid)
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-    this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep);
+    this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep, this.clipboard);
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
-    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimateItemsService, this.translation, this.viewInfoLoader);
+    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
     //this.initialize()
+    // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      //MEPTW-1781 -added to refresh the grid whenever the language gets changed
-      // getEstimateData below is overkill and causing problems
-      this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-      this.initialize();
-      this.initializeMenuItems();
+      this.gotLanguage();
     });
 
+    // Received after language changes, # of languages, e.g. nl-SX then en-US after switching to nl from en (in AppComp)
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         EstimateFieldsLoader.translation = this.translation;
-        // getEstimateData below is overkill and causing problems
-        this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-        this.initialize();
-        this.initializeMenuItems();
+        this.gotLanguage();
       });
+  }
+
+  // Public for UT
+  gotLanguage() {
+    //MEPTW-1781 -added to refresh the grid whenever the language gets changed
+    // getEstimateData below is overkill and causing problems
+    // Calling below maybe too early since some data aren't loaded yet
+    this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
+    // It may load data prematurely
+    this.initialize();
+    this.initializeMenuItems();
   }
 
   get selectionMode(): SelectionMode {
@@ -182,39 +189,48 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .subscribe((params: Params) => {
         this.takeoffLoading = true;
         this.viewStatePreMep.clearGridRows();
-
-        let estimateId = params['estimateId'];
-        const watch = new StopWatch();
-        watch.begin('EC.ngOnInit');
-
-        // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
-        forkJoin([
-          this.costTypeService.getAllCostTypes(), this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
-          this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
-        ])
-          .pipe(takeUntil(this.unsubscribe))
-          .subscribe(([ct, wt, wi, es, ei]) => {
-            // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-            StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
-            this.takeoffLoading = false;
-
-            this.transition.setCostTypes(ct);
-            this.transition.setWbsTypes(wt);
-            this.transition.setWbsItems(wi);
-
-            this.estimate = new Estimate(es.id, es.name);
-            this.transition.estimate = this.estimate;
-
-            this.estimateItemsLoaded(ei);
-
-            //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
-            //So loading the grid after fetching data.
-            if (this.selectedEstimateView)
-              this.changeView(this.selectedEstimateView);
-
-            watch.end();
-          });
+        this.gotEstimate(params['estimateId']);
       });
+  }
+
+  gotEstimate(estimateId: string) {
+    const watch = new StopWatch();
+    watch.begin('EC.gotEstimate');
+
+    // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
+    forkJoin([
+      this.costTypeService.getAllCostTypes(), this.systemWbsService.get<WbsTypeDto[]>(), this.wbsItemsService.get<WbsDto[]>(),
+      this.estimatesService.getById(estimateId), this.estimateItemsService.getById(estimateId)
+    ])
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(([ct, wt, wi, es, ei]) => {
+      // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+      StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+
+      this.gotEstimateData([ct, wt, wi, es, ei]);
+      watch.end();
+    });
+  }
+  
+  gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
+    this.takeoffLoading = false;
+
+    this.transition.setCostTypes(data[0]);
+    this.transition.setWbsTypes(data[1]);
+    this.transition.setWbsItems(data[2]);
+
+    this.estimate = new Estimate(data[3].id, data[3].name);
+    this.transition.estimate = this.estimate;
+
+    this.estimateItemsLoaded(data[4]);
+
+    // Call again to make sure view columns are created properly
+    this.initialize();
+
+    //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
+    //So loading the grid after fetching data.
+    if (this.selectedEstimateView)
+      this.changeView(this.selectedEstimateView);
   }
 
   private estimateItemsLoaded(result: any) {
@@ -290,110 +306,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  /*ngOnInitOld() {
-    this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(mepEstimateServiceEstimateDto => {
-      if (mepEstimateServiceEstimateDto) {
-        this.estimate = new Estimate(mepEstimateServiceEstimateDto.id, mepEstimateServiceEstimateDto.name);
-        this.transition.estimate = this.estimate;
-      }
-    });
-
-    this.estimateItemsFacade.selectedEstimateItems$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      //this._viewState.estimates = [];
-      this.takeoffLoading = false;
-      this.eiLoaded(result);
-    });
-
-
-    this.estimatesFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-      if (error) {
-        if (error.type === 'select') {
-          console.log("Error occured while select estimate", error.message)
-        }
-      }
-    });
-
-    this.estimateItemsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-      if (error) {
-        if (error.type === 'select') {
-          this.takeoffLoading = false;
-          console.log("Error occured while select estimate items", error.message)
-        }
-        else if (error.type === 'add') {
-          console.log("Error occured while adding estimate item", error.message);
-        }
-      }
-    });
-
-    this.route.params
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((params: Params) => {
-        this.takeoffLoading = true;
-        this.viewStatePreMep.clearGridRows();
-        let estimateId = params['estimateId'];
-        this.estimatesFacade.selectEstimate(estimateId);
-        this.estimateItemsFacade.selectEstimateItems(estimateId);
-      });
-
-    this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
-      //this._viewState.costTypes = allCostTypes.map(costType => EstimateCostType.fromDto(costType));
-
-      // TODO: why does this fire when allCostTypes is []?
-
-      if (allCostTypes && allCostTypes.length)
-        this.transition.setCostTypes(allCostTypes);
-
-    });
-
-    // this.systemWbsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-    //   if (error) {
-    //     if (error.type) {
-    //       console.log("Error occured, systemWbsFacade: " + error.type.toString(), error.message)
-    //     }
-    //   }
-    // });
-
-    //   this.wbsItemsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-    // if (error) {
-    //   if (error.type) {
-    //     console.log("Error occured, wbsItemsFacade: " + error.type.toString(), error.message)
-    //   }
-    // }
-    //   });
-
-    this.systemWbsFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystemWbses => {
-      //this._viewState.wbsTypes = allSystemWbses.map(wt => new EstimateWbsType(wt));
-
-      // TODO: why does this fire when allSystemWbses is []?
-
-      if (allSystemWbses && allSystemWbses.length)
-        this.transition.setWbsTypes(allSystemWbses);
-    });
-
-    this.wbsItemsFacade.allWbsItems$.pipe(takeUntil(this.unsubscribe)).subscribe(allWbsItems => {
-      //this._viewState.wbsItems = allWbsItems.map(w => new EstimateWbsItem(w));
-
-      // TODO: why does this fire when allWbsItems is []?
-
-      if (allWbsItems && allWbsItems.length)
-        this.transition.setWbsItems(allWbsItems);
-    });
-
-    this.costtypefacade.loadAllCostTypes();
-    this.systemWbsFacade.loadAllSystemWbses('all');
-    this.wbsItemsFacade.loadAll();
-    this.appconfigFacade.setNavMenuExpand(false);
-    //this.selectedEstimateView = Views.TakeOffView;
-    //this._viewState.refreshDetailsByView();
-  }*/
-
   ngOnDestroy() {
-    /*this.estimatesFacade.clearEstimatesState();
-    this.estimateItemsFacade.clearEstimateItemsState();
-    this.costtypefacade.clearCostType();
-    this.systemWbsFacade.clearSystemwbsesState();
-    this.systemWbsFacade.clearSelectedWbsTypes();
-    this.wbsItemsFacade.clearWbsItemsState();*/
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
@@ -505,19 +418,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
     this._gridWrapper = new FlexGridUpdatableWrapper(flex, this.viewStatePreMep);
-
     this.viewStatePreMep.initialize(flex, this._gridWrapper);
-
-
     this.menu.setupGrid(this._gridWrapper);
   }
 
-
   hideEstimateAddItemPopup(event: any, type: string) {
     if (type === 'ok') {
-
       let addEstimateTakeOffItems = event as AddEstimateTakeOffItem[];
-
       this.processAddedEstimateItems(addEstimateTakeOffItems);
     }
 
@@ -776,18 +683,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
   onKeyUpGrid(event: KeyboardEvent) {
     switch (event.code) {
       case "Delete":
-        this.deleteRows();
+            //this.deleteRows();
+            this.clipboardDelete();            
         break;
       case "KeyC":
         if (event.ctrlKey) {
           console.log("Ctrl-C")
-          this.copyRows();
+          this.clipboardCopy();
         }
         break;
       case "KeyV":
         if (event.ctrlKey) {
           console.log("Ctrl-V")
-          this.pasteRows();
+          this.clipboardPaste();
         }
         break;
     }
@@ -811,20 +719,36 @@ export class EstimateComponent implements OnInit, OnDestroy {
         }
         break;
       case "Delete":
-        this.deleteCells();
+        //this.deleteCells();
+        this.clipboardDelete();
         break;
     }
   }
 
   // Copy/paste rows
-  private clipboard = new SpreadsheetClipboard();
 
-  copyRows() {
-    if (this.flexGrid) {
-      this.clipboard.rememberRowItemIds(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
-    }
+
+  queryClipboardCopy(): boolean {
+    return this._commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
+  }
+  
+  clipboardCopy() {
+    if (this.queryClipboardCopy())
+      this._commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
   }
 
+
+  queryClipboardPaste(): boolean {
+    return this._commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
+  }
+  
+  clipboardPaste() {
+    if (this.queryClipboardPaste())
+      this._commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
+  }
+
+/*
+    
   pasteRows() {
     if (this.flexGrid && this.clipboard.rowItemIds.length) {
       let estimateItems: EstimateItem[] = [];
@@ -856,44 +780,55 @@ export class EstimateComponent implements OnInit, OnDestroy {
       });
     }
   }
-
+*/
   onKeyUpCopy(event: KeyboardEvent) {
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-      this.copyRows();
+      this.clipboardCopy();
     }
   }
 
   onKeyUpPaste(event: KeyboardEvent) {
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-      this.pasteRows();
+      this.clipboardPaste();
     }
   }
-
+/*
   onCopied() {
     this.copyRows();
   }
-
+*/
   // User must select a dummy row to paste, or FlexGrid may paste to cells
   // Uncomment and finish below to cancel pasting cells
   /*onPasting(event: CellRangeEventArgs): boolean {
     // TODO: Logic here
     return false;
-  }*/
-
+  }
+  */
+/*
   onPasted() {
     this.pasteRows();
   }
-
+*/
   // TODO: Pasting and pasted cell
 
   // Delete rows
   onKeyUpDelete(event: KeyboardEvent) {
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-      this.deleteRows();
+        //this.deleteRows();
+        this.clipboardDelete();
     }
   }
 
-  deleteRows() {
+  queryClipboardDelete(): boolean {
+    return this._commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
+  }
+  
+  clipboardDelete() {
+    if (this.queryClipboardDelete())
+      this._commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
+  }
+
+/*
     if (!this.flexGrid) {
       return;
     }
@@ -974,7 +909,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       }
     });
   }
-
+    */
   /* May not need these two
   onDeletingRow(): boolean {
     this.clipboard.rememberRows(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
@@ -1001,14 +936,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
       // Reset
       this.clipboard.itemsToDelete = {};
     }
-  }*/
+  }
+  */
 
   // Views
   // TODO: Factor out as much as possible to minimize component dependency
   private viewToChange: string;
 
-  changeView(value: string) {
-    this.viewToChange = value;
+  changeView(viewId: string) {
+    this.viewToChange = viewId;
     this.doChangeView();
     this.viewToChange = undefined;
   }
@@ -1033,13 +969,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.selectedEstimateView = this.viewToChange;
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
-      if (view)
-        this.viewStatePreMep.setViewInfoByNameAndType(view.name, view.type as ViewInfoType);
+      if (view) {
+        this.viewStatePreMep.setViewInfo(view);
 
-      if (view.type != ViewInfoType.User) {
-        //On View changes, the Sort/Group applied should be removed
-        this.viewSortInfo = [];
-        this.chipItems = [];
+        if (view.type != ViewInfoType.User) {
+          //On View changes, the Sort/Group applied should be removed
+          this.viewSortInfo = [];
+          this.chipItems = [];
+        }
       }
     }
 
@@ -1052,7 +989,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.viewPopup.init(ViewInfoKeys.SaveAs, view, this.views);
       this.viewModal.show();
     } else {
-      this.saveView();
+      this.saveView(view);
       this.doChangeView();
       this.viewToChange = undefined;
     }
@@ -1080,31 +1017,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
+    const view = this.viewStatePreMep.getViewInfo();
+
     switch (op) {
-      case MoreKeys.Duplicate:
-      case ViewInfoKeys.SaveAs:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
-      case MoreKeys.Delete:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
-      case ViewInfoKeys.Rename:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
       case ViewInfoKeys.Save:
-        this.saveView();
+        this.saveView(view);
         break;
       case ViewInfoKeys.Default:
-        this.viewInfoLoader.setDefaultViewId(this.viewStatePreMep.getViewInfo().id);
+        this.viewInfoLoader.setDefaultViewId(view.id);
+        break;
+      default:
+        this.viewPopup.init(op, view, this.views);
+        this.viewModal.show();
         break;
     }
   }
 
-  private saveView() {
-    const view = this.viewStatePreMep.getViewInfo();
+  private saveView(view: ViewInfo) {
     this.viewInfoLoader.updateViewInfo(view);
     view.changedByUser = false;
     this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
@@ -1122,21 +1051,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     let op = data.operation;
-    let view = this.viewStatePreMep.getViewInfo();
 
     // May use command pattern
     switch (op) {
       case MoreKeys.Delete:
-        this.viewInfoLoader.deleteViewInfo(view);
+        this.viewInfoLoader.deleteViewInfo(data.view);
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewDeleteSuccess'), SnackbarEntryActionType.None);
         // Just pick Takeoff as next
-        // This might cause new current view to be edited
         this.changeView(ViewInfoKeys.Takeoff);
         break;
       case ViewInfoKeys.Rename:
         // Edited view won't have Rename
-        this.viewInfoLoader.updateViewInfo(view);
+        this.viewInfoLoader.updateViewInfo(this.viewStatePreMep.getViewInfo());
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         break;
@@ -1149,7 +1076,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // Restore from backup, or changed UV may be saved along.
         data.view = this.restoreView(data.view);
 
-        if (!this.viewInfoLoader.getByNameAndType(data.clone.name, data.clone.type)) {
+        if (!this.viewInfoLoader.getById(data.clone.id)) {
           // Add cloned
           this.viewInfoLoader.addViewInfo(data.clone);
         } else {
