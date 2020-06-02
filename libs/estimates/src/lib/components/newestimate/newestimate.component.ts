@@ -49,6 +49,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   region: Region;
 
+  measurementLookup = {
+    'US': MeasurementSystem.UsScale,
+    'UK': MeasurementSystem.MetricScale,
+    'CA': undefined,
+    'CH': MeasurementSystem.MetricScale
+  };
+
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
@@ -301,16 +308,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
   }
 
-  getMeasurementSystemFromRegion(region: string) {
-    const measurementLookup = {
-       'US': MeasurementSystem.UsScale,
-       'UK': MeasurementSystem.MetricScale,
-       'CA': undefined,
-       'CH': MeasurementSystem.MetricScale
-    };
+  getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
 
-    return measurementLookup[region];
-  }
 
   ngOnDestroy() {
     this.alive = false;
