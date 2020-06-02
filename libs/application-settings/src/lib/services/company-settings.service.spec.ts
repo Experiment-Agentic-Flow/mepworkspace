@@ -4,7 +4,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, SettingsServiceDto } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { AppSettingsStateService } from '../application-services/state.service';
@@ -16,7 +16,7 @@ const config: ApplicationSettingsConfig = {
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() {}
+  saveLog() { }
 };
 
 let appSettingsStateService: AppSettingsStateService = <any>{
@@ -229,4 +229,206 @@ describe('CompanySettingsService', () => {
       expect(handleErrorSpy).toHaveBeenCalledWith(`save Company Settings failed: ${expectedError}`, 'error');
     });
   });
+
+  describe('getUserData', () => {
+    it('should call getUserData and httpClient GET with correct URL', () => {
+      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const results = [];
+
+      service.getUserData().subscribe(result => {
+        results.push(result);
+      });
+
+      const resultToReturn = <any>{
+        value: 'mock user data'
+      };
+
+      const testRequest = httpTestingController.expectOne(config.companySettingsURI + '/userdata');
+      testRequest.flush(resultToReturn);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(resultToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.companySettingsURI + '/userdata');
+    });
+
+    it('should catchError when the httpClient GET throws an error', () => {
+      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const companySettingsUri = config.companySettingsURI + '/userdata';
+      let errors = [];
+
+      service.getUserData().subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const testRequest = httpTestingController.expectOne(companySettingsUri);
+
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(companySettingsUri);
+      expect(errors.length).toEqual(1);
+    });
+  });
+
+  describe('saveUserData', () => {
+    it('should call saveUserData and httpClient POST with correct URL', () => {
+      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const settings = <any>{
+        value: 'mock user data'
+      };
+
+      const results = [];
+
+      service.saveUserData(settings).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(config.companySettingsURI + '/userdata');
+      testRequest.flush(settings);
+
+      expect(results).toBeDefined();
+      expect(results[0]).toBeDefined();
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.companySettingsURI + '/userdata');
+    });
+
+    it('should catchError when the httpClient POST throws an error', () => {
+      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const companySettingsUri = config.companySettingsURI + '/userdata';
+
+      let errors = [];
+
+      service.saveUserData(<any>SettingsServiceDto).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const testRequest = httpTestingController.expectOne(companySettingsUri);
+
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors.length).toEqual(1);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(companySettingsUri);
+    });
+  })
+
+  describe('getUserAppData', () => {
+    it('should call getUserAppData and httpClient GET with correct URL', () => {
+      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const results = [];
+
+      service.getUserAppData().subscribe(result => {
+        results.push(result);
+      });
+
+      const resultToReturn = <any>{
+        value: 'mock user data'
+      };
+
+      const testRequest = httpTestingController.expectOne(config.companySettingsURI + '/userappdata');
+      testRequest.flush(resultToReturn);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(resultToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.companySettingsURI + '/userappdata');
+    });
+
+    it('should catchError when the httpClient GET throws an error', () => {
+      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const companySettingsUri = config.companySettingsURI + '/userappdata';
+      let errors = [];
+
+      service.getUserAppData().subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const testRequest = httpTestingController.expectOne(companySettingsUri);
+
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(companySettingsUri);
+      expect(errors.length).toEqual(1);
+    });
+  });
+
+  describe('saveUserAppData', () => {
+    it('should call saveUserAppData and httpClient POST with correct URL', () => {
+      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const settings = <any>{
+        value: 'mock user data'
+      };
+
+      const results = [];
+
+      service.saveUserAppData(settings).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(config.companySettingsURI + '/userappdata');
+      testRequest.flush(settings);
+
+      expect(results).toBeDefined();
+      expect(results[0]).toBeDefined();
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.companySettingsURI + '/userappdata');
+    });
+
+    it('should catchError when the httpClient POST throws an error', () => {
+      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const companySettingsUri = config.companySettingsURI + '/userappdata';
+
+      let errors = [];
+
+      service.saveUserAppData(<any>SettingsServiceDto).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const testRequest = httpTestingController.expectOne(companySettingsUri);
+
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors.length).toEqual(1);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(companySettingsUri);
+    });
+  })
 });

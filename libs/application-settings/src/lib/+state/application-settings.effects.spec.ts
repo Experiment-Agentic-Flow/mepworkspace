@@ -9,14 +9,17 @@ import {
   AddCompanySettings,
   CompanySettingsLoadedSuccess,
   BuildCompanySettings,
-  ApplicationSettingsError
+  ApplicationSettingsError,
+  LoadUserAppSettings,
+  UserAppSettingsLoaded,
+  UserAppSettingsLoadError
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, UKSettings, UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
-import { hot, cold} from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 import { DataPersistence, NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -26,20 +29,22 @@ describe('ApplicationSettings Effects', () => {
   let subject: ApplicationSettingsEffects;
 
   const companySettingsServiceStub: CompanySettingsService = <any>{
-    getCompanySettings(): any {},
-    addCompanySettings: function() {}
+    getCompanySettings(): any { },
+    addCompanySettings: function () { },
+    getUserAppData(): any { },
+    saveUserAppData: function () { }
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {}
+    buildSettings(): any { }
   };
 
   const logsFacadeStub: LogsFacade = <any>{
-    saveLog(): any {}
+    saveLog(): any { }
   };
 
   const router: Router = <any>{
-    navigate() {}
+    navigate() { }
   };
 
   beforeEach(() => {
@@ -69,7 +74,7 @@ describe('ApplicationSettings Effects', () => {
       actions$ = of(new LoadCompanySettings(accountId));
 
       const companySettingsService = TestBed.get(CompanySettingsService);
-      const toReturnData: CompanySettings = <any>{region: 'UK'};
+      const toReturnData: CompanySettings = <any>{ region: 'UK' };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
       let resultData: any = null;
@@ -210,6 +215,31 @@ describe('ApplicationSettings Effects', () => {
 
       expect(logsFacadeSpy).not.toHaveBeenCalled;
       expect(routerSpy).not.toHaveBeenCalled;
+    });
+  });
+
+  describe('loadUserAppSettings$', () => {
+    it('should return a UserAppSettingsLoaded action with the payload result from the service', () => {
+      actions$ = of(new LoadUserAppSettings());
+
+      const companySettingsService = TestBed.get(CompanySettingsService);
+      const toReturnData: UserAppDataViewModel = <any>{ value: 'mock user data' };
+      const serviceSpy = spyOn(companySettingsService, 'getUserAppData').and.returnValue(of(toReturnData));
+
+      let resultData: any = null;
+      subject.loadUserAppSettings$.subscribe(d => (resultData = d));
+
+      expect(resultData).toEqual(new UserAppSettingsLoaded(toReturnData));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit a UserAppSettingsLoadError when an error happens', () => {
+      actions$ = hot('a', { a: new LoadUserAppSettings() });
+
+      const companySettingsService = TestBed.get(CompanySettingsService);
+      const error = 'error happened!';
+      spyOn(companySettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
+      expect(subject.loadUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsLoadError(error) }));
     });
   });
 });

@@ -61,4 +61,14 @@ describe('ApplicationSettings Selectors', () => {
     const result = applicationSettingsQuery.getRegion(storeStateNotLoaded);
     expect(result).toBeNull();
   });
+
+  it('getUserAppData should return the user app settings object', () => {
+    const result = applicationSettingsQuery.getUserAppData(storeState);
+    expect(result).not.toBeNull();
+  });
+
+  it('getUserAppDataLoaded should return the "userAppDataLoaded" status', () => {
+    const result = applicationSettingsQuery.getUserAppDataLoaded(storeState);
+    expect(result).toBeFalsy();
+  });
 });

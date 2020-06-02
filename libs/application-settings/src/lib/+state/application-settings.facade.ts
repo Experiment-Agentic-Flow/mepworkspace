@@ -45,16 +45,17 @@ export class ApplicationSettingsFacade {
     this.store.dispatch(new SaveUserAppSettings(data));
   }
 
-  saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
-    this.userAppData$.subscribe(userAppData => {
-      if (!userAppData.value) {
-        userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
-      }
+  // Uncomment If needed
+  // saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
+  //   this.userAppData$.subscribe(userAppData => {
+  //     if (!userAppData.value) {
+  //       userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+  //     }
 
-      userAppData.value.estimateTakeoffItemsPickWindow = data;
-      this.saveUserAppSettings(userAppData);
-    })
-  }
+  //     userAppData.value.estimateTakeoffItemsPickWindow = data;
+  //     this.saveUserAppSettings(userAppData);
+  //   })
+  // }
 
   setUserSetting(section: string, key: string, value: any) {
     this.userAppData$.subscribe(userAppData => {
