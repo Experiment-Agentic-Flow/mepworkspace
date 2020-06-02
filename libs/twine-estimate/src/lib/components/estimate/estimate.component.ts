@@ -1070,6 +1070,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       case MoreKeys.Duplicate:
         this.viewInfoLoader.addViewInfo(data.clone);
         this.viewMenuResult = data;
+        // Also switch view to duplicated
+        this.changeView(data.clone.id);
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewDuplicateSuccess'), SnackbarEntryActionType.None);
         break;
       case ViewInfoKeys.SaveAs:

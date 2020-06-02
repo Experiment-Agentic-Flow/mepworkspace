@@ -10,7 +10,6 @@ import { ConditionInfo, ConditionCriteria } from '../field/ConditionInfo'
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './ViewRec'
 //import { ViewInfoDto } from "common/dto/ViewInfo"
 import { FieldValueGetter } from '../field/FieldInfo'
-import { Guid } from 'guid-typescript';
 // ViewInfo is like a WInEst Filter
 
 declare const require: any;
@@ -851,36 +850,11 @@ export class ViewInfo {
         return vi;
     }
 
-    static clone(view: ViewInfo, values: object): ViewInfo {
-        let clone = ViewInfo.cloneView(view);
-        clone.id = Guid.create().toString();
-        // Apply values
-        Object.keys(values).forEach(key => {
-            if (clone.hasOwnProperty(key)) {
-                clone[key] = values[key];
-            }
-        });
+    static deepClone(view: ViewInfo): ViewInfo {
+        // Deep copy from DTO, then shallow copy to clone
+        let clone = new ViewInfo();
+        Object.assign(clone, cloneDeep(view));
         return clone;
-    }
-
-    static copy(source: ViewInfo, target: ViewInfo): ViewInfo {
-        // Back up
-        const oldName = target.name;
-        const oldId = target.id;
-        const oldType = target.type;
-
-        target = ViewInfo.cloneView(source);
-
-        // Restore
-        target.name = oldName;
-        target.id = oldId;
-        target.type = oldType;
-
-        return target;
-    }
-
-    static cloneView(view: ViewInfo): ViewInfo {
-        return cloneDeep(view);
     }
 
     // TODO: Move it to array extension once we combine two into one

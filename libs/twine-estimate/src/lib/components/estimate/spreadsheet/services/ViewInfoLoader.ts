@@ -53,7 +53,7 @@ export class ViewInfoLoader {
                 
                 dtos.forEach((dto: any) => {
                     // Reconstruct view from DTO
-                    let view = ViewInfo.cloneView(dto);
+                    let view = ViewInfo.deepClone(dto);
                     this._userDefinedViews.push(view);
                 });
                 
@@ -99,7 +99,7 @@ export class ViewInfoLoader {
         //  and then user's
         this._userDefinedViews.forEach(vi => {
             // Give them clone, for restoration when needed
-            list.push(ViewInfo.cloneView(vi));
+            list.push(ViewInfo.deepClone(vi));
         });
 
         return list;
@@ -121,7 +121,7 @@ export class ViewInfoLoader {
 
         if (viewInfo) {
             // Give them clone, for restoration when needed
-            return ViewInfo.cloneView(viewInfo);
+            return ViewInfo.deepClone(viewInfo);
         }
 
         return viewInfo;
@@ -139,7 +139,7 @@ export class ViewInfoLoader {
 
         let found = this._userDefinedViews.mustFind(uv => uv.id === view.id);
         // Give them clone, for restoration when needed
-        return ViewInfo.cloneView(found);
+        return ViewInfo.deepClone(found);
     }
 
     // TODO: this need to talk to the service
@@ -149,7 +149,7 @@ export class ViewInfoLoader {
         // TODO: this is all temp code
         // Copy clone
         let index = ViewInfo.findIndex(this._userDefinedViews, uv => uv.id === view.id);
-        this._userDefinedViews[index] = ViewInfo.cloneView(view);
+        this._userDefinedViews[index] = ViewInfo.deepClone(view);
 
         this.saveUserViews();
     }
@@ -175,7 +175,8 @@ export class ViewInfoLoader {
 
         let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
         if ( ! found) {
-            this._userDefinedViews.push(viewInfo);
+            // Clone before adding the view since caller may change it
+            this._userDefinedViews.push(ViewInfo.deepClone(viewInfo));
         }
 
         this.saveUserViews();
