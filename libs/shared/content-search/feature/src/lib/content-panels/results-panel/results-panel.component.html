@@ -1,4 +1,30 @@
 <div id="results-panel-view">
-  <p>result-panel works!</p>
+  <dx-data-grid
+    #resultsGrid
+    id="resultsGrid"
+    [dataSource]="searchResults$ | async"
+    [allowColumnReordering]="true"
+    [allowColumnResizing]="true"
+    [rowAlternationEnabled]="false"
+    twoWayBindingEnabled="true"
+    [filterSyncEnabled]="true"
+    [hoverStateEnabled]="true"
+    noDataText="No Results"
+    [columnAutoWidth]="true"
+    [columns]="gridColumns$ | async"
+    [showRowLines]="true"
+    [showColumnLines]="true"
+  >
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
+    <dxo-load-panel [enabled]="false"></dxo-load-panel>
+    <dxo-selection mode="single"></dxo-selection>
+    <dxo-header-filter [visible]="false" [allowSearch]="false"> </dxo-header-filter>
+    <dxo-sorting mode="single"></dxo-sorting>
+    <dxo-filter-panel [visible]="false"></dxo-filter-panel>
+    <dxo-paging [pageSize]="pageSize" [pageIndex]="0"> </dxo-paging>
+    <dxo-pager [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
+    <div style="height:38px" *dxTemplate="let data of 'imageTemplate'">
+      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)" />
+    </div>
+  </dx-data-grid>
 </div>
-

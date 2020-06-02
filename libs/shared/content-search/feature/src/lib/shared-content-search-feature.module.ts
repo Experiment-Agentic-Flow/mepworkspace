@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
 import { ContentSearchComponent } from './container/content-search/content-search.component';
 import { SearchPanelComponent } from './content-panels/search-panel/search-panel.component';
@@ -9,7 +9,8 @@ import { ActionPanelComponent } from './content-panels/action-panel/action-panel
 @NgModule({
   imports: [
     CommonModule,
-    DxButtonModule
+    DxButtonModule,
+    DxDataGridModule
   ],
   exports: [
     ContentSearchComponent
