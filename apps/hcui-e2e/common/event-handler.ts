@@ -1,4 +1,4 @@
-import { browser, protractor, element } from 'protractor/built';
+import { browser, protractor } from 'protractor/built';
 import * as CommonResources from '../common/resources/common.resources.json';
 import { BrowserWaitHelper } from './helpers/common/browser-wait.helper';
 
@@ -38,6 +38,7 @@ export class EventHandler {
   public async GetElementText(element) {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
     await browser.sleep(100);
+    await this.Click(element);
     return await element.getText();
   }
 
@@ -112,9 +113,9 @@ export class EventHandler {
       .perform();
   }
 
-  public async GetDateTomorrow() {
-    var date = new Date();
-    date.setDate(date.getDate() + 1);
+  public async GetDate(days?) {
+    let date = new Date();
+    days == null ? date.setDate(date.getDate()) : date.setDate(date.getDate() + days);
     return date.toLocaleDateString('en', { month: '2-digit', day: '2-digit', year: 'numeric' });
   }
 }
