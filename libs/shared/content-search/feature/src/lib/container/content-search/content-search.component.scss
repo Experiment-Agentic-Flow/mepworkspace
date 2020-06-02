@@ -3,7 +3,6 @@
   display: flex;
   flex-direction: column;
   padding: 15px;
-  height: 385px;
 }
 
 #search-panel {
@@ -22,15 +21,15 @@
 
 #main-container {
   border: 1px solid blue;
-  display: flex;
-  flex: 1;
-  flex-direction: row;
 
   #search-results-panel {
     border: 1px solid lightcoral;
     display: flex;
     flex: 1;
-    align-items: center;
-    justify-content: center;
+    height: 300px;
+
+    //!!!TODO Why is this needed, when dxo-scrolling is used in the grid?
+    // overflow-y: scroll;
+    // overflow-x: hidden;
   }
 }
