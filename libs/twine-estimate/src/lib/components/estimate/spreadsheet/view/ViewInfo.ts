@@ -424,7 +424,7 @@ export enum ViewInfoType {
 
 export class ViewOperationData {
     constructor(public operation: string) {}
-    // Original view; its props may change for Rename. Delete doesn't use it.
+    // Original view; Rename may change its name
     view: ViewInfo;
     // New view; mainly for Duplicate and SaveAs
     clone: ViewInfo;
@@ -843,7 +843,7 @@ export class ViewInfo {
         }
     }
 
-    static createViewInfo(type: ViewInfoType, name: string, id: string): ViewInfo {
+    static create(type: ViewInfoType, name: string, id: string): ViewInfo {
         let vi = new ViewInfo();
         vi.type = type;
         vi.name = name;
@@ -882,4 +882,19 @@ export class ViewInfo {
     static cloneView(view: ViewInfo): ViewInfo {
         return cloneDeep(view);
     }
+
+    // TODO: Move it to array extension once we combine two into one
+    static findIndex(views: ViewInfo[], predicate: (value: ViewInfo, array: ViewInfo[]) => boolean): number {
+        for (let i = 0; i < views.length; i++) {
+            if (predicate(views[i], views)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
+
+export class ViewSettingsDto {
+    DefaultView = ViewInfoKeys.Takeoff;
+    UserViews: ViewInfo[] = [];
 }
