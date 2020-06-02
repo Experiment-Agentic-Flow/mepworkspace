@@ -390,7 +390,13 @@
       "rentalLength": "Durée de location",
       "rentalRate": "Tarif de location",
       "equipmentInitialCost": "Coût initial de l'équipement",
-      "totalEquipmentCost": "Coût total de l'équipement"
+      "totalEquipmentCost": "Coût total de l'équipement",
+      "rateTypeList": {
+        "hours": "Heures",
+        "days": "Jours",
+        "weeks": "Semaines",
+        "months": "Mois"
+      } 
     },
     "finalPricingTab": {
       "material": "Matériaux",
