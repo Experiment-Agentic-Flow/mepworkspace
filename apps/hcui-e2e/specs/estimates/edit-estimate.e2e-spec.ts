@@ -6,8 +6,6 @@ import { FirstEstimatesHelper } from '../../common/helpers/estimates/first-estim
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
-import * as CommonResources from '../../common/resources/common.resources.json';
-import { EventHandler } from '../../common/event-handler';
 
 describe('Edit estimate', () => {
   let _navigationHelper = new NavigationHelper();
@@ -32,7 +30,7 @@ describe('Edit estimate', () => {
   describe('Estimate Name', () => {
     it('Long alphanumeric', async () => {
       let estimate = new Estimate(_estimate);
-      estimate.EstimateName = Guid.create().toString();    
+      estimate.EstimateName = Guid.create().toString();
       try {
         await _estimatesHelper.EditEstimate(estimate);
         await _navigationHelper.EditEstimate(estimate.EstimateName);
