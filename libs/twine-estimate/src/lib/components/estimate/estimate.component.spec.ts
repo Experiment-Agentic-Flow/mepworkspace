@@ -315,7 +315,7 @@ describe('EstimateComponent', () => {
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
   
-      component.confirmOk();
+      component.confirmSaveOk();
       fixture.detectChanges();
   
       expect($('#view-modal').hasClass('show')).toBeTruthy();
@@ -330,7 +330,7 @@ describe('EstimateComponent', () => {
       component.viewStatePreMep.setViewInfo(uv);
       uv.changedByUser = true;
 
-      component.confirmCancel();
+      component.confirmSaveCancel();
       expect(component.views[0].changedByUser).toBeFalsy();
     });
   });
