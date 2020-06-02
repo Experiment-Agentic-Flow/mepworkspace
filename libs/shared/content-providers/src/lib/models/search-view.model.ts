@@ -1,5 +1,5 @@
-export interface LuckinsSearchResultsViewModel {
-  tsiItemCode: string;
+export interface SearchResultsViewModel {
+  id: string;
   catalogueNumber: string;
   description: string;
   size: string;

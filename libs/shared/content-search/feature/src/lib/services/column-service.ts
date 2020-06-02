@@ -1,26 +1,21 @@
 import { Observable, throwError } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { GridColumn } from '../models/grid-column.model';
+import { GridColumn } from '../../../../../content-providers/src/lib/models/grid-column.model';
 import { map, catchError } from 'rxjs/operators';
-
-//!!!TODO: Drop HC dependancy...
-import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
-import { LogsFacade } from '@hcworkspace/logger';
+import { MockProviderContentAdapter } from '../../../../../content-providers/src/lib/mock-provider/mock-provider.content-adapter';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnService {
 
-  constructor(private luckinsSearchService: LuckinsSearchService, private logsFacade: LogsFacade) { 
+  constructor(private mockProviderContentAdapter: MockProviderContentAdapter) {
   }
 
   getGridColumns(): Observable<GridColumn[]> {
-    //!!!TODO: Check for other providers for US, etc.
-    return this.luckinsSearchService.getColumns().pipe(map(v => v), catchError(error => this.handleError('get Grid Columns', error)));
+    return this.mockProviderContentAdapter.getColumns().pipe(map(v => v), catchError(error => this.handleError('get Grid Columns', error)));
   }
 
-  private handleError(operation, error): Observable<any> {
+  private handleError(_, error): Observable<any> {
     console.error(error);
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);
   }
 }
