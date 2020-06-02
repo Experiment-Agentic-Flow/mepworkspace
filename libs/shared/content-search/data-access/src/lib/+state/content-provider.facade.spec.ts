@@ -3,6 +3,9 @@ import { ContentProviderFacade } from './content-provider.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as ContentSearchActions from '../+state/content-search.actions';
 import { Store } from '@ngrx/store';
+import { of, EMPTY, scheduled } from 'rxjs';
+import { contentSearchQuery } from './content-search.selectors';
+import { tap, map } from 'rxjs/operators';
 
 describe('ContentProviderFacade', () => {
 
@@ -45,9 +48,51 @@ describe('ContentProviderFacade', () => {
   });
 
   describe('contentProviders$', () => {
+    it('should emit a list of the content providers that have been added that includes the search adapter', () => {
+      let providerId = '';
+      const mockStore = TestBed.get(Store);
+      mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getContentProviders) {
+          return of([{ id: providerId, name: 'content-provider-name' }]).pipe(
+            tap((providers) => providers[0].id = providerId)
+          );
+        } else {
+          return EMPTY;
+        }
+      });
+
+      const subject = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      providerId = subject.addContentProvider('content-provider-name', <any>{});
+
+      let emits = [];
+      subject.contentProviders$.subscribe(result => emits.push(result));
+      
+      expect(emits[0][0].name).toEqual('content-provider-name');
+      expect(emits[0][0].searchProvider).toEqual({});
+    });
   });
 
   describe('selectedContentProvider$', () => {
+    it('should emit the currently selected provider', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getContentProviders) {
+          return of([{ id: 'provider-id-1' }, { id: 'provider-id-2' }]);
+        } 
+        else if (selector === contentSearchQuery.getSelectedProvider) {
+          return of('provider-id-1');
+        } 
+        else {
+          return EMPTY;
+        }
+      });
+      const subject = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+
+      let emits = [];
+      subject.selectedContentProvider$.subscribe(result => emits.push(result));
+      
+      expect(emits[0].id).toEqual('provider-id-1');
+    });
   });
-  
+
 });

@@ -1,9 +1,16 @@
-import { ContentSearchState, contentSearchReducer } from "./content-search.reducer";
+import { ContentSearchState, contentSearchReducer, initialState as reducerInitialState } from "./content-search.reducer";
 import * as ContentSearchActions from './content-search.actions';
 
 describe('Content Search Reducer', () => {
 
   beforeEach(() => {
+  });
+
+  it('should return initial state', () => {
+    const action = {} as any;
+    const newState = contentSearchReducer(undefined, action);
+
+    expect(newState).toBe(reducerInitialState);
   });
 
   describe('addContentProvider', () => {

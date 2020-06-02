@@ -52,4 +52,16 @@ describe('ContentSearchFacade', () => {
       expect(emits[0]).toEqual(['search-result-1', 'search-result-2']);
     });
   });
+
+  describe('updateSearchTerm', () => {
+    it('should dispatch an action to update the search term', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+
+      subject.updateSearchTerm('search-term');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.updateSearchTerm('search-term'));
+    });
+  });
 });
