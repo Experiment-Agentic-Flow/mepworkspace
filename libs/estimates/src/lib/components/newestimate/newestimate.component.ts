@@ -63,7 +63,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     parser: (value) => {
       const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
     }
-  }
+  };
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
     private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
@@ -89,12 +89,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     // show Mcaa Labor in list but disabled if the Mcaa feature flag is set, the user has expired authentication token and it is a new estimate (HON-1926)
     this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
-
-        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense && !this.isCHLicense) {
-          return true;
-        }
-        return false;
-
+        return mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense && !this.isCHLicense;
       }));
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, this.showDisabledMcaaLabor$, of(this.laborUnits)).pipe(
@@ -105,15 +100,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-              this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
             } else if(this.isCHLicense) {
                 this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
-                this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
               } else {
                 this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
           }
-        };
+        }
 
         const showMcaaLaborUnits =
           (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !this.isExistingEstimate) || // new estimate and user has the feature flag and a token (expired or otherwise - expired token shows as disabled HON-1926)
@@ -140,7 +133,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.estimateViewModelClone = { ...this.estimateViewModel };
     this.isExistingEstimate = this.estimateViewModelClone.id !== undefined;
-    this.isExistingEstimate ? this.buttonText = this.translationEstimates.saveEstimateButton : this.buttonText = this.translationEstimates.createEstimateButton;
+    this.buttonText = this.isExistingEstimate
+      ? this.translationEstimates.saveEstimateButton
+      : this.translationEstimates.createEstimateButton;
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile(() => this.alive)
@@ -151,16 +146,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel && !this.isExistingEstimate) {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-        this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
       } else if(this.isCHLicense) {
-          this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
-          this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-        } else {
-          this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+        this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
+      } else {
+        this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       }
-    }
-
-    if (this.estimateViewModel && !this.estimateViewModel.measurementSystem) {
       this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
     }
 
@@ -302,23 +292,21 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.isUkLicense) {
       this.estimateViewModel.currency = Currency.GBP;
       this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else if (this.isCHLicense) {
       this.estimateViewModel.currency = Currency.CHF;
       this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
-      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
+    this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
   }
 
   getMeasurementSystemFromRegion(region: string) {
     const measurementLookup = {
        'US': MeasurementSystem.UsScale,
-       // commented out deliberately as the below are not a part of acceptance criteria, but these may be needed in the future.
-       // 'UK': MeasurementSystem.MetricScale,
-       // 'CA': MeasurementSystem.MetricScale,
-       // 'CH': MeasurementSystem.MetricScale
+       'UK': MeasurementSystem.MetricScale,
+       'CA': undefined,
+       'CH': MeasurementSystem.MetricScale
     };
 
     return measurementLookup[region];
