@@ -1016,6 +1016,7 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel.estimateid ='testEstimateId';
         component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
+        component.region = 'UK';
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
@@ -1092,6 +1093,7 @@ describe('NewestimateComponent', () => {
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.region = 'UK';
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
@@ -1207,6 +1209,7 @@ describe('NewestimateComponent', () => {
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.region = 'CH';
       component.estimateViewModel = new EstimateViewModel('swissUser');
       component.estimateViewModel.name = 'swissEstimate';
       component.estimateViewModel.estimateid ='testEstimateId';
@@ -1247,6 +1250,7 @@ describe('NewestimateComponent', () => {
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.region = 'CH';
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
