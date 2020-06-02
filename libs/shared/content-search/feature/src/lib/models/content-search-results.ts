@@ -1,8 +1,8 @@
-import { Input } from "@angular/core";
+import { Observable } from "rxjs";
+import { GridColumn } from "libs/shared/content-providers/src/lib/models/grid-column.model";
+import { SearchResultsViewModel } from "libs/shared/content-providers/src/lib/models/search-view.model";
 
 export interface ContentSearchResults {
-  //!!!TODO: @Input not supported by interfaces. Use "extends" instead?
-  // See https://stackoverflow.com/questions/49948109/how-to-define-angulars-input-decorator-in-an-interface
-  // gridColumns$: Input;
-  // searchResults$: Input;
+  gridColumns$: Observable<GridColumn[]>;
+  searchResults$: Observable<SearchResultsViewModel[]>;
 }
