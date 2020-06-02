@@ -4,6 +4,7 @@ import { Estimate } from "@hcworkspace/data-models/estimate-models";
 
 export interface CompositeObjectView
 {
+    estimate: Estimate;
     takeoffSummary: TakeoffSummary;
     drawingList: Drawing[];
 }
