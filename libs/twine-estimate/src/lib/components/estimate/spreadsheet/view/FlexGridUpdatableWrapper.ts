@@ -116,7 +116,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                             // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
                             let intervalId = setInterval(() => {
                                 if (_flexGrid.activeEditor) {
-                                    _flexGrid.activeEditor.focus();
+                                    //getting focus to active editor cell without this so commented it
+                                    //_flexGrid.activeEditor.focus();
                                     _flexGrid.activeEditor.style.textAlign = column.align;
                                     _flexGrid.activeEditor.value = textValue;
                                     _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
