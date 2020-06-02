@@ -1,6 +1,6 @@
 import { Guid } from 'guid-typescript';
 import * as CommonResources from '../../../common/resources/common.resources.json';
-import { EventHandler } from '../../event-handler';
+import { DateHandler } from '../../handlers/date-handler';
 
 export class Estimate {
   constructor(estimate?: Estimate) {
@@ -13,7 +13,7 @@ export class Estimate {
     }
   }
 
-  BidDate = new EventHandler().GetDate(1);
+  BidDate = new DateHandler().GetDate(1);
   EstimateId = Guid.create().toString();
   EstimateName = Guid.create().toString();
   LaborUnits = 'Trimble Labor';

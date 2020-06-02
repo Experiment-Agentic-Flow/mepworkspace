@@ -1,6 +1,6 @@
 import { browser, protractor } from 'protractor/built';
-import * as CommonResources from '../common/resources/common.resources.json';
-import { BrowserWaitHelper } from './helpers/common/browser-wait.helper';
+import { BrowserWaitHelper } from '../helpers/common/browser-wait.helper';
+import * as CommonResources from '../resources/common.resources.json';
 
 export class EventHandler {
   BrowserWaitHelper: BrowserWaitHelper;
@@ -111,11 +111,5 @@ export class EventHandler {
       .sendKeys(protractor.Key.HOME)
       .sendKeys(value)
       .perform();
-  }
-
-  public async GetDate(days?) {
-    let date = new Date();
-    days == null ? date.setDate(date.getDate()) : date.setDate(date.getDate() + days);
-    return date.toLocaleDateString('en', { month: '2-digit', day: '2-digit', year: 'numeric' });
   }
 }

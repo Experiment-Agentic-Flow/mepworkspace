@@ -1,5 +1,5 @@
 import { by, element } from 'protractor/built';
-import { EventHandler } from '../../common/event-handler';
+import { EventHandler } from '../../common/handlers/event-handler';
 
 export class RegionPage {
   constructor() {
