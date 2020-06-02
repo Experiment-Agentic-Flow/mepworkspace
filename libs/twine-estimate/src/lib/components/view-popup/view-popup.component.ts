@@ -87,7 +87,7 @@ export class ViewPopupComponent {
         this.placeholder = '';
         this.name.setInitialValue('');
         
-        this.delete = this.translation.translate('delete').toLowerCase();
+        this.delete = this.translation.translate('delete').toLocaleLowerCase();
         this.para1 = this.translation.translate('estimates.viewPopup.deleteP1', {name: view.name});
         this.para2 = this.translation.translate('estimates.viewPopup.deleteP2', {text: this.delete});
         break;
@@ -148,9 +148,9 @@ export class ViewPopupComponent {
           this.views.push(vpd.clone);
         } else {
           // Find and copy
-          let found = this.views.mustFind(uv => uv.id === this.replacingId);
-          let index = this.views.indexOf(found);
-          this.views[index] = vpd.clone = ViewInfo.copy(this.view, found);
+          let index = ViewInfo.findIndex(this.views, uv => uv.id === this.replacingId);
+          this.views[index] = vpd.clone = ViewInfo.copy(this.view, this.views[index]);
+          this.views[index].name = vpd.clone.name = this.name.value;
         }
 
         // Clear since it's cloned/copied
@@ -191,7 +191,9 @@ export class ViewPopupComponent {
       const ln = this.name.value.toLocaleLowerCase();
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
-      const found = uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
+      const found = this.operation !== ViewInfoKeys.SaveAs? 
+        uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln && uv.id !== this.view.id):
+        uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
 
       if (found) {
         if (this.operation !== ViewInfoKeys.SaveAs) {

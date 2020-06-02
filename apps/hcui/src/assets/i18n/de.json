@@ -390,7 +390,13 @@
       "rentalLength": "Mietdauer",
       "rentalRate": "Mietpreis",
       "equipmentInitialCost": "Anfangskosten der Ausrüstung",
-      "totalEquipmentCost": "Gesamtkosten der Ausrüstung"
+      "totalEquipmentCost": "Gesamtkosten der Ausrüstung",
+      "rateTypeList": {
+        "hours": "Stunden",
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate"
+      } 
     },
     "finalPricingTab": {
       "material": "Material",
