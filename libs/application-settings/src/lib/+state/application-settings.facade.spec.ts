@@ -5,7 +5,7 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { CompanySettings, UKSettings, UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
-import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings } from './application-settings.actions';
+import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings, LoadUserAppSettings, SaveUserAppSettings } from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
 
 describe('ApplicationSettings Facade', () => {
@@ -157,5 +157,31 @@ describe('ApplicationSettings Facade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(ClearCompanySettings));
+  });
+
+  it('loadUserApp should dispatch a LoadUserAppSettings action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === applicationSettingsQuery.getUserAppData) {
+        return of();
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+    facade.loadUserApp();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(LoadUserAppSettings));
+  });
+
+  it('saveUserAppSettings should dispatch a SaveUserAppSettings action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new ApplicationSettingsFacade(store);
+    facade.saveUserAppSettings(<any>{});
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(SaveUserAppSettings));
   });
 });

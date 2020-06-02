@@ -46,20 +46,28 @@ export class CompanySettingsService {
 
   // User Data
   getUserData(): Observable<SettingsServiceDto> {
-    return this.httpClient.get<SettingsServiceDto>(this.env.companySettingsURI + `/userdata`);
+    return this.httpClient
+      .get<SettingsServiceDto>(this.env.companySettingsURI + '/userdata')
+      .pipe(catchError(error => this.handleError('get User Data', error)));
   }
 
   saveUserData(data: SettingsServiceDto): Observable<SettingsServiceDto> {
-    return this.httpClient.post<SettingsServiceDto>(this.env.companySettingsURI + '/userdata', data);
+    return this.httpClient
+      .post<SettingsServiceDto>(this.env.companySettingsURI + '/userdata', data)
+      .pipe(catchError(error => this.handleError('save User Data', error)));
   }
 
   // User App Data
   getUserAppData(): Observable<SettingsServiceDto> {
-    return this.httpClient.get<SettingsServiceDto>(this.env.companySettingsURI + `/userappdata`);
+    return this.httpClient
+      .get<SettingsServiceDto>(this.env.companySettingsURI + '/userappdata')
+      .pipe(catchError(error => this.handleError('get User App Data', error)));
   }
 
   saveUserAppData(data: CreateSettingsServiceDto | SettingsServiceDto): Observable<SettingsServiceDto> {
-    return this.httpClient.post<SettingsServiceDto>(this.env.companySettingsURI + '/userappdata', data);
+    return this.httpClient
+      .post<SettingsServiceDto>(this.env.companySettingsURI + '/userappdata', data)
+      .pipe(catchError(error => this.handleError('save User App Data', error)));
   }
 
   private handleError(operation, error): Observable<any> {
