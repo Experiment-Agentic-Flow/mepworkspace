@@ -57,7 +57,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('Should focus properly', () => {
-    testNgOnChange([ViewInfo.createViewInfo(ViewInfoType.User, 'Copy of Takeoff', '1')]);
+    testNgOnChange([ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1')]);
     component.onFocus();
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.viewSections[1].isExpanded).toBeFalsy();
@@ -111,7 +111,7 @@ describe(ViewManagerComponent.name, () => {
   });
   
   it('Should show sub-items properly for User view', () => {
-    let extra = ViewInfo.createViewInfo(ViewInfoType.User, 'Copy of Takeoff', '1');
+    let extra = ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1');
     testNgOnChange([extra]);
     component.selectedValue = extra.id
     component.toggleSubMenu();
@@ -133,7 +133,7 @@ describe(ViewManagerComponent.name, () => {
 
     let vod = new ViewOperationData(MoreKeys.Duplicate);
     vod.view = component.itemsSource[0];
-    vod.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '1');
+    vod.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
     expect(component.items.length).toBe(3);
@@ -150,7 +150,7 @@ describe(ViewManagerComponent.name, () => {
     // Re-add and select
     vod = new ViewOperationData(MoreKeys.Duplicate);
     vod.view = component.itemsSource[0];
-    vod.clone = ViewInfo.createViewInfo(ViewInfoType.User, 'My Takeoff', '1');
+    vod.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '1');
     component.viewManaged = vod;
 
     component.selectedValue = vod.clone.id;
@@ -158,7 +158,7 @@ describe(ViewManagerComponent.name, () => {
     expect(component.selectedItem.text).toBe(vod.clone.name);
 
     vod = new ViewOperationData(ViewInfoKeys.Rename);
-    vod.view = ViewInfo.createViewInfo(ViewInfoType.User, 'Her Takeoff', '1');
+    vod.view = ViewInfo.create(ViewInfoType.User, 'Her Takeoff', '1');
 
     component.viewManaged = vod;
     expect(component.viewSections.length).toBe(2);
@@ -166,7 +166,7 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('search', () => {
-    testNgOnChange([ViewInfo.createViewInfo(ViewInfoType.User, 'My Labor', '1')]);
+    testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
     expect(component.isSearching).toBeFalsy();
 
     component.onSearching('a');
@@ -208,8 +208,8 @@ describe(ViewManagerComponent.name, () => {
     component.keyPath ="id";
     component.textPath ="name";
     component.itemsSource = [
-      ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
-      ViewInfo.createViewInfo(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
+      ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
+      ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
     ];
 
     if (extraItems) {
