@@ -111,7 +111,7 @@
       "cleargroupingQuote": "Clear quote grouping",
       "drawing": "[Zeichnung]",
       "system": "[System]",
-      "itemType":"[Artikel Art]",
+      "itemType": "[Artikel Art]",
       "manufacturer": "[Hersteller]",
       "vendor": "[Verkäufer]",
       "quote": "[Zitat]",
@@ -396,7 +396,7 @@
         "days": "Tage",
         "weeks": "Wochen",
         "months": "Monate"
-      } 
+      }
     },
     "finalPricingTab": {
       "material": "Material",
@@ -651,5 +651,13 @@
     "perimeter": "[Umfang]",
     "area": "[Bereich]",
     "stickyNoteText": "[Geben Sie Ihre Notiz ein]"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",
+        "search": "Suchen"
+      }
+    }
   }
 }
