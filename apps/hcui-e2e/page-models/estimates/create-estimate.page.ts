@@ -1,5 +1,5 @@
 import { browser, by, element } from 'protractor/built';
-import { EventHandler } from '../../common/event-handler';
+import { EventHandler } from '../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
 export class CreateEstimatePage {
@@ -10,6 +10,8 @@ export class CreateEstimatePage {
 
   BrowserWaitHelper: BrowserWaitHelper;
   EventHandler: EventHandler;
+
+  ErrorMessages = element.all(by.css('.dx-validationsummary-item-content'));
 
   BidDateCombobox = element(by.css('.dx-datebox'))
     .element(by.css('.dx-texteditor-input-container'))
