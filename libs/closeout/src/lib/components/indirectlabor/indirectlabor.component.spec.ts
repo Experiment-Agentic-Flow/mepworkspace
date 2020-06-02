@@ -29,6 +29,9 @@ describe('IndirectlaborComponent', () => {
     const licenseFacadeStub = <any> {
       get isUkLicenseFlag$() {
         return of(true);
+      },
+      get isCHLicenseFlag$() {
+        return of(false);
       }
     };
 
@@ -346,5 +349,23 @@ describe('IndirectlaborComponent', () => {
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+
+    it('should hide "Fringe" column for CH license', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'isCHLicenseFlag$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
+
   });
 });
