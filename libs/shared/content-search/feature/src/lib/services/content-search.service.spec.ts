@@ -1,15 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentSearchService } from './content-search.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Guid } from 'guid-typescript';
 import { ContentSearchProvider } from '@hcworkspace/shared/content-search/data-access';
 import { Observable, of } from 'rxjs';
 import { CatalogService } from './catalog.service';
 import { ComponentRegistrationService } from './component-registration.service';
 import { ContentComponentKey, ContentSearchBarComponent } from '../models/content-search-component';
-import { SearchBarComponent } from '../components/default-components/search-bar/search-bar.component';
 import { EventEmitter } from '@angular/core';
 import { ContentProviderOptions } from '../models/content-provider-options';
+import { SearchBarComponent } from '@hcworkspace/shared/content-search/ui';
 
 class MockContentSearchProvider implements ContentSearchProvider {
   runSearchQuery(searchTerm: string) {

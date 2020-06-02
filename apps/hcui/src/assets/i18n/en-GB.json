@@ -397,7 +397,7 @@
         "days": "Days",
         "weeks": "Weeks",
         "months": "Months"
-      } 
+      }
     },
     "finalPricingTab": {
       "material": "Material",
@@ -655,7 +655,8 @@
   "contentSearch": {
     "defaultComponents": {
       "searchBar": {
-        "searchTextPlaceHolder": "Type here to search"
+        "searchTextPlaceHolder": "Type here to search",
+        "search": "Search"
       }
     }
   }
