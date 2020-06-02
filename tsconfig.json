@@ -79,7 +79,8 @@
       "@hcworkspace/teklamep/productselector/shell": ["libs/teklamep/productselector/shell/src/index.ts"],
       "@hcworkspace/teklamep/productselector/util": ["libs/teklamep/productselector/util/src/index.ts"],
       "@hcworkspace/teklamep/productselector/gainsight": ["libs/teklamep/productselector/gainsight/src/index.ts"],
-      "@hcworkspace/teklamep/shared/utils/pipes/mark-text": ["libs/teklamep/shared/utils/pipes/mark-text/src/index.ts"]
+      "@hcworkspace/teklamep/shared/utils/pipes/mark-text": ["libs/teklamep/shared/utils/pipes/mark-text/src/index.ts"],
+      "@hcworkspace/teklamep/shared/devextreme-imports": ["libs/teklamep/shared/devextreme-imports/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
