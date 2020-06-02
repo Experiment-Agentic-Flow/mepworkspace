@@ -45,7 +45,7 @@
     <div class="col-auto" *ngIf="header?.hasIcon">
       <i id="field-header-icon" class="field-icon" [ngClass]="header?.headerIcon"></i>
     </div>
-    <div class="col-auto pl-2 text-truncate field-header-label" [ngClass]="header?.hasIcon ? 'col-auto pl-2' : 'col'"
+    <div id="field-header-text" class="col-auto pl-2 text-truncate field-header-label" [ngClass]="header?.hasIcon ? 'col-auto pl-2' : 'col'"
       [title]="header?.headerName" [style.width]="header?.hasIcon ? 'calc(100% - 24px)' : ''">
       {{ header?.headerName }}
     </div>
@@ -53,16 +53,16 @@
 </ng-template>
 
 <ng-template #fieldTemplate let-data="data" let-header="header" let-category="category">
-  <div class="row align-items-center"
+  <div id="field-row" class="row align-items-center"
     [ngClass]="{ 'field-row' :  !data?.isDisabled, 'field-row-disabled': data?.isDisabled, 'pl-4' :  (selectionMode == 0 || category !== 'unknown') }"
     click-on-enter-or-space (keydown)="onKeyDownItem($event)" [attr.tabindex]="data?.isDisabled ? null : 0"
     (click)="onSelectedItem($event, data)">
-    <div class="col-auto" style="width: 40px;" *ngIf="selectionMode == 1">
+    <div id="field-row-check-box" class="col-auto" style="width: 40px;" *ngIf="selectionMode == 1">
       <custom-checkbox [id]="data?.key" [value]="data?.key" [checked]="data?.isChecked" noFocus="true"
         [disabled]="data?.isDisabled">
       </custom-checkbox>
     </div>
-    <div class="col text-truncate field-label" [ngClass]="{ 'pl-3' : (category !== 'unknown' && selectionMode == 0) }"
+    <div id="field-row-title" class="col text-truncate field-label" [ngClass]="{ 'pl-3' : (category !== 'unknown' && selectionMode == 0) }"
       [title]="data?.displayName">
       {{ data?.displayName }}
     </div>
