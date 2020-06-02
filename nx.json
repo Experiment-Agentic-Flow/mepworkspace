@@ -220,6 +220,9 @@
     },
     "teklamep-shared-utils-pipes-mark-text": {
       "tags": []
+    },
+    "teklamep-shared-devextreme-imports": {
+      "tags": []
     }
   }
 }

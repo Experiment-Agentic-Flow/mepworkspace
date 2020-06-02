@@ -5,7 +5,7 @@
 import { Component, OnInit, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
-import { DxListComponent } from 'devextreme-angular';
+import { DxListComponent } from 'devextreme-angular/ui/list';
 import { TranslocoService } from '@ngneat/transloco';
 import * as _ from 'lodash';
 
