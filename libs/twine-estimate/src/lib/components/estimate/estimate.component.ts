@@ -1033,7 +1033,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   private doneDeactivating() {
-    this.deactivating = true;
+    this.deactivating = false;
     return this.promptSaveSubject.emit(true);
   }
 
