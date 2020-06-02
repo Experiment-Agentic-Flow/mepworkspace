@@ -19,7 +19,6 @@ export class ApplicationSettingsFacade {
   userAppData$ = this.store.pipe(select(applicationSettingsQuery.getUserAppData));
   userAppDataLoaded$ = this.store.pipe(select(applicationSettingsQuery.getUserAppDataLoaded));
 
-
   loadCompanySettings(accountId: string) {
     this.companySettings$.pipe(take(1)).subscribe(companySettings => {
       if (companySettings.region == null) {
