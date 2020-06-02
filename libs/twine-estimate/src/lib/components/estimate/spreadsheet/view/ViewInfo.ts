@@ -853,6 +853,8 @@ export class ViewInfo {
     static deepClone(view: ViewInfo): ViewInfo {
         // Deep copy from DTO, then shallow copy to clone
         let clone = new ViewInfo();
+        // TODO: Check if lodash cloneDeep properly clones child objects, esp. arrays
+        // If not, use to/from DTO (must complete them first)
         Object.assign(clone, cloneDeep(view));
         return clone;
     }

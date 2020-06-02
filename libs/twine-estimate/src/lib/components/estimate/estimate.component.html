@@ -213,7 +213,7 @@
   </div>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmSaveOk()" (cancelClicked)="confirmSaveCancel()"></bs-confirm-modal>
 <!-- Can't be inside 2nd div or UT will have null ref -->
 <hcworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">
   <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>
