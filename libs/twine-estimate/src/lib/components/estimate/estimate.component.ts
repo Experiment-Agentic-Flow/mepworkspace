@@ -54,7 +54,6 @@ import * as $ from 'jquery';
 import { EditingViewSortInfo } from "./group-sort/group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
-import { ViewRec } from "./spreadsheet/view/ViewRec";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -971,6 +970,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.confirmModal.show();
   }
 
+  // For EstimateCanDeactivateGuard
+  promptSaveSubject = new EventEmitter<boolean>();
+  private deactivating = false;
+
+  canDeactivate() {
+    if (!this.viewHasBeenEdited) return true;
+
+    this.deactivating = true;
+    this.onPromptSave(undefined);
+    return this.promptSaveSubject;
+  }
+
   private doChangeView() {
     this.selectedEstimateView = this.viewToChange;
     if (this.viewToChange) {
@@ -978,40 +989,52 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (view) {
         this.viewStatePreMep.setViewInfo(view);
 
-      if (view.type == ViewInfoType.User) {
-        //On View changes, the Sort/Group applied should be removed
-        this.viewSortInfo = [];
-        this.chipItems = [];
-        //assign the saved sort/group details
-        this.viewSortInfo = this.viewStatePreMep.sorts;
+        if (view.type == ViewInfoType.User) {
+          //On View changes, the Sort/Group applied should be removed
+          this.viewSortInfo = [];
+          this.chipItems = [];
+          //assign the saved sort/group details
+          this.viewSortInfo = this.viewStatePreMep.sorts;
+        }
+        else{
+          //On View changes, the Sort/Group applied should be removed. Have added these case because by default the array contains two sorts for twine views
+          this.viewSortInfo = [];
+          this.chipItems = [];
+        }
       }
-      else{
-        //On View changes, the Sort/Group applied should be removed. Have added these case because by default the array contains two sorts for twine views
-        this.viewSortInfo = [];
-        this.chipItems = [];
-      }
-    }
 
-    this.menuItems = this.getMenuItems();
+      this.menuItems = this.getMenuItems();
     }
   }
 
-  confirmOk() {
+  confirmSaveOk() {
     const view = this.viewStatePreMep.getViewInfo();
     if (view.type === ViewInfoType.TrimbleSupplied) {
       this.viewPopup.init(ViewInfoKeys.SaveAs, view, this.views);
       this.viewModal.show();
     } else {
       this.saveView(view);
-      this.doChangeView();
-      this.viewToChange = undefined;
+      this.changeViewOrDeactivate();
     }
   }
 
-  confirmCancel() {
+  confirmSaveCancel() {
     this.restoreView(this.viewStatePreMep.getViewInfo());
-    this.doChangeView();
-    this.viewToChange = undefined;
+    this.changeViewOrDeactivate();
+  }
+
+  private changeViewOrDeactivate() {
+    if (!this.deactivating) {
+      this.doChangeView();
+      this.viewToChange = undefined;
+    } else {
+      this.doneDeactivating();
+    }
+  }
+
+  private doneDeactivating() {
+    this.deactivating = true;
+    return this.promptSaveSubject.emit(true);
   }
 
   private restoreView(view: ViewInfo): ViewInfo {
@@ -1048,15 +1071,20 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   private saveView(view: ViewInfo) {
     this.viewInfoLoader.updateViewInfo(view);
-    view.changedByUser = false;
     this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
   }
 
   closeViewModal(data: ViewOperationData) {
     if (!data) {
-      // Cancel
+      // View modal is cancelled
       this.viewModal.hide();
-      if (this.viewToChange) {
+
+      if (this.deactivating) {
+        // For TV Save As
+        this.restoreView(this.viewStatePreMep.getViewInfo());
+        this.doneDeactivating();
+      } 
+      else if (this.viewToChange) {
         this.doChangeView();
         this.viewToChange = undefined;
       }
@@ -1102,10 +1130,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
 
-        if (!this.viewToChange) {
-          this.changeView(data.clone.id);
+        if (!this.deactivating) {
+          if (!this.viewToChange) {
+            this.changeView(data.clone.id);
+          } else {
+            this.doChangeView();
+          }
         } else {
-          this.doChangeView();
+          this.doneDeactivating();
         }
 
         break;

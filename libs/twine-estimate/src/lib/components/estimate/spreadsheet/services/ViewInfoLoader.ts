@@ -148,6 +148,7 @@ export class ViewInfoLoader {
 
         // TODO: this is all temp code
         // Copy clone
+        view.changedByUser = false;
         let index = ViewInfo.findIndex(this._userDefinedViews, uv => uv.id === view.id);
         this._userDefinedViews[index] = ViewInfo.deepClone(view);
 
