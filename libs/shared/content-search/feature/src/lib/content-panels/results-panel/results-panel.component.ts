@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ViewChild, AfterViewInit } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Observable, of } from 'rxjs';
-import { GridColumn } from '../../models/grid-column.model';
 import { ColumnService } from '../../services/column-service';
+import { ResultsComponent } from '../../components/results/results.component';
 import { LuckinsSearchResultsViewModel } from '../../models/luckins-search-view.model';
 
 @Component({
@@ -10,21 +10,20 @@ import { LuckinsSearchResultsViewModel } from '../../models/luckins-search-view.
   templateUrl: './results-panel.component.html',
   styleUrls: ['./results-panel.component.scss']
 })
-export class ResultsPanelComponent implements OnInit {
+export class ResultsPanelComponent implements AfterViewInit {
 
-  gridColumns$: Observable<GridColumn[]>;
-  searchResults$: Observable<LuckinsSearchResultsViewModel[]>;
+  @ViewChild(ResultsComponent, { static: false }) resultsComponent;
 
   constructor(private columnService: ColumnService, public sanitizer: DomSanitizer) { }
 
-  ngOnInit() {
-    this.gridColumns$ = this.columnService.getGridColumns();
+  ngAfterViewInit(): void {
+    this.resultsComponent.gridColumns$ = this.columnService.getGridColumns();
 
-    //!!!DROP...
-    this.searchResults$ = this.generateSampleResult();
+    //!!!TODO : DROP...
+    this.resultsComponent.searchResults$ = this.generateSampleResult();
   }
 
-  //!!!DROP...
+  //!!!TODO: DROP...
   generateSampleResult(): Observable<LuckinsSearchResultsViewModel[]> {
     const results: LuckinsSearchResultsViewModel[] = [
       { tsiItemCode: '1', catalogueNumber: 'CAT1', description: 'Desc 1', size: '10', finish: 'Steel', price: '100.00', per: 'Each' },

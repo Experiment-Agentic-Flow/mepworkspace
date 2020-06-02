@@ -5,6 +5,7 @@ import { ContentSearchComponent } from './container/content-search/content-searc
 import { SearchPanelComponent } from './content-panels/search-panel/search-panel.component';
 import { ResultsPanelComponent } from './content-panels/results-panel/results-panel.component';
 import { ActionPanelComponent } from './content-panels/action-panel/action-panel.component';
+import { ResultsComponent } from './components/results/results.component';
 
 @NgModule({
   imports: [
@@ -19,6 +20,7 @@ import { ActionPanelComponent } from './content-panels/action-panel/action-panel
     ContentSearchComponent,
     SearchPanelComponent,
     ResultsPanelComponent,
+    ResultsComponent,
     ActionPanelComponent
   ]
 })
