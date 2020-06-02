@@ -5,7 +5,7 @@ import { ContentSearchProvider } from '@hcworkspace/shared/content-search/data-a
 import { ContentProviderOptions } from '../models/content-provider-options';
 import { ComponentRegistrationService } from './component-registration.service';
 import { ContentComponentKey } from '../models/content-search-component';
-import { SearchBarComponent } from '../components/default-components/search-bar/search-bar.component';
+import { SearchBarComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {

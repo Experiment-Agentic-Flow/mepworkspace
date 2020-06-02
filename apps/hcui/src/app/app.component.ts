@@ -11,8 +11,6 @@ import { ProductSetupService } from './services/product-setup.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
 import { DxLoadMessages } from '@hcworkspace/utils-common';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { MockProviderContentAdapter } from '@hcworkspace/shared/content-providers';
 
 @Component({
   selector: 'mep-root',
@@ -40,9 +38,7 @@ export class AppComponent implements OnInit, OnDestroy {
     public navigationService: NavigationService,
     private customerFacade: CustomerFacade,
     private productSetup: ProductSetupService,
-    private translation: TranslocoService,
-    private contentSearchService: ContentSearchService,
-    private mockProviderContentAdapter: MockProviderContentAdapter
+    private translation: TranslocoService
   ) {
     this.router.events
       .pipe(
@@ -159,8 +155,6 @@ export class AppComponent implements OnInit, OnDestroy {
         return this.productSetup.getHeaderIcon(product, this.isMenuHidden);
       })
     );
-
-    this.contentSearchService.addContent('Mock Data', this.mockProviderContentAdapter)  
   }
 
   onCurrentRouteChanged(route) {
