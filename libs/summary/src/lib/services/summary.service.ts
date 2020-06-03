@@ -5,7 +5,7 @@ import { TakeoffSummary } from "../models/takeoff-summary.model";
 import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
-import { CompositeObjectModel } from '../models/composite-object-model';
+import { CompositeObjectPutModel } from '../models/composite-object-put-model';
 import { Estimate, Region } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';
@@ -31,7 +31,7 @@ export class SummaryService {
   }
 
   putSummaryWithDrawings(summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate): Observable<TakeoffSummary> {     
-   var compositeObject: CompositeObjectModel = new CompositeObjectModel();
+   var compositeObject: CompositeObjectPutModel = new CompositeObjectPutModel();
    compositeObject.estimate = estmate;
    compositeObject.takeoffSummary = summary;
    compositeObject.drawingList = drawingList;
