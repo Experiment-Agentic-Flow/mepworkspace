@@ -19,8 +19,8 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
-import { 
-  BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig, 
+import {
+  BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig,
   SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, BsConfirmModalComponent, ConfirmModalData
 } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
@@ -54,7 +54,6 @@ import * as $ from 'jquery';
 import { EditingViewSortInfo } from "./group-sort/group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
-import { ViewRec } from "./spreadsheet/view/ViewRec";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -82,6 +81,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   readonly sortChipConfig = new FilterChipConfig();
   viewSortInfo: ViewSortInfo[] = [];
   sortChipDelete: EditingViewSortInfo;
+  removeEmptyField: string = "false";
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -94,7 +94,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('viewPopup', { static: false }) viewPopup: ViewPopupComponent;
   @ViewChild('estimateGrid', { static: false }) estimateGrid: ElementRef;
   @ViewChild('chipListRow', { static: false }) chipListRow: ElementRef;
-  @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+  @ViewChild('confirmModal', { static: false }) confirmModal: BsConfirmModalComponent;
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -104,7 +104,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter, private translation: TranslocoService,
     private _commandInfo: CommandInfo,
-    private readonly snackbarService: SnackbarService,
+    public readonly snackbarService: SnackbarService,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
@@ -125,24 +125,30 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
     //this.initialize()
+    // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      //MEPTW-1781 -added to refresh the grid whenever the language gets changed
-      // getEstimateData below is overkill and causing problems
-      this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-      this.initialize();
-      this.initializeMenuItems();
+      this.gotLanguage();
     });
 
+    // Received after language changes, # of languages, e.g. nl-SX then en-US after switching to nl from en (in AppComp)
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         EstimateFieldsLoader.translation = this.translation;
-        // getEstimateData below is overkill and causing problems
-        this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
-        this.initialize();
-        this.initializeMenuItems();
+        this.gotLanguage();
       });
+  }
+
+  // Public for UT
+  gotLanguage() {
+    //MEPTW-1781 -added to refresh the grid whenever the language gets changed
+    // getEstimateData below is overkill and causing problems
+    // No need to call below since it skips null est
+    //this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
+    // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
+    this.initialize();
+    this.initializeMenuItems();
   }
 
   get selectionMode(): SelectionMode {
@@ -198,14 +204,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     ])
     .pipe(takeUntil(this.unsubscribe))
     .subscribe(([ct, wt, wi, es, ei]) => {
+      // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+      StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+
       this.gotEstimateData([ct, wt, wi, es, ei]);
       watch.end();
     });
   }
-  
+
   gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
-    // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-    //StopWatch.log(`Recv est: ${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} items`);
     this.takeoffLoading = false;
 
     this.transition.setCostTypes(data[0]);
@@ -216,6 +223,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.transition.estimate = this.estimate;
 
     this.estimateItemsLoaded(data[4]);
+
+    // At this time, TWINE views can be created properly since cost types are loaded
+    this.initialize();
 
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
@@ -267,9 +277,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         let element = document.getElementById("addNewSortButton");
         if (element) {
           element.focus()
+          this.removeEmptyField = "false";
         }
       }, 0);
     }
+  }
+
+  removeEmptyRow(){
+    this.removeEmptyField = "true";
   }
   onKeyupOpenSidePanel(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
@@ -290,7 +305,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (!this.isChipRow) {
       this.estimateGrid.nativeElement.style.height = `calc(100% - 106px)`;
     } else {
-      if (this.isChipRow) {
+      if (this.isChipRow && this.chipListRow) {
         this.estimateGrid.nativeElement.style.height = `calc(100% - ${this.chipListRow.nativeElement.offsetHeight + 111}px)`;
       }
     }
@@ -378,7 +393,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   clickCell(event: MouseEvent, cell: any) {
-    if (this.flexGrid.selection.isSingleCell && 
+    if (this.flexGrid.selection.isSingleCell &&
         this.flexGrid.selection.row == cell.row.index &&
         this.flexGrid.selection.col == cell.col.index) {
           //console.log("click", cell.row.index, cell.col.index);
@@ -529,7 +544,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     let c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
     if (columnIndex >= c1 && columnIndex <= c2)
       return "#DDDDDD";
-    
+
     return "#EEEEEE";
   }
 
@@ -670,35 +685,35 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   // Key event handler; move it out when the right place is ready
-  onKeyUpGrid(event: KeyboardEvent) {
+  onKeyDownGrid(event: KeyboardEvent) {
+    //console.log(`onKeyDownGrid: key=${event.code} ctrl=${event.ctrlKey} shift=${event.shiftKey} alt=${event.altKey}` )
     switch (event.code) {
       case "Delete":
-            //this.deleteRows();
-            this.clipboardDelete();            
+        event.preventDefault();
+        this.clipboardDelete();            
         break;
+      
       case "KeyC":
         if (event.ctrlKey) {
-          console.log("Ctrl-C")
+          event.preventDefault();
           this.clipboardCopy();
         }
         break;
+      
       case "KeyV":
         if (event.ctrlKey) {
-          console.log("Ctrl-V")
+          event.preventDefault();
           this.clipboardPaste();
         }
         break;
-    }
-  }
 
-  onKeyDownGrid(event: KeyboardEvent) {
-    switch (event.code) {
       case "ArrowUp":
       case "ArrowDown":
         if (this.flexGrid.activeEditor) {
-          this.flexGrid.finishEditing(false);
+            this.flexGrid.finishEditing(false);
         }
         break;
+      
       case "Enter":
         if (!this.flexGrid.activeEditor &&
           this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
@@ -708,10 +723,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.flexGrid.startEditing();
         }
         break;
-      case "Delete":
-        //this.deleteCells();
-        this.clipboardDelete();
-        break;
+
     }
   }
 
@@ -721,7 +733,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   queryClipboardCopy(): boolean {
     return this._commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
   }
-  
+
   clipboardCopy() {
     if (this.queryClipboardCopy())
       this._commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
@@ -730,15 +742,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   queryClipboardPaste(): boolean {
     return this._commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
-    }
-  
+  }
+
   clipboardPaste() {
     if (this.queryClipboardPaste())
       this._commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
   }
 
 /*
-    
+
   pasteRows() {
     if (this.flexGrid && this.clipboard.rowItemIds.length) {
       let estimateItems: EstimateItem[] = [];
@@ -772,12 +784,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 */
   onKeyUpCopy(event: KeyboardEvent) {
+    // toolbar button
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
       this.clipboardCopy();
     }
   }
 
   onKeyUpPaste(event: KeyboardEvent) {
+    // toolbar button
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
       this.clipboardPaste();
     }
@@ -803,6 +817,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Delete rows
   onKeyUpDelete(event: KeyboardEvent) {
+    // toolbar button     
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
         //this.deleteRows();
         this.clipboardDelete();
@@ -812,7 +827,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   queryClipboardDelete(): boolean {
     return this._commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
   }
-  
+
   clipboardDelete() {
     if (this.queryClipboardDelete())
       this._commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
@@ -892,7 +907,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
             value = undefined, false, true;
 
           //console.log(r, c, value);
-          
+
           const viewRec = this.flexGrid.rows[r].dataItem as ViewRec;
           let cancel = this.viewStatePreMep.viewStateCellEdit.cellEditEnded(value, viewRec, column);
         }
@@ -933,8 +948,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   // TODO: Factor out as much as possible to minimize component dependency
   private viewToChange: string;
 
-  changeView(value: string) {
-    this.viewToChange = value;
+  changeView(viewId: string) {
+    this.viewToChange = viewId;
     this.doChangeView();
     this.viewToChange = undefined;
   }
@@ -955,39 +970,71 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.confirmModal.show();
   }
 
+  // For EstimateCanDeactivateGuard
+  promptSaveSubject = new EventEmitter<boolean>();
+  private deactivating = false;
+
+  canDeactivate() {
+    if (!this.viewHasBeenEdited) return true;
+
+    this.deactivating = true;
+    this.onPromptSave(undefined);
+    return this.promptSaveSubject;
+  }
+
   private doChangeView() {
     this.selectedEstimateView = this.viewToChange;
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
-      if (view)
-        this.viewStatePreMep.setViewInfoByNameAndType(view);
+      if (view) {
+        this.viewStatePreMep.setViewInfo(view);
 
-      if (view.type != ViewInfoType.User) {
-        //On View changes, the Sort/Group applied should be removed
-        this.viewSortInfo = [];
-        this.chipItems = [];
+        if (view.type == ViewInfoType.User) {
+          //On View changes, the Sort/Group applied should be removed
+          this.viewSortInfo = [];
+          this.chipItems = [];
+          //assign the saved sort/group details
+          this.viewSortInfo = this.viewStatePreMep.sorts;
+        }
+        else {
+          //On View changes, the Sort/Group applied should be removed. Have added these case because by default the array contains two sorts for twine views
+          this.viewSortInfo = [];
+          this.chipItems = [];
+        }
       }
-    }
 
-    this.menuItems = this.getMenuItems();
+      this.menuItems = this.getMenuItems();
+    }
   }
 
-  confirmOk() {
+  confirmSaveOk() {
     const view = this.viewStatePreMep.getViewInfo();
     if (view.type === ViewInfoType.TrimbleSupplied) {
       this.viewPopup.init(ViewInfoKeys.SaveAs, view, this.views);
       this.viewModal.show();
     } else {
-      this.saveView();
-      this.doChangeView();
-      this.viewToChange = undefined;
+      this.saveView(view);
+      this.changeViewOrDeactivate();
     }
   }
 
-  confirmCancel() {
+  confirmSaveCancel() {
     this.restoreView(this.viewStatePreMep.getViewInfo());
-    this.doChangeView();
-    this.viewToChange = undefined;
+    this.changeViewOrDeactivate();
+  }
+
+  private changeViewOrDeactivate() {
+    if (!this.deactivating) {
+      this.doChangeView();
+      this.viewToChange = undefined;
+    } else {
+      this.doneDeactivating();
+    }
+  }
+
+  private doneDeactivating() {
+    this.deactivating = false;
+    return this.promptSaveSubject.emit(true);
   }
 
   private restoreView(view: ViewInfo): ViewInfo {
@@ -1006,41 +1053,38 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
+    const view = this.viewStatePreMep.getViewInfo();
+
     switch (op) {
-      case MoreKeys.Duplicate:
-      case ViewInfoKeys.SaveAs:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
-      case MoreKeys.Delete:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
-      case ViewInfoKeys.Rename:
-        this.viewPopup.init(op, this.viewStatePreMep.getViewInfo(), this.views);
-        this.viewModal.show();
-        break;
       case ViewInfoKeys.Save:
-        this.saveView();
+        this.saveView(view);
         break;
       case ViewInfoKeys.Default:
-        this.viewInfoLoader.setDefaultViewId(this.viewStatePreMep.getViewInfo().id);
+        this.viewInfoLoader.setDefaultViewId(view.id);
+        break;
+      default:
+        this.viewPopup.init(op, view, this.views);
+        this.viewModal.show();
         break;
     }
   }
 
-  private saveView() {
-    const view = this.viewStatePreMep.getViewInfo();
+  private saveView(view: ViewInfo) {
     this.viewInfoLoader.updateViewInfo(view);
-    view.changedByUser = false;
     this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
   }
 
   closeViewModal(data: ViewOperationData) {
     if (!data) {
-      // Cancel
+      // View modal is cancelled
       this.viewModal.hide();
-      if (this.viewToChange) {
+
+      if (this.deactivating) {
+        // For TV Save As
+        this.restoreView(this.viewStatePreMep.getViewInfo());
+        this.doneDeactivating();
+      } 
+      else if (this.viewToChange) {
         this.doChangeView();
         this.viewToChange = undefined;
       }
@@ -1048,34 +1092,34 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     let op = data.operation;
-    let view = this.viewStatePreMep.getViewInfo();
 
     // May use command pattern
     switch (op) {
       case MoreKeys.Delete:
-        this.viewInfoLoader.deleteViewInfo(view);
+        this.viewInfoLoader.deleteViewInfo(data.view);
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewDeleteSuccess'), SnackbarEntryActionType.None);
         // Just pick Takeoff as next
-        // This might cause new current view to be edited
         this.changeView(ViewInfoKeys.Takeoff);
         break;
       case ViewInfoKeys.Rename:
         // Edited view won't have Rename
-        this.viewInfoLoader.updateViewInfo(view);
+        this.viewInfoLoader.updateViewInfo(this.viewStatePreMep.getViewInfo());
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         break;
       case MoreKeys.Duplicate:
         this.viewInfoLoader.addViewInfo(data.clone);
         this.viewMenuResult = data;
+        // Also switch view to duplicated
+        this.changeView(data.clone.id);
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewDuplicateSuccess'), SnackbarEntryActionType.None);
         break;
       case ViewInfoKeys.SaveAs:
         // Restore from backup, or changed UV may be saved along.
         data.view = this.restoreView(data.view);
 
-        if (!this.viewInfoLoader.getByNameAndType(data.clone.name, data.clone.type)) {
+        if (!this.viewInfoLoader.getById(data.clone.id)) {
           // Add cloned
           this.viewInfoLoader.addViewInfo(data.clone);
         } else {
@@ -1086,12 +1130,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
 
-        if (!this.viewToChange) {
-          this.changeView(data.clone.id);
+        if (!this.deactivating) {
+          if (!this.viewToChange) {
+            this.changeView(data.clone.id);
+          } else {
+            this.doChangeView();
+          }
         } else {
-          this.doChangeView();
+          this.doneDeactivating();
         }
-        
+
         break;
     }
 

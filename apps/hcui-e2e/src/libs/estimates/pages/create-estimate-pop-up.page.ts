@@ -28,7 +28,7 @@ export class CreateEstimatePopUpPage {
     cancelEstimateButton = browser.element(by.id('btnCancelNewEstimate'));
     cancelDuplicateEstimateButton = browser.element(by.css('[ng-reflect-text="Cancel"]'));
     measurementUnitsText = browser.element(by.cssContainingText('span.dx-field-item-label-text', 'Measurement Units'));
-    submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(3);
+    submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(2);
     submitByDateAndTimeInput = browser.element(by.css("input[id$='_dueDate']"));
     estimateNameMandatoryMark = browser.element.all(by.css('.dx-field-item-required-mark')).get(0);
     estimateIDMandatoryMark = browser.element.all(by.css('.dx-field-item-required-mark')).get(1);

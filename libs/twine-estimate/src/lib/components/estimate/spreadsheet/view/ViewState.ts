@@ -294,9 +294,9 @@ export class ViewState {
         if (this._viewRecManager)
             this._viewRecManager.viewRecTypeId = value;
     }
-    /*
-    */
 
+    /* May not needed
+    */
     public setViewInfoByNameAndType(viewinfo: ViewInfo) {
         try {
             this.setViewInfo(viewinfo);
@@ -754,10 +754,12 @@ export class ViewState {
 
                 if (value != undefined) {
                     const row = this.viewTable.getRowByIndex(cell.rowIndex);
-                    const viewRec = row.dataItem as ViewRec;
-                    const method = "CellEdit";//// TODO: need standard way to name change methods
-                    const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
-                    return this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                    if (row && !ViewRow.isDummyRow(row) && row.dataItem) {
+                        const viewRec = row.dataItem as ViewRec;
+                        const method = "CellEdit";//// TODO: need standard way to name change methods
+                        const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
+                        this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                    }
                 }
             });
         } else {
@@ -765,9 +767,11 @@ export class ViewState {
  
             if (rows != undefined) {
                 rows.forEach(row => {
+                    if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
                     const viewRec = row.dataItem as ViewRec;
                     this.deleteItemsByIds([viewRec.id])
                     this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
+                    }
                 });
             }
         }

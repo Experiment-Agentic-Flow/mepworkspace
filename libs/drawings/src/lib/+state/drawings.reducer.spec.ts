@@ -1,4 +1,4 @@
-import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit, EditDrawingOrder, EditDrawingOrderError, ConvertDrawingError, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingRotationError, EditDrawingScale, EditDrawingScaleError } from './drawings.actions';
+import { DrawingsLoaded, EditDrawingName, EditDrawingNameError, ConvertDrawing, ConvertDrawingSuccess, DeleteDrawing, LoadDrawings, EffectsInit, EditDrawingOrder, EditDrawingOrderError, ConvertDrawingError, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingRotationError, EditDrawingScale, EditDrawingScaleError, DrawingScalesLoaded, SelectDrawingScale, SetCalibratedDrawingScale, CalibratedScaleSaved, UnitsOfMeasurementLoaded } from './drawings.actions';
 import {
   DrawingsState,
   initialState,
@@ -209,6 +209,60 @@ describe('Drawings Reducer', () => {
         { id: 'drawing-2', order: 2 },
         { id: 'drawing-3', order: 3 }
       ]));
+    });
+
+    it('DrawingScalesLoaded - should replace the scales and update scales loaded', () => {
+      const scales = [ { id: 'abc' }, { id: 'def' } ];
+      const action = new DrawingScalesLoaded(scales);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.scales.length).toBe(2);
+      expect(result.scalesLoaded).toBe(true);
+    });
+
+    it('SelectDrawingScale - should set the selected drawing scale ID', () => {
+      const expected = 'def';
+      const state = { selectedDrawingScaleId: 'abc' };
+      const action = new SelectDrawingScale(expected);
+      const result: DrawingsState = drawingsReducer(<any>state, action);
+
+      expect(result.selectedDrawingScaleId).toEqual(expected);
+    });
+
+    it('SetCalibratedDrawingScale - should set the calibrated scale', () => {
+      const expected = 'def';
+      const state = { calibratedDrawingScale: { id: 'abc' } };
+      const action = new SetCalibratedDrawingScale( { id: expected } );
+      const result: DrawingsState = drawingsReducer(<any>state, action);
+
+      expect(result.calibratedDrawingScale.id).toEqual(expected);
+    });
+
+    it('CalibratedScaleSaved - should add the scale to the list of scales', () => {
+      const expected1 = 'ghi';
+      const expected2 = 'def';
+      const currentScales = [ { drawingId: 'abc' }, { drawingId: expected2 }, { drawingId: 'mno' } ];
+      const newScale = <any>{ id: expected1, drawingId: expected1 };
+      const state = {
+        scales: currentScales,
+        selectedId: expected2,
+        selectedDrawingScaleId: 'jkl'
+      };
+      const action = new CalibratedScaleSaved( newScale );
+      const result: DrawingsState = drawingsReducer(<any>state, action);
+
+      expect(result.scales.length).toEqual(3);
+      expect(result.selectedDrawingScaleId).toEqual(expected1);
+      expect(result.scales.some( scale => scale.drawingId === expected2 )).toEqual(false);
+    });
+
+    it('UnitsOfMeasurementLoaded - should set the UOMS and update scales loaded', () => {
+      const uoms: any = [ { id: 'abc' }, { id: 'abc' } ];
+      const action = new UnitsOfMeasurementLoaded(uoms);
+      const result: DrawingsState = drawingsReducer(initialState, action);
+
+      expect(result.uoms.length).toBe(2);
+      expect(result.scalesLoaded).toBe(true);
     });
   });
 
