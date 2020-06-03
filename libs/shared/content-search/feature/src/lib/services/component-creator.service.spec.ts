@@ -1,8 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { ComponentCreatorService } from "./component-creator.service";
 import { ComponentRegistrationService } from "./component-registration.service";
-import { ComponentFactoryResolver, ComponentRef, Component } from "@angular/core";
-import { SearchBarComponent } from "@hcworkspace/shared/content-search/ui";
+import { ComponentFactoryResolver, Component } from "@angular/core";
 
 @Component({selector: 'mep-mock-component', template: '',})
 export class MockComponent { }
