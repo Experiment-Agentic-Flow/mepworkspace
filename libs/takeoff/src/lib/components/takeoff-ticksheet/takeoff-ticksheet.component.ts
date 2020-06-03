@@ -35,8 +35,8 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
-import { ContentSearchService, ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { MockProviderContentAdapter } from '@hcworkspace/shared/content-providers';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -178,7 +178,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private translocoDecimalPipe: TranslocoDecimalPipe,
     private ticksheetStateService: StateService,
     private contentSearchService: ContentSearchService,
-    private mockProviderContentAdapter: MockProviderContentAdapter
+    private mockProviderConfig: MockProviderConfig
   ) {
   }
 
@@ -341,10 +341,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       filter(data => data && data.TruEst_ContentSearch),
     )
       .subscribe(() => {
-        const providerConfig = new ContentProviderConfig();
-        providerConfig.providerName = 'Mock Provider'
-        providerConfig.searchProvider = this.mockProviderContentAdapter;
-        this.contentSearchService.addContentProvider(providerConfig);
+        this.contentSearchService.addContentProvider(this.mockProviderConfig);
     });
   }
 
