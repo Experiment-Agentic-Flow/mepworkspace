@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
 import { TwineException } from "./TwineException";
-import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -53,14 +53,14 @@ export class ViewInfoLoader {
                 
                 dtos.forEach((dto: any) => {
                     // Reconstruct view from DTO
-                    let view = ViewInfo.cloneView(dto);
+                    let view = ViewInfo.deepClone(dto);
                     this._userDefinedViews.push(view);
                 });
                 
                 if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
             }
             else {
-                userAppData.value.settings = { "Views": { "UserViews": [], "DefaultView": ViewInfoKeys.Takeoff } };
+                userAppData.value.settings = { "Views": new ViewSettingsDto() };
                 this.settingsServiceFacade.saveUserAppSettings(userAppData);
             } 
         });
@@ -99,11 +99,8 @@ export class ViewInfoLoader {
         //  and then user's
         this._userDefinedViews.forEach(vi => {
             // Give them clone, for restoration when needed
-            list.push(ViewInfo.cloneView(vi));
+            list.push(ViewInfo.deepClone(vi));
         });
-        // Hm, there's an inconsistency here:
-        // 1. If user changes a TWINE view and switches estimate, then the change will be lost (w/o prompting user to save as)
-        // 2. But for user view, the changes STAYS (even after switching back from CL)
 
         return list;
     }        
@@ -124,10 +121,15 @@ export class ViewInfoLoader {
 
         if (viewInfo) {
             // Give them clone, for restoration when needed
-            return ViewInfo.cloneView(viewInfo);
+            return ViewInfo.deepClone(viewInfo);
         }
 
         return viewInfo;
+    }
+
+    getById(viewId: string): ViewInfo {
+        // User views for now
+        return this._userDefinedViews.firstOrDefault(uv => uv.id === viewId);
     }
 
     restoreView(view: ViewInfo): ViewInfo {
@@ -137,7 +139,7 @@ export class ViewInfoLoader {
 
         let found = this._userDefinedViews.mustFind(uv => uv.id === view.id);
         // Give them clone, for restoration when needed
-        return ViewInfo.cloneView(found);
+        return ViewInfo.deepClone(found);
     }
 
     // TODO: this need to talk to the service
@@ -146,8 +148,9 @@ export class ViewInfoLoader {
 
         // TODO: this is all temp code
         // Copy clone
-        let found = this._userDefinedViews.mustFind(uv => uv.id === view.id);
-        found = ViewInfo.cloneView(view);
+        view.changedByUser = false;
+        let index = ViewInfo.findIndex(this._userDefinedViews, uv => uv.id === view.id);
+        this._userDefinedViews[index] = ViewInfo.deepClone(view);
 
         this.saveUserViews();
     }
@@ -173,7 +176,8 @@ export class ViewInfoLoader {
 
         let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
         if ( ! found) {
-            this._userDefinedViews.push(viewInfo);
+            // Clone before adding the view since caller may change it
+            this._userDefinedViews.push(ViewInfo.deepClone(viewInfo));
         }
 
         this.saveUserViews();

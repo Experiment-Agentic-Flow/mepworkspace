@@ -1,3 +1,5 @@
+import { Guid } from 'guid-typescript';
+import * as CommonResources from '../../../common/resources/common.resources.json';
 import { EventHandler } from '../../event-handler';
 
 export class Estimate {
@@ -8,12 +10,12 @@ export class Estimate {
       this.EstimateName = estimate.EstimateName;
       this.LaborUnits = estimate.LaborUnits;
       this.MeasurementUnits = estimate.MeasurementUnits;
-      }
+    }
   }
 
-  BidDate = new EventHandler().GetDateTomorrow();
-  EstimateId = '001';
-  EstimateName = 'Test Estimate ' + new Date().toLocaleString();
+  BidDate = new EventHandler().GetDate(1);
+  EstimateId = Guid.create().toString();
+  EstimateName = Guid.create().toString();
   LaborUnits = 'Trimble Labor';
-  MeasurementUnits = 'US customary units (feet, inches)';
+  MeasurementUnits = CommonResources.USCustomaryUnits;
 }
