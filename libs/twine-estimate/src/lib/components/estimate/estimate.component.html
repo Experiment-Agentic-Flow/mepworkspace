@@ -76,7 +76,7 @@
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)"
           [autoRowHeights]="false" [selectionMode]="selectionMode" 
           [keyActionTab]="keyActionTab" [allowSorting]="false" 
-          (keyup)="onKeyUpGrid($event)" (keydown)="onKeyDownGrid($event)" >
+          (keydown)="onKeyDownGrid($event)" >
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
@@ -213,7 +213,7 @@
   </div>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmSaveOk()" (cancelClicked)="confirmSaveCancel()"></bs-confirm-modal>
 <!-- Can't be inside 2nd div or UT will have null ref -->
 <hcworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">
   <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>

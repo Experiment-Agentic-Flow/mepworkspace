@@ -59,9 +59,8 @@ export class EstimatesPage {
     return await this.AllDrawingNames.count();
   }
 
-  public async ClickEditButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.EditButton);
-    await this.EditButton.click();
+  public async ClickEditButton() {
+    await _eventHandler.Click(this.EditButton);
   }
 
   public async ClickAcceptEULA(timeout = 8000): Promise<any> {
