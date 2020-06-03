@@ -102,6 +102,8 @@ export class ViewInfoLoader {
             list.push(ViewInfo.deepClone(vi));
         });
 
+        // For tracking Mala's issue of can't delete a view
+        console.log("getViewInfoList", list)
         return list;
     }        
     
@@ -162,8 +164,10 @@ export class ViewInfoLoader {
 
 
         let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
+        console.log("deleteViewInfo", viewInfo, found, this._userDefinedViews)
         if (found) {
             this._userDefinedViews.remove(found);
+            console.log("deleteViewInfo", this._userDefinedViews)
         }
 
         this.saveUserViews();

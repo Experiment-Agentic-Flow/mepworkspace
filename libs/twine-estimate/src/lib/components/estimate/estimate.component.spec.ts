@@ -278,6 +278,8 @@ describe('EstimateComponent', () => {
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe('1');
     expect(component.estimate.name).toBe('test');
+
+    // Grid has some columns
   });
 
   // View UTs
