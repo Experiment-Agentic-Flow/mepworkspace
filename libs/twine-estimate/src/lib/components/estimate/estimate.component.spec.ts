@@ -17,6 +17,7 @@ import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacad
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { SelectionMode } from "@grapecity/wijmo.grid";
+import { Key } from '@grapecity/wijmo';
 //import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { of } from 'rxjs';
@@ -446,7 +447,61 @@ describe('EstimateComponent', () => {
     });
   });
 
-  // TODO: Row ops if possible
+  describe('Deactivate', () => {
+    beforeEach(() => {
+      // Add 1 UV
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
+
+      component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
+      component.viewStatePreMep.setViewInfo(component.views[0]);
+    });
+
+    it('canDeactivate', () => {
+      expect(component.canDeactivate()).toBeTruthy();
+
+      component.views[0].changedByUser = true;
+      fixture.detectChanges();
+
+      expect(component.canDeactivate()).toBeDefined();
+      expect($('#bs-confirm').hasClass('show')).toBeTruthy();
+    });
+
+    it('confirmSaveOk', () => {
+      component.views[0].changedByUser = true;
+      spyOn(component.promptSaveSubject, 'emit');
+
+      component.canDeactivate()
+      component.confirmSaveOk();
+      fixture.detectChanges();
+
+      expect(component.promptSaveSubject.emit).toHaveBeenCalled();
+    });
+
+    it('closeViewModal', () => {
+      component.views[0].changedByUser = true;
+      component.canDeactivate();
+      component.closeViewModal(undefined);
+
+      fixture.detectChanges();
+      expect(component.views[0].changedByUser).toBeFalsy();
+    });
+  });
+
+  // Test coverage for now
+  it('Row management', () => {
+    expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+    expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+    expect(component.onKeyDownGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+
+    component.onKeyUpCopy({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyUpCopy({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+
+    component.onKeyUpPaste({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyUpPaste({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+
+    component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+  });
 
   // it('should hide and unhide column to left', () => {
   //   console.log("Columns ", component.viewStatePreMep.viewStateColumns);
