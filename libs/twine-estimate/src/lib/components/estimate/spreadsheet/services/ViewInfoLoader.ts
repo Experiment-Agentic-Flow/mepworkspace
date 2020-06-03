@@ -8,6 +8,7 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { TranslocoService } from "@ngneat/transloco";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
+import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/data-models/estimate-models";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -79,7 +80,7 @@ export class ViewInfoLoader {
 
     setDefaultViewId(value: string) {
         this.defaultViewId = value;
-        this.applicationSettingsFacade.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
+        this.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
     }
 
     getViewInfoList(): ViewInfo[] {
@@ -182,7 +183,53 @@ export class ViewInfoLoader {
     private saveUserViews() {
         // TODO: Callback for caller
         // The views are saved as DTOs
-        this.applicationSettingsFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+    }
+
+    private setUserSetting(section: string, key: string, value: any) {
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppData => {
+        if (!userAppData.value) {
+          userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+        }
+
+        if (!userAppData.value.settings[section])
+          userAppData.value.settings[section] = {};
+
+        userAppData.value.settings[section][key] = value;
+
+        this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+      })
+    }
+
+    private saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppData => {
+        if (!userAppData.value) {
+          userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+        }
+
+        userAppData.value.estimateTakeoffItemsPickWindow = data;
+        this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+      })
+    }
+
+    private getUserSetting(section: string, key: string): any {
+      let returnValue = null;
+
+      if (!section || !key)
+        return null;
+
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppData => {
+        if (!userAppData.value || !userAppData.value.settings) {
+          returnValue = undefined;
+        }
+        else {
+          if (!userAppData.value.settings[section])
+            returnValue = undefined;
+          else
+            returnValue = userAppData.value.settings[section][key];
+        }
+      });
+
+      return returnValue;
     }
  }
-
