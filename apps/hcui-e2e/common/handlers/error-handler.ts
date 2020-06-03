@@ -14,9 +14,9 @@ export class ErrorHandler {
     for (let i = 0; i < count; i++) {
       value = await element.get(i).getText();
       if (value == error) {
-        return true;
+        return value;
       }
     }
-    return false;
+    return 'Error not found';
   }
 }

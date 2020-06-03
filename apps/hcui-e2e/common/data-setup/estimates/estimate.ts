@@ -16,6 +16,6 @@ export class Estimate {
   BidDate = new DateHandler().GetDate(1);
   EstimateId = Guid.create().toString();
   EstimateName = Guid.create().toString();
-  LaborUnits = 'Trimble Labor';
+  LaborUnits = CommonResources.TrimbleLabor;
   MeasurementUnits = CommonResources.USCustomaryUnits;
 }
