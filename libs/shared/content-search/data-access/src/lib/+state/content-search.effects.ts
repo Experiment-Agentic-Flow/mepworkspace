@@ -4,7 +4,6 @@ import * as ContentSearchActions from './content-search.actions';
 import { map, catchError, concatMap, switchMap, mapTo, withLatestFrom, switchMapTo, tap } from 'rxjs/operators';
 import { ContentProviderFacade } from './content-provider.facade';
 import { of } from 'rxjs';
-import { ContentSearchProvider } from '../models/content-search-provider';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {

@@ -6,7 +6,6 @@ export class ContentProviderConfig {
   constructor() {}
   providerName: string;
   searchProvider: ContentSearchProvider;
-  searchByFilter: boolean;
   
   componentOverrides: {
     searchBarComponent?: Type<ContentSearchBarComponent>
