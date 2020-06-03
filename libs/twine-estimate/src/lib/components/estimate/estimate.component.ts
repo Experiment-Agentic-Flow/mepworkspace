@@ -354,7 +354,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.menu.itemClicked(sender);
   }
 
-  private hoveringColumnFieldName: string;
+  hoveringColumnFieldName: string; //made public for unit test
   onMouseEnterColumnHeader(fieldName: string) {
     this.hoveringColumnFieldName = fieldName;
     // this._viewState.estimateColumns.forEach(column => {
