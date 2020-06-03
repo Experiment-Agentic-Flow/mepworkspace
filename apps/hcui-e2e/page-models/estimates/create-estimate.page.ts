@@ -19,6 +19,7 @@ export class CreateEstimatePage {
   BidDateTimeCalendarIcon = element(by.css('[class="dx-dropdowneditor-icon"]'));
   CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
   CreateEstimateButton = element(by.id('btnCreateNewEstimate'));
+  InvisibleElement = element(by.id('popupCreateEstimate')).element(by.css('.dx-state-invisible'));
   EstimateIdTextbox = element(by.css('[name="estimateid"]'));
   EstimateNameTextbox = element(by.css('[name="name"]'));
   EstimatorNameTextbox = element(by.css('[name="estimatorName"]'));
@@ -41,9 +42,9 @@ export class CreateEstimatePage {
   }
 
   public async ClickCancelButton() {
-    // TODO: need to figure out why a single click doesn't work
-    // await this.EventHandler.Click(this.CancelButton);
-    // await this.EventHandler.Click(this.CancelButton);
+    // need to set focus on window before click Cancel
+    await this.EventHandler.Click(this.Title);
+    await this.EventHandler.Click(this.CancelButton);
   }
 
   public async ClickTodayButton(): Promise<any> {

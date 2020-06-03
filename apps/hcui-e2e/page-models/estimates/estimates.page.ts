@@ -58,6 +58,17 @@ export class EstimatesPage {
     await browser.sleep(1000);
   }
 
+  public async IsCreateYourFirstEstimateButtonDisplayed() {
+    return await this.CreateYourFirstEstimateButton.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+
   public async ReturnCountOfAllDrawingNames(): Promise<any> {
     await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(this.AllDrawingNames);
     return await this.AllDrawingNames.count();
