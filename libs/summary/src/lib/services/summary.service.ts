@@ -5,14 +5,14 @@ import { TakeoffSummary } from "../models/takeoff-summary.model";
 import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
-import { CompositeObjectModel } from '../models/composite-object-model';
+import { CompositeObjectPutModel } from '../models/composite-object-put-model';
 import { Estimate, Region } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { CompositeObjectGetModel } from '../models/composite-object-get-model';
 
 @Injectable()
 export class SummaryService {
  
-
   constructor(
     private summaryConfig: SummaryConfig,
     private httpClient: HttpClient,
@@ -24,15 +24,14 @@ export class SummaryService {
   }
 
   getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary> {
-    var compositeObject: CompositeObjectModel = new CompositeObjectModel();
+    var compositeObject: CompositeObjectGetModel = new CompositeObjectGetModel();
     compositeObject.estimate = estimate;
-    compositeObject.takeoffSummary = null;
     compositeObject.drawingList = drawingList;
-    return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/getsummary`, compositeObject);  
+    return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/summaryget`, compositeObject);  
   }
 
   putSummaryWithDrawings(summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate): Observable<TakeoffSummary> {     
-   var compositeObject: CompositeObjectModel = new CompositeObjectModel();
+   var compositeObject: CompositeObjectPutModel = new CompositeObjectPutModel();
    compositeObject.estimate = estmate;
    compositeObject.takeoffSummary = summary;
    compositeObject.drawingList = drawingList;
