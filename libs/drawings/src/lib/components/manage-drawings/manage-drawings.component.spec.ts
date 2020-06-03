@@ -559,4 +559,144 @@ describe('ManageDrawingComponent', () => {
     flush();
     expect(spy).toHaveBeenCalledTimes(2);
   }));
+
+  it('should trigger an alert if drawingInUse is true and saving is true', fakeAsync(async () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([
+      { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
+      { id: 'id-2', name: 'Drawing-2', code: 'code-2' },
+      { id: 'id-3', name: 'Drawing-3', code: 'code-3' }
+    ]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+    stateService.canDeleteDrawing = () => of(false);
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    await component.checkIfDrawingInUse({ id: 'id-1', name: 'Drawing-1', code: 'code-1' } as PhysicalDrawing, true);
+    fixture.detectChanges();
+    flush();
+  }));
+
+  it('should return false if passed in drawing.id is in newDrawingIds', fakeAsync(async () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([
+      { id: 'id-1', name: 'New drawing', code: 'code-1' },
+      { id: 'id-3', name: 'New drawing 2', code: 'code-2' }
+    ]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+    stateService.canDeleteDrawing = () => of(true);
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.addDrawing();
+
+    let emits: PhysicalDrawing;
+    component.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => emits = pd[2]);
+
+    let inUse = await component.checkIfDrawingInUse(emits, true);
+    
+    expect(inUse).toEqual(false);
+    expect(emits.name).toEqual('New drawing 3');
+    flush();
+  }));
+
+  it('should return true if a deleted drawing is in use', fakeAsync(async () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of([
+      { id: 'id-1', name: 'New drawing', code: 'code-1' }
+    ]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+    stateService.canDeleteDrawing = () => of(true);
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    const mockGridInstance = {
+      deleteRow: jasmine.createSpy('deleteRow'),
+      saveEditData: () => Promise.resolve({})
+    };
+
+    component.dataGrid = <any>{ instance: mockGridInstance };
+
+    const data = { row: { rowIndex: 0, data: { id: 'id-3', name: 'Drawing-3', code: 'code-3' } } }
+    await component.deleteRow(data, {});
+
+    let checkSpy = spyOn(component, 'checkIfDrawingInUse').and.returnValue(Promise.resolve(true));
+    let inUse = await component.anyDeletedDrawingsInUse();
+
+    expect(checkSpy).toHaveBeenCalled();
+    expect(inUse).toEqual(true);
+    flush();
+  }));
+
+  it('should select element onEditorPreparing', () => {
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
+    mockParentEl.appendChild(mockEl);
+    spyOn(mockEl, 'select');
+
+    const fakeEl = {
+      parentType: 'dataRow',
+      editorOptions: {onFocusIn: mockParentEl}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
+    expect(mockEl.selectionStart).toEqual(8);
+    expect(mockEl.selectionEnd).toEqual(8);
+  });
+
+  it('onContentReady should set added to false if true', () => {
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.physicalDrawings$ = of([
+      { id: 'id-1', name: 'New drawing', code: 'code-1' },
+      { id: 'id-3', name: 'New drawing 2', code: 'code-2' }
+    ]);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const dataSource = { items: () => { } };
+    dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+
+    const dxElement = {};
+
+    const instance = {
+      saveEditData: () => Promise.resolve({}),
+      hasEditData: () => { return false },
+      totalCount: () => dataSource.items.length,
+      getCellElement: () => dxElement,
+      focus: () => null,
+      editCell: () => null
+    };
+    
+
+    component.dataGrid.instance = <any>instance;
+
+    component.added = true;
+    component.onContentReady({});
+
+    expect(component.added).toEqual(false);
+  });
 });
