@@ -1,10 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
-import { MockProviderContentAdapter } from './mock-provider.content-adapter';
+import { TestBed } from '@angular/core/testing';
 import { MockProviderService } from './mock-provider.service';
-import { of } from 'rxjs';
 import { mockProductData, MockProductData } from './mock-data';
 
-describe('MockProviderContentAdapter', () => {
+describe('MockProviderService', () => {
 
   beforeEach(() => {
     const mockProviderService = {};

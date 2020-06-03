@@ -5,7 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import { PersistConfigService, EstimatesFacade, TicksheetService, PicklistsFacade, LicenseFacade } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
@@ -2572,21 +2572,32 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result).toEqual('foobar');
   })
 
-  it('should call the content search\'s add content based on feature flag - TruEst_ContentSearch', () => {
-    const contentSearchService = TestBed.get(ContentSearchService);
-    const addContentStub = spyOn(contentSearchService, 'addContent');
+  it('should NOT register a mock content provider when the content search feature flag is disabled', () => {
+    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+
+    const ticksheetStateService = TestBed.get(StateService) as StateService;
+    const featureFlagData = new FeatureToggleData();
+    featureFlagData.TruEst_ContentSearch = false;
+    ticksheetStateService.featureFlagData$ = of(featureFlagData);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     fixture.detectChanges();
-    expect(addContentStub).not.toHaveBeenCalled();
+    expect(contentSearchService.addContentProvider).not.toHaveBeenCalled();
+  });
 
-    const component = fixture.componentInstance;
+  it('should register a mock content provider when the content search feature flag is enabled', () => {
+    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+
+    const ticksheetStateService = TestBed.get(StateService) as StateService;
     const featureFlagData = new FeatureToggleData();
     featureFlagData.TruEst_ContentSearch = true;
-    component.featureFlagData$ = of(featureFlagData);
+    ticksheetStateService.featureFlagData$ = of(featureFlagData);
 
-    component.ngOnInit();
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     fixture.detectChanges();
-    expect(addContentStub).toHaveBeenCalled();
+
+    expect(contentSearchService.addContentProvider).toHaveBeenCalled();
   })
 });
