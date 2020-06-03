@@ -76,7 +76,7 @@
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)"
           [autoRowHeights]="false" [selectionMode]="selectionMode" 
           [keyActionTab]="keyActionTab" [allowSorting]="false" 
-          (keyup)="onKeyUpGrid($event)" (keydown)="onKeyDownGrid($event)" >
+          (keydown)="onKeyDownGrid($event)" >
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"

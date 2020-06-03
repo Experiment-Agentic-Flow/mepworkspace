@@ -685,35 +685,35 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   // Key event handler; move it out when the right place is ready
-  onKeyUpGrid(event: KeyboardEvent) {
+  onKeyDownGrid(event: KeyboardEvent) {
+    //console.log(`onKeyDownGrid: key=${event.code} ctrl=${event.ctrlKey} shift=${event.shiftKey} alt=${event.altKey}` )
     switch (event.code) {
       case "Delete":
-            //this.deleteRows();
-            this.clipboardDelete();
+        event.preventDefault();
+        this.clipboardDelete();            
         break;
+      
       case "KeyC":
         if (event.ctrlKey) {
-          console.log("Ctrl-C")
+          event.preventDefault();
           this.clipboardCopy();
         }
         break;
+      
       case "KeyV":
         if (event.ctrlKey) {
-          console.log("Ctrl-V")
+          event.preventDefault();
           this.clipboardPaste();
         }
         break;
-    }
-  }
 
-  onKeyDownGrid(event: KeyboardEvent) {
-    switch (event.code) {
       case "ArrowUp":
       case "ArrowDown":
         if (this.flexGrid.activeEditor) {
-          this.flexGrid.finishEditing(false);
+            this.flexGrid.finishEditing(false);
         }
         break;
+      
       case "Enter":
         if (!this.flexGrid.activeEditor &&
           this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
@@ -723,10 +723,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.flexGrid.startEditing();
         }
         break;
-      case "Delete":
-        //this.deleteCells();
-        this.clipboardDelete();
-        break;
+
     }
   }
 
@@ -787,12 +784,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 */
   onKeyUpCopy(event: KeyboardEvent) {
+    // toolbar button
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
       this.clipboardCopy();
     }
   }
 
   onKeyUpPaste(event: KeyboardEvent) {
+    // toolbar button
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
       this.clipboardPaste();
     }
@@ -818,6 +817,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Delete rows
   onKeyUpDelete(event: KeyboardEvent) {
+    // toolbar button     
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
         //this.deleteRows();
         this.clipboardDelete();
