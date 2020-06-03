@@ -755,6 +755,7 @@ export class DefaultTwineViews {
   private initializeNamedViewsMap() {
     let view = this.createTakeoffView();
     //added below line since the method gets called in two more places and the view details are getting inserted each time. This leads to multiple records of same view.
+    // View names are localized. Should use Ids (English names) instead?
     this.namedViews=[];
     if (view)
       this.namedViews.push({ name: view.name, creator: () => { return this.createTakeoffView() } });
