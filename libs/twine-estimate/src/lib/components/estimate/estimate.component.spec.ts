@@ -296,7 +296,6 @@ describe('EstimateComponent', () => {
       expect(component.viewStatePreMep.getViewInfo().id).toBe(component.views[1].id);
       expect(component.selectedEstimateView).toBe(component.views[1].id);
       
-      expect(component.viewSortInfo.length).toBe(0);
       expect(component.chipItems.length).toBe(0);
     });
 
