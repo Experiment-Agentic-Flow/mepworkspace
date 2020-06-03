@@ -33,9 +33,7 @@ export class SettingsHelper {
         get userAppData$() {
             return of({value: {estimateTakeoffItemsPickWindow: undefined, settings: {}}});
         },
-        saveUserAppSettings: () => { },
-        getUserSetting: (s:string, k:string) => { return ""; },
-        setUserSetting: (s:string, k:string, v:any) => { },
+        saveUserAppSettings: () => { }
     };
 }
 

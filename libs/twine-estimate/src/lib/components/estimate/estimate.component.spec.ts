@@ -146,9 +146,7 @@ describe('EstimateComponent', () => {
       get userAppData$() {
         return of({});
       },
-      saveUserAppSettings: () => { },
-      getUserSetting: (s:string, k:string) => { return ""; },
-      setUserSetting: (s:string, k:string, v:any) => { },
+      saveUserAppSettings: () => { }
     };
 
     TestBed.configureTestingModule({

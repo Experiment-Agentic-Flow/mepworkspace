@@ -11,7 +11,7 @@ import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings, SaveUs
 })
 export class ApplicationSettingsFacade {
 
-  constructor(private store: Store<ApplicationSettingsPartialState>) {}
+  constructor(private store: Store<ApplicationSettingsPartialState>) { }
 
   companySettings$ = this.store.select(applicationSettingsQuery.getCompanySettings);
   isCompanySettingsPending$ = this.store.select(applicationSettingsQuery.getCompanySettingsPending);
@@ -32,7 +32,7 @@ export class ApplicationSettingsFacade {
     this.store.dispatch(new BuildCompanySettings(companySettings));
   }
 
-  clearCompanySettings(customerId:string) {
+  clearCompanySettings(customerId: string) {
     this.store.dispatch(new ClearCompanySettings(customerId));
   }
 
@@ -43,52 +43,4 @@ export class ApplicationSettingsFacade {
   saveUserAppSettings(data: UserAppDataViewModel) {
     this.store.dispatch(new SaveUserAppSettings(data));
   }
-
-  // Uncomment If needed
-  // saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
-  //   this.userAppData$.subscribe(userAppData => {
-  //     if (!userAppData.value) {
-  //       userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
-  //     }
-
-  //     userAppData.value.estimateTakeoffItemsPickWindow = data;
-  //     this.saveUserAppSettings(userAppData);
-  //   })
-  // }
-
-  setUserSetting(section: string, key: string, value: any) {
-    this.userAppData$.subscribe(userAppData => {
-      if (!userAppData.value) {
-        userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
-      }
-
-      if (!userAppData.value.settings[section])
-        userAppData.value.settings[section] = {};
-
-      userAppData.value.settings[section][key] = value;
-
-      this.saveUserAppSettings(userAppData);
-    })
-  }
-
-  getUserSetting(section: string, key: string) : any {
-    let returnValue = null;
-
-    if (!section || ! key)
-      return null;
-
-    this.userAppData$.subscribe(userAppData => {
-      if (!userAppData.value || !userAppData.value.settings) {
-        returnValue = undefined;
-      }
-      else {
-        if (!userAppData.value.settings[section])
-          returnValue = undefined;
-        else
-          returnValue = userAppData.value.settings[section][key];
-      }
-    });
-
-    return returnValue;
-    }
 }
