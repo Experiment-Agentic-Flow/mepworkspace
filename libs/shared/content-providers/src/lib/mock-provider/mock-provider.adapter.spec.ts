@@ -10,7 +10,8 @@ describe('MockProviderContentAdapter', () => {
     TestBed.configureTestingModule({
       imports: [
       ],
-      providers: [ 
+      providers: [
+        MockProviderAdapter, 
         { provide: MockProviderService, useFactory: () => mockProviderService }
       ]
     });
