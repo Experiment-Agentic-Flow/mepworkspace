@@ -59,6 +59,20 @@ export class UnitComponent implements OnInit, OnDestroy {
       this.unitsFacade.clearCreatedUnit();
     });
 
+    this.unitsFacade.getUpdated$.subscribe(updated => {
+      if (updated) {
+        let unit = this.allUnits.find(unit => unit.unit.id === updated.id);
+        if (unit) {
+          this.showSnackbar(
+            this.translation.translate('units.addSuccess'),
+            SnackbarEntryMessageType.Success,
+            SnackbarEntryActionType.None
+          );
+        }
+      }
+      this.unitsFacade.clearUpdatedUnit();
+    });
+
     this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
 
     this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {

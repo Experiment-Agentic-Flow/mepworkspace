@@ -94,6 +94,7 @@ export class ClearDeletedUnit implements Action {
 export class ClearCreatedUnit implements Action {
   readonly type = UnitsActionTypes.ClearCreatedUnit;
 }
+
 export class ClearUpdatedUnit implements Action {
   readonly type = UnitsActionTypes.ClearUpdatedUnit;
 }

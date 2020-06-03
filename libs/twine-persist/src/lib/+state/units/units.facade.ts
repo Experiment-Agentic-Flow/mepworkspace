@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { UnitsPartialState } from './units.reducer';
 import { unitsQuery } from './units.selectors';
-import { LoadUnits, CreateUnit, UnitEdit, DeleteUnit, RestoreUnit, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit, ClearUnits, ClearCreatedUnit } from './units.actions';
+import { LoadUnits, CreateUnit, UnitEdit, DeleteUnit, RestoreUnit, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit, ClearUnits, ClearCreatedUnit, ClearUpdatedUnit } from './units.actions';
 import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { JsonPatch } from '../../CrudService';
 
@@ -39,6 +39,10 @@ export class UnitsFacade {
 
   clearCreatedUnit(){
     this.store.dispatch(new ClearCreatedUnit());
+  }
+
+  clearUpdatedUnit(){
+    this.store.dispatch(new ClearUpdatedUnit());
   }
 
   restoreUnit(id: string) {
