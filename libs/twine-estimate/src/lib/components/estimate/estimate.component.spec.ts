@@ -446,7 +446,45 @@ describe('EstimateComponent', () => {
     });
   });
 
-  // TODO: Row ops if possible
+  describe('Deactivate', () => {
+    beforeEach(() => {
+      // Add 1 UV
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
+
+      component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
+      component.viewStatePreMep.setViewInfo(component.views[0]);
+    });
+
+    it('canDeactivate', () => {
+      expect(component.canDeactivate()).toBeTruthy();
+
+      component.views[0].changedByUser = true;
+      fixture.detectChanges();
+
+      expect(component.canDeactivate()).toBeDefined();
+      expect($('#bs-confirm').hasClass('show')).toBeTruthy();
+    });
+
+    it('confirmSaveOk', () => {
+      component.views[0].changedByUser = true;
+      spyOn(component.promptSaveSubject, 'emit');
+
+      component.canDeactivate()
+      component.confirmSaveOk();
+      fixture.detectChanges();
+
+      expect(component.promptSaveSubject.emit).toHaveBeenCalled();
+    });
+
+    it('closeViewModal', () => {
+      component.views[0].changedByUser = true;
+      component.canDeactivate();
+      component.closeViewModal(undefined);
+
+      fixture.detectChanges();
+      expect(component.views[0].changedByUser).toBeFalsy();
+    });
+  });
 
   // it('should hide and unhide column to left', () => {
   //   console.log("Columns ", component.viewStatePreMep.viewStateColumns);
