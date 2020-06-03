@@ -305,7 +305,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (!this.isChipRow) {
       this.estimateGrid.nativeElement.style.height = `calc(100% - 106px)`;
     } else {
-      if (this.isChipRow) {
+      if (this.isChipRow && this.chipListRow) {
         this.estimateGrid.nativeElement.style.height = `calc(100% - ${this.chipListRow.nativeElement.offsetHeight + 111}px)`;
       }
     }
