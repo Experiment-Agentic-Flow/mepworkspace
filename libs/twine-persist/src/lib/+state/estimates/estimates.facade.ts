@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimatesPartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate } from './estimates.actions';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 @Injectable()
@@ -37,6 +37,10 @@ export class EstimatesFacade {
 
   selectEstimate(id: string){
     this.store.dispatch(new SelectEstimate(id));
+  }
+
+  clearUpdatedEstimate(){
+    this.store.dispatch(new ClearUpdatedEstimate());
   }
 
   clearDeletedEstimate(){
