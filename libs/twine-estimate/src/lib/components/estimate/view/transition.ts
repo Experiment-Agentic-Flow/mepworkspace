@@ -190,7 +190,8 @@ export class Transition {
                 this.estimateDataSourceParts.wbsTypes = this.getWbsTypes(estimate);
                 this.estimateDataSourceParts.wbsItems = this.getWbsItems(estimate);
               
-                setTimeout(() => {
+                // DON'T use timeout here or EstimateComponent will get data prematurely
+                //setTimeout(() => {
                     if (estimate.name == "mock estimate")
                         EstimateDataSource.buildMockEstimate(estimate);
                     else
@@ -215,7 +216,7 @@ export class Transition {
                     // for the next go around
                     //this.estimateDataSourceParts.estimateItems = undefined;
                     //this.estimate = undefined;
-                }, 0);
+                //}, 0);
             }
         }
         catch (error) {
