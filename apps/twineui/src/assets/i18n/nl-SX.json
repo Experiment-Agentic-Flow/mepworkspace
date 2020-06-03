@@ -146,6 +146,7 @@
     "breadcrumbTableName": "KOSTENTYPENTABEL",
     "addButton": "TOEVOEGEN\t",
     "addSuccess": "Kostentype is toegevoegd.",
+    "updateSuccess": "nl - Cost type successfully updated.",
     "deleteSuccess": "Kostentype is verwijderd.",
     "costCategoryPlaceHolder": "Voer een kostencategorie naam in...",
     "costTypePlaceHolder": "Selecteer een kostentype...",

@@ -66,6 +66,17 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       this.costtypefacade.clearCreatedCostType();
     });
 
+    this.costtypefacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updated => {
+      if (updated) {
+        let updatedCostType = this.allCostTypes.find(costType => costType.costType.id === updated.id);
+        let localizationMessage = this.translation.translate('costTypes.updateSuccess');
+        if (updatedCostType) {
+          this.showSnackbar(localizationMessage, SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+        }
+      }
+      this.costtypefacade.clearUpdatedCostType();
+    });
+
     this.costtypefacade.duplicatedCostTypeId$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
       if (result) {
         this.duplicatedCostTypeId = result;
