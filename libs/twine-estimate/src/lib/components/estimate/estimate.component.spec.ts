@@ -17,6 +17,7 @@ import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacad
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { SelectionMode } from "@grapecity/wijmo.grid";
+import { Key } from '@grapecity/wijmo';
 //import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { of } from 'rxjs';
@@ -484,6 +485,22 @@ describe('EstimateComponent', () => {
       fixture.detectChanges();
       expect(component.views[0].changedByUser).toBeFalsy();
     });
+  });
+
+  // Test coverage for now
+  it('Row management', () => {
+    expect(component.onKeyUpGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+    expect(component.onKeyUpGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+    expect(component.onKeyUpGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+
+    component.onKeyUpCopy({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyUpCopy({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+
+    component.onKeyUpPaste({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyUpPaste({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+
+    component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
   });
 
   // it('should hide and unhide column to left', () => {
