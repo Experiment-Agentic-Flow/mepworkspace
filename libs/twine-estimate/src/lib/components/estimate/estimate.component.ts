@@ -1116,8 +1116,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewDuplicateSuccess'), SnackbarEntryActionType.None);
         break;
       case ViewInfoKeys.SaveAs:
-        // Restore from backup, or changed UV may be saved along.
-        data.view = this.restoreView(data.view);
+        // Saving as itself?
+        if (data.view.id !== data.clone.id) {
+          // No, restore from backup, or changed UV may be saved along.
+          data.view = this.restoreView(data.view);
+        }
 
         if (!this.viewInfoLoader.getById(data.clone.id)) {
           // Add cloned
