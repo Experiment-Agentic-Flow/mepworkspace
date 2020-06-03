@@ -1,6 +1,8 @@
 import { Component, ViewChild, OnInit, OnDestroy, Output, ElementRef, ChangeDetectorRef, HostBinding, EventEmitter } from "@angular/core";
-import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
+// Remember to add DragDropModule to your module
+import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ActivatedRoute, Params } from "@angular/router";
+import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstiateItemDeleteRequest, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto, MEPEstimateDto } from "@hcworkspace/twine-persist";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
@@ -1172,5 +1174,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.sortChipDelete = viewSortInfo;
     this.viewSortInfo.remove(viewSortInfo.viewSortInfo)
     this.updateSortGroupInfo(this.viewSortInfo);
+  }
+
+  dropChip(event: CdkDragDrop<EditingViewSortInfo[]>) {
+    moveItemInArray(this.chipItems, event.previousIndex, event.currentIndex);
+
+    // Update
+    let temp: ViewSortInfo[] = [];
+    this.chipItems.forEach(item => {
+      let vm = this.viewSortInfo.mustFind(vsi => vsi.fieldName === item.viewSortInfo.fieldName);
+      temp.push(vm);
+    });
+    this.updateSortGroupInfo(temp);
   }
 }
