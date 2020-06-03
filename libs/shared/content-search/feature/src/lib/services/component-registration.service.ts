@@ -1,4 +1,4 @@
-import { Type, Injectable, Component } from '@angular/core';
+import { Type, Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentRegistrationService {

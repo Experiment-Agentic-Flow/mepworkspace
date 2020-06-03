@@ -1,39 +1,20 @@
-import { ViewChild, ComponentFactoryResolver, OnInit, OnDestroy } from '@angular/core';
-import { ComponentRegistrationService } from '../../services/component-registration.service';
-import { takeWhile, map, tap, filter } from 'rxjs/operators';
-import { ContentHostDirective } from './content-host.directive';
+import { ViewChild} from '@angular/core';
+import { ContentHostDirective } from '../../directives/content-host.directive';
 import { ContentPanelComponentKey } from './content-panel-component-keys';
-import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ComponentCreatorService } from '../../services/component-creator.service';
 
-export abstract class ContentPanelBase<T> implements OnInit, OnDestroy {
-  isAlive = true;
+export abstract class ContentPanelBase<T>  {
   @ViewChild(ContentHostDirective, { static: true }) contentHost: ContentHostDirective;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver,
-    private componentRegistrationService: ComponentRegistrationService,
-    public contentProviderFacade: ContentProviderFacade) {
+  constructor(private componentCreator: ComponentCreatorService) {
   }
 
-  private loadComponent(catalogId: string) {
-    const registeredComponent = this.componentRegistrationService.getRegisteredComponent(catalogId, this.contentComponentKey);
-    const componentFactory = this.componentFactoryResolver.resolveComponentFactory(registeredComponent);
-    const viewContainerRef = this.contentHost.viewContainerRef;
-    viewContainerRef.clear();
-    const componentRef = viewContainerRef.createComponent(componentFactory);
-
-    this.bindComponentInputs(<any>componentRef.instance);
-    this.bindComponentOutputs(<any>componentRef.instance);
-  }
-
-  ngOnInit() {
-    this.contentProviderFacade.selectedContentProvider$.pipe(
-      takeWhile(() => this.isAlive),
-      filter(provider => provider != null && provider.id != null),
-      map(provider => provider.id),
-    )
-      .subscribe(providerId => {
-        this.loadComponent(providerId);
-      });
+  protected loadComponent(providerId: string) {
+    this.componentCreator.loadComponent(this.contentHost, providerId, this.contentComponentKey)
+    .subscribe(component => {
+      this.bindComponentInputs(component);
+      this.bindComponentOutputs(component);
+    });
   }
 
   abstract get contentComponentKey(): ContentPanelComponentKey;
@@ -41,8 +22,4 @@ export abstract class ContentPanelBase<T> implements OnInit, OnDestroy {
   abstract bindComponentInputs(component: T);
 
   abstract bindComponentOutputs(component: T);
-
-  ngOnDestroy() {
-    this.isAlive = false;
-  }
 }

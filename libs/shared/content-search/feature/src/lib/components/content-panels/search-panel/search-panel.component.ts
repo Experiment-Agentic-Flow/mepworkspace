@@ -1,30 +1,41 @@
-import { Component, OnInit, ComponentFactoryResolver, ViewChild } from '@angular/core';
-import { ComponentRegistrationService } from '../../../services/component-registration.service';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ContentPanelBase } from '../content-panel-base.component';
-import { takeWhile, map, take } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { ContentSearchBarComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ComponentCreatorService } from '../../../services/component-creator.service';
+import { ContentSearchBarComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Component({
   selector: 'mep-content-search-search-panel',
   templateUrl: './search-panel.component.html',
   styleUrls: ['./search-panel.component.scss']
 })
-export class SearchPanelComponent extends ContentPanelBase<ContentSearchBarComponent> {
-
-  constructor(componentFactoryResolver: ComponentFactoryResolver,
-    contentProvider: ContentProviderFacade,
-    componentRegistrationService: ComponentRegistrationService,
-    private contentSearchFacade: ContentSearchFacade) {
-    super(componentFactoryResolver, componentRegistrationService, contentProvider);
+export class SearchPanelComponent extends ContentPanelBase<ContentSearchBarComponent> implements OnInit, OnDestroy {
+  private isAlive = true;
+  
+  constructor(
+    private contentProviderFacade: ContentProviderFacade, 
+    private contentSearchFacade: ContentSearchFacade,
+    componentCreatorService: ComponentCreatorService) {
+    super(componentCreatorService);
   }
 
-  get contentComponentKey(): ContentPanelComponentKey {
+  get contentComponentKey(): ContentPanelComponentKey  {
     return ContentPanelComponentKey.searchBar;
   }
 
-  bindComponentInputs = (component: ContentSearchBarComponent) => {
+  ngOnInit() {
+    this.contentProviderFacade.selectedContentProvider$.pipe(
+      takeWhile(() => this.isAlive),
+      map(provider => provider.id),
+    )
+      .subscribe(providerId => {
+        this.loadComponent(providerId);
+      });
+  }
+
+  bindComponentInputs(component: ContentSearchBarComponent) {
   }
 
   bindComponentOutputs(component: ContentSearchBarComponent) {
@@ -32,5 +43,9 @@ export class SearchPanelComponent extends ContentPanelBase<ContentSearchBarCompo
       takeWhile(() => this.isAlive)
     )
       .subscribe(searchTerm => this.contentSearchFacade.updateSearchTerm(searchTerm));
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
   }
 }
