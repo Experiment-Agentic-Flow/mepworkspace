@@ -33,7 +33,7 @@
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()"
+      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="removeEmptyRow();onOpenSidePanel();"
         (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
         <div id="add-sort-button" class="row align-items-center">
           <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
@@ -76,7 +76,7 @@
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)"
           [autoRowHeights]="false" [selectionMode]="selectionMode" 
           [keyActionTab]="keyActionTab" [allowSorting]="false" 
-          (keyup)="onKeyUpGrid($event)" (keydown)="onKeyDownGrid($event)" >
+          (keydown)="onKeyDownGrid($event)" >
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
@@ -187,7 +187,8 @@
           title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [focusOutHide]="true" [isFocusedClosedButton]="false">
           <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoArray]="viewSortInfo"
-            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete">
+            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete"
+            [removeEmptyRow]="removeEmptyField">
           </hcworkspace-group-sort-panel>
         </side-panel>
       </div>
@@ -212,7 +213,7 @@
   </div>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmSaveOk()" (cancelClicked)="confirmSaveCancel()"></bs-confirm-modal>
 <!-- Can't be inside 2nd div or UT will have null ref -->
 <hcworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">
   <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>

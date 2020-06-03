@@ -34,6 +34,7 @@ import { ViewManagerComponent } from './components/view-manager/view-manager.com
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
 import { GroupSortPanelComponent } from './components/estimate/group-sort/group-sort-panel/group-sort-panel.component';
 import { GroupSortRowComponent } from './components/estimate/group-sort/group-sort-row/group-sort-row.component';
+import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 
 const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
@@ -41,7 +42,7 @@ export const estimatingRoutes: Route[] = [
     { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
     { path: 'create', component: CreateEstimateComponent, canActivate: [...authGuards] },
     {
-      path: ':estimateId', component: EstimateComponent, canActivate: [...authGuards], resolve: {
+      path: ':estimateId', component: EstimateComponent, canActivate: [...authGuards], canDeactivate: [EstimateCanDeactivateGuard], resolve: {
       costLibrariesWithCostCenters: CostLibraryWithCostCenterResolverService,
       userAppData: UserAppDataResolverService,
       systemWbses: SystemWbsesResolverService

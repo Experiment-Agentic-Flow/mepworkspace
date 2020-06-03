@@ -1,5 +1,6 @@
 import { browser } from 'protractor/built';
 import * as logonResources from '../../../common/resources/authentication/valid-logon.resources.json';
+import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import * as regionsResources from '../../../common/resources/regions/regions.resources.json';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
 import { HeaderPage } from '../../../page-models/common/header.page';
@@ -28,6 +29,13 @@ export class NavigationHelper {
   public async CreateEstimate(email?, password?, region?) {
     region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region);
     await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
+  }
+
+  public async EditEstimate(estimateName: string) {
+    await this.DirectlyTo(PagesResources.Estimates);
+    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    await this.EstimatesPage.ClickElipsisIcon();
+    await this.EstimatesPage.ClickEditButton();
   }
 
   public async Estimates() {
