@@ -5,7 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import { PersistConfigService, EstimatesFacade, TicksheetService, PicklistsFacade, LicenseFacade } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
-import { of, BehaviorSubject } from 'rxjs';
+import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
@@ -24,6 +24,8 @@ import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog, AuditTrai
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
+//import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -135,10 +137,6 @@ contentDataFacade = <any>{
   fetchPriceForLuckinsItems() { },
   unloadPricing() { }
 };
-
-class Stub {
-  dummy() { }
-}
 
 describe('TakeoffTicksheetComponent', () => {
 
@@ -325,6 +323,8 @@ describe('TakeoffTicksheetComponent', () => {
     addContent() { }
   }
 
+  const mockProviderConfigStub = {};
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -370,7 +370,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: StateService, useFactory: () => ticksheetStateServiceStub },
         { provide: MepFeatureConfigService, useValue: {} },
         { provide: LicenseFacade, useValue: <any>{} },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub }
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
+        { provide: MockProviderConfig, useFactory: () => mockProviderConfigStub }
       ]
     }).compileComponents();
   }));

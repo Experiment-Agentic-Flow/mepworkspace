@@ -2,8 +2,9 @@ import { Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { MockProviderService } from './mock-provider.service';
 import { ContentSearchProvider, SearchParams } from '@hcworkspace/shared/content-search/data-access';
+import { MockProviderModule } from './mock-provider.module';
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: MockProviderModule })
 export class MockProviderAdapter implements ContentSearchProvider {
 
   constructor(private mockProviderService: MockProviderService) { }
