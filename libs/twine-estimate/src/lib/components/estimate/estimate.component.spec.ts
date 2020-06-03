@@ -488,7 +488,7 @@ describe('EstimateComponent', () => {
     });
   });
 
-  // Test coverage for now
+  // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!
   it('Row management', () => {
     expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
     expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
