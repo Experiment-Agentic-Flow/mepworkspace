@@ -1,13 +1,13 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateComponent } from './estimate.component';
 import { AddEstimateItemComponent } from '../add-estimate-item/add-estimate-item.component';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { TwineCommonModule, CommandRouter, CommandInfo, CommandExecuter } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, CommandRouter, CommandInfo, CommandExecuter, MoreKeys } from '@hcworkspace/twine-libraries';
 import { StoreModule, Store } from '@ngrx/store';
 import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
@@ -41,6 +41,9 @@ import { SettingsHelper } from './view/transition.spec';
 import { TranslocoHelper } from './spreadsheet/data/WbsItem.spec';
 import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sort-panel.component';
 import { GroupSortRowComponent } from './group-sort/group-sort-row/group-sort-row.component';
+import * as $ from 'jquery';
+import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
+import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto } from './spreadsheet/view/ViewInfo';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -148,7 +151,7 @@ describe('EstimateComponent', () => {
 
     const settingsServiceFacade = <any>{
       get userAppData$() {
-        return of({});
+        return of({value: {settings: {"Views": new ViewSettingsDto()}}});
       },
       saveUserAppSettings: () => { },
       getUserSetting: (s:string, k:string) => { return ""; },
@@ -162,7 +165,6 @@ describe('EstimateComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
-        TranslocoModule,
         StoreModule.forRoot({}),
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
@@ -189,13 +191,14 @@ describe('EstimateComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
-        TranslocoHelper.getServiceStub(), 
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         SettingsHelper.getFacadeStub(),
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
-        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub }
+        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
+        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
       ]
     }).compileComponents();
   }));
@@ -234,28 +237,216 @@ describe('EstimateComponent', () => {
 
   it('initialize', () => {
     component.initialize();
-    expect(component.selectedEstimateView).toBe('Takeoff');
-    // TODO: Setup the 8 Trimble Views
-    /*expect(component.views.length).toBe(8);
+    expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
+    expect(component.views.length).toBe(8);
     expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(8);
-    expect(component.views[0].name).toBe('Takeoff');
-    expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);*/
+    expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
+    expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
   });
 
-  it('gotEstimateData', () => {
-    // TODO: Complete setup
-    let ct: CostTypeDto[] = [];
-    let wt: WbsTypeDto[] = [];
-    let wi: WbsDto[] = [];
-    let es = new MEPEstimateDto();
+  it('gotEstimate', () => {
+    const ctSvc = TestBed.get(CosttypeService);
+    const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([]));
+    
+    const wtSrv = TestBed.get(WbsTypeService);
+    const spy2 = spyOn(wtSrv, 'get').and.returnValue(of([]));
+
+    const wiSvc = TestBed.get(WbsService);
+    const spy3 = spyOn(wiSvc, 'get').and.returnValue(of([]));
+
+    let estimate = new MEPEstimateDto();
+    estimate.id = '1';
+    estimate.name = 'test';
+    const esSvc = TestBed.get(EstimateService);
+    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+
     let ei: any = { };
     ei.auditList = new Array<TakeoffServiceEstimateItemDto>();
-    
-    component.gotEstimateData([ct, wt, wi, es, ei]);
+    const eiSvc = TestBed.get(EstimateItemService);
+    const spy5 = spyOn(eiSvc, 'getById').and.returnValue(of(ei));
+
+    component.gotEstimate('1');
+
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
+    expect(spy3).toHaveBeenCalled();
+    expect(spy4).toHaveBeenCalled();
+    expect(spy5).toHaveBeenCalled();
+
     expect(component.takeoffLoading).toBeFalsy();
-    // TODO: More
-    // component.selectedEstimateView = "Takeoff";
+    expect(component.estimate).toBeDefined();
+    expect(component.estimate.id).toBe('1');
+    expect(component.estimate.name).toBe('test');
   });
+
+  // View UTs
+  describe('changeView', () => {
+    it('no change', () => {
+      // Setup
+      let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
+      component.viewStatePreMep.setViewInfo(vi);
+      component.views = [vi, ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2')];
+  
+      component.changeView('2');
+      fixture.detectChanges();
+  
+      expect(component.viewStatePreMep.getViewInfo().id).toBe(component.views[1].id);
+      expect(component.selectedEstimateView).toBe(component.views[1].id);
+      
+      expect(component.viewSortInfo.length).toBe(0);
+      expect(component.chipItems.length).toBe(0);
+    });
+
+    it('onPromptSave', () => {
+      let helper = new TestHelper(fixture.debugElement);
+      expect(component.confirmModal).toBeDefined();
+      expect($('#bs-confirm').hasClass('show')).toBeFalsy();
+      
+      // Just check if modal can show and hide
+      component.onPromptSave('Labor');
+      fixture.detectChanges();
+  
+      expect($('#bs-confirm').hasClass('show')).toBeTruthy();
+      helper.cantHaveIds(['logic-bs-confirm']);
+    });
+  
+    it('confirmOk', () => {
+      // Setup
+      let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
+      component.viewStatePreMep.setViewInfo(vi);
+  
+      component.confirmSaveOk();
+      fixture.detectChanges();
+  
+      expect($('#view-modal').hasClass('show')).toBeTruthy();
+      expect(component.viewPopup.operation).toBe(ViewInfoKeys.SaveAs);
+    });
+
+    it('confirmCancel', () => {
+      // Add 1 UV
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
+      let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
+      component.views = [uv];
+      component.viewStatePreMep.setViewInfo(uv);
+      uv.changedByUser = true;
+
+      component.confirmSaveCancel();
+      expect(component.views[0].changedByUser).toBeFalsy();
+    });
+  });
+
+  describe('onViewMenu', () => {
+    it('common', () => {
+      expect(component.viewMenuResult).toBeUndefined();
+      expect(component.viewModalStyle).toBeDefined();
+      expect(component.viewModal).toBeDefined();
+      expect(component.viewPopup).toBeDefined();
+    });
+
+    it(ViewInfoKeys.SaveAs, () => {
+      expect($('#view-modal').hasClass('show')).toBeFalsy();
+
+      // Just check if modal can show and hide; w/o proper setup, view state has view named empty
+      component.onViewMenu(ViewInfoKeys.SaveAs);
+      expect($('#view-modal').hasClass('show')).toBeTruthy();
+
+      component.closeViewModal(undefined);
+      expect($('#view-modal').hasClass('show')).toBeFalsy();
+    });
+    it(ViewInfoKeys.Rename, () => {
+      component.onViewMenu(ViewInfoKeys.Rename);
+      expect($('#view-modal').hasClass('show')).toBeTruthy();
+    });
+    it(ViewInfoKeys.Default, () => {
+      expect(component.viewInfoLoader.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
+      component.viewStatePreMep.setViewInfo(ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2'));
+      component.onViewMenu(ViewInfoKeys.Default);
+      expect(component.viewInfoLoader.getDefaultViewId()).toBe('2');
+    });
+    it(ViewInfoKeys.Save, () => {
+      // Add 1 UV
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
+      let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
+      component.views = [uv];
+      component.viewStatePreMep.setViewInfo(uv);
+      uv.changedByUser = true;
+
+      component.onViewMenu(ViewInfoKeys.Save);
+      expect(component.views[0].changedByUser).toBeFalsy();
+    });
+
+    it(MoreKeys.Delete, () => {
+      component.onViewMenu(MoreKeys.Delete);
+      expect($('#view-modal').hasClass('show')).toBeTruthy();
+    });
+    it(MoreKeys.Duplicate, () => {
+      component.onViewMenu(MoreKeys.Duplicate);
+      expect($('#view-modal').hasClass('show')).toBeTruthy();
+    });
+  });
+
+  describe('closeViewModal', () => {
+    it(MoreKeys.Duplicate, () => {
+      let data = new ViewOperationData(MoreKeys.Duplicate);
+      data.view = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
+      data.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
+      spyOn(component.snackbarService.onShow, 'emit');
+
+      component.closeViewModal(data);
+      expect(component.viewMenuResult).toBeDefined();
+      expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
+    });
+
+    it(ViewInfoKeys.Rename, () => {
+      // Add 1 UV
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
+
+      let data = new ViewOperationData(ViewInfoKeys.Rename);
+      data.view = ViewInfo.create(ViewInfoType.User, 'User1', '1');
+      component.viewStatePreMep.setViewInfo(data.view);
+      spyOn(component.snackbarService.onShow, 'emit');
+
+      component.closeViewModal(data);
+      expect(component.viewMenuResult).toBeDefined();
+      expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
+    });
+
+    it(MoreKeys.Delete, () => {
+      let data = new ViewOperationData(MoreKeys.Delete);
+      data.view = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
+      component.views = [ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)];
+      spyOn(component.snackbarService.onShow, 'emit');
+
+      component.closeViewModal(data);
+      expect(component.viewMenuResult).toBeDefined();
+      expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
+      expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
+      expect(component.viewStatePreMep.getViewInfo().id).toBe(ViewInfoKeys.Takeoff);
+    });
+
+    it(ViewInfoKeys.SaveAs, () => {
+      // Add 1 UV
+      component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
+      component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
+      component.viewStatePreMep.setViewInfo(component.views[0]);
+
+      let data = new ViewOperationData(ViewInfoKeys.SaveAs);
+      data.view = component.views[0];
+      data.view.changedByUser = true;
+      data.clone = ViewInfo.create(ViewInfoType.User, 'User2', '2');
+
+      component.closeViewModal(data);
+      expect(component.selectedEstimateView).toBe('2');
+      expect(component.views[0].changedByUser).toBeFalsy();
+
+      // Save it again
+      data.view.changedByUser = true;
+      component.closeViewModal(data);
+      expect(component.views[0].changedByUser).toBeFalsy();
+    });
+  });
+
+  // TODO: Row ops if possible
 
   // it('should hide and unhide column to left', () => {
   //   console.log("Columns ", component.viewStatePreMep.viewStateColumns);

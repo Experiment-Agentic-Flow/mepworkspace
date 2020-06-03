@@ -202,7 +202,9 @@ export class GroupSortRowComponent implements OnInit {
     }
     else {
       let unassignedTestFieldName = selectedFieldData.dataType == DataType.Number ? undefined : selectedFieldData.fieldName;
-      let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), DataType.String, "{{" + selectedFieldData.fieldName + "}}", "Unassigned", unassignedTestFieldName);
+      let dataTypeMap = {};
+      dataTypeMap[selectedFieldData.fieldName] = selectedFieldData.dataType;
+      let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), DataType.String, "{{" + selectedFieldData.fieldName + "}}", "Unassigned", unassignedTestFieldName, dataTypeMap);
       this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, groupHeadDescriptionName, null, null, null);
     }
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;

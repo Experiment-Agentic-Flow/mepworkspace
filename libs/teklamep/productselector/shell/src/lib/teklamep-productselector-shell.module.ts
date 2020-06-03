@@ -18,17 +18,7 @@ import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
-import {
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxDataGridModule,
-  DxTagBoxModule,
-  DxTabPanelModule,
-  DxCheckBoxModule,
-  DxTemplateModule,
-  DxAutocompleteModule,
-  DxScrollViewModule
-} from 'devextreme-angular';
+import { TeklamepSharedDevextremeImportsModule } from '@hcworkspace/teklamep/shared/devextreme-imports';
 import { TeklamepProductselectorUtilModule } from '@hcworkspace/teklamep/productselector/util';
 import { StoreModule } from '@ngrx/store';
 import {
@@ -53,15 +43,7 @@ import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
     TeklamepSharedLoadingScreenModule,
     TeklamepSharedUserInfoModule,
     TranslocoModule,
-    DxSelectBoxModule,
-    DxTextBoxModule,
-    DxDataGridModule,
-    DxTagBoxModule,
-    DxTabPanelModule,
-    DxCheckBoxModule,
-    DxTemplateModule,
-    DxScrollViewModule,
-    DxAutocompleteModule,
+    TeklamepSharedDevextremeImportsModule,
     TeklamepSharedUtilsPipesMarkTextModule,
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('Products', reducerProducts),

@@ -1,4 +1,4 @@
-import { by, element, browser } from 'protractor/built';
+import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
@@ -78,21 +78,30 @@ export class CreateEstimatePage {
     await this.EventHandler.Click(this.CreateEstimateButton);
     await browser.sleep(1000);
   }
-  public async EnterValueInBidDateCombobox(bidDate): Promise<any> {
+  public async EnterValueInBidDateCombobox(bidDate, isClear?): Promise<any> {
     await this.EventHandler.Click(this.BidDateCombobox);
+    if (isClear) {
+      await this.EventHandler.ClearAndClick(this.BidDateCombobox);
+    }
     await this.EventHandler.SendKeys(bidDate);
     await browser.sleep(500);
   }
 
-  public async EnterValueInEstimateIdTextbox(estimateId): Promise<any> {
+  public async EnterValueInEstimateIdTextbox(estimateId, isClear?): Promise<any> {
     await this.EventHandler.Click(this.EstimateIdTextbox);
+    if (isClear) {
+      await this.EventHandler.ClearAndClick(this.EstimateIdTextbox);
+    }
     await this.EventHandler.SendKeys(estimateId);
     await browser.sleep(500);
   }
 
-  public async EnterValueInEstimateNameTextbox(estimateName): Promise<any> {
+  public async EnterValueInEstimateNameTextbox(estimateName, isClear?) {
     await browser.sleep(1000);
     await this.EventHandler.Click(this.EstimateNameTextbox);
+    if (isClear) {
+      await this.EventHandler.ClearAndClick(this.EstimateNameTextbox);
+    }
     await this.EventHandler.SendKeys(estimateName);
     await browser.sleep(500);
   }
@@ -107,6 +116,13 @@ export class CreateEstimatePage {
 
   public async GetEstimateNameLabel() {
     return await this.EventHandler.GetElementText(this.Labels.get(0));
+  }
+
+  public async GetEstimateNameText() {
+    // getText() does not work because the text is never in the DOM - have to get it from local storage
+    return await browser.executeScript(
+      "return JSON.parse(window.localStorage.getItem('estimates')).estimateList[0].name;"
+    );
   }
 
   public async GetLaborUnitsLabel() {
@@ -138,40 +154,9 @@ export class CreateEstimatePage {
 
   public async SelectMeasurementUnitsRadioButton(measurementUnits): Promise<any> {
     await this.EventHandler.SelectValueFromElement(this.MeasurementUnitsRadioButtons, measurementUnits);
-    // await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.MeasurementUnitsRadioButtons);
-
-    // let index = 0;
-    // let count = await this.MeasurementUnitsRadioButtons.count();
-    // for (let i = 0; i < count; i++) {
-    //   index = await this.MeasurementUnitsRadioButtons.get(i)
-    //     .getText()
-    //     .then(function(test) {
-    //       if (test == measurementUnits) {
-    //         index = i;
-    //       }
-    //       return index;
-    //     });
-    // }
-    // this.MeasurementUnitsRadioButtons.get(index).click();
-    // await browser.sleep(500);
   }
 
   public async SelectValueFromLaborUnitsCombobox(laborUnits): Promise<any> {
-    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.LaborUnitsCombobox);
-
-    let index = 0;
-    let count = await this.LaborUnitsCombobox.count();
-    for (let i = 0; i < count; i++) {
-      index = await this.LaborUnitsCombobox.get(i)
-        .getText()
-        .then(function(test) {
-          if (test == laborUnits) {
-            index = i;
-          }
-          return index;
-        });
-    }
-    await this.LaborUnitsCombobox.get(index).click();
-    await browser.sleep(500);
+    await this.EventHandler.SelectValueFromElement(this.LaborUnitsCombobox, laborUnits);
   }
 } // end CreateEstimatePage

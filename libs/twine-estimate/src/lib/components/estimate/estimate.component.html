@@ -33,7 +33,7 @@
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()"
+      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="removeEmptyRow();onOpenSidePanel();"
         (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
         <div id="add-sort-button" class="row align-items-center">
           <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
@@ -187,7 +187,8 @@
           title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [focusOutHide]="true" [isFocusedClosedButton]="false">
           <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoArray]="viewSortInfo"
-            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete">
+            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete"
+            [removeEmptyRow]="removeEmptyField">
           </hcworkspace-group-sort-panel>
         </side-panel>
       </div>
@@ -209,10 +210,11 @@
       <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
       </hcworkspace-insert-column>
     </hcworkspace-bs-component-modal>
-    <hcworkspace-bs-component-modal #viewModal [style]="viewModalStyle">
-      <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>
-    </hcworkspace-bs-component-modal>
   </div>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmSaveOk()" (cancelClicked)="confirmSaveCancel()"></bs-confirm-modal>
+<!-- Can't be inside 2nd div or UT will have null ref -->
+<hcworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">
+  <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>
+</hcworkspace-bs-component-modal>
