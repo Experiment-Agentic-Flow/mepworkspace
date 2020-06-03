@@ -5,7 +5,7 @@
   color: #07599b;
 }
 .focus-button:hover {
-  color: #6c9ec7;
+  color: #07599b;
 }
 
 .sort-row {
@@ -32,10 +32,20 @@
 .sort-selected{
   color:#07599b;
   pointer-events: none;
+  cursor: pointer;
 }
-
 .disabled {
   color: lightgray;
   cursor: not-allowed;
   pointer-events: none;
+}
+
+.focus-icon {
+  color: #6a6976;
+}
+.focus-icon:focus {
+  color: #6c9ec7;
+}
+.focus-icon:hover {
+  color: #6c9ec7;
 }
