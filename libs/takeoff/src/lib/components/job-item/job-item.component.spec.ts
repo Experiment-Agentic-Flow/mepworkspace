@@ -7,6 +7,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NewJobItemViewModel } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
 
 
 describe('JobItemComponent', () => {
@@ -21,6 +22,10 @@ describe('JobItemComponent', () => {
     loadedFlatSystems$: of([])
   };
 
+  let takeoffStateServiceStub = <any> {
+    isCHLicense$: of()
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule],
@@ -28,7 +33,9 @@ describe('JobItemComponent', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: PersistConfigService, useValue: {} },
-        { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },]
+        { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
+        { provide: StateService, useFactory: () => takeoffStateServiceStub }
+      ]
     })
     .compileComponents();
   }));
@@ -45,12 +52,12 @@ describe('JobItemComponent', () => {
 
   it('should enable size 2 on size 1 changed', () => {
     component.sizeOneChanged();
-    expect(component.disableSizeTwoCb.disabled).toBe(false);
+    expect(component.sizeTwoCb.disabled).toBe(false);
   });
 
   it('should enable size 3 on size 2 changed', () => {
     component.sizeTwoChanged();
-    expect(component.disableSizeThreeCb.disabled).toBe(false);
+    expect(component.sizeThreeCb.disabled).toBe(false);
   });
 
   it('should emit cancel on cancel', () => {
@@ -73,7 +80,19 @@ describe('JobItemComponent', () => {
     component.onFormSubmit();
 
     expect(spy).toHaveBeenCalled();
-  })
+  });
 
+  it('should set the visible attributes to false for sizes when is CH license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(true);
+
+    fixture = TestBed.createComponent(JobItemComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.sizeOneCb.visible).toBe(false);
+    expect(component.sizeTwoCb.visible).toBe(false);
+    expect(component.sizeThreeCb.visible).toBe(false);
+  });
 
 });

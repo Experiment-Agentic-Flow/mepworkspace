@@ -1,4 +1,4 @@
-import { ViewInfo, ViewSortInfo, ViewConditionInfo } from "./ViewInfo";
+import { ViewInfo, ViewSortInfo, ViewConditionInfo, ViewInfoType, ViewInfoKeys, ViewColumnInfo } from "./ViewInfo";
 import { DataType } from '../field/DataType';
 
 describe('ViewInfo', () => {
@@ -84,5 +84,19 @@ describe('ViewInfo', () => {
         match = ViewInfo.conditionsMatch([vc1], [vc2]);
 
         expect(match).toBeFalsy();
+    });
+
+    it('deepClone', () => {
+        const src = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
+        src.columns = [new ViewColumnInfo('code', 'Code', DataType.String)];
+
+        const clone = ViewInfo.deepClone(src);
+
+        expect(clone).toBeDefined();
+        expect(clone instanceof ViewInfo).toBeTruthy();
+        expect(clone.name).toBe(src.name);
+        expect(clone.columns.length).toBe(src.columns.length);
+        expect(clone.columns[0] === src.columns[0]).toBeFalsy();
+        expect(clone.columns[0].fieldName).toBe(src.columns[0].fieldName);
     });
 });
