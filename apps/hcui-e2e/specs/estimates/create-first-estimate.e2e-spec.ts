@@ -15,9 +15,11 @@ import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
 describe('Create First Estimate', () => {
+  let _createEstimatePage = new CreateEstimatePage();
   let _dateHandler = new DateHandler();
   let _estimate = new Estimate();
   let _estimatesHelper = new EstimatesHelper();
+  let _estimatesPage = new EstimatesPage();
   let _estimateValidation = new EstimateValidation();
   let _firstEstimateHelper = new FirstEstimatesHelper();
   let _navigationHelper = new NavigationHelper();
@@ -376,16 +378,22 @@ describe('Create First Estimate', () => {
         await _estimatesHelper.DeleteEstimate(estimate.EstimateName);
       }
     });
+
+    it('US customary units persisted on Cancel', async () => {
+      await _estimatesPage.ClickCreateYourFirstEstimateButton();
+      await _createEstimatePage.ClickCancelButton();
+      await browser.sleep(500);
+      await _estimatesPage.ClickCreateYourFirstEstimateButton();
+      expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
+    });
   });
 
   describe('Cancel button', () => {
     it('Cancel', async () => {
-      let createEstimatePage = new CreateEstimatePage();
-
-      await new EstimatesPage().ClickCreateYourFirstEstimateButton();
-      await createEstimatePage.ClickCancelButton();
+      await _estimatesPage.ClickCreateYourFirstEstimateButton();
+      await _createEstimatePage.ClickCancelButton();
       await browser.sleep(500);
-      expect(await new EventHandler().IsElementEnabled(createEstimatePage.InvisibleElement)).toBe(true);
+      expect(await new EventHandler().IsElementEnabled(_createEstimatePage.InvisibleElement)).toBe(true);
     });
   });
 });

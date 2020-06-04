@@ -16,41 +16,37 @@ export class EstimatesPage {
   FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
   ElipsisIcon = element.all(by.id('dropdownMenuLink'));
   DeleteButton = element.all(by.id('deleteEstimateKebabMenu'));
-
-  // AreYouSureDeleteButton = element(by.css('[aria-label="Cancel"]'));
-  // DeleteEstimatePopUp = browser.element(by.css('.dx-popup-normal'));
-  // AreYouSureDeleteButton = this.DeleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
   AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
     .element(by.css('.dx-popup-bottom'))
     .element(by.css('.modal-delete-button'));
+  EditButton = element(by.css('[data-test="estimate-edit"]'));
 
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
-  EditButton = element(by.css('[data-test="estimate-edit"]'));
   AcceptEULAButton = element(by.css('[aria-label="Accept"]'));
 
-  public async ClickCreateEstimateButton(): Promise<any> {
+  public async ClickCreateEstimateButton() {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.CreateEstimateButton);
     await this.CreateEstimateButton.click();
   }
 
-  public async ClickCreateYourFirstEstimateButton(): Promise<any> {
+  public async ClickCreateYourFirstEstimateButton() {
     await this.EventHandler.Click(this.CreateYourFirstEstimateButton);
   }
 
-  public async EnterValueInFilterEstimatesTextbox(value): Promise<any> {
+  public async EnterValueInFilterEstimatesTextbox(value) {
     await this.EventHandler.Click(this.FilterEstimatesTextbox);
     await this.EventHandler.SendKeys(value);
   }
 
-  public async ClickElipsisIcon(): Promise<any> {
+  public async ClickElipsisIcon() {
     await this.EventHandler.Click(this.ElipsisIcon, 0);
   }
 
-  public async ClickDeleteButton(): Promise<any> {
+  public async ClickDeleteButton() {
     await this.EventHandler.Click(this.DeleteButton, 0);
   }
 
-  public async ClickAreYouSureDeleteButton(): Promise<any> {
+  public async ClickAreYouSureDeleteButton() {
     await browser.sleep(1000);
     await this.EventHandler.MouseMove(this.AreYouSureDeleteButton);
     await browser.sleep(1000);
@@ -69,7 +65,7 @@ export class EstimatesPage {
     );
   }
 
-  public async ReturnCountOfAllDrawingNames(): Promise<any> {
+  public async ReturnCountOfAllDrawingNames() {
     await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(this.AllDrawingNames);
     return await this.AllDrawingNames.count();
   }
@@ -78,13 +74,13 @@ export class EstimatesPage {
     await this.EventHandler.Click(this.EditButton);
   }
 
-  public async ClickAcceptEULA(timeout = 8000): Promise<any> {
+  public async ClickAcceptEULA(timeout = 8000) {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.AcceptEULAButton);
     await this.AcceptEULAButton.click();
     await browser.sleep(timeout);
   }
 
-  public async ReturnAllDrawingNames(): Promise<any> {
+  public async ReturnAllDrawingNames() {
     return await this.AllDrawingNames;
   }
 } // end AllEstimatesPage
