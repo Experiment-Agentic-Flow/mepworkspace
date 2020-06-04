@@ -12,7 +12,7 @@ import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/cl
 import { CloseoutGeneralExpensesPage } from "../../../src/libs/closeout/pages/closeout-general-expenses.page";
 import { CloseoutSubcontractorsPage } from "../../../src/libs/closeout/pages/closeout-subcontractors.page";
 import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
-import { browser } from 'protractor';
+import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
@@ -34,15 +34,22 @@ describe('Verify Swiss Login', () => {
   });
 
   it('Test001 Ensure Schedule Items is not displayed', async () => {
-    expect(await drawingsPage.selectScheduledItemsButton.isDisplayed()).toBe(false);
+    expect(await drawingsPage.selectScheduledItemsButton.isPresent()).toBe(false);
   });
 
-  it('Test002 Ensure default US Systems displayed in Systems screen (for time being)', async () => {
+  it('Test002 Ensure default US Systems are not displayed in Systems screen (for time being)', async () => {
     await drawingsPage.clickSelectSystemButton();
     expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);
   });
 
-  it('Test003 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
+  it('Test004 Ensure default UK specific Systems are displayed in Systems screen (for time being)', async () => {
+    await systemsPage.clickAddSystemButton();
+    await systemsPage.clickSelectSystemDropdown();
+    expect(await systemsPage.getAllSystems()).toEqual(ukSystemsData.systems);
+    await systemsPage.clickCancelSystemButton();
+  });
+
+  it('Test005 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickDirectLaborStartButton();
     expect(await closeoutDirectLabourPage.isCostColumnTitleDisplayed()).toBe(true);
@@ -55,7 +62,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(1);
   }); 
 
-  it('Test004 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
+  it('Test006 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
     await closeoutDirectLabourPage.clickRateTableDropdown();
     await closeoutDirectLabourPage.clickCalculatedCrewRateDropdown();
     expect(await closeoutDirectLabourPage.isDescriptionColumnTitleDisplayed()).toBe(true);
