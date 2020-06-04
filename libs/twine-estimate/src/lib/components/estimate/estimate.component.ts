@@ -466,7 +466,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (!dto.groupId) {
         dto.groupId = this.estimate.id;
       }
-      this.estimateItemsService.add(dto);
+      this.estimateItemsService.add(dto).subscribe(result => {
+        if (result)
+          console.log("Add Item Result: " + JSON.stringify(result));
+      },
+        error => {
+          if (error)
+            console.log("Add Item error: " + JSON.stringify(error));
+        });;
     });
 
   }
@@ -692,16 +699,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
     switch (event.code) {
       case "Delete":
         event.preventDefault();
-        this.clipboardDelete();            
+        this.clipboardDelete();
         break;
-      
+
       case "KeyC":
         if (event.ctrlKey) {
           event.preventDefault();
           this.clipboardCopy();
         }
         break;
-      
+
       case "KeyV":
         if (event.ctrlKey) {
           event.preventDefault();
@@ -715,7 +722,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
             this.flexGrid.finishEditing(false);
         }
         break;
-      
+
       case "Enter":
         if (!this.flexGrid.activeEditor &&
           this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
@@ -819,7 +826,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Delete rows
   onKeyUpDelete(event: KeyboardEvent) {
-    // toolbar button     
+    // toolbar button
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
         //this.deleteRows();
         this.clipboardDelete();
@@ -1077,7 +1084,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // For TV Save As
         this.restoreView(this.viewStatePreMep.getViewInfo());
         this.doneDeactivating();
-      } 
+      }
       else if (this.viewToChange) {
         this.doChangeView();
         this.viewToChange = undefined;
