@@ -78,7 +78,7 @@ describe('Summary Services', () => {
 
       subject.getSummaryWithDrawings(drawings, estimate).subscribe();
 
-      const req = httpTestingController.expectOne(config.summaryV2_URI + '/getsummary');
+      const req = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
       expect(req.request.method).toEqual('POST');
     });
 
@@ -104,7 +104,7 @@ describe('Summary Services', () => {
 
       const resultToReturn = <any>{ id: 'summary-item-id' };
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + '/getsummary');
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
       expect(testRequest.request.method).toEqual('POST');
       testRequest.flush(resultToReturn);
       expect(data).toEqual(resultToReturn);
