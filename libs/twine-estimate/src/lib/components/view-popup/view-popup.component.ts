@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Key } from '@grapecity/wijmo';
+import { Guid } from 'guid-typescript';
 import { TextInputLogic, TextInputValidator, MoreKeys, DropdownItem } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 
@@ -8,7 +9,6 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../esti
   selector: 'view-popup',
   templateUrl: './view-popup.component.html',
   styleUrls: [
-    './view-popup.component.css',
     '../../../../../twine-libraries/src/lib/common/modals/bs-modal.css'
   ]
 })
@@ -128,7 +128,7 @@ export class ViewPopupComponent {
         break;
       case MoreKeys.Duplicate:
         // TODO: For other types
-        vpd.clone = ViewInfo.clone(this.view, {name: this.name.value, type: ViewInfoType.User});
+        vpd.clone = ViewPopupComponent.cloneViewAndCopyValues(this.view, {name: this.name.value, type: ViewInfoType.User});
         // Add it to the list
         this.views.push(vpd.clone);
         break;
@@ -144,12 +144,12 @@ export class ViewPopupComponent {
 
         if (!this.yesReplace) {
           // Clone and add
-          vpd.clone = ViewInfo.clone(this.view, {name: this.name.value, type: ViewInfoType.User});
+          vpd.clone = ViewPopupComponent.cloneViewAndCopyValues(this.view, {name: this.name.value, type: ViewInfoType.User});
           this.views.push(vpd.clone);
         } else {
           // Find and copy
           let index = ViewInfo.findIndex(this.views, uv => uv.id === this.replacingId);
-          this.views[index] = vpd.clone = ViewInfo.copy(this.view, this.views[index]);
+          this.views[index] = vpd.clone = ViewPopupComponent.copyView(this.view, this.views[index]);
           this.views[index].name = vpd.clone.name = this.name.value;
         }
 
@@ -223,5 +223,33 @@ export class ViewPopupComponent {
 
   get replacing() {
     return this.name.errorCode === "viewReplacePrompt";
+  }
+
+  static copyView(source: ViewInfo, target: ViewInfo): ViewInfo {
+    // Back up
+    const oldName = target.name;
+    const oldId = target.id;
+    const oldType = target.type;
+
+    target = ViewInfo.deepClone(source);
+
+    // Restore
+    target.name = oldName;
+    target.id = oldId;
+    target.type = oldType;
+
+    return target;
+  }
+
+  static cloneViewAndCopyValues(view: ViewInfo, values: object): ViewInfo {
+    let clone = ViewInfo.deepClone(view);
+    clone.id = Guid.create().toString();
+    // Apply values
+    Object.keys(values).forEach(key => {
+        if (clone.hasOwnProperty(key)) {
+            clone[key] = values[key];
+        }
+    });
+    return clone;
   }
 }
