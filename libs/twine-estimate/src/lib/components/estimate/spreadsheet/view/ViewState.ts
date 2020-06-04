@@ -262,6 +262,9 @@ export class ViewState {
         this._viewRecManager = value;
         this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
         this._viewTable.orderFieldName = this._viewRecManager.orderFieldName;      
+        this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
+        this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
+        this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
     }
 
     get viewRecManager(): ViewRecManager {

@@ -19,4 +19,5 @@ export class WbsTypeDto {
     wbses: WbsDto[];
     created: Date;
     createdBy: string;
+    isDefault: boolean;
 }

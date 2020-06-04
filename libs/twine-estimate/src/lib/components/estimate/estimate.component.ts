@@ -467,7 +467,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (!dto.groupId) {
         dto.groupId = this.estimate.id;
       }
-      this.estimateItemsService.add(dto);
+      this.estimateItemsService.add(dto).subscribe(result => {
+        if (result)
+          console.log("Add Item Result: " + JSON.stringify(result));
+      },
+        error => {
+          if (error)
+            console.log("Add Item error: " + JSON.stringify(error));
+        });;
     });
 
   }
@@ -693,16 +700,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
     switch (event.code) {
       case "Delete":
         event.preventDefault();
-        this.clipboardDelete();            
+        this.clipboardDelete();
         break;
-      
+
       case "KeyC":
         if (event.ctrlKey) {
           event.preventDefault();
           this.clipboardCopy();
         }
         break;
-      
+
       case "KeyV":
         if (event.ctrlKey) {
           event.preventDefault();
@@ -716,7 +723,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
             this.flexGrid.finishEditing(false);
         }
         break;
-      
+
       case "Enter":
         if (!this.flexGrid.activeEditor &&
           this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
@@ -820,7 +827,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Delete rows
   onKeyUpDelete(event: KeyboardEvent) {
-    // toolbar button     
+    // toolbar button
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
         //this.deleteRows();
         this.clipboardDelete();
@@ -991,19 +998,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
       if (view) {
         this.viewStatePreMep.setViewInfo(view);
-
-        if (view.type == ViewInfoType.User) {
-          //On View changes, the Sort/Group applied should be removed
-          this.viewSortInfo = [];
-          this.chipItems = [];
-          //assign the saved sort/group details
-          this.viewSortInfo = this.viewStatePreMep.sorts;
-        }
-        else {
-          //On View changes, the Sort/Group applied should be removed. Have added these case because by default the array contains two sorts for twine views
-          this.viewSortInfo = [];
-          this.chipItems = [];
-        }
+        //On View changes, the Sort/Group applied should be removed
+        this.viewSortInfo = [];
+        this.chipItems = [];
+        //assign the saved sort/group details for the selected view
+        this.viewSortInfo = this.viewStatePreMep.sorts;
       }
 
       this.menuItems = this.getMenuItems();
@@ -1086,7 +1085,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         // For TV Save As
         this.restoreView(this.viewStatePreMep.getViewInfo());
         this.doneDeactivating();
-      } 
+      }
       else if (this.viewToChange) {
         this.doChangeView();
         this.viewToChange = undefined;

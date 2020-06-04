@@ -10,14 +10,20 @@
       <dxi-item dataField="itemName" [label]="{text: t('itemName')}" colSpan="5">
         <dxi-validation-rule type="required" message="{{t('itemNameRequired')}}"></dxi-validation-rule>
       </dxi-item>
-      <dxi-item dataField="sizeOne" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: t('sizeOne')}"
+    </div>
+
+    <dxi-item dataField="sizeOne" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeOne' | transloco}" #sizeOneDDL
         [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }"></dxi-item>
+    <div *ngIf="!(isCHLicense)">
       <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
     </div>
 
     <dxi-item dataField="sizeTwo" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeTwo' | transloco}" #sizeTwoDDL
       [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged  }"></dxi-item>
-    <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
+    <div *ngIf="!(isCHLicense)">
+      <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
+    </div>
+
     <dxi-item dataField="sizeThree" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeThree' | transloco}" #sizeThreeDDL
       [editorOptions]="{ items: sizeLov, placeholder: '', width:'90'}"></dxi-item>
 
