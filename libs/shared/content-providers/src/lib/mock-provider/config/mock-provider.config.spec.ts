@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MockProviderAdapter } from './mock-provider.adapter';
+import { MockProviderAdapter } from '../adapters/mock-provider.adapter';
 import { MockProviderConfig } from './mock-provider.config';
 
 describe('MockProviderConfig', () => {
