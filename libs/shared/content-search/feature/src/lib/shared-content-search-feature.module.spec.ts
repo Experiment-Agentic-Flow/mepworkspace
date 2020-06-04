@@ -4,7 +4,7 @@ import { SharedContentSearchFeatureModule } from './shared-content-search-featur
 describe('ShareContentSearchFeatureModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentSearchFeatureModule]
+      imports: [SharedContentSearchFeatureModule],
     }).compileComponents();
   }));
 
