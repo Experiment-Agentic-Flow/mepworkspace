@@ -1,9 +1,13 @@
 import { by, element, protractor } from 'protractor/built';
-import { EventHandler } from '../../common/event-handler';
-
-export var _eventHandler: EventHandler = new EventHandler();
+import { EventHandler } from '../../common/handlers/event-handler';
 
 export class ModalPage {
+  constructor() {
+    this.EventHandler = new EventHandler();
+  }
+
+  EventHandler: EventHandler;
+
   CancelButton = element(by.id('modalCancel'));
   DuplicateNameError = element(by.css('[class="text-danger"]'));
   Modal = element(by.id('modalContainer'));
@@ -17,52 +21,52 @@ export class ModalPage {
   }
 
   public async ClickCancelButton() {
-    await _eventHandler.Click(this.CancelButton);
+    await this.EventHandler.Click(this.CancelButton);
   }
 
   public async ClickSubmitButton() {
-    await _eventHandler.Click(this.SubmitButton);
+    await this.EventHandler.Click(this.SubmitButton);
   }
 
   public async EnterValueInTextbox(name, isClear?: boolean, isPrepend?: boolean) {
-    await _eventHandler.Click(this.Textbox);
+    await this.EventHandler.Click(this.Textbox);
     if (isClear) {
-      await _eventHandler.ClearAndClick(this.Textbox);
+      await this.EventHandler.ClearAndClick(this.Textbox);
     }
-    isPrepend ? await _eventHandler.SendKeysPrepend(name) : await _eventHandler.SendKeys(name);
+    isPrepend ? await this.EventHandler.SendKeysPrepend(name) : await this.EventHandler.SendKeys(name);
   }
 
   public async EnterValueInTextboxAndRemoveFocus(name) {
     await this.EnterValueInTextbox(name);
-    await _eventHandler.SendKeys(protractor.Key.TAB);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
 
   public async GetCancelButtonText() {
-    return await _eventHandler.GetElementText(this.CancelButton);
+    return await this.EventHandler.GetElementText(this.CancelButton);
   }
 
   public async GetDuplicateNameErrorText() {
-    return _eventHandler.GetElementText(this.DuplicateNameError);
+    return this.EventHandler.GetElementText(this.DuplicateNameError);
   }
 
   public async GetSubmitButtonText() {
-    return await _eventHandler.GetElementText(this.SubmitButton);
+    return await this.EventHandler.GetElementText(this.SubmitButton);
   }
 
   public async GetSubTitleText() {
-    return await _eventHandler.GetElementText(this.SubTitle);
+    return await this.EventHandler.GetElementText(this.SubTitle);
   }
 
   public async GetTextboxLength() {
-    return _eventHandler.GetElementMaxLength(this.Textbox);
+    return this.EventHandler.GetElementMaxLength(this.Textbox);
   }
 
   public async GetTextboxPlaceholder() {
-    return _eventHandler.GetElementPlaceholder(this.Textbox);
+    return this.EventHandler.GetElementPlaceholder(this.Textbox);
   }
 
   public async GetTitleText() {
-    return _eventHandler.GetElementText(this.Title);
+    return this.EventHandler.GetElementText(this.Title);
   }
 
   public async IsDuplicateNameErrorDisplayed() {
@@ -77,11 +81,11 @@ export class ModalPage {
   }
 
   public async IsCancelButtonEnabled() {
-    return await _eventHandler.IsElementEnabled(this.CancelButton);
+    return await this.EventHandler.IsElementEnabled(this.CancelButton);
   }
 
   public async IsSubmitButtonEnabled() {
-    return await _eventHandler.IsElementEnabled(this.SubmitButton);
+    return await this.EventHandler.IsElementEnabled(this.SubmitButton);
   }
 
   public async IsNewFolderModalDisplayed() {
