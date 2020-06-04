@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { LogsComponent } from './logs.component';
 import { DxListModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
@@ -13,15 +12,13 @@ describe('LogsComponent', () => {
   let fixture: ComponentFixture<LogsComponent>;
   let storeStub: Store<LogsPartialState>;
 
-
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
 
-    
   const logsFacade: LogsFacade = <any> {
     get allLogs$() {return;},
     loadUserLogs() {}
-  }
+  };
 
     TestBed.configureTestingModule({
       imports: [DxListModule,
@@ -46,5 +43,11 @@ describe('LogsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should show log when showLogs() is called', () =>{
+    component.popupVisible = false;
+    component.showLogs();
+    expect(component.popupVisible).toBe(true);
   });
 });

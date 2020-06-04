@@ -1,4 +1,5 @@
 import { TestBed, async } from '@angular/core/testing';
+import { Log } from '@hcworkspace/logger';
 
 import { Observable, of } from 'rxjs';
 
@@ -11,7 +12,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { LogsEffects } from './logs.effects';
-import { LoadLogs, LogsLoaded } from './logs.actions';
+import { AddLog, LoadLogs, LogAdded, LogsLoaded } from './logs.actions';
 import { LoggerService } from '../services/logger.service';
 import { LoggerConfigService } from '../services/logger-config.service';
 
@@ -20,8 +21,9 @@ describe('LogsEffects', () => {
   let effects: LogsEffects;
 
   let mockLoggerService = {
-    getLogs() {return of([])}
-  }
+    getLogs() {return of([])},
+    saveLog() { return of({})}
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,4 +43,21 @@ describe('LogsEffects', () => {
       expect(effects.loadLogs$).toBeObservable(hot('-a-|', { a: new LogsLoaded([]) }));
     });
   });
+
+  describe('saveLog$', () => {
+    it('should work', () => {
+      actions = hot('-a-|', { a: new AddLog('logType', 'message') });
+
+      const expectedData: Log = {
+        id: 'logType'+Date.now(),
+        type: 'logType',
+        message: 'logType' + ': ' + 'message',
+        occured: new Date()
+      };
+      const mockLoggerService = TestBed.get(LoggerService);
+      const saveLogSpy = spyOn(mockLoggerService, 'saveLog').and.returnValue(of(expectedData));
+
+      expect(effects.saveLog$).toBeObservable(hot('-a-|', { a: new LogAdded(expectedData) }));
+    })
+  })
 });
