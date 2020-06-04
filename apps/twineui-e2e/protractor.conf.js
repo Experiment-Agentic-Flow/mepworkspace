@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'poovinraj_rajan+auto@trimble.com',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
        //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -195,7 +195,7 @@ exports.config = {
         // './src/**/specs/costTypeTab/spec13-subcontractor-cost-text-input-fields-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec14-others-cost-text-input-fields-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec15-grand-unit-cost-calculation-without-cost-centers-test.e2e-spec.ts',
-        './src/**/specs/costTypeTab/spec16-grand-unit-cost-calculation-at-cost-center-level-test.e2e-spec.ts',
+        // './src/**/specs/costTypeTab/spec16-grand-unit-cost-calculation-at-cost-center-level-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec17-removing-cost-center-which-is-turned-on-and-its-impact-test.e2e-spec.ts',
         // './src/**/specs/costTypeTab/spec18-removing-cost-center-which-is-turned-off-and-its-impact-test.e2e-spec.ts'
 
@@ -259,7 +259,14 @@ exports.config = {
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
 
-        './src/**/specs/manageGroupSort/spec1-manage-group-sort-button-test.e2e-spec.ts',
+        /***************************** Insert Column *****************************/
+
+        // './src/**/specs/insertColumn/spec1-accessing-insert-column-options-test.e2e-spec.ts',
+        './src/**/specs/insertColumn/spec2-default-state-of-insert-column-modal-test.e2e-spec.ts',
+
+        /***************************** Manage Group/sort *****************************/
+
+        // './src/**/specs/manageGroupSort/spec1-manage-group-sort-button-test.e2e-spec.ts',
 
         /***************************** Views *****************************/
 

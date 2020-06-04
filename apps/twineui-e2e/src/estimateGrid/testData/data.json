@@ -67,10 +67,10 @@
     ],
     "allDetailsView": [
       "UniFormat: UniFormat 3 Code",
-      "Item Code",
-      "Item Description",
+      "Code",
+      "Description",
       "Takeoff Quantity",
-      "Unit",
+      "Takeoff Unit",
       "Labor Productivity",
       "Labor Unit Cost",
       "Labor Hours",
@@ -78,7 +78,6 @@
       "Labor Total",
       "Material Unit Cost",
       "Material Waste",
-      "Material Unit",
       "Material Conversion",
       "Material Quantity",
       "Material Price",
@@ -94,14 +93,14 @@
       "Equipment Total",
       "Other Unit Cost",
       "Other Total",
-      "Total Unit Cost",
+      "Grand Unit Cost",
       "Grand Total"
     ],
     "laborView": [ 
       "UniFormat: UniFormat 3 Code",
-      "Item Description",
+      "Description",
       "Takeoff Quantity",
-      "Unit",
+      "Takeoff Unit",
       "Labor Productivity",
       "Labor Hours",
       "Labor Rate",
@@ -110,9 +109,9 @@
     ],
     "materialsView": [ 
       "UniFormat: UniFormat 3 Code",
-      "Item Description",
+      "Description",
       "Takeoff Quantity",
-      "Unit",
+      "Takeoff Unit",
       "Material Unit Cost",
       "Material Waste",
       "Material Unit",
@@ -123,9 +122,9 @@
     ],
     "equipmentView": [ 
       "UniFormat: UniFormat 3 Code",
-      "Item Description",
+      "Description",
       "Takeoff Quantity",
-      "Unit",
+      "Takeoff Unit",
       "Equipment Productivity",
       "Equipment Hours",
       "Equipment Rate",
@@ -134,9 +133,9 @@
     ],
     "subcontractorView": [ 
       "UniFormat: UniFormat 3 Code",
-      "Item Description",
+      "Description",
       "Takeoff Quantity",
-      "Unit",
+      "Takeoff Unit",
       "Subcontractor Productivity",
       "Subcontractor Hours",
       "Subcontractor Unit Cost",
@@ -145,34 +144,34 @@
     "incompleteTakeoff": [ 
       "UniFormat: UniFormat 3 Code",
       "Code",
-      "Item Description",
+      "Description",
       "Takeoff Quantity",
-      "Unit",
+      "Takeoff Unit",
       "Labor Total",
       "Material Total",
       "Subcontractor Total",
       "Equipment Total",
       "Other Total",
-      "Total Unit Cost",
+      "Grand Unit Cost",
       "Grand Total"
     ],
     "unitPrices": [ 
       "UniFormat: UniFormat 3 Code",
-      "Item Code",
-      "Item Description",
+      "Code",
+      "Description",
       "Takeoff Quantity",
-      "Unit",
+      "Takeoff Unit",
       "Labor Unit Cost",
       "Material Unit Cost",
       "Subcontractor Unit Cost",
       "Equipment Unit Cost",
       "Other Unit Cost",
-      "Total Unit Cost",
+      "Grand Unit Cost",
       "Grand Total" 
     ]
   },
   "contextMenu": {
-    "takeoffView": [
+    "whenMoreThan1Column": [
       "Insert Column Left",
       "Insert Column Right",
       "Hide Column",
@@ -186,6 +185,9 @@
       "Sort Column A-Z",
       "Sort Column Z-A"
     ]
+  },
+  "insertColumnModal": {
+    "wbsFieldsHeaderText": "Work Breakdown Structures"
   },
   "groupSort": {
     "manageGroupSortText": "Manage Group/Sort",
