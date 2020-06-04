@@ -769,7 +769,6 @@ export class ViewState {
                 rows.forEach(row => {
                     if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
                     const viewRec = row.dataItem as ViewRec;
-                    console.log("deleteSelection", viewRec.id)
                     this.deleteItemsByIds([viewRec.id])
                     this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
                     }
