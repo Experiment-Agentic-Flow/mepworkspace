@@ -108,10 +108,11 @@ export class Transition {
         estimate.repairEstimateItemsOrder(estimateItems);
       
         // add the items to the estimate view model
-        if (alreadyWiredUp)
+        if (alreadyWiredUp) { 
             estimateItems.forEach(ei => estimate.estimateItems.add(ei));
-        else
+        } else {
             EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+        }
         
         this.viewStatePreMep.gridDataHasChanged();
 
@@ -131,8 +132,9 @@ export class Transition {
                 }
             }
         
-            if (rowIndex >= 0 && colIndex >= 0)
+            if (rowIndex >= 0 && colIndex >= 0) {
                 this.viewStatePreMep.setSelection(rowIndex, colIndex);
+            }
         });
     }
 
