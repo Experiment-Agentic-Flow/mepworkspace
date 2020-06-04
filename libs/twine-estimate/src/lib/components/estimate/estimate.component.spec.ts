@@ -284,20 +284,26 @@ describe('EstimateComponent', () => {
   // Grid has some columns
   it('should hide and unhide column to left', () => {
     expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
+    // Use cmd executer to increase coverage
     expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
 
     component.commandExecuter.executeHideColumn(2);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
     expect(component.viewHasBeenEdited).toBeTruthy();
 
+    expect(component.commandExecuter.queryUnhideColumnLeft(undefined, 3)).toBeTruthy();
     component.unhideColumnLeft(3);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
+
+    component.commandExecuter.executeHideColumn(2);
+    expect(component.commandExecuter.executeUnhideColumnLeft(3)).toBeTruthy();
   });
 
   it('should hide and unhide column to right', () => {
     component.viewStatePreMep.viewStateColumns.hideColumn(2);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
 
+    expect(component.commandExecuter.queryUnhideColumnRight(undefined, 1)).toBeTruthy();
     component.commandExecuter.executeUnhideColumnRight(1);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
   });
