@@ -201,6 +201,7 @@ export class ItemService {
     return this.licenseFacade.isEUContent$.pipe(
       take(1),
       switchMap( isEUContent => {
+        //For now, there is no distinction between UK and CH systems
         const discriminator = isEUContent ? Discriminator.UK : Discriminator.US;
         return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/'+ discriminator).pipe(
           catchError(this.handleError('get estimate system setup, context is tenant', null)
@@ -213,6 +214,7 @@ export class ItemService {
     return this.licenseFacade.isEUContent$.pipe(
       take(1),
       switchMap(isEUContent => {
+         //For now, there is no distinction between UK and CH systems
         const discriminator = isEUContent ? Discriminator.UK : Discriminator.US;
         return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/' + id + '/' + discriminator).pipe(
           catchError(this.handleError('get estimate system setup, context is estimate', null)
@@ -225,6 +227,7 @@ export class ItemService {
     return this.licenseFacade.isEUContent$.pipe(
       take(1),
       switchMap(isEUContent => {
+         //For now, there is no distinction between UK and CH systems
         const discriminator = isEUContent ? Discriminator.UK : Discriminator.US;
         return this.httpClient.get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator).pipe(
           catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
@@ -237,6 +240,7 @@ export class ItemService {
     return this.licenseFacade.isEUContent$.pipe(
       take(1),
       switchMap(isEUContent => {
+         //For now, there is no distinction between UK and CH systems
         systems.discriminator = isEUContent ? Discriminator.UK : Discriminator.US;
         return this.httpClient.post<SystemSetupPayload>(this.config.systemURI + '/systemsetup', systems).pipe(
           catchError(this.handleError('save estimate systems setup', null))
