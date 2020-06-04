@@ -25,6 +25,15 @@ export class EventHandler {
     return await element.isEnabled();
   }
 
+  public async IsElementInvisible(element) {
+    try {
+      await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(element);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   public async GetElementMaxLength(element) {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
     return await element.getAttribute(CommonResources.MaxLength);
