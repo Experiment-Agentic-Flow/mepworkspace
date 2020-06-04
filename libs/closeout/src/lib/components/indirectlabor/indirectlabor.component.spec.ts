@@ -363,7 +363,7 @@ describe('IndirectlaborComponent', () => {
       subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
       fixture.detectChanges();
 
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
     });
 
