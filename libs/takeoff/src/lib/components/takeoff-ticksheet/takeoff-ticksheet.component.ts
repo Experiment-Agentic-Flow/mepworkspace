@@ -36,7 +36,7 @@ import {
 import { StateService } from '../../application-services/state.service';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { MockProviderContentAdapter } from '@hcworkspace/shared/content-providers';
+import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -178,7 +178,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private translocoDecimalPipe: TranslocoDecimalPipe,
     private ticksheetStateService: StateService,
     private contentSearchService: ContentSearchService,
-    private mockProviderContentAdapter: MockProviderContentAdapter
+    private mockProviderConfig: MockProviderConfig
   ) {
   }
 
@@ -336,10 +336,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       );
     }
 
-    this.featureFlagData$.subscribe(data => {
-      if (data && data.TruEst_ContentSearch) {
-        this.contentSearchService.addContent('Mock Data', this.mockProviderContentAdapter);
-      }
+    this.featureFlagData$.pipe(
+      takeWhile(() => this.alive),
+      filter(data => data && data.TruEst_ContentSearch),
+    )
+      .subscribe(() => {
+        this.contentSearchService.addContentProvider(this.mockProviderConfig);
     });
   }
 

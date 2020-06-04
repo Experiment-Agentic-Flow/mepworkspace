@@ -1,39 +1,37 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SearchPanelComponent } from './search-panel.component';
-import { ContentHostDirective } from '../content-host.directive';
-import { of } from 'rxjs';
+import { ContentHostDirective } from '../../../directives/content-host.directive';
+import { of, EMPTY } from 'rxjs';
 import { ComponentFactoryResolver, ComponentRef } from '@angular/core';
 import { ComponentRegistrationService } from '../../../services/component-registration.service';
-import { CatalogService } from '../../../services/catalog.service';
-import { SearchBarComponent } from '@hcworkspace/shared/content-search/ui';
-import { ContentComponentKey, ContentSearchBarComponent } from '../../../models/content-search-component';
+import { SearchBarComponent, ContentSearchBarComponent } from '@hcworkspace/shared/content-search/ui';
+import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ContentPanelComponentKey } from '../content-panel-component-keys';
+import { ComponentCreatorService } from '../../../services/component-creator.service';
 
 describe('SearchPanelComponent', () => {
   let component: SearchPanelComponent;
   let fixture: ComponentFixture<SearchPanelComponent>;
 
   beforeEach(async(() => {
-    const componentRegistrationServiceStub = <any>{
-      getRegisteredComponent() { }
+    const componentCreatorServiceStub = <any>{
+      loadComponent() { return EMPTY; }
     }
 
-    const catalogServiceStub = <any>{
-      get selectedCatalog$() {
-        return of(undefined)
-      }
+    const contentproviderFacadeStub = <any>{
+      selectedContentProvider$: EMPTY
     }
 
-    const componentFactoryResolverStub = <any>{
-      resolveComponentFactory() { }
+    const contentSearchFacadeStub = <any>{
+      updateSearchTerm() { }
     }
 
     TestBed.configureTestingModule({
       declarations: [SearchPanelComponent, ContentHostDirective],
       providers: [
-        { provide: ComponentRegistrationService, useFactory: () => componentRegistrationServiceStub },
-        { provide: CatalogService, useFactory: () => catalogServiceStub },
-        { provide: ComponentFactoryResolver, useFactory: () => componentFactoryResolverStub }
+        { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
+        { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
+        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub },
       ]
     }).compileComponents();
   }));
@@ -46,28 +44,31 @@ describe('SearchPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.contentHost).toBeDefined();
-    expect(component.contentComponentKey).toBe(ContentComponentKey.searchBar);
   });
 
-  it('should check loadComponent', () => {
-    let catelogService = TestBed.get(CatalogService);
-    let componentRegistrationService = TestBed.get(ComponentRegistrationService);
-    let componentFactoryResolver = TestBed.get(ComponentFactoryResolver);
-
-    spyOnProperty(catelogService, 'selectedCatalog$', 'get').and.returnValue(of({ id: '1' }));
-    spyOn(componentRegistrationService, 'getRegisteredComponent').withArgs('1', ContentComponentKey.searchBar).and.returnValue(SearchBarComponent);
-    let resolveComponentFactorySpy = spyOn(componentFactoryResolver, 'resolveComponentFactory')
-    let clearSpy = spyOn(component.contentHost.viewContainerRef, 'clear');
-    spyOn(component.contentHost.viewContainerRef, 'createComponent').and.returnValue({ instance: { searchTermChange: of('test') } as ContentSearchBarComponent } as ComponentRef<ContentSearchBarComponent>)
-    let consoleSpy = spyOn(console, 'log');
+  it('should load the search bar component for the currently selected provider', () => {
+    let contentProviderService = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' })
+    let componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(EMPTY);
 
     component.ngOnInit();
 
-    expect(resolveComponentFactorySpy).toHaveBeenCalled();
-    expect(clearSpy).toHaveBeenCalled();
+    expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(jasmine.any(ContentHostDirective), '1', 'searchBar');
+  });
 
-    //Temporary: we need to remove in future
-    expect(consoleSpy).toHaveBeenCalledWith('test');
-  })
+  it('should report updates to the search term', () => {
+    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' })
+    const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+
+    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(<any>{ searchTermChange: of('search-term') }))
+
+    component.ngOnInit();
+
+    expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
+
+  });
 });
