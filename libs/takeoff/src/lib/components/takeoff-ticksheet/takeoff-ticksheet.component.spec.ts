@@ -25,7 +25,6 @@ import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeof
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
-//import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {

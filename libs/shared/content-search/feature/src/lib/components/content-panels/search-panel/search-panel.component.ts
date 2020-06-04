@@ -13,15 +13,15 @@ import { ContentSearchBarComponent } from '@hcworkspace/shared/content-search/ui
 })
 export class SearchPanelComponent extends ContentPanelBase<ContentSearchBarComponent> implements OnInit, OnDestroy {
   private isAlive = true;
-  
+
   constructor(
-    private contentProviderFacade: ContentProviderFacade, 
+    private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
     componentCreatorService: ComponentCreatorService) {
     super(componentCreatorService);
   }
 
-  get contentComponentKey(): ContentPanelComponentKey  {
+  get contentComponentKey(): ContentPanelComponentKey {
     return ContentPanelComponentKey.searchBar;
   }
 
@@ -36,7 +36,6 @@ export class SearchPanelComponent extends ContentPanelBase<ContentSearchBarCompo
   }
 
   bindComponentInputs(component: ContentSearchBarComponent) {
-    
   }
 
   bindComponentOutputs(component: ContentSearchBarComponent) {

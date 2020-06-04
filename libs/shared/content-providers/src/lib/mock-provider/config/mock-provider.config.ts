@@ -2,15 +2,50 @@ import { ContentProviderConfig } from '@hcworkspace/shared/content-search/featur
 import { Injectable } from '@angular/core';
 import { MockProviderModule } from '../mock-provider.module';
 import { MockProviderAdapter } from '../adapters/mock-provider.adapter';
+import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 
 @Injectable({providedIn: MockProviderModule})
 export class MockProviderConfig extends ContentProviderConfig {
   constructor(providerAdapter: MockProviderAdapter) {
     super();
-    this.providerName = 'Mock Provider'
-    this.searchProvider = providerAdapter
-    this.components.resultsComponent.params = {
-      columnDefinitions: [],
+    this.providerName = 'Mock Provider';
+    this.searchProvider = providerAdapter;
+
+    this.components = {
+      searchComponent: { },
+
+      resultsComponent: {
+        params: { columnDefinitions: this.getGridColumns() }
+      }
     }
+  }
+
+  getGridColumns(): GridColumn[] {
+    return [
+      {
+        dataField: 'catalogueNumber',
+        caption: 'Catalogue Number'
+      },
+      {
+        dataField: 'description',
+        caption: 'Description'
+      },
+      {
+        dataField: 'size',
+        caption: 'Size'
+      },
+      {
+        dataField: 'finish',
+        caption: 'Finish'
+      },
+      {
+        dataField: 'price',
+        caption: 'Price'
+      },
+      {
+        dataField: 'per',
+        caption: 'Per'
+      }
+    ];
   }
 }
