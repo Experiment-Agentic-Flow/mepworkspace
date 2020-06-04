@@ -10,6 +10,7 @@
       [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder"
       [title]="textInput.value" [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon"
       [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize" [escapeKeyReverts]="escapeKeyReverts"
+      (focus)="onFocus();" (focusout)="onFocusOut();"
       (rightIconClick)="onRightIconClick()" (keyup)="onKeyUp($event)" [isBubbleErrorToolTip]="isBubbleErrorToolTip">
       <!-- Don't use TI's label-->
       <!--[includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"-->

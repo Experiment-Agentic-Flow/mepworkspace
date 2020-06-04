@@ -4,6 +4,7 @@ import { DataType } from '../../spreadsheet/field/DataType';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { FieldPath } from '../../spreadsheet/field/FieldPath';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'hcworkspace-group-sort-panel',
@@ -15,15 +16,19 @@ export class GroupSortPanelComponent implements OnInit {
   @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
 
   @Input('viewSortInfoArray') set setViewSortInfo(value: ViewSortInfo[]) {
-    if (value.length == 0) {
-      //On View changes, the Sort/Group applied should be removed and the panel should be empty
-      this.allSortInfo = [];
-    }
+      //On View changes, the Sort/Group should be refreshed
+      this.refreshSortGroupDetails(value);
   }
 
   @Input('sortChipDelete') set setDeleteViewSortInfo(value: EditingViewSortInfo) {
     if (value) {
       this.allSortInfo.remove(value)
+    }
+  }
+
+  @Input('removeEmptyRow') set removeEmptyField(value: string) {
+    if (value =="true") {
+      this.allSortInfo = this.allSortInfo.filter(entry => !entry.isNewSortRow);
     }
   }
 
@@ -77,12 +82,29 @@ export class GroupSortPanelComponent implements OnInit {
     this.allSortInfo[index] = editingViewSortInfo;
     //Remove the empty data
     let allSortInfo=this.allSortInfo.filter(entry=> !entry.isNewSortRow);
-    console.log(allSortInfo)
     let viewSortInfo: ViewSortInfo[] = allSortInfo.map(x => x.viewSortInfo);
     this.updatedSortGroupInfo.emit(viewSortInfo);
-    allSortInfo.forEach(sortInfo => {
-      sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
-      this.sortGroupInfo.emit(sortInfo);
+    this.emitChipDetails();
+  }
+
+  emitChipDetails(){
+    this.allSortInfo.forEach(sortInfo => {
+      if(!sortInfo.isNewSortRow){
+        sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
+        this.sortGroupInfo.emit(sortInfo);
+      }    
     })
+  }
+
+  refreshSortGroupDetails(list : ViewSortInfo[]){
+    this.allSortInfo = [];
+    if (list) {
+      this.allSortInfo = list.map(entry => {
+        let viewSort =  EditingViewSortInfo.fromViewSortInfo(entry);
+        viewSort.id =  Guid.create().toString();
+        return viewSort
+      });
+      this.emitChipDetails();
+    }
   }
 }

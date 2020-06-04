@@ -112,7 +112,7 @@
       "cleargroupingQuote": "Clear quote grouping",
       "drawing": "Drawing",
       "system": "System",
-      "itemType":"Item Type",
+      "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
       "quote": "Quote",
@@ -397,7 +397,7 @@
         "days": "Days",
         "weeks": "Weeks",
         "months": "Months"
-      } 
+      }
     },
     "finalPricingTab": {
       "material": "Material",
@@ -651,5 +651,13 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "stickyNoteText": "Enter your note"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "Type here to search",
+        "search": "Search"
+      }
+    }
   }
 }

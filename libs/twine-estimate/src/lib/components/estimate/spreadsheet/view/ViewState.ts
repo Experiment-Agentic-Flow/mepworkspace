@@ -262,6 +262,9 @@ export class ViewState {
         this._viewRecManager = value;
         this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
         this._viewTable.orderFieldName = this._viewRecManager.orderFieldName;      
+        this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
+        this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
+        this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
     }
 
     get viewRecManager(): ViewRecManager {
@@ -754,10 +757,12 @@ export class ViewState {
 
                 if (value != undefined) {
                     const row = this.viewTable.getRowByIndex(cell.rowIndex);
-                    const viewRec = row.dataItem as ViewRec;
-                    const method = "CellEdit";//// TODO: need standard way to name change methods
-                    const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
-                    return this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                    if (row && !ViewRow.isDummyRow(row) && row.dataItem) {
+                        const viewRec = row.dataItem as ViewRec;
+                        const method = "CellEdit";//// TODO: need standard way to name change methods
+                        const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
+                        this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                    }
                 }
             });
         } else {
@@ -765,9 +770,11 @@ export class ViewState {
  
             if (rows != undefined) {
                 rows.forEach(row => {
+                    if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
                     const viewRec = row.dataItem as ViewRec;
                     this.deleteItemsByIds([viewRec.id])
                     this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
+                    }
                 });
             }
         }
