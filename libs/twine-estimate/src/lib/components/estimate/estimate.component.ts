@@ -421,11 +421,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  initializeGrid(flex: FlexGrid) {
+  // Just use this.flexGrid
+  initializeGrid() {
     //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
-    this._gridWrapper = new FlexGridUpdatableWrapper(flex, this.viewStatePreMep);
-    this.viewStatePreMep.initialize(flex, this._gridWrapper);
+    this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewStatePreMep);
+    this.viewStatePreMep.initialize(this._gridWrapper);
     this.menu.setupGrid(this._gridWrapper);
   }
 
