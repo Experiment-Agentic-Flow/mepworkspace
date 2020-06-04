@@ -19,7 +19,7 @@ export class CreateEstimatePage {
     .element(by.tagName('input'));
   CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
   CreateEstimateButton = element(by.id('btnCreateNewEstimate'));
-  InvisibleElement = element(by.id('popupCreateEstimate')).element(by.css('.dx-state-invisible'));
+  CreateEstimatePopup = element(by.id('popupCreateEstimate'));
   EstimateIdTextbox = element(by.css('[name="estimateid"]'));
   EstimateNameTextbox = element(by.css('[name="name"]'));
   Labels = element.all(by.css('dx-field-item-label-text'));

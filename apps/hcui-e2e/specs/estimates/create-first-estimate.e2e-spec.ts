@@ -392,8 +392,7 @@ describe('Create First Estimate', () => {
     it('Cancel', async () => {
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       await _createEstimatePage.ClickCancelButton();
-      await browser.sleep(500);
-      expect(await new EventHandler().IsElementEnabled(_createEstimatePage.InvisibleElement)).toBe(true);
+      expect(await new EventHandler().IsElementInvisible(_createEstimatePage.CreateEstimatePopup)).toBe(true);
     });
   });
 });
