@@ -726,6 +726,36 @@ export class ViewTable {
     }
     */
 
+    // check for two values being different, but resolve undefined into appropriate default value
+    private valuesAreDifferent(value1: number | boolean | string, value2:number | boolean | string): boolean {
+        let diff = value1 !== value2;
+
+        if (diff) {
+            const typeofValue1 = typeof value1;
+            const typeofValue2 = typeof value2;
+
+            const missingValue1 = (typeofValue1 === "undefined" || value1 == null);
+            const missingValue2 = (typeofValue2 === "undefined" || value2 == null);
+            if (missingValue1) {
+                if (typeofValue2 == "number")
+                    diff = value2 != 0;
+                else if (typeofValue2 == "string")
+                    diff = value2 != "";
+                else if (typeofValue2 == "boolean")
+                    diff = value2 != false;
+            } else if (missingValue2) {
+                if (typeofValue1 == "number")
+                    diff = value1 != 0;
+                else if (typeofValue1 == "string")
+                    diff = value1 != "";
+                else if (typeofValue1 == "boolean")
+                    diff = value1 != false;
+            }
+        }
+
+        return diff;        
+    }
+
     // Take the viewTable's viewRecs and create an array of Row sorted and grouped by the sorts and grandTotalRow settings
     // This is capable of building a table that is identical to what a WinEst filter can show, e.g. sort levels that can be 
     // generate no group rows or that can generate Heading, Heading Totals, Tail Totals and optional Separators on any grouped level.
@@ -825,7 +855,7 @@ export class ViewTable {
                         let valueCurrent = this.getFieldValue(viewRecCurrent, fieldName);
                         let valueNext = this.getFieldValue(viewRecNext, fieldName);
 
-                        if (valueCurrent !== valueNext) {
+                        if (this.valuesAreDifferent(valueCurrent, valueNext)) {
                             transition = level + 1;
                             break;
                         }
@@ -969,7 +999,7 @@ export class ViewTable {
             return this._fieldValueCopier(rec, copyFrom, fieldName);
 
         const value = this.getFieldValue(copyFrom, fieldName);
-        return this.setFieldValue(copyFrom, fieldName, value);
+        return this.setFieldValue(rec, fieldName, value);
     }
 
     private compare(record1: object, record2: object, sortInfos: SortCompare[]): number {

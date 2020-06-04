@@ -4,7 +4,8 @@ import { SharedContentProvidersModule } from './shared-content-providers.module'
 describe('ShareContentProvidersModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentProvidersModule]
+      imports: [SharedContentProvidersModule],
+      providers: []
     }).compileComponents();
   }));
 

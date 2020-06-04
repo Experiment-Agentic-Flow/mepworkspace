@@ -1,5 +1,6 @@
-import { Observable } from "rxjs";
+import { SearchParams } from './search-params';
+import { Observable } from 'rxjs';
 
 export interface ContentSearchProvider {
-  runSearchQuery(searchTerm: string): Observable<any[]>;
+  runSearchQuery(searchParams: SearchParams): Observable<any[]>;
 }

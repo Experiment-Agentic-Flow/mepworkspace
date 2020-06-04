@@ -59,7 +59,8 @@ export class SystemlevelTablesComponent implements OnInit {
           route: '/libraries/cost/costtypetable',
           isOnline: false,
           focused: false,
-          translationNeeded: true
+          translationNeeded: true,
+          isDefault: false
         }
       ]
     },
@@ -85,7 +86,8 @@ export class SystemlevelTablesComponent implements OnInit {
           route: '/units/unitstable',
           isOnline: false,
           focused: false,
-          translationNeeded: true
+          translationNeeded: true,
+          isDefault:false
         }
       ]
     }
@@ -130,7 +132,8 @@ export class SystemlevelTablesComponent implements OnInit {
               isOnline: wbsType.isOnline,
               route: `/wbs/${wbsType.rootWorkBreakDownTypeId}`,
               focused: false,
-              translationNeeded: false
+              translationNeeded: false,
+              isDefault: wbsType.isDefault
             });
           });
 
@@ -297,8 +300,10 @@ export class SystemlevelTablesComponent implements OnInit {
       available.push(online);
     }
 
-    const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-    available.push(deleteItem);
+    if (!wbsT.isDefault) {
+      const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+      available.push(deleteItem);
+    }
 
     return available;
   }
@@ -519,4 +524,5 @@ export class LibraryElement {
   isOnline: boolean;
   focused: boolean;
   translationNeeded: boolean = false;
+  isDefault: boolean=false;
 }

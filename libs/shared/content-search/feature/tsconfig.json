@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["jasmine"]
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../ui/src/lib/default-components/content-search-component.ts"]
 }
