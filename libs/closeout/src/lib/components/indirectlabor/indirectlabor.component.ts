@@ -41,8 +41,8 @@ export class IndirectlaborComponent {
   updatedLaborPayload: LaborPayloadModel;
   rateTypesData: any;
 
-  isUkLicense: boolean;
-  isChLicense: boolean;
+  isUKLicense: boolean;
+  isCHLicense: boolean;
 
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>) {
     this.closeoutFacade.LaborLandingShow(false);
@@ -62,8 +62,8 @@ export class IndirectlaborComponent {
     });
 
     this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
-      this.isUkLicense = featureFlagData.TruEst_UKLicense;
-      this.isChLicense = featureFlagData.TruEst_SwissLicense;
+      this.isUKLicense = featureFlagData.TruEst_UKLicense;
+      this.isCHLicense = featureFlagData.TruEst_SwissLicense;
     });
   }
 
@@ -80,11 +80,11 @@ export class IndirectlaborComponent {
   }
 
   ngAfterViewInit() {
-    if(this.isUkLicense) {
+    if(this.isUKLicense) {
       this.dataGrid.instance.columnOption("burden", "visible", false);
       this.dataGrid.instance.columnOption("fringe", "visible", false);
       this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
-    } else if(this.isChLicense) {
+    } else if(this.isCHLicense) {
         this.dataGrid.instance.columnOption("fringe", "visible", false);
     }
 
