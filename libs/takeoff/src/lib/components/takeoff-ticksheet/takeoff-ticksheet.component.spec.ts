@@ -24,6 +24,8 @@ import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog, AuditTrai
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
+//import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -135,10 +137,6 @@ contentDataFacade = <any>{
   fetchPriceForLuckinsItems() { },
   unloadPricing() { }
 };
-
-class Stub {
-  dummy() { }
-}
 
 describe('TakeoffTicksheetComponent', () => {
 
@@ -325,6 +323,8 @@ describe('TakeoffTicksheetComponent', () => {
     addContent() { }
   }
 
+  const mockProviderConfigStub = {};
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -370,7 +370,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: StateService, useFactory: () => ticksheetStateServiceStub },
         { provide: MepFeatureConfigService, useValue: {} },
         { provide: LicenseFacade, useValue: <any>{} },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub }
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
+        { provide: MockProviderConfig, useFactory: () => mockProviderConfigStub }
       ]
     }).compileComponents();
   }));
@@ -2572,21 +2573,32 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result).toEqual('foobar');
   })
 
-  it('should call the content search\'s add content based on feature flag - TruEst_ContentSearch', () => {
-    const contentSearchService = TestBed.get(ContentSearchService);
-    const addContentStub = spyOn(contentSearchService, 'addContent');
+  it('should NOT register a mock content provider when the content search feature flag is disabled', () => {
+    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+
+    const ticksheetStateService = TestBed.get(StateService) as StateService;
+    const featureFlagData = new FeatureToggleData();
+    featureFlagData.TruEst_ContentSearch = false;
+    ticksheetStateService.featureFlagData$ = of(featureFlagData);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     fixture.detectChanges();
-    expect(addContentStub).not.toHaveBeenCalled();
+    expect(contentSearchService.addContentProvider).not.toHaveBeenCalled();
+  });
 
-    const component = fixture.componentInstance;
+  it('should register a mock content provider when the content search feature flag is enabled', () => {
+    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+
+    const ticksheetStateService = TestBed.get(StateService) as StateService;
     const featureFlagData = new FeatureToggleData();
     featureFlagData.TruEst_ContentSearch = true;
-    component.featureFlagData$ = of(featureFlagData);
+    ticksheetStateService.featureFlagData$ = of(featureFlagData);
 
-    component.ngOnInit();
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     fixture.detectChanges();
-    expect(addContentStub).toHaveBeenCalled();
+
+    expect(contentSearchService.addContentProvider).toHaveBeenCalled();
   })
 });

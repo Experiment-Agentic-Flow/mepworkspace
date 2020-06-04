@@ -43,6 +43,7 @@ describe('SearchBarComponent', () => {
     fixture.detectChanges();
     fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click();
     fixture.detectChanges();
+    
     expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
   });
 
@@ -55,6 +56,7 @@ describe('SearchBarComponent', () => {
     fixture.detectChanges();
     debugElement.triggerEventHandler('keyup.enter', {});
     fixture.detectChanges();
+    
     expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
   })
 });

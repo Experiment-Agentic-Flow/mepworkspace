@@ -98,7 +98,7 @@ describe('WbsCreateComponent', () => {
     });
 
     it('should call ngOnInit()-getSelectedWbsTypes', () => {
-      let selectedWbsTypes: WbsTypeEntities = [{ id: '1', name: 'wbs@3', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: 'wbs1', rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
+      let selectedWbsTypes: WbsTypeEntities = [{ id: '1', name: 'wbs@3', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: 'wbs1', isDefault:true,  rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
 
       let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
       let spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
@@ -108,7 +108,7 @@ describe('WbsCreateComponent', () => {
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
 
-      selectedWbsTypes = [{ id: '2', name: 'wbs', code: '002', createdBy: 'User2', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user2', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs2', wbses: [] }]
+      selectedWbsTypes = [{ id: '2', name: 'wbs', code: '002', createdBy: 'User2', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user2', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null,isDefault:true, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs2', wbses: [] }]
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
     });

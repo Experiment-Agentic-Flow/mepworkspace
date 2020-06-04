@@ -49,6 +49,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   region: Region;
 
+  measurementLookup = {
+    'US': MeasurementSystem.UsScale,
+    'UK': MeasurementSystem.MetricScale,
+    'CA': undefined,
+    'CH': MeasurementSystem.MetricScale
+  };
+
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
@@ -105,15 +112,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-              this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
             } else if(this.isCHLicense) {
                 this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
-                this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
               } else {
                 this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
           }
-        };
+        }
 
         const showMcaaLaborUnits =
           (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !this.isExistingEstimate) || // new estimate and user has the feature flag and a token (expired or otherwise - expired token shows as disabled HON-1926)
@@ -140,7 +145,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.estimateViewModelClone = { ...this.estimateViewModel };
     this.isExistingEstimate = this.estimateViewModelClone.id !== undefined;
-    this.isExistingEstimate ? this.buttonText = this.translationEstimates.saveEstimateButton : this.buttonText = this.translationEstimates.createEstimateButton;
+    this.buttonText = this.isExistingEstimate
+      ? this.translationEstimates.saveEstimateButton
+      : this.translationEstimates.createEstimateButton;
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile(() => this.alive)
@@ -151,16 +158,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel && !this.isExistingEstimate) {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-        this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
       } else if(this.isCHLicense) {
-          this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
-          this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-        } else {
-          this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
+        this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
+      } else {
+        this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       }
-    }
-
-    if (this.estimateViewModel && !this.estimateViewModel.measurementSystem) {
       this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
     }
 
@@ -302,26 +304,17 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.isUkLicense) {
       this.estimateViewModel.currency = Currency.GBP;
       this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else if (this.isCHLicense) {
       this.estimateViewModel.currency = Currency.CHF;
       this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
-      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
+    this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
   }
 
-  getMeasurementSystemFromRegion(region: string) {
-    const measurementLookup = {
-       'US': MeasurementSystem.UsScale,
-       'UK': MeasurementSystem.MetricScale,
-       'CA': MeasurementSystem.MetricScale,
-       'CH': MeasurementSystem.MetricScale
-    };
+  getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
 
-    return measurementLookup[region];
-  }
 
   ngOnDestroy() {
     this.alive = false;
