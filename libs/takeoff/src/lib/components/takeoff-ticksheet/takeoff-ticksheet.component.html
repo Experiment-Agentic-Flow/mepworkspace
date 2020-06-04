@@ -611,10 +611,7 @@
       <mep-content-search data-test="new-content-search"></mep-content-search>
       <dx-button text="Cancel" id="btnCancel" (onClick)="onCancelContentSearch()" style="margin-top: 15px;"></dx-button>
     </div>
-    <div *featureToggleWhenDisabled="'TruEst_ContentSearch'">
-      <mep-search-item data-test="old-item-search"></mep-search-item>
-    </div>
-  
+      <mep-search-item *featureToggleWhenDisabled="'TruEst_ContentSearch'" data-test="old-item-search"></mep-search-item>
   </div>
   <div *dxTemplate="let data of 'searchTitle'">
     <div class="popup-center-title">Let's see if this item already exists</div>
