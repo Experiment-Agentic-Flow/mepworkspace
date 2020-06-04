@@ -1,4 +1,4 @@
-import { Type, Injectable, Component } from '@angular/core';
+import { Type, Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentRegistrationService {
@@ -9,7 +9,7 @@ export class ComponentRegistrationService {
   constructor() { }
 
   registerComponent<T>(parentId: string, componentKey: string, component: Type<T>) {
-    this.componentMap[parentId] = this.componentMap[parentId] || { componentKey: null };
+    this.componentMap[parentId] = this.componentMap[parentId] || { };
     this.componentMap[parentId][componentKey] = component;
   }
 
