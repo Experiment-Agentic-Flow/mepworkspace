@@ -1,7 +1,7 @@
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { MockProviderAdapter } from './mock-provider.adapter';
 import { Injectable } from '@angular/core';
-import { MockProviderModule } from './mock-provider.module';
+import { MockProviderModule } from '../mock-provider.module';
+import { MockProviderAdapter } from '../adapters/mock-provider.adapter';
 
 @Injectable({providedIn: MockProviderModule})
 export class MockProviderConfig extends ContentProviderConfig {
