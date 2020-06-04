@@ -990,19 +990,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
       if (view) {
         this.viewStatePreMep.setViewInfo(view);
-
-        if (view.type == ViewInfoType.User) {
-          //On View changes, the Sort/Group applied should be removed
-          this.viewSortInfo = [];
-          this.chipItems = [];
-          //assign the saved sort/group details
-          this.viewSortInfo = this.viewStatePreMep.sorts;
-        }
-        else {
-          //On View changes, the Sort/Group applied should be removed. Have added these case because by default the array contains two sorts for twine views
-          this.viewSortInfo = [];
-          this.chipItems = [];
-        }
+        //On View changes, the Sort/Group applied should be removed
+        this.viewSortInfo = [];
+        this.chipItems = [];
+        //assign the saved sort/group details for the selected view
+        this.viewSortInfo = this.viewStatePreMep.sorts;
       }
 
       this.menuItems = this.getMenuItems();
