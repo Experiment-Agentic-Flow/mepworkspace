@@ -15,7 +15,11 @@ export class ComponentCreatorService {
     const viewContainerRef = contentHost.viewContainerRef;
     viewContainerRef.clear();
     const componentRef = viewContainerRef.createComponent(componentFactory);
-
+    
+    if(componentRef.instance.init) {
+      const params = this.componentRegistrationService.getRegisteredComponentParams(providerId, componentKey);
+      componentRef.instance.init(params);
+    }
     return of(componentRef.instance);
   }
 }

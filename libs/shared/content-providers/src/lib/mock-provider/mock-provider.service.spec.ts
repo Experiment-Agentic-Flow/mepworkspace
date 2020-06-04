@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MockProviderService } from './mock-provider.service';
+import { MockProviderService } from './services/mock-provider.service';
 import { mockProductData, MockProductData } from './mock-data';
 
 describe('MockProviderService', () => {

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MockProviderAdapter } from './mock-provider.adapter';
-import { MockProviderService } from './mock-provider.service';
+import { MockProviderService } from '../services/mock-provider.service';
 import { of } from 'rxjs';
 
 describe('MockProviderContentAdapter', () => {
