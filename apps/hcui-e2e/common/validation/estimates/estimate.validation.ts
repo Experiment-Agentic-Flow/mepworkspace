@@ -5,15 +5,15 @@ import { ErrorHandler } from '../../handlers/error-handler';
 import { StateHandler } from '../../handlers/state-handler';
 
 export class EstimateValidation {
-  CreateEstimatePage: CreateEstimatePage;
-  ErrorHandler: ErrorHandler;
-  StateHandler: StateHandler;
-
   constructor() {
     this.CreateEstimatePage = new CreateEstimatePage();
     this.ErrorHandler = new ErrorHandler();
     this.StateHandler = new StateHandler();
   }
+
+  CreateEstimatePage: CreateEstimatePage;
+  ErrorHandler: ErrorHandler;
+  StateHandler: StateHandler;
 
   public async BidDateMaxRangeError() {
     try {
