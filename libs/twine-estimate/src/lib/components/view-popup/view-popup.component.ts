@@ -9,7 +9,6 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../esti
   selector: 'view-popup',
   templateUrl: './view-popup.component.html',
   styleUrls: [
-    './view-popup.component.css',
     '../../../../../twine-libraries/src/lib/common/modals/bs-modal.css'
   ]
 })
