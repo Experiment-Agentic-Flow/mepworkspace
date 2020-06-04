@@ -76,10 +76,6 @@ export class EstimateValidation {
         expect(bidDateInState).toEqual(null);
       }
 
-      // let bidDate = new Date(await expectedEstimate.BidDate).toJSON();
-      // let bidDateInState = new Date((await this.StateHandler.GetEstimatePropertyValue('dueDate')).toString()).toJSON();
-      // expect(bidDateInState).toEqual(bidDate);
-
       expect(await this.StateHandler.GetEstimatePropertyValue('laborUnits')).toEqual(expectedEstimate.LaborUnits);
       expect(await this.StateHandler.GetEstimatePropertyValue('measurementSystem')).toEqual(
         expectedEstimate.MeasurementUnits
