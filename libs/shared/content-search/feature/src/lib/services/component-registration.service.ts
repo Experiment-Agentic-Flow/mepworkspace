@@ -8,9 +8,8 @@ export class ComponentRegistrationService {
 
   constructor() { }
 
-  
   registerComponent<T, U>(parentId: string, componentKey: string, component: Type<T>, componentParams: U) {
-    this.componentMap[parentId] = this.componentMap[parentId] || { };
+    this.componentMap[parentId] = this.componentMap[parentId] || {};
     this.componentMap[parentId][componentKey] = component;
 
     // TODO: save params in a component config map.
