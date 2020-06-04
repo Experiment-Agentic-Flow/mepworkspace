@@ -112,8 +112,14 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     private visByRightIcon = false;
 
     onFocusOut() {
-        //console.log(`ac(${this.id}).onFocusOut`);
+        //console.log(`autocomplete onFocusOut`);
+
+        if (!this.textInput.hasError) {
+            this.enterSuggestion();
+        }
+
         this.textInput.focused = false;
+
         /*if (this.textInput.hasError) {
             this.visible = false;
             return;
@@ -140,6 +146,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onFocus() {
+        //console.log(`autocomplete onFocus`);
         //this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
         //this.focus.emit(this);
@@ -190,7 +197,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
             // Ignore Tab since it can be fired from previous element!
             // Get and show suggestions if any
-            if (this.textInput.hasValue) {
+            //if (this.textInput.hasValue) {   blank now means unfiltered: show all the suggestions
                 if (this.shouldGetSuggestions) {
                     const ret = this.searchProvider.suggest(this.textInput.value, this.id);
                     if (ret > 0) {
@@ -201,7 +208,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 } else {
                     this.gotSuggestions();
                 }
-            }
+            //}
         }
     }
 
