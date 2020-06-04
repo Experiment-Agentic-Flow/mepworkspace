@@ -16,7 +16,7 @@ import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeof
 import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { SelectionMode } from "@grapecity/wijmo.grid";
+import { SelectionMode, CellRange } from "@grapecity/wijmo.grid";
 import { Key, DataType } from '@grapecity/wijmo';
 //import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
@@ -45,8 +45,9 @@ import { GroupSortRowComponent } from './group-sort/group-sort-row/group-sort-ro
 import * as $ from 'jquery';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
-import { EstimateVM } from '../../models/viewmodel/estimate';
-import { EstimateItem } from './spreadsheet/data/EstimateItem';
+import { ViewRow } from "./spreadsheet/view/ViewRow";
+import { EstimateItem } from "./spreadsheet/data/EstimateItem";
+import { Estimate } from './spreadsheet/data/Estimate'
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -68,7 +69,8 @@ describe('EstimateComponent', () => {
     }
     const estimateItemServiceStub =<any>{
       // IF return undefined, UI MUST handle it properly
-      getById(id: string) { return of({auditList: []}); }
+      getById(id: string) { return of({auditList: []}); },
+      delete(id: string) { return of(); }
     }
 
     const appConfigFacadeStub = {
@@ -507,19 +509,69 @@ describe('EstimateComponent', () => {
   });
 
   // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!
-  it('Row management', () => {
-    expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-    expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-    expect(component.onKeyDownGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+  describe('Row management', () => {
+    it('Row up/down nav', () => {
+      expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+      expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+      expect(component.onKeyDownGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
 
-    component.onKeyUpCopy({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    component.onKeyUpCopy({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpCopy({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpCopy({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
 
-    component.onKeyUpPaste({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    component.onKeyUpPaste({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpPaste({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpPaste({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
 
-    component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    });
+    
+    fit('Real rows', () => {
+      // Call it before updateRows
+      component.initializeGrid();
+      fixture.detectChanges();
+
+      let cols: ViewColumnInfo[] = [
+        new ViewColumnInfo('code', 'Code', DataType.String), new ViewColumnInfo('description', 'Desc', DataType.String),
+        new ViewColumnInfo('takeoffQuantity', 'Takeoff Quantity', DataType.Number), new ViewColumnInfo('takeoffUnit', 'Unit', DataType.String),
+        new ViewColumnInfo('totalUnitCost', 'Unit Cost', DataType.Number), new ViewColumnInfo('total', 'Total', DataType.Number)
+      ];
+
+      let rows: ViewRow[] = [];
+      // Add some rows
+      const numRows = 3;
+      let est = new Estimate('id', 'name');
+
+      for (let i = 1; i <= numRows; i++) {
+        // Min columns
+        let ei = new EstimateItem(est, "ei" + i);
+        ei.code = 'Code' + i;
+        ei.description = 'Desc' + i;
+        ei.takeoffQuantity = i;
+        ei.takeoffUnit = 'sqft';
+        ei.totalUnitCost = 10;
+        ei.total = 10 * i;
+        rows.push(new ViewRow(ei));
+        //rows.push(new ViewRow({code: 'Code' + i, description: 'Desc' + i, takeoffQuantity: i, takeoffUnit: 'sqft', totalUnitCost: 10, total: 10 * i}));
+      }
+
+      component.viewStatePreMep.updateColumns(cols);
+      component.viewStatePreMep.updateRows(rows);
+      fixture.detectChanges();
+      
+      expect(component.flexGrid.rows.length).toBe(101);
+      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
+
+      // Delete rows 1 and 3
+      // 7 = 6 (#cols) + 1
+      component.flexGrid.selectedRanges = [new CellRange(0, 0, 0, 5), new CellRange(2, 0, 2, 5)];
+      component.clipboardDelete();
+
+      fixture.detectChanges();
+      console.log("row0", component.flexGrid.rows[0].dataItem.code)
+      //expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
+      //expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[1])).toBeTruthy();
+    });
   });
 
   // it('should hide popup', () => {

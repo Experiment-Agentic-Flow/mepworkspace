@@ -163,6 +163,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
     }
 
     public executeClipboardDelete(arg?: any): boolean {
+        console.log("executeClipboardDelete")
         if (typeof arg != "number")
             arg = -1;
 
