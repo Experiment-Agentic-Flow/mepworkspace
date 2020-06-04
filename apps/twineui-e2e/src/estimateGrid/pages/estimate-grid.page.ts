@@ -11,6 +11,7 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/navigation-helper.util";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
 import { isNumber } from "util";
+import { resource } from "selenium-webdriver/http";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
@@ -24,6 +25,7 @@ const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 
 export class EstimateGridPage {
   static timeout = 30000;
+
   estimateName = element(by.id("estimate-name"));
   addItems = element(by.xpath("//span[contains(text(),'+ ADD ITEMS')]"));
   availableViewsCombobox = element(by.id("allDetailsViewComboboxButton"));
@@ -37,7 +39,7 @@ export class EstimateGridPage {
   systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
   expandCollapseIconTwineViews = element(by.id("TrimbleSupplied-expand-collapse-icon"));
   gridColumnHeaders = element.all(by.xpath("//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate']"));
-  itemDescriptionColHeader = element(by.id("headerItemDescription"));
+  itemDescriptionColHeader = element(by.id("headerdescription"));
   itemDesSortIndicator = element(by.css("div[id='headerItemDescription'] span"))
   takeoffQuantityColHeader = element(by.id("headerTakeoffQuantity"));
   takeoffQuantitySortIndicator = element(by.css("div[id='headerTakeoffQuantity'] span"));
@@ -102,12 +104,16 @@ export class EstimateGridPage {
   subcontractorUnitCostCells = element.all(by.id("cellcostItemsByCode.Subcontractor.unitCost"));
   materialUnitCostCells = element.all(by.id("cellcostItemsByCode.Material.unitCost"));
   equipmentUnitCostCells = element.all(by.id("cellcostItemsByCode.Equipment.unitCost"));
-  // laborUnitCostCells = element.all(by.css("div[id='cellcostItemsByCode.Labor.unitCost'] div"));
   manageGroupSortButton = element(by.id("add-sort-button"));
   addGroupSortButton = element(by.id("addNewSortButton"));
   manageGroupSortPanel = element(by.id("sidePanel"));
   closeButtonRightPanel = element(by.id("closeButton"));
   newSortRowRightPanel = element(by.id("addNewSortRow"));
+  insertColumnModal = element(by.id("insert-column-modal"));
+  applyButtonInsertColumnModal = element(by.id("insertColumnAddButton"));
+  cancelButtonInsertColumnModal = element(by.id("insertColumnCancel"));
+  insertColumnModalFieldHeadersExpandCollapseIcon = element.all(by.id("field-expand-collapse-icon"));
+  insertColumnFieldHeaders = element.all(by.className("col-auto pl-2 text-truncate field-header-label"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -282,7 +288,19 @@ export class EstimateGridPage {
     const arr = await [];
     await this.zoomOut();
     await this.gridColumnHeaders.each(async (header) => {
-      const text = await header.getAttribute("title");
+      let text = await header.getAttribute("title");
+      // if (text === "Code" || "Description") {
+      //   const prefix = await "Item ";
+      //   const result = await prefix.concat(text);
+      //   await arr.push(result);
+      // }
+      // else if (text === "Takeoff Unit") {
+      //   const result = await text.replace('Takeoff ', "");
+      //   await arr.push(result);
+      // }
+      // else {
+      //   await arr.push(text);
+      // }
       await arr.push(text);
     });
     return await arr;
@@ -411,6 +429,85 @@ export class EstimateGridPage {
   public async clickContextMenuOption(indexNumber: number) {
     await this.contextMenuItems.get(indexNumber).click();
   };
+
+  public async clickInsertColumnModalCancelButton() {
+    try {
+
+      let result = await this.cancelButtonInsertColumnModal.isDisplayed();
+
+      if (result === true) {
+        await this.cancelButtonInsertColumnModal.click();
+      }
+
+    } catch (error) {
+
+    }
+  };
+
+  public async isInsertColumnModalDisplayed(): Promise<boolean> {
+    return await this.insertColumnModal.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isApplyButtonInsertColumnModalEnabled(): Promise<boolean> {
+    return await this.applyButtonInsertColumnModal.isEnabled();
+  };
+
+  public async isAllTheInsertColumnModalFieldHeadersCollapsed(): Promise<boolean> {
+    const results: boolean[] = await [];
+    await this.insertColumnModalFieldHeadersExpandCollapseIcon.each(async (icon) => {
+      const result = await icon.getAttribute("class");
+      await results.push(result === "field-icon ticons ticons-chevron_right");
+    });
+    return await results.every(result => (result === true));
+  };
+
+  public async expandAllTheInsertColumnFieldHeaders() {
+    await this.insertColumnModalFieldHeadersExpandCollapseIcon.each(async (icon) => {
+      await browser.driver.actions().mouseMove(icon).perform();
+      const result = await icon.getAttribute("class");
+      if (result === 'field-icon ticons ticons-chevron_right') {
+        await icon.click();
+      }
+    });
+  };
+
+  public async getTheListOfInsertColumnModalFieldHeaders(): Promise<string[]> {
+    const arr = await [];
+    await this.insertColumnFieldHeaders.each(async (header) => {
+      const text = await header.getText();
+      await arr.push(text);
+    });
+    return arr;
+  };
+
+  public async isVisibleColumnFieldsDisabledInTheInserColumnModal(visibleColumnsList: string[]): Promise<boolean> {
+    const results: boolean[] = [];
+    let result: boolean;
+    // const arr = await this.getGridColumnHeaders();
+    const arr = await visibleColumnsList;
+
+    await this.zoomIn();
+    await this.rightClickOnItemDescriptionColumnHeader();
+    await this.clickContextMenuOption(0);
+    await this.expandAllTheInsertColumnFieldHeaders();
+
+    for (let i = 0; i <= arr.length - 1; i++) {
+      const insertColumnField = element(by.xpath("//div[@title='" + arr[i] + "']//parent::div[@id='field-row']"));
+      await browser.driver.actions().mouseMove(insertColumnField).perform();
+
+      try {
+        result = await insertColumnField.isEnabled();
+      } catch (error) {
+        console.log(error);
+      }
+      await results.push(result);
+    }
+    return await results.every(result => (result === true));
+  }
 
   public async isTakeOffQuantityColumnHeaderDisplayed(): Promise<boolean> {
     return await this.takeoffQuantityColHeader.isDisplayed().then(() => {
