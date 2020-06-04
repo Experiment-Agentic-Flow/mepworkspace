@@ -22,5 +22,5 @@ describe('EstimateItemsExecuter', () => {
         expect(subject.executeInsertColumnRight()).toBeTruthy();
     })
 
-    // TODO: More
+    // TODO: More; may use EC spec to test those requiring columns
 });

@@ -45,9 +45,6 @@ import { GroupSortRowComponent } from './group-sort/group-sort-row/group-sort-ro
 import * as $ from 'jquery';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
-import { ViewRow } from "./spreadsheet/view/ViewRow";
-import { EstimateItem } from "./spreadsheet/data/EstimateItem";
-import { Estimate } from './spreadsheet/data/Estimate'
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -286,9 +283,12 @@ describe('EstimateComponent', () => {
 
   // Grid has some columns
   it('should hide and unhide column to left', () => {
-    console.log("Columns ", component.viewStatePreMep.viewStateColumns);
-    component.viewStatePreMep.viewStateColumns.hideColumn(2);
+    expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
+    expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
+
+    component.commandExecuter.executeHideColumn(2);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
+    expect(component.viewHasBeenEdited).toBeTruthy();
 
     component.unhideColumnLeft(3);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
@@ -298,8 +298,22 @@ describe('EstimateComponent', () => {
     component.viewStatePreMep.viewStateColumns.hideColumn(2);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
 
-    component.unhideColumnRight(1);
+    component.commandExecuter.executeUnhideColumnRight(1);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
+  });
+
+  it('remove column', () => {
+    let column1 = new ViewColumnInfo("code", "Code", DataType.String);
+    let column2 = new ViewColumnInfo("description", "Description", DataType.String);
+    let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
+    let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
+
+    component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
+    expect(component.commandExecuter.queryRemoveColumn(undefined)).toBeTruthy();
+    
+    component.commandExecuter.executeRemoveColumn(1);
+    expect(component.viewStatePreMep.getViewInfo().columns.length).toBe(3);
+    expect(component.viewStatePreMep.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
   });
 
   // View UTs
@@ -584,17 +598,6 @@ describe('EstimateComponent', () => {
     component.onMouseEnterColumnHeader(column2.fieldName);
     expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
     expect(component.isHovering(column2.fieldName)).toBeTruthy;
-  });
-
-  it('remove column', () => {
-    let column1 = new ViewColumnInfo("code", "Code", DataType.String);
-    let column2 = new ViewColumnInfo("description", "Description", DataType.String);
-    let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
-    let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
-    component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
-    component.viewStatePreMep.getViewInfo().removeColumn(1);
-    expect(component.viewStatePreMep.getViewInfo().columns.length).toBe(3);
-    expect(component.viewStatePreMep.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
   });
 
   // it('should sort column on clicking Sort ColumnA-Z from Context Menu', () => {
