@@ -8,9 +8,12 @@ export class ComponentRegistrationService {
 
   constructor() { }
 
-  registerComponent<T>(parentId: string, componentKey: string, component: Type<T>) {
+  
+  registerComponent<T, U>(parentId: string, componentKey: string, component: Type<T>, componentParams: U) {
     this.componentMap[parentId] = this.componentMap[parentId] || { };
     this.componentMap[parentId][componentKey] = component;
+
+    // TODO: save params in a component config map.
   }
 
   getRegisteredComponent<T>(parentId: string, commponentKey: string): Type<T> {
@@ -20,4 +23,14 @@ export class ComponentRegistrationService {
 
     return this.componentMap[parentId][commponentKey];
   }
+
+  getRegisteredComponentParams<T>(parentId: string, commponentKey: string): T {
+    // TODO: grab params from map
+    return <any>{};
+  }
+}
+
+export interface Componentregistration<T, U> {
+  component: Type<T>;
+  params: U
 }

@@ -16,7 +16,6 @@ export class ContentSearchService {
 
   addContentProvider(providerConfig: ContentProviderConfig): void {
     if (!providerConfig) { throw 'invalid provider configuration'; }
-    if (!providerConfig.componentOverrides) { throw 'invalid provider configuration. Missing property: componentOverrides'; }
     if (!providerConfig.searchProvider) { throw 'invalid provider configuration. A search provider must be specified'; }
     
     const providerId = this.contentProviderFacade.addContentProvider(providerConfig.providerName, providerConfig.searchProvider);
@@ -24,7 +23,15 @@ export class ContentSearchService {
     this.componentRegistrationService.registerComponent(
       providerId, 
       ContentPanelComponentKey.searchBar, 
-      providerConfig.componentOverrides.searchBarComponent || SearchBarComponent
+      providerConfig.components.searchComponent.componentOverride || SearchBarComponent,
+      providerConfig.components.searchComponent.params
+    );
+
+    this.componentRegistrationService.registerComponent(
+      providerId, 
+      ContentPanelComponentKey.searchResults, 
+      providerConfig.components.resultsComponent.componentOverride || <any>{},
+      providerConfig.components.resultsComponent.params
     );
 
     // First content added is selected by default.

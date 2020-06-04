@@ -9,5 +9,8 @@ export class MockProviderConfig extends ContentProviderConfig {
     super();
     this.providerName = 'Mock Provider'
     this.searchProvider = providerAdapter
+    this.components.resultsComponent.params = {
+      columnDefinitions: [],
+    }
   }
 }
