@@ -25,7 +25,9 @@ describe(WbsTypeService.name, () => {
     isOnline: boolean = true,
     wbses: WbsDto[] = [],
     created: Date = undefined,
-    createdBy: string = ''): WbsTypeDto => ({
+    createdBy: string = '',
+    isDefault: boolean = true
+    ): WbsTypeDto => ({
       id,
       code: code || `code-${id}`,
       name: name || `name-${id}`,
@@ -39,7 +41,8 @@ describe(WbsTypeService.name, () => {
       isOnline,
       wbses,
       created,
-      createdBy
+      createdBy,
+      isDefault
     })
 
   beforeEach(() => TestBed.configureTestingModule({

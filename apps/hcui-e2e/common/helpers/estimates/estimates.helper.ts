@@ -1,11 +1,11 @@
+import { Guid } from 'guid-typescript';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { MenuPage } from '../../../page-models/common/menu.page';
-import { CreateEstimatePage, _browserWaitHelper } from '../../../page-models/estimates/create-estimate.page';
+import { CreateEstimatePage } from '../../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 import { Estimate } from '../../data-setup/estimates/estimate';
 import { NavigationHelper } from '../../helpers/common/navigation.helper';
-import { browser } from 'protractor/built';
 
 export var _estimatesPage: EstimatesPage = new EstimatesPage();
 export var _createEstimatePage: CreateEstimatePage = new CreateEstimatePage();
@@ -45,6 +45,15 @@ export class EstimatesHelper {
     await _estimatesPage.ClickElipsisIcon();
     await _estimatesPage.ClickDeleteButton();
     await _estimatesPage.ClickAreYouSureDeleteButton();
+  }
+
+  public async EditEstimate(estimate) {
+    await _createEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName, true);
+    await _createEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId, true);
+    await _createEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate, true);
+    await _createEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
+    await _createEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
+    await _createEstimatePage.ClickCreateEstimateButton();
   }
 
   // public async DeleteAllAuotmationEstimates(): Promise<any> {
@@ -95,4 +104,11 @@ export class EstimatesHelper {
   //   await _estimatesPage.EnterValueInFilterEstimatesTextbox(EstimatesHelper.estimateName);
   //   await _estimatesPage.ClickElipsisIcon();
   // }
+
+  public async InitializeEstimate(value) {
+    let estimate = new Estimate(value);
+    estimate.EstimateName = Guid.create().toString();
+    estimate.EstimateId = Guid.create().toString();
+    return estimate;
+  }
 } // end EstimateHelper
