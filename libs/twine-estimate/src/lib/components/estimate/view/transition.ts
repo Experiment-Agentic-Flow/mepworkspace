@@ -213,10 +213,10 @@ export class Transition {
                     
                     this.setupFieldInfos(estimate);
 
-                    let viewInfo = this.viewStatePreMep.getViewInfo();
+                    /*let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
                         this.viewStatePreMep.setViewInfoByNameAndType(viewInfo);
-                    }
+                    }*/
 
                     // for the next go around
                     //this.estimateDataSourceParts.estimateItems = undefined;
