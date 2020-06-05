@@ -113,7 +113,7 @@ export class AppComponent implements OnInit {
           );
         }
 
-        this.applicationSettingsFacade.loadUserApp();
+        this.applicationSettingsFacade.loadUserAppSettings();
       });
 
     this.showBusy$ = this.store.select(state => state.isBusy);

@@ -72,11 +72,9 @@ export function applicationSettingsReducer(
     }
 
     case AppSettingsActionTypes.UserAppSettingsLoaded: {
-      let data = new UserAppDataViewModel();
-      data.loadFromDto(action.payload);
       state = {
         ...state,
-        userAppSettings: data,
+        userAppSettings: action.payload as UserAppDataViewModel,
         userAppDataLoaded: true
       };
       break;

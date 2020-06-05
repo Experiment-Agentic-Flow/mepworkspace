@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { CompanySettingsService } from './company-settings.service';
+import { ApplicationSettingsService } from './application-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CompanySettings, SettingsServiceDto } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, SettingsService } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { AppSettingsStateService } from '../application-services/state.service';
@@ -28,7 +28,7 @@ describe('CompanySettingsService', () => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
-        CompanySettingsService,
+        ApplicationSettingsService,
         { provide: ApplicationSettingsConfigService, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: AppSettingsStateService, useFactory: () => appSettingsStateService }
@@ -37,13 +37,13 @@ describe('CompanySettingsService', () => {
   );
 
   it('should be created', () => {
-    const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+    const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
     expect(service).toBeTruthy();
   });
 
   describe('getcompanySettings', () => {
     it('should call getCompanySettings(accountId) and httpClient get with correct URL', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
@@ -73,7 +73,7 @@ describe('CompanySettingsService', () => {
     });
 
     it('should call getCompanySettings(accountId) from applicationsettings when featureAppSettings is true', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(true);
@@ -101,7 +101,7 @@ describe('CompanySettingsService', () => {
     });
 
     it('should catchError when the httpClient GET throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const logsFacade: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
@@ -136,7 +136,7 @@ describe('CompanySettingsService', () => {
 
   describe('addCompanySettings', () => {
     it('should call addCompanySettings(settings) and httpClient POST with correct URL.', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
@@ -167,7 +167,7 @@ describe('CompanySettingsService', () => {
     });
 
     it('should call addCompanySettings(settings) from applicationsettings when featureAppSettings is true', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
@@ -198,7 +198,7 @@ describe('CompanySettingsService', () => {
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const logsFacade: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
@@ -232,7 +232,7 @@ describe('CompanySettingsService', () => {
 
   describe('getUserData', () => {
     it('should call getUserData and httpClient GET with correct URL', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const results = [];
@@ -256,7 +256,7 @@ describe('CompanySettingsService', () => {
     });
 
     it('should catchError when the httpClient GET throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const companySettingsUri = config.companySettingsURI + '/userdata';
@@ -282,7 +282,7 @@ describe('CompanySettingsService', () => {
 
   describe('saveUserData', () => {
     it('should call saveUserData and httpClient POST with correct URL', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const settings = <any>{
@@ -306,14 +306,14 @@ describe('CompanySettingsService', () => {
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const companySettingsUri = config.companySettingsURI + '/userdata';
 
       let errors = [];
 
-      service.saveUserData(<any>SettingsServiceDto).subscribe({
+      service.saveUserData(<any>SettingsService).subscribe({
         error: result => {
           errors.push(result);
         }
@@ -333,7 +333,7 @@ describe('CompanySettingsService', () => {
 
   describe('getUserAppData', () => {
     it('should call getUserAppData and httpClient GET with correct URL', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const results = [];
@@ -357,7 +357,7 @@ describe('CompanySettingsService', () => {
     });
 
     it('should catchError when the httpClient GET throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const companySettingsUri = config.companySettingsURI + '/userappdata';
@@ -383,7 +383,7 @@ describe('CompanySettingsService', () => {
 
   describe('saveUserAppData', () => {
     it('should call saveUserAppData and httpClient POST with correct URL', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const settings = <any>{
@@ -407,14 +407,14 @@ describe('CompanySettingsService', () => {
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const companySettingsUri = config.companySettingsURI + '/userappdata';
 
       let errors = [];
 
-      service.saveUserAppData(<any>SettingsServiceDto).subscribe({
+      service.saveUserAppData(<any>SettingsService).subscribe({
         error: result => {
           errors.push(result);
         }

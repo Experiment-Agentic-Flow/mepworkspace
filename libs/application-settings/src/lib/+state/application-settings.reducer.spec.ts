@@ -3,7 +3,7 @@ import {
   initialStateAppSettings,
   ApplicationSettingsState
 } from './application-settings.reducer';
-import { UKSettings, CompanySettings, SettingsServiceDto } from '@hcworkspace/data-models/estimate-models';
+import { UKSettings, CompanySettings, SettingsService } from '@hcworkspace/data-models/estimate-models';
 import {
   LoadCompanySettings,
   CompanySettingsLoaded,
@@ -115,7 +115,7 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should return the userAppSettings and set userAppDataLoaded to true on UserAppSettingsLoaded', () => {
-      const settings: SettingsServiceDto = <any>{
+      const settings: SettingsService = <any>{
         id: '21',
         value: 'mock user data'
       };

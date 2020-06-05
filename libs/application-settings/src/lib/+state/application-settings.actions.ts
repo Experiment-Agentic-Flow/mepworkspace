@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { CompanySettings, SettingsServiceDto, UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, SettingsService, UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export enum AppSettingsActionTypes {
   CompanySettingsLoaded = '[ApplicationSettings] Company Settings Loaded',
@@ -60,7 +60,7 @@ export class LoadUserAppSettings implements Action {
 
 export class UserAppSettingsLoaded implements Action {
   readonly type = AppSettingsActionTypes.UserAppSettingsLoaded;
-  constructor(public payload: SettingsServiceDto) { }
+  constructor(public payload: SettingsService) { }
 }
 
 export class UserAppSettingsLoadError implements Action {
@@ -75,7 +75,7 @@ export class SaveUserAppSettings implements Action {
 
 export class UserAppSettingsSaved implements Action {
   readonly type = AppSettingsActionTypes.UserAppSettingsSaved;
-  constructor(public payload: SettingsServiceDto) { }
+  constructor(public payload: SettingsService) { }
 }
 
 export class UserAppSettingsSaveError implements Action {

@@ -17,7 +17,7 @@ import {
   UserAppSettingsSaved,
   UserAppSettingsSaveError
 } from './application-settings.actions';
-import { CompanySettingsService } from '../services/company-settings.service';
+import { ApplicationSettingsService } from '../services/application-settings.service';
 import { CompanySettings, UKSettings, UserAppDataViewModel, UserDataModelValue, EstimateTakeOffItemsPickWindow } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -31,7 +31,7 @@ describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
   let subject: ApplicationSettingsEffects;
 
-  const companySettingsServiceStub: CompanySettingsService = <any>{
+  const applicationSettingsServiceStub: ApplicationSettingsService = <any>{
     getCompanySettings(): any { },
     addCompanySettings: function () { },
     getUserAppData(): any { },
@@ -56,7 +56,7 @@ describe('ApplicationSettings Effects', () => {
       providers: [
         ApplicationSettingsEffects,
         DataPersistence,
-        { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
+        { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
@@ -76,7 +76,7 @@ describe('ApplicationSettings Effects', () => {
       const accountId: string = 'testAccountId';
       actions$ = of(new LoadCompanySettings(accountId));
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'UK' };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
@@ -91,7 +91,7 @@ describe('ApplicationSettings Effects', () => {
       const accountId: string = 'testAccountId';
       actions$ = of(new LoadCompanySettings(accountId));
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const toReturnData: CompanySettings = <any>{ region: null };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
@@ -105,7 +105,7 @@ describe('ApplicationSettings Effects', () => {
     it('should emit a ApplicationSettingsError when an error happens', () => {
       actions$ = hot('a', { a: new LoadCompanySettings(<any>{}) });
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const error = 'error happened!';
       spyOn(companySettingsService, 'getCompanySettings').and.returnValue(cold('#', {}, error));
       expect(subject.loadCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
@@ -126,7 +126,7 @@ describe('ApplicationSettings Effects', () => {
 
       actions$ = of(new AddCompanySettings(settings));
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
 
       let resultActions = [];
@@ -142,7 +142,7 @@ describe('ApplicationSettings Effects', () => {
     it('should emit a ApplicationSettingsError when an error happens', () => {
       actions$ = hot('a', { a: new AddCompanySettings(<any>{}) });
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const error = 'error!';
       spyOn(companySettingsService, 'addCompanySettings').and.returnValue(cold('#', {}, error));
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
@@ -225,7 +225,7 @@ describe('ApplicationSettings Effects', () => {
     it('should return a UserAppSettingsLoaded action with the payload result from the service', () => {
       actions$ = of(new LoadUserAppSettings());
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const toReturnData: UserAppDataViewModel = <any>{ value: 'mock user data' };
       const serviceSpy = spyOn(companySettingsService, 'getUserAppData').and.returnValue(of(toReturnData));
 
@@ -239,7 +239,7 @@ describe('ApplicationSettings Effects', () => {
     it('should emit a UserAppSettingsLoadError when an error happens', () => {
       actions$ = hot('a', { a: new LoadUserAppSettings() });
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const error = 'error happened!';
       spyOn(companySettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
       expect(subject.loadUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsLoadError(error) }));
@@ -266,7 +266,7 @@ describe('ApplicationSettings Effects', () => {
     };
 
     it('should return a SaveUserAppSettings action with a SaveUserAppSettings payload', () => {
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const serviceSpy = spyOn(companySettingsService, 'saveUserAppData').and.returnValue(
         of(userAppData)
       );
@@ -283,7 +283,7 @@ describe('ApplicationSettings Effects', () => {
     it('should catchError when an error happens', () => {
       actions$ = hot('a', { a: new SaveUserAppSettings(userAppData) });
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.get(ApplicationSettingsService);
       const error = 'error!';
       spyOn(companySettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, error));
       expect(subject.saveUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsSaveError(error) }));

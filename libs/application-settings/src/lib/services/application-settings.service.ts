@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { CompanySettings, SettingsServiceDto, CreateSettingsServiceDto } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, SettingsService, CreateSettingsService } from '@hcworkspace/data-models/estimate-models';
 import { Observable, throwError } from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -11,7 +11,7 @@ import { AppSettingsStateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root'
 })
-export class CompanySettingsService {
+export class ApplicationSettingsService {
   serviceURI: string;
   constructor(
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
@@ -45,28 +45,28 @@ export class CompanySettingsService {
   }
 
   // User Data
-  getUserData(): Observable<SettingsServiceDto> {
+  getUserData(): Observable<SettingsService> {
     return this.httpClient
-      .get<SettingsServiceDto>(this.env.companySettingsURI + '/userdata')
+      .get<SettingsService>(this.env.companySettingsURI + '/userdata')
       .pipe(catchError(error => this.handleError('get User Data', error)));
   }
 
-  saveUserData(data: SettingsServiceDto): Observable<SettingsServiceDto> {
+  saveUserData(data: SettingsService): Observable<SettingsService> {
     return this.httpClient
-      .post<SettingsServiceDto>(this.env.companySettingsURI + '/userdata', data)
+      .post<SettingsService>(this.env.companySettingsURI + '/userdata', data)
       .pipe(catchError(error => this.handleError('save User Data', error)));
   }
 
   // User App Data
-  getUserAppData(): Observable<SettingsServiceDto> {
+  getUserAppData(): Observable<SettingsService> {
     return this.httpClient
-      .get<SettingsServiceDto>(this.env.companySettingsURI + '/userappdata')
+      .get<SettingsService>(this.env.companySettingsURI + '/userappdata')
       .pipe(catchError(error => this.handleError('get User App Data', error)));
   }
 
-  saveUserAppData(data: CreateSettingsServiceDto | SettingsServiceDto): Observable<SettingsServiceDto> {
+  saveUserAppData(data: CreateSettingsService | SettingsService): Observable<SettingsService> {
     return this.httpClient
-      .post<SettingsServiceDto>(this.env.companySettingsURI + '/userappdata', data)
+      .post<SettingsService>(this.env.companySettingsURI + '/userappdata', data)
       .pipe(catchError(error => this.handleError('save User App Data', error)));
   }
 
