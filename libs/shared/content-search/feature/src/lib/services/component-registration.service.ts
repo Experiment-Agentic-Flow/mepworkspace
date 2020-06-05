@@ -1,35 +1,39 @@
 import { Type, Injectable } from '@angular/core';
 
+export interface ComponentRegistration<T, U> {
+  component: Type<T>;
+  params: U
+}
+
+interface ComponentMap {
+  [parentId: string]: {
+    [componentKey: string]: {
+      component: Type<any>,
+      params: any
+    }
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class ComponentRegistrationService {
-  private componentMap: {
-    [id: string]: { [key: string]: Type<any> }
-  } = {};
+  private componentMap: ComponentMap = {};
 
   constructor() { }
 
-  registerComponent<T, U>(parentId: string, componentKey: string, component: Type<T>, componentParams: U) {
-    this.componentMap[parentId] = this.componentMap[parentId] || {};
-    this.componentMap[parentId][componentKey] = component;
-
-    // TODO: save params in a component config map.
+  registerComponent<T, U>(parentId: string, componentKey: string, component: Type<T>, componentParams?: U) {
+    this.componentMap[parentId] = this.componentMap[parentId] || { };
+    this.componentMap[parentId][componentKey] = { component: component, params: componentParams }
   }
 
-  getRegisteredComponent<T>(parentId: string, commponentKey: string): Type<T> {
+  getComponentRegistration<T, U>(parentId: string, commponentKey: string): ComponentRegistration<T, U> {
     if (!this.componentMap[parentId] || !this.componentMap[parentId][commponentKey]) {
       throw new Error("No component has been registered for the specified key.");
     }
 
-    return this.componentMap[parentId][commponentKey];
-  }
-
-  getRegisteredComponentParams<T>(parentId: string, commponentKey: string): T {
-    // TODO: grab params from map
-    return <any>{};
+    return {
+      component: this.componentMap[parentId][commponentKey].component,
+      params: this.componentMap[parentId][commponentKey].params
+    }
   }
 }
 
-export interface Componentregistration<T, U> {
-  component: Type<T>;
-  params: U
-}
