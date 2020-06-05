@@ -405,7 +405,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   dblClickCell(event: MouseEvent, cell: any) {
-    //console.log("dblclick", cell.row.index, cell.col.index);
+    //console.log("dblclick", cell.row.index, cell.col.index, this.flexGrid.activeEditor);
     this.flexGrid.startEditing();
   }
 

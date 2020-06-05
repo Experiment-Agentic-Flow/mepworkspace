@@ -69,7 +69,7 @@ describe('EstimateComponent', () => {
     const estimateItemServiceStub =<any>{
       // IF return undefined, UI MUST handle it properly
       getById(id: string) { return of({auditList: []}); },
-      delete(id: string) { return of(); },
+      delete(request: any) { return of(); },
       add(item: any) { return of(item); }
     }
 
@@ -577,7 +577,7 @@ describe('EstimateComponent', () => {
       component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
     });
 
-    it('Delete, copy and paste w/ real rows', () => {
+    function setupGrid() {
       let estimate = new MEPEstimateDto();
       estimate.id = '1';
       estimate.name = 'test';
@@ -589,18 +589,29 @@ describe('EstimateComponent', () => {
       const eiSvc = TestBed.get(EstimateItemService);
       spyOn(eiSvc, 'getById').and.returnValue(of(result));
 
-      let results = [];
-      let temp = [{}];
-      eiSvc.add(temp[0]).subscribe(result => {
-        results.push(result);
+      // Haven't figured out the right way. Now deleting an EI will give you strange "addNewItem Result"!
+      let adds = [];
+      let temp1 = [{}];
+      eiSvc.add(temp1[0]).subscribe(result => {
+        adds.push(result);
+      });
+
+      let deletes = [];
+      let temp2 = [{}];
+      eiSvc.delete(temp2[0]).subscribe(result => {
+        deletes.push(result);
       });
 
       // REQUIRED or VS will have null grid wrapper
       component.initializeGrid();
       component.gotEstimate('1');
+    }
+
+    it('Delete, copy and paste w/ real rows', () => {
+      setupGrid();
+      let estimateItems: EstimateItem[] = [];
 
       const numRows = 3;
-      let estimateItems: EstimateItem[] = [];
       for (let i = 1; i <= numRows; i++) {
         let ei = new EstimateItem(component.estimate, "ei" + i);
         estimateItems.push(ei);
@@ -636,6 +647,22 @@ describe('EstimateComponent', () => {
       component.flexGrid.selection = new CellRange(0, 2, 0, 2);
       expect(component.rowHeaderBackgroundColor(0)).toBe("#DDDDDD");
       expect(component.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
+    });
+
+    it('Delete cells', () => {
+      setupGrid();
+
+      let ei = new EstimateItem(component.estimate, "ei1");
+      ei.code = '10';
+      ei.description = 'U210';
+      component.transition.addEstimateItems(component.estimate, [ei]);
+
+      component.flexGrid.select(new CellRange(0, 1, 0, 1));
+      expect(component.flexGrid.rows[0].dataItem.description).toBe('U210');
+
+      // Delete description
+      expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
+      expect(component.flexGrid.rows[0].dataItem.description).toBe('');
     });
   });
 
