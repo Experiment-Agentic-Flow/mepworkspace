@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentRegistrationService } from './component-registration.service';
-import { SearchBarComponent } from '@hcworkspace/shared/content-search/ui';
+import { SearchBarComponent, ResultsGridComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentProviderConfig } from '../models/content-provider-config';
 
@@ -30,7 +30,7 @@ export class ContentSearchService {
     this.componentRegistrationService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchResults,
-      providerConfig.components.resultsComponent.componentOverride || <any>{},
+      providerConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
       providerConfig.components.resultsComponent.params
     );
 

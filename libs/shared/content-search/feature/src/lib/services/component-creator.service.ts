@@ -10,16 +10,14 @@ export class ComponentCreatorService {
   }
 
   loadComponent(contentHost: any, providerId: string, componentKey: string): Observable<any> {
-    const registeredComponent = this.componentRegistrationService.getRegisteredComponent(providerId, componentKey);
-    const componentFactory = this.componentFactoryResolver.resolveComponentFactory(registeredComponent);
+    const componentRegistration = this.componentRegistrationService.getComponentRegistration(providerId, componentKey);
+    const componentFactory = this.componentFactoryResolver.resolveComponentFactory(componentRegistration.component);
     const viewContainerRef = contentHost.viewContainerRef;
     viewContainerRef.clear();
+    
     const componentRef = viewContainerRef.createComponent(componentFactory);
+    componentRef.instance.config = componentRegistration.params
 
-    if (componentRef.instance.init) {
-      const params = this.componentRegistrationService.getRegisteredComponentParams(providerId, componentKey);
-      componentRef.instance.init(params);
-    }
     return of(componentRef.instance);
   }
 }
