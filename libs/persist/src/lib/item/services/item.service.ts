@@ -7,7 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { catchError, take } from 'rxjs/operators';
 import { LicenseFacade } from '../../+state/license/license.facade';
-import { SystemViewModel, PickListViewModel, FittingDetail, CatalogFolder, ScheduleFittings, SeedSystemPayload, 
+import { SystemViewModel, PickListViewModel, FittingDetail, CatalogFolder, ScheduleFittings, SeedSystemPayload,
   ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
@@ -165,13 +165,13 @@ export class ItemService {
   }
 
   getFittingPricing(id: string, key: number, size: string, estimateId: string): Observable<PricingViewModel> {
-      
+
       //this only applies to building data; not luckins
       //delay is needed for behaviorsubjects based events to fire
       //full screen takeoff needs this fakePricing model
       const fakePricing: PricingViewModel = {'fittingId': id, 'price': 0, 'labor': 0, 'itemSize': size, 'key': key};
       return of(fakePricing).pipe( delay(10));
-     
+
   }
 
   getFittingDetailCustomer(id: string): Observable<FittingDetailCustomer> {
@@ -198,7 +198,7 @@ export class ItemService {
   }
 
   getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
-    return this.licenseFacade.isUkLicenseFlag$.pipe(
+    return this.licenseFacade.isEUContent$.pipe(
       take(1),
       switchMap( isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
@@ -210,7 +210,7 @@ export class ItemService {
   }
 
   getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
-    return this.licenseFacade.isUkLicenseFlag$.pipe(
+    return this.licenseFacade.isEUContent$.pipe(
       take(1),
       switchMap(isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
@@ -222,7 +222,7 @@ export class ItemService {
   }
 
   getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
-    return this.licenseFacade.isUkLicenseFlag$.pipe(
+    return this.licenseFacade.isEUContent$.pipe(
       take(1),
       switchMap(isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
@@ -234,7 +234,7 @@ export class ItemService {
   }
 
   saveEstimateSystemSetup(systems: SystemSetupPayload): Observable<SystemSetupViewModel[]> {
-    return this.licenseFacade.isUkLicenseFlag$.pipe(
+    return this.licenseFacade.isEUContent$.pipe(
       take(1),
       switchMap(isUKLicense => {
         systems.discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
