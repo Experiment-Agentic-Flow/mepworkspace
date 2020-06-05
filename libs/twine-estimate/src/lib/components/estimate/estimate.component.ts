@@ -444,11 +444,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public processAddedEstimateItems(addEstimateTakeOffItems: AddEstimateTakeOffItem[]) {
-
     // convert the items to real estimateitems and process that
-    let estimateId = this.estimate.id;
-    let estimateItems = addEstimateTakeOffItems.map(i => i.toEstimateItem(estimateId));
+    this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+  }
 
+  doProcessAddedEstimateItems(estimateItems: EstimateItem[]) {
     // update the order field (this really should be the job of the service with the reult coming back from signalR, but we don't have that yet.)
     estimateItems.forEach(ei => {
       ei.order = this.estimate.getNextEstimateItemOrder();
@@ -467,16 +467,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (!dto.groupId) {
         dto.groupId = this.estimate.id;
       }
-      this.estimateItemsService.add(dto).subscribe(result => {
-        if (result)
-          console.log("Add Item Result: " + JSON.stringify(result));
-      },
-        error => {
-          if (error)
-            console.log("Add Item error: " + JSON.stringify(error));
-        });;
+      this.estimateItemsService.add(dto).subscribe(() => {}, error => console.log("Error adding estimate item", error));
     });
-
   }
 
   showInsertColumnModal() {

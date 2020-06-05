@@ -45,6 +45,8 @@ import { GroupSortRowComponent } from './group-sort/group-sort-row/group-sort-ro
 import * as $ from 'jquery';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
+import { EstimateItem } from './spreadsheet/data/EstimateItem';
+import { ViewRow } from './spreadsheet/view/ViewRow';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -67,7 +69,8 @@ describe('EstimateComponent', () => {
     const estimateItemServiceStub =<any>{
       // IF return undefined, UI MUST handle it properly
       getById(id: string) { return of({auditList: []}); },
-      delete(id: string) { return of(); }
+      delete(id: string) { return of(); },
+      add(item: any) { return of(item); }
     }
 
     const appConfigFacadeStub = {
@@ -262,10 +265,10 @@ describe('EstimateComponent', () => {
     const esSvc = TestBed.get(EstimateService);
     const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate));
 
-    let ei: any = { };
-    ei.auditList = new Array<TakeoffServiceEstimateItemDto>();
+    let result: any = { };
+    result.auditList = new Array<TakeoffServiceEstimateItemDto>();
     const eiSvc = TestBed.get(EstimateItemService);
-    const spy5 = spyOn(eiSvc, 'getById').and.returnValue(of(ei));
+    const spy5 = spyOn(eiSvc, 'getById').and.returnValue(of(result));
 
     component.gotEstimate('1');
 
@@ -279,6 +282,26 @@ describe('EstimateComponent', () => {
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe('1');
     expect(component.estimate.name).toBe('test');
+  });
+
+  it('doProcessAddedEstimateItems', () => {
+    let estimate = new MEPEstimateDto();
+    estimate.id = '1';
+    estimate.name = 'test';
+    const esSvc = TestBed.get(EstimateService);
+    spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+
+    let result: any = { };
+    const eiSvc = TestBed.get(EstimateItemService);
+    spyOn(eiSvc, 'getById').and.returnValue(of(result));
+    const spy = spyOn(eiSvc, 'add').and.returnValue(of());
+
+    component.gotEstimate('1');
+
+    let estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, "ei1")];
+    component.doProcessAddedEstimateItems(estimateItems);
+
+    expect(spy).toHaveBeenCalled();
   });
 
   // Grid has some columns
@@ -530,7 +553,7 @@ describe('EstimateComponent', () => {
 
   // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!
   describe('Row management', () => {
-    it('Row up/down nav', () => {
+    it('Navigate up/down', () => {
       expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
       expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
       expect(component.onKeyDownGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
@@ -543,6 +566,62 @@ describe('EstimateComponent', () => {
 
       component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
       component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    });
+
+    it('Delete, copy and paste w/ real rows', () => {
+      let estimate = new MEPEstimateDto();
+      estimate.id = '1';
+      estimate.name = 'test';
+      const esSvc = TestBed.get(EstimateService);
+      spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+
+      let result: any = { };
+      result.auditList = new Array<TakeoffServiceEstimateItemDto>();
+      const eiSvc = TestBed.get(EstimateItemService);
+      spyOn(eiSvc, 'getById').and.returnValue(of(result));
+
+      let results = [];
+      let temp = [{}];
+      eiSvc.add(temp[0]).subscribe(result => {
+        results.push(result);
+      });
+
+      // REQUIRED or VS will have null grid wrapper
+      component.initializeGrid();
+      component.gotEstimate('1');
+
+      const numRows = 3;
+      let estimateItems: EstimateItem[] = [];
+      for (let i = 1; i <= numRows; i++) {
+        let ei = new EstimateItem(component.estimate, "ei" + i);
+        estimateItems.push(ei);
+      }
+      
+      // Add 3 rows
+      component.transition.addEstimateItems(component.estimate, estimateItems);
+      expect(component.flexGrid.rows.length).toBe(101);
+      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
+
+      component.flexGrid.select(new CellRange(0, 0, 0, 5));
+      expect(component.flexGrid.selection.col2).toBe(5);
+
+      // Delete 1st row
+      expect(component.commandExecuter.queryClipboardDelete(undefined)).toBeTruthy();
+      expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
+      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows - 1])).toBeTruthy();
+
+      // Select 2 rows from 2nd and copy them
+      component.flexGrid.select(new CellRange(1, 0, 2, 5));
+      expect(component.commandExecuter.queryClipboardCopy(undefined)).toBeTruthy();
+      expect(component.commandExecuter.executeClipboardCopy()).toBeTruthy();
+
+      // Then paste them
+      expect(component.commandExecuter.queryClipboardPaste(undefined)).toBeTruthy();
+      expect(component.commandExecuter.executeClipboardPaste()).toBeTruthy();
+      expect(ViewRow.isDummyRow(component.flexGrid.rows[numRows - 1])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
     });
   });
 
