@@ -69,3 +69,9 @@
   cursor: not-allowed;
   pointer-events: none;
 }
+
+/* Placeholders */
+.drop-box {
+}
+
+/* Drag-and-drop styles are in app's styles.css */
