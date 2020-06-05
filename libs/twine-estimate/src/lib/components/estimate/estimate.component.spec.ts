@@ -305,6 +305,14 @@ describe('EstimateComponent', () => {
   });
 
   // Grid has some columns
+  it('columnHeaderBackgroundColor', () => {
+    expect(component.columnIsLastVisible(component.flexGrid.columns.length - 1)).toBeTruthy();
+
+    component.flexGrid.selection = new CellRange(0, 2, 0, 2);
+    expect(component.columnHeaderBackgroundColor(2)).toBe("#DDDDDD");
+    expect(component.columnHeaderBackgroundColor(3)).toBe("#EEEEEE");
+  });
+
   it('should hide and unhide column to left', () => {
     expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
     // Use cmd executer to increase coverage
@@ -325,6 +333,7 @@ describe('EstimateComponent', () => {
   it('should hide and unhide column to right', () => {
     component.viewStatePreMep.viewStateColumns.hideColumn(2);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
+    expect(component.columnToRightIsHidden(1)).toBeTruthy();
 
     expect(component.commandExecuter.queryUnhideColumnRight(undefined, 1)).toBeTruthy();
     component.commandExecuter.executeUnhideColumnRight(1);
@@ -622,6 +631,11 @@ describe('EstimateComponent', () => {
       expect(component.commandExecuter.executeClipboardPaste()).toBeTruthy();
       expect(ViewRow.isDummyRow(component.flexGrid.rows[numRows - 1])).toBeFalsy();
       expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
+
+      // Row header color
+      component.flexGrid.selection = new CellRange(0, 2, 0, 2);
+      expect(component.rowHeaderBackgroundColor(0)).toBe("#DDDDDD");
+      expect(component.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
     });
   });
 
