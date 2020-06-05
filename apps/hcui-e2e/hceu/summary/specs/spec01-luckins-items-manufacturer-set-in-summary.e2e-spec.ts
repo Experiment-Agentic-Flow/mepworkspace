@@ -13,10 +13,10 @@ import { PricedItemsGridColumns } from "../../../src/libs/summary/pricedItems/pa
 describe('Verify UK Login Create Estimate,Systems and Search', () => {
 
   const pickListArray = [searchData.searchInputData.picklistitem, searchData.searchInputData.picklistitem];
-  const itemArray = [searchData.searchInputData.bend, searchData.searchInputData.abd];
-  const itemManufacturerArray = [searchData.searchInputData.abdManufacturer, searchData.searchInputData.bendManufacturer];
-  const itemSizeArray = [searchData.searchInputData.bendSz, searchData.searchInputData.abdSz];
-  const itemQuantityArray = [searchData.searchInputData.bendQuantity, searchData.searchInputData.adbQuantity];
+  const itemArray = [searchData.searchInputData.bendDescription, searchData.searchInputData.reducerDescription];
+  const itemManufacturerArray = [searchData.searchInputData.reducerManufacturer, searchData.searchInputData.bendManufacturer];
+  const itemSizeArray = [searchData.searchInputData.bendSize, searchData.searchInputData.reducerSize];
+  const itemQuantityArray = [searchData.searchInputData.bendQuantity, searchData.searchInputData.reducerQuantity];
   const estimateName = generateUniqueName('Luckins Items Manufacturer In Summary e2e');
   const drawingsPage = new DrawingsPage();
   const tickSheetPage = new TicksheetPage();
