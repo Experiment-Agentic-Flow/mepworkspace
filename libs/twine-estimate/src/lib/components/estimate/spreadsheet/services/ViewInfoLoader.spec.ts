@@ -34,7 +34,7 @@ describe('ViewInfoLoader', () => {
         subject.dataLoaded(data);
         expect(data.value.settings[subject.settingsSection][subject.settingsKey]).toBeDefined();
         expect(data.value.settings[subject.settingsSection][subject.defaultViewKey]).toBe(ViewInfoKeys.Takeoff);
-        expect(subject.getDefaultViewId).toBe(ViewInfoKeys.Takeoff);
+        expect(subject.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
     });
 
     // Other tests are covered elsewhere
