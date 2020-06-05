@@ -175,8 +175,11 @@ export class GroupSortRowComponent implements OnInit {
   toggleGroup() {
     this.sortRowInfo.grouping = !this.sortRowInfo.grouping;
     this.sortRowInfo.viewSortInfo.grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
-
     document.getElementById("toggleGroupingSwitch-"+this.sortRowInfo.id).focus();
+    //the default sort of twine views doesn't contain any info about group by header description. So added below If condition
+    if (this.sortRowInfo.viewSortInfo.groupHeadDescripOrName == null || this.sortRowInfo.viewSortInfo.groupHeadDescripOrName == undefined) {
+      this.assignGroupHeaderDescDetails(this.sortRowInfo.viewSortInfo);
+    }
     this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 
@@ -194,20 +197,23 @@ export class GroupSortRowComponent implements OnInit {
 
   //the Sort and Grouping information in the form of ViewSortInfo is constructed in the below function, which will be passed to grid. 
   constructGroupSortInfo(selectedFieldData: FieldInfo) {
-    let grouping = this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
+    this.assignGroupHeaderDescDetails(selectedFieldData);
+    this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
+    this.selectedViewSortInfo.emit(this.sortRowInfo);
+  }
+
+  assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo){
     if (selectedFieldData.fieldName.indexOf("wbsItemsByCode.") > -1) {
       let fieldName = selectedFieldData.fieldName.split(".", 2).join(".");
       let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), DataType.String, "{{" + fieldName + ".code}} - {{" + fieldName + ".name}}", "Unassigned", fieldName)
-      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, groupHeadDescriptionName, null, null, null);
+      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescriptionName, null, null, null);
     }
     else {
       let unassignedTestFieldName = selectedFieldData.dataType == DataType.Number ? undefined : selectedFieldData.fieldName;
       let dataTypeMap = {};
       dataTypeMap[selectedFieldData.fieldName] = selectedFieldData.dataType;
       let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), DataType.String, "{{" + selectedFieldData.fieldName + "}}", "Unassigned", unassignedTestFieldName, dataTypeMap);
-      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, grouping, groupHeadDescriptionName, null, null, null);
+      this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescriptionName, null, null, null);
     }
-    this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
-    this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 }
