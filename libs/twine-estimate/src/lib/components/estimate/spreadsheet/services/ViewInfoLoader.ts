@@ -103,7 +103,7 @@ export class ViewInfoLoader {
         });
 
         // For tracking Mala's issue of can't delete a view
-        console.log("getViewInfoList", list)
+        //console.log("getViewInfoList", list)
         return list;
     }        
     

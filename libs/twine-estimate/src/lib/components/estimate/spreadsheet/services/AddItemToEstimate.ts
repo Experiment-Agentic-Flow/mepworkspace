@@ -172,12 +172,13 @@ export class AddItemToEstimate {
             TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
             this.estimateItemService.add(dto).subscribe(result => {
                 if (result)
-                    console.log("UpdateItem Result: " + JSON.stringify(result));
-            },
+                    console.log("addNewItem Result: " + JSON.stringify(result));
+                },
                 error => {
                     if (error)
-                        console.log("UpdateItem error: " + JSON.stringify(error));
-                });
+                        console.log("addNewItem error: " + JSON.stringify(error));
+                }
+            );
         });
      }
 }
