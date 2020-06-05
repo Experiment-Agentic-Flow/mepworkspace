@@ -3,68 +3,69 @@ import { ComponentCreatorService } from "./component-creator.service";
 import { ComponentRegistrationService } from "./component-registration.service";
 import { ComponentFactoryResolver, Component } from "@angular/core";
 
-@Component({selector: 'mep-mock-component', template: '',})
+@Component({ selector: 'mep-mock-component', template: '' })
 export class MockComponent { }
 
 describe('ComponentCreatorService', () => {
-    beforeEach(() => {
-        const factoryResolverStub = {};
-        const registrationServiceStub = {};
-        TestBed.configureTestingModule({
-            providers: [
-                ComponentCreatorService,
-                { provide: ComponentRegistrationService, useFactory: () => registrationServiceStub },
-                { provide: ComponentFactoryResolver, useFactory: () => factoryResolverStub }
-            ]
-        });
+  beforeEach(() => {
+    const factoryResolverStub = {};
+    const registrationServiceStub = {};
+    TestBed.configureTestingModule({
+      providers: [
+        ComponentCreatorService,
+        { provide: ComponentRegistrationService, useFactory: () => registrationServiceStub },
+        { provide: ComponentFactoryResolver, useFactory: () => factoryResolverStub }
+      ]
     });
+  });
 
-    it('should be created', () => {
-        const subject = TestBed.get(ComponentCreatorService);
-        expect(subject).toBeTruthy();
-    });
+  it('should be created', () => {
+    const subject = TestBed.get(ComponentCreatorService);
+    expect(subject).toBeTruthy();
+  });
 
-    it('should clear the view host before loading a new component instance', () => {
-        const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
-        registrationService.getRegisteredComponent = () => <any>MockComponent;
+  it('should clear the view host before loading a new component instance', () => {
+    const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+    registrationService.getComponentRegistration = () => <any>MockComponent;
 
-        const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
-        componentFactoryResolver.resolveComponentFactory = () => (<any>{});
-        
-        const contentHostStub = {
-            viewContainerRef: {
-                clear: jasmine.createSpy('clear'),
-                createComponent: () => ({ instance: {} })
-            }
-        }
+    const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
+    componentFactoryResolver.resolveComponentFactory = () => (<any>{});
 
-        const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const contentHostStub = {
+      viewContainerRef: {
+        clear: jasmine.createSpy('clear'),
+        createComponent: () => ({ instance: {} })
+      }
+    };
 
-        subject.loadComponent(contentHostStub, '1', 'component-key')
+    const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
 
-        expect(contentHostStub.viewContainerRef.clear).toHaveBeenCalled();
-    });
+    subject.loadComponent(contentHostStub, '1', 'component-key');
 
-    it('should return the component instance that was created within the view host', () => {
-        const mockcomponentFactory = {};
-        const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
-        componentFactoryResolver.resolveComponentFactory = jasmine.createSpy('').withArgs(MockComponent).and.returnValue(mockcomponentFactory);
-        const mockComponentInstance = {};
-        const contentHostStub = {
-            viewContainerRef: {
-                clear() { },
-                createComponent: jasmine.createSpy('createComponent').withArgs(mockcomponentFactory).and.returnValue({ instance: mockComponentInstance })
-            }
-        }
+    expect(contentHostStub.viewContainerRef.clear).toHaveBeenCalled();
+  });
 
-        const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
-        registrationService.getRegisteredComponent = jasmine.createSpy('getRegisteredComponent').withArgs('1', 'component-key').and.returnValue(MockComponent);
+  it('should return the component instance that was created within the view host', () => {
+    const mockcomponentFactory = {};
+    const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
+    componentFactoryResolver.resolveComponentFactory = () => (<any>{});
 
-        const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const mockComponentInstance = {};
+    const contentHostStub = {
+      viewContainerRef: {
+        clear() { },
+        createComponent: jasmine.createSpy('createComponent').withArgs(mockcomponentFactory).and.returnValue({ instance: mockComponentInstance })
+      }
+    };
 
-        const emits = [];
-        subject.loadComponent(contentHostStub, '1', 'component-key').subscribe(instance => emits.push(instance));
+    const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+    registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.returnValue(MockComponent);
 
-        expect(emits[0]).toBe(mockComponentInstance);
-    });
+    const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+    const emits = [];
+    subject.loadComponent(contentHostStub, '1', 'component-key').subscribe(instance => emits.push(instance));
+
+    expect(emits[0]).toBe(mockComponentInstance);
+  });
 });

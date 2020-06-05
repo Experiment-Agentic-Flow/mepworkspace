@@ -11,7 +11,7 @@ import { ResultsComponentParams } from './results-component-params';
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent {
 
-  @Input() config: ResultsComponentParams
+  @Input() config: ResultsComponentParams;
   @Input() searchResults$: Observable<SearchResultsViewModel[]> = of([]);
 
   constructor() { }
