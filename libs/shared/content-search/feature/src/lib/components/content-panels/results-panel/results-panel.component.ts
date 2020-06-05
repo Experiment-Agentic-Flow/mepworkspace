@@ -40,7 +40,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   bindComponentInputs(component: ISearchResultsPanelComponent) {
-    component.searchResults$ = this.contentSearchFacade.searchResults$;
+    this.contentSearchFacade.searchResults$.pipe(
+      takeWhile(() => this.isAlive)
+    )
+      .subscribe(results => component.searchResults = results);
   }
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {

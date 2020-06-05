@@ -46,20 +46,20 @@ describe('ComponentCreatorService', () => {
   });
 
   it('should return the component instance that was created within the view host', () => {
-    const mockcomponentFactory = {};
+    const mockComponentFactory = {};
     const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
-    componentFactoryResolver.resolveComponentFactory = () => (<any>{});
+    componentFactoryResolver.resolveComponentFactory = jasmine.createSpy('resolveComponentFactory').withArgs(MockComponent).and.returnValue(mockComponentFactory);
 
     const mockComponentInstance = {};
     const contentHostStub = {
       viewContainerRef: {
         clear() { },
-        createComponent: jasmine.createSpy('createComponent').withArgs(mockcomponentFactory).and.returnValue({ instance: mockComponentInstance })
+        createComponent: jasmine.createSpy('createComponent').withArgs(mockComponentFactory).and.returnValue({ instance: mockComponentInstance })
       }
     };
 
     const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
-    registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.returnValue(MockComponent);
+    registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.returnValue({ component: MockComponent });
 
     const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
 
@@ -67,5 +67,29 @@ describe('ComponentCreatorService', () => {
     subject.loadComponent(contentHostStub, '1', 'component-key').subscribe(instance => emits.push(instance));
 
     expect(emits[0]).toBe(mockComponentInstance);
+  });
+
+  it('should provide the component parameters to the component', () => {
+    const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+    registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.
+      returnValue({ component: MockComponent, params: { } });
+
+    const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
+    componentFactoryResolver.resolveComponentFactory = () => <any>{};
+
+    const mockComponentInstance = {};
+    const contentHostStub = {
+      viewContainerRef: {
+        clear() { },
+        createComponent: jasmine.createSpy('createComponent').and.returnValue({ instance: mockComponentInstance })
+      }
+    };
+
+    const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+    const emits = [];
+    subject.loadComponent(contentHostStub, '1', 'component-key').subscribe(instance => emits.push(instance));
+
+    expect(emits[0].config).toBeDefined();
   });
 });
