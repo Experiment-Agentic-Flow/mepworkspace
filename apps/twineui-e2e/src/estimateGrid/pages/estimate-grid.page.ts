@@ -12,6 +12,8 @@ import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/naviga
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
 import { isNumber } from "util";
 import { resource } from "selenium-webdriver/http";
+import { GetCCAndItsTypeUtil } from "../../costTypeTable/util/get-list-of-cost-category-along-with-its-type-helper.util";
+import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
@@ -22,6 +24,7 @@ const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
+const getCCAndItsTypeUtil = new GetCCAndItsTypeUtil();
 
 export class EstimateGridPage {
   static timeout = 30000;
@@ -114,6 +117,7 @@ export class EstimateGridPage {
   cancelButtonInsertColumnModal = element(by.id("insertColumnCancel"));
   insertColumnModalFieldHeadersExpandCollapseIcon = element.all(by.id("field-expand-collapse-icon"));
   insertColumnFieldHeaders = element.all(by.className("col-auto pl-2 text-truncate field-header-label"));
+  insertColumnModalFields = element.all(by.id("field-row-title"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -487,7 +491,6 @@ export class EstimateGridPage {
   public async isVisibleColumnFieldsDisabledInTheInserColumnModal(visibleColumnsList: string[]): Promise<boolean> {
     const results: boolean[] = [];
     let result: boolean;
-    // const arr = await this.getGridColumnHeaders();
     const arr = await visibleColumnsList;
 
     await this.zoomIn();
@@ -508,6 +511,66 @@ export class EstimateGridPage {
     }
     return await results.every(result => (result === true));
   }
+
+  public async getTheFlatListOfFieldsFromTheInsertColumnModal(): Promise<string[]> {
+    const arr = await [];
+    await this.insertColumnModalFields.each(async (field) => {
+      const text = await field.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async getFieldsListedUnderAHeaderInsertColModal(headerName: string): Promise<string[]> {
+    const arr = await [];
+    const fieldHeaderName = await headerName;
+    const fieldsList = element.all(by.xpath("//div[@title='" + fieldHeaderName + "']//parent::div[@class='row align-items-center']//parent::div[@class='col-auto pl-3']//parent::div[@class='row align-items-center field-row']//parent::div[@class='col']//parent::div[@class='row']//following-sibling::div//child::div[@id='field-row-title']"));
+    await fieldsList.each(async (field) => {
+      await browser.driver.actions().mouseMove(field).perform();
+      const text = await field.getText();
+      await arr.push(text.trim());
+    })
+    return await arr;
+  };
+
+  public async expandFieldHeaderInsertColumnModal(headerName: string) {
+    const fieldHeaderName = await headerName;
+    const fieldHeaderExpandCollapseIcon = element(by.xpath("//div[@title='" + fieldHeaderName + "']//parent::div[@class='row align-items-center']//parent::div[@class='col-auto pl-3']//following-sibling::div[@class='col-auto']//child::i[@id='field-expand-collapse-icon']"));
+    const result = await fieldHeaderExpandCollapseIcon.getAttribute("class");
+    if (result === 'field-icon ticons ticons-chevron_right') {
+      await fieldHeaderExpandCollapseIcon.click();
+    }
+  };
+
+  public async isAppropriateFieldsDisplayedUnderEachCostType(): Promise<boolean> {
+    const results: boolean[] = await [];
+
+    for (let i = 0; i < CostTypeTableGlobals.ccAlongWithItsTypeList.length; i++) {
+      let arr = await [];
+      arr = await this.getFieldsListedUnderAHeaderInsertColModal(CostTypeTableGlobals.ccAlongWithItsTypeList[i][0]);
+      
+      if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Labor') {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.laborFields));
+      }
+
+      else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Equipment') {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.equipmentFields));
+      }
+
+      else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Material') {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.materialFields));
+      }
+
+      else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Subcontractor') {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.subcontractorFields));
+      }
+
+      else {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.othersFields));
+      }
+    }
+    return await results.every(result => (result === true));
+  };
 
   public async isTakeOffQuantityColumnHeaderDisplayed(): Promise<boolean> {
     return await this.takeoffQuantityColHeader.isDisplayed().then(() => {

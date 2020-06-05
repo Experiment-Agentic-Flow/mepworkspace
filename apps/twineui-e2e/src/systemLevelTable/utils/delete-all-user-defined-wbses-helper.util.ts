@@ -12,7 +12,7 @@ export class DeleteAllUserDefinedWBSesUtil {
     await systemLevelTablePage.wbsTableNames.count().then(async (wbsesCount) => {
       if (wbsesCount > 2) {
         for (let i = wbsesCount; i > 2; i--) {
-          await systemLevelTablePage.clickWBSMoreDeleteOption(2);
+          await systemLevelTablePage.clickWBSMoreDeleteOption(0);
           await browser.sleep(2000);
           await systemLevelTablePage.wbsTypeDeleteTextInput.sendKeys(jsonCommon.textInput.delete);
           await systemLevelTablePage.clickWBSDeleteConfModalOkButton();

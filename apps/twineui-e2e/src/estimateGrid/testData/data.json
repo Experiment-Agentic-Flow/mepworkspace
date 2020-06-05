@@ -96,7 +96,7 @@
       "Grand Unit Cost",
       "Grand Total"
     ],
-    "laborView": [ 
+    "laborView": [
       "UniFormat: UniFormat 3 Code",
       "Description",
       "Takeoff Quantity",
@@ -105,9 +105,9 @@
       "Labor Hours",
       "Labor Rate",
       "Labor Unit Cost",
-      "Labor Total" 
+      "Labor Total"
     ],
-    "materialsView": [ 
+    "materialsView": [
       "UniFormat: UniFormat 3 Code",
       "Description",
       "Takeoff Quantity",
@@ -120,7 +120,7 @@
       "Material Price",
       "Material Total"
     ],
-    "equipmentView": [ 
+    "equipmentView": [
       "UniFormat: UniFormat 3 Code",
       "Description",
       "Takeoff Quantity",
@@ -129,9 +129,9 @@
       "Equipment Hours",
       "Equipment Rate",
       "Equipment Unit Cost",
-      "Equipment Total" 
+      "Equipment Total"
     ],
-    "subcontractorView": [ 
+    "subcontractorView": [
       "UniFormat: UniFormat 3 Code",
       "Description",
       "Takeoff Quantity",
@@ -141,7 +141,7 @@
       "Subcontractor Unit Cost",
       "Subcontractor Total"
     ],
-    "incompleteTakeoff": [ 
+    "incompleteTakeoff": [
       "UniFormat: UniFormat 3 Code",
       "Code",
       "Description",
@@ -155,7 +155,7 @@
       "Grand Unit Cost",
       "Grand Total"
     ],
-    "unitPrices": [ 
+    "unitPrices": [
       "UniFormat: UniFormat 3 Code",
       "Code",
       "Description",
@@ -167,7 +167,7 @@
       "Equipment Unit Cost",
       "Other Unit Cost",
       "Grand Unit Cost",
-      "Grand Total" 
+      "Grand Total"
     ]
   },
   "contextMenu": {
@@ -187,7 +187,80 @@
     ]
   },
   "insertColumnModal": {
-    "wbsFieldsHeaderText": "Work Breakdown Structures"
+    "wbsFieldsHeaderText": "Work Breakdown Structures",
+    "flatListOfFields": [
+      "Code",
+      "Description",
+      "Grand Total",
+      "Grand Unit Cost",
+      "Takeoff Quantity",
+      "Takeoff Unit"
+    ],
+    "laborFields": [
+      "Labor Cost Adjustment",
+      "Labor Factor",
+      "Labor Hours",
+      "Labor Hours - Adjusted",
+      "Labor Productivity",
+      "Labor Productivity - Adjusted",
+      "Labor Rate",
+      "Labor Rate - Adjusted",
+      "Labor Total",
+      "Labor Total - Adjusted",
+      "Labor Unit",
+      "Labor Unit Cost",
+      "Labor Unit Cost - Adjusted"
+    ],
+    "equipmentFields": [
+      "Equipment Cost Adjustment",
+      "Equipment Factor",
+      "Equipment Hours",
+      "Equipment Hours - Adjusted",
+      "Equipment Productivity",
+      "Equipment Productivity - Adjusted",
+      "Equipment Rate",
+      "Equipment Rate - Adjusted",
+      "Equipment Total",
+      "Equipment Total - Adjusted",
+      "Equipment Unit",
+      "Equipment Unit Cost",
+      "Equipment Unit Cost - Adjusted"
+    ],
+    "materialFields": [
+      "Material Conversion",
+      "Material Conversion - Adjusted",
+      "Material Cost Adjustment",
+      "Material Price",
+      "Material Price - Adjusted",
+      "Material Quantity",
+      "Material Quantity - Adjusted",
+      "Material Total",
+      "Material Total - Adjusted",
+      "Material Unit",
+      "Material Unit Cost",
+      "Material Unit Cost - Adjusted",
+      "Material Waste"
+    ],
+    "subcontractorFields": [
+      "Subcontractor Cost Adjustment",
+      "Subcontractor Factor",
+      "Subcontractor Hours",
+      "Subcontractor Hours - Adjusted",
+      "Subcontractor Productivity",
+      "Subcontractor Productivity - Adjusted",
+      "Subcontractor Total",
+      "Subcontractor Total - Adjusted",
+      "Subcontractor Unit",
+      "Subcontractor Unit Cost",
+      "Subcontractor Unit Cost - Adjusted"
+    ],
+    "othersFields": [
+      "Other Cost Adjustment",
+      "Other Total",
+      "Other Total - Adjusted",
+      "Other Unit Cost",
+      "Other Unit Cost - Adjusted"
+    ]
   },
   "groupSort": {
     "manageGroupSortText": "Manage Group/Sort",

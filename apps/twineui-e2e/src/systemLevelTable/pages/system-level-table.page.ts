@@ -212,7 +212,7 @@ export class SystemLevelTablePage {
   };
 
   public async clickWBSMoreDeleteOption(indexNumber: number) {
-    await this.clickWBSMoreButton(indexNumber);
+    await this.clickWBSMoreButton(indexNumber + 2);
     await this.wbsMoreDeleteOption.get(indexNumber).click();
   };
 
@@ -258,6 +258,15 @@ export class SystemLevelTablePage {
       });
     });
     await SLTGlobals.onlineWBSTables.sort();
+    return await SLTGlobals.onlineWBSTables;
+  };
+
+  public async getListOfOnlineWBSTablesUnsorted(): Promise<string[]> {
+    await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
+      await onlineWBSTable.getText().then(async (text) => {
+        await SLTGlobals.onlineWBSTables.push(text);
+      });
+    });
     return await SLTGlobals.onlineWBSTables;
   };
 
