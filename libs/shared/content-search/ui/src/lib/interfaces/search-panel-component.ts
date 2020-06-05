@@ -1,5 +1,5 @@
 import { EventEmitter } from "@angular/core";
 
-export interface ContentSearchBarComponent {
+export interface ISearchPanelComponent {
   searchTermChange: EventEmitter<string>;
 }

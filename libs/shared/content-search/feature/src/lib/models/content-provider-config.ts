@@ -1,6 +1,7 @@
 import { Type } from '@angular/core';
-import { ContentSearchBarComponent, ResultsComponentParams, ContentSearchResultsComponent } from '@hcworkspace/shared/content-search/ui';
+import { ResultsComponentParams, ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProvider } from '@hcworkspace/shared/content-search/data-access';
+import { ISearchPanelComponent } from 'libs/shared/content-search/ui/src/lib/interfaces/search-panel-component';
 
 export abstract class ContentProviderConfig {
   providerName: string;
@@ -8,11 +9,11 @@ export abstract class ContentProviderConfig {
 
   components: {
     searchComponent: {
-      componentOverride?: Type<ContentSearchBarComponent>
+      componentOverride?: Type<ISearchPanelComponent>
       params?: any;
     }
     resultsComponent: {
-      componentOverride?: Type<ContentSearchResultsComponent>
+      componentOverride?: Type<ISearchResultsPanelComponent>
       params: ResultsComponentParams;
     }
   }
