@@ -15,6 +15,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
+    //'./src/**/spec04-tile-thumbnail-tests.e2e-spec.ts'
   ],
 
   suites: {
