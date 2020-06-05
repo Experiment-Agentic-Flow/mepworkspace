@@ -417,7 +417,7 @@ describe('NewestimateComponent', () => {
     expect(component.estimateViewModel.region).toEqual('US');
   });
 
-  it('should set the default measurement unit based on region', () => {
+  it('should set the default measurement unit based on US region', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
     component.estimateForm = <any>{
@@ -426,12 +426,46 @@ describe('NewestimateComponent', () => {
       }
     };
 
+    component.region = 'US';
     component.estimateViewModel = new EstimateViewModel('smokey');
-
+    component.estimateViewModel.measurementSystem = component.getMeasurementSystemFromRegion(component.region);
+    
     fixture.detectChanges();
     expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.UsScale.toString());
   });
 
+  it('should set the default measurement unit based on UK region', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    };
+
+    component.region = 'UK';
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateViewModel.measurementSystem = component.getMeasurementSystemFromRegion(component.region);
+
+    fixture.detectChanges();
+    expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale.toString());
+  });
+
+  it('should set the default measurement unit based on CH region', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    };
+
+    component.region = 'CH';
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateViewModel.measurementSystem = component.getMeasurementSystemFromRegion(component.region);
+    fixture.detectChanges();
+    expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale.toString());
+  });
 
   it('should display the correct Save/Create button label when editing/creating an estimate', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
@@ -1016,6 +1050,7 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel.estimateid ='testEstimateId';
         component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
+        component.region = 'UK';
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
@@ -1092,6 +1127,7 @@ describe('NewestimateComponent', () => {
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.region = 'UK';
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
@@ -1207,6 +1243,7 @@ describe('NewestimateComponent', () => {
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.region = 'CH';
       component.estimateViewModel = new EstimateViewModel('swissUser');
       component.estimateViewModel.name = 'swissEstimate';
       component.estimateViewModel.estimateid ='testEstimateId';
@@ -1247,6 +1284,7 @@ describe('NewestimateComponent', () => {
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.region = 'CH';
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
@@ -1335,4 +1373,6 @@ describe('NewestimateComponent', () => {
       expect(emits[0]).toBeTruthy();
     });
   });
+
+
 });

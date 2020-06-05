@@ -93,7 +93,8 @@ export class EstimateItemsExecuter extends CommandExecuter {
       return canRemove;
     }
 
-    public executeSortColumnAZ(arg?: any): boolean {
+    // TODO: Uncomment when ready to work
+    /*public executeSortColumnAZ(arg?: any): boolean {
         if (typeof arg != "number")
             arg = -1;
 
@@ -115,7 +116,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
 
     public querySortColumnZA(state: CommandState, arg?: any): boolean {
         return true;
-    }
+    }*/
 
     public executeUnhideColumnLeft(arg?: any): boolean {
         if (typeof arg != "number")
