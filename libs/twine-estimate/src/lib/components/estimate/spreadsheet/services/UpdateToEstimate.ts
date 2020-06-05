@@ -110,7 +110,6 @@ export class UpdateToEstimate {
     // }
 
     updateItem(typeId: string, entity: EstimatingEntity, changedFieldName: string, cascadedChanges: object, changeMethod: string): void {
-        console.log("DW UE updateItem", entity, changedFieldName, JSON.stringify(cascadedChanges));
         
         // facilitate testing
         if (!this.estimateItemService)
