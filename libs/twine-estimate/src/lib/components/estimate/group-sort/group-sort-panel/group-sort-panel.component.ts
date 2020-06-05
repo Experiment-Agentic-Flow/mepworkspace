@@ -98,11 +98,13 @@ export class GroupSortPanelComponent implements OnInit {
 
   refreshSortGroupDetails(list : ViewSortInfo[]){
     this.allSortInfo = [];
-    this.allSortInfo = list.map(entry => {
-      let viewSort =  EditingViewSortInfo.fromViewSortInfo(entry);
-      viewSort.id =  Guid.create().toString();
-      return viewSort
-    });
-    this.emitChipDetails();
+    if (list) {
+      this.allSortInfo = list.map(entry => {
+        let viewSort =  EditingViewSortInfo.fromViewSortInfo(entry);
+        viewSort.id =  Guid.create().toString();
+        return viewSort
+      });
+      this.emitChipDetails();
+    }
   }
 }
