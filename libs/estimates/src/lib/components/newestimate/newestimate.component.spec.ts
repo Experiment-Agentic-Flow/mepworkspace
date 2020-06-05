@@ -417,6 +417,30 @@ describe('NewestimateComponent', () => {
     expect(component.estimateViewModel.region).toEqual('US');
   });
 
+  describe('setEstimateBasedOnRegion', () => {
+    it('should not set the measurement system to the region default on existing estimates', () => {
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any>{
+        instance: {
+          resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+        }
+      };
+
+      fixture.detectChanges();
+
+      component.region = 'US';
+      component.isExistingEstimate = true;
+      component.estimateViewModel = new EstimateViewModel('smokey');
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale
+ 
+      component.setEstimateBasedOnRegion()
+
+     
+      expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
+    });
+  });
+
   it('should set the default measurement unit based on US region', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
