@@ -100,7 +100,7 @@ export class ViewState {
         this.insertColumnManager.insertedCallback = (fieldNames: string[]) => { this.onInsertColumn(fieldNames) };
     }
 
-    initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
+    initialize(grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
      
         //DW: This brings back previous rows briefly
@@ -767,7 +767,7 @@ export class ViewState {
             });
         } else {
             let rows = this._grid.getSelectedRows();
- 
+            
             if (rows != undefined) {
                 rows.forEach(row => {
                     if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
