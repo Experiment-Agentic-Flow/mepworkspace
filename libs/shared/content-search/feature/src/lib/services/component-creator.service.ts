@@ -14,9 +14,9 @@ export class ComponentCreatorService {
     const componentFactory = this.componentFactoryResolver.resolveComponentFactory(componentRegistration.component);
     const viewContainerRef = contentHost.viewContainerRef;
     viewContainerRef.clear();
-    
+
     const componentRef = viewContainerRef.createComponent(componentFactory);
-    componentRef.instance.config = componentRegistration.params
+    componentRef.instance.config = componentRegistration.params;
 
     return of(componentRef.instance);
   }

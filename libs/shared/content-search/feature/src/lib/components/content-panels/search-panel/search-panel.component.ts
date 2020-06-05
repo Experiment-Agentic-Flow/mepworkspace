@@ -36,7 +36,6 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   }
 
   bindComponentInputs(component: ISearchPanelComponent) {
-    
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
