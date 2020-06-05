@@ -3,7 +3,8 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { PicklistsFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { NewJobItemViewModel, NewJobItemViewModelCopy } from '@hcworkspace/data-models/estimate-models';
-
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-job-item',
@@ -11,7 +12,6 @@ import { NewJobItemViewModel, NewJobItemViewModelCopy } from '@hcworkspace/data-
   styleUrls: ['./job-item.component.scss']
 })
 export class JobItemComponent implements OnInit {
-
   allJobItemPicklists$ = this.picklistFacade.allJobItemPicklists$;
   //takeoffPicklistId$ = this.picklistFacade.takeoffPicklistId$;
 
@@ -22,25 +22,35 @@ export class JobItemComponent implements OnInit {
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
   jobItemCopy: NewJobItemViewModelCopy;
   @ViewChild(DxFormComponent, { static: true }) jobItemForm: DxFormComponent;
-  @ViewChild("sizeTwoDDL", { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
-  @ViewChild("sizeThreeDDL", { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
+  @ViewChild('sizeOneDDL', { static: true }) sizeOneCb: DxSelectBoxComponent;
+  @ViewChild('sizeTwoDDL', { static: true }) sizeTwoCb: DxSelectBoxComponent;
+  @ViewChild('sizeThreeDDL', { static: true }) sizeThreeCb: DxSelectBoxComponent;
+  isCHLicense: boolean;
 
-  constructor(private picklistFacade: PicklistsFacade) {
+  constructor(private picklistFacade: PicklistsFacade, private takeoffStateService: StateService) {
     this.sizeOneChanged = this.sizeOneChanged.bind(this);
     this.sizeTwoChanged = this.sizeTwoChanged.bind(this);
-   }
+
+    this.takeoffStateService.isCHLicense$.pipe(take(1)).subscribe(isCHFlag => (this.isCHLicense = isCHFlag));
+  }
 
   ngOnInit() {
-    this.disableSizeTwoCb.disabled = true;
-    this.disableSizeThreeCb.disabled = true;
+    if (this.isCHLicense) {
+      this.sizeOneCb.visible = false;
+      this.sizeTwoCb.visible = false;
+      this.sizeThreeCb.visible = false;
+    } else {
+      this.sizeTwoCb.disabled = true;
+      this.sizeThreeCb.disabled = true;
+    }
   }
 
   sizeOneChanged() {
-  this.disableSizeTwoCb.disabled = false;
+    this.sizeTwoCb.disabled = false;
   }
 
   sizeTwoChanged() {
-   this.disableSizeThreeCb.disabled = false;
+    this.sizeThreeCb.disabled = false;
   }
 
   onFormSubmit() {
@@ -48,16 +58,16 @@ export class JobItemComponent implements OnInit {
     this.jobItemCopy.shortDescription = this.jobItem.itemType ? 'pipe' : 'other';
     this.jobItemCopy.estimateId = this.jobItem.estimateId;
     this.jobItemCopy.itemName = this.jobItem.itemName;
-    this.jobItemCopy.laborHours = this.jobItem.laborHours ? this.jobItem.laborHours : 0.000;
-    this.jobItemCopy.unitPrice = this.jobItem.unitPrice ?  this.jobItem.unitPrice : 0.00;
+    this.jobItemCopy.laborHours = this.jobItem.laborHours ? this.jobItem.laborHours : 0.0;
+    this.jobItemCopy.unitPrice = this.jobItem.unitPrice ? this.jobItem.unitPrice : 0.0;
     this.jobItemCopy.picklistId = this.jobItem.picklistId;
     //devnote: concatenate sizeOne, sizeTwo and SizeThree separating sizeOne and SizeTwo by an 'x' and separating sizeTwo and sizeThree by an 'x' for a single size datafield to send to data layer
     let jobItemSizeCollapse = this.jobItem.sizeOne;
 
-    if (this.jobItem.sizeTwo){
+    if (this.jobItem.sizeTwo) {
       jobItemSizeCollapse = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo;
     }
-    if (this.jobItem.sizeThree){
+    if (this.jobItem.sizeThree) {
       jobItemSizeCollapse = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo + 'x' + this.jobItem.sizeThree;
     }
 
@@ -67,16 +77,15 @@ export class JobItemComponent implements OnInit {
   }
 
   onCancel() {
-    this.disableSizeTwoCb.disabled = true;
-    this.disableSizeThreeCb.disabled = true;
+    this.sizeTwoCb.disabled = true;
+    this.sizeThreeCb.disabled = true;
     this.cancelItem.emit();
     this.jobItemForm.instance.resetValues();
   }
 
   onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }
-
 }

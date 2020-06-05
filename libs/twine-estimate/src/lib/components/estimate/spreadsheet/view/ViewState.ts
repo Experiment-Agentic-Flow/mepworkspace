@@ -100,7 +100,7 @@ export class ViewState {
         this.insertColumnManager.insertedCallback = (fieldNames: string[]) => { this.onInsertColumn(fieldNames) };
     }
 
-    initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
+    initialize(grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
      
         //DW: This brings back previous rows briefly
@@ -262,6 +262,9 @@ export class ViewState {
         this._viewRecManager = value;
         this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
         this._viewTable.orderFieldName = this._viewRecManager.orderFieldName;      
+        this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
+        this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
+        this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
     }
 
     get viewRecManager(): ViewRecManager {
@@ -764,7 +767,7 @@ export class ViewState {
             });
         } else {
             let rows = this._grid.getSelectedRows();
- 
+            
             if (rows != undefined) {
                 rows.forEach(row => {
                     if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
