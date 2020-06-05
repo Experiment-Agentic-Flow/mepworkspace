@@ -1302,6 +1302,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         options.catalog = selectedFitting.catalog;
         const item = this.getItemById(event.fittingEntryId);
         options.itemName = item.itemName;
+
+        if(selectedFitting.sizes !== undefined && selectedFitting.sizes.length === 1){
+          this.autoAssignedSize = selectedFitting.sizes[0];
+        }
       }
 
       if (this.autoAssignedSize !== 'sizeNotFound') {
