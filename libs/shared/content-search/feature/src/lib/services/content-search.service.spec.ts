@@ -5,12 +5,10 @@ import { ContentSearchProvider, SearchParams, ContentProviderFacade } from '@hcw
 import { Observable, of } from 'rxjs';
 import { ComponentRegistrationService } from './component-registration.service';
 import { EventEmitter } from '@angular/core';
-import { SearchBarComponent } from '@hcworkspace/shared/content-search/ui';
-import { ISearchPanelComponent } from 'libs/shared/content-search/ui/src/lib/interfaces/search-panel-component';
+import { SearchBarComponent, ResultsComponentParams, ISearchPanelComponent, ISearchResultsPanelComponent, ResultsGridComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
-import { MockProviderAdapter } from 'libs/shared/content-providers/src/lib/mock-provider/adapters/mock-provider.adapter';
-import { MockProviderService } from 'libs/shared/content-providers/src/lib/mock-provider/services/mock-provider.service';
+import { SearchResultsViewModel } from 'libs/shared/content-providers/src/lib/models/search-view.model';
 
 class MockContentSearchProvider implements ContentSearchProvider {
   runSearchQuery(searchparams: SearchParams) {
@@ -20,6 +18,11 @@ class MockContentSearchProvider implements ContentSearchProvider {
 
 class MockSearchBarComponent implements ISearchPanelComponent {
   searchTermChange = new EventEmitter();
+}
+
+class MockSearchResultsComponent implements ISearchResultsPanelComponent {
+  config: ResultsComponentParams;
+  searchResults: SearchResultsViewModel[];
 }
 
 describe('ContentSearchService', () => {
@@ -61,9 +64,7 @@ describe('ContentSearchService', () => {
 
     it('should error when provider configuration does not specify a search provider', () => {
       const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-      const providerService = new MockProviderService();
-      const providerAdapter = new MockProviderAdapter(providerService);
-      const providerConfig = new MockProviderConfig(providerAdapter);
+      const providerConfig = new MockProviderConfig(<any>{});
       delete providerConfig.searchProvider;
       expect(() => subject.addContentProvider(providerConfig)).toThrow();
     });
@@ -76,9 +77,7 @@ describe('ContentSearchService', () => {
 
       let mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
       contentProviderStub.addContentProvider = jasmine.createSpy('addContentProvider');
-      const providerService = new MockProviderService();
-      const providerAdapter = new MockProviderAdapter(providerService);
-      const providerConfig = new MockProviderConfig(providerAdapter);
+      const providerConfig = new MockProviderConfig(<any>{});
       providerConfig.providerName = 'mock-provider';
       providerConfig.searchProvider = mockContentSearchProvider;
 
@@ -94,9 +93,7 @@ describe('ContentSearchService', () => {
       let mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
       contentProviderStub.selectContentProvider = jasmine.createSpy('selectContentProvider');
 
-      const providerService = new MockProviderService();
-      const providerAdapter = new MockProviderAdapter(providerService);
-      const providerConfig = new MockProviderConfig(providerAdapter);
+      const providerConfig = new MockProviderConfig(<any>{});
       providerConfig.providerName = 'mock-provider';
       providerConfig.searchProvider = mockContentSearchProvider;
 
@@ -105,7 +102,7 @@ describe('ContentSearchService', () => {
       expect(contentProviderStub.selectContentProvider).toHaveBeenCalled();
     });
 
-    it('should register the provided search bar component when an override is specified', () => {
+    it('should register the custom search bar component when specified', () => {
       const providerfacadeStub = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       providerfacadeStub.addContentProvider = () => 'provider-id';
       const componentRegistrationServiceStub = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
@@ -115,9 +112,7 @@ describe('ContentSearchService', () => {
 
       let mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
 
-      const providerService = new MockProviderService();
-      const providerAdapter = new MockProviderAdapter(providerService);
-      const providerConfig = new MockProviderConfig(providerAdapter);
+      const providerConfig = new MockProviderConfig(<any>{});
       providerConfig.providerName = 'mock-provider';
       providerConfig.searchProvider = mockContentSearchProvider;
       providerConfig.components.searchComponent.componentOverride = MockSearchBarComponent;
@@ -126,9 +121,9 @@ describe('ContentSearchService', () => {
 
       expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(jasmine.any(String), ContentPanelComponentKey.searchBar,
         MockSearchBarComponent, undefined);
-    })
+    });
 
-    it('should register the default search bar component when no override has been specified', () => {
+    it('should register the default search bar component when no custom search bar has been specified', () => {
       const providerfacadeStub = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       providerfacadeStub.addContentProvider = () => 'provider-id';
       const componentRegistrationServiceStub = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
@@ -138,9 +133,7 @@ describe('ContentSearchService', () => {
 
       let mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
 
-      const providerService = new MockProviderService();
-      const providerAdapter = new MockProviderAdapter(providerService);
-      const providerConfig = new MockProviderConfig(providerAdapter);
+      const providerConfig = new MockProviderConfig(<any>{});
       providerConfig.providerName = 'mock-provider';
       providerConfig.searchProvider = mockContentSearchProvider;
 
@@ -148,7 +141,57 @@ describe('ContentSearchService', () => {
 
       expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(jasmine.any(String), ContentPanelComponentKey.searchBar,
         SearchBarComponent, undefined);
-    })
+    });
+
+    it('should register the custom results component when specified', () => {
+      const providerfacadeStub = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      providerfacadeStub.addContentProvider = () => 'provider-id';
+      const componentRegistrationServiceStub = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+      const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+
+      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+
+      let mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+
+      const providerConfig = {
+        providerName: 'mock-provider',
+        searchProvider: mockContentSearchProvider,
+        components: {
+          searchComponent: {},
+          resultsComponent: {
+            componentOverride: MockSearchResultsComponent
+          }
+        }
+      };
+      subject.addContentProvider(<any>providerConfig);
+
+      expect(registerSpy.calls.all()[1].args).toEqual([jasmine.any(String), ContentPanelComponentKey.searchResults,
+        MockSearchResultsComponent, undefined]);
+    });
+
+    it('should register the default results component when no custom search results component has been specified', () => {
+      const providerfacadeStub = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      providerfacadeStub.addContentProvider = () => 'provider-id';
+      const componentRegistrationServiceStub = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+      const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+
+      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+
+      let mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+
+      const providerConfig = {
+        providerName: 'mock-provider',
+        searchProvider: mockContentSearchProvider,
+        components: {
+          searchComponent: {},
+          resultsComponent: {}
+        }
+      };
+      subject.addContentProvider(<any>providerConfig);
+
+      expect(registerSpy.calls.all()[1].args).toEqual([jasmine.any(String), ContentPanelComponentKey.searchResults,
+        ResultsGridComponent, undefined]);
+    });
 
     it('should NOT set subsequent registered providers as being selected by default', () => {
       const subject = TestBed.get(ContentSearchService) as ContentSearchService;
@@ -157,9 +200,7 @@ describe('ContentSearchService', () => {
       let mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
       contentProviderStub.selectContentProvider = jasmine.createSpy('selectContentCatalog');
 
-      const providerService = new MockProviderService();
-      const providerAdapter = new MockProviderAdapter(providerService);
-      const providerConfig = new MockProviderConfig(providerAdapter);
+      const providerConfig = new MockProviderConfig(<any>{});
       providerConfig.providerName = 'first-mock-provider';
       providerConfig.searchProvider = mockContentSearchProvider;
 
@@ -171,7 +212,5 @@ describe('ContentSearchService', () => {
 
       expect(contentProviderStub.selectContentProvider).toHaveBeenCalledTimes(1);
     });
-
-    //!!!TODO: Write new results override tests
   });
 });

@@ -2,7 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { By } from '@angular/platform-browser';
+import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
 
 describe('ResultsGridComponent', () => {
@@ -11,7 +12,7 @@ describe('ResultsGridComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ResultsGridComponent ],
+      declarations: [ResultsGridComponent],
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
@@ -22,7 +23,7 @@ describe('ResultsGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -36,5 +37,24 @@ describe('ResultsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  //!!!TODO: Write new tests
+  it('should ensure that the grid datasource is set to the search results', () => {
+    fixture = TestBed.createComponent(ResultsGridComponent);
+    component = fixture.componentInstance;
+    component.config = <any>{};
+    component.searchResults = [];
+    fixture.detectChanges();
+
+    const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+    expect(grid.dataSource).toBeDefined();
+  });
+
+  it('should configure the grid columns', () => {
+    fixture = TestBed.createComponent(ResultsGridComponent);
+    component = fixture.componentInstance;
+    component.config = <any>{ columnDefinitions: {} };
+    fixture.detectChanges();
+
+    const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+    expect(grid.columns).toBeDefined();
+  });
 });
