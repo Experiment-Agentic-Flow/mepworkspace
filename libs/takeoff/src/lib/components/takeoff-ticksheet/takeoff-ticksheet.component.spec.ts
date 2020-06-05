@@ -1297,6 +1297,29 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(sizeId, 0);
   });
 
+  it('should update autoAssigmentSize with value from fitting when is US license, catalog is "Custom" and fitting size array has only 1 item', () => {
+    const sizeId = '1/2';
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
+    picklistsFacade.allPicklistParts$ = of([<any>{ fittingEntryId: '123', materialName: 'Copper', sizes:[sizeId] }]);
+
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isEUContent$ = of(false);
+
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Custom };
+    component.addNewTakeoffItemChanged(event);
+
+    expect(component.autoAssignedSize).toEqual(sizeId);
+    expect(spyOnSelectItemSize).toHaveBeenCalledWith(sizeId, 0);
+  });
+
+
   it('should return formatted number when formatTotalValue is called', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
