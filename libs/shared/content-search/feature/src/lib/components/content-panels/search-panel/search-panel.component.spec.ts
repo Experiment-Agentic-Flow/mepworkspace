@@ -2,11 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchPanelComponent } from './search-panel.component';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { of, EMPTY } from 'rxjs';
-import { ComponentFactoryResolver, ComponentRef } from '@angular/core';
-import { ComponentRegistrationService } from '../../../services/component-registration.service';
-import { SearchBarComponent, ContentSearchBarComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
-import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 
 describe('SearchPanelComponent', () => {
@@ -69,6 +65,5 @@ describe('SearchPanelComponent', () => {
     component.ngOnInit();
 
     expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
-
   });
 });
