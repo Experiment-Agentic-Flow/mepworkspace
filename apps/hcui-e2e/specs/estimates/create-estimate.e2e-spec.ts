@@ -14,7 +14,7 @@ import { Guid } from 'guid-typescript';
 import { EventHandler } from '../../common/handlers/event-handler';
 import { browser } from 'protractor';
 
-describe('Create estimate after Create First Estimate has been created', () => {
+describe('Create Subsequent Estimate', () => {
 
   let _createEstimatePage = new CreateEstimatePage();
   let _dateHandler = new DateHandler();
