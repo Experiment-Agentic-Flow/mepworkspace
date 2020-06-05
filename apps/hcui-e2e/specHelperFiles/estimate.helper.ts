@@ -25,12 +25,6 @@
 //     await this.helperForCreatingEstimate(estimateName);
 //   }
 
-//   private async helperForCreatingEstimate(estimateName): Promise<any> {
-//     await _createEstimatePage.enterNameInEstimateNameTextbox(estimateName);
-//     await _createEstimatePage.clickUsCustomaryUnitsRadioButton();
-//     await _createEstimatePage.clickCreateEstimateButtonOnPopup();
-//   }
-
 //   public async createEstimate(): Promise<any> {
 //     await _createEstimatePage.clickCreateEstimateButton();
 //     await this.helperForCreatingEstimate(EstimateHelper.estimateName);
@@ -52,13 +46,6 @@
 //   public async filterEstimateAndReturnCount(estimateName): Promise<any> {
 //     await _allEstimatesPage.enterTextInfilterEstimatesTextbox(estimateName);
 //     return await _allEstimatesPage.returnCountOfAllDrawingNames();
-//   }
-
-//   public async editEstimate(): Promise<any> {
-//     await this.sharedStepsForDuplicateDeleteEditEstimate();
-//     await _allEstimatesPage.clickEditButton();
-//     await _createEstimatePage.enterNameInEstimateNameTextbox(EstimateHelper.estimateName + ' Edited Name');
-//     await _createEstimatePage.clickCreateEstimateButtonOnPopup();
 //   }
 
 //   public async deleteAllAuotmationEstimates(): Promise<any> {

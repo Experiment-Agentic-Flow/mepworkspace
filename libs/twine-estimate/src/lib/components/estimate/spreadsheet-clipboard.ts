@@ -1,6 +1,7 @@
 import { CellRange, Row } from "@grapecity/wijmo.grid";
 import { ViewRow } from "./spreadsheet/view/ViewRow";
-import { EstimatingEntity } from './spreadsheet/data/TwineRec'
+import { EstimatingEntity } from './spreadsheet/data/TwineRec';
+
 export class SpreadsheetClipboard {
   entities: EstimatingEntity[] = [];
   rowItemIds: string[] = [];

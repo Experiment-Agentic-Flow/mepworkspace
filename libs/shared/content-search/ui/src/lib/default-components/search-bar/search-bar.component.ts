@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter } from '@angular/core';
-import { ContentSearchBarComponent } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchBarComponent } from './content-search-bar-component';
 
 @Component({
   selector: 'mep-content-search-search-bar',
@@ -15,7 +15,7 @@ export class SearchBarComponent implements OnInit, ContentSearchBarComponent {
   ngOnInit() {
   }
 
-  onSearch() {
+  onSearch = () => {
     this.searchTermChange.emit(this.searchText);
   }
 }
