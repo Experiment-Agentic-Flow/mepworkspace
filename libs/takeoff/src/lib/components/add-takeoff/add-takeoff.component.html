@@ -24,7 +24,7 @@
       <div class="row add-takeoff-header">
         <div class="add-takeoff-section grid-takeoff grid-takeoff-picklist">{{ t('grid.picklist') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-item">{{ t('grid.itemDescription') }}</div>
-        <div *ngIf="!isChLicense" class="add-takeoff-section grid-takeoff grid-takeoff-size">{{ t('grid.size') }}</div>
+        <div *ngIf="!isCHLicense" class="add-takeoff-section grid-takeoff grid-takeoff-size">{{ t('grid.size') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity">{{ t('grid.quantity') }}</div>
       </div>
       <div class="row add-takeoff-row">
@@ -108,7 +108,7 @@
             </ng-template>
           </ng-select>
         </div>
-        <div *ngIf="!isChLicense" class="grid-takeoff grid-takeoff-size nopad">
+        <div *ngIf="!isCHLicense" class="grid-takeoff grid-takeoff-size nopad">
           <div *ngIf="!(newTakeoff.catalog == 'Custom')">
             <ng-select
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
