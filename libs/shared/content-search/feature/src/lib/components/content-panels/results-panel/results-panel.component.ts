@@ -1,13 +1,10 @@
-import { Component, ViewChild, AfterViewInit, OnInit, OnDestroy } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ContentPanelBase } from '../content-panel-base.component';
-import { SearchResultsViewModel } from 'libs/shared/content-providers/src/lib/models/search-view.model';
-import { ResultsGridComponent, GridColumn, ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { takeWhile, map } from 'rxjs/operators';
-import { ComponentRegistrationService } from '../../../services/component-registration.service';
+import { ISearchResultsPanelComponent } from 'libs/shared/content-search/ui/src/lib/interfaces/results-panel-component';
 
 @Component({
   selector: 'mep-content-search-results-panel',

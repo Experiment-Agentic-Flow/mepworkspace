@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter } from '@angular/core';
+import { Component, EventEmitter } from '@angular/core';
 import { ISearchPanelComponent } from '../../interfaces/search-panel-component';
 
 @Component({

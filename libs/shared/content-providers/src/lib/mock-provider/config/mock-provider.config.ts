@@ -4,7 +4,7 @@ import { MockProviderModule } from '../mock-provider.module';
 import { MockProviderAdapter } from '../adapters/mock-provider.adapter';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 
-@Injectable({providedIn: MockProviderModule})
+@Injectable({ providedIn: MockProviderModule })
 export class MockProviderConfig extends ContentProviderConfig {
   constructor(providerAdapter: MockProviderAdapter) {
     super();
@@ -12,7 +12,7 @@ export class MockProviderConfig extends ContentProviderConfig {
     this.searchProvider = providerAdapter;
 
     this.components = {
-      searchComponent: { },
+      searchComponent: {},
 
       resultsComponent: {
         params: { columnDefinitions: this.getGridColumns() }
@@ -23,12 +23,12 @@ export class MockProviderConfig extends ContentProviderConfig {
   getGridColumns(): GridColumn[] {
     return [
       {
-        dataField: 'catalogueNumber',
-        caption: 'Catalogue Number'
-      },
-      {
         dataField: 'description',
         caption: 'Description'
+      },
+      {
+        dataField: 'catalogueNumber',
+        caption: 'Catalogue Number'
       },
       {
         dataField: 'size',
