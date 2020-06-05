@@ -310,7 +310,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
-    this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
+    this.estimateViewModel.measurementSystem = this.estimateViewModel.measurementSystem || this.getMeasurementSystemFromRegion(this.region);
   }
 
   getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
