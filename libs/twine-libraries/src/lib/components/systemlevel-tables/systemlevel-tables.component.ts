@@ -87,7 +87,7 @@ export class SystemlevelTablesComponent implements OnInit {
           isOnline: false,
           focused: false,
           translationNeeded: true,
-          isDefault:false
+          isDefault: false
         }
       ]
     }
@@ -114,7 +114,7 @@ export class SystemlevelTablesComponent implements OnInit {
     private costLibraryService: CostLibraryService,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
@@ -127,7 +127,7 @@ export class SystemlevelTablesComponent implements OnInit {
               id: wbsType.id,
               name: wbsType.name,
               createdBy: wbsType.createdBy,
-              lastModified: wbsType.lastModified ? wbsType.lastModified.toString() : "",
+              lastModified: wbsType.lastModified ? wbsType.lastModified.toString() : '',
               action: 'newPage',
               isOnline: wbsType.isOnline,
               route: `/wbs/${wbsType.rootWorkBreakDownTypeId}`,
@@ -144,7 +144,6 @@ export class SystemlevelTablesComponent implements OnInit {
       if (this.loading) {
         if (this.route.snapshot.url.last() != null && this.route.snapshot.url.last().path === 'wbsType') {
           setTimeout(() => {
-
             this.resetToSelectedWbs();
           }, 0);
         }
@@ -155,7 +154,8 @@ export class SystemlevelTablesComponent implements OnInit {
 
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
-        this.showSnackbar(this.translation.translate('libraries.systemLevelTables.snackBar.successfullyDeleted'),
+        this.showSnackbar(
+          this.translation.translate('libraries.systemLevelTables.snackBar.successfullyDeleted'),
           SnackbarEntryActionType.None
         );
       }
@@ -188,14 +188,13 @@ export class SystemlevelTablesComponent implements OnInit {
     this.menuItems.push(item);
     */
 
-    this.translation.langChanges$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.loadCreationMenu();
-        this.loadMoreMenu();
-      });
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.loadCreationMenu();
+      this.loadMoreMenu();
+    });
 
-    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadCreationMenu();
@@ -222,7 +221,7 @@ export class SystemlevelTablesComponent implements OnInit {
           if (element) {
             element.focus();
           }
-        }, 0)
+        }, 0);
       }
     }
   }
@@ -235,11 +234,15 @@ export class SystemlevelTablesComponent implements OnInit {
   loadMoreMenu() {
     this.moreMenuItems.clear();
 
-    let onlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.enableSharing'));
+    let onlineItem = new DropdownItem(
+      this.translation.translate('libraries.systemLevelTables.moreButton.enableSharing')
+    );
     onlineItem.key = WbsMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
 
-    let offlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.disableSharing'));
+    let offlineItem = new DropdownItem(
+      this.translation.translate('libraries.systemLevelTables.moreButton.disableSharing')
+    );
     offlineItem.key = WbsMoreKeys.statusOffline;
     this.moreMenuItems.push(offlineItem);
 
@@ -300,10 +303,8 @@ export class SystemlevelTablesComponent implements OnInit {
       available.push(online);
     }
 
-    if (!wbsT.isDefault) {
-      const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-      available.push(deleteItem);
-    }
+    const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+    available.push(deleteItem);
 
     return available;
   }
@@ -314,8 +315,10 @@ export class SystemlevelTablesComponent implements OnInit {
       this.changeWbsTypeOnlineStatus(wbsType, newValue);
     }
 
-    if (key == WbsMoreKeys.deleteWbsType) {
+    if (key == WbsMoreKeys.deleteWbsType && !wbsType.isDefault) {
       this.checkWbsTypeIsInUse(wbsType);
+    } else if (key == WbsMoreKeys.deleteWbsType && wbsType.isDefault) {
+      this.showCantDeleteDefaultWbsTypeModal();
     }
   }
 
@@ -325,16 +328,16 @@ export class SystemlevelTablesComponent implements OnInit {
 
     this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
     // deal with success or failure on update
-    this.systemWbsesFacade.getUpdated$.subscribe(result => {
-      // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want
-      if (result && result.id == wbsType.id)
-        wbsType.isOnline = newValue;
-    },
+    this.systemWbsesFacade.getUpdated$.subscribe(
+      result => {
+        // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want
+        if (result && result.id == wbsType.id) wbsType.isOnline = newValue;
+      },
       error => {
         // TODO: handle errors - show snackbar?
-        console.log("Error updating Online: " + error);
-      });
-
+        console.log('Error updating Online: ' + error);
+      }
+    );
   }
 
   changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
@@ -342,13 +345,11 @@ export class SystemlevelTablesComponent implements OnInit {
       this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result => {
         if (result) {
           this.showCantChangeOnlineModal();
-        }
-        else {
+        } else {
           this.changeOnlineSettings(wbsType, newValue);
         }
-      })
-    }
-    else {
+      });
+    } else {
       this.changeOnlineSettings(wbsType, newValue);
     }
   }
@@ -382,12 +383,28 @@ export class SystemlevelTablesComponent implements OnInit {
   showCantDeleteModal() {
     if (this.wbsTypeCantDeleteModal) {
       const data = new BaseModalData();
-      data.modalClass = "modal-lg";
-      data.width = "560px";
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
 
       data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.cantDeleteWbsTitle');
+      data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.cantDeleteWbsDescription')];
+
+      data.okText = this.translation.translate('ok');
+
+      this.wbsTypeCantDeleteModal.init(data);
+      this.wbsTypeCantDeleteModal.show();
+    }
+  }
+
+  showCantDeleteDefaultWbsTypeModal() {
+    if (this.wbsTypeCantDeleteModal) {
+      const data = new BaseModalData();
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
+
+      data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.cantDeleteDefaultWbsTypeTitle');
       data.paragraphs = [
-        this.translation.translate('libraries.systemLevelTables.modalPopup.cantDeleteWbsDescription')
+        this.translation.translate('libraries.systemLevelTables.modalPopup.cantDeleteDefaultWbsTypeDescription')
       ];
 
       data.okText = this.translation.translate('ok');
@@ -400,8 +417,8 @@ export class SystemlevelTablesComponent implements OnInit {
   showCantChangeOnlineModal() {
     if (this.wbsTypeCantChangeOnlineModal) {
       const data = new BaseModalData();
-      data.modalClass = "modal-lg";
-      data.width = "560px";
+      data.modalClass = 'modal-lg';
+      data.width = '560px';
 
       data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineTitle');
       data.paragraphs = [
@@ -461,13 +478,17 @@ export class SystemlevelTablesComponent implements OnInit {
   showConfirmModalData() {
     if (this.wbsTypeDeleteConfirmModal) {
       const data = new ConfirmModalData();
-      data.width = "500px";
+      data.width = '500px';
 
       data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationTitle');
-      data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationDescription')];
+      data.paragraphs = [
+        this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationDescription')
+      ];
 
       data.confirmText = this.translation.translate('delete');
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {value: data.confirmText.toLowerCase()});
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
+        value: data.confirmText.toLowerCase()
+      });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('ok');
@@ -475,7 +496,7 @@ export class SystemlevelTablesComponent implements OnInit {
       data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
         return true;
-      }
+      };
 
       this.wbsTypeDeleteConfirmModal.init(data);
       this.wbsTypeDeleteConfirmModal.show();
@@ -491,12 +512,7 @@ export class SystemlevelTablesComponent implements OnInit {
     actionType: SnackbarEntryActionType,
     messageType = SnackbarEntryMessageType.Success
   ) {
-    this._snackbarService.show(
-      SystemlevelTablesComponent.constRouter,
-      messageType,
-      messageId,
-      actionType
-    );
+    this._snackbarService.show(SystemlevelTablesComponent.constRouter, messageType, messageId, actionType);
   }
 }
 
@@ -524,5 +540,5 @@ export class LibraryElement {
   isOnline: boolean;
   focused: boolean;
   translationNeeded: boolean = false;
-  isDefault: boolean=false;
+  isDefault: boolean = false;
 }
