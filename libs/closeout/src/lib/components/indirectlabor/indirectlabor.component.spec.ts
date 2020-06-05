@@ -25,13 +25,15 @@ describe('IndirectlaborComponent', () => {
       LaborLandingShow(x: boolean) {},
       DirectLaborTotalsShow(x: boolean) {}
     }
+
+    const featureToggleData: any = {
+      TruEst_UKLicense: true,
+      TruEst_SwissLicense: false
+    };
   
     const licenseFacadeStub = <any> {
-      get isUkLicenseFlag$() {
-        return of(true);
-      },
-      get isCHLicenseFlag$() {
-        return of(false);
+      get featureFlagData$() {
+        return of(featureToggleData);
       }
     };
 
@@ -336,7 +338,7 @@ describe('IndirectlaborComponent', () => {
 
     it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({TruEst_UKLicense: false, TruEst_SwissLicense: false}));
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -352,8 +354,7 @@ describe('IndirectlaborComponent', () => {
 
     it('should hide "Fringe" column for CH license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
-      spyOnProperty(licenseFacade, 'isCHLicenseFlag$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({TruEst_UKLicense: false, TruEst_SwissLicense: true}));
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
