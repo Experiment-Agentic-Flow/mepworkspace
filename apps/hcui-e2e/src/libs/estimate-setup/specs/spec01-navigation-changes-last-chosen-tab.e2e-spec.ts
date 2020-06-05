@@ -27,7 +27,7 @@ describe('Spec01 - Navigation changes - Hightlight the last chosen tab', () => {
   it('Drawing Link is displayed and clicked as last tab', async () => {
     await secondaryNavigationPage.clickSummaryLink();
     await estimateSetUp.clickEstimateSetUpLink();
-    await expect(browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/drawings');
+    expect(await browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/drawings');
 
   })
 
@@ -35,14 +35,14 @@ describe('Spec01 - Navigation changes - Hightlight the last chosen tab', () => {
     await estimateSetUp.clickScheduleItemsLink();
     await secondaryNavigationPage.clickSummaryLink();
     await estimateSetUp.clickEstimateSetUpLink();
-    await expect(browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/scheduleitems');
+    expect(await browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/scheduleitems');
   })
 
   it('Systems is displayed and clicked as last tab', async () => {
     await estimateSetUp.clickSystemsLink();
     await secondaryNavigationPage.clickSummaryLink();
     await estimateSetUp.clickEstimateSetUpLink();
-    await expect(browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/systems');
+    expect(await browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/systems');
 
   })
 
