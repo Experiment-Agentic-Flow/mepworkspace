@@ -24,8 +24,8 @@ export class CHSettings extends RegionalSettings {
   contractManagementEnabled: boolean;
 }
 
-export class CreateSettingsServiceDto {
-  constructor(init?: CreateSettingsServiceDto) {
+export class CreateSettingsService {
+  constructor(init?: CreateSettingsService) {
     if (init) {
       Object.assign(this, init);
     }
@@ -33,8 +33,8 @@ export class CreateSettingsServiceDto {
   value: any;
 }
 
-export class SettingsServiceDto extends CreateSettingsServiceDto {
-  constructor(init?: SettingsServiceDto) {
+export class SettingsService extends CreateSettingsService {
+  constructor(init?: SettingsService) {
     super();
     if (init) {
       Object.assign(this, init);

@@ -36,7 +36,7 @@ export class ApplicationSettingsFacade {
     this.store.dispatch(new ClearCompanySettings(customerId));
   }
 
-  loadUserApp() {
+  loadUserAppSettings() {
     this.store.dispatch(new LoadUserAppSettings());
   }
 

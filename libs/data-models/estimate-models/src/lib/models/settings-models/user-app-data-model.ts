@@ -1,29 +1,29 @@
-import { SettingsServiceDto, CreateSettingsServiceDto } from "./company-settings.model";
+import { SettingsService, CreateSettingsService } from "./company-settings.model";
 
 export class UserAppDataViewModel {
   id: string;
   value: UserDataModelValue;
 
-  static fromDto(dto: SettingsServiceDto): UserAppDataViewModel {
+  static fromDto(dto: SettingsService): UserAppDataViewModel {
     let vm = new UserAppDataViewModel();
     vm.loadFromDto(dto);
     return vm;
   }
 
-  toDto(): SettingsServiceDto | CreateSettingsServiceDto {
-    let dto: SettingsServiceDto | CreateSettingsServiceDto;
+  toDto(): SettingsService | CreateSettingsService {
+    let dto: SettingsService | CreateSettingsService;
 
     if (this.id) {
-      dto = new SettingsServiceDto(this);
+      dto = new SettingsService(this);
     }
     else {
-      dto = new CreateSettingsServiceDto(this);
+      dto = new CreateSettingsService(this);
     }
 
     return dto;
   }
 
-  loadFromDto(dto: SettingsServiceDto) {
+  loadFromDto(dto: SettingsService) {
     this.id = dto.id;
     this.value = dto.value;
   }

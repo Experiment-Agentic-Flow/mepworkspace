@@ -159,17 +159,11 @@ describe('ApplicationSettings Facade', () => {
     expect(action).toEqual(jasmine.any(ClearCompanySettings));
   });
 
-  it('loadUserApp should dispatch a LoadUserAppSettings action', () => {
+  it('loadUserAppSettings should dispatch a LoadUserAppSettings action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    spyOn(store, 'select').and.callFake(selector => {
-      if (selector === applicationSettingsQuery.getUserAppData) {
-        return of();
-      }
-      return EMPTY;
-    });
 
     facade = new ApplicationSettingsFacade(store);
-    facade.loadUserApp();
+    facade.loadUserAppSettings();
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(LoadUserAppSettings));

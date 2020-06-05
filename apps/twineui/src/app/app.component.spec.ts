@@ -68,7 +68,7 @@ const appConfigFacadeStub = {
 };
 
 const appSettingsFacade = <any>{
-  loadUserApp: () => {
+  loadUserAppSettings: () => {
 
   }
 }
