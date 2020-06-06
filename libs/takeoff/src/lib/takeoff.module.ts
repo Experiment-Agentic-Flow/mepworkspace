@@ -29,6 +29,7 @@ import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models
 import { takeoffReducer } from './+state/takeoff.reducer';
 import { TakeoffEffects } from './+state/takeoff.effects';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { MockProviderModule } from '@hcworkspace/shared/content-providers';
 
 export const takeoffRoutes: Route[] = [
   { path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }
@@ -67,7 +68,8 @@ export const ticksheetRoutes: Route[] = [
     SharedContentSearchFeatureModule,
     TranslocoModule,
     FeatureToggleModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    MockProviderModule
   ],
   declarations: [
     TakeoffComponent,
