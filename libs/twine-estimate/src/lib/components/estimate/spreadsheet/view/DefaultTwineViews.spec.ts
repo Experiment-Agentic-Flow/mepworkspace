@@ -20,6 +20,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoHelper } from '../data/WbsItem.spec';
+import { ViewInfo } from './ViewModule';
 
 describe('DefaultTwineViews', () => {
     let defaultTwineViews: DefaultTwineViews;
@@ -143,6 +144,13 @@ describe('DefaultTwineViews', () => {
 
         expect(view).toBeTruthy();
 
+        // Tuck it in to increase coverage
+        let dto = view.toDto();
+        expect(dto).toBeDefined();
+
+        let clone = new ViewInfo();
+        clone.fromDto(dto);
+        expect(clone.type).toBe(view.type);
     });
 
     it('should create Incomplete view', () => {
