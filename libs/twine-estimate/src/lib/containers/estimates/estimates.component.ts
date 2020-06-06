@@ -44,6 +44,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       this.init(estimates);
     });
 
+    //only for testing purpose whether the updated observable is wroking or not
     this.estimatesFacade.getUpdated$.subscribe(updated => {
       if (updated) {
         let updatedEstimate = this.estimates.find(est => est.id === updated.id);
