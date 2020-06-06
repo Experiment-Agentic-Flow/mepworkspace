@@ -24,8 +24,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { ChangeDetectorRef } from '@angular/core';
 
-//TODO: Need to fix it 
-xdescribe('CostTypeTableComponent', () => {
+describe('CostTypeTableComponent', () => {
   let component: CostTypeTableComponent;
   let fixture: ComponentFixture<CostTypeTableComponent>;
 
@@ -53,6 +52,18 @@ xdescribe('CostTypeTableComponent', () => {
         return of(undefined);
       },
       get createdId$() {
+        return of(undefined);
+      },
+      get getCreated$() {
+        return of(undefined);
+      },
+      get getUpdated$() {
+        return of(undefined);
+      },
+      get getDuplicatedCostType$() {
+        return of(undefined);
+      },
+      get restoredCostTypeId$() {
         return of(undefined);
       },
       loadAllCostTypes: () => { },
@@ -311,7 +322,6 @@ xdescribe('CostTypeTableComponent', () => {
 
   it('should check ngOnInit calls - restoreCostType', () => {
     component.allCostTypes = allCostTypes;
-    component.allCostTypes[0].pendingRestore = true;
     let costTypesFacade = TestBed.get(CosttypesFacade);
     let restoredCostType = spyOnProperty(costTypesFacade, 'restoredCostType$', 'get');
     restoredCostType.and.returnValue(of('1'));
@@ -331,14 +341,14 @@ xdescribe('CostTypeTableComponent', () => {
     expect(component.showSnackbar).toBeTruthy();
   });
 
-  it('should check ngOnInit calls - duplicatedCostTypeId$', () => {
+  it('should check ngOnInit calls - getDuplicatedCostType$', () => {
     component.allCostTypes = allCostTypes;
     let costTypesFacade = TestBed.get(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    spyOnProperty(costTypesFacade, 'getDuplicatedCostType$', 'get').and.returnValue(of(allCostTypeDtos[1]));
     let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
     allCostTypeService.and.returnValue(of(allCostTypeDtos));
     component.ngOnInit();
-    expect(component.duplicatedCostTypeId).toBe('1');
+    expect(component.duplicatedCostTypeId).toBe(allCostTypeDtos[1].id);
   });
 
   it('should check ngOnInit calls - deletedCostType$', () => {
@@ -360,11 +370,12 @@ xdescribe('CostTypeTableComponent', () => {
     expect(component.allCostTypes.length).toBe(0);
   });
 
-  it('else part - should check ngOnInit calls - duplicatedCostTypeId$', () => {
+  it('else part - should check ngOnInit calls - getDuplicatedCostType$', () => {
+    component.allCostTypes = [];
     let costTypesFacade = TestBed.get(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    spyOnProperty(costTypesFacade, 'getDuplicatedCostType$', 'get').and.returnValue(of(allCostTypeDtos[0]));
     component.ngOnInit();
-    expect(component.allCostTypes.length).toBe(0);
+    expect(component.allCostTypes.length).toBe(1);
   });
 
   it('else part - should check ngOnInit calls - deletedCostType$', () => {
@@ -375,10 +386,11 @@ xdescribe('CostTypeTableComponent', () => {
   });
 
   it('else part - should check ngOnInit calls - restoredCostType$', () => {
+    component.allCostTypes = [];
     let costTypesFacade = TestBed.get(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'restoredCostType$', 'get').and.returnValue(of('1'));
+    spyOnProperty(costTypesFacade, 'restoredCostType$', 'get').and.returnValue(of(allCostTypeDtos[0]));
     component.ngOnInit();
-    expect(component.allCostTypes.length).toBe(0);
+    expect(component.allCostTypes.length).toBe(1);
   });
 
   it('else part - should check ngOnInit calls - loaded$', () => {
@@ -398,7 +410,7 @@ xdescribe('CostTypeTableComponent', () => {
   it('should check nameInput ngOnInit calls - duplicatedCostTypeId$', () => {
     component.allCostTypes = allCostTypes;
     let costTypesFacade = TestBed.get(CosttypesFacade);
-    spyOnProperty(costTypesFacade, 'duplicatedCostTypeId$', 'get').and.returnValue(of('1'));
+    spyOnProperty(costTypesFacade, 'getDuplicatedCostType$', 'get').and.returnValue(of(allCostTypeDtos[1]));
     let allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
     allCostTypes[0].nameInput = new TextInputComponent({ detectChanges: () => { } } as ChangeDetectorRef);
     allCostTypes[0].nameInput.input = {
@@ -406,6 +418,6 @@ xdescribe('CostTypeTableComponent', () => {
     }
     allCostTypeService.and.returnValue(of(allCostTypes));
     component.ngOnInit();
-    expect(component.duplicatedCostTypeId).toBe('1');
+    expect(component.duplicatedCostTypeId).toBe('2');
   });
 });
