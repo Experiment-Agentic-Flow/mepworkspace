@@ -59,6 +59,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       this.unitsFacade.clearCreatedUnit();
     });
 
+    //only for testing purpose whether the updated observable is wroking or not
     this.unitsFacade.getUpdated$.subscribe(updated => {
       if (updated) {
         let unit = this.allUnits.find(unit => unit.unit.id === updated.id);

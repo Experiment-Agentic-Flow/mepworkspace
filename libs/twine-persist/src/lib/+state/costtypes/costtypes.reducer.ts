@@ -53,6 +53,7 @@ export interface CosttypesState {
   updatedError?: { costType: CostTypeDto, error: string };
   duplicatedId?: string;
   duplicated? : CostTypeDto;
+  restoredCostType? : CostTypeDto;
   restoredCostTypeId?: string;
   deletedCostTypeId?: string;
 }
@@ -64,6 +65,7 @@ export interface CosttypesPartialState {
 export const initialCostTypeState: CosttypesState = {
   list: [],
   loaded: false,
+  restoredCostType: undefined,
   restoredCostTypeId: undefined,
   deletedCostTypeId: undefined,
   duplicatedId: undefined,
@@ -175,7 +177,8 @@ export function costtypesReducer(
       state = {
         ...state,
         list: costTypesList,
-        restoredCostTypeId: action.payload.id
+        restoredCostTypeId: action.payload.id,
+        restoredCostType: action.payload
       };
       break;
     }
@@ -198,7 +201,8 @@ export function costtypesReducer(
     case CosttypesActionTypes.ClearRestoredCostType: {
       state = {
         ...state,
-        restoredCostTypeId: undefined
+        restoredCostTypeId: undefined,
+        restoredCostType: undefined
       }
       break;
     }
