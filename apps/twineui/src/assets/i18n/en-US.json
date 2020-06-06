@@ -146,7 +146,6 @@
     "breadcrumbTableName": "COST TYPE TABLE",
     "addButton": "ADD",
     "addSuccess": "Cost type successfully added.",
-    "updateSuccess": "Cost type successfully updated.",
     "deleteSuccess": "Cost type successfully deleted",
     "costCategoryPlaceHolder": "Enter a cost category name...",
     "costTypePlaceHolder": "Select a cost type...",
