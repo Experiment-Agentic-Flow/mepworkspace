@@ -5,8 +5,8 @@ import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { getBrowserCultureLang } from '@ngneat/transloco';
-import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/persist';
-import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
+import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/hcui/closeout/data-access';
 @Component({
   selector: 'mep-breakdrawing',
   templateUrl: './breakdrawing.component.html',
