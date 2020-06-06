@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { TwineCommonModule, CostLibraryWithCostCenterResolverService, UserAppDataResolverService, TwineLibrariesModule } from '@hcworkspace/twine-libraries'
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
@@ -56,6 +57,7 @@ export const estimatingRoutes: Route[] = [
     RouterModule,
     FormsModule,
     MatIconModule,
+    DragDropModule,
     TwineCommonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),

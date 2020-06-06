@@ -27,6 +27,7 @@ export interface WbsTypeEntity {
   created: Date;
   isOnline: boolean;
   lastModifiedBy: string;
+  isDefault: boolean;
 }
 
 export interface WbsEntity {
