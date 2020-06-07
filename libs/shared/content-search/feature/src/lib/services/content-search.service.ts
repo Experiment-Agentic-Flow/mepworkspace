@@ -23,15 +23,14 @@ export class ContentSearchService {
     this.componentRegistrationService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchBar,
-      providerConfig.components.searchComponent.componentOverride || SearchBarComponent,
-      providerConfig.components.searchComponent.params
+      providerConfig.components.searchComponent.componentOverride || SearchBarComponent
     );
 
     this.componentRegistrationService.registerComponent(
       providerId,
       ContentPanelComponentKey.searchResults,
       providerConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
-      providerConfig.components.resultsComponent.params
+      providerConfig.components.resultsComponent.componentConfig
     );
 
     // First content added is selected by default.

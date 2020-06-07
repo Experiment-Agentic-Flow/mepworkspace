@@ -39,6 +39,18 @@ describe('ComponentRegistrationService', () => {
     expect(registeredComponent).toBe(MockSearchBarComponent);
   });
 
+  it('should provide the component configuration for the specified key', () => {
+    const subject: ComponentRegistrationService = TestBed.get(ComponentRegistrationService);
+    subject.registerComponent('1', 'search-component-key', <any>{}, { config: 'search' });
+    subject.registerComponent('1', 'results-component-key', <any>{}, { config: 'results'});
+
+    let registeredComponentConfig = subject.getComponentRegistration('1', 'search-component-key').componentConfig;
+    expect(registeredComponentConfig).toEqual({ config: 'search' });
+
+    registeredComponentConfig = subject.getComponentRegistration('1', 'results-component-key').componentConfig;
+    expect(registeredComponentConfig).toEqual({ config: 'results'});
+  });
+
   it('should error if no component has been registered for the specified key', () => {
     const subject: ComponentRegistrationService = TestBed.get(ComponentRegistrationService);
     subject.registerComponent('1', 'search-component-key', SearchBarComponent);
