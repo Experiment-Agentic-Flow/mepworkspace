@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 //OTM import { ViewInfoDto } from "common/dto/ViewInfo";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
-import { TwineException } from "./TwineException";
+import { UserAppDataViewModel } from "@hcworkspace/twine-persist";
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
@@ -21,52 +21,56 @@ export class ViewInfoLoader {
     //private _viewInfoListSubject = new Subject<ViewInfo[]>();
     //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
     private _defaultTwineViews:  DefaultTwineViews;
-    private settingsSection = "Views";
-    private settingsKey = "UserViews";
-    private defaultViewKey = "DefaultView";
+    readonly settingsSection = "Views";
+    readonly settingsKey = "UserViews";
+    readonly defaultViewKey = "DefaultView";
 
     constructor(
         private translation: TranslocoService,
         private settingsServiceFacade: SettingsServiceFacade) 
     {   
         this.settingsServiceFacade.userAppData$.subscribe(userAppData => {
-            if (userAppData.value.settings[this.settingsSection]) 
-            {
-                let dirty = false;
-                if (userAppData.value.settings[this.settingsSection][this.settingsKey] === null) {
-                    userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
-                    dirty = true;
-                }
-                const dtos: any[] = userAppData.value.settings[this.settingsSection][this.settingsKey];
-                // Fix accidental TWINE views
-                let tviews = dtos.filter(dto => dto['type'] === ViewInfoType.TrimbleSupplied);
-                if (tviews.length) {
-                    dirty = true;
-                    tviews.forEach(tv => tv['type'] = ViewInfoType.User);
-                }
-
-                if (!userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
-                    userAppData.value.settings[this.settingsSection][this.defaultViewKey] = ViewInfoKeys.Takeoff;
-                    dirty = true;
-                }
-                this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
-                
-                dtos.forEach((dto: any) => {
-                    // Reconstruct view from DTO
-                    let view = ViewInfo.deepClone(dto);
-                    this._userDefinedViews.push(view);
-                });
-                
-                if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
-            }
-            else {
-                userAppData.value.settings = { "Views": new ViewSettingsDto() };
-                this.settingsServiceFacade.saveUserAppSettings(userAppData);
-            } 
+            this.dataLoaded(userAppData); 
         });
 
         // this should be replaced once we have live costtypes and wbses
         this._defaultTwineViews = new DefaultTwineViews(this.translation, [], []);        
+    }
+
+    dataLoaded(userAppData: UserAppDataViewModel) {
+        if (userAppData.value.settings[this.settingsSection]) 
+        {
+            let dirty = false;
+            if (!userAppData.value.settings[this.settingsSection][this.settingsKey]) {
+                userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
+                dirty = true;
+            }
+            const dtos: any[] = userAppData.value.settings[this.settingsSection][this.settingsKey];
+            // Fix accidental TWINE views
+            let tviews = dtos.filter(dto => dto['type'] === ViewInfoType.TrimbleSupplied);
+            if (tviews.length) {
+                dirty = true;
+                tviews.forEach(tv => tv['type'] = ViewInfoType.User);
+            }
+
+            if (!userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
+                userAppData.value.settings[this.settingsSection][this.defaultViewKey] = ViewInfoKeys.Takeoff;
+                dirty = true;
+            }
+            this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
+            
+            dtos.forEach((dto: any) => {
+                // Reconstruct view from DTO
+                let view = ViewInfo.deepClone(dto);
+                this._userDefinedViews.push(view);
+            });
+            
+            if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
+        }
+        else {
+            userAppData.value.settings = { "Views": new ViewSettingsDto() };
+            this.settingsServiceFacade.saveUserAppSettings(userAppData);
+        }
     }
 
     set defaultTwineViews(value: DefaultTwineViews) {
@@ -103,7 +107,7 @@ export class ViewInfoLoader {
         });
 
         // For tracking Mala's issue of can't delete a view
-        console.log("getViewInfoList", list)
+        //console.log("getViewInfoList", list)
         return list;
     }        
     
@@ -114,6 +118,7 @@ export class ViewInfoLoader {
     
     // TODO: this is assuming we have all viewInfos downloaded from server, should
     // probably return an Observable in case that is not true in the future
+    /* Uncomment if needed
     public getByNameAndType(name: string, type: ViewInfoType): ViewInfo {
         if (type === ViewInfoType.TrimbleSupplied) {
             return this._defaultTwineViews.getViewByName(name);
@@ -127,7 +132,7 @@ export class ViewInfoLoader {
         }
 
         return viewInfo;
-    }
+    }*/
 
     getById(viewId: string): ViewInfo {
         // User views for now
