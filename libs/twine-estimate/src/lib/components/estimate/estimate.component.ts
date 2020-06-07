@@ -334,16 +334,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   menu: TwineContextMenu;
 
   getMenuItems(): Array<ContextMenuCommand> {
-    return this.menu.items.filter(it => {
-      /* sorting columns is currently disabled while we work on view-editing stories */
-      return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
-      /*
-      if (this.selectedEstimateView === Views.TakeOffView) {
-        return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
-      }
-      */
-      return true;
-    });
+    return this.menu.items;/*.filter(it => {
+      // sorting columns is currently disabled while we work on view-editing stories */
+      //return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
+      //if (this.selectedEstimateView === Views.TakeOffView) {
+      //  return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
+      //}
+      //return true;
+    //});
   }
 
   menuInit(sender: Menu) {
@@ -405,7 +403,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   dblClickCell(event: MouseEvent, cell: any) {
-    //console.log("dblclick", cell.row.index, cell.col.index);
+    //console.log("dblclick", cell.row.index, cell.col.index, this.flexGrid.activeEditor);
     this.flexGrid.startEditing();
   }
 
