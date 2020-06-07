@@ -16,8 +16,9 @@ export class EstimateItemsCommandNames {
     static get RemoveColumn(): string { return "estimateItems.RemoveColumn"; }
     static get InsertColumnLeft(): string { return "estimateItems.InsertColumnLeft"; }
     static get InsertColumnRight(): string { return "estimateItems.InsertColumnRight"; }
-    static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
-    static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
+    // Uncomment when needed
+    //static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
+    //static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
     static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft"; }
     static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight"; }
     static get ClipboardDelete(): string { return "estimateItems.ClipboardDelete"; }
