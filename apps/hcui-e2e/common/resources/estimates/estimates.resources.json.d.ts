@@ -1,4 +1,5 @@
 interface Estimates {
+  EstimateId: string;
   EstimateName: string;
   MeasurementUnits: string;
 }

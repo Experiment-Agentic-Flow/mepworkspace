@@ -30,6 +30,11 @@ export class EstimatesHelper {
   //   await this.HelperForCreatingEstimate(EstimatesHelper.estimateName);
   // }
 
+  public async CreateSubsequentEstimate(estimate: Estimate): Promise<any> {
+    await _estimatesPage.ClickCreateEstimateButton();
+    await this.CreateEstimate(estimate);
+  }
+
   public async CreateEstimate(estimate: Estimate): Promise<any> {
     await _createEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName);
     await _createEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId);
@@ -55,42 +60,6 @@ export class EstimatesHelper {
     await _createEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
     await _createEstimatePage.ClickCreateEstimateButton();
   }
-
-  // public async DeleteAllAuotmationEstimates(): Promise<any> {
-  //     await _estimatesPage.EnterValueInFilterEstimatesTextbox('Automation Estimate');
-  //     const allEstimatesNamesFound = await _estimatesPage.ReturnAllDrawingNames();
-  //     for (let i = 0; i < allEstimatesNamesFound.length; i++) {
-  //       await _estimatesPage.ClickElipsisIcon();
-  //       await _estimatesPage.ClickDeleteButton();
-  //       await _estimatesPage.ClickAreYouSureDeleteButton();
-  //     }
-  //   }
-
-  //   public async DeleteEstimate(): Promise<any> {
-  //     await this.SharedStepsForDuplicateDeleteEditEstimate();
-  //     await _estimatesPage.ClickDeleteButton();
-  //     await _estimatesPage.ClickAreYouSureDeleteButton();
-  //   }
-
-  // public async FilterEstimateAndReturnCount(estimateName): Promise<any> {
-  //   await _estimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
-  //   return await _estimatesPage.ReturnCountOfAllDrawingNames();
-  // }
-
-  // public async FindCompanyName(): Promise<any> {
-  //   await _headerPage.ClickUserSettings();
-  // }
-
-  // public async FindUserName(): Promise<any> {
-  //   await _headerPage.ClickUserSettings();
-  // }
-
-  // private async SharedStepsForDuplicateDeleteEditEstimate(): Promise<any> {
-  //   await this.CreateEstimate();
-  //   await _menuPage.ClickBackToEstimatesLink();
-  //   await _estimatesPage.EnterValueInFilterEstimatesTextbox(EstimatesHelper.estimateName);
-  //   await _estimatesPage.ClickElipsisIcon();
-  // }
 
   public async InitializeEstimate(value) {
     let estimate = new Estimate(value);
