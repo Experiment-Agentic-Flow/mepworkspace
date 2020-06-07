@@ -15,8 +15,9 @@ export class ContentSearchService {
   }
 
   addContentProvider(providerConfig: ContentProviderConfig): void {
-    if (!providerConfig) { throw 'Invalid provider configuration'; }
-    if (!providerConfig.searchProvider) { throw 'Invalid provider configuration. A search provider must be specified'; }
+    if (!providerConfig) { throw new Error('Invalid provider configuration'); }
+    if (!providerConfig.providerName) { throw new Error('Invalid provider configuration. A name for the provider must be specified'); }
+    if (!providerConfig.searchProvider) { throw new Error('Invalid provider configuration. A search provider must be specified'); }
 
     const providerId = this.contentProviderFacade.addContentProvider(providerConfig.providerName, providerConfig.searchProvider);
 
