@@ -35,7 +35,7 @@ describe('SearchBarComponent', () => {
   });
 
   it('should emit the entered search term when the user clicks the search button', () => {
-    let searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+    const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
     const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
     searchInput.value = 'sample search item';
     searchInput.dispatchEvent(new Event('input'));
@@ -47,7 +47,7 @@ describe('SearchBarComponent', () => {
   });
 
   it('should emit the entered search term when the user presses the enter key from the search input', () => {
-    let searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+    const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
     const debugElement = fixture.debugElement.query(By.css('#contentSearchInput'));
     const searchInput: HTMLInputElement = debugElement.nativeElement;
     searchInput.value = 'sample search item';

@@ -31,7 +31,10 @@
       "tags": []
     },
     "devextreme-test-doubles": {
-      "tags": []
+      "tags": [
+        "scope:shared",
+        "type:utils"
+      ]
     },
     "closeout": {
       "tags": []

@@ -15,5 +15,10 @@ export abstract class ContentProviderConfig {
       componentOverride?: Type<ISearchResultsPanelComponent>
       componentConfig: ResultsComponentConfig;
     }
+  } = { 
+    searchComponent: {},
+    resultsComponent: {
+      componentConfig: undefined
+    }
   }
 }

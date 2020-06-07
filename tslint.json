@@ -89,8 +89,6 @@
     "use-pipe-transform-interface": true,
     "component-class-suffix": true,
     "directive-class-suffix": true,
-
-   
     "nx-enforce-module-boundaries": [
       true,
       {
@@ -115,6 +113,10 @@
           },
           {
             "sourceTag": "type:data-access",
+            "onlyDependOnLibsWithTags": ["type:data-access", "type:util"]
+          },
+          {
+            "sourceTag": "type:util",
             "onlyDependOnLibsWithTags": ["type:util"]
           }
         ]
