@@ -657,6 +657,9 @@
       "searchBar": {
         "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",
         "search": "Suchen"
+      },
+      "searchResults": {
+        "noResultsText": "[Keine Resultate]"
       }
     }
   }

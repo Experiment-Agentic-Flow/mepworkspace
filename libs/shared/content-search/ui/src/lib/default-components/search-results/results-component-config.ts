@@ -1,5 +1,5 @@
 import { GridColumn } from "./grid-column";
 
-export interface ResultsComponentParams {
+export interface ResultsComponentConfig {
   columnDefinitions: GridColumn[];
 }

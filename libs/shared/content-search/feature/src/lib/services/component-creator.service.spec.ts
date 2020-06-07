@@ -69,10 +69,10 @@ describe('ComponentCreatorService', () => {
     expect(emits[0]).toBe(mockComponentInstance);
   });
 
-  it('should provide the component parameters to the component', () => {
+  it('should set the components configuration', () => {
     const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
     registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.
-      returnValue({ component: MockComponent, params: { } });
+      returnValue({ component: MockComponent, componentConfig: { } });
 
     const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
     componentFactoryResolver.resolveComponentFactory = () => <any>{};

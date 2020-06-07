@@ -1,19 +1,17 @@
-<div id="results-view">
+<div id="results-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
   <dx-data-grid
-    #resultsGrid
     id="resultsGrid"
+    height="100%"
     [dataSource]="searchResults"
+    [columns]="config.columnDefinitions"
+    [columnAutoWidth]="true"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
-    [rowAlternationEnabled]="false"
-    twoWayBindingEnabled="true"
-    [filterSyncEnabled]="true"
     [hoverStateEnabled]="true"
-    noDataText="No Results"
-    [columnAutoWidth]="true"
-    [columns]="config.columnDefinitions"
+    noDataText="{{ t('noResultsText') }}"
     [showRowLines]="true"
     [showColumnLines]="true"
+    [showBorders]="true"
   >
     <dxo-scrolling mode="virtual"></dxo-scrolling>
     <dxo-load-panel [enabled]="false"></dxo-load-panel>

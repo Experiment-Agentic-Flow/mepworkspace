@@ -15,12 +15,12 @@ export class MockProviderConfig extends ContentProviderConfig {
       searchComponent: {},
 
       resultsComponent: {
-        params: { columnDefinitions: this.getGridColumns() }
+        componentConfig: { columnDefinitions: this.getGridColumns() }
       }
     }
   }
 
-  getGridColumns(): GridColumn[] {
+  private getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'description',

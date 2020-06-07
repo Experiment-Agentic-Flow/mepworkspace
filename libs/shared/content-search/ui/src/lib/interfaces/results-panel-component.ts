@@ -1,7 +1,6 @@
-import { ResultsComponentParams } from "../default-components/search-results/results-component-params";
-import { SearchResultsViewModel } from "libs/shared/content-providers/src/lib/models/search-view.model";
+import { ResultsComponentConfig } from "../default-components/search-results/results-component-config";
 
 export interface ISearchResultsPanelComponent {
-  config: ResultsComponentParams
-  searchResults: SearchResultsViewModel[];
+  config: ResultsComponentConfig
+  searchResults: any[];
 }
