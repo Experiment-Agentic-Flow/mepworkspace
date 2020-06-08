@@ -299,7 +299,6 @@ export class ViewState {
     }
 
     /* May not needed
-    */
     public setViewInfoByNameAndType(viewinfo: ViewInfo) {
         try {
             this.setViewInfo(viewinfo);
@@ -307,7 +306,7 @@ export class ViewState {
         catch (error) {
             alert("oops  setViewInfoByName: " + JSON.stringify(error));
         }
-    }
+    }*/
 
     getViewInfo(): ViewInfo {
         return this._viewInfo;
