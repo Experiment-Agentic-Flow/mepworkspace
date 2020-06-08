@@ -5,7 +5,6 @@ import { EstimateGridPage } from "../../pages/estimate-grid.page";
 import { SystemLevelTablePage } from "../../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../../../costTypeTable/pages/cost-type-table.page";
 import { CostTypeTableGlobals } from "../../../globals/cost-type-table-global";
-import { async } from "q";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-helper.util";

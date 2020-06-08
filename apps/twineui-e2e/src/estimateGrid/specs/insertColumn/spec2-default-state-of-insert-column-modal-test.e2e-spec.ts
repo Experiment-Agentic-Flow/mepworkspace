@@ -1,4 +1,3 @@
-import { async } from "q";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../../estimateCreationWizard/utils/create-estimate-helper.util";
@@ -48,11 +47,11 @@ describe("Default state of insert column modal", () => {
         expect(await estimateGridPage.isAllTheInsertColumnModalFieldHeadersCollapsed()).toBe(true);
     });
 
-    // it("Test03 - Verify the list of field headers displayed in the insert column modal", async () => {
-    //     await estimateGridPage.rightClickOnItemDescriptionColumnHeader();
-    //     await estimateGridPage.clickContextMenuOption(0);
-    //     expect(await estimateGridPage.getTheListOfInsertColumnModalFieldHeaders()).toEqual(CostTypeTableGlobals.costCategoryNameList)
-    // });
+    it("Test03 - Verify the list of field headers displayed in the insert column modal", async () => {
+        await estimateGridPage.rightClickOnItemDescriptionColumnHeader();
+        await estimateGridPage.clickContextMenuOption(0);
+        expect(await estimateGridPage.getTheListOfInsertColumnModalFieldHeaders()).toEqual(CostTypeTableGlobals.costCategoryNameList)
+    });
 
     it("Test04 - The default columns that are present in the takeoff view should be in the disabled state in the insert column modal", async () => {
         expect(await estimateGridPage.isVisibleColumnFieldsDisabledInTheInserColumnModal(jsonEstimateGridData.defaultColumns.takeoffView)).toBe(true);

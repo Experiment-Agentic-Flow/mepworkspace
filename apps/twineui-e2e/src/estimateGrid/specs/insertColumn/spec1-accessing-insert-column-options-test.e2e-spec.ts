@@ -1,4 +1,3 @@
-import { async } from "q";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../../estimateCreationWizard/utils/create-estimate-helper.util";
