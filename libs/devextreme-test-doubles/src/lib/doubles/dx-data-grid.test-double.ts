@@ -3,6 +3,7 @@ import { Component, Input } from "@angular/core";
 @Component({ selector: 'dx-data-grid', template: '' })
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
+  @Input() columns;
   @Input() allowColumnReordering;
   @Input() allowColumnResizing;
   @Input() rowAlternationEnabled;
@@ -15,6 +16,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() disabled;
   @Input() noDataText;
   @Input() showRowLines;
+  @Input() showColumnLines;
   @Input() focusedRowEnabled;
   @Input() columnMinWidth;
   @Input() showColumnHeaders;
