@@ -1,8 +1,0 @@
-﻿
-/* Drop shadow for row and column headers */
-.flexgrid-header-dropShadow {
-    position: absolute;
-    pointer-events: none;
-    box-shadow: inset 3px 3px 6px -1px #bcbcc2;
-    z-index: 20;
-}

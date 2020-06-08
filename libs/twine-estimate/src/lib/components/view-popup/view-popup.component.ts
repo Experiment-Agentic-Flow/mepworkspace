@@ -75,12 +75,15 @@ export class ViewPopupComponent {
         if (operation === ViewInfoKeys.SaveAs) {
           this.yesReplace = false;
           this.replacingId = undefined;
+          // Check ahead
+          this.validateNameBlur();
         }
         break;
       case MoreKeys.Duplicate:
         this.title = this.myTl('titleDuplicate');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(`${view.name} (${this.myTl('duplicate')})`);
+        this.validateNameBlur();
         break;
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');

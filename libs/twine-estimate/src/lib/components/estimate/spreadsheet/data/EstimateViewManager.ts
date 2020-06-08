@@ -132,10 +132,10 @@ export class EstimateViewManager implements ViewRecManager {
     }
 
     rowWasDeleted (viewRec: ViewRec, changeMethod: string): boolean {
-            let estimate = this.viewRecParent as Estimate;
-            estimate.estimateItems.removeById(viewRec.id);
-            if (this.deleteFromEstimate)
-                this.deleteFromEstimate.deleteItem(this.viewRecTypeId, viewRec as EstimatingEntity, changeMethod);
+        let estimate = this.viewRecParent as Estimate;
+        estimate.estimateItems.removeById(viewRec.id);
+        if (this.deleteFromEstimate)
+            this.deleteFromEstimate.deleteItem(this.viewRecTypeId, viewRec as EstimatingEntity, changeMethod);
         return true;
     }
         
