@@ -1,33 +1,33 @@
 import {
-    Component,
-    Input,
-    Output,
-    ContentChild,
-    TemplateRef,
-    SimpleChanges,
-    EventEmitter,
-    ChangeDetectorRef,
-    ViewChild,
-    ElementRef
-  } from '@angular/core';
-  import { Key } from '@grapecity/wijmo';
-  import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
+  Component,
+  Input,
+  Output,
+  ContentChild,
+  TemplateRef,
+  SimpleChanges,
+  EventEmitter,
+  ChangeDetectorRef,
+  ViewChild,
+  ElementRef
+} from '@angular/core';
+import { Key } from '@grapecity/wijmo';
+import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
 import { DisplayCategory } from '../../../../twine-estimate/src/lib/components/estimate/spreadsheet/util/displaycategory';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-list/field-list.model';
-  
-  // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
-  // Note: Callers must set icon since BaseDropdown no longer does it
-  // See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
-  @Component({
-    selector: 'field-list-dropdown',
-    templateUrl: './FieldListDropdownComponent.html',
-    styleUrls: ['./BaseDropdown.css', './FieldListDropdownComponent.scss']
-  })
-  export class FieldListDropdownComponent {
 
-  @Input() displayCategories:DisplayCategory[];
+// Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
+// Note: Callers must set icon since BaseDropdown no longer does it
+// See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
+@Component({
+  selector: 'field-list-dropdown',
+  templateUrl: './FieldListDropdownComponent.html',
+  styleUrls: ['./BaseDropdown.css', './FieldListDropdownComponent.scss']
+})
+export class FieldListDropdownComponent {
+
+  @Input() displayCategories: DisplayCategory[];
   @Input() disabledMembers: string[];
-    // Need true for valid itemTemplate
+  // Need true for valid itemTemplate
   @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
 
   // Optional
@@ -46,7 +46,7 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   @Input() disabled: boolean = false;
   @Input() isCssNoBorder: boolean = false;
   @Input() icon: string;
-  @Input() fontIcon : boolean = false;
+  @Input() fontIcon: boolean = false;
   @Input() width: string;
   @Input() height = '2.5em';
   @Input() menuWidth: string;
@@ -67,7 +67,7 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedIds: string[];
-  selectedItem:string;
+  selectedItem: string;
   // Copied from combo-box
   focused = false;
   hoverErrorIcon = false;
@@ -104,16 +104,16 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   constructor(private changeDetectionRef: ChangeDetectorRef) {
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) { }
 
-  ngAfterContentChecked() {  }
+  ngAfterContentChecked() { }
 
   onSelectedFieldItem(item: FieldInfo) {
-   this.selectedItem= item.displayName;
-   this.onItem.next(item);
+    this.selectedItem = item.displayName;
+    this.onItem.next(item);
   }
 
   onClick() {
@@ -132,7 +132,7 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
     }
   }
 
- onFocusOut() {
+  onFocusOut() {
     //this.validateSelectedValue();
     if (this.selectedItem != undefined) {
       this.dropDownErrorCode = undefined;
@@ -162,4 +162,4 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
     //this.selectedIds = selectedIds || [];
     this.selectedItem = selectedIds;
   }
-  }
+}
