@@ -143,10 +143,10 @@ export class DefaultTwineViews {
 
     return conditions;
   }
-  viewSortOrGroup: ViewSortOrGroup;
+  
 
   private createWbsSortWithHeadingTotals(wbsType: FieldInfo): ViewSortInfo {
-    return this.viewSortOrGroup.createGroupOrSort(wbsType);
+      return ViewSortOrGroup.createGroupOrSort(wbsType, false);
 
     // let sort: ViewSortInfo;
     // let fieldNameCode = this.makeWbsFieldName(wbsTypeCode, FieldPath.nameof<WbsItem>("code"));

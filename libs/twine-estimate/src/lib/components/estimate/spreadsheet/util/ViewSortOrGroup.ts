@@ -4,20 +4,18 @@ import { WbsItem } from "@hcworkspace/twine-persist";
 import { EstimateItem } from "../data/EstimateItem";
 import { DataType } from "../field/DataType";
 import { FieldInfo } from "../field/FieldInfo";
-import { EstimateFieldInfoTemplates } from "../data/EstimateFieldInfoTemplates";
-import { EstimateFieldsLoader } from "../data/EstimateFieldsLoader";
 
 export class ViewSortOrGroup {
-    private makeWbsFieldName(wbsTypeCode: string, fieldName: string) {
+    static makeWbsFieldName(wbsTypeCode: string, fieldName: string) {
         let path = FieldPath.nameof<EstimateItem>("wbsItemsByCode") + "." + wbsTypeCode;
         if (fieldName != undefined)
             path += ("." + fieldName);
 
         return path;
     }
-    private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
+    static descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
 
-    createGroupOrSort(selectedField: FieldInfo | ViewSortInfo, isGrouping?: boolean) {
+    static createGroupOrSort(selectedField: FieldInfo | ViewSortInfo, isGrouping?: boolean) {
         let sort: ViewSortInfo;
         if (selectedField) {
             let fieldNameCode = this.makeWbsFieldName(selectedField.fieldName, FieldPath.nameof<WbsItem>("code"));
@@ -33,7 +31,6 @@ export class ViewSortOrGroup {
                 let fieldNameTestUnassigned = selectedField.dataType == DataType.Number ? undefined : selectedField.fieldName;
                 let dataTypeMap = {};
                 dataTypeMap[selectedField.fieldName] = selectedField.dataType;
-                sort = new ViewSortInfo(EstimateItem.typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None);
                 let groupHeadDescripOrName = new GroupOverrideDescripOrName(this.descriptionOrNameField, DataType.String, "{{" + selectedField.fieldName + "}}", "Unassigned", fieldNameTestUnassigned, dataTypeMap);
                 sort = new ViewSortInfo(EstimateItem.typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescripOrName, null, null, null);
             }

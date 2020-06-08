@@ -203,10 +203,8 @@ export class GroupSortRowComponent implements OnInit {
     this.selectedViewSortInfo.emit(this.sortRowInfo);
   }
 
-  viewSortOrGroup: ViewSortOrGroup;
-  
   assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo){
-    this.sortRowInfo.viewSortInfo = this.viewSortOrGroup.createGroupOrSort(selectedFieldData);
+    this.sortRowInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSort(selectedFieldData, this.sortRowInfo.grouping);
 
     // if (selectedFieldData.fieldName.indexOf("wbsItemsByCode.") > -1) {
     //   let fieldName = selectedFieldData.fieldName.split(".", 2).join(".");
