@@ -43,13 +43,6 @@ export class FirstEstimatesHelper {
   //   await _estimatesPage.ClickAreYouSureDeleteButton();
   // }
 
-  // public async EditEstimate(): Promise<any> {
-  //   await this.SharedStepsForDuplicateDeleteEditEstimate();
-  //   await _estimatesPage.ClickEditButton();
-  //   await _createEstimatePage.EnterNameInEstimateNameTextbox(EstimatesHelper.estimateName + ' Edited Name');
-  //   await _createEstimatePage.ClickCreateEstimateButtonOnPopup();
-  // }
-
   // public async FilterEstimateAndReturnCount(estimateName): Promise<any> {
   //   await _estimatesPage.EnterTextInfilterEstimatesTextbox(estimateName);
   //   return await _estimatesPage.ReturnCountOfAllDrawingNames();
@@ -61,12 +54,6 @@ export class FirstEstimatesHelper {
 
   // public async FindUserName(): Promise<any> {
   //   await _headerPage.ClickUserSettings();
-  // }
-
-  // private async HelperForCreatingEstimate(estimateName): Promise<any> {
-  //   await _createEstimatePage.EnterNameInEstimateNameTextbox(estimateName);
-  //   await _createEstimatePage.ClickUsCustomaryUnitsRadioButton();
-  //   await _createEstimatePage.ClickCreateEstimateButtonOnPopup();
   // }
 
   // private async SharedStepsForDuplicateDeleteEditEstimate(): Promise<any> {

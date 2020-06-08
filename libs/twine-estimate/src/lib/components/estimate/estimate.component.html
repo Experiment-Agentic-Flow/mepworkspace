@@ -75,7 +75,7 @@
           [allowDragging]="false" 
         -->
 
-        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)"
+        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid()"
           [autoRowHeights]="false" [selectionMode]="selectionMode" 
           [keyActionTab]="keyActionTab" [allowSorting]="false" 
           (keydown)="onKeyDownGrid($event)" >

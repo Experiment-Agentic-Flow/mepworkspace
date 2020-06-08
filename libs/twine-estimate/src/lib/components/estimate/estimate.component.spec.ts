@@ -16,7 +16,7 @@ import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeof
 import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { SelectionMode } from "@grapecity/wijmo.grid";
+import { SelectionMode, CellRange } from "@grapecity/wijmo.grid";
 import { Key, DataType } from '@grapecity/wijmo';
 //import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
@@ -45,8 +45,8 @@ import { GroupSortRowComponent } from './group-sort/group-sort-row/group-sort-ro
 import * as $ from 'jquery';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
-import { EstimateVM } from '../../models/viewmodel/estimate';
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
+import { ViewRow } from './spreadsheet/view/ViewRow';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -68,7 +68,9 @@ describe('EstimateComponent', () => {
     }
     const estimateItemServiceStub =<any>{
       // IF return undefined, UI MUST handle it properly
-      getById(id: string) { return of({auditList: []}); }
+      getById(id: string) { return of({auditList: []}); },
+      delete(request: any) { return of(); },
+      add(item: any) { return of(item); }
     }
 
     const appConfigFacadeStub = {
@@ -263,10 +265,10 @@ describe('EstimateComponent', () => {
     const esSvc = TestBed.get(EstimateService);
     const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate));
 
-    let ei: any = { };
-    ei.auditList = new Array<TakeoffServiceEstimateItemDto>();
+    let result: any = { };
+    result.auditList = new Array<TakeoffServiceEstimateItemDto>();
     const eiSvc = TestBed.get(EstimateItemService);
-    const spy5 = spyOn(eiSvc, 'getById').and.returnValue(of(ei));
+    const spy5 = spyOn(eiSvc, 'getById').and.returnValue(of(result));
 
     component.gotEstimate('1');
 
@@ -282,22 +284,74 @@ describe('EstimateComponent', () => {
     expect(component.estimate.name).toBe('test');
   });
 
-  // Grid has some columns
-  it('should hide and unhide column to left', () => {
-    console.log("Columns ", component.viewStatePreMep.viewStateColumns);
-    component.viewStatePreMep.viewStateColumns.hideColumn(2);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
+  it('doProcessAddedEstimateItems', () => {
+    let estimate = new MEPEstimateDto();
+    estimate.id = '1';
+    estimate.name = 'test';
+    const esSvc = TestBed.get(EstimateService);
+    spyOn(esSvc, 'getById').and.returnValue(of(estimate));
 
+    let result: any = { };
+    const eiSvc = TestBed.get(EstimateItemService);
+    spyOn(eiSvc, 'getById').and.returnValue(of(result));
+    const spy = spyOn(eiSvc, 'add').and.returnValue(of());
+
+    component.gotEstimate('1');
+
+    let estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, "ei1")];
+    component.doProcessAddedEstimateItems(estimateItems);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  // Grid has some columns
+  it('columnHeaderBackgroundColor', () => {
+    expect(component.columnIsLastVisible(component.flexGrid.columns.length - 1)).toBeTruthy();
+
+    component.flexGrid.selection = new CellRange(0, 2, 0, 2);
+    expect(component.columnHeaderBackgroundColor(2)).toBe("#DDDDDD");
+    expect(component.columnHeaderBackgroundColor(3)).toBe("#EEEEEE");
+  });
+
+  it('should hide and unhide column to left', () => {
+    expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
+    // Use cmd executer to increase coverage
+    expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
+
+    component.commandExecuter.executeHideColumn(2);
+    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
+    expect(component.viewHasBeenEdited).toBeTruthy();
+
+    expect(component.commandExecuter.queryUnhideColumnLeft(undefined, 3)).toBeTruthy();
     component.unhideColumnLeft(3);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
+
+    component.commandExecuter.executeHideColumn(2);
+    expect(component.commandExecuter.executeUnhideColumnLeft(3)).toBeTruthy();
   });
 
   it('should hide and unhide column to right', () => {
     component.viewStatePreMep.viewStateColumns.hideColumn(2);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
+    expect(component.columnToRightIsHidden(1)).toBeTruthy();
 
-    component.unhideColumnRight(1);
+    expect(component.commandExecuter.queryUnhideColumnRight(undefined, 1)).toBeTruthy();
+    component.commandExecuter.executeUnhideColumnRight(1);
     expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
+  });
+
+  it('remove column', () => {
+    let column1 = new ViewColumnInfo("code", "Code", DataType.String);
+    let column2 = new ViewColumnInfo("description", "Description", DataType.String);
+    let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
+    let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
+
+    component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
+    expect(component.commandExecuter.queryRemoveColumn(undefined)).toBeTruthy();
+    
+    component.commandExecuter.executeRemoveColumn(1);
+    expect(component.viewStatePreMep.getViewInfo().columns.length).toBe(3);
+    expect(component.viewStatePreMep.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
   });
 
   // View UTs
@@ -506,20 +560,110 @@ describe('EstimateComponent', () => {
     });
   });
 
-  // Test coverage for now
-  it('Row management', () => {
-    expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-    expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-    expect(component.onKeyDownGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+  // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!
+  describe('Row management', () => {
+    it('Navigate up/down', () => {
+      expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+      expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
+      expect(component.onKeyDownGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
 
-    component.onKeyUpCopy({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    component.onKeyUpCopy({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpCopy({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpCopy({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
 
-    component.onKeyUpPaste({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    component.onKeyUpPaste({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpPaste({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpPaste({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
 
-    component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+      component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    });
+
+    function setupGrid() {
+      let estimate = new MEPEstimateDto();
+      estimate.id = '1';
+      estimate.name = 'test';
+      const esSvc = TestBed.get(EstimateService);
+      spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+
+      let result: any = { };
+      result.auditList = new Array<TakeoffServiceEstimateItemDto>();
+      const eiSvc = TestBed.get(EstimateItemService);
+      spyOn(eiSvc, 'getById').and.returnValue(of(result));
+
+      // Haven't figured out the right way. Now deleting an EI will give you strange "addNewItem Result"!
+      let adds = [];
+      let temp1 = [{}];
+      eiSvc.add(temp1[0]).subscribe(result => {
+        adds.push(result);
+      });
+
+      let deletes = [];
+      let temp2 = [{}];
+      eiSvc.delete(temp2[0]).subscribe(result => {
+        deletes.push(result);
+      });
+
+      // REQUIRED or VS will have null grid wrapper
+      component.initializeGrid();
+      component.gotEstimate('1');
+    }
+
+    it('Delete, copy and paste w/ real rows', () => {
+      setupGrid();
+      let estimateItems: EstimateItem[] = [];
+
+      const numRows = 3;
+      for (let i = 1; i <= numRows; i++) {
+        let ei = new EstimateItem(component.estimate, "ei" + i);
+        estimateItems.push(ei);
+      }
+      
+      // Add 3 rows
+      component.transition.addEstimateItems(component.estimate, estimateItems);
+      expect(component.flexGrid.rows.length).toBe(101);
+      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
+
+      component.flexGrid.select(new CellRange(0, 0, 0, 5));
+      expect(component.flexGrid.selection.col2).toBe(5);
+
+      // Delete 1st row
+      expect(component.commandExecuter.queryClipboardDelete(undefined)).toBeTruthy();
+      expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
+      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows - 1])).toBeTruthy();
+
+      // Select 2 rows from 2nd and copy them
+      component.flexGrid.select(new CellRange(1, 0, 2, 5));
+      expect(component.commandExecuter.queryClipboardCopy(undefined)).toBeTruthy();
+      expect(component.commandExecuter.executeClipboardCopy()).toBeTruthy();
+
+      // Then paste them
+      expect(component.commandExecuter.queryClipboardPaste(undefined)).toBeTruthy();
+      expect(component.commandExecuter.executeClipboardPaste()).toBeTruthy();
+      expect(ViewRow.isDummyRow(component.flexGrid.rows[numRows - 1])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
+
+      // Row header color
+      component.flexGrid.selection = new CellRange(0, 2, 0, 2);
+      expect(component.rowHeaderBackgroundColor(0)).toBe("#DDDDDD");
+      expect(component.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
+    });
+
+    it('Delete cells', () => {
+      setupGrid();
+
+      let ei = new EstimateItem(component.estimate, "ei1");
+      ei.code = '10';
+      ei.description = 'U210';
+      component.transition.addEstimateItems(component.estimate, [ei]);
+
+      component.flexGrid.select(new CellRange(0, 1, 0, 1));
+      expect(component.flexGrid.rows[0].dataItem.description).toBe('U210');
+
+      // Delete description
+      expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
+      expect(component.flexGrid.rows[0].dataItem.description).toBe('');
+    });
   });
 
   // it('should hide popup', () => {
@@ -580,17 +724,6 @@ describe('EstimateComponent', () => {
     component.onMouseEnterColumnHeader(column2.fieldName);
     expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
     expect(component.isHovering(column2.fieldName)).toBeTruthy;
-  });
-
-  it('remove column', () => {
-    let column1 = new ViewColumnInfo("code", "Code", DataType.String);
-    let column2 = new ViewColumnInfo("description", "Description", DataType.String);
-    let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
-    let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
-    component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
-    component.viewStatePreMep.getViewInfo().removeColumn(1);
-    expect(component.viewStatePreMep.getViewInfo().columns.length).toBe(3);
-    expect(component.viewStatePreMep.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
   });
 
   // it('should sort column on clicking Sort ColumnA-Z from Context Menu', () => {
