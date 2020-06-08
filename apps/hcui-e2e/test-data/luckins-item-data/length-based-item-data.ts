@@ -4,7 +4,7 @@ export const lengthBasedItemData =
     "system":"Fire & Security",
     "picklist":"Access Control Systems",
     "picklistitem": "Access Control Systems-Fire & Security",
-    "searchKey":"duct",
+    "searchKey":"08712000",
     "quantity":1,
     "itemName": "Cablecraft 08712000 Duct Mini Pack 4m",
     "itemType":"Custom Item",
@@ -15,17 +15,19 @@ export const lengthBasedItemData =
     "discountMultiplier":"1.000",
     "netPrice":"5.98",
     "labourHrs":"0.000",
-    "totalPrice":"5.98",
+    "totalPrice":"5.98",       // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.000",
     "totQuantity":"6.00",
     "totPrice":"35.88",
-    "totLabour":"0.000"
+    "totLabour":"0.000",
+    "footerMaterial": "£5.98",
+    "footerLabour": "0.000"
   },
   "lengthBasedSearch2": {
     "system":"Fire & Security",
     "picklist":"Access Control Systems",
     "picklistitem": "Access Control Systems-Fire & Security",
-    "searchKey":"duct",
+    "searchKey":"09800000",
     "quantity":5,
     "itemName": "Cablecraft 09800000 Duct 19x50mmx24m Blk",
     "itemType":"Custom Item",
@@ -36,17 +38,19 @@ export const lengthBasedItemData =
     "discountMultiplier":"1.000",
     "netPrice":"4.19",
     "labourHrs":"0.000",
-    "totalPrice":"20.95",
+    "totalPrice":"20.95",          // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.000",
     "totQuantity":"5.00",
     "totPrice":"20.95",
-    "totLabour":"0.000"
+    "totLabour":"0.000",
+    "footerMaterial": "£26.93",
+    "footerLabour": "0.000"
   },
   "lengthBasedSearch3": {
     "system":"Fire & Security",
     "picklist":"Access Control Systems",
     "picklistitem": "Access Control Systems-Fire & Security",
-    "searchKey":"duct",
+    "searchKey":"08712000",
     "quantity":5,
     "itemName": "Cablecraft 08712000 Duct Mini Pack 4m",
     "itemType":"Custom Item",
@@ -57,17 +61,19 @@ export const lengthBasedItemData =
     "discountMultiplier":"1.000",
     "netPrice":"5.98",
     "labourHrs":"0.000",
-    "totalPrice":"29.90",
+    "totalPrice":"29.90",        // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.000",
     "totQuantity":"6.00",
     "totPrice":"35.88",
-    "totLabour":"0.000"
+    "totLabour":"0.000",
+    "footerMaterial": "£56.83",
+    "footerLabour": "0.000"
   },
   "lengthBasedSearch4": {
     "system":"Fire & Security",
     "picklist":"Call Systems",
     "picklistitem": "Call Systems-Fire & Security",
-    "searchKey":"tube",
+    "searchKey":"Cablecraft HSAL3/1BLK",
     "quantity":1.2,
     "itemName": "Cablecraft HSAL3/1BLK",
     "itemType":"Custom Item",
@@ -78,17 +84,19 @@ export const lengthBasedItemData =
     "discountMultiplier":"1.000",
     "netPrice":"0.77",
     "labourHrs":"0.000",
-    "totalPrice":"0.92",
+    "totalPrice":"0.92",            // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.000",
     "totQuantity":"1.20",
     "totPrice":"0.92",
-    "totLabour":"0.000"
+    "totLabour":"0.000",
+    "footerMaterial": "£57.75",
+    "footerLabour": "0.000"
   },
   "combinedSearch": {
     "system":"Circuit Protection",
     "picklist":"Circuit Breakers",
     "picklistitem": "Circuit Breakers-Circuit Protection",
-    "searchKey":"duct",
+    "searchKey":"08712000",
     "quantity":1,
     "itemName": "Cablecraft 08712000 Duct Mini Pack 4m",
     "itemType":"Custom Item",
