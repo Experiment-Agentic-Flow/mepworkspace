@@ -11,7 +11,7 @@ import { LocaleFormats } from '../util/Region'
 import { DataType } from '../field/DataType';
 import { ViewRow } from '../view/ViewRow'
 import { TwineException } from '../services/TwineException'
-import SmartNumber = SortCompareMode.SmartNumber;
+//import SmartNumber = SortCompareMode.SmartNumber;
 
 export abstract class TwineRec implements ViewRec {
     // primary key for all entities
