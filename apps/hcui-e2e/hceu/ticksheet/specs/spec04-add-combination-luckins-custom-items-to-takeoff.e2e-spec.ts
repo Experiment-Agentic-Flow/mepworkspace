@@ -32,19 +32,19 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, countBasedItemData.combinedSearch);
   });
   it('Test02 Verify price displayed for count based item in takeoff and summary', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£46.91','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff('£211.63','0.150');
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£46.91','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary('£211.63','0.150 hrs');
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test03 Verify ability to add length based item to takeoff', async () => {
-    await addItemsToPicklist([lengthBasedItemData.combinedSearch.picklistitem], [lengthBasedItemData.combinedSearch.itemName], [lengthBasedItemData.combinedSearch.size], [lengthBasedItemData.combinedSearch.quantity]);
+    await addItemsToPicklist([lengthBasedItemData.combinedSearch.picklistitem], [lengthBasedItemData.combinedSearch.searchKey], [lengthBasedItemData.combinedSearch.size], [lengthBasedItemData.combinedSearch.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.combinedSearch);
   });
   it('Test04 Verify price displayed after adding length based item in takeoff and summary', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£52.89','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff('£217.61','0.150');
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£52.89','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary('£217.61','0.150 hrs');
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test05 Verify ability to add new custom item to takeoff', async () => {
@@ -53,9 +53,9 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.combinedSearch);
   });
   it('Test06 Verify price displayed after adding custom item in takeoff and summary', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£252.89','400.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff('£417.61','400.150');
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£252.89','400.000');
+    await summaryPage.validateTotalPriceLabourInSummary('£417.61','400.150 hrs');
   });
   it('Test07 Verify grid in summary screen',async()=>{
     await summaryPage.validateSummaryGrid(0,countBasedItemData.combinedSearch);
@@ -65,6 +65,6 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
     done();
-  });
+  });  
 
 });
