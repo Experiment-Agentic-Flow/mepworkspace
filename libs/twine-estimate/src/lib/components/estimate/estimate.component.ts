@@ -334,16 +334,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   menu: TwineContextMenu;
 
   getMenuItems(): Array<ContextMenuCommand> {
-    return this.menu.items.filter(it => {
-      /* sorting columns is currently disabled while we work on view-editing stories */
-      return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
-      /*
-      if (this.selectedEstimateView === Views.TakeOffView) {
-        return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
-      }
-      */
-      return true;
-    });
+    return this.menu.items;/*.filter(it => {
+      // sorting columns is currently disabled while we work on view-editing stories */
+      //return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
+      //if (this.selectedEstimateView === Views.TakeOffView) {
+      //  return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
+      //}
+      //return true;
+    //});
   }
 
   menuInit(sender: Menu) {
@@ -405,7 +403,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   dblClickCell(event: MouseEvent, cell: any) {
-    //console.log("dblclick", cell.row.index, cell.col.index);
+    //console.log("dblclick", cell.row.index, cell.col.index, this.flexGrid.activeEditor);
     this.flexGrid.startEditing();
   }
 
@@ -421,11 +419,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  initializeGrid(flex: FlexGrid) {
+  // Just use this.flexGrid
+  initializeGrid() {
     //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
-    this._gridWrapper = new FlexGridUpdatableWrapper(flex, this.viewStatePreMep);
-    this.viewStatePreMep.initialize(flex, this._gridWrapper);
+    this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewStatePreMep);
+    this.viewStatePreMep.initialize(this._gridWrapper);
     this.menu.setupGrid(this._gridWrapper);
   }
 
@@ -443,11 +442,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public processAddedEstimateItems(addEstimateTakeOffItems: AddEstimateTakeOffItem[]) {
-
     // convert the items to real estimateitems and process that
-    let estimateId = this.estimate.id;
-    let estimateItems = addEstimateTakeOffItems.map(i => i.toEstimateItem(estimateId));
+    this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+  }
 
+  doProcessAddedEstimateItems(estimateItems: EstimateItem[]) {
     // update the order field (this really should be the job of the service with the reult coming back from signalR, but we don't have that yet.)
     estimateItems.forEach(ei => {
       ei.order = this.estimate.getNextEstimateItemOrder();
@@ -466,16 +465,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (!dto.groupId) {
         dto.groupId = this.estimate.id;
       }
-      this.estimateItemsService.add(dto).subscribe(result => {
-        if (result)
-          console.log("Add Item Result: " + JSON.stringify(result));
-      },
-        error => {
-          if (error)
-            console.log("Add Item error: " + JSON.stringify(error));
-        });;
+      this.estimateItemsService.add(dto).subscribe(() => {}, error => console.log("Error adding estimate item", error));
     });
-
   }
 
   showInsertColumnModal() {

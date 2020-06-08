@@ -100,7 +100,7 @@ export class ViewState {
         this.insertColumnManager.insertedCallback = (fieldNames: string[]) => { this.onInsertColumn(fieldNames) };
     }
 
-    initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
+    initialize(grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
      
         //DW: This brings back previous rows briefly
@@ -265,6 +265,7 @@ export class ViewState {
         this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
         this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
         this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
+        this._viewTable.orderOverride = this._viewRecManager.orderOverride; 
     }
 
     get viewRecManager(): ViewRecManager {
@@ -299,7 +300,6 @@ export class ViewState {
     }
 
     /* May not needed
-    */
     public setViewInfoByNameAndType(viewinfo: ViewInfo) {
         try {
             this.setViewInfo(viewinfo);
@@ -307,7 +307,7 @@ export class ViewState {
         catch (error) {
             alert("oops  setViewInfoByName: " + JSON.stringify(error));
         }
-    }
+    }*/
 
     getViewInfo(): ViewInfo {
         return this._viewInfo;
@@ -767,7 +767,7 @@ export class ViewState {
             });
         } else {
             let rows = this._grid.getSelectedRows();
- 
+            
             if (rows != undefined) {
                 rows.forEach(row => {
                     if ( ! ViewRow.isDummyRow(row) && row.dataItem) {

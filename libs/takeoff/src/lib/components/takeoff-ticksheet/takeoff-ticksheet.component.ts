@@ -755,7 +755,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isEditing = false;
     this.currentlyEditingTicksheet.emit(false);
     this.editIndex = -1;
-    this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
+    this.takeoffFacade.deleteTakeoff(this.activeDrawing ? this.activeDrawing.id : this.selectedEstimateId, data.data.id);
   }
 
   deleteSelectedRow() {

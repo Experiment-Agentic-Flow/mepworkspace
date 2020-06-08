@@ -17,6 +17,6 @@ describe('Visual Elements: Add New Folder Modal', () => {
   });
 
   it('Test01 Modal window contains all visual elements', async () => {
-    expect(await new ModalValidation().IsAddNewFolderModalComplete()).toBe(true);
+    await new ModalValidation().IsAddNewFolderModalComplete();
   });
 });
