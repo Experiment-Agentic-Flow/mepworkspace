@@ -38,7 +38,8 @@ export interface ViewRecManager {
     fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     recordTypeIdGetter: (dataItem: object) => string;
-    recordDeleteCheckerAllowed: (dataItem: object) => boolean;   
+    recordDeleteCheckerAllowed: (dataItem: object) => boolean;
+    orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
 }
 
 

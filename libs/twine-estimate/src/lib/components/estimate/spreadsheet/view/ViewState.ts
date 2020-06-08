@@ -265,6 +265,7 @@ export class ViewState {
         this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
         this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
         this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
+        this._viewTable.orderOverride = this._viewRecManager.orderOverride; 
     }
 
     get viewRecManager(): ViewRecManager {
