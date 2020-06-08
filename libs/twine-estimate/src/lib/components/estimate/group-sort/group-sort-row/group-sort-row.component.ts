@@ -64,37 +64,6 @@ export class GroupSortRowComponent implements OnInit {
     this.fieldData = this.viewStatePreMep.insertColumnManager.displayCategories;
   }
 
-  // init(sortInfoManager: InsertColumnManager) {
-  //   this.fieldData.forEach(item => {
-  //     let disabled = false;
-  //     let members = [];
-
-  //     if (item.categoryName == "") {
-  //       item.members.forEach(itemData => {
-  //         disabled = false;
-  //         if (this.allSortRow) {
-  //           var data = this.allSortRow.filter(x => x.viewSortInfo.fieldDisplayName == itemData.fieldDisplayName);
-  //           if (data && data.length > 0) {
-  //             disabled = true;
-  //           }
-  //         }
-  //         this.sortData.push(new SortData(itemData.fieldDisplayName, itemData.iconName, undefined, itemData.memberNameProperty, itemData.memberKeyProperty, disabled));
-  //       });
-  //     }
-  //     else {
-  //       item.members.forEach(itemData => {
-  //         disabled = false;
-  //         var data = this.allSortRow.filter(x => x.viewSortInfo.fieldDisplayName == itemData.fieldDisplayName);
-  //         if (data && data.length > 0) {
-  //           disabled = true;
-  //         }
-  //         members.push({ name: itemData.fieldDisplayName, id: Guid.create().toString(), disabled: disabled });
-  //       });
-  //       this.sortData.push(new SortData(item.categoryName, item.iconName, members, item.memberNameProperty, item.memberKeyProperty))
-  //     }
-  //   });
-  // }
-
   onClose() {
     this.close.emit();
   }
