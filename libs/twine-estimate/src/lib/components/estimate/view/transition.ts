@@ -62,7 +62,10 @@ export class Transition {
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
-        this.estimateViewManager = new EstimateViewManager(new AddItemToEstimate(this.estimateService, this.estimateItemsService), new DeleteFromEstimate(this.estimateService, this.estimateItemsService), new UpdateToEstimate(this.estimateService, this.estimateItemsService));
+        this.estimateViewManager = new EstimateViewManager(
+            new AddItemToEstimate(this.estimateService, this.estimateItemsService), new DeleteFromEstimate(this.estimateItemsService), 
+            new UpdateToEstimate(this.estimateService, this.estimateItemsService)
+        );
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
@@ -70,6 +73,7 @@ export class Transition {
         //this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
+        this.estimateViewManager.orderOverride = EstimateItem.orderOverride;      
         this.initialize();
         // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
         //     this.estimatePartAdded();
@@ -210,10 +214,10 @@ export class Transition {
                     
                     this.setupFieldInfos(estimate);
 
-                    let viewInfo = this.viewStatePreMep.getViewInfo();
+                    /*let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
                         this.viewStatePreMep.setViewInfoByNameAndType(viewInfo);
-                    }
+                    }*/
 
                     // for the next go around
                     //this.estimateDataSourceParts.estimateItems = undefined;
