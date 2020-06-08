@@ -5,6 +5,8 @@ export * from './lib/models/index';
 
 export * from './lib/services/closeout.service';
 
+export * from './lib/config/closeoutConfig';
+
 export * from './lib/+state/closeout.actions';
 export * from './lib/+state/closeout.effects';
 export * from './lib/+state/closeout.facade';

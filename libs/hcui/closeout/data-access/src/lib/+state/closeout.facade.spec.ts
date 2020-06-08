@@ -10,9 +10,14 @@ import { NxModule } from '@nrwl/nx';
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 
-import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, CreateLaborPayloadModel, LoadEquipment, EquipmentLoadError, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel, ApiErrorCloseout } from './closeout.actions';
+import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, CreateLaborPayloadModel, LoadEquipment, 
+  EquipmentLoadError, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadSub, CreateSubPayloadModel, 
+  UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals, 
+  UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, 
+  UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, 
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 interface TestSchema {
@@ -30,9 +35,9 @@ describe('CloseoutFacade', () => {
         StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  }),
         EffectsModule.forFeature([CloseoutEffects])
       ],
-      providers: [CloseoutFacade,
-        { provide: PersistConfigService,
-          useValue: {}}
+      providers: [
+        CloseoutFacade,
+        { provide: CloseoutService, useValue: {} }
       ]
     })
     class CustomFeatureModule {}

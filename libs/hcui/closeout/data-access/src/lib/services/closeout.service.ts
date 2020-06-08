@@ -1,19 +1,18 @@
 
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
   FinalPricingPayloadModel, FinalPricingAdjustmentResponse, FinalPricingAdjustmentRequest, FinalPricingTOMmodel, AllLaborPayloadModel,
   BreakdownPayloadModel } from '../models/index';
+import { CloseoutConfig } from '../config/closeoutConfig';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CloseoutService {
 
-  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient) { }
+  constructor(@Inject(CloseoutConfig) private config: CloseoutConfig, private httpClient: HttpClient) { }
 
   //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
   initCloseData(estimateId: string): Observable<boolean> {
