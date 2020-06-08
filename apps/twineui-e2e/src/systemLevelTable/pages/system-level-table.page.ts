@@ -212,7 +212,7 @@ export class SystemLevelTablePage {
   };
 
   public async clickWBSMoreDeleteOption(indexNumber: number) {
-    await this.clickWBSMoreButton(indexNumber + 2);
+    await this.clickWBSMoreButton(indexNumber);
     await this.wbsMoreDeleteOption.get(indexNumber).click();
   };
 

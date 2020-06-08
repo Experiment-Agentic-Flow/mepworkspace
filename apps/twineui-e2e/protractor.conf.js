@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'poovinraj_rajan+auto@trimble.com',
-        password: 'Twine@987',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
        //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -261,9 +261,12 @@ exports.config = {
 
         /***************************** Insert Column *****************************/
 
-        './src/**/specs/insertColumn/spec1-accessing-insert-column-options-test.e2e-spec.ts',
-        './src/**/specs/insertColumn/spec2-default-state-of-insert-column-modal-test.e2e-spec.ts',
-        './src/**/specs/insertColumn/spec3-verify-the-content-of-insert-column-pop-up-test.e2e-spec.ts'
+        // './src/**/specs/insertColumn/spec1-accessing-insert-column-options-test.e2e-spec.ts',
+        // './src/**/specs/insertColumn/spec2-default-state-of-insert-column-modal-test.e2e-spec.ts',
+        // './src/**/specs/insertColumn/spec3-verify-the-content-of-insert-column-pop-up-test.e2e-spec.ts',
+        // './src/**/specs/insertColumn/spec4-search-text-input-insert-column-modal-test.e2e-spec.ts',
+        './src/**/specs/insertColumn/spec5-inserting-column-test.e2e-spec.ts',
+        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts'
 
         /***************************** Manage Group/sort *****************************/
 
