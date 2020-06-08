@@ -17,6 +17,6 @@ describe('Visual Elements: Add New Item List Modal', () => {
   });
 
   it('Test01 Modal window contains all visual elements', async () => {
-    expect(await new ModalValidation().IsAddNewItemListModalComplete()).toBe(true);
+    await new ModalValidation().IsAddNewItemListModalComplete();
   });
 });
