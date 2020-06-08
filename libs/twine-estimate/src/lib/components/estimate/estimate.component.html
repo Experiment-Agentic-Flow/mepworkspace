@@ -187,7 +187,7 @@
         </wj-flex-grid>
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
           title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
-          [focusOutHide]="true" [isFocusedClosedButton]="false">
+          [focusOutHide]="false" [isFocusedClosedButton]="false">
           <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoArray]="viewSortInfo"
             (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete"
             [removeEmptyRow]="removeEmptyField">
