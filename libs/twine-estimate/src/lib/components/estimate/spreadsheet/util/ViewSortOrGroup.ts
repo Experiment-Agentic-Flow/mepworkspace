@@ -15,7 +15,7 @@ export class ViewSortOrGroup {
     }
     static descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
 
-    static createGroupOrSort(selectedField: FieldInfo | ViewSortInfo, isGrouping?: boolean) {
+    static createGroupOrSortHeadingTotals(selectedField: FieldInfo | ViewSortInfo, isGrouping?: boolean) {
         let sort: ViewSortInfo;
         if (selectedField) {
             let fieldNameCode = this.makeWbsFieldName(selectedField.fieldName, FieldPath.nameof<WbsItem>("code"));

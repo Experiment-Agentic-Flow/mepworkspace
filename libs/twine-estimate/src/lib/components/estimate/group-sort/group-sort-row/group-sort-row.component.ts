@@ -204,19 +204,7 @@ export class GroupSortRowComponent implements OnInit {
   }
 
   assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo){
-    this.sortRowInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSort(selectedFieldData, this.sortRowInfo.grouping);
-
-    // if (selectedFieldData.fieldName.indexOf("wbsItemsByCode.") > -1) {
-    //   let fieldName = selectedFieldData.fieldName.split(".", 2).join(".");
-    //   let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), DataType.String, "{{" + fieldName + ".code}} - {{" + fieldName + ".name}}", "Unassigned", fieldName)
-    //   this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescriptionName, null, null, null);
-    // }
-    // else {
-    //   let unassignedTestFieldName = selectedFieldData.dataType == DataType.Number ? undefined : selectedFieldData.fieldName;
-    //   let dataTypeMap = {};
-    //   dataTypeMap[selectedFieldData.fieldName] = selectedFieldData.dataType;
-    //   let groupHeadDescriptionName: GroupOverrideDescripOrName = new GroupOverrideDescripOrName(FieldPath.nameof<EstimateItem>("description"), DataType.String, "{{" + selectedFieldData.fieldName + "}}", "Unassigned", unassignedTestFieldName, dataTypeMap);
-    //   this.sortRowInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, selectedFieldData.fieldName, selectedFieldData.fieldDisplayName, selectedFieldData.dataType, this.sortRowInfo.grouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescriptionName, null, null, null);
-    // }
+    this.sortRowInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSortHeadingTotals(selectedFieldData, this.sortRowInfo.grouping);
   }
+  
 }
