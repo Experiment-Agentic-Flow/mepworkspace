@@ -25,8 +25,8 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   })
   export class FieldListDropdownComponent {
 
-    @Input() displayCategories:DisplayCategory[];
-    @Input() disabledMembers: string[];
+  @Input() displayCategories:DisplayCategory[];
+  @Input() disabledMembers: string[];
     // Need true for valid itemTemplate
   @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
 
@@ -62,31 +62,7 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedIds: string[];
-
-  get selectedItem() {
-    return this._selectedItem;
-  }
-  get childSelectedItem() {
-    return this._childSelectedItem;
-  }
-
-  get selectedText() {
-    let selected = this._selectedItem.text + (this._childSelectedItem ? ' (' + this._childSelectedItem.text + ')' : '');
-    return selected;
-  }
-  @Input() set selectedItem(value: any) {
-    this._selectedSourceItem = value;
-    this.findSelected(this._selectedSourceItem);
-  }
-
-  get selectedValue() {
-    return this._selectedValue;
-  }
-  @Input() set selectedValue(value: string) {
-    this._selectedValue = value;
-    this.findSelectedValue(this._selectedValue);
-  }
-
+  selectedItem:string;
   // Copied from combo-box
   focused = false;
   hoverErrorIcon = false;
@@ -121,71 +97,19 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   }
 
   constructor(private changeDetectionRef: ChangeDetectorRef) {
-    ////super();
   }
 
-  ngOnInit() {
-    //this.iconClass = 'combo-icon';
-    //this.useTemplate = this.itemTemplate != undefined;
-    //DW: TEST
-    //this.hasError = !this.selectedItem
-  }
+  ngOnInit() {}
 
   // Its first call is before ngOnInit's
-  ngOnChanges(changes: SimpleChanges) {
-    //console.log("ngOnChanges", changes);
-    // if (changes.itemsSource && changes.itemsSource.currentValue) {
-    //   if (!this.isHierarchyAvailable) {
-    //     this.items = BsBaseItem.sourceToItems(
-    //       this.itemsSource,
-    //       (text: string) => new BsBaseItem(text),
-    //       this.textPath,
-    //       this.keyPath
-    //     );
-    //   }
-    //   else {
-    //     //event.stopPropagation();
-    //     this.items = HierarchicalItem.sourceToHierachichalItems(
-    //       this.itemsSource,
-    //       (text: string) => new HierarchicalItem(text),
-    //       this.textPath,
-    //       this.keyPath,
-    //       undefined,
-    //       this.hierarchy,
-    //       this.hierarchyTextPath,
-    //       this.hierarchyKeyPath
-    //     );
-    //   }
-    // }
-    if (this._selectedSourceItem) {
-      this.findSelected(this._selectedSourceItem);
-    } else if (this._selectedValue) {
-      this.findSelectedValue(this._selectedValue);
-    }
-  }
+  ngOnChanges(changes: SimpleChanges) { }
 
-  ngAfterContentChecked() {
-    //this.setBorderBottom();
-    //this.changeDetectionRef.detectChanges();
-  }
+  ngAfterContentChecked() {  }
 
   onSelectedFieldItem(item: FieldInfo) {
    this.selectedItem= item.displayName;
    this.onItem.next(item);
   }
-
-  /*
-    setBorderBottom(): void {
-        if (!(this.cssBorderBottom && !this.focused)) {
-            this.cssBorderBottom = this.borderBottom;
-        } else {
-            this.cssBorderBottom = 'white';
-        }
-    }
-    get getBorderBottom(): string {
-        return this.cssBorderBottom;
-    }
-    */
 
   onClick() {
   }
@@ -208,7 +132,7 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   }
 
   onFocusOut() {
-    this.validateSelectedValue();
+    //this.validateSelectedValue();
     if (this.selectedItem != undefined) {
       this.dropDownErrorCode = undefined;
       this.dropDownErrorArgs = undefined;
@@ -233,51 +157,47 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
     this.focus.emit();
   }
 
-  validateSelectedValue() {
-    if (this.OnValidateSelectedValue) {
-      this.OnValidateSelectedValue.emit(this);
-    }
+  // validateSelectedValue() {
+  //   if (this.OnValidateSelectedValue) {
+  //     this.OnValidateSelectedValue.emit(this);
+  //   }
+  // }
+
+  // private findSelected(value: any) {
+  //   // Doesn't handle undefined/unfound value
+  //   if (value && this.items && this.items.length > 0) {
+  //     let key = this.keyPath ? value[this.keyPath] : value;
+
+  //     let selectedItem = this.items.find(i => i.key == key);
+
+  //     if (selectedItem) {
+  //       this._selectedItem = { ...selectedItem };
+  //     }
+  //   }
+  //   //console.log(`found selected: ${this._selectedItem.text}`);
+  // }
+
+  // private findSelectedValue(value: any) {
+  //   if (value && this.items && this.items.length > 0) {
+  //     this.assignSelectedItem(value);
+  //   }
+  // }
+
+  // private assignSelectedItem(value: any) {
+  //   if (value.indexOf('@') != -1) {
+  //     let selected = value.split('@');
+  //     this._selectedItem = this.items.find(x => x.key === selected[0]);
+  //     let childList: any[] = [];
+  //     this.items.forEach(item => { if (item.childList && item.childList.length > 0) { childList.push(...item.childList); } });
+  //     this._childSelectedItem = childList.find(x => x.key === value);
+  //   }
+  //   else {
+  //     this._selectedItem = this.items.find(x => x.key === value);;
+  //   }
+  // }
+
+  onSelectedFieldIds(selectedIds: string) {
+    //this.selectedIds = selectedIds || [];
+    this.selectedItem = selectedIds;
   }
-
-  private findSelected(value: any) {
-    // Doesn't handle undefined/unfound value
-    if (value && this.items && this.items.length > 0) {
-      let key = this.keyPath ? value[this.keyPath] : value;
-
-      let selectedItem = this.items.find(i => i.key == key);
-
-      if (selectedItem) {
-        this._selectedItem = { ...selectedItem };
-      }
-    }
-    //console.log(`found selected: ${this._selectedItem.text}`);
-  }
-
-  private findSelectedValue(value: any) {
-    if (value && this.items && this.items.length > 0) {
-      this.assignSelectedItem(value);
-    }
-  }
-
-  private assignSelectedItem(value: any) {
-    if (value.indexOf('@') != -1) {
-      let selected = value.split('@');
-      this._selectedItem = this.items.find(x => x.key === selected[0]);
-      let childList: any[] = [];
-      this.items.forEach(item => { if (item.childList && item.childList.length > 0) { childList.push(...item.childList); } });
-      this._childSelectedItem = childList.find(x => x.key === value);
-    }
-    else {
-      this._selectedItem = this.items.find(x => x.key === value);;
-    }
-  }
-
-  onSelectedFieldIds(selectedIds: string[]) {
-    this.selectedIds = selectedIds || [];
-    this.selectedItem= selectedIds;
-  }
-  public _selectedSourceItem: any;
-  public _selectedItem: any;
-  public _selectedValue: string;
-  public _childSelectedItem: any;
   }

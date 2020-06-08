@@ -10,7 +10,6 @@ export * from './lib/components/add-estimate-item/estimate-cl-items/estimate-cl-
 export * from './lib/components/add-estimate-item/takeoff-items/takeoff-items.component';
 export * from './lib/components/view-manager/view-manager.component';
 export * from './lib/components/estimate/insert-column/insert-column.component';
-export * from './lib/components/estimate/field-list/field-list.component';
 export * from './lib/components/estimate/estimate.component';
 export * from './lib/components/estimate/spreadsheet/util/displaycategory';
 export * from './lib/components/estimate/spreadsheet/view/ViewState';

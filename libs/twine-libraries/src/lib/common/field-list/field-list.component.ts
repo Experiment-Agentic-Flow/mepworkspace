@@ -59,8 +59,8 @@ export class FieldListComponent implements OnInit, OnChanges {
       }
     }
 
-      // if (refreshList)
-      //     this.data = this.getFieldInfoFromDisplayCategories(this.displayCategories, this.disabledMembers);               
+      if (refreshList)
+          this.data = this.getFieldInfoFromDisplayCategories(this.displayCategories, this.disabledMembers);               
   }
 
   ngOnInit() {
