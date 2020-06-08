@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Key, DataType } from '@grapecity/wijmo';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo as FieldDetails } from '../../field-list/field-list.model';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo as FieldDetails } from '../../../../../../../twine-libraries/src/lib/common/field-list/field-list.model';
 import { ViewState } from '../../spreadsheet/view/ViewState';
 import { InsertColumnManager } from '../../insert-column/insert-column.component';
 import { Guid } from 'guid-typescript';
@@ -35,6 +35,8 @@ export class GroupSortRowComponent implements OnInit {
   @Input('allViewSortInfo') set setAllViewSortInfo(value: EditingViewSortInfo[]) {
     if (value) {
       this.allSortRow = value;
+      this.disabledMembers = value.map(entry=> entry.name);
+      console.log(this.disabledMembers);
     }
   }
 
@@ -55,44 +57,44 @@ export class GroupSortRowComponent implements OnInit {
   sorts: ViewSortInfo;
   sortRowInfo: EditingViewSortInfo;
   allSortRow: EditingViewSortInfo[];
+  disabledMembers:string[];
   
   constructor(public viewStatePreMep: ViewState) { }
 
   ngOnInit() {
-    this.init(this.viewStatePreMep.insertColumnManager);
+    this.fieldData = this.viewStatePreMep.insertColumnManager.displayCategories;
   }
 
-  init(sortInfoManager: InsertColumnManager) {
-    this.fieldData = sortInfoManager.displayCategories;
-    this.fieldData.forEach(item => {
-      let disabled = false;
-      let members = [];
+  // init(sortInfoManager: InsertColumnManager) {
+  //   this.fieldData.forEach(item => {
+  //     let disabled = false;
+  //     let members = [];
 
-      if (item.categoryName == "") {
-        item.members.forEach(itemData => {
-          disabled = false;
-          if (this.allSortRow) {
-            var data = this.allSortRow.filter(x => x.viewSortInfo.fieldDisplayName == itemData.fieldDisplayName);
-            if (data && data.length > 0) {
-              disabled = true;
-            }
-          }
-          this.sortData.push(new SortData(itemData.fieldDisplayName, itemData.iconName, undefined, itemData.memberNameProperty, itemData.memberKeyProperty, disabled));
-        });
-      }
-      else {
-        item.members.forEach(itemData => {
-          disabled = false;
-          var data = this.allSortRow.filter(x => x.viewSortInfo.fieldDisplayName == itemData.fieldDisplayName);
-          if (data && data.length > 0) {
-            disabled = true;
-          }
-          members.push({ name: itemData.fieldDisplayName, id: Guid.create().toString(), disabled: disabled });
-        });
-        this.sortData.push(new SortData(item.categoryName, item.iconName, members, item.memberNameProperty, item.memberKeyProperty))
-      }
-    });
-  }
+  //     if (item.categoryName == "") {
+  //       item.members.forEach(itemData => {
+  //         disabled = false;
+  //         if (this.allSortRow) {
+  //           var data = this.allSortRow.filter(x => x.viewSortInfo.fieldDisplayName == itemData.fieldDisplayName);
+  //           if (data && data.length > 0) {
+  //             disabled = true;
+  //           }
+  //         }
+  //         this.sortData.push(new SortData(itemData.fieldDisplayName, itemData.iconName, undefined, itemData.memberNameProperty, itemData.memberKeyProperty, disabled));
+  //       });
+  //     }
+  //     else {
+  //       item.members.forEach(itemData => {
+  //         disabled = false;
+  //         var data = this.allSortRow.filter(x => x.viewSortInfo.fieldDisplayName == itemData.fieldDisplayName);
+  //         if (data && data.length > 0) {
+  //           disabled = true;
+  //         }
+  //         members.push({ name: itemData.fieldDisplayName, id: Guid.create().toString(), disabled: disabled });
+  //       });
+  //       this.sortData.push(new SortData(item.categoryName, item.iconName, members, item.memberNameProperty, item.memberKeyProperty))
+  //     }
+  //   });
+  // }
 
   onClose() {
     this.close.emit();
@@ -105,13 +107,7 @@ export class GroupSortRowComponent implements OnInit {
         this.sortRowInfo.isRowSelected = true;
         this.sortRowInfo.id = Guid.create().toString()
         let selectedFieldData: FieldInfo;
-        if (selectedField.key.indexOf('@') > -1) {
-          let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
-          selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.displayName);
-        }
-        else {
-          selectedFieldData = this.fieldData.find(x => x.categoryName == "").members.find(x => x.fieldDisplayName == selectedField.displayName)
-        }
+        selectedFieldData = this.fieldData.find(x => x.categoryName == selectedField.headerName).members.find(x => x.fieldDisplayName == selectedField.displayName);
         this.constructGroupSortInfo(selectedFieldData);
         document.getElementById("expandCollapseIcon").focus();
       }
@@ -126,9 +122,9 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  get disabledMembers(): string[] {
-    return [];
-  }
+  // get disabledMembers(): string[] {
+  //   return this.allSortRow.map(x=>x.name);
+  // }
 
   onKeypressExpandOrCollapse(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {
