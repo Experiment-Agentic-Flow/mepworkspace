@@ -8,6 +8,7 @@
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
+  "yes": "nl - Yes",
   "duplicate": "Dupliceren",
   "undo": "ONGEDAAN MAKEN",
   "retry": "OPNIEUW",
@@ -128,7 +129,9 @@
         "cantChangeWbsOfflineDescription": "De geselecteerde WBS (Work Breakdown Structure) systeemniveautabel wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden gewijzigd in offline.",
         "deleteWbsConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
         "deleteWbsConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
-        "deleteText": "Typ \"{{value}}\" om te bevestigen"
+        "deleteText": "Typ \"{{value}}\" om te bevestigen",
+        "cantDeleteDefaultWbsTypeTitle": "Kan standaard WBS-type niet verwijderen",
+        "cantDeleteDefaultWbsTypeDescription": "De geselecteerde Work Breakdown Structure (WBS) -tabel op systeemniveau is een standaard WBS-type en kan niet worden verwijderd."
       },
       "moreButton": {
         "enableSharing": "Delen van WBS-tabel inschakelen",
@@ -258,7 +261,8 @@
     "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
     "noMatchesFound": "Geen overeenkomsten gevonden",
     "estimateAlreadyExists": "nl - Duplicate Estimate names not permitted",
-    "viewAlreadyExists": "nl - Duplicate View names not permitted"
+    "viewAlreadyExists": "nl - Duplicate View names not permitted",
+    "viewReplacePrompt": "\"{{name}}\" already exists"
   },
   "costLibrary": {
     "title": "Kostenbibliotheken",
@@ -403,8 +407,12 @@
         "noSortApplied": "nl - No Sort/Group Applied",
         "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
         "placeholderToSelectWbs": "nl - Select a field to sort on...",
-        "groupBy": "nl - Group By"  
-      }
+        "groupBy": "nl - Group By",
+        "ascendingIcon": "nl - Ascending",
+        "descendingIcon": "nl - Descending"
+      },
+      "saveViewTitle": "nl - Confirm Save View",
+      "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?"
     },
     "title": "nl - Estimates",
     "createButton": "nl - + CREATE ESTIMATE",
@@ -472,7 +480,13 @@
       "duplicate": "nl - Duplicate",
       "titleDelete": "nl - Confirm Delete Current View",
       "deleteP1": "nl - Are you sure you want to delete the current view \"{{name}}\"?",
-      "deleteP2": "nl - Type \"{{text}}\" and click OK to confirm."
+      "deleteP2": "nl - Type \"{{text}}\" and click OK to confirm.",
+      "replace": "nl - Do you want to replace it?"
+    },
+    "snackbar": {
+      "viewDuplicateSuccess": "nl - View successfully duplicated.",
+      "viewUpdateSuccess": "nl - View successfully updated.",
+      "viewDeleteSuccess": "nl - View successfully deleted."
     }
   },
 

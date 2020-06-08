@@ -78,7 +78,7 @@ describe('Summary Services', () => {
 
       subject.getSummaryWithDrawings(drawings, estimate).subscribe();
 
-      const req = httpTestingController.expectOne(config.summaryV2_URI + '/getsummary');
+      const req = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
       expect(req.request.method).toEqual('POST');
     });
 
@@ -104,7 +104,7 @@ describe('Summary Services', () => {
 
       const resultToReturn = <any>{ id: 'summary-item-id' };
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + '/getsummary');
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
       expect(testRequest.request.method).toEqual('POST');
       testRequest.flush(resultToReturn);
       expect(data).toEqual(resultToReturn);
@@ -141,7 +141,7 @@ describe('Summary Services', () => {
 
     it('should return an observable that emits.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.summaryV2_URI = 'http://summary.service';
+      config.summaryV2_URI = 'https://dev-services.summary/vendorquote';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -182,10 +182,10 @@ describe('Summary Services', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest, 'UK').subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `?culture=${activeCulture}&ui-culture=${activeCulture}/vendorquote`);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote?culture=${activeCulture}&ui-culture=${activeCulture}`);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.summaryV2_URI + `?culture=${activeCulture}&ui-culture=${activeCulture}/vendorquote`);
+      expect(testRequest.request.url).toEqual(config.summaryV2_URI + `/vendorquote?culture=${activeCulture}&ui-culture=${activeCulture}`);
       expect(testRequest.request.body).toEqual(mantaEmailRequest);
     });
 
@@ -203,7 +203,7 @@ describe('Summary Services', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest, 'CH').subscribe();
 
-      const cultureQueryString = `?culture=${specificCulture}&ui-culture=${activeCulture}/vendorquote`
+      const cultureQueryString = `/vendorquote?culture=${specificCulture}&ui-culture=${activeCulture}`
 
       const testRequest = httpTestingController.expectOne(config.summaryV2_URI + cultureQueryString);
 
@@ -215,7 +215,6 @@ describe('Summary Services', () => {
     it('should call postVendorQuote() and httpClient post with correct URL and culture query strings for a CH region and fr culture.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
       config.summaryV2_URI = 'https://dev-services.summary';
-
       const activeCulture = 'fr';
       const specificCulture = 'fr-CH';
       const translocoService: TranslocoService = TestBed.get(TranslocoService);
@@ -226,7 +225,7 @@ describe('Summary Services', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest, 'CH').subscribe();
 
-      const cultureQueryString = `?culture=${specificCulture}&ui-culture=${activeCulture}/vendorquote`
+      const cultureQueryString = `/vendorquote?culture=${specificCulture}&ui-culture=${activeCulture}`
 
       const testRequest = httpTestingController.expectOne(config.summaryV2_URI + cultureQueryString);
 
@@ -249,7 +248,7 @@ describe('Summary Services', () => {
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest, 'UK').subscribe(summaryResult => (result = summaryResult));
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI +`?culture=${activeCulture}&ui-culture=${activeCulture}/vendorquote`);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI +`/vendorquote?culture=${activeCulture}&ui-culture=${activeCulture}`);
       const expectedSummaryResult = <any>{};
       testRequest.flush(expectedSummaryResult);
 

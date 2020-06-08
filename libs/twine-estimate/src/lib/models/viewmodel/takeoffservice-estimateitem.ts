@@ -37,7 +37,6 @@ export class TakeoffServiceEstimateItem {
             estimateItem.invalidItem = true;
         }
         else {
-            
             let json = JSON.parse(payload);
            
             estimateItem.fromDto(json);
@@ -50,7 +49,7 @@ export class TakeoffServiceEstimateItem {
             if (estimateItem.costs) {
                 Object.keys(estimateItem.costs).forEach(costTypeCode => {
                     let cost = estimateItem.costs[costTypeCode];
-                    CostItem.initializeCalculationValues(cost);
+                    CostItem.initializeCalculationValues(cost, estimateItem.takeoffQuantityAdjusted);
                     estimateItem.totalUnitCost += Undefined.toZero(cost.unitCostAdjusted);
                     estimateItem.total += Undefined.toZero(cost.totalAdjusted);                              
                 });

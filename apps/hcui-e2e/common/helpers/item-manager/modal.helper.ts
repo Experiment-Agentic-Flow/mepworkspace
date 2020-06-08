@@ -2,18 +2,20 @@ import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 import { ItemManagerHelper } from './item-manager.helper';
 
-export var _itemManagerPage: ItemManagerPage = new ItemManagerPage();
-export var _itemManagerHelper: ItemManagerHelper = new ItemManagerHelper();
-export var _modalPage: ModalPage = new ModalPage();
-
 export class ModalHelper {
+  constructor() {
+    this.ModalPage = new ModalPage();
+  }
+
+  ModalPage: ModalPage;
+
   public async AddNewFolder(name: string) {
     await this.AddNewItem(name);
   }
 
   public async AddNewItem(name) {
-    await _modalPage.EnterValueInTextbox(name);
-    await _modalPage.ClickSubmitButton();
+    await this.ModalPage.EnterValueInTextbox(name);
+    await this.ModalPage.ClickSubmitButton();
   }
 
   public async AddNewItemList(name) {
@@ -26,8 +28,8 @@ export class ModalHelper {
 
   public async DisplayAddNewTakeoffListDuplicateError(name) {
     await this.AddNewTakeoffList(name);
-    await _itemManagerPage.WaitForEditNameButtonToBeClickable();
-    await _itemManagerHelper.DisplayAddNewTakeoffListModal();
-    await _modalPage.EnterValueInTextboxAndRemoveFocus(name);
+    await new ItemManagerPage().WaitForEditNameButtonToBeClickable();
+    await new ItemManagerHelper().DisplayAddNewTakeoffListModal();
+    await this.ModalPage.EnterValueInTextboxAndRemoveFocus(name);
   }
 }

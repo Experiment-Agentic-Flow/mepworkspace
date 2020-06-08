@@ -3,25 +3,25 @@
     <div class="col">
       <div class="row border-bottom">
         <div class="col">
-          <div class="text-center">
+          <div class="text-center menu-container">
             <button (click)="showPanel('labor')" id="btnShowLaborPanel" [ngClass]="{'active': showLabor}"
-              class="btn btn-link midwidth">
+              class="menu-item btn btn-link midwidth">
               {{ 'labor' | transloco }}
             </button>
             <button (click)="showPanel('equipment')" id="btnShowEquipmentPanel" [ngClass]="{'active': showEquipment}"
-              class="btn btn-link midwidth">
+              class="menu-item btn btn-link midwidth">
               {{ t('rentalEquipment') }}
             </button>
             <button (click)="showPanel('ge')" id="btnShowGEPanel" [ngClass]="{'active': showGE}"
-              class="btn btn-link midwidth">
+              class="menu-item btn btn-link midwidth">
               {{ t('generalExpenses') }}
             </button>
             <button (click)="showPanel('subContractors')" id="btnShowSubContractPanel"
-              [ngClass]="{'active': showSubContractors}" class="btn btn-link midwidth">
+              [ngClass]="{'active': showSubContractors}" class="menu-item btn btn-link midwidth">
               {{ t('subContractors') }}
             </button>
             <button (click)="showPanel('final')" id="btnShowFinalPanel" [ngClass]="{'active': showFinal}"
-              class="btn btn-link midwidth">
+              class="menu-item btn btn-link midwidth">
               {{ t('finalPricing') }}
             </button>
           </div>

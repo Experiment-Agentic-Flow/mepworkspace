@@ -21,7 +21,7 @@ export const currencyLocalisationData = {
     subTotalHeader:"Sub-Total ($)",
   },
   CH: {
-    currency:"CHF0.00",
+    currency:"CHF 0.00",
     currencySymbol:"CHF",
     priceHeader:"Price (CHF)",
     netPriceHeader:"Net\nPrice (CHF)",

@@ -417,6 +417,79 @@ describe('NewestimateComponent', () => {
     expect(component.estimateViewModel.region).toEqual('US');
   });
 
+  describe('setEstimateBasedOnRegion', () => {
+    it('should not set the measurement system to the region default on existing estimates', () => {
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any>{
+        instance: {
+          resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+        }
+      };
+
+      fixture.detectChanges();
+
+      component.region = 'US';
+      component.isExistingEstimate = true;
+      component.estimateViewModel = new EstimateViewModel('smokey');
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale
+ 
+      component.setEstimateBasedOnRegion()
+
+     
+      expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
+    });
+  });
+
+  it('should set the default measurement unit based on US region', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    };
+
+    component.region = 'US';
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateViewModel.measurementSystem = component.getMeasurementSystemFromRegion(component.region);
+    
+    fixture.detectChanges();
+    expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.UsScale.toString());
+  });
+
+  it('should set the default measurement unit based on UK region', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    };
+
+    component.region = 'UK';
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateViewModel.measurementSystem = component.getMeasurementSystemFromRegion(component.region);
+
+    fixture.detectChanges();
+    expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale.toString());
+  });
+
+  it('should set the default measurement unit based on CH region', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    };
+
+    component.region = 'CH';
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateViewModel.measurementSystem = component.getMeasurementSystemFromRegion(component.region);
+    fixture.detectChanges();
+    expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale.toString());
+  });
 
   it('should display the correct Save/Create button label when editing/creating an estimate', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
@@ -1001,6 +1074,7 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel.estimateid ='testEstimateId';
         component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
+        component.region = 'UK';
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
@@ -1077,6 +1151,7 @@ describe('NewestimateComponent', () => {
 
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
+      component.region = 'UK';
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
@@ -1184,44 +1259,144 @@ describe('NewestimateComponent', () => {
     });
   });
 
-  it('should set CHF Currency, MetricScale and TrimbleLabor when CH Feature Flag is set on Form Submit', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isUkLicense$ = of(false);
-    stateServiceStub.isCHLicense$ = of(true);
+  describe('CH Estimate default properties', () => {
+    it('should set CHF Currency, MetricScale and CH Labour when CH Feature Flag is set on Form Submit', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(true);
 
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    component.estimateViewModel = new EstimateViewModel('swissUser');
-    component.estimateViewModel.name = 'swissEstimate';
-    component.estimateViewModel.estimateid ='testEstimateId';
-    component.estimateForm = <any>{ instance: { itemOption() { }, resetValues() { }, validate() { return { isValid: true } } } };
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'CH';
+      component.estimateViewModel = new EstimateViewModel('swissUser');
+      component.estimateViewModel.name = 'swissEstimate';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateForm = <any>{ instance: { itemOption() { }, resetValues() { }, validate() { return { isValid: true } } } };
 
-    fixture.detectChanges();
+      fixture.detectChanges();
 
-    component.onFormSubmit({ preventDefault: function () { } });
+      component.onFormSubmit({ preventDefault: function () { } });
 
-    expect(component.estimateViewModel.currency).toEqual(Currency.CHF);
-    expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
-    expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.TrimbleLabor);
-  });
+      expect(component.estimateViewModel.currency).toEqual(Currency.CHF);
+      expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
+      expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.CHLabour);
+    });
 
 
-  it('should not show Labour Units and Measurement Units option for CH license', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isUkLicense$ = of(false);
-    stateServiceStub.isCHLicense$ = of(true);
+    it('should not show Labour Units and Measurement Units option for CH license', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(true);
 
-    const fixture = TestBed.createComponent(NewestimateComponent);
-    const component = fixture.componentInstance;
-    component.estimateForm = <any>{
-      instance: {
-        itemOption: jasmine.createSpy('itemOption')
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any>{
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
       }
-    }
-    fixture.detectChanges();
+      fixture.detectChanges();
 
-    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(2);
-    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
-    expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("measurementSystem", "visible", false);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(2);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("measurementSystem", "visible", false);
+    });
+
+    it('should set "CH Labour" and "Metric scale" when CH Feature Flag is set on create estimate', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'CH';
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(LaborUnits.CHLabour).toEqual(component.estimateViewModel.laborUnits);
+      expect(MeasurementSystem.MetricScale).toEqual(component.estimateViewModel.measurementSystem);
+    });
+
+    it('should not show the "CH Labour" as an option when CH feature flag is disabled', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
+      expect(emits).not.toContain(LaborUnits.CHLabour);
+    });
+
+    it('should show Labour Units and Measurement Units option when CH license if false', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any>{
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(0);
+    });
+
+    it('should NOT show a MCAA warning if the user has CH license and MCAA Labor token is expired', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of(<any>{
+        mcaaTokenExpired: true
+      });
+
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.isCHLicense$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any>{
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      const emits = [];
+      component.showDisabledMcaaLabor$.subscribe(showMcaaLabor => emits.push(showMcaaLabor));
+      expect(emits[0]).toBeFalsy();
+    });
+
+    it('should show a MCAA warning if MCAA Labor token is expired and the user does not have a CH license', () => {
+      const authFacade: AuthFacade = TestBed.get(AuthFacade);
+      authFacade.mcaaAuthDetails$ = of(<any>{
+        mcaaTokenExpired: true
+      });
+
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.featureMCAALabor$ = of(true);
+      stateServiceStub.isCHLicense$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.estimateForm = <any>{
+        instance: {
+          itemOption: jasmine.createSpy('itemOption')
+        }
+      }
+      fixture.detectChanges();
+
+      const emits = [];
+      component.showDisabledMcaaLabor$.subscribe(showMcaaLabor => emits.push(showMcaaLabor));
+      expect(emits[0]).toBeTruthy();
+    });
   });
+
+
 });

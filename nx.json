@@ -21,7 +21,10 @@
       "tags": []
     },
     "takeoff": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "drawings": {
       "tags": []
@@ -59,12 +62,6 @@
     "twine-persist": {
       "tags": []
     },
-    "oldtwine": {
-      "tags": []
-    },
-    "oldtwine-e2e": {
-      "tags": []
-    },
     "twine-libraries": {
       "tags": []
     },
@@ -87,7 +84,10 @@
       "tags": []
     },
     "canvas": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "meplicense": {
       "tags": []
@@ -123,10 +123,15 @@
       "tags": []
     },
     "symbol-points": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "livecountcustomelements": {
-      "tags": ["custom-elements"]
+      "tags": [
+        "custom-elements"
+      ]
     },
     "settings-service": {
       "tags": []
@@ -198,10 +203,16 @@
       "tags": []
     },
     "shared-content-search-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-content-search-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "productselector": {
       "tags": []
@@ -220,6 +231,15 @@
     },
     "teklamep-shared-utils-pipes-mark-text": {
       "tags": []
+    },
+    "teklamep-shared-devextreme-imports": {
+      "tags": []
+    },
+    "shared-content-search-ui": {
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     }
   }
 }

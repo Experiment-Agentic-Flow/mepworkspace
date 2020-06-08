@@ -42,21 +42,22 @@ export class DefaultTwineViews {
    
     //this.initializeNamedViewsMap();
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.initializeNamedViewsMap();
-      //Passing translation string as Field display name for ticket - MEPTW-1781
-      this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('columnLabelOverride.estimateItem.takeoffUnit');
-      this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('columnLabelOverride.estimateItem.description');
+      this.gotLanguage();
     });
 
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
-        this.initializeNamedViewsMap();
-        //Passing translation string as Field display name for ticket - MEPTW-1781
-        this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('columnLabelOverride.estimateItem.takeoffUnit');
-        this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('columnLabelOverride.estimateItem.description');
+        this.gotLanguage();
       });
+  }
+
+  gotLanguage() {
+    this.initializeNamedViewsMap();
+    //Passing translation string as Field display name for ticket - MEPTW-1781
+    this.labelOverride[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translation.translate('columnLabelOverride.estimateItem.takeoffUnit');
+    this.labelOverride[FieldPath.nameof<EstimateItem>("description")] = this.translation.translate('columnLabelOverride.estimateItem.description');
   }
 
   private findField(fieldName: string): FieldInfo {
@@ -70,7 +71,7 @@ export class DefaultTwineViews {
   }
 
   // given a list of fieldNames, make a list of columns, using the master field list
-  private createColumns(fieldNames: string[]): ViewColumnInfo[] {
+  private createColumns(fieldNames: string[], viewName: string): ViewColumnInfo[] {
     let columns: ViewColumnInfo[] = [];
 
     // DEBUG: can add fieldNames here that you want to see in the TWINE views while debugging
@@ -103,6 +104,8 @@ export class DefaultTwineViews {
       }
     });
 
+    // Uncomment if to warn when numbers of columns mismatch
+    //if (fieldNames.length == columns.length) console.log(`${viewName} created ${columns.length} columns from ${fieldNames.length} names`)
     return columns;
   }
 
@@ -206,7 +209,7 @@ export class DefaultTwineViews {
       //this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("rate"))
     ];
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let sorts = this.createSorts(sortFieldNames);
 
@@ -253,7 +256,7 @@ export class DefaultTwineViews {
     ];
 
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let sorts = this.createSorts(sortFieldNames);
 
@@ -303,7 +306,7 @@ export class DefaultTwineViews {
       // this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment"))  // test also material waste?
     ];
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let sorts = this.createSorts(sortFieldNames);
 
@@ -348,7 +351,7 @@ export class DefaultTwineViews {
       // this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
     ];
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let sorts = this.createSorts(sortFieldNames);
 
@@ -391,7 +394,7 @@ export class DefaultTwineViews {
       //this.makeCostFieldName(costTypeCode, FieldPath.nameof<CostItem>("unitCost")),
     ];
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let sorts = this.createSorts(sortFieldNames);
 
@@ -444,7 +447,7 @@ export class DefaultTwineViews {
     //let conditionIsTrue = [
     //];
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let sorts = this.createSorts(sortFieldNames);
 
@@ -538,7 +541,7 @@ export class DefaultTwineViews {
     extraSorts.forEach(sort => sorts.push(sort));
 
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     sorts = this.createSorts(sortFieldNames);
     let conditions = [];//this.createNonZeroConditions(conditionNonZeroFieldNames);
@@ -610,7 +613,7 @@ export class DefaultTwineViews {
     //let conditionIsTrue = [
     //];
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let sorts = this.createSorts(sortFieldNames);
 
@@ -659,7 +662,7 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("takeoffQuantity")
     ];
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let sorts = this.createSorts(sortFieldNames);
 
@@ -708,7 +711,7 @@ export class DefaultTwineViews {
     //    FieldPath.nameof<EstimateItem>("takeoffQuantity")
     //];
 
-    let columns = this.createColumns(columnFieldNames);
+    let columns = this.createColumns(columnFieldNames, viewName);
 
     let groupSorts = [];
     let extraSorts = this.createSorts(sortFieldNames);
@@ -752,6 +755,7 @@ export class DefaultTwineViews {
   private initializeNamedViewsMap() {
     let view = this.createTakeoffView();
     //added below line since the method gets called in two more places and the view details are getting inserted each time. This leads to multiple records of same view.
+    // View names are localized. Should use Ids (English names) instead?
     this.namedViews=[];
     if (view)
       this.namedViews.push({ name: view.name, creator: () => { return this.createTakeoffView() } });

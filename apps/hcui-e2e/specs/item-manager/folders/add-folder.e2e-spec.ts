@@ -8,12 +8,12 @@ import { HeaderPage } from '../../../page-models/common/header.page';
 import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/item-library.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
-export var _navigationHelper: NavigationHelper = new NavigationHelper();
-export var _itemLibraryPage: ItemLibraryPage = new ItemLibraryPage();
-export var _modalPage: ModalPage = new ModalPage();
-export var _modalHelper: ModalHelper = new ModalHelper();
-
 describe('Add Folder', () => {
+  let _navigationHelper = new NavigationHelper();
+  let _itemLibraryPage = new ItemLibraryPage();
+  let _modalPage = new ModalPage();
+  let _modalHelper = new ModalHelper();
+
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.ItemManager();
