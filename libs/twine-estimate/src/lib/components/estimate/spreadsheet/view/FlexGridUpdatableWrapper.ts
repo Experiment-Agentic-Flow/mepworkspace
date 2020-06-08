@@ -233,6 +233,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         this._columns = columns;
         this._wijmoColumns = this.getFlexGridColumns(columns);
         //this.invalidate(false);
+        console.log("updateColumns", columns.length, this._wijmoColumns.length)
     }
 
     updateRows(rows: Array<WijmoRow>) {
@@ -382,9 +383,9 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         // make sure no rows are selected
         let rowIsSelected = false;
         this._flexGrid.selectedRanges.forEach(range => {
-            console.log("DeleteCells: " + this._flexGrid.columns.length, range)
             if (range.leftCol == 0 && range.rightCol == this._flexGrid.columns.length - 1) {
                 rowIsSelected = true;
+                console.log("DeleteCells: " + this._flexGrid.columns.length, range, rowIsSelected)
             }
         });
             

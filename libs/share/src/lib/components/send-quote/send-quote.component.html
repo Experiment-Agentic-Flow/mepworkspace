@@ -149,6 +149,6 @@ subject, enforcing unuiqueness w/directive-->
   <div class="send-quote-buttons" *transloco="let t; read:'summary.sendQuote'">
     <button type="button" id="cancel-send-quote-button" name="cancel-send-quote-button" class="t-button secondary-color --small"
       (click)="cancelSendQuote()">{{t('cancel')}}</button>
-    <button type="submit" id="confirm-send-quote-button" name="confirm-send-quote-button" class="t-button --small">{{t('sendQuote')}}</button>
+    <button type="submit" id="confirm-send-quote-button" name="confirm-send-quote-button" class="t-button --small" [disabled]="numSelected < 1">{{t('sendQuote')}}</button>
   </div>
 </form>

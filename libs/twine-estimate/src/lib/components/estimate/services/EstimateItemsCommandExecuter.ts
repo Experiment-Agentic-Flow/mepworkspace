@@ -16,8 +16,9 @@ export class EstimateItemsCommandNames {
     static get RemoveColumn(): string { return "estimateItems.RemoveColumn"; }
     static get InsertColumnLeft(): string { return "estimateItems.InsertColumnLeft"; }
     static get InsertColumnRight(): string { return "estimateItems.InsertColumnRight"; }
-    static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
-    static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
+    // Uncomment when needed
+    //static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
+    //static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
     static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft"; }
     static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight"; }
     static get ClipboardDelete(): string { return "estimateItems.ClipboardDelete"; }
@@ -93,7 +94,8 @@ export class EstimateItemsExecuter extends CommandExecuter {
       return canRemove;
     }
 
-    public executeSortColumnAZ(arg?: any): boolean {
+    // TODO: Uncomment when ready to work
+    /*public executeSortColumnAZ(arg?: any): boolean {
         if (typeof arg != "number")
             arg = -1;
 
@@ -115,7 +117,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
 
     public querySortColumnZA(state: CommandState, arg?: any): boolean {
         return true;
-    }
+    }*/
 
     public executeUnhideColumnLeft(arg?: any): boolean {
         if (typeof arg != "number")

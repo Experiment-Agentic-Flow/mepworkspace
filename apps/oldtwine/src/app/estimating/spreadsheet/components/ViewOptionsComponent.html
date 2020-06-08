@@ -1,8 +1,0 @@
-<div id="fieldsPanel" class="flexRowFill" ondrop="DragAndDrop.dropField(event)" ondragover="DragAndDrop.allowDropField(event)">
-    <div *ngFor="let field of fieldList"
-         id="{{'field.' +  field.fieldName}}"
-         class="dndverticalobject" draggable="true"
-         ondragstart="DragAndDrop.dragField(event)">{{field.fieldDisplayName}}</div>
-</div>
-<!-- For TypeScript strings -->
-<span hidden id="ViewOptionsComponent_Title" i18n="@@ViewOptionsComponent_Title">View Options</span>

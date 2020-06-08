@@ -50,8 +50,9 @@ export class ViewStateColumns {
         return selectedIndexes;
     }
 
+    // TODO: Uncomment when ready to work
     // columnIndex of -1 means just use current grid selection
-    public sortColumnAscending(columnIndex: number): void {
+    /*public sortColumnAscending(columnIndex: number): void {
         // TODO
     }
     
@@ -64,7 +65,7 @@ export class ViewStateColumns {
     public sortColumnToggle(columnIndex: number): void {
         // TODO
         // this is toggle style sort.  Sort ascending unless already sorting ascending, in which case sord descending
-    }
+    }*/
 
     public insertedColumns(fieldInfos: FieldInfo[], insertedAtIndex: number) {
         let index = insertedAtIndex;
