@@ -22,10 +22,9 @@ import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog, AuditTrailRecord, CreateJobItemModel, CustomSizeData, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
-import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
-//import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
+import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -150,7 +149,7 @@ describe('TakeoffTicksheetComponent', () => {
     select: () => { }
   };
 
-  let takeOffPartStub = {
+  const takeOffPartStub = {
     fittingEntryId: '',
     itemName: '',
     shortDescription: '',
@@ -546,7 +545,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should search for both product and item description', () => {
-    var itemMock = {
+    const itemMock = {
       product: 'Pipe',
       itemName: 'This is actually an elbow'
     };
@@ -1096,9 +1095,9 @@ describe('TakeoffTicksheetComponent', () => {
     const estimatesFacade = TestBed.get(EstimatesFacade);
     spyOnProperty(estimatesFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of([]));
 
-    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(of(null));
-    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+    const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1123,9 +1122,9 @@ describe('TakeoffTicksheetComponent', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123', catalog: Catalog.Custom });
 
-    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(of(null));
-    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+    const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1165,9 +1164,9 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123' });
 
-    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(of(null));
-    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+    const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1187,7 +1186,7 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '1235', catalog: Catalog.Luckins });
 
-    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(of(<any>{
       price: {
         tsiItemCode: '1234',
@@ -1196,7 +1195,7 @@ describe('TakeoffTicksheetComponent', () => {
         itemSize: '29mm'
       }
     }));
-    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+    const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1242,8 +1241,8 @@ describe('TakeoffTicksheetComponent', () => {
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
-    const contentDataFacade = TestBed.get(ContentDataFacade);
-    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
+    const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1262,8 +1261,8 @@ describe('TakeoffTicksheetComponent', () => {
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
-    const contentDataFacade = TestBed.get(ContentDataFacade);
-    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
+    const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1301,9 +1300,9 @@ describe('TakeoffTicksheetComponent', () => {
   it('should return formatted number when formatTotalValue is called', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    let spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
+    const spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
 
-    let result = component.formatTotalValue(3, 3, 2);
+    const result = component.formatTotalValue(3, 3, 2);
 
     expect(spy).toHaveBeenCalled();
     expect(result).toEqual('9.00');
@@ -1312,9 +1311,9 @@ describe('TakeoffTicksheetComponent', () => {
   it('should return empty string when formatTotalValue is called with an undefined parameter', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    let spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
+    const spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
 
-    let result = component.formatTotalValue(undefined, 0, 2);
+    const result = component.formatTotalValue(undefined, 0, 2);
 
     expect(spy).toHaveBeenCalled();
     expect(result).toEqual('');
@@ -1482,8 +1481,8 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call contentDataFacade.unloadPricing on ngOnDestroy when there is a UK/CH license', () => {
-    const contentDataFacade = TestBed.get(ContentDataFacade);
-    const spyOnUnloadPricing = spyOn(contentDataFacade, 'unloadPricing');
+    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
+    const spyOnUnloadPricing = spyOn(contentDataFacadeStub, 'unloadPricing');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1513,12 +1512,12 @@ describe('TakeoffTicksheetComponent', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
 
-    var debugEl = fixture.nativeElement.querySelector('.grid-scroll-helper');
+    const debugEl = fixture.nativeElement.querySelector('.grid-scroll-helper');
     //var randomThingToClick = debugEl.query(By.css(".grid-scroll-helper"));
-    var event = new Event('mouseup', { bubbles: true });
+    const event = new Event('mouseup', { bubbles: true });
 
     component.isEditing = false;
-    var spy = spyOn(component, "mouseUp");
+    const spy = spyOn(component, "mouseUp");
 
     debugEl.dispatchEvent(event);
 
@@ -1531,19 +1530,19 @@ describe('TakeoffTicksheetComponent', () => {
 
     component.isEditing = true;
     component.editIndex = 0;
-    var mockDiv = document.createElement("div");
+    const mockDiv = document.createElement("div");
     mockDiv.setAttribute("aria-rowindex", "4");
-    var mockEvent = {
+    const mockEvent = {
       target: {
         closest: function (str) {
-          if (str == ".dx-data-row") {
+          if (str === ".dx-data-row") {
             return mockDiv;
           }
         }
       }
     };
 
-    var spy = spyOn(component, "saveData");
+    const spy = spyOn(component, "saveData");
 
     component.mouseUp(mockEvent);
 
@@ -1556,9 +1555,9 @@ describe('TakeoffTicksheetComponent', () => {
 
     component.isEditing = true;
     component.editIndex = 0;
-    var mockDiv = document.createElement("div");
+    const mockDiv = document.createElement("div");
     mockDiv.setAttribute("aria-rowindex", "4");
-    var mockEvent = {
+    const mockEvent = {
       target: {
         closest: function (str) {
           return null;
@@ -1566,7 +1565,7 @@ describe('TakeoffTicksheetComponent', () => {
       }
     };
 
-    var spy = spyOn(component, "saveData");
+    const spy = spyOn(component, "saveData");
 
     component.mouseUp(mockEvent);
 
@@ -1579,9 +1578,9 @@ describe('TakeoffTicksheetComponent', () => {
 
     component.isEditing = true;
     component.editIndex = 0;
-    var mockDiv = document.createElement("div");
+    const mockDiv = document.createElement("div");
     mockDiv.setAttribute("aria-rowindex", "4");
-    var mockEvent = {
+    const mockEvent = {
       target: {
         closest: function (str) {
           return null;
@@ -1590,7 +1589,7 @@ describe('TakeoffTicksheetComponent', () => {
       }
     };
 
-    var spy = spyOn(component, "saveData");
+    const spy = spyOn(component, "saveData");
 
     component.mouseUp(mockEvent);
 
@@ -1603,19 +1602,19 @@ describe('TakeoffTicksheetComponent', () => {
 
     component.isEditing = true;
     component.editIndex = 3;
-    var mockDiv = document.createElement("div");
+    const mockDiv = document.createElement("div");
     mockDiv.setAttribute("aria-rowindex", "4");
-    var mockEvent = {
+    const mockEvent = {
       target: {
         closest: function (str) {
-          if (str == ".dx-data-row") {
+          if (str === ".dx-data-row") {
             return mockDiv;
           }
         }
       }
     };
 
-    var spy = spyOn(component, "saveData");
+    const spy = spyOn(component, "saveData");
 
     component.mouseUp(mockEvent);
 
@@ -2500,9 +2499,9 @@ describe('TakeoffTicksheetComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    let emptyNgOptionCollection: HTMLCollectionOf<Element> = document.createDocumentFragment().children;
+    const emptyNgOptionCollection: HTMLCollectionOf<Element> = document.createDocumentFragment().children;
     document.getElementsByClassName = jasmine.createSpy().and.returnValue(emptyNgOptionCollection);
-    let createItemDiv = document.createElement('div');
+    const createItemDiv = document.createElement('div');
     createItemDiv.click = jasmine.createSpy();
     document.getElementById = jasmine.createSpy().and.returnValue(createItemDiv);
 
@@ -2520,9 +2519,9 @@ describe('TakeoffTicksheetComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    let emptyNgOptionCollection: HTMLCollectionOf<Element> = document.createDocumentFragment().children;
+    const emptyNgOptionCollection: HTMLCollectionOf<Element> = document.createDocumentFragment().children;
     document.getElementsByClassName = jasmine.createSpy().and.returnValue(emptyNgOptionCollection);
-    let createItemDiv = document.createElement('div');
+    const createItemDiv = document.createElement('div');
     createItemDiv.click = jasmine.createSpy();
     document.getElementById = jasmine.createSpy().and.returnValue(createItemDiv);
 

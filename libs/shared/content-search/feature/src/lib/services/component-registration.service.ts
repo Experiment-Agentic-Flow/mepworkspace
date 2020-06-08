@@ -1,23 +1,36 @@
 import { Type, Injectable } from '@angular/core';
 
+export interface ComponentRegistration<T, U> {
+  component: Type<T>;
+  componentConfig: U
+}
+
+interface ComponentMap {
+  [parentId: string]: {
+    [componentKey: string]: {
+      component: Type<any>,
+      componentConfig: any
+    }
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class ComponentRegistrationService {
-  private componentMap: {
-    [id: string]: { [key: string]: Type<any> }
-  } = {};
+  private componentMap: ComponentMap = {};
 
   constructor() { }
 
-  registerComponent<T>(parentId: string, componentKey: string, component: Type<T>) {
-    this.componentMap[parentId] = this.componentMap[parentId] || { };
-    this.componentMap[parentId][componentKey] = component;
+  registerComponent<T, U>(parentId: string, componentKey: string, component: Type<T>, componentConfig?: U) {
+    this.componentMap[parentId] = this.componentMap[parentId] || {};
+    this.componentMap[parentId][componentKey] = { component, componentConfig }
   }
 
-  getRegisteredComponent<T>(parentId: string, commponentKey: string): Type<T> {
+  getComponentRegistration<T, U>(parentId: string, commponentKey: string): ComponentRegistration<T, U> {
     if (!this.componentMap[parentId] || !this.componentMap[parentId][commponentKey]) {
       throw new Error("No component has been registered for the specified key.");
     }
 
     return this.componentMap[parentId][commponentKey];
+    
   }
 }
