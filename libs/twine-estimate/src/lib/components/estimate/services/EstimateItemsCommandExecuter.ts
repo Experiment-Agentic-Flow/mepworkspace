@@ -216,12 +216,16 @@ export class EstimateItemsExecuter extends CommandExecuter {
         let itemsWereAdded = false;
         let firstId: string;
         let vrm = viewState.viewRecManager as EstimateViewManager;
+
         this._clipboard.entities.forEach(entity => {
             vrm.addItemToEstimate.addNewItem(entity.typeId, entity.estimate, entity, "Paste");
             if (firstId == undefined)
                 firstId = entity.id;
             itemsWereAdded = true;
         });
+        if (this._clipboard.entities.length) {
+            this._viewState.updateMepEstimate();
+        }
     
         if (itemsWereAdded) {
             viewState.gridDataHasChanged();

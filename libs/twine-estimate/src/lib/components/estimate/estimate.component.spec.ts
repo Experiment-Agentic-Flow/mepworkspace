@@ -64,7 +64,8 @@ describe('EstimateComponent', () => {
       getAllCostTypes() { return of([]); }
     }
     const estimateServiceStub =<any>{
-      getById(id: string) { return of({ id: id }); }
+      getById(id: string) { return of({ id: id }); },
+      update(dto: any) { return of(dto) }
     }
     const estimateItemServiceStub =<any>{
       // IF return undefined, UI MUST handle it properly
@@ -302,6 +303,7 @@ describe('EstimateComponent', () => {
     component.doProcessAddedEstimateItems(estimateItems);
 
     expect(spy).toHaveBeenCalled();
+    expect(estimate.modifiedDate).toBeDefined();
   });
 
   // Grid has some columns
