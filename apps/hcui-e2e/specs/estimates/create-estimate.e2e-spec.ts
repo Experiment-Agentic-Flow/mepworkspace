@@ -147,6 +147,7 @@ describe('Create Subsequent Estimate', () => {
       try {
         estimate.EstimateId = '';        
         await _estimatesHelper.CreateSubsequentEstimate(estimate);
+        await _estimateValidation.Estimate(estimate, 1);
       } finally {
         await _estimatesHelper.DeleteEstimate(estimate.EstimateName);
       }
