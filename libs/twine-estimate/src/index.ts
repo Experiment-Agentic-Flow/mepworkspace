@@ -74,7 +74,6 @@ export * from './lib/components/estimate/spreadsheet/services/AddItemToEstimate'
 export * from './lib/components/estimate/spreadsheet/services/TwineException';
 export * from './lib/components/estimate/spreadsheet/services/EstimateLoader';
 export * from './lib/components/estimate/spreadsheet/services/ViewInfoLoader';
-export * from './lib/components/estimate/pipes/search.pipe';
 export * from './lib/components/estimate/spreadsheet-clipboard';
 export * from './lib/containers/estimates/estimates.component';
 export * from './lib/models/viewmodel/takeoffservice-estimateitem';

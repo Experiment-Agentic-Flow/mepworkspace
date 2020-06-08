@@ -45,8 +45,12 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   @Input() inheritBackground: boolean = false;
   @Input() disabled: boolean = false;
   @Input() isCssNoBorder: boolean = false;
-  @Input() isHierarchyAvailable: boolean = false;
-  @Input() hierarchy: string;
+  @Input() icon: string;
+  @Input() fontIcon : boolean = false;
+  @Input() width: string;
+  @Input() height = '2.5em';
+  @Input() menuWidth: string;
+  @Input() menuHeight: string;
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
@@ -127,11 +131,7 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
     }
   }
 
-  onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
-    //super.onKeyUp(event, item);
-  }
-
-  onFocusOut() {
+ onFocusOut() {
     //this.validateSelectedValue();
     if (this.selectedItem != undefined) {
       this.dropDownErrorCode = undefined;
@@ -156,45 +156,6 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
     this.focused = true;
     this.focus.emit();
   }
-
-  // validateSelectedValue() {
-  //   if (this.OnValidateSelectedValue) {
-  //     this.OnValidateSelectedValue.emit(this);
-  //   }
-  // }
-
-  // private findSelected(value: any) {
-  //   // Doesn't handle undefined/unfound value
-  //   if (value && this.items && this.items.length > 0) {
-  //     let key = this.keyPath ? value[this.keyPath] : value;
-
-  //     let selectedItem = this.items.find(i => i.key == key);
-
-  //     if (selectedItem) {
-  //       this._selectedItem = { ...selectedItem };
-  //     }
-  //   }
-  //   //console.log(`found selected: ${this._selectedItem.text}`);
-  // }
-
-  // private findSelectedValue(value: any) {
-  //   if (value && this.items && this.items.length > 0) {
-  //     this.assignSelectedItem(value);
-  //   }
-  // }
-
-  // private assignSelectedItem(value: any) {
-  //   if (value.indexOf('@') != -1) {
-  //     let selected = value.split('@');
-  //     this._selectedItem = this.items.find(x => x.key === selected[0]);
-  //     let childList: any[] = [];
-  //     this.items.forEach(item => { if (item.childList && item.childList.length > 0) { childList.push(...item.childList); } });
-  //     this._childSelectedItem = childList.find(x => x.key === value);
-  //   }
-  //   else {
-  //     this._selectedItem = this.items.find(x => x.key === value);;
-  //   }
-  // }
 
   onSelectedFieldIds(selectedIds: string) {
     //this.selectedIds = selectedIds || [];

@@ -64,6 +64,8 @@ import { NonDeletedPipe } from './pipes/pipe';
 import { SearchComponent } from './search/search.component';
 import { FieldListDropdownComponent } from './FieldListDropdownComponent';
 import { FieldListComponent } from './field-list/field-list.component';
+import { SearchPipe } from './pipes/search.pipe';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -132,7 +134,8 @@ import { FieldListComponent } from './field-list/field-list.component';
     NonDeletedPipe,
     SearchComponent,
     FieldListDropdownComponent,
-    FieldListComponent
+    FieldListComponent,
+    SearchPipe
    ],
   exports: [
     ChipLiteModule,
@@ -192,7 +195,8 @@ import { FieldListComponent } from './field-list/field-list.component';
     NonDeletedPipe,
     SearchComponent,
     FieldListDropdownComponent,
-    FieldListComponent
+    FieldListComponent,
+    SearchPipe
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [
