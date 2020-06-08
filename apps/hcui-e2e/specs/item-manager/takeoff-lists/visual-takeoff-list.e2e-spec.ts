@@ -17,6 +17,6 @@ describe('Visual Elements: Add New Takeoff List Modal', () => {
   });
 
   it('Test01 Modal window contains all visual elements', async () => {
-    expect(await new ModalValidation().IsAddNewTakeoffListModalComplete()).toBe(true);
+    await new ModalValidation().IsAddNewTakeoffListModalComplete();
   });
 });

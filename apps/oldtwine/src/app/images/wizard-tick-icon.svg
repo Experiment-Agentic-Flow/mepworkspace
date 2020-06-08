@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
-  <defs>
-    <polygon id="tick-mark-selection-a" points="5.795 10.875 1.625 6.705 .205 8.115 5.795 13.705 17.795 1.705 16.385 .295"/>
-  </defs>
-  <use transform="translate(7 9)" xlink:href="#tick-mark-selection-a"/>
-</svg>

@@ -43,6 +43,13 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
       };
       break;
     }
+    case ContentSearchActions.updateSearchTerm.type: {
+      state = {
+        ...state,
+        searchTerm: action.payload
+      };
+      break;
+    }
   }
   state['t'] = 2
   return state;

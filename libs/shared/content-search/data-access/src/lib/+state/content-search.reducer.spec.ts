@@ -45,4 +45,15 @@ describe('Content Search Reducer', () => {
       expect(newState.searchResults).toEqual(['search-b-result-1', 'search-b-result-2']);
     });
   })
+
+  describe('updateSearchTerm', () => {
+    it('should update the existing search term in state', () => {
+        const initialState: ContentSearchState = <any> { searchTerm: 'search-term-1' };
+        const action = ContentSearchActions.updateSearchTerm('search-term-2');
+        const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+        expect(newState.searchTerm).not.toBe(initialState.searchTerm);
+        expect(newState.searchTerm).toEqual('search-term-2');
+    });
+  })
 });
