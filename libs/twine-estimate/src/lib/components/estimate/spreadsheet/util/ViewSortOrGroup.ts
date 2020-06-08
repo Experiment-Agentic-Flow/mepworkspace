@@ -18,9 +18,10 @@ export class ViewSortOrGroup {
     static createGroupOrSortHeadingTotals(selectedField: FieldInfo | ViewSortInfo, isGrouping?: boolean) {
         let sort: ViewSortInfo;
         if (selectedField) {
-            let fieldNameCode = this.makeWbsFieldName(selectedField.fieldName, FieldPath.nameof<WbsItem>("code"));
-            let fieldNameName = this.makeWbsFieldName(selectedField.fieldName, FieldPath.nameof<WbsItem>("name"));
-            let fieldNameItem = this.makeWbsFieldName(selectedField.fieldName, undefined);
+            let fieldName = selectedField.fieldName.split(".", 2).join(".");
+            let fieldNameCode = this.makeWbsFieldName(fieldName, FieldPath.nameof<WbsItem>("code"));
+            let fieldNameName = this.makeWbsFieldName(fieldName, FieldPath.nameof<WbsItem>("name"));
+            let fieldNameItem = this.makeWbsFieldName(fieldName, undefined);
             let display = "{{" + fieldNameCode + "}} - {{" + fieldNameName + "}}";  // double curly brackets are parsed by FieldUtils.resolveFieldNameCurlyKeys()
 
             if (selectedField.fieldName.indexOf("wbsItemsByCode.") > -1) {
