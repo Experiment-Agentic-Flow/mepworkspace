@@ -43,8 +43,6 @@ describe('Verify Swiss Login', () => {
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
     done();
   });
 
@@ -65,11 +63,9 @@ describe('Verify Swiss Login', () => {
   });
 
   it('Test04 Ensure Size One,Size Two,Size Three drop down is not displayed in Create New Item Pop up', async () => {
-    await secondaryNavigationPage.clickTakeoffLink();
-    await takeoffPage.hasPageLoaded();
-    await tickSheetPage.clickStartTakeoffButton();
-    await tickSheetPage.itemDescriptionEnterItem.click();
-    await tickSheetPage.itemDescriptionSearchAndCreateItem.click();
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
+    await openSearchWindow();
+    await searchPage.hasPageLoaded();
     await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
     expect(await createNewItemPopUpPage.isSizeOneComboDisplayed()).toBe(false);
     expect(await createNewItemPopUpPage.isSizeTwoComboDisplayed()).toBe(false);
@@ -108,7 +104,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
   }); 
 
-  it('Test04 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
+  it('Test07 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
     await closeoutPage.clickLaborTab();
     await closeoutPage.clickIndirectLaborStartButton();
     expect(await closeoutIndirectLabourPage.isHoursColumnTitleDisplayed()).toBe(true);
