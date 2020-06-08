@@ -73,6 +73,7 @@ export class ViewPopupComponent {
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(view.name);
         if (operation === ViewInfoKeys.SaveAs) {
+          this.replacing = false;
           this.yesReplace = false;
           this.replacingId = undefined;
           // Check ahead
@@ -201,7 +202,8 @@ export class ViewPopupComponent {
       if (found) {
         if (this.operation !== ViewInfoKeys.SaveAs) {
           this.name.errorCode = 'viewAlreadyExists';
-        } else {
+        } else if (!this.replacing) {
+          this.replacing = true;
           this.name.errorCode = 'viewReplacePrompt';
           this.name.errorArgs = { name: this.name.value };
           this.replacingId = found.id;
@@ -224,8 +226,15 @@ export class ViewPopupComponent {
     if (event.keyCode == Key.Escape) this.onCancel();
   }
 
-  get replacing() {
-    return this.name.errorCode === "viewReplacePrompt";
+  replacing = false;
+
+  toggleReplace() {
+    if (this.yesReplace) {
+      // Turn off red alert
+      this.name.errorCode = '';
+    } else {
+      this.name.errorCode = 'viewReplacePrompt';
+    }
   }
 
   static copyView(source: ViewInfo, target: ViewInfo): ViewInfo {
