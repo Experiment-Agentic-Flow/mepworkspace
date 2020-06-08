@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Key, DataType } from '@grapecity/wijmo';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode } from '../../field-list/field-list.model';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo as FieldDetails } from '../../field-list/field-list.model';
 import { ViewState } from '../../spreadsheet/view/ViewState';
 import { InsertColumnManager } from '../../insert-column/insert-column.component';
 import { Guid } from 'guid-typescript';
@@ -55,7 +55,7 @@ export class GroupSortRowComponent implements OnInit {
   sorts: ViewSortInfo;
   sortRowInfo: EditingViewSortInfo;
   allSortRow: EditingViewSortInfo[];
-
+  
   constructor(public viewStatePreMep: ViewState) { }
 
   ngOnInit() {
@@ -98,7 +98,7 @@ export class GroupSortRowComponent implements OnInit {
     this.close.emit();
   }
 
-  onSelectedField(selectedField: HierarchicalItem) {
+  onSelectedField(selectedField: FieldDetails) {
     if (!this.isDisabled) {
       if (this.sortRowInfo.isNewSortRow) {
         this.sortRowInfo.isCreateSave = true;
@@ -107,10 +107,10 @@ export class GroupSortRowComponent implements OnInit {
         let selectedFieldData: FieldInfo;
         if (selectedField.key.indexOf('@') > -1) {
           let selectedHeader = this.sortData.find(x => x.id == selectedField.key.split('@')[0]);
-          selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.text);
+          selectedFieldData = this.fieldData.find(x => x.categoryName == selectedHeader.name).members.find(x => x.fieldDisplayName == selectedField.displayName);
         }
         else {
-          selectedFieldData = this.fieldData.find(x => x.categoryName == "").members.find(x => x.fieldDisplayName == selectedField.text)
+          selectedFieldData = this.fieldData.find(x => x.categoryName == "").members.find(x => x.fieldDisplayName == selectedField.displayName)
         }
         this.constructGroupSortInfo(selectedFieldData);
         document.getElementById("expandCollapseIcon").focus();

@@ -25,7 +25,7 @@ import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { InsertColumnComponent } from './components/estimate/insert-column/insert-column.component';
-import { FieldListComponent } from './components/estimate/field-list/field-list.component';
+//import { FieldListComponent } from './components/estimate/field-list/field-list.component';
 import { SystemWbsesResolverService } from '@hcworkspace/work-breakdown-structures';
 import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.guard';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
@@ -75,7 +75,7 @@ export const estimatingRoutes: Route[] = [
     EstimateClItemRowComponent,
     TakeoffItemsComponent,
     InsertColumnComponent,
-    FieldListComponent,
+    //FieldListComponent,
     SearchPipe,
     FormatGridValuePipe,
     ViewManagerComponent,
