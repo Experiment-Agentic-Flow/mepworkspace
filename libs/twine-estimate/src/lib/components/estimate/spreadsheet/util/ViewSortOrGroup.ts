@@ -6,27 +6,15 @@ import { DataType } from "../field/DataType";
 import { FieldInfo } from "../field/FieldInfo";
 
 export class ViewSortOrGroup {
-    static makeWbsFieldName(wbsTypeCode: string, fieldName: string) {
-        let path = FieldPath.nameof<EstimateItem>("wbsItemsByCode") + "." + wbsTypeCode;
-        if (fieldName != undefined)
-            path += ("." + fieldName);
-
-        return path;
-    }
     static descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
 
     static createGroupOrSortHeadingTotals(selectedField: FieldInfo | ViewSortInfo, isGrouping?: boolean) {
         let sort: ViewSortInfo;
         if (selectedField) {
-            let fieldName = selectedField.fieldName.split(".", 2).join(".");
-            let fieldNameCode = this.makeWbsFieldName(fieldName, FieldPath.nameof<WbsItem>("code"));
-            let fieldNameName = this.makeWbsFieldName(fieldName, FieldPath.nameof<WbsItem>("name"));
-            let fieldNameItem = this.makeWbsFieldName(fieldName, undefined);
-            let display = "{{" + fieldNameCode + "}} - {{" + fieldNameName + "}}";  // double curly brackets are parsed by FieldUtils.resolveFieldNameCurlyKeys()
-
-            if (selectedField.fieldName.indexOf("wbsItemsByCode.") > -1) {
+                if (selectedField.fieldName.indexOf("wbsItemsByCode.") > -1) {
+                let fieldName = selectedField.fieldName.split(".", 2).join(".");
                 sort = new ViewSortInfo(EstimateItem.typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None);
-                sort.groupHeadDescripOrName = new GroupOverrideDescripOrName(this.descriptionOrNameField, DataType.String, display, "Unassigned", fieldNameItem);
+                sort.groupHeadDescripOrName = new GroupOverrideDescripOrName(this.descriptionOrNameField, DataType.String, "{{" + fieldName + ".code}} - {{" + fieldName + ".name}}", "Unassigned", fieldName);
             }
             else {
                 let fieldNameTestUnassigned = selectedField.dataType == DataType.Number ? undefined : selectedField.fieldName;
