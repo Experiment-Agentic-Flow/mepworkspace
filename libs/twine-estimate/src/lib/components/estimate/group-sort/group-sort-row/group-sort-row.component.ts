@@ -36,7 +36,6 @@ export class GroupSortRowComponent implements OnInit {
     if (value) {
       this.allSortRow = value;
       this.disabledMembers = value.map(entry=> entry.name);
-      console.log(this.disabledMembers);
     }
   }
 

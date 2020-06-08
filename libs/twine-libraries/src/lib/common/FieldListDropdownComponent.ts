@@ -51,6 +51,7 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   @Input() height = '2.5em';
   @Input() menuWidth: string;
   @Input() menuHeight: string;
+  @Input() itemFontIcon = false;
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
