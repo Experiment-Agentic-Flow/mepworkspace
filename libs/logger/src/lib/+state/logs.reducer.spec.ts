@@ -1,4 +1,4 @@
-import { LogsLoaded } from './logs.actions';
+import { LogAdded, LogsLoaded } from './logs.actions';
 import { LogsState, Log, initialState, logsReducer } from './logs.reducer';
 
 describe('Logs Reducer', () => {
@@ -25,6 +25,12 @@ describe('Logs Reducer', () => {
       expect(result.list.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
+
+    it('should return a list of logs after adding a new log', () => {
+      const action = new LogAdded(createLogs('PRODUCT-AAA'));
+      const result: LogsState = logsReducer(initialState, action);
+      expect(result.list.length).toBe(1);
+    })
   });
 
   describe('unknown action', () => {
