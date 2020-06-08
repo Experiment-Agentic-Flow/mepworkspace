@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, 
 import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfoHeader } from './field-list.model';
 import * as $ from "jquery";
 import { DisplayCategory } from "../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/util/displaycategory";
-import { SearchComponent } from "../search/search.component";
+
 @Component({
   selector: 'hcworkspace-field-list',
   templateUrl: './field-list.component.html',
