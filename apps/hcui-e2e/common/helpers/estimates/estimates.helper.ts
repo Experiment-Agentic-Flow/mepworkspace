@@ -25,17 +25,17 @@ export class EstimatesHelper {
   // static jobNameUsedForTests = 'Automation Estimate';
   // static todaysDateTime: string;
 
-  // public async CreateEstimate(): Promise<any> {
+  // public async CreateEstimate() {
   //   await _createEstimatePage.ClickCreateEstimateButton();
   //   await this.HelperForCreatingEstimate(EstimatesHelper.estimateName);
   // }
 
-  public async CreateSubsequentEstimate(estimate: Estimate): Promise<any> {
+  public async CreateSubsequentEstimate(estimate: Estimate) {
     await _estimatesPage.ClickCreateEstimateButton();
     await this.CreateEstimate(estimate);
   }
 
-  public async CreateEstimate(estimate: Estimate): Promise<any> {
+  public async CreateEstimate(estimate: Estimate) {
     await _createEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName);
     await _createEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId);
     await _createEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate);
@@ -44,7 +44,7 @@ export class EstimatesHelper {
     await _createEstimatePage.ClickCreateEstimateButton();
   }
 
-  public async DeleteEstimate(estimateName: string): Promise<any> {
+  public async DeleteEstimate(estimateName: string) {
     await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     await _estimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
     await _estimatesPage.ClickElipsisIcon();
@@ -52,7 +52,7 @@ export class EstimatesHelper {
     await _estimatesPage.ClickAreYouSureDeleteButton();
   }
 
-  public async EditEstimate(estimate) {
+  public async EditEstimate(estimate: Estimate) {
     await _createEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName, true);
     await _createEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId, true);
     await _createEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate, true);

@@ -1,65 +1,49 @@
 import { EstimatesHelper } from '../../../common/helpers/estimates/estimates.helper';
-import { HeaderPage } from '../../../page-models/common/header.page';
-import { MenuPage } from '../../../page-models/common/menu.page';
-import { CreateEstimatePage } from '../../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 import { Estimate } from '../../data-setup/estimates/estimate';
-
-export var _estimatesPage: EstimatesPage = new EstimatesPage();
-export var _estimatesHelper: EstimatesHelper = new EstimatesHelper();
-export var _createEstimatePage: CreateEstimatePage = new CreateEstimatePage();
-export var _headerPage: HeaderPage = new HeaderPage();
-export var _menuPage: MenuPage = new MenuPage();
+import { ResultType } from '../../enums/result-type';
+import { EstimateValidation } from '../../validation/estimates/estimate.validation';
 
 export class FirstEstimatesHelper {
-  // constructor(todaysDateTime?: string) {
-  //   EstimatesHelper.todaysDateTime = todaysDateTime;
-  //   EstimatesHelper.todaysDateTime = new Date().toLocaleString();
-  //   EstimatesHelper.estimateName = EstimatesHelper.jobNameUsedForTests + ': ' + EstimatesHelper.todaysDateTime;
-  // }
-
-  // static estimateName: string;
-  // static jobNameUsedForTests = 'Automation Estimate';
-  // static todaysDateTime: string;
-
-  public async CreateFirstEstimate(estimate: Estimate): Promise<any> {
-    await _estimatesPage.ClickCreateYourFirstEstimateButton();
-    await _estimatesHelper.CreateEstimate(estimate);
+  constructor() {
+    this.EstimatesHelper = new EstimatesHelper();
+    this.EstimateValidation = new EstimateValidation();
   }
 
-  // public async DeleteAllAuotmationEstimates(): Promise<any> {
-  //   await _estimatesPage.EnterTextInfilterEstimatesTextbox('Automation Estimate');
-  //   const allEstimatesNamesFound = await _estimatesPage.ReturnAllDrawingNames();
-  //   for (let i = 0; i < allEstimatesNamesFound.length; i++) {
-  //     await _estimatesPage.ClickElipsisIcon();
-  //     await _estimatesPage.ClickDeleteButton();
-  //     await _estimatesPage.ClickAreYouSureDeleteButton();
-  //   }
-  // }
+  EstimatesHelper: EstimatesHelper;
+  EstimateValidation: EstimateValidation;
 
-  // public async DeleteEstimate(): Promise<any> {
-  //   await this.SharedStepsForDuplicateDeleteEditEstimate();
-  //   await _estimatesPage.ClickDeleteButton();
-  //   await _estimatesPage.ClickAreYouSureDeleteButton();
-  // }
+  public async CreateFirstEstimate(estimate: Estimate): Promise<any> {
+    await new EstimatesPage().ClickCreateYourFirstEstimateButton();
+    await this.EstimatesHelper.CreateEstimate(estimate);
+  }
 
-  // public async FilterEstimateAndReturnCount(estimateName): Promise<any> {
-  //   await _estimatesPage.EnterTextInfilterEstimatesTextbox(estimateName);
-  //   return await _estimatesPage.ReturnCountOfAllDrawingNames();
-  // }
+  public async CreateFirstEstimateTest(estimate: Estimate, resultType: ResultType, field?, value?) {
+    await this.CreateFirstEstimate(estimate);
 
-  // public async FindCompanyName(): Promise<any> {
-  //   await _headerPage.ClickUserSettings();
-  // }
-
-  // public async FindUserName(): Promise<any> {
-  //   await _headerPage.ClickUserSettings();
-  // }
-
-  // private async SharedStepsForDuplicateDeleteEditEstimate(): Promise<any> {
-  //   await this.CreateEstimate();
-  //   await _menuPage.ClickBackToEstimatesLink();
-  //   await _estimatesPage.EnterTextInfilterEstimatesTextbox(EstimatesHelper.estimateName);
-  //   await _estimatesPage.ClickElipsisIcon();
-  // }
+    switch (resultType) {
+      case ResultType.BidDateMaxRange:
+        await this.EstimateValidation.BidDateMaxRangeError();
+        break;
+      case ResultType.BidDateMinRange:
+        await this.EstimateValidation.BidDateMinRangeError();
+        break;
+      case ResultType.ExceedsMaxLength:
+        await this.EstimateValidation.ExceedsMaxLengthError(field, value);
+        break;
+      case ResultType.InvalidDateFormat:
+        await this.EstimateValidation.InvalidDateFormatError(value);
+        break;
+      case ResultType.IsRequired:
+        await this.EstimateValidation.IsRequiredError(field);
+        break;
+      default:
+        try {
+          await this.EstimateValidation.Estimate(estimate);
+        } finally {
+          await this.EstimatesHelper.DeleteEstimate(estimate.EstimateName.trim());
+        }
+        break;
+    }
+  }
 } // end EstimateHelper
