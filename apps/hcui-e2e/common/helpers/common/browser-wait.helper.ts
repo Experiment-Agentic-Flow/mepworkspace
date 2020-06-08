@@ -4,7 +4,7 @@ export var _until = protractor.ExpectedConditions;
 export var _timeout = 10000;
 
 export class BrowserWaitHelper {
-  public async BrowserWaitForElementToBeClickable(elementName, timeout = _timeout): Promise<any> {
+  public async BrowserWaitForElementToBeClickable(elementName, timeout = _timeout) {
     await browser.wait(
       protractor.ExpectedConditions.elementToBeClickable(elementName),
       timeout,
@@ -14,7 +14,7 @@ export class BrowserWaitHelper {
     );
   }
 
-  public async BrowserWaitUntilPresenceOf(elementName, timeout = _timeout): Promise<any> {
+  public async BrowserWaitUntilPresenceOf(elementName, timeout = _timeout) {
     await browser.wait(
       _until.presenceOf(elementName),
       timeout,
@@ -24,7 +24,7 @@ export class BrowserWaitHelper {
     );
   }
 
-  public async BrowserWaitUntilInvisibilityOf(elementName, timeout = _timeout): Promise<any> {
+  public async BrowserWaitUntilInvisibilityOf(elementName, timeout = _timeout) {
     await browser.wait(
       _until.invisibilityOf(elementName),
       timeout,
@@ -34,7 +34,7 @@ export class BrowserWaitHelper {
     );
   }
 
-  public async BrowserWaitUntilVisibilityOf(elementName, timeout = _timeout): Promise<any> {
+  public async BrowserWaitUntilVisibilityOf(elementName, timeout = _timeout) {
     await browser.wait(
       _until.visibilityOf(elementName),
       timeout,
