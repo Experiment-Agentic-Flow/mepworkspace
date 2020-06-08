@@ -9,10 +9,8 @@ import { EstimateItem } from '../data/EstimateItem';
 @Injectable({ providedIn: "root" })
 export class DeleteFromEstimate {
 
-    constructor(private estimateService: EstimateService, private estimateItemService: EstimateItemService) {
-        
+    constructor(private estimateItemService: EstimateItemService) {
     }
-  
 
     deleteItem(typeId: string, entity: EstimatingEntity, changeMethod: string): void {
         
@@ -26,11 +24,12 @@ export class DeleteFromEstimate {
             this.estimateItemService.delete(request).subscribe(result => {
                 if (result)
                     console.log("DeleteItem Result: " + JSON.stringify(result));
-            },
+                },
                 error => {
                     if (error)
                         console.log("DeleteItem error: " + JSON.stringify(error));
-                });
+                }
+            );
         }
     }
 }

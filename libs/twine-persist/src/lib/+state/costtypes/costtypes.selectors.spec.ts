@@ -261,7 +261,7 @@ describe('Costtypes Selectors', () => {
   });
 
   it("getRestoredCosttype() should return the current 'RestoredCosttypeId' storeState", () => {
-    let result = costtypesQuery.getRestoredCostType(storeState);
+    let result = costtypesQuery.getRestoredCostTypeId(storeState);
     expect(result).toBeUndefined();
     storeState = {
       costtypes: {
@@ -269,7 +269,7 @@ describe('Costtypes Selectors', () => {
         restoredCostTypeId: storeState.costtypes.list[1].id
       }
     };
-    result = costtypesQuery.getRestoredCostType(storeState);
+    result = costtypesQuery.getRestoredCostTypeId(storeState);
     expect(result).toBe('PRODUCT-BBB');
   });
 });
