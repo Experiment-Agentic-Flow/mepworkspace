@@ -3,6 +3,8 @@ import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/u
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
+import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
+import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
 import { CloseoutDirectLaborPage } from "../../../src/libs/closeout/pages/closeout-direct-labor.page";
 import { CloseoutIndirectLaborPage } from "../../../src/libs/closeout/pages/closeout-indirect-labor.page";
@@ -10,9 +12,12 @@ import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/cl
 import { CloseoutGeneralExpensesPage } from "../../../src/libs/closeout/pages/closeout-general-expenses.page";
 import { CloseoutSubcontractorsPage } from "../../../src/libs/closeout/pages/closeout-subcontractors.page";
 import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
+import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
 
-describe('Verify Swiss Login in Tender', () => {
+describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
+  const drawingsPage = new DrawingsPage();
+  const systemsPage = new SystemsPage();
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutDirectLabourPage = new CloseoutDirectLaborPage();
@@ -28,7 +33,23 @@ describe('Verify Swiss Login in Tender', () => {
     done();
   });
 
-  it('Test001 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
+  it('Test001 Ensure Schedule Items is not displayed', async () => {
+    expect(await drawingsPage.selectScheduledItemsButton.isPresent()).toBe(false);
+  });
+
+  it('Test002 Ensure default US Systems are not displayed in Systems screen (for time being)', async () => {
+    await drawingsPage.clickSelectSystemButton();
+    expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);
+  });
+
+  it('Test004 Ensure default UK specific Systems are displayed in Systems screen (for time being)', async () => {
+    await systemsPage.clickAddSystemButton();
+    await systemsPage.clickSelectSystemDropdown();
+    expect(await systemsPage.getAllSystems()).toEqual(ukSystemsData.systems);
+    await systemsPage.clickCancelSystemButton();
+  });
+
+  it('Test005 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickDirectLaborStartButton();
     expect(await closeoutDirectLabourPage.isCostColumnTitleDisplayed()).toBe(true);
@@ -41,7 +62,7 @@ describe('Verify Swiss Login in Tender', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(1);
   }); 
 
-  it('Test002 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
+  it('Test006 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
     await closeoutDirectLabourPage.clickRateTableDropdown();
     await closeoutDirectLabourPage.clickCalculatedCrewRateDropdown();
     expect(await closeoutDirectLabourPage.isDescriptionColumnTitleDisplayed()).toBe(true);
@@ -64,3 +85,4 @@ describe('Verify Swiss Login in Tender', () => {
   }); 
 
 }); 
+
