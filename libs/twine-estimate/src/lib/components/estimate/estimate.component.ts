@@ -983,6 +983,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   private doChangeView() {
+    if(this.viewToChange=="Takeoff" || this.selectedEstimateView!= this.viewToChange){
     this.selectedEstimateView = this.viewToChange;
     if (this.viewToChange) {
       let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
@@ -997,6 +998,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
       this.menuItems = this.getMenuItems();
     }
+  }
   }
 
   confirmSaveOk() {
