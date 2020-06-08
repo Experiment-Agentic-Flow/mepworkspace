@@ -7,11 +7,25 @@ import { LocaleFormats } from '../util/Region'
 
 export class FieldUtils {
 
+    private static _comparisonLocale = 'en'; 
+    private static _comparisonCollator = new Intl.Collator(FieldUtils._comparisonLocale, { sensitivity: "variant" }); 
+    private static _comparisonCollatorSmartNumber = new Intl.Collator(FieldUtils._comparisonLocale, { sensitivity: "variant", numeric: true }); 
+
+    // TODO: LOC we need a setting to let user control this behavior
+    static set comparisonLocale(comparisonLocale: string) {
+        FieldUtils._comparisonCollator = new Intl.Collator(comparisonLocale, { sensitivity: "variant" }); 
+        FieldUtils._comparisonCollatorSmartNumber = new Intl.Collator(comparisonLocale, { sensitivity: "variant", numeric: true }); 
+    }
+    
+    // TODO: LOC we need a setting to let user control this behavior
+    static get comparisonLocale(): string {
+        return FieldUtils._comparisonLocale;
+    }
+
     static getFieldNameAsCurlyKey(fieldName: string): string {
 
         return "{{" + fieldName + "}}";
     }
-
 
     // This takes a string like "{{wbsItems.Division.code}} : {{wbsItems.Division.name}}" and replaces the keys with 
     // values using valueGetter.getFieldValue().  Example: "3000 : Concrete"
@@ -121,7 +135,7 @@ export class FieldUtils {
     }
 
 
-    public static compareFields(entity1: object, entity2: object, sortInfo: SortCompare[], fieldGetter?: (rec: object, fieldName: string) => any, orderUnassignedField?: (rec: object, fieldName: string) => number): number {
+    public static compareFields(entity1: object, entity2: object, sortInfo: SortCompare[], fieldGetter?: (rec: object, fieldName: string) => any, orderOverride?: (rec: object, fieldName: string, value: any) => number): number {
         let cmp = 0;
         let ix;
         const numberOfFields = sortInfo.length;
@@ -132,16 +146,31 @@ export class FieldUtils {
         if (! fieldGetter)
             fieldGetter = FieldPath.getValueFromPropertyPath;
 
-        for (ix = 0; ix < numberOfFields; ix++) {
+        for (ix = 0; ix < numberOfFields && cmp === 0; ix++) {
             const fieldName = sortInfo[ix].fieldName;
             const descending = sortInfo[ix].descending;
-            const smartNumber = sortInfo[ix].compareMode == SortCompareMode.SmartNumber;
+            const nonSmartNumber = sortInfo[ix].compareMode == SortCompareMode.NonSmartNumber;
+            const nonLocale = sortInfo[ix].compareMode == SortCompareMode.NonLocale;
             const value1 = fieldGetter(entity1, fieldName);
             const value2 = fieldGetter(entity2, fieldName);
 
             if (value1 === value2)
                 continue;
 
+            if (orderOverride) {
+                cmp = orderOverride(entity1, fieldName, value1);
+                if (cmp) {
+                    if (descending)
+                        cmp = -cmp;
+                    break;
+                }
+                cmp = -orderOverride(entity2, fieldName, value2);
+                if (cmp) {
+                    if (descending) 
+                        cmp = -cmp;
+                    break;
+                }
+            }
 
             const typeofValue1 = typeof value1;
             const typeofValue2 = typeof value2;
@@ -154,40 +183,45 @@ export class FieldUtils {
 
             if (missingValue1) {
                 cmp = -1;
-                if (orderUnassignedField)
-                    cmp = orderUnassignedField(entity1, fieldName);
 
                 if (descending)
                     cmp = -cmp;
+                
                 break;
             }
 
             if (missingValue2) {
                 cmp = 1;
-                if (orderUnassignedField)
-                    cmp = orderUnassignedField(entity2, fieldName);
                 if (descending)
                     cmp = -cmp;
 
                 break;
             }
 
+            // handle strings
             if (typeofValue1 === "string" &&
                 typeofValue2 === "string") {
                 const string1 = value1 as string;
                 const string2 = value2 as string;
                 if (string1 == "" && string2 != "") {
                     cmp = -1;
-                    if (orderUnassignedField)
-                        cmp = orderUnassignedField(entity1, fieldName);
                 } else if (string1 != "" && string2 == "") {
                     cmp = 1;
-                    if (orderUnassignedField)
-                        cmp = -orderUnassignedField(entity2, fieldName); // note the minus sign on the return value
-                } else if (smartNumber)
-                    cmp = string1.compareAlphaNumeric(string2);
-                else
-                    cmp = string1.localeCompare(string2);
+                } else if (nonSmartNumber) {
+                    cmp = FieldUtils._comparisonCollator.compare(string1, string2);
+                    if (cmp < 0)
+                        cmp = -1;
+                    else if (cmp > 0)
+                        cmp = 1;
+                } else if (nonLocale) {
+                    cmp = string1 < string2 ? -1 : (string1 > string2 ? 1 : 0);
+                } else {
+                    cmp = FieldUtils._comparisonCollatorSmartNumber.compare(string1, string2);
+                    if (cmp < 0)
+                        cmp = -1;
+                    else if (cmp > 0)
+                        cmp = 1;
+                }
 
                 if (cmp === 0)
                     continue;
@@ -198,6 +232,7 @@ export class FieldUtils {
                 break;
             }
 
+            // handle non-strings
             let number1 = 0;
             let number2 = 0;
             let numberCompare = false;
@@ -230,38 +265,52 @@ export class FieldUtils {
 
                 if (number1 == 0 && number2 != 0) {
                     cmp = -1;
-                    if (orderUnassignedField)
-                        cmp = orderUnassignedField(entity1, fieldName);
                 } else if (number1 != 0 && number2 == 0) {
                     cmp = 1;
-                    if (orderUnassignedField)
-                        cmp = -orderUnassignedField(entity2, fieldName); // note the minus sign on the return value
-                } else
-                    cmp = number1 - number2;
+                } else {
+                    if (number1 < number2)
+                        cmp = -1;
+                    else if (number1 > number2)
+                        cmp = 1;
+                }
+                
+                if (cmp === 0)
+                    continue;
+
+                if (descending)
+                    cmp = -cmp;
+                
+                break;
+            
+            } else {
+                // catch anything missed by above
+                if (value1 < value2) {
+                    cmp = -1;
+                } else if (value1 > value2) {
+                    cmp = 1;
+                }
 
                 if (cmp === 0)
-                        continue;
+                    continue;
 
                 if (descending)
                     cmp = -cmp;
 
                 break;
             }
-
-                // catch anything missed by above
-            if (value1 < value2) {
-                cmp = descending ? 1 : -1;
-                break;
-            }
-
-            // catch anything missed by above
-            if (value1 > value2) {
-                cmp = descending ? -1 : 1;
-                break;
-            }
         }
 
-        return cmp;
+        // we actual return negative, positive, or 0, where the non-zero value indicates at which index the diff was found
+        // this can be useful information
+        return cmp * (ix+1);
     }
 
+    // access to compareFields for a simple value comparison.  This will get you locale-specific rules
+    public static compareValues(value1: string | number | boolean | Date, value2:  string | number | boolean | Date, descending?: boolean, compareMode?: SortCompareMode): number {
+        let cmp = 0;
+        let sort: SortCompare = { fieldName: "value", descending: descending == undefined ? false: descending, compareMode: compareMode == undefined ? SortCompareMode.Normal: compareMode };
+
+        cmp = FieldUtils.compareFields({ value: value1 }, { value: value2 }, [sort]);
+        return cmp;
+    }
 }
