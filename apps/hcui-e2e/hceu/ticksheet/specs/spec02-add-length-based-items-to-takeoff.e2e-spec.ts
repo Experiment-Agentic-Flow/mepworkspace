@@ -26,23 +26,23 @@ describe('Add length based luckins Items to takeoff', () => {
     done();
   });
   it('Test01 Verify ability to add length based item to takeoff', async () => {
-    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch1.picklistitem], [lengthBasedItemData.lengthBasedSearch1.itemName], [lengthBasedItemData.lengthBasedSearch1.size], [lengthBasedItemData.lengthBasedSearch1.quantity]);
+    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch1.picklistitem], [lengthBasedItemData.lengthBasedSearch1.searchKey], [lengthBasedItemData.lengthBasedSearch1.size], [lengthBasedItemData.lengthBasedSearch1.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.lengthBasedSearch1);
   });
   it('Test02 Verify price displayed for length based item in takeoff and summary', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£5.98','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff(lengthBasedItemData.lengthBasedSearch1.footerMaterial,lengthBasedItemData.lengthBasedSearch1.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£5.98','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary(lengthBasedItemData.lengthBasedSearch1.footerMaterial,lengthBasedItemData.lengthBasedSearch1.footerLabour+" hrs");
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test03 Verify ability to add another length based items to takeoff', async () => {
-    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch2.picklistitem], [lengthBasedItemData.lengthBasedSearch2.itemName], [lengthBasedItemData.lengthBasedSearch2.size], [lengthBasedItemData.lengthBasedSearch2.quantity]);
+    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch2.picklistitem], [lengthBasedItemData.lengthBasedSearch2.searchKey], [lengthBasedItemData.lengthBasedSearch2.size], [lengthBasedItemData.lengthBasedSearch2.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.lengthBasedSearch2);
   });
   it('Test04 Verify price displayed in takeoff and summary after adding another length based item to takeoff', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£26.93','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff(lengthBasedItemData.lengthBasedSearch2.footerMaterial,lengthBasedItemData.lengthBasedSearch2.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£26.93','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary(lengthBasedItemData.lengthBasedSearch2.footerMaterial,lengthBasedItemData.lengthBasedSearch2.footerLabour+" hrs");
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test05 Verify ability to add same length based luckins items again to takeoff', async () => {
@@ -50,19 +50,19 @@ describe('Add length based luckins Items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.lengthBasedSearch3);
   });
   it('Test06 Verify price displayed in takeoff and summary after adding existing length basef item to takeoff', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£56.83','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff(lengthBasedItemData.lengthBasedSearch3.footerMaterial,lengthBasedItemData.lengthBasedSearch3.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£56.83','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary(lengthBasedItemData.lengthBasedSearch3.footerMaterial,lengthBasedItemData.lengthBasedSearch3.footerLabour+" hrs");
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test07 Verify ability to add different length based luckins items to different picklist item', async () => {
-    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch4.picklistitem], [lengthBasedItemData.lengthBasedSearch4.itemName], [lengthBasedItemData.lengthBasedSearch4.size], [lengthBasedItemData.lengthBasedSearch4.quantity]);
+    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch4.picklistitem], [lengthBasedItemData.lengthBasedSearch4.searchKey], [lengthBasedItemData.lengthBasedSearch4.size], [lengthBasedItemData.lengthBasedSearch4.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.lengthBasedSearch4);
   });
   it('Test08 Verify price displayed in takeoff and summary after adding different length based to takeoff ', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£57.75','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff(lengthBasedItemData.lengthBasedSearch4.footerMaterial,lengthBasedItemData.lengthBasedSearch4.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£57.75','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary(lengthBasedItemData.lengthBasedSearch4.footerMaterial,lengthBasedItemData.lengthBasedSearch4.footerLabour+" hrs");
   });
   it('Test09 Verify grid in summary screen',async()=>{
     await summaryPage.validateSummaryGrid(0,lengthBasedItemData.lengthBasedSearch4);
@@ -70,7 +70,7 @@ describe('Add length based luckins Items to takeoff', () => {
     await summaryPage.validateSummaryGrid(2,lengthBasedItemData.lengthBasedSearch1);
   });
   afterAll(async (done) => {
-    await deleteEstimate(estimateName);
+    //await deleteEstimate(estimateName);
     done();
   });
 

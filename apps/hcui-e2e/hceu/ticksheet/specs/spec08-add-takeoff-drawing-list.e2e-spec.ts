@@ -30,7 +30,7 @@ describe('Drawing lists tests', () => {
     await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, commonTakeoffTestData.searchData);
   });
-  it('Test01 Verify adding another item to new drawing list', async () => {
+  it('Test02 Verify adding another item to new drawing list', async () => {
     await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, commonTakeoffTestData.searchData1);
     await tickSheetPage.clickNextSummaryButton();
