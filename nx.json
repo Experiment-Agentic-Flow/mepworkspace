@@ -33,7 +33,7 @@
     "devextreme-test-doubles": {
       "tags": [
         "scope:shared",
-        "type:utils"
+        "type:util"
       ]
     },
     "closeout": {

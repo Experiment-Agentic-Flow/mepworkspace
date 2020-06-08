@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoConfig, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
@@ -36,6 +36,17 @@ describe('ResultsGridComponent', () => {
   });
 
   describe('Grid Configuration', () => {
+
+    it('should configure the grid\'s height to expand to the size of its parent', () => {
+      fixture = TestBed.createComponent(ResultsGridComponent);
+      component = fixture.componentInstance;
+      component.config = <any>{ columnDefinitions: {} };
+      fixture.detectChanges();
+  
+      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      expect(grid.height).toEqual("100%");
+    });
+
     it('should configure the grid columns to be displayed', () => {
       fixture = TestBed.createComponent(ResultsGridComponent);
       component = fixture.componentInstance;

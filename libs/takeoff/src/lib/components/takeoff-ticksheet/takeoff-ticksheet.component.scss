@@ -436,25 +436,4 @@ label.quantity-label {
   border-bottom-width: 1px; // Fix double borders while focused
 }
 
-.content-search-dialog-container {
-  display: flex;
-  flex-direction: column;
-  max-height: 100%;
-  height: 100%;
-  padding-left: 15px;
-  padding-right: 15px;
-  justify-content: space-between;
 
-  .content-main {
-    flex: 0 0 90%;
-    max-height: 90%;
-  }
-  .content-footer {
-    display: flex;
-    flex: 0 0 70px;
-    align-items: center;
-  }
-  .content-footer-button {
-    min-width: 100px;
-  }
-}
