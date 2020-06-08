@@ -1361,7 +1361,18 @@ export class EstimateItem extends EstimateItemBase {
         return estimateItemTo.setFieldValue(fieldName, value);
     }
     
-    
+    public static orderOverride (dataItem: EstimateItem, fieldName: string, value: any): number {
+        let cmp = 0; 
+        if (fieldName.startsWith(EstimateItem.nameof("wbsItemsByCode") + ".")) {
+            let parts = fieldName.split(".");
+            let wbsItem = dataItem.wbsItemsByCode[parts[1]];
+            if ( ! wbsItem || wbsItem.isUnassignedWbsItem)
+                cmp = 1; // send unassigned items to bottom
+        }
+
+    return cmp;
+    }  
+  
     public fieldChangeRequiresRecalc(fieldName: string): boolean {
 
         if (fieldName == EstimateItem.nameof("description") || fieldName == EstimateItem.nameof("itemCode"))
