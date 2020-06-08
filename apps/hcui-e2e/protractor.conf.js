@@ -14,7 +14,7 @@ if (result.error) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [
+  specs: ['./hceu/login/specs/spec04*.e2e-spec.ts'
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
