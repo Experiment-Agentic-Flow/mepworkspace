@@ -144,24 +144,8 @@ export class DefaultTwineViews {
     return conditions;
   }
   
-
   private createWbsSortWithHeadingTotals(wbsType: FieldInfo): ViewSortInfo {
-      return ViewSortOrGroup.createGroupOrSort(wbsType, false);
-
-    // let sort: ViewSortInfo;
-    // let fieldNameCode = this.makeWbsFieldName(wbsTypeCode, FieldPath.nameof<WbsItem>("code"));
-    // let fieldNameName = this.makeWbsFieldName(wbsTypeCode, FieldPath.nameof<WbsItem>("name"));
-    // let fieldNameWbsItem = this.makeWbsFieldName(wbsTypeCode, undefined);
-
-    // let fieldInfo = this.findField(fieldNameCode);
-    // if (fieldInfo) {
-    //   let display = "{{" + fieldNameCode + "}} - {{" + fieldNameName + "}}";  // double curly brackets are parsed by FieldUtils.resolveFieldNameCurlyKeys()
-
-    //   sort = new ViewSortInfo(EstimateItem.typeId, fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType, GroupMode.HeadTotals);
-    //   sort.groupHeadDescripOrName = new GroupOverrideDescripOrName(this.descriptionOrNameField, DataType.String, display, "Unassigned", fieldNameWbsItem);
-    // }
-
-    // return sort;
+      return ViewSortOrGroup.createGroupOrSortHeadingTotals(wbsType, true);
   }
 
   // this builds a dotted path for a cost field
