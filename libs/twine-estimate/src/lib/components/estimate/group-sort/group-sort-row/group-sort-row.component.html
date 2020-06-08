@@ -2,13 +2,17 @@
   <div class="col mb-3 mt-3" *transloco="let tl; read:'estimates.estimate.groupSort'">
     <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
       <div class="col mr-2">
-        <bs-hierarchical-combo-box #bsHierarchicalComboBoxSortPanel *ngIf="isEditable; else nonSelectableRowLabel"
+        <!-- <bs-hierarchical-combo-box #bsHierarchicalComboBoxSortPanel *ngIf="isEditable; else nonSelectableRowLabel"
           [id]="rightPanel" height="40px" width="100%" menuWidth="100%" [hierarchy]="'members'"
           [isHierarchyAvailable]="true" [itemsSource]="sortData" (onItem)="onSelectedField($event)"
           [itemFontIcon]="true" menuHeight="187px" placeholder="{{tl('placeholderToSelectWbs')}}"
           title="{{tl('placeholderToSelectWbs')}}" fontIcon="true" [icon]="'arrow_drop_down'" [fontSize]="'12px'"
           iconColor="#363545" iconSize="24px" [disabled]="isDisabled" isCssNoBorder="true" isCssNoBorder="true">
-        </bs-hierarchical-combo-box>
+        </bs-hierarchical-combo-box> -->
+        <field-list-dropdown *ngIf="isEditable; else nonSelectableRowLabel" placeholder="{{tl('placeholderToSelectWbs')}}" 
+        [id]="rightPanel" height="40px" width="100%" menuWidth="100%" title="{{tl('placeholderToSelectWbs')}}"  menuHeight="187px" fontIcon="true" [fontSize]="'12px'"
+        [displayCategories]="fieldData" [disabledMembers]="disabledMembers" iconColor="#363545" iconSize="24px" [disabled]="isDisabled" (onItem)="onSelectedField($event)"
+        isCssNoBorder="true" isCssNoBorder="true"></field-list-dropdown>
       </div>
       <ng-template #nonSelectableRowLabel>
         <div #selectedFieldlabel id="selectedFieldlabel" class="row">
