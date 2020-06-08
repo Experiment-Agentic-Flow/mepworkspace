@@ -17,6 +17,10 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
+import { SearchPage } from '../../../src/libs/search/pages/search.page';
+import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
+import { searchData } from "../../../test-data/search-data/search-data";
+import { browser } from 'protractor';
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
@@ -34,10 +38,13 @@ describe('Verify Swiss Login', () => {
   const takeoffPage = new TakeoffPage();
   const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
+  const searchPage = new SearchPage();
   
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
+    await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
     done();
   });
 
