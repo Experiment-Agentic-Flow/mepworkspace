@@ -111,7 +111,7 @@
       "cleargroupingQuote": "Clear quote grouping",
       "drawing": "[Zeichnung]",
       "system": "[System]",
-      "itemType":"[Artikel Art]",
+      "itemType": "[Artikel Art]",
       "manufacturer": "[Hersteller]",
       "vendor": "[Verkäufer]",
       "quote": "[Zitat]",
@@ -300,10 +300,11 @@
     "taxRequiredMessage": "MwSt ist ein erforderlicher Wert",
     "markupMessage": "Aufschlag muss eine zahl zwischen 0 und 100 sein",
     "markupRequired": "Aufschlag ist ein erforderlicher Wert",
+    "backToAllEstimates": "[Zurück zu Schätzungen]",
     "header": {
       "rentalEquipment": "Leihausrüstung",
       "generalExpenses": "Allgemeine Kosten",
-      "subContractors": "Subunternehmer",
+      "subContractors": "[Subunternehmer]",
       "finalPricing": "Endgültige Preisgestaltung"
     },
     "laborTab": {
@@ -389,7 +390,13 @@
       "rentalLength": "Mietdauer",
       "rentalRate": "Mietpreis",
       "equipmentInitialCost": "Anfangskosten der Ausrüstung",
-      "totalEquipmentCost": "Gesamtkosten der Ausrüstung"
+      "totalEquipmentCost": "Gesamtkosten der Ausrüstung",
+      "rateTypeList": {
+        "hours": "Stunden",
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate"
+      }
     },
     "finalPricingTab": {
       "material": "Material",
@@ -644,5 +651,13 @@
     "perimeter": "[Umfang]",
     "area": "[Bereich]",
     "stickyNoteText": "[Geben Sie Ihre Notiz ein]"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",
+        "search": "Suchen"
+      }
+    }
   }
 }

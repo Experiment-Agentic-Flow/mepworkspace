@@ -116,9 +116,11 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                             // We keep checking every 25 ms for up to 3 seconds, and if the editor has not come up, so be it  
                             let intervalId = setInterval(() => {
                                 if (_flexGrid.activeEditor) {
+                                    //getting focus to active editor cell without this so commented it
+                                    //_flexGrid.activeEditor.focus();
                                     _flexGrid.activeEditor.style.textAlign = column.align;
-                                    _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
                                     _flexGrid.activeEditor.value = textValue;
+                                    _flexGrid.activeEditor.selectionEnd = _flexGrid.activeEditor.selectionStart = -1;
                                     clearInterval(intervalId);
                                 } else if (maxWaitMilli < 0) {
                                     clearInterval(intervalId);
@@ -231,6 +233,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         this._columns = columns;
         this._wijmoColumns = this.getFlexGridColumns(columns);
         //this.invalidate(false);
+        console.log("updateColumns", columns.length, this._wijmoColumns.length)
     }
 
     updateRows(rows: Array<WijmoRow>) {
@@ -376,6 +379,41 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return this.getSelectedColumns().map(c => c.index);
     }    
 
+    getSelectedCells(): { rowIndex: number, colIndex: number }[] {
+        // make sure no rows are selected
+        let rowIsSelected = false;
+        this._flexGrid.selectedRanges.forEach(range => {
+            if (range.leftCol == 0 && range.rightCol == this._flexGrid.columns.length - 1) {
+                rowIsSelected = true;
+                console.log("DeleteCells: " + this._flexGrid.columns.length, range, rowIsSelected)
+            }
+        });
+            
+        if (rowIsSelected)
+            return undefined;
+
+
+        let cells: { rowIndex: number, colIndex: number }[] = [];
+        this._flexGrid.selectedRanges.forEach(range => {
+            let c1 = Math.min(range.col, range.col2);
+            let c2 = Math.max(range.col, range.col2);
+            let r1 = Math.min(range.row, range.row2);
+            let r2 = Math.max(range.row, range.row2);
+            let r: number;
+            let c: number;
+
+            for (r = r1; r <= r2; r++) {
+                for (c = c1; c <= c2; c++) {
+                    const column = this.columns[c];
+                    if (column.hidden)
+                        continue;
+                    cells.push({ rowIndex: r, colIndex: c });
+                }
+            }
+        });
+           
+        return cells;
+    }
     
     //OTM 
     /*
@@ -486,6 +524,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                         
                         if (column.fieldName === viewState.descriptionOrNameFieldName) {
                             textIndent = "" + (level * 20) + "px";
+                        }
 
                         //let bkcolor = "white";
                         // TODO:
@@ -507,7 +546,6 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                         elem.style.textIndent = textIndent;
                         elem.style.fontWeight = weight;
                         }
-                    }
 
                     let selectionRange = panel.grid.selection;
                     let selectMode = (selectionRange &&

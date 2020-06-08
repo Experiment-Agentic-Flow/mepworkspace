@@ -22,6 +22,7 @@ export interface ViewRecManager {
     viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
     //refreshRows: (viewRecTypeId: string) => Promise<Array<ViewRow>>;
     fieldWasChanged: (viewRec: ViewRec, fieldName: string, value: any, changeMethod: string) => boolean;
+    rowWasDeleted: (viewRec: ViewRec, changeMethod: string) => boolean;
     createBlankItem: (recTypeId: string, pseudo: boolean) => ViewRec | undefined;
     
     // given a type and id and field name, and the type that the view is displaying, return
@@ -37,8 +38,8 @@ export interface ViewRecManager {
     fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     recordTypeIdGetter: (dataItem: object) => string;
-    fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => object;
-    
+    recordDeleteCheckerAllowed: (dataItem: object) => boolean;
+    orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
 }
 
 

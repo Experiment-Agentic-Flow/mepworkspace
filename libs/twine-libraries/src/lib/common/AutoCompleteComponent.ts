@@ -3,6 +3,7 @@ import { Key } from "@grapecity/wijmo"
 import { TextInputLogic } from "./textinput/TextInputLogic"
 import { BaseComboComponent } from "./combobox/BaseComboComponent"
 import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete/SearchProviders"
+import { timeout } from "rxjs/operators"
 
 // AutoCompleteComponent auto-completes a user's input for places or names, by providing suggestions for the user to choose one from.
 // A place could be the location of a project or the address of a customer's client, and it gets suggestions from provides like Google Places DB or equivalent.
@@ -43,8 +44,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() height = '2.5em';
 
     // Copied from combo-box
-    focused = false;
-    hoverErrorIcon = false;
+    //focused = false;
+    //hoverErrorIcon = false;
+
+    dropdownFocused = false;
 
     get inputDivHeight(): string {
         if (this._inputDivHeight !== undefined) {
@@ -111,9 +114,27 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     private visByRightIcon = false;
 
+    checkForClosed() {
+        setTimeout(() => {
+            if (!this.textInput.focused && !this.dropdownFocused) {
+                this.hideDropdown();
+                //console.log("autocomplete forced close")
+            }
+        }, 500);
+    }
+
     onFocusOut() {
-        //console.log(`ac(${this.id}).onFocusOut`);
+        //console.log(`autocomplete onFocusOut`);
+
+        if (!this.textInput.hasError) {
+            this.enterSuggestion();
+        }
+
         this.textInput.focused = false;
+
+        this.checkForClosed();
+        //this.hideDropdown();
+
         /*if (this.textInput.hasError) {
             this.visible = false;
             return;
@@ -140,6 +161,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onFocus() {
+        //console.log(`autocomplete onFocus`);
         //this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
         //this.focus.emit(this);
@@ -148,8 +170,20 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
     }
 
+    onFocusDropdown() {
+        this.dropdownFocused = true;
+        //console.log("dropdown focus");
+    }
+
+    onBlurDropdown() {
+        this.dropdownFocused = false;
+        this.checkForClosed();
+        //console.log("dropdown focusout");
+    }
+
     tabPressed = false;
 
+    //does not look like this is being used
     onKeyDown(event: KeyboardEvent) {
         //console.log(`ac(${this.id}).onKeyDown: ${event.keyCode}`);
         if (this.textInput.hasError) {
@@ -190,8 +224,11 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
             // Ignore Tab since it can be fired from previous element!
             // Get and show suggestions if any
-            if (this.textInput.hasValue) {
+            //if (this.textInput.hasValue) {   blank now means unfiltered: show all the suggestions
                 if (this.shouldGetSuggestions) {
+
+                    this.showDropdown();
+
                     const ret = this.searchProvider.suggest(this.textInput.value, this.id);
                     if (ret > 0) {
                         this.gotSuggestions();
@@ -201,6 +238,13 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 } else {
                     this.gotSuggestions();
                 }
+            //}
+        } else if (event.keyCode == Key.Down) {
+            //this is part a work around for down key stops working occasionally
+            //select the first choice...
+            let suggestion = document.getElementById(this.id + "Suggestion" + "0");
+            if (suggestion) {
+                suggestion.focus();
             }
         }
     }
@@ -218,27 +262,53 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
     }
 
-    onTabSelectItem(event: KeyboardEvent, item: ISearchType) {
+    onKeyDownItem(event: KeyboardEvent, item: ISearchType) {
         if (event.keyCode === Key.Space || event.keyCode === Key.Enter) {
             this.selectSuggestion(item);
             this.hideDropdown();
         }
+        // These are part of a work around for where up and down keys stop working occasionally.
+        // Here we are using brute force to handle up and down in the selection list...
+        else if (event.keyCode === Key.Down) {
+            let index = this.suggestions.findIndex((suggestion) => suggestion.toString() == item.toString());
+            //console.log("keydown", index);
+            if (index < this.suggestions.length - 1) {
+                //move down
+                ++index;
+                let suggestion = document.getElementById(this.id + "Suggestion" + index);
+                if (suggestion) {
+                    suggestion.focus();
+                }
+            }
+        }
+        else if (event.keyCode === Key.Up) {
+            let index = this.suggestions.findIndex((suggestion) => suggestion.toString() == item.toString());
+            //console.log("keyup", index);
+            if (index > 0) {
+                //move up
+                --index;
+                let suggestion = document.getElementById(this.id + "Suggestion" + index);
+                if (suggestion) {
+                    suggestion.focus();
+                }
+            }
+        }
     }
 
-    private hideDropdown() {
-        // If inputs like yards find no results, then the dropdown won't open when clicking arrow or pressing down key
-        // May show "No unit found"; may treat clicking arrow differently than clicking input where the former shows whole list
-        // but the latter shows matching ones
-        // If it can't open again once closed, try these
-        // import * as $ from 'jquery'
-        /*const id =`#${this.id}Button`;
-        const btn = $(id);
-        btn.attr('aria-expanded', 'false')
-        btn.dropdown('toggle');
-        btn.trigger('click.bs.dropdown');
-        e.stopPropagation();
-        e.preventDefault();*/
+    private showDropdown () {
+        let dropdown = document.getElementById(this.id + "DropDown");
+        if (dropdown && !dropdown.classList.contains('show'))
+            dropdown.classList.add('show');
+    }
 
+    private hideDropdown () {
+        let dropdown = document.getElementById(this.id + "DropDown");
+        if (dropdown && dropdown.classList.contains('show'))
+            dropdown.classList.remove('show');
+    }
+
+    /*
+    private oldHideDropdown() {
         let dropdownListElements = document.getElementsByClassName('dropdown-menu dropdown-list show');
         let dropdownElements = document.getElementsByClassName('dropdown show');
         if (dropdownListElements && dropdownListElements.length > 0) {
@@ -250,10 +320,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 dropdownElement.classList.remove('show');
             }
         }
-        // TODO: This is for pressing Esc again on button after closing menu, to focus out
-        // Close dropdown
-        //$('.show').removeClass('show');
     }
+    */
 
     private gotSuggestions() {
         // Reload suggestions when user clears input

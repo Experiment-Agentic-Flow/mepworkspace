@@ -67,6 +67,7 @@ export * from './lib/common/ribbonbar/RibbonDropDownComponent';
 export * from './lib/common/ribbonbar/RibbonItemComponent';
 export * from './lib/common/ribbonbar/ToolGroupComponent';
 export * from './lib/common/ribbonbar/ribbonbar.component';
+export * from './lib/common/search/search.component';
 export * from './lib/common/section-header/section-header.component';
 export * from './lib/common/side-panel/side-panel.component';
 export * from './lib/common/simple-controls/simple-combo-box/simple-combo-box.component';

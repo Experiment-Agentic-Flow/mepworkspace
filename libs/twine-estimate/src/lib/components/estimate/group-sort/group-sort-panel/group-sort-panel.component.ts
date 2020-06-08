@@ -4,6 +4,7 @@ import { DataType } from '../../spreadsheet/field/DataType';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { FieldPath } from '../../spreadsheet/field/FieldPath';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'hcworkspace-group-sort-panel',
@@ -15,9 +16,8 @@ export class GroupSortPanelComponent implements OnInit {
   @ViewChild('fieldBsCombo', { static: false }) fieldBsCombo;
 
   @Input('viewSortInfoArray') set setViewSortInfo(value: ViewSortInfo[]) {
-    if (value) {
-      this.viewSortInfoArray = value;
-    }
+      //On View changes, the Sort/Group should be refreshed
+      this.refreshSortGroupDetails(value);
   }
 
   @Input('sortChipDelete') set setDeleteViewSortInfo(value: EditingViewSortInfo) {
@@ -26,12 +26,17 @@ export class GroupSortPanelComponent implements OnInit {
     }
   }
 
+  @Input('removeEmptyRow') set removeEmptyField(value: string) {
+    if (value =="true") {
+      this.allSortInfo = this.allSortInfo.filter(entry => !entry.isNewSortRow);
+    }
+  }
+
   @Input() selectedView: string;
 
   @Output() updatedSortGroupInfo = new EventEmitter<ViewSortInfo[]>();
   @Output() sortGroupInfo = new EventEmitter<EditingViewSortInfo>();
 
-  viewSortInfoArray: ViewSortInfo[];
   allSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
   isNewGroupSortRow: boolean = false;
@@ -50,7 +55,6 @@ export class GroupSortPanelComponent implements OnInit {
 
   addNewSortRow() {
     if (!this.hasNewSortRow) {
-      this.allSortInfo.forEach(sortRow => (sortRow.isExpanded = false));
       var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
 
       let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
@@ -73,14 +77,34 @@ export class GroupSortPanelComponent implements OnInit {
   }
 
   updateNewSortRow(editingViewSortInfo: EditingViewSortInfo) {
-    let index = this.allSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName == editingViewSortInfo.viewSortInfo.fieldDisplayName)
+    let index = this.allSortInfo.findIndex(x => x.viewSortInfo.fieldDisplayName == editingViewSortInfo.viewSortInfo.fieldDisplayName && x.id == editingViewSortInfo.id)
     if (index === -1) { index = this.allSortInfo.findIndex(x => x.isNewSortRow == true); }
     this.allSortInfo[index] = editingViewSortInfo;
-    let viewSortInfo: ViewSortInfo[] = this.allSortInfo.map(x => x.viewSortInfo);
+    //Remove the empty data
+    let allSortInfo=this.allSortInfo.filter(entry=> !entry.isNewSortRow);
+    let viewSortInfo: ViewSortInfo[] = allSortInfo.map(x => x.viewSortInfo);
     this.updatedSortGroupInfo.emit(viewSortInfo);
+    this.emitChipDetails();
+  }
+
+  emitChipDetails(){
     this.allSortInfo.forEach(sortInfo => {
-      sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
-      this.sortGroupInfo.emit(sortInfo);
+      if(!sortInfo.isNewSortRow){
+        sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
+        this.sortGroupInfo.emit(sortInfo);
+      }    
     })
+  }
+
+  refreshSortGroupDetails(list : ViewSortInfo[]){
+    this.allSortInfo = [];
+    if (list) {
+      this.allSortInfo = list.map(entry => {
+        let viewSort =  EditingViewSortInfo.fromViewSortInfo(entry);
+        viewSort.id =  Guid.create().toString();
+        return viewSort
+      });
+      this.emitChipDetails();
+    }
   }
 }

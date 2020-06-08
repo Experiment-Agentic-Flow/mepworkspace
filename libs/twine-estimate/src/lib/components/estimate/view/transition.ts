@@ -31,7 +31,10 @@ import { StopWatch } from '../spreadsheet/view/StopWatch';
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { EstimateItemService } from "@hcworkspace/twine-persist";
+import { EstimateService } from '@hcworkspace/twine-persist';
 import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
+import { DeleteFromEstimate } from "../spreadsheet/services/DeleteFromEstimate";
+import { AddItemToEstimate } from '../spreadsheet/services/AddItemToEstimate';
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed 
@@ -54,18 +57,23 @@ export class Transition {
     constructor(
         public viewStatePreMep: ViewState,
         public estimateLoader: EstimateLoader,
+        private estimateService: EstimateService,        
         private estimateItemsService: EstimateItemService,        
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
-        this.estimateViewManager = new EstimateViewManager(new UpdateToEstimate(this.estimateItemsService));
+        this.estimateViewManager = new EstimateViewManager(
+            new AddItemToEstimate(this.estimateService, this.estimateItemsService), new DeleteFromEstimate(this.estimateItemsService), 
+            new UpdateToEstimate(this.estimateService, this.estimateItemsService)
+        );
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
         this.estimateViewManager.fieldChangeCheckerRequiresRetotal = EstimateItem.fieldChangeRequiresRecalc;
-        this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
+        //this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
+        this.estimateViewManager.orderOverride = EstimateItem.orderOverride;      
         this.initialize();
         // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
         //     this.estimatePartAdded();
@@ -104,10 +112,11 @@ export class Transition {
         estimate.repairEstimateItemsOrder(estimateItems);
       
         // add the items to the estimate view model
-        if (alreadyWiredUp)
+        if (alreadyWiredUp) { 
             estimateItems.forEach(ei => estimate.estimateItems.add(ei));
-        else
+        } else {
             EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+        }
         
         this.viewStatePreMep.gridDataHasChanged();
 
@@ -127,8 +136,9 @@ export class Transition {
                 }
             }
         
-            if (rowIndex >= 0 && colIndex >= 0)
+            if (rowIndex >= 0 && colIndex >= 0) {
                 this.viewStatePreMep.setSelection(rowIndex, colIndex);
+            }
         });
     }
 
@@ -186,7 +196,8 @@ export class Transition {
                 this.estimateDataSourceParts.wbsTypes = this.getWbsTypes(estimate);
                 this.estimateDataSourceParts.wbsItems = this.getWbsItems(estimate);
               
-                setTimeout(() => {
+                // DON'T use timeout here or EstimateComponent will get data prematurely
+                //setTimeout(() => {
                     if (estimate.name == "mock estimate")
                         EstimateDataSource.buildMockEstimate(estimate);
                     else
@@ -203,15 +214,15 @@ export class Transition {
                     
                     this.setupFieldInfos(estimate);
 
-                    let viewInfo = this.viewStatePreMep.getViewInfo();
+                    /*let viewInfo = this.viewStatePreMep.getViewInfo();
                     if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
-                        this.viewStatePreMep.setViewInfoByNameAndType(viewInfo.name, viewInfo.type);
-                    }
+                        this.viewStatePreMep.setViewInfoByNameAndType(viewInfo);
+                    }*/
 
                     // for the next go around
                     //this.estimateDataSourceParts.estimateItems = undefined;
                     //this.estimate = undefined;
-                }, 0);
+                //}, 0);
             }
         }
         catch (error) {

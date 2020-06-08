@@ -146,7 +146,17 @@ export class ItemRow {
     }
 
     public itemUpdated(fieldName?: string) {
-        this.itemUpdatedSubject.next({item: this.item, fieldName: fieldName ? fieldName : ""});                
+
+        // TODO: refactor to support non-field changes more explicitly.
+        // There is no fieldname in the case of selecting or deselecting item cost types
+        // but we still need to update the grand totals in this case.
+        if (!fieldName) {
+            this.costItems.forEach(costItem => {
+                this.costItemUpdated(costItem, {});
+            });
+        }
+
+        this.itemUpdatedSubject.next({item: this.item, fieldName: fieldName ? fieldName : ""});
     }
 
     // lazy load these
@@ -171,8 +181,11 @@ export class ItemRow {
         if (costs) {
             Object.keys(costs).forEach(key => {
                 const unitCost = costs[key].unitCost;
-                if (unitCost)
-                    gci.unitCost += unitCost;
+                if (unitCost) {
+                    if (!costCenter || costCenter == costs[key].costCenter) {
+                        gci.unitCost += unitCost;
+                    }
+                }
 
                 // TODO: fix when cost have totals
                 //const total = costs[key].total;

@@ -111,7 +111,7 @@
       "cleargroupingQuote": "Clear quote grouping",
       "drawing": "[Dessin]",
       "system": "[Système]",
-      "itemType":"[Type d'article]",
+      "itemType": "[Type d'article]",
       "manufacturer": "[Fabricant]",
       "vendor": "[Vendeur]",
       "quote": "[Devis]",
@@ -300,10 +300,11 @@
     "taxRequiredMessage": "La taxe est une valeur requise",
     "markupMessage": "La majoration doit être un nombre entre 0 et 100",
     "markupRequired": "La majoration est une valeur requise",
+    "backToAllEstimates": "[Retour aux estimations]",
     "header": {
       "rentalEquipment": "Matériel de location",
       "generalExpenses": "Dépenses générales",
-      "subContractors": "Sous-contractants",
+      "subContractors": "[Sous-traitant]",
       "finalPricing": "Tarification définitive"
     },
     "laborTab": {
@@ -389,7 +390,13 @@
       "rentalLength": "Durée de location",
       "rentalRate": "Tarif de location",
       "equipmentInitialCost": "Coût initial de l'équipement",
-      "totalEquipmentCost": "Coût total de l'équipement"
+      "totalEquipmentCost": "Coût total de l'équipement",
+      "rateTypeList": {
+        "hours": "Heures",
+        "days": "Jours",
+        "weeks": "Semaines",
+        "months": "Mois"
+      }
     },
     "finalPricingTab": {
       "material": "Matériaux",
@@ -633,5 +640,13 @@
     "perimeter": "[Périmètre]",
     "area": "[Région]",
     "stickyNoteText": "[Entrez votre note]"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
+        "search": "Chercher"
+      }
+    }
   }
 }
