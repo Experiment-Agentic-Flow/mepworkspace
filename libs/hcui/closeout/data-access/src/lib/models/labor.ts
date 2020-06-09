@@ -1,4 +1,4 @@
-import { BreakdownPayloadModel } from "./breakdown";
+import { BreakdownPayloadModel } from "@hcworkspace/hcui/closeout/data-access";
 
  
 

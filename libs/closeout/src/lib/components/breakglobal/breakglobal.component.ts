@@ -5,8 +5,8 @@ import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { getBrowserCultureLang } from '@ngneat/transloco';
-import { CloseoutFacade, UpdatablePropertyNamesGlobalFactors } from '@hcworkspace/persist';
-import { GlobalFactors, BreakdownPayloadModel, NewGlobalFactorsViewModel } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade, UpdatablePropertyNamesGlobalFactors } from '@hcworkspace/hcui/closeout/data-access';
+import { GlobalFactors, BreakdownPayloadModel, NewGlobalFactorsViewModel } from '@hcworkspace/hcui/closeout/data-access';
 @Component({
   selector: 'mep-breakglobal',
   templateUrl: './breakglobal.component.html',
