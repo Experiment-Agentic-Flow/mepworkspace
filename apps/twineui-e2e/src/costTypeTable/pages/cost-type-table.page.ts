@@ -267,6 +267,16 @@ export class CostTypeTablePage {
     return await CostTypeTableGlobals.costCategoryNameList;
   };
 
+  public async getSelectedCostTypesList(): Promise<string[]> {
+    await browser.sleep(1000);
+    CostTypeTableGlobals.selectedCostTypesList = await new Array();
+    await this.costTypeDropdownValue.each(async (type) => {
+      const text = await type.getText();
+      await CostTypeTableGlobals.selectedCostTypesList.push(text);
+    })
+    return await CostTypeTableGlobals.selectedCostTypesList;
+  };
+
   public async getCostCategoryName(): Promise<string> {
     return CostTypeTableGlobals.costCategoryName = await this.newRowCostCategoryInputField.getAttribute("title");
   };
