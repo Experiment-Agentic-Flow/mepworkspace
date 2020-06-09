@@ -13,6 +13,14 @@ import { CloseoutGeneralExpensesPage } from "../../../src/libs/closeout/pages/cl
 import { CloseoutSubcontractorsPage } from "../../../src/libs/closeout/pages/closeout-subcontractors.page";
 import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
 import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
+import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
+import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
+import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
+import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
+import { SearchPage } from '../../../src/libs/search/pages/search.page';
+import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
+import { searchData } from "../../../test-data/search-data/search-data";
+import { browser } from 'protractor';
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
@@ -26,6 +34,11 @@ describe('Verify Swiss Login', () => {
   const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
   const closeoutSubcontractorsPage = new CloseoutSubcontractorsPage();
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
+  const tickSheetPage = new TicksheetPage();
+  const takeoffPage = new TakeoffPage();
+  const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
+  const createNewItemPopUpPage = new CreateNewItemPopUpPage();
+  const searchPage = new SearchPage();
   
   beforeAll(async (done) => {
     await login();
@@ -33,23 +46,35 @@ describe('Verify Swiss Login', () => {
     done();
   });
 
-  it('Test001 Ensure Schedule Items is not displayed', async () => {
+  it('Test01 Ensure Schedule Items is not displayed', async () => {
     expect(await drawingsPage.selectScheduledItemsButton.isPresent()).toBe(false);
   });
 
-  it('Test002 Ensure default US Systems are not displayed in Systems screen (for time being)', async () => {
+  it('Test02 Ensure default US Systems are not displayed in Systems screen (for time being)', async () => {
     await drawingsPage.clickSelectSystemButton();
     expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);
   });
 
-  it('Test004 Ensure default UK specific Systems are displayed in Systems screen (for time being)', async () => {
+  it('Test03 Ensure default UK specific Systems are displayed in Systems screen (for time being)', async () => {
     await systemsPage.clickAddSystemButton();
     await systemsPage.clickSelectSystemDropdown();
     expect(await systemsPage.getAllSystems()).toEqual(ukSystemsData.systems);
     await systemsPage.clickCancelSystemButton();
   });
 
-  it('Test005 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
+  it('Test04 Ensure Size One,Size Two,Size Three drop down is not displayed in Create New Item Pop up', async () => {
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
+    await openSearchWindow();
+    await searchPage.hasPageLoaded();
+    await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
+    expect(await createNewItemPopUpPage.isSizeOneComboDisplayed()).toBe(false);
+    expect(await createNewItemPopUpPage.isSizeTwoComboDisplayed()).toBe(false);
+    expect(await createNewItemPopUpPage.isSizeThreeComboDisplayed()).toBe(false);
+    await createNewItemPopUpPage.clickCancelCreateNewItemButton();
+    await tickSheetPage.clickNextSummaryButton();
+  });
+
+  it('Test05 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickDirectLaborStartButton();
     expect(await closeoutDirectLabourPage.isCostColumnTitleDisplayed()).toBe(true);
@@ -62,7 +87,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(1);
   }); 
 
-  it('Test006 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
+  it('Test06 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
     await closeoutDirectLabourPage.clickRateTableDropdown();
     await closeoutDirectLabourPage.clickCalculatedCrewRateDropdown();
     expect(await closeoutDirectLabourPage.isDescriptionColumnTitleDisplayed()).toBe(true);
@@ -79,9 +104,27 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
   }); 
 
+  it('Test07 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
+    await closeoutPage.clickLaborTab();
+    await closeoutPage.clickIndirectLaborStartButton();
+    expect(await closeoutIndirectLabourPage.isHoursColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isCostColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isBurdenColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isFringeColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutIndirectLabourPage.isHourlyCostColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isTotalColumnTitleDisplayed()).toBe(true);
+    expect(await closeoutIndirectLabourPage.isHoursColumnTextboxesDisplayed()).toBe(3);
+    expect(await closeoutIndirectLabourPage.isCostColumnTextboxesDisplayed()).toBe(3);
+    expect(await closeoutIndirectLabourPage.isBurdenColumnTextboxesDisplayed()).toBe(3);
+    expect(await closeoutIndirectLabourPage.isFringeColumnTextboxesDisplayed()).toBe(0);
+    expect(await closeoutIndirectLabourPage.isHourlyCostColumnTextboxesDisplayed()).toBe(3);
+    expect(await closeoutIndirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
+  });
+
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
     done();
   }); 
 
 }); 
+
