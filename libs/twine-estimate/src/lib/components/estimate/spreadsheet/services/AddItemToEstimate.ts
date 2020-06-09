@@ -153,32 +153,30 @@ export class AddItemToEstimate {
 
     // NOTE: we send the estimate separately, to allow us to (someday) save items to a different estimate from whence they came
     addNewItem(typeId: string, estimate: Estimate, entity: EstimatingEntity, addMethod: string): void {
-        let estimateItems = [entity as EstimateItem];
+        let estimateItem = entity as EstimateItem;
     
-        estimateItems.forEach(estimateItem => {
-            estimateItem.id = estimate.getNewRecordId();
-            estimateItem.order = estimate.getNextEstimateItemOrder();
-        });
+        estimateItem.id = estimate.getNewRecordId();
+        estimateItem.order = estimate.getNextEstimateItemOrder();
 
-        EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+        EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
 
         // facilitate testing
         if (!this.estimateItemService)
             return;
 
-        estimateItems.forEach(estimateItem => {
-            // send to service
-            let dto = new TakeoffServiceEstimateItemDto();
-            TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
-            this.estimateItemService.add(dto).subscribe(result => {
-                if (result)
-                    console.log("UpdateItem Result: " + JSON.stringify(result));
+        // send to service
+        let dto = new TakeoffServiceEstimateItemDto();
+        TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
+        // EstimateItemService accepts add as update
+        this.estimateItemService.add(dto).subscribe(result => {
+            if (result)
+                console.log("UpdateItem Result: " + JSON.stringify(result));
             },
-                error => {
-                    if (error)
-                        console.log("UpdateItem error: " + JSON.stringify(error));
-                });
-        });
+            error => {
+                if (error)
+                    console.log("UpdateItem error: " + JSON.stringify(error));
+            }
+        );
      }
 }
 

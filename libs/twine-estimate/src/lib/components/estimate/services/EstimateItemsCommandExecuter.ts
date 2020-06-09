@@ -16,8 +16,9 @@ export class EstimateItemsCommandNames {
     static get RemoveColumn(): string { return "estimateItems.RemoveColumn"; }
     static get InsertColumnLeft(): string { return "estimateItems.InsertColumnLeft"; }
     static get InsertColumnRight(): string { return "estimateItems.InsertColumnRight"; }
-    static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
-    static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
+    // Uncomment when needed
+    //static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
+    //static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
     static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft"; }
     static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight"; }
     static get ClipboardDelete(): string { return "estimateItems.ClipboardDelete"; }
@@ -215,12 +216,16 @@ export class EstimateItemsExecuter extends CommandExecuter {
         let itemsWereAdded = false;
         let firstId: string;
         let vrm = viewState.viewRecManager as EstimateViewManager;
+
         this._clipboard.entities.forEach(entity => {
             vrm.addItemToEstimate.addNewItem(entity.typeId, entity.estimate, entity, "Paste");
             if (firstId == undefined)
                 firstId = entity.id;
             itemsWereAdded = true;
         });
+        if (this._clipboard.entities.length) {
+            this._viewState.updateMepEstimate();
+        }
     
         if (itemsWereAdded) {
             viewState.gridDataHasChanged();

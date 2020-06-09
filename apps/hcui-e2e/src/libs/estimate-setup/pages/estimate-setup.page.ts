@@ -1,6 +1,6 @@
 import { browser, by, ExpectedConditions, protractor, promise } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilUrlContains } from '../../common/utils/browser-wait-helper.util';
-import { getBaseUrl } from 'apps/oldtwine/src/AppStartupModule';
+//import { getBaseUrl } from 'apps/oldtwine/src/AppStartupModule';
 
 export class EstimateSetupPage {
   estimateSetUpLink = browser.element(by.id('estimate-setup-link'));

@@ -19,7 +19,8 @@ export enum EstimatesActionTypes {
   DeleteEstimate = '[Estimate] Delete Estimate',
   EstimateDeleted = '[Estimate] Estimate Deleted',
   ClearDeletedEstimate = '[Estimate] Clear Deleted Estimate',
-  DeleteEstimateError = '[Estimate] Delete Estimate Error'
+  DeleteEstimateError = '[Estimate] Delete Estimate Error',
+  ClearUpdatedEstimate = '[Estimate] Clear Updated Estimate'
 }
 
 export class LoadEstimates implements Action {
@@ -95,6 +96,10 @@ export class ClearDeletedEstimate implements Action {
   readonly type = EstimatesActionTypes.ClearDeletedEstimate;
 }
 
+export class ClearUpdatedEstimate implements Action {
+  readonly type = EstimatesActionTypes.ClearUpdatedEstimate;
+}
+
 export class DeleteEstimateError implements Action {
   readonly type = EstimatesActionTypes.DeleteEstimateError;
   constructor(public payload: any) { }
@@ -120,8 +125,9 @@ UpdateEstimateError |
 DeleteEstimate |
 EstimateDeleted |
 DeleteEstimateError |
-ClearDeletedEstimate |
-ClearEstimatesState;
+ClearEstimatesState |
+ClearUpdatedEstimate |
+ClearDeletedEstimate;
 
 export const fromEstimatesActions = {
   LoadEstimates,
@@ -140,5 +146,6 @@ export const fromEstimatesActions = {
   EstimateDeleted,
   DeleteEstimateError,
   ClearDeletedEstimate,
-  ClearEstimatesState
+  ClearEstimatesState,
+  ClearUpdatedEstimate
 };

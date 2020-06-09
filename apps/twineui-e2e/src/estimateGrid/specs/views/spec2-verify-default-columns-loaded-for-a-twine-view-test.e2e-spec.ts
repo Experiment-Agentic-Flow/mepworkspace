@@ -9,7 +9,7 @@ const estimateGridPage = new EstimateGridPage();
 
 const jsonEstimateGridData = require('../../testData/data.json');
 
-describe("All Details View", () => {
+describe("Verify the default set of columns loaded for a twine view", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
