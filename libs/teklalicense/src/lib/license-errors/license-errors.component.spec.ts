@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { LicenseErrorsComponent } from './license-errors.component';
 import { TeklaLicenseApi } from './../publicapi/TeklaLicenseApi';
-
+import { of } from 'rxjs';
 
 describe('LicenseErrorsComponent', () => {
   let component: LicenseErrorsComponent;
@@ -9,16 +9,19 @@ describe('LicenseErrorsComponent', () => {
 
   beforeEach(async(() => {
 
-    const appApi: TeklaLicenseApi = <any> {
+    const appApi: TeklaLicenseApi = <any>{
+      get customerError$() {
+        return of(undefined);
+      },
     }
 
     TestBed.configureTestingModule({
-      declarations: [ LicenseErrorsComponent ],
+      declarations: [LicenseErrorsComponent],
       providers: [
-         { provide : TeklaLicenseApi, useFactory: () => appApi }
+        { provide: TeklaLicenseApi, useFactory: () => appApi }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -29,5 +32,13 @@ describe('LicenseErrorsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should check ngOnInit calls - customer error', () => {
+    let teklaLicenseApi = TestBed.get(TeklaLicenseApi);
+    let customerError = spyOnProperty(teklaLicenseApi, 'customerError$', 'get');
+    customerError.and.returnValue(of({ error: "Error - Status:NotAcceptable" }));
+    component.ngOnInit();
+    expect(teklaLicenseApi.customerError$).toBeDefined();
   });
 });

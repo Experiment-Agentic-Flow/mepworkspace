@@ -12,6 +12,6 @@ export interface CustomerState {
   list: Customer[]; // list of Customer
   customerId?: string;
   loaded: boolean; // has the Customer been loaded
-  error?: any; // last none error (if any)
+  error?: string; // exception message
   deletedUserIndex: -1;
 }

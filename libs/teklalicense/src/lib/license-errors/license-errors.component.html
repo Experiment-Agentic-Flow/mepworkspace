@@ -1,3 +1,27 @@
-<div *ngIf="(getCustomerError$ | async)" style="padding:15px">
-  Access Denied! You don't have permission to access Twine application.
+<div *transloco="let tl; read: 'licenseError'">
+  <div *ngIf="getCustomerError?.length > 0" class="disableSelection" style="padding:15px">
+    <div [ngSwitch]="getCustomerError">
+      <div *ngSwitchCase="'NotAcceptable'">
+        <h2>{{tl('notAcceptable')}}</h2>
+      </div>
+      <div *ngSwitchCase="'GatewayTimeout'">
+        <h2>{{tl('gatewayTimeout')}}</h2>
+      </div>
+      <div *ngSwitchCase="'BadGateway'">
+        <h2>{{tl('badGateway')}}</h2>
+      </div>
+      <div *ngSwitchCase="'InternalServerError'">
+        <h2>{{tl('internalServerError')}}r</h2>
+      </div>
+      <div *ngSwitchCase="'ServiceUnavailable'">
+        <h2>{{tl('serviceUnavailable')}}</h2>
+      </div>
+      <div *ngSwitchCase="'Unauthorized - Content:'">
+        <h2>{{tl('Unauthorized')}}</h2>
+      </div>
+      <div *ngSwitchDefault>
+        <h2>{{tl('default')}}</h2>
+      </div>
+    </div>
+  </div>
 </div>

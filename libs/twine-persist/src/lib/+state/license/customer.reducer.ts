@@ -40,7 +40,7 @@ export function customerReducer(
         ...state,
         loaded: true,
         customer: undefined,
-        error: true,
+        error: action.payload.error,
       };
       break;
     }
