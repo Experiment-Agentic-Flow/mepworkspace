@@ -112,7 +112,7 @@
       "cleargroupingQuote": "Clear quote grouping",
       "drawing": "Drawing",
       "system": "System",
-      "itemType":"Item Type",
+      "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
       "quote": "Quote",
@@ -381,17 +381,23 @@
       "descriptionPlaceholder": "Enter a description",
       "descriptionRequired": "Description is a required value",
       "quantityMessage": "Quantity is a required value",
-      "rentalLengthMessage": "Rental Length must be a number between 0 and 1,000,000,000",
-      "rentalLengthRequiredhMessage": "Rental Length is a required value",
-      "rentalRateMessage": "Rental Rate must be a number between 0.00 and 1,000,000,000.00",
-      "rentalRateRequiredhMessage": "Rental Rate is a required value",
+      "rentalLengthMessage": "Duration must be a number between 0 and 1,000,000,000",
+      "rentalLengthRequiredhMessage": "Duration is a required value",
+      "rentalRateMessage": "Rate must be a number between 0.00 and 1,000,000,000.00",
+      "rentalRateRequiredhMessage": "Rate is a required value",
       "overheadMessage": "Overhead must be a number between 0 and 100",
       "deleteEquipment": "Delete Prelims",
       "rateType": "Rate Type",
-      "rentalLength": "Rental Length",
-      "rentalRate": "Rental Rate",
+      "rentalLength": "Duration",
+      "rentalRate": "Rate",
       "equipmentInitialCost": "Prelims Initial Cost",
-      "totalEquipmentCost": "Total Prelims Cost"
+      "totalEquipmentCost": "Total Prelims Cost",
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      }
     },
     "finalPricingTab": {
       "material": "Material",
@@ -645,5 +651,16 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "stickyNoteText": "Enter your note"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "Type here to search",
+        "search": "Search"
+      },
+      "searchResults": {
+        "noResultsText": "No Results"
+      }
+    }
   }
 }

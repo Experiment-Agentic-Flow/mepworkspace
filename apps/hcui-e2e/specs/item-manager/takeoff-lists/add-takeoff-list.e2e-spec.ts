@@ -9,12 +9,12 @@ import { HeaderPage } from '../../../page-models/common/header.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 import { TakeoffListsPage } from '../../../page-models/item-manager/takeoff-lists/takeoff-lists.page';
 
-export var _navigationHelper: NavigationHelper = new NavigationHelper();
-export var _takeoffListsPage: TakeoffListsPage = new TakeoffListsPage();
-export var _modalPage: ModalPage = new ModalPage();
-export var _modalHelper: ModalHelper = new ModalHelper();
-
 describe('Add Takeoff List', () => {
+  let _navigationHelper = new NavigationHelper();
+  let _takeoffListsPage = new TakeoffListsPage();
+  let _modalPage = new ModalPage();
+  let _modalHelper = new ModalHelper();
+
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.ItemManager();
@@ -83,32 +83,32 @@ describe('Add Takeoff List', () => {
   describe('Add Takeoff List - Duplicate Takeoff List Name Scenarios', () => {
     it('Test09 Add Takeoff List - duplicate name - error displayed', async () => {
       await _modalHelper.DisplayAddNewTakeoffListDuplicateError('A1');
-      expect(await new ModalValidation().IsDuplicateNameErrorPresent(true)).toBe(true);
+      await new ModalValidation().IsDuplicateNameErrorPresent(true);
     });
 
     it('Test10 Add Takeoff List - duplicate name - dismiss error with alpha character', async () => {
       await _modalHelper.DisplayAddNewTakeoffListDuplicateError('A2');
       await _modalPage.AppendNameInTextbox(CommonResources.AlphaSingle);
-      expect(await new ModalValidation().IsDuplicateNameErrorPresent(false)).toBe(true);
+      await new ModalValidation().IsDuplicateNameErrorPresent(false);
     });
 
     it('Test11 Add Takeoff List - duplicate name - persist error with leading spaces', async () => {
       await _modalHelper.DisplayAddNewTakeoffListDuplicateError('A3');
       await _modalPage.PrependNameInTextbox(CommonResources.LeadingTrailingSpaces);
-      expect(await new ModalValidation().IsDuplicateNameErrorPresent(true)).toBe(true);
+      await new ModalValidation().IsDuplicateNameErrorPresent(true);
     });
 
     it('Test12 Add Takeoff List - duplicate name - persist error with trailing spaces', async () => {
       await _modalHelper.DisplayAddNewTakeoffListDuplicateError('A4');
       await _modalPage.AppendNameInTextbox(CommonResources.LeadingTrailingSpaces);
-      expect(await new ModalValidation().IsDuplicateNameErrorPresent(true)).toBe(true);
+      await new ModalValidation().IsDuplicateNameErrorPresent(true);
     });
 
     it('Test13 Add Takeoff List - duplicate name - persist error with lower case', async () => {
       let takeoffListName = 'A5';
       await _modalHelper.DisplayAddNewTakeoffListDuplicateError(takeoffListName);
       await _modalPage.EnterValueInTextbox(takeoffListName.toLowerCase(), true);
-      expect(await new ModalValidation().IsDuplicateNameErrorPresent(true)).toBe(true);
+      await new ModalValidation().IsDuplicateNameErrorPresent(true);
     });
   });
 });

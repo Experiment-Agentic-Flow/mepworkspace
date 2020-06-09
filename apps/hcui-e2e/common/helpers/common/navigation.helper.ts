@@ -1,48 +1,75 @@
 import { browser } from 'protractor/built';
-import { EstimatesHelper } from '../../../common/helpers/estimates/estimates.helper';
 import * as logonResources from '../../../common/resources/authentication/valid-logon.resources.json';
+import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
+import * as regionsResources from '../../../common/resources/regions/regions.resources.json';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
 import { HeaderPage } from '../../../page-models/common/header.page';
+import { RegionPage } from '../../../page-models/common/region.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
+import { resetRegionSettings } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 import { LogonHelper } from '../authentication/logon.helper';
-import { DrawingsHelper } from '../estimates/estimate-setup/drawings.helper';
-
-// export var _allEstimatesPage: AllEstimatesPage = new AllEstimatesPage();
-// export var _closeoutHelper: CloseoutHelper = new CloseoutHelper();
-// export var _estimateHelper: EstimateHelper = new EstimateHelper();
-export var _headerPage: HeaderPage = new HeaderPage();
-export var _logonHelper: LogonHelper = new LogonHelper();
-// export var _logonPage: LogonPage = new LogonPage();
-// export var _menuPage: MenuPage = new MenuPage();
-// export var _systemsHelper: SystemsHelper = new SystemsHelper();
-/// export var _uploadDrawingsHelper: UploadDrawingsHelper = new UploadDrawingsHelper();
-// export var _uploadDrawingsPage: UploadDrawingsPage = new UploadDrawingsPage();
 
 export class NavigationHelper {
-  public async DirectlyTo(page): Promise<any> {
+  constructor() {
+    this.EstimatesPage = new EstimatesPage();
+    this.HeaderPage = new HeaderPage();
+    this.LogonHelper = new LogonHelper();
+    this.RegionPage = new RegionPage();
+  }
+
+  EstimatesPage: EstimatesPage;
+  HeaderPage: HeaderPage;
+  LogonHelper: LogonHelper;
+  RegionPage: RegionPage;
+
+  public async DirectlyTo(page) {
     await browser.driver.get(browser.baseUrl + page);
   }
 
-  public async EstimatesPage(): Promise<any> {
-    await this.LogonPage();
-    await _logonHelper.Logon(logonResources.EmailAddress, logonResources.Password);
-    await new EstimatesPage().ClickAcceptEULA();
+  public async CreateEstimate(email?, password?, region?) {
+    region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region);
+    await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
   }
 
-  public async ItemManager(): Promise<any> {
-    await this.EstimatesPage();
-    await _headerPage.ClickUserSettings();
-    await _headerPage.ClickItemManagerLink();
+  public async EditEstimate(estimateName: string) {
+    await this.DirectlyTo(PagesResources.Estimates);
+    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
+    await this.EstimatesPage.ClickElipsisIcon();
+    await this.EstimatesPage.ClickEditButton();
   }
 
-  public async LogonPage(): Promise<any> {
+  public async Estimates() {
+    await this.Logon();
+    await this.LogonHelper.Logon(logonResources.EmailAddress, logonResources.Password);
+    await this.EstimatesPage.ClickAcceptEULA();
+  }
+
+  public async EstimatesViaRegion(email, password, region = regionsResources.UnitedStates) {
+    await this.Logon();
+    await this.LogonHelper.Logon(email, password);
+    await browser.sleep(3000);
+    await resetRegionSettings(browser.params.regionLogin.customerName);
+    await browser.sleep(3000);
+    await this.EstimatesPage.ClickAcceptEULA(4000);
+    await this.RegionPage.ClickRegionComboboxArrow();
+    await this.RegionPage.SelectValueFromRegionCombobox(region);
+    await this.RegionPage.ClickContinueButton();
+  }
+
+  public async ItemManager() {
+    await this.Estimates();
+    await this.HeaderPage.ClickUserSettings();
+    await this.HeaderPage.ClickItemManagerLink();
+  }
+
+  public async Logon() {
     await new LogonPage().GetPage(await browser.baseUrl);
   }
 
-  public async Logout(): Promise<any> {
-    await _headerPage.ClickUserSettings();
-    await _headerPage.ClickSignOutButton();
-    await _headerPage.ClickSignOutPopupButton();
+  public async Logout() {
+    await this.HeaderPage.ClickUserSettings();
+    await this.HeaderPage.ClickSignOutButton();
+    await this.HeaderPage.ClickSignOutPopupButton();
   }
 
   // public async NavigateToCreateEstimate(): Promise<any> {

@@ -1,7 +1,9 @@
 import { CellRange, Row } from "@grapecity/wijmo.grid";
 import { ViewRow } from "./spreadsheet/view/ViewRow";
+import { EstimatingEntity } from './spreadsheet/data/TwineRec';
 
 export class SpreadsheetClipboard {
+  entities: EstimatingEntity[] = [];
   rowItemIds: string[] = [];
 
   // Find selected rows and copy their item ids to rowItemIds, ignoring dummies

@@ -33,7 +33,7 @@ export class ViewTable {
     private _rowCreatedNotify: (record: object, row: ViewRow) => void;
     private _objectTotalsCompleteNotify: (record: object) => void;
     private _objectTotalsAddSubtractZero: (toRec: object, fromRec: object, operation: number) => void;
-    private _orderUnassignedField: (toRec: object, fieldName: string) => number;
+    private _orderOverride: (toRec: object, fieldName: string, value: any) => number;
 
     constructor(viewRecTypeId?: string, items?: ViewRec[], factory?: (id: string, viewRecType: string, optTemplateRec?: ViewRec) => ViewGroupRec, groupRowFactoryParams?: any) {
         
@@ -87,6 +87,10 @@ export class ViewTable {
 
     public set rowCreatedNotify(callback: (record: object, row: ViewRow) => void) {
         this._rowCreatedNotify = callback;
+    }
+
+   public set orderOverride(callback: (record: object, fieldNme: string, value: any) => number) {
+        this._orderOverride = callback;
     }
 
     // user may have more complex totaling rules than just add up a set of fields.  This let user define how to add, subtrtract, and zero out fields
@@ -427,11 +431,11 @@ export class ViewTable {
                                 this.copyFieldValue(viewRec, copyFrom, fieldName);
                             }
 
-                            let value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.display, groupDescripOrName.dataType);
+                            let value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.display, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
                             if (groupDescripOrName.displayUnassigned && groupDescripOrName.fieldNameTestUnassigned) {
                                 let valueTest = this.getFieldValue(copyFrom, groupDescripOrName.fieldNameTestUnassigned);
                                 if (!valueTest)
-                                    value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType);
+                                    value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
                             }
                         
                             this.setFieldValue(viewRec, groupDescripOrName.fieldNameOfColumn, value);
@@ -726,6 +730,36 @@ export class ViewTable {
     }
     */
 
+    // check for two values being different, but resolve undefined into appropriate default value
+    private valuesAreDifferent(value1: number | boolean | string, value2:number | boolean | string): boolean {
+        let diff = value1 !== value2;
+
+        if (diff) {
+            const typeofValue1 = typeof value1;
+            const typeofValue2 = typeof value2;
+
+            const missingValue1 = (typeofValue1 === "undefined" || value1 == null);
+            const missingValue2 = (typeofValue2 === "undefined" || value2 == null);
+            if (missingValue1) {
+                if (typeofValue2 == "number")
+                    diff = value2 != 0;
+                else if (typeofValue2 == "string")
+                    diff = value2 != "";
+                else if (typeofValue2 == "boolean")
+                    diff = value2 != false;
+            } else if (missingValue2) {
+                if (typeofValue1 == "number")
+                    diff = value1 != 0;
+                else if (typeofValue1 == "string")
+                    diff = value1 != "";
+                else if (typeofValue1 == "boolean")
+                    diff = value1 != false;
+            }
+        }
+
+        return diff;        
+    }
+
     // Take the viewTable's viewRecs and create an array of Row sorted and grouped by the sorts and grandTotalRow settings
     // This is capable of building a table that is identical to what a WinEst filter can show, e.g. sort levels that can be 
     // generate no group rows or that can generate Heading, Heading Totals, Tail Totals and optional Separators on any grouped level.
@@ -799,8 +833,14 @@ export class ViewTable {
                 let rowCurrent: ViewRow | undefined;
                 let rowNext: ViewRow | undefined;
 
-                while (sortedRowsIndex < sortedRows.length - 1) {
+                while (sortedRowsIndex < sortedRows.length) {
                     rowCurrent = sortedRows[sortedRowsIndex];
+                    // last item?
+                    if (sortedRowsIndex == sortedRows.length - 1) {
+                        rowNext = rowCurrent;
+                        break;
+                    }
+
                     rowNext = sortedRows[sortedRowsIndex + 1];
 
                     viewRecCurrent = rowCurrent.dataItem;
@@ -819,7 +859,7 @@ export class ViewTable {
                         let valueCurrent = this.getFieldValue(viewRecCurrent, fieldName);
                         let valueNext = this.getFieldValue(viewRecNext, fieldName);
 
-                        if (valueCurrent !== valueNext) {
+                        if (this.valuesAreDifferent(valueCurrent, valueNext)) {
                             transition = level + 1;
                             break;
                         }
@@ -963,14 +1003,14 @@ export class ViewTable {
             return this._fieldValueCopier(rec, copyFrom, fieldName);
 
         const value = this.getFieldValue(copyFrom, fieldName);
-        return this.setFieldValue(copyFrom, fieldName, value);
+        return this.setFieldValue(rec, fieldName, value);
     }
 
     private compare(record1: object, record2: object, sortInfos: SortCompare[]): number {
         if (this._objectComparer)
             return this._objectComparer(record1, record2, sortInfos);
 
-        const cmp = FieldUtils.compareFields(record1, record2, sortInfos, this._orderUnassignedField);
+        const cmp = FieldUtils.compareFields(record1, record2, sortInfos, this._fieldValueGetter, this._orderOverride);
         return cmp;
     }
 
