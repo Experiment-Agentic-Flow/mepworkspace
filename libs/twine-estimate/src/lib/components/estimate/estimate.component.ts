@@ -993,19 +993,21 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   private doChangeView() {
-    this.selectedEstimateView = this.viewToChange;
-    if (this.viewToChange) {
-      let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
-      if (view) {
-        this.viewStatePreMep.setViewInfo(view);
-        //On View changes, the Sort/Group applied should be removed
-        this.viewSortInfo = [];
-        this.chipItems = [];
-        //assign the saved sort/group details for the selected view
-        this.viewSortInfo = this.viewStatePreMep.sorts;
-      }
+    if (this.viewToChange == "Takeoff" || this.selectedEstimateView != this.viewToChange) {
+      this.selectedEstimateView = this.viewToChange;
+      if (this.viewToChange) {
+        let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
+        if (view) {
+          this.viewStatePreMep.setViewInfo(view);
+          //On View changes, the Sort/Group applied should be removed
+          this.viewSortInfo = [];
+          this.chipItems = [];
+          //assign the saved sort/group details for the selected view
+          this.viewSortInfo = this.viewStatePreMep.sorts;
+        }
 
-      this.menuItems = this.getMenuItems();
+        this.menuItems = this.getMenuItems();
+      }
     }
   }
 

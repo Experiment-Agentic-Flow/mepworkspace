@@ -130,8 +130,8 @@
         "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
         "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
         "deleteText": "Type \"{{value}}\" to confirm",
-        "cantDeleteDefaultWbsTypeTitle": "Cannot Delete Default WBS Type",
-        "cantDeleteDefaultWbsTypeDescription": "The selected Work Breakdown Structure (WBS) system-level table is a default WBS Type and cannot be deleted."
+        "cantDeleteDefaultWbsTypeTitle": "Cannot Delete Default WBS",
+        "cantDeleteDefaultWbsTypeDescription": "The selected Work Breakdown Structure (WBS) system-level table is a default WBS and cannot be deleted."
       },
       "moreButton": {
         "enableSharing": "Enable WBS Table Sharing",
