@@ -7,14 +7,13 @@ import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec01 - Navigation changes - Hightlight the last chosen tab', () => {
-  const estimateName = generateUniqueName('Test for last chosen link');
+  const estimateName = generateUniqueName('TestsForLastChosenLink');
   const estimateSetUp = new EstimateSetupPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-    await estimateSetUp.clickEstimateSetUpLink();
     done();
 
   })
