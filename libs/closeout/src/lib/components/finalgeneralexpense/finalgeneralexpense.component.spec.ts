@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { GeneralExpensePricingModel } from '@hcworkspace/data-models/estimate-models';
+import { GeneralExpensePricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
