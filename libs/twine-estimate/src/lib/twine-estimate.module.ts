@@ -27,7 +27,7 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { InsertColumnComponent } from './components/estimate/insert-column/insert-column.component';
 import { FieldListComponent } from './components/estimate/field-list/field-list.component';
 import { SystemWbsesResolverService } from '@hcworkspace/work-breakdown-structures';
-import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.guard';
+import { TwineFeatureGuard } from '@hcworkspace/twine-persist';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 import { SearchPipe } from './components/estimate/pipes/search.pipe';
 import { FormatGridValuePipe } from './components/estimate/spreadsheet/pipes/FormatGridValuePipe';

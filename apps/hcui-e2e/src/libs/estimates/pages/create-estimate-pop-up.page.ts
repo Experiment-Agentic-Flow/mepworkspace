@@ -1,5 +1,5 @@
 import { browser, by, protractor, ElementArrayFinder, ExpectedConditions } from 'protractor';
-import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlContains } from '../../common/utils/browser-wait-helper.util';
 import { EstimatesPage } from './estimates.page';
 
 export enum EstimateLaborUnits {
@@ -105,7 +105,9 @@ export class CreateEstimatePopUpPage {
 
     async saveEstimate(): Promise<void> {
         await this.saveEstimateButton.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 120000);
+        const withEstimateSetupUrl = ExpectedConditions.urlIs(browser.baseUrl + '/estimate-setup/drawings');
+        const withoutEstimateSetupUrl = ExpectedConditions.urlIs(browser.baseUrl + '/drawings');
+        await browser.wait(ExpectedConditions.or(withEstimateSetupUrl, withoutEstimateSetupUrl), 120000);
     }
 
     async saveEstimateAfterEdit(estimateName: string): Promise<void> {

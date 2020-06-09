@@ -36,7 +36,7 @@ export class ViewPopupComponent {
 
   types: DropdownItem[] = [];
   yesReplace = false;
-  private replacingId: string;
+  replacingId: string;
 
   constructor(public translation: TranslocoService) {
     this.name.validatorKey = () => this.validateNameKey();
@@ -58,6 +58,7 @@ export class ViewPopupComponent {
     this.view = view;
     this.views = views;
     this.name.errorCode = '';
+    this.name.errorArgs = undefined;
 
     this.inputLabel = operation === MoreKeys.Delete? "" : this.myTl('viewName');
     this.cancelText = this.translation.translate('cancel');
@@ -75,12 +76,15 @@ export class ViewPopupComponent {
         if (operation === ViewInfoKeys.SaveAs) {
           this.yesReplace = false;
           this.replacingId = undefined;
+          // Check ahead
+          this.validateNameBlur();
         }
         break;
       case MoreKeys.Duplicate:
         this.title = this.myTl('titleDuplicate');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(`${view.name} (${this.myTl('duplicate')})`);
+        this.validateNameBlur();
         break;
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');
@@ -110,8 +114,8 @@ export class ViewPopupComponent {
     if (this.operation !== ViewInfoKeys.SaveAs) {
       return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
     }
-    if (this.replacing && this.yesReplace) return false;
-    return this.name.hasError || !this.name.hasValue
+    if (this.replacingId && this.yesReplace) return false;
+    return this.name.errorArgs || this.name.hasError || !this.name.hasValue
   }
 
   onOk() {
@@ -198,7 +202,7 @@ export class ViewPopupComponent {
       if (found) {
         if (this.operation !== ViewInfoKeys.SaveAs) {
           this.name.errorCode = 'viewAlreadyExists';
-        } else {
+        } else if (!this.replacingId) {
           this.name.errorCode = 'viewReplacePrompt';
           this.name.errorArgs = { name: this.name.value };
           this.replacingId = found.id;
@@ -221,8 +225,13 @@ export class ViewPopupComponent {
     if (event.keyCode == Key.Escape) this.onCancel();
   }
 
-  get replacing() {
-    return this.name.errorCode === "viewReplacePrompt";
+  toggleReplace() {
+    if (this.yesReplace) {
+      // Turn off red alert
+      this.name.errorCode = '';
+    } else {
+      this.name.errorCode = 'viewReplacePrompt';
+    }
   }
 
   static copyView(source: ViewInfo, target: ViewInfo): ViewInfo {

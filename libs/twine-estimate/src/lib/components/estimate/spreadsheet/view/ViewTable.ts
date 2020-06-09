@@ -33,7 +33,7 @@ export class ViewTable {
     private _rowCreatedNotify: (record: object, row: ViewRow) => void;
     private _objectTotalsCompleteNotify: (record: object) => void;
     private _objectTotalsAddSubtractZero: (toRec: object, fromRec: object, operation: number) => void;
-    private _orderUnassignedField: (toRec: object, fieldName: string) => number;
+    private _orderOverride: (toRec: object, fieldName: string, value: any) => number;
 
     constructor(viewRecTypeId?: string, items?: ViewRec[], factory?: (id: string, viewRecType: string, optTemplateRec?: ViewRec) => ViewGroupRec, groupRowFactoryParams?: any) {
         
@@ -87,6 +87,10 @@ export class ViewTable {
 
     public set rowCreatedNotify(callback: (record: object, row: ViewRow) => void) {
         this._rowCreatedNotify = callback;
+    }
+
+   public set orderOverride(callback: (record: object, fieldNme: string, value: any) => number) {
+        this._orderOverride = callback;
     }
 
     // user may have more complex totaling rules than just add up a set of fields.  This let user define how to add, subtrtract, and zero out fields
@@ -1006,7 +1010,7 @@ export class ViewTable {
         if (this._objectComparer)
             return this._objectComparer(record1, record2, sortInfos);
 
-        const cmp = FieldUtils.compareFields(record1, record2, sortInfos, this._orderUnassignedField);
+        const cmp = FieldUtils.compareFields(record1, record2, sortInfos, this._fieldValueGetter, this._orderOverride);
         return cmp;
     }
 

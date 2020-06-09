@@ -77,10 +77,10 @@ describe("Make sure that each twine view has appropriate items listed under it",
     expect(await estimateGridPage.extractItemDescriptionColumnFromEstGridItemDetails()).toEqual(EstimateGridGlobals.listOfItemDescriptionEstGrid);
   });
 
-  it("Test07 - All details view should contain all the takeoff items sorted by WBS minor code and item code columns", async () => {
-    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
-    await estimateGridPage.getListOfItemDescriptionFromEstGrid()
-    expect(await estimateGridPage.extractItemDescriptionColumnFromEstGridItemDetails()).toEqual(EstimateGridGlobals.listOfItemDescriptionEstGrid);
-  });
+  // it("Test07 - All details view should contain all the takeoff items sorted by WBS minor code and item code columns", async () => {
+  //   await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
+  //   await estimateGridPage.getListOfItemDescriptionFromEstGrid()
+  //   expect(await estimateGridPage.extractItemDescriptionColumnFromEstGridItemDetails()).toEqual(EstimateGridGlobals.listOfItemDescriptionEstGrid);
+  // });
   
 });

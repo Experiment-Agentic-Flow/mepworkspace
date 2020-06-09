@@ -141,7 +141,6 @@ export class DrawingsEffects {
     })
   );
 
-  //Uncomment when api deployed
   @Effect()
   editDrawingRotation$ = this.actions$.pipe(
     ofType<EditDrawingRotation>(DrawingsActionTypes.EditDrawingRotation),
