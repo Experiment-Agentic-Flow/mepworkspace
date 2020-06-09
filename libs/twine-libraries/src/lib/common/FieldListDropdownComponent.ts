@@ -64,11 +64,8 @@ export class FieldListDropdownComponent {
   dropDownErrorCode: boolean = false;
   dropDownErrorArgs: string;
   id: string;
-  items: any;
-  keyPath: any;
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
-  selectedIds: string[];
   selectedItem: string;
   // Copied from combo-box
   focused = false;
