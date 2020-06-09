@@ -24,7 +24,9 @@ export const customItemData =
     "totalLabourHrs":"1,000.000",
     "totQuantity":"7.00",
     "totPrice":"700.00",
-    "totLabour":"1,400.000" 
+    "totLabour":"1,400.000",
+    "footerMaterial": "£500.00",
+    "footerLabour": "1,000.000" 
   },
   "test2": {
     "system":"Circuit Protection",
@@ -50,7 +52,9 @@ export const customItemData =
     "totalLabourHrs":"12.000",
     "totQuantity":"1.20",
     "totPrice":"6.00",
-    "totLabour":"12.000"  
+    "totLabour":"12.000",
+    "footerMaterial": "£506.00",
+    "footerLabour": "1,012.000"  
   },
   "test3": {
     "system":"Circuit Protection",
@@ -76,7 +80,9 @@ export const customItemData =
     "totalLabourHrs":"400.000",
     "totQuantity":"7.00",
     "totPrice":"700.00" ,
-    "totLabour":"1,400.000"  
+    "totLabour":"1,400.000",
+    "footerMaterial": "£706.00",
+    "footerLabour": "1,412.000"  
   },
   "test4": {
     "system":"Circuit Protection",
@@ -102,7 +108,9 @@ export const customItemData =
     "totalLabourHrs":"120.000",
     "totQuantity":"2.00",
     "totPrice":"100.00",
-    "totLabour":"120.000"   
+    "totLabour":"120.000",
+    "footerMaterial": "£806.00",
+    "footerLabour": "1,532.000"   
   },
   "test5": {
     "system":"Circuit Protection",
@@ -128,7 +136,9 @@ export const customItemData =
     "totalLabourHrs":"200.000",
     "totQuantity":"1.00",
     "totPrice":"100.00",
-    "totLabour":"200.000" 
+    "totLabour":"200.000",
+    "footerMaterial": "£906.00",
+    "footerLabour": "1,732.000" 
   },
   "combinedSearch": {
     "system":"Circuit Protection",
