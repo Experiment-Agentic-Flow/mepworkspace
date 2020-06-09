@@ -416,5 +416,13 @@ export class TicksheetPage {
     expect(itemContent.get(9).getText()).toContain(dataArray.totalLabourHrs);
   }
 
+  async isSizeColumnDisplayed(): Promise<boolean> {
+    return await this.sizeSelectCell.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  }
+
 }
 

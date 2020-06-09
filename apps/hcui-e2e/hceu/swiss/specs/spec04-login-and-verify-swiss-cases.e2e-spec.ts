@@ -71,10 +71,14 @@ describe('Verify Swiss Login', () => {
     expect(await createNewItemPopUpPage.isSizeTwoComboDisplayed()).toBe(false);
     expect(await createNewItemPopUpPage.isSizeThreeComboDisplayed()).toBe(false);
     await createNewItemPopUpPage.clickCancelCreateNewItemButton();
+  });
+
+  it('Test05 Ensure Size Column is not displayed when adding items to takeoff', async () => {
+    expect(await tickSheetPage.isSizeColumnDisplayed()).toBe(false);
     await tickSheetPage.clickNextSummaryButton();
   });
 
-  it('Test05 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
+  it('Test06 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickDirectLaborStartButton();
     expect(await closeoutDirectLabourPage.isCostColumnTitleDisplayed()).toBe(true);
@@ -87,7 +91,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(1);
   }); 
 
-  it('Test06 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
+  it('Test07 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
     await closeoutDirectLabourPage.clickRateTableDropdown();
     await closeoutDirectLabourPage.clickCalculatedCrewRateDropdown();
     expect(await closeoutDirectLabourPage.isDescriptionColumnTitleDisplayed()).toBe(true);
@@ -104,7 +108,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
   }); 
 
-  it('Test07 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
+  it('Test08 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
     await closeoutPage.clickLaborTab();
     await closeoutPage.clickIndirectLaborStartButton();
     expect(await closeoutIndirectLabourPage.isHoursColumnTitleDisplayed()).toBe(true);
