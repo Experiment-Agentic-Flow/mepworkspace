@@ -195,7 +195,7 @@ export class ViewPopupComponent {
       const ln = this.name.value.toLocaleLowerCase();
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
-      const found = this.operation !== ViewInfoKeys.SaveAs? 
+      const found = (this.operation !== ViewInfoKeys.SaveAs && this.operation !== MoreKeys.Duplicate)? 
         uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln && uv.id !== this.view.id):
         uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
 
