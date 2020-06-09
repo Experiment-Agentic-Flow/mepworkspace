@@ -101,22 +101,13 @@ export class FieldListDropdownComponent {
     return '#363545';
   }
 
-  constructor(private changeDetectionRef: ChangeDetectorRef) {
+  constructor() {
   }
 
   ngOnInit() { }
-
-  // Its first call is before ngOnInit's
-  ngOnChanges(changes: SimpleChanges) { }
-
-  ngAfterContentChecked() { }
-
   onSelectedFieldItem(item: FieldInfo) {
     this.selectedItem = item.displayName;
     this.onItem.next(item);
-  }
-
-  onClick() {
   }
 
   onKeyUp(event: KeyboardEvent) {
