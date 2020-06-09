@@ -1,11 +1,12 @@
 import { Component, Input, EventEmitter, Output, ViewChild } from '@angular/core';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-indirectlabor',
