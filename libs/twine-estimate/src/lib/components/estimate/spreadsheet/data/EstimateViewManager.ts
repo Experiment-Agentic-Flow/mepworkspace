@@ -28,6 +28,7 @@ export class EstimateViewManager implements ViewRecManager {
     public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     public recordTypeIdGetter: (dataItem: object) => string;
     public recordDeleteCheckerAllowed: (dataItem: object) => boolean;
+    public orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
     public totalingFieldNames: string[];
     public descriptionOrNameFieldName: string; 
@@ -132,10 +133,10 @@ export class EstimateViewManager implements ViewRecManager {
     }
 
     rowWasDeleted (viewRec: ViewRec, changeMethod: string): boolean {
-            let estimate = this.viewRecParent as Estimate;
-            estimate.estimateItems.removeById(viewRec.id);
-            if (this.deleteFromEstimate)
-                this.deleteFromEstimate.deleteItem(this.viewRecTypeId, viewRec as EstimatingEntity, changeMethod);
+        let estimate = this.viewRecParent as Estimate;
+        estimate.estimateItems.removeById(viewRec.id);
+        if (this.deleteFromEstimate)
+            this.deleteFromEstimate.deleteItem(this.viewRecTypeId, viewRec as EstimatingEntity, changeMethod);
         return true;
     }
         

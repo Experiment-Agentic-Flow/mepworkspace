@@ -380,15 +380,15 @@
       "descriptionPlaceholder": "Entrer une description",
       "descriptionRequired": "La description est une valeur requise",
       "quantityMessage": "La quantité est une valeur requise",
-      "rentalLengthMessage": "La durée de location doit être un nombre compris entre 0 et 1,000,000,000",
-      "rentalLengthRequiredhMessage": "La durée de location est une valeur requise",
-      "rentalRateMessage": "La durée de location doit être un nombre compris entre 0.00 et 1,000,000,000.00",
-      "rentalRateRequiredhMessage": "La durée de location est une valeur requise",
+      "rentalLengthMessage": "La durée doit être un nombre compris entre 0 et 1,000,000,000",
+      "rentalLengthRequiredhMessage": "La durée est une valeur requise",
+      "rentalRateMessage": "Le tarif doit être un nombre compris entre 0.00 et 1,000,000,000.00",
+      "rentalRateRequiredhMessage": "Le tarif est une valeur requise",
       "overheadMessage": "Les frais généraux doivent être un nombre compris entre 0 et 100",
       "deleteEquipment": "Supprimer l'équipement",
       "rateType": "Type de tarif",
-      "rentalLength": "Durée de location",
-      "rentalRate": "Tarif de location",
+      "rentalLength": "Durée",
+      "rentalRate": "Tarif",
       "equipmentInitialCost": "Coût initial de l'équipement",
       "totalEquipmentCost": "Coût total de l'équipement",
       "rateTypeList": {
@@ -646,6 +646,9 @@
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
         "search": "Chercher"
+      },
+      "searchResults": {
+        "noResultsText": "[Pas de résultats]"
       }
     }
   }

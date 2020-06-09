@@ -30,9 +30,9 @@ describe('Add count based luckins Items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, countBasedItemData.countBasedSearch1);
   });
   it('Test02 Verify price displayed for count based item in takeoff and summary', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£46.91','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff(countBasedItemData.countBasedSearch1.footerMaterial,countBasedItemData.countBasedSearch1.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£46.91','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary(countBasedItemData.countBasedSearch1.footerMaterial,countBasedItemData.countBasedSearch1.footerLabour+" hrs");
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test03 Verify ability to add another count based items to takeoff', async () => {
@@ -40,9 +40,9 @@ describe('Add count based luckins Items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, countBasedItemData.countBasedSearch2);
   });
   it('Test04 Verify price displayed in takeoff and summary after adding another count based item to takeoff', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£467.11','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff(countBasedItemData.countBasedSearch2.footerMaterial,countBasedItemData.countBasedSearch2.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£467.11','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary(countBasedItemData.countBasedSearch2.footerMaterial,countBasedItemData.countBasedSearch2.footerLabour+" hrs");
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test05 Verify ability to add same count based luckins items again to takeoff', async () => {
@@ -50,24 +50,24 @@ describe('Add count based luckins Items to takeoff', () => {
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, countBasedItemData.countBasedSearch3);
   });
   it('Test06 Verify price displayed in takeoff and summary after adding existing item to takeoff', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£701.66','0.000');
+    await takeoffPage.validateTotalPriceLabourInTakeoff(countBasedItemData.countBasedSearch3.footerMaterial,countBasedItemData.countBasedSearch3.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£701.66','0.000');
+    await summaryPage.validateTotalPriceLabourInSummary(countBasedItemData.countBasedSearch3.footerMaterial,countBasedItemData.countBasedSearch3.footerLabour+" hrs");
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test07 Verify ability to add different count based luckins items to to different picklist item', async () => {
-    await addItemsToPicklist([countBasedItemData.countBasedSearch4.picklistitem], [countBasedItemData.countBasedSearch4.itemName], [countBasedItemData.countBasedSearch4.size], [countBasedItemData.countBasedSearch4.quantity]);
+    await addItemsToPicklist([countBasedItemData.countBasedSearch4.picklistitem], [countBasedItemData.countBasedSearch4.searchKey], [countBasedItemData.countBasedSearch4.size], [countBasedItemData.countBasedSearch4.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, countBasedItemData.countBasedSearch4);
   });
   it('Test08 Verify price displayed in takeoff and summary after adding different count based item to takeoff ', async () => {
-    await takeoffPage.validateTotalPriceLabourInTakeoff('£724.96','0.600');
+    await takeoffPage.validateTotalPriceLabourInTakeoff(countBasedItemData.countBasedSearch4.footerMaterial,countBasedItemData.countBasedSearch4.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
-    await summaryPage.validateTotalPriceLabourInSummary('£724.96','0.600');
+    await summaryPage.validateTotalPriceLabourInSummary(countBasedItemData.countBasedSearch4.footerMaterial,countBasedItemData.countBasedSearch4.footerLabour+" hrs");
   });
   it('Test09 Verify grid in summary screen',async()=>{
-    await summaryPage.validateSummaryGrid(0,countBasedItemData.countBasedSearch1);
-    await summaryPage.validateSummaryGrid(1,countBasedItemData.countBasedSearch2);
-    await summaryPage.validateSummaryGrid(2,countBasedItemData.countBasedSearch4);
+    await summaryPage.validateSummaryGrid(0,countBasedItemData.countBasedSearch2);
+    await summaryPage.validateSummaryGrid(1,countBasedItemData.countBasedSearch4);
+    await summaryPage.validateSummaryGrid(2,countBasedItemData.countBasedSearch1);
   });
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
