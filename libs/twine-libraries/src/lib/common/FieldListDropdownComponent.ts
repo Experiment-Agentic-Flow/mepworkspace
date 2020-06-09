@@ -11,7 +11,6 @@ import {
   ElementRef
 } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
-import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
 import { DisplayCategory } from '../../../../twine-estimate/src/lib/components/estimate/spreadsheet/util/displaycategory';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-list/field-list.model';
 
@@ -25,8 +24,11 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
 })
 export class FieldListDropdownComponent {
 
+  @Input('disabledMembers') set setDisabledMembers(value: string[]) {
+    this.disabledMembers = value;
+  }
+
   @Input() displayCategories: DisplayCategory[];
-  @Input() disabledMembers: string[];
   // Need true for valid itemTemplate
   @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
 
@@ -71,6 +73,7 @@ export class FieldListDropdownComponent {
   // Copied from combo-box
   focused = false;
   hoverErrorIcon = false;
+  disabledMembers: string[];
 
   public get hasError() {
     return this.dropDownErrorCode;
