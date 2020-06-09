@@ -88,6 +88,7 @@ export class AddEstimateTakeOffItem extends ItemDto {
   descriptionLogic: TextInputLogic = new TextInputLogic();
   isRowSelected: boolean = false;
   costCenterId: string = '';
+
   static fromItemDto(item: ItemDto, costCenterId: string = ''): AddEstimateTakeOffItem {
     let estimateTakeOffItem = new AddEstimateTakeOffItem({
       ...item,
@@ -100,21 +101,21 @@ export class AddEstimateTakeOffItem extends ItemDto {
     let costLibraryItemId = this.id;
     let estimateItem = new EstimateItem(estimateId, Guid.createAsString());
     
-      estimateItem.fromDto(this);
-      
-      EstimateItem.initializeCalculationValues(estimateItem);
+    estimateItem.fromDto(this);
+    
+    EstimateItem.initializeCalculationValues(estimateItem);
 
     // The cost fields column from the db are not fully populated and calculated.  Do that now  
-      estimateItem.totalUnitCost = 0;
-      estimateItem.total = 0;
-      if (estimateItem.costs) {
-        Object.keys(estimateItem.costs).forEach(costTypeCode => {
-            let cost = estimateItem.costs[costTypeCode];
-            CostItem.initializeCalculationValues(cost, estimateItem.takeoffQuantityAdjusted);
-            estimateItem.totalUnitCost += cost.unitCostAdjusted;
-            estimateItem.total += cost.totalAdjusted;          
-        });
-      }
+    estimateItem.totalUnitCost = 0;
+    estimateItem.total = 0;
+    if (estimateItem.costs) {
+      Object.keys(estimateItem.costs).forEach(costTypeCode => {
+          let cost = estimateItem.costs[costTypeCode];
+          CostItem.initializeCalculationValues(cost, estimateItem.takeoffQuantityAdjusted);
+          estimateItem.totalUnitCost += cost.unitCostAdjusted;
+          estimateItem.total += cost.totalAdjusted;          
+      });
+    }
 
     // estimateItem.fromDto cleared out the estimate, so fix
     estimateItem.estimateId = estimateId;

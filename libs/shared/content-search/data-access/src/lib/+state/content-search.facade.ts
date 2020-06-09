@@ -9,11 +9,9 @@ export class ContentSearchFacade {
   searchTerm$ = this.store.select(contentSearchQuery.getSearchTerm);
   searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
 
-  constructor(private store: Store<ContentSearchPartialState>) {
-  }
+  constructor(private store: Store<ContentSearchPartialState>) { }
 
   updateSearchTerm(searchTerm: string) {
     this.store.dispatch(ContentSearchActions.updateSearchTerm(searchTerm));
   }
 }
-
