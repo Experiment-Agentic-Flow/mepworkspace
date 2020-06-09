@@ -22,13 +22,13 @@
     "expandNav": "Het deelvenster Navigatie uitvouwen"
   },
   "licenseError": {
-    "notAcceptable": "nl - Access Denied! You don't have permission to access Twine application.",
-    "gatewayTimeout": "nl - Timeout!",
-    "badGateway": "nl - Bad Gateway!",
-    "internalServerError": "nl - Internal Server Error",
-    "serviceUnavailable": "nl - Service Unavailable",
-    "Unauthorized": "nl - Something Went Wrong! Try Again",
-    "default": "nl - Something Went Wrong!"
+    "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
+    "gatewayTimeout": "nl - License - Timeout!",
+    "badGateway": "nl - License - Bad Gateway!",
+    "internalServerError": "nl - License - Internal Server Error",
+    "serviceUnavailable": "nl - License - Service Unavailable",
+    "Unauthorized": "nl - License - Something Went Wrong! Try Again",
+    "default": "nl - License - Something Went Wrong!"
   },
   "addCostCenters": "Nieuwe kostenplaats/locatie toevoegen",
   "wbs": {
