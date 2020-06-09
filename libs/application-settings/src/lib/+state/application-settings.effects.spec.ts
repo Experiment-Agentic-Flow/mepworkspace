@@ -254,20 +254,9 @@ describe('ApplicationSettings Effects', () => {
   });
 
   describe('saveUserAppSettings$', () => {
-    const estimateTakeoffItemsPickWindow: any = {
-      selectedCostCenterId: '1',
-      selectedCostLibraryId: '21',
-      selectedWbsTypeId: '7'
-    };
-
-    const userDataModelValue: any = {
-      estimateTakeoffItemsPickWindow: estimateTakeoffItemsPickWindow,
-      settings: {}
-    };
-
     const userAppData: UserData = {
       id: '11',
-      value: userDataModelValue
+      value: "mock user data"
     };
 
     it('should return a SaveUserAppSettings action with a SaveUserAppSettings payload', () => {
