@@ -28,13 +28,15 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         
             _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
                 this.reloadColumnsFromGrid();
-                this._viewState.getViewInfo().gridColumnsWereReordered(this.columns);
+                //this._viewState.getViewInfo().gridColumnsWereReordered(this.columns);
+                this._viewState.viewStateColumns.reorderColumns(this.columns);
             })
         
             _flexGrid.resizedColumn.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
                     this.reloadColumnsFromGrid();
-                    this._viewState.getViewInfo().gridColumnsWereResized([this._flexGrid.columns[e.col]]);
+                    //this._viewState.getViewInfo().gridColumnsWereResized([this._flexGrid.columns[e.col]]);
+                    this._viewState.viewStateColumns.resizeColumns([this.columns[e.col]]);
                   });
                   
             _flexGrid.selectionChanging.addHandler(
@@ -233,7 +235,6 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         this._columns = columns;
         this._wijmoColumns = this.getFlexGridColumns(columns);
         //this.invalidate(false);
-        console.log("updateColumns", columns.length, this._wijmoColumns.length)
     }
 
     updateRows(rows: Array<WijmoRow>) {

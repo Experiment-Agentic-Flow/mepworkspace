@@ -26,8 +26,17 @@ describe('ViewInfoLoader', () => {
         expect(subject).toBeDefined();
 
         let data = new UserAppDataViewModel();
-        data.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+        // No value
+        subject.dataLoaded(data);
+        expect(data.value.settings[subject.settingsSection]).toBeDefined();
 
+        data.value.settings = undefined;
+        // No settings
+        subject.dataLoaded(data);
+        expect(data.value.settings[subject.settingsSection]).toBeDefined();
+
+        data.value.settings[subject.settingsSection] = undefined;
+        // No Views
         subject.dataLoaded(data);
         expect(data.value.settings[subject.settingsSection]).toBeDefined();
 
