@@ -33,6 +33,13 @@ export class SummaryPage {
     getAllTotalPrice(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalPrice"]')) };
     getAllTotalLabourHrs(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalLabor"]')) };
 
+    getAllColumnHeaders(): ElementArrayFinder { return browser.element.all(by.css('.dx-datagrid-headers [role="columnheader"]')) };
+
+    async hasPageLoaded() {
+        const ec = browser.ExpectedConditions;
+        await <any>browser.wait(ec.presenceOf(this.nextCloseoutButton), 12000);
+      }
+    
     async getSummaryMaterial(): Promise<string> {
         return await this.summaryMaterialValue.getText();
     }
@@ -170,6 +177,14 @@ export class SummaryPage {
     async validateTotalPriceLabourInSummary(totalPrice,totalLabour){
         expect(await this.getSummaryMaterial()).toContain(totalPrice);
         expect(await this.getSummaryLabourHrs()).toContain(totalLabour);
+    }
+
+    async getAllColumnHeadersInSummaryGrid() {
+        const noOfColumnsInSummary = await this.getAllColumnHeaders().count();
+        for (let listIndex = 0; listIndex <= noOfColumnsInSummary - 1; listIndex++) {
+            console.log("Index: "+listIndex);
+            console.log("ColumnHeader: "+ this.getAllColumnHeaders().get(listIndex).getText());
+        }
     }
 
 }

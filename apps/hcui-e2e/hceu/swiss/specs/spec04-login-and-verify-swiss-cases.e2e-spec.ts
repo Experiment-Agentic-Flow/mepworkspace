@@ -15,6 +15,7 @@ import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/close
 import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
+import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
@@ -36,6 +37,7 @@ describe('Verify Swiss Login', () => {
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
   const tickSheetPage = new TicksheetPage();
   const takeoffPage = new TakeoffPage();
+  const summaryPage = new SummaryPage();
   const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchPage = new SearchPage();
@@ -62,7 +64,7 @@ describe('Verify Swiss Login', () => {
     await systemsPage.clickCancelSystemButton();
   });
 
-  it('Test04 Ensure Size One,Size Two,Size Three drop down is not displayed in Create New Item Pop up', async () => {
+  it('Test04 Ensure Size One,Size Two,Size Three drop down are not displayed in Create New Item Pop up', async () => {
     await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
     await openSearchWindow();
     await searchPage.hasPageLoaded();
@@ -72,6 +74,11 @@ describe('Verify Swiss Login', () => {
     expect(await createNewItemPopUpPage.isSizeThreeComboDisplayed()).toBe(false);
     await createNewItemPopUpPage.clickCancelCreateNewItemButton();
     await tickSheetPage.clickNextSummaryButton();
+  });
+
+  it('Test05 Ensure Item Type and Size columns are not displayed in Summary page', async () => {
+    await summaryPage.hasPageLoaded();
+    await summaryPage.getAllColumnHeadersInSummaryGrid();
   });
 
   it('Test05 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
