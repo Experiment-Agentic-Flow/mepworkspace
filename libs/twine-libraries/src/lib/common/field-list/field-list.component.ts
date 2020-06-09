@@ -30,7 +30,6 @@ export class FieldListComponent implements OnInit, OnChanges {
   @Input() headerMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   @Input() searchText: string = '';
   @Input() searchTextMinLength: number = 3;
-  @Input() isDropdown : boolean;
   @Output() selectedIds = new EventEmitter();
   @Output() selectedItem = new EventEmitter();
   @ViewChild('fieldContainer', { static: false }) fieldContainer: ElementRef;
@@ -148,7 +147,6 @@ export class FieldListComponent implements OnInit, OnChanges {
 
       this.categories = Object.keys(this.categorisedData);
     }
-      console.log(this.categorisedData);
   }
 
   private getFieldInfoFromDisplayCategories(displayCategories: DisplayCategory[], disabledMembers: string[]): FieldInfo[] {
