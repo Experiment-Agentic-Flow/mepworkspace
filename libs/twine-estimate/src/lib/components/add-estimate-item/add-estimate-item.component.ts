@@ -10,7 +10,7 @@ import { ItemDto } from '@hcworkspace/twine-persist';
 import { Guid } from 'guid-typescript';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
+import { UserAppDataViewModel } from '../../models/user-app-data-model';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -40,7 +40,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   wbsTypeChoicesForAttributes: WbsTypeChoice[] = [];
   wbsTypes: WbsTypeEntities;
   addEstimateItemUserAppData: AddEstimateItemUserAppData = new AddEstimateItemUserAppData();
-  userAppData: UserAppDataViewModel;
+  userAppData: UserAppDataViewModel = new UserAppDataViewModel();
   selectedCostLibraryItems: AddEstimateTakeOffItem[] = [];
   flatWbses: AddEstimateWbsItem[] = [];
   wbses: AddEstimateWbsItem[] = [];
@@ -71,24 +71,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$,
       this.applicationSettingsFacade.userAppData$
-    ]).pipe(take(1)).subscribe(([costLibraries, wbsTypes, userAppData]) => {
+    ]).pipe(take(1)).subscribe(([costLibraries, wbsTypes, userAppDataDto]) => {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
       this.allWbsTypes = wbsTypes;
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
-      this.userAppData = userAppData;
-      if (userAppData && userAppData.value && userAppData.value.estimateTakeoffItemsPickWindow) {
-        this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(userAppData.value.estimateTakeoffItemsPickWindow);
+      this.userAppData.loadFromDto(userAppDataDto);
+      if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
+        this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(this.userAppData.value.estimateTakeoffItemsPickWindow);
       }
 
       this.applyUserAppData();
 
       this.wbsTypeChoicesForAttributes = [];
-      this.allTopWbsTypes.forEach( wbsType => {
+      this.allTopWbsTypes.forEach(wbsType => {
         let bottomWbsType = this.findBottomWbsType(wbsType);
         this.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, bottomWbsType, false));
       });
       // Fix for build server error: An error was thrown in afterAll
-      this.wbsTypeChoicesForAttributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+      this.wbsTypeChoicesForAttributes.sort((a, b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
 
     });
 
@@ -291,7 +291,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
 
     this.userAppData.value.estimateTakeoffItemsPickWindow = this.addEstimateItemUserAppData;
-    this.applicationSettingsFacade.saveUserAppSettings(this.userAppData);
+    this.applicationSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
   }
 
   formWbses(wbses: AddEstimateWbsItem[]): AddEstimateWbsItem[] {
@@ -383,7 +383,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     while (parent) {
       child = parent;
-      parent = this.allWbsTypes.find( wt => wt.parentWorkBreakDownTypeId == parent.id);
+      parent = this.allWbsTypes.find(wt => wt.parentWorkBreakDownTypeId == parent.id);
     }
 
     return child;
@@ -661,7 +661,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
 export class WbsTypeChoice {
 
-  constructor (wbsType: WbsTypeEntity | WbsTypeDto, bottomWbsType: WbsTypeEntity | WbsTypeDto, selected: boolean) {
+  constructor(wbsType: WbsTypeEntity | WbsTypeDto, bottomWbsType: WbsTypeEntity | WbsTypeDto, selected: boolean) {
     this.wbsType = wbsType;
     this.bottomWbsType = bottomWbsType;
     this.selected = selected;
