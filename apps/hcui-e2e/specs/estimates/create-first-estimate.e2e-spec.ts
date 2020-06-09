@@ -246,6 +246,7 @@ describe('Create First Estimate', () => {
       await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMinRange);
     });
 
+    // completion of this test is pending clarification of expected result
     xit('Today', async () => {});
 
     it('Tomorrow', async () => {
