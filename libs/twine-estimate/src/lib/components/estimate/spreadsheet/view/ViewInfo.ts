@@ -721,6 +721,7 @@ export class ViewInfo {
         return this.moveCollectionItem(this.conditions, indexFrom, indexTo);
     }
 
+    /* Uncomment if needed
     public static fromJsonString(json: string): ViewInfo {
         let parsed = JSON.parse(json);
 
@@ -799,11 +800,11 @@ export class ViewInfo {
 
         viewInfo.id = view.id;
         return viewInfo;
-    } 
+    }*/
 
     // this is from user interation with the grid control, so the changes were made and
     // we just need to apply those changes to the ViewInfo
-    gridColumnsWereResized(gridColumns: Column[]): void {
+    /*gridColumnsWereResized(gridColumns: Column[]): void {
         let changed = false;
         for (let ix = 0; ix < gridColumns.length; ++ix) {
             let newWidth = gridColumns[ix].width;
@@ -840,7 +841,7 @@ export class ViewInfo {
         if (changed) {
             this.changedByUser = true;
         }
-    }
+    }*/
 
     static create(type: ViewInfoType, name: string, id: string): ViewInfo {
         let vi = new ViewInfo();
