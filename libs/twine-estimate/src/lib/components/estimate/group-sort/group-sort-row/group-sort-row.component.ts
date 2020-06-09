@@ -33,6 +33,7 @@ export class GroupSortRowComponent implements OnInit {
   @Input('allViewSortInfo') set setAllViewSortInfo(value: EditingViewSortInfo[]) {
     if (value) {
       this.allSortRow = value;
+      //get the already selected Items to disable
       this.disabledMembers = value.filter(x => !x.isNewSortRow).map(entry => entry.viewSortInfo.fieldName);
     }
   }
@@ -87,10 +88,6 @@ export class GroupSortRowComponent implements OnInit {
       return [];
     }
   }
-
-  // get disabledMembers(): string[] {
-  //   return this.allSortRow.map(x=>x.name);
-  // }
 
   onKeypressExpandOrCollapse(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {

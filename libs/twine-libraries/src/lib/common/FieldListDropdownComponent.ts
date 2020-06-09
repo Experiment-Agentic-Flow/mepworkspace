@@ -136,7 +136,6 @@ export class FieldListDropdownComponent {
   }
 
   onFocusOut() {
-    //this.validateSelectedValue();
     if (this.selectedItem != undefined) {
       this.dropDownErrorCode = undefined;
       this.dropDownErrorArgs = undefined;
@@ -162,7 +161,7 @@ export class FieldListDropdownComponent {
   }
 
   onSelectedFieldIds(selectedIds: string) {
-    //this.selectedIds = selectedIds || [];
+    //will get the selected option string
     this.selectedItem = selectedIds;
   }
 }
