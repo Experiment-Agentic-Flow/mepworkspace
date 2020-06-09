@@ -35,7 +35,7 @@ export class CreateNewWBSUtil {
     });
   };
 
-  public async createRequiredNoOfWBSesAndEnableTableSharing(noOfWBSes: number, levelsToBeApplied: number, setsToBeDefined: number = 0, noOfChildsToBeAddedUnderAParent: number = 0) {
+  public async createRequiredNoOfWBSesAndEnableTableSharing(noOfWBSes: number, levelsToBeApplied: number, setsToBeDefined: number = 1, noOfChildsToBeAddedUnderAParent: number = 1) {
     for (let i = 0; i < noOfWBSes; i++) {
       await this.createNewWBS(levelsToBeApplied);
       await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(setsToBeDefined, levelsToBeApplied, noOfChildsToBeAddedUnderAParent);
