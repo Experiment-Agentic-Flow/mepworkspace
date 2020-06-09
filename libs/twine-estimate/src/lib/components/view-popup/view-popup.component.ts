@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Key } from '@grapecity/wijmo';
+import { Guid } from 'guid-typescript';
 import { TextInputLogic, TextInputValidator, MoreKeys, DropdownItem } from '@hcworkspace/twine-libraries';
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
 
@@ -8,7 +9,6 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewOperationData } from "../esti
   selector: 'view-popup',
   templateUrl: './view-popup.component.html',
   styleUrls: [
-    './view-popup.component.css',
     '../../../../../twine-libraries/src/lib/common/modals/bs-modal.css'
   ]
 })
@@ -36,7 +36,7 @@ export class ViewPopupComponent {
 
   types: DropdownItem[] = [];
   yesReplace = false;
-  private replacingId: string;
+  replacingId: string;
 
   constructor(public translation: TranslocoService) {
     this.name.validatorKey = () => this.validateNameKey();
@@ -58,6 +58,7 @@ export class ViewPopupComponent {
     this.view = view;
     this.views = views;
     this.name.errorCode = '';
+    this.name.errorArgs = undefined;
 
     this.inputLabel = operation === MoreKeys.Delete? "" : this.myTl('viewName');
     this.cancelText = this.translation.translate('cancel');
@@ -75,19 +76,22 @@ export class ViewPopupComponent {
         if (operation === ViewInfoKeys.SaveAs) {
           this.yesReplace = false;
           this.replacingId = undefined;
+          // Check ahead
+          this.validateNameBlur();
         }
         break;
       case MoreKeys.Duplicate:
         this.title = this.myTl('titleDuplicate');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(`${view.name} (${this.myTl('duplicate')})`);
+        this.validateNameBlur();
         break;
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');
         this.placeholder = '';
         this.name.setInitialValue('');
         
-        this.delete = this.translation.translate('delete').toLowerCase();
+        this.delete = this.translation.translate('delete').toLocaleLowerCase();
         this.para1 = this.translation.translate('estimates.viewPopup.deleteP1', {name: view.name});
         this.para2 = this.translation.translate('estimates.viewPopup.deleteP2', {text: this.delete});
         break;
@@ -110,8 +114,8 @@ export class ViewPopupComponent {
     if (this.operation !== ViewInfoKeys.SaveAs) {
       return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoKeys.Rename && this.name.hasValue && this.name.value === this.view.name);
     }
-    if (this.replacing && this.yesReplace) return false;
-    return this.name.hasError || !this.name.hasValue
+    if (this.replacingId && this.yesReplace) return false;
+    return this.name.errorArgs || this.name.hasError || !this.name.hasValue
   }
 
   onOk() {
@@ -128,7 +132,7 @@ export class ViewPopupComponent {
         break;
       case MoreKeys.Duplicate:
         // TODO: For other types
-        vpd.clone = ViewInfo.clone(this.view, {name: this.name.value, type: ViewInfoType.User});
+        vpd.clone = ViewPopupComponent.cloneViewAndCopyValues(this.view, {name: this.name.value, type: ViewInfoType.User});
         // Add it to the list
         this.views.push(vpd.clone);
         break;
@@ -144,13 +148,13 @@ export class ViewPopupComponent {
 
         if (!this.yesReplace) {
           // Clone and add
-          vpd.clone = ViewInfo.clone(this.view, {name: this.name.value, type: ViewInfoType.User});
+          vpd.clone = ViewPopupComponent.cloneViewAndCopyValues(this.view, {name: this.name.value, type: ViewInfoType.User});
           this.views.push(vpd.clone);
         } else {
           // Find and copy
-          let found = this.views.mustFind(uv => uv.id === this.replacingId);
-          let index = this.views.indexOf(found);
-          this.views[index] = vpd.clone = ViewInfo.copy(this.view, found);
+          let index = ViewInfo.findIndex(this.views, uv => uv.id === this.replacingId);
+          this.views[index] = vpd.clone = ViewPopupComponent.copyView(this.view, this.views[index]);
+          this.views[index].name = vpd.clone.name = this.name.value;
         }
 
         // Clear since it's cloned/copied
@@ -191,12 +195,14 @@ export class ViewPopupComponent {
       const ln = this.name.value.toLocaleLowerCase();
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
-      const found = uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
+      const found = this.operation !== ViewInfoKeys.SaveAs? 
+        uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln && uv.id !== this.view.id):
+        uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
 
       if (found) {
         if (this.operation !== ViewInfoKeys.SaveAs) {
           this.name.errorCode = 'viewAlreadyExists';
-        } else {
+        } else if (!this.replacingId) {
           this.name.errorCode = 'viewReplacePrompt';
           this.name.errorArgs = { name: this.name.value };
           this.replacingId = found.id;
@@ -219,7 +225,40 @@ export class ViewPopupComponent {
     if (event.keyCode == Key.Escape) this.onCancel();
   }
 
-  get replacing() {
-    return this.name.errorCode === "viewReplacePrompt";
+  toggleReplace() {
+    if (this.yesReplace) {
+      // Turn off red alert
+      this.name.errorCode = '';
+    } else {
+      this.name.errorCode = 'viewReplacePrompt';
+    }
+  }
+
+  static copyView(source: ViewInfo, target: ViewInfo): ViewInfo {
+    // Back up
+    const oldName = target.name;
+    const oldId = target.id;
+    const oldType = target.type;
+
+    target = ViewInfo.deepClone(source);
+
+    // Restore
+    target.name = oldName;
+    target.id = oldId;
+    target.type = oldType;
+
+    return target;
+  }
+
+  static cloneViewAndCopyValues(view: ViewInfo, values: object): ViewInfo {
+    let clone = ViewInfo.deepClone(view);
+    clone.id = Guid.create().toString();
+    // Apply values
+    Object.keys(values).forEach(key => {
+        if (clone.hasOwnProperty(key)) {
+            clone[key] = values[key];
+        }
+    });
+    return clone;
   }
 }

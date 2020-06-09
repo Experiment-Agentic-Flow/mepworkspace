@@ -21,6 +21,7 @@ export interface EstimatesState {
   error?: EstimateError; // last none error (if any)
   deletedEstimateId?: string;
   createdEstimateId?: string;
+  updated?: MEPEstimateDto;
 }
 
 export interface EstimatesPartialState {
@@ -38,7 +39,8 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
+        updated: null
       };
       break;
     }
@@ -90,7 +92,8 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
 
       state = {
         ...state,
-        list: [...estimates]
+        list: [...estimates],
+        updated: action.payload
       };
       break;
     }

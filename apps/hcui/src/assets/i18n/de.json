@@ -111,7 +111,7 @@
       "cleargroupingQuote": "Clear quote grouping",
       "drawing": "[Zeichnung]",
       "system": "[System]",
-      "itemType":"[Artikel Art]",
+      "itemType": "[Artikel Art]",
       "manufacturer": "[Hersteller]",
       "vendor": "[Verkäufer]",
       "quote": "[Zitat]",
@@ -380,17 +380,23 @@
       "descriptionPlaceholder": "Geben Sie eine Bezeichnung ein",
       "descriptionRequired": "Bezeichnung ist ein erforderlicher Wert",
       "quantityMessage": "Menge ist ein erforderlicher Wert",
-      "rentalLengthMessage": "Die Mietdauer muss zwischen 0 und 1.000.000.000 liegen",
-      "rentalLengthRequiredhMessage": "Die Mietdauer ist ein erforderlicher Wert",
-      "rentalRateMessage": "Mietpreis muss eine Zahl zwischen 0,00 und 1.000.000.000,00 sein",
-      "rentalRateRequiredhMessage": "Mietpreis ist ein erforderlicher Wert",
+      "rentalLengthMessage": "Die Dauer muss zwischen 0 und 1.000.000.000 liegen",
+      "rentalLengthRequiredhMessage": "Die Dauer ist ein erforderlicher Wert",
+      "rentalRateMessage": "Der Preis muss eine Zahl zwischen 0,00 und 1.000.000.000,00 sein",
+      "rentalRateRequiredhMessage": "Der Preis ist ein erforderlicher Wert",
       "overheadMessage": "Gemeinkosten muss eine Zahl zwischen 0 und 100 sein",
       "deleteEquipment": "Ausrüstung löschen",
       "rateType": "Tarifart",
-      "rentalLength": "Mietdauer",
-      "rentalRate": "Mietpreis",
+      "rentalLength": "Dauer",
+      "rentalRate": "Preis",
       "equipmentInitialCost": "Anfangskosten der Ausrüstung",
-      "totalEquipmentCost": "Gesamtkosten der Ausrüstung"
+      "totalEquipmentCost": "Gesamtkosten der Ausrüstung",
+      "rateTypeList": {
+        "hours": "Stunden",
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate"
+      }
     },
     "finalPricingTab": {
       "material": "Material",
@@ -645,5 +651,16 @@
     "perimeter": "[Umfang]",
     "area": "[Bereich]",
     "stickyNoteText": "[Geben Sie Ihre Notiz ein]"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",
+        "search": "Suchen"
+      },
+      "searchResults": {
+        "noResultsText": "[Keine Resultate]"
+      }
+    }
   }
 }

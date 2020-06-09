@@ -44,6 +44,7 @@ describe('WbsItemsFacade', () => {
       wbses: WbsDto[],
       created: Date,
       createdBy: string,
+      isDefault: boolean
     ): WbsTypeDto => ({
       id,
       code: null,
@@ -59,6 +60,7 @@ describe('WbsItemsFacade', () => {
       wbses,
       created: new Date(),
       createdBy: null,
+      isDefault
     });
   });
 

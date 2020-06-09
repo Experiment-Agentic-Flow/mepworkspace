@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { TwineCommonModule, CostLibraryWithCostCenterResolverService, UserAppDataResolverService, TwineLibrariesModule } from '@hcworkspace/twine-libraries'
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
@@ -26,7 +27,7 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { InsertColumnComponent } from './components/estimate/insert-column/insert-column.component';
 import { FieldListComponent } from './components/estimate/field-list/field-list.component';
 import { SystemWbsesResolverService } from '@hcworkspace/work-breakdown-structures';
-import { TwineFeatureGuard } from 'apps/twineui/src/app/services/twine-feature.guard';
+import { TwineFeatureGuard } from '@hcworkspace/twine-persist';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 import { SearchPipe } from './components/estimate/pipes/search.pipe';
 import { FormatGridValuePipe } from './components/estimate/spreadsheet/pipes/FormatGridValuePipe';
@@ -34,6 +35,7 @@ import { ViewManagerComponent } from './components/view-manager/view-manager.com
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
 import { GroupSortPanelComponent } from './components/estimate/group-sort/group-sort-panel/group-sort-panel.component';
 import { GroupSortRowComponent } from './components/estimate/group-sort/group-sort-row/group-sort-row.component';
+import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 
 const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
@@ -41,7 +43,7 @@ export const estimatingRoutes: Route[] = [
     { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
     { path: 'create', component: CreateEstimateComponent, canActivate: [...authGuards] },
     {
-      path: ':estimateId', component: EstimateComponent, canActivate: [...authGuards], resolve: {
+      path: ':estimateId', component: EstimateComponent, canActivate: [...authGuards], canDeactivate: [EstimateCanDeactivateGuard], resolve: {
       costLibrariesWithCostCenters: CostLibraryWithCostCenterResolverService,
       userAppData: UserAppDataResolverService,
       systemWbses: SystemWbsesResolverService
@@ -55,6 +57,7 @@ export const estimatingRoutes: Route[] = [
     RouterModule,
     FormsModule,
     MatIconModule,
+    DragDropModule,
     TwineCommonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),

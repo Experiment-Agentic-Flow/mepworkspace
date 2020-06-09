@@ -16,24 +16,24 @@
       </div>
       <div class="col-auto pl-4 pr-3" style="font-size:24px">
         <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;"
-          tabindex="0" (click)="deleteRows()" (keyup)="onKeyUpDelete($event)"></i>
+          tabindex="0" (click)="clipboardDelete()" (keyup)="onKeyUpDelete($event)"></i>
       </div>
       <div class="col-auto pr-3" style="font-size:24px" *ngIf="devConfig.showFilter">
         <i ngClass="ticons ticons-filter" (click)="filterClicked()"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <!-- TODO: Bring back twine-menu from old TWINE -->
-      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="copyRows()" (keyup)="onKeyUpCopy($event)">
+      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="clipboardCopy()" (keyup)="onKeyUpCopy($event)">
         <i ngClass="ticons ticons-content_copy"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="pasteRows()"
+      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="clipboardPaste()"
         (keyup)="onKeyUpPaste($event)">
         <!-- TODO: Enable paste by copiedItemIds -->
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="onOpenSidePanel()"
+      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="removeEmptyRow();onOpenSidePanel();"
         (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
         <div id="add-sort-button" class="row align-items-center">
           <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
@@ -52,9 +52,11 @@
     </div>
 
     <!-- Chip List -->
-    <div *ngIf="isChipRow" #chipListRow id="chipListRow" class="row bg-white">
-      <chip-lite-delete *ngFor="let chip of chipItems" [id]="chip.id + '-sortItems'" class="m-1" [label]="chip.name"
-        (delete)="onRemoveChip(chip)"></chip-lite-delete>
+    <div *ngIf="isChipRow" #chipListRow id="chipListRow" class="row bg-white"
+      cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="dropChip($event)" >
+      <chip-lite-delete *ngFor="let chip of chipItems" [id]="chip.id + '-sortItems'" class="m-1 drop-box" [label]="chip.name"
+        cdkDrag (delete)="onRemoveChip(chip)">
+      </chip-lite-delete>
     </div>
 
     <div #estimateGrid id="estimateGrid" class="row">
@@ -73,10 +75,10 @@
           [allowDragging]="false" 
         -->
 
-        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid(flex)"
+        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid()"
           [autoRowHeights]="false" [selectionMode]="selectionMode" 
           [keyActionTab]="keyActionTab" [allowSorting]="false" 
-          (keyup)="onKeyUpGrid($event)" (keydown)="onKeyDownGrid($event)" >
+          (keydown)="onKeyDownGrid($event)" >
 
           <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
             [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
@@ -185,9 +187,10 @@
         </wj-flex-grid>
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
           title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
-          [focusOutHide]="true" [isFocusedClosedButton]="false">
+          [isFocusedClosedButton]="false">
           <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoArray]="viewSortInfo"
-            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete">
+            (updatedSortGroupInfo)="updateSortGroupInfo($event)" (sortGroupInfo)="displayGroupSortChip($event)"[sortChipDelete]="sortChipDelete"
+            [removeEmptyRow]="removeEmptyField">
           </hcworkspace-group-sort-panel>
         </side-panel>
       </div>
@@ -209,10 +212,11 @@
       <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
       </hcworkspace-insert-column>
     </hcworkspace-bs-component-modal>
-    <hcworkspace-bs-component-modal #viewModal [style]="viewModalStyle">
-      <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>
-    </hcworkspace-bs-component-modal>
   </div>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmSaveOk()" (cancelClicked)="confirmSaveCancel()"></bs-confirm-modal>
+<!-- Can't be inside 2nd div or UT will have null ref -->
+<hcworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">
+  <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>
+</hcworkspace-bs-component-modal>

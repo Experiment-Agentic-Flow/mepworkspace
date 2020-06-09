@@ -38,6 +38,7 @@ import { ViewStateColumns } from './ViewStateColumns';
 import { ViewStateRows } from './ViewStateRows';
 import { TestPlace } from "../data/testplace";
 import { InsertColumnManager } from "../../insert-column/insert-column.component";
+import { EstimateService, MEPEstimateDto } from '@hcworkspace/twine-persist';
 
 // way to link a grid, viewInfo, and ViewTable
 @Injectable({ providedIn: "root" })
@@ -100,13 +101,17 @@ export class ViewState {
         this.insertColumnManager.insertedCallback = (fieldNames: string[]) => { this.onInsertColumn(fieldNames) };
     }
 
-    initialize(flex: FlexGrid, grid: FlexGridUpdatableWrapper) {
+    initialize(grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
      
         //DW: This brings back previous rows briefly
         //this.refreshGrid();
         // Clear previous rows
         this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory);
+    }
+
+    get grid(): FlexGridUpdatableWrapper {
+        return this._grid;
     }
 
     // temp
@@ -182,13 +187,20 @@ export class ViewState {
         return true;
     }
 
+    public recordDeleteAllowed(dataItem: object): boolean {
+        if (this.viewRecManager.recordDeleteCheckerAllowed)
+            return this.viewRecManager.recordDeleteCheckerAllowed(dataItem);
+
+        return true;
+    }
+/*
     public recalcOnFieldChange(dataItem: object, fieldName: string, oldValue: any, newValue: any): object {
         if (this.viewRecManager.fieldChangeRecalcer)
             return this.viewRecManager.fieldChangeRecalcer(dataItem, fieldName, oldValue, newValue);
 
         return {};
     }
-
+*/
     public getRecTypeId(dataItem: object): string {
         if (this._recordTypeIdGetter)
             return this._recordTypeIdGetter(dataItem);
@@ -251,6 +263,10 @@ export class ViewState {
         this._viewRecManager = value;
         this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
         this._viewTable.orderFieldName = this._viewRecManager.orderFieldName;      
+        this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
+        this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
+        this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
+        this._viewTable.orderOverride = this._viewRecManager.orderOverride; 
     }
 
     get viewRecManager(): ViewRecManager {
@@ -283,20 +299,16 @@ export class ViewState {
         if (this._viewRecManager)
             this._viewRecManager.viewRecTypeId = value;
     }
-    /*
-    */
 
-    public setViewInfoByNameAndType(name: string, type: ViewInfoType = ViewInfoType.TrimbleSupplied) {
+    /* May not needed
+    public setViewInfoByNameAndType(viewinfo: ViewInfo) {
         try {
-            let viewinfo = this._viewInfoLoader.getByNameAndType(name, type);
-
-            if (viewinfo)
-                this.setViewInfo(viewinfo);
+            this.setViewInfo(viewinfo);
         }
         catch (error) {
             alert("oops  setViewInfoByName: " + JSON.stringify(error));
         }
-    }
+    }*/
 
     getViewInfo(): ViewInfo {
         return this._viewInfo;
@@ -717,13 +729,68 @@ export class ViewState {
     }
 
     
-    // ========================================================
-    //
-    //  some small utils used by code that is managing cell edits
-    //
+    queryDeleteSelection(): boolean {
+        return true;
+    }
 
+    deleteSelection() {
+        if (!this._grid) {
+            return;
+        }
 
- 
+        let cells = this._grid.getSelectedCells();
+
+        if (cells != undefined) {
+            this.batchUpdating = true;
+            cells.forEach(cell => {
+                const column = this.columns[cell.colIndex];
+
+                let dataType = column.dataType;
+                let value: number | string | boolean | Date;
+
+                if (dataType == DataType.String)
+                    value = "";
+                else if (dataType == DataType.Number)
+                    value = 0;
+                else if (dataType == DataType.Boolean)
+                    value = false;
+                else if (dataType == DataType.Date)
+                    value = new Date(0);
+
+                if (value != undefined) {
+                    const row = this.viewTable.getRowByIndex(cell.rowIndex);
+                    if (row && !ViewRow.isDummyRow(row) && row.dataItem) {
+                        const viewRec = row.dataItem as ViewRec;
+                        const method = "CellEdit";//// TODO: need standard way to name change methods
+                        const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
+                        this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                    }
+                }
+            });
+            this.batchUpdating = false;
+            this.updateMepEstimate();
+        } else {
+            let rows = this._grid.getSelectedRows();
+            
+            if (rows != undefined) {
+                rows.forEach(row => {
+                    if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
+                        const viewRec = row.dataItem as ViewRec;
+                        this.deleteItemsByIds([viewRec.id])
+                        this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
+                    }
+                });
+                this.updateMepEstimate();
+            }
+        }
+    }
+
+    mepEstimateUpdater: MepEstimateUpdater = new MepEstimateUpdater();
+    private batchUpdating = false;
+
+    updateMepEstimate() {
+        this.mepEstimateUpdater.updateMepEstimate();
+    }
     
     //=====================================================================================
     //
@@ -813,6 +880,11 @@ export class ViewState {
                     // tell the view that this record change so that it can do things like retotal the table and 
                     // update the status bar.  That is , assuming the record is in this view - it might not be!
                     this.notifyFieldChanged(viewRec, this.viewRecTypeId, fieldName);
+
+                    // Single update?
+                    if (!this.batchUpdating) {
+                        this.updateMepEstimate();
+                    }
                 }
             }
         }
@@ -1080,5 +1152,18 @@ export class ViewState {
     // }    
 }
 
+// Simple helper for VS not depending on est svc and MEP est
+export class MepEstimateUpdater {
+    estimatesService: EstimateService;
+    mepEstimate: MEPEstimateDto;
 
-
+    updateMepEstimate() {
+        if (this.estimatesService && this.mepEstimate) {
+            this.mepEstimate.modifiedDate = new Date(Date.now());
+            this.estimatesService.update(this.mepEstimate).subscribe(
+                (/*data*/) => { /*console.log(`Updated estimate ${data.name}: modifiedDate=${data.modifiedDate}`)*/ }, 
+                error => console.log("Error updating estimate", error)
+            );
+        }
+    }
+}

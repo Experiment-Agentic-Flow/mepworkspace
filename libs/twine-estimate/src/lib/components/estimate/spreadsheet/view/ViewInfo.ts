@@ -10,7 +10,6 @@ import { ConditionInfo, ConditionCriteria } from '../field/ConditionInfo'
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './ViewRec'
 //import { ViewInfoDto } from "common/dto/ViewInfo"
 import { FieldValueGetter } from '../field/FieldInfo'
-import { Guid } from 'guid-typescript';
 // ViewInfo is like a WInEst Filter
 
 declare const require: any;
@@ -212,13 +211,15 @@ export class GroupOverrideDescripOrName {
     display: string; // curlykeys string
     displayUnassigned: string; // curlykeys string
     fieldNameTestUnassigned: string;
+    dataTypeMap: { [fieldName: string]: DataType };
 
-    constructor(fieldNameOfColumn: string, dataType: DataType, display: string, displayUnassigned: string, fieldNameTestUnassigned: string) {
+    constructor(fieldNameOfColumn: string, dataType: DataType, display: string, displayUnassigned: string, fieldNameTestUnassigned: string, dataTypeMap?: { [fieldName: string]: DataType }) {
         this.fieldNameOfColumn = fieldNameOfColumn;
         this.dataType = dataType;
         this.display = display;
         this.displayUnassigned = displayUnassigned;
         this.fieldNameTestUnassigned = fieldNameTestUnassigned;
+        this.dataTypeMap = dataTypeMap;
     }
 
 }
@@ -422,7 +423,7 @@ export enum ViewInfoType {
 
 export class ViewOperationData {
     constructor(public operation: string) {}
-    // Original view; its props may change for Rename. Delete doesn't use it.
+    // Original view; Rename may change its name
     view: ViewInfo;
     // New view; mainly for Duplicate and SaveAs
     clone: ViewInfo;
@@ -720,6 +721,7 @@ export class ViewInfo {
         return this.moveCollectionItem(this.conditions, indexFrom, indexTo);
     }
 
+    /* Uncomment if needed
     public static fromJsonString(json: string): ViewInfo {
         let parsed = JSON.parse(json);
 
@@ -798,11 +800,11 @@ export class ViewInfo {
 
         viewInfo.id = view.id;
         return viewInfo;
-    } 
+    }*/
 
     // this is from user interation with the grid control, so the changes were made and
     // we just need to apply those changes to the ViewInfo
-    gridColumnsWereResized(gridColumns: Column[]): void {
+    /*gridColumnsWereResized(gridColumns: Column[]): void {
         let changed = false;
         for (let ix = 0; ix < gridColumns.length; ++ix) {
             let newWidth = gridColumns[ix].width;
@@ -839,9 +841,9 @@ export class ViewInfo {
         if (changed) {
             this.changedByUser = true;
         }
-    }
+    }*/
 
-    static createViewInfo(type: ViewInfoType, name: string, id: string): ViewInfo {
+    static create(type: ViewInfoType, name: string, id: string): ViewInfo {
         let vi = new ViewInfo();
         vi.type = type;
         vi.name = name;
@@ -849,35 +851,27 @@ export class ViewInfo {
         return vi;
     }
 
-    static clone(view: ViewInfo, values: object): ViewInfo {
-        let clone = ViewInfo.cloneView(view);
-        clone.id = Guid.create().toString();
-        // Apply values
-        Object.keys(values).forEach(key => {
-            if (clone.hasOwnProperty(key)) {
-                clone[key] = values[key];
-            }
-        });
+    static deepClone(view: ViewInfo): ViewInfo {
+        // Deep copy from DTO, then shallow copy to clone
+        let clone = new ViewInfo();
+        // TODO: Check if lodash cloneDeep properly clones child objects, esp. arrays
+        // If not, use to/from DTO (must complete them first)
+        Object.assign(clone, cloneDeep(view));
         return clone;
     }
 
-    static copy(source: ViewInfo, target: ViewInfo): ViewInfo {
-        // Back up
-        const oldName = target.name;
-        const oldId = target.id;
-        const oldType = target.type;
-
-        target = ViewInfo.cloneView(source);
-
-        // Restore
-        target.name = oldName;
-        target.id = oldId;
-        target.type = oldType;
-
-        return target;
+    // TODO: Move it to array extension once we combine two into one
+    static findIndex(views: ViewInfo[], predicate: (value: ViewInfo, array: ViewInfo[]) => boolean): number {
+        for (let i = 0; i < views.length; i++) {
+            if (predicate(views[i], views)) {
+                return i;
+            }
+        }
+        return -1;
     }
+}
 
-    static cloneView(view: ViewInfo): ViewInfo {
-        return cloneDeep(view);
-    }
+export class ViewSettingsDto {
+    DefaultView = ViewInfoKeys.Takeoff;
+    UserViews: ViewInfo[] = [];
 }
