@@ -64,7 +64,7 @@ describe('ContentProviderFacade', () => {
       const subject = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       providerId = subject.addContentProvider('content-provider-name', <any>{});
 
-      let emits = [];
+      const emits = [];
       subject.contentProviders$.subscribe(result => emits.push(result));
       
       expect(emits[0][0].name).toEqual('content-provider-name');
@@ -88,7 +88,7 @@ describe('ContentProviderFacade', () => {
       });
       const subject = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
 
-      let emits = [];
+      const emits = [];
       subject.selectedContentProvider$.subscribe(result => emits.push(result));
       
       expect(emits[0].id).toEqual('provider-id-1');

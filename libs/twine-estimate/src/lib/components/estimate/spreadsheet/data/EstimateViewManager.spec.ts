@@ -33,7 +33,7 @@ describe('EstimateViewManager', () => {
         estimate = new Estimate("", "");//TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate, 10);
 
-        estimateViewManager = new EstimateViewManager(new AddItemToEstimate(undefined, undefined), new DeleteFromEstimate(undefined, undefined), new UpdateToEstimate(undefined, undefined));
+        estimateViewManager = new EstimateViewManager(new AddItemToEstimate(undefined, undefined), new DeleteFromEstimate(undefined), new UpdateToEstimate(undefined, undefined));
         estimateViewManager.viewRecParent = estimate;
     });
 
