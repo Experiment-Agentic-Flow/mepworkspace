@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo as FieldDetails } from '../../../../../../../twine-libraries/src/lib/common/field-list/field-list.model';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo as FieldDetails } from '@hcworkspace/twine-libraries';
 import { ViewState } from '../../spreadsheet/view/ViewState';
 import { Guid } from 'guid-typescript';
 import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';

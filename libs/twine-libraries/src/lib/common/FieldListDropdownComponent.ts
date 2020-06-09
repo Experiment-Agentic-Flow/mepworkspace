@@ -11,7 +11,7 @@ import {
   ElementRef
 } from '@angular/core';
 import { Key } from '@grapecity/wijmo';
-import { DisplayCategory } from '../../../../twine-estimate/src/lib/components/estimate/spreadsheet/util/displaycategory';
+import { DisplayCategory } from '@hcworkspace/twine-estimate';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-list/field-list.model';
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties

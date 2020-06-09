@@ -5,7 +5,7 @@ import { TestHelper, MockMatIconComponent } from "../../test/TestHelper"
 import { Key } from '@grapecity/wijmo';
 
 import { FieldListDropdownComponent } from "./FieldListDropdownComponent"
-import { TwineEstimateModule } from '../../../../twine-estimate/src/lib/twine-estimate.module';
+import { TwineEstimateModule } from '@hcworkspace/twine-estimate';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-list/field-list.model';
 
 describe(FieldListDropdownComponent.name, () => {
@@ -65,7 +65,7 @@ describe(FieldListDropdownComponent.name, () => {
         component.onFocusOut();
         expect(component.focused).toBeFalsy();
 
-        
+
         component.onFocusOut();
 
     })
