@@ -110,3 +110,4 @@ export * from './lib/costtypes/services/costtypes.service';
 export * from './lib/costcenters/services/costcenter.service';
 export * from './lib/costlibraries/services/mock.costlibrary.service';
 export * from './lib/costlibraries/services/costlibraryitem.service';
+export * from './lib/feature/services/twine-feature.guard';
