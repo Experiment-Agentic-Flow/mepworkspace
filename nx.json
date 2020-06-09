@@ -22,8 +22,6 @@
     },
     "takeoff": {
       "tags": [
-        "scope:shared",
-        "type:feature"
       ]
     },
     "drawings": {
@@ -33,7 +31,10 @@
       "tags": []
     },
     "devextreme-test-doubles": {
-      "tags": []
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "closeout": {
       "tags": []
@@ -85,8 +86,6 @@
     },
     "canvas": {
       "tags": [
-        "scope:shared",
-        "type:feature"
       ]
     },
     "meplicense": {
@@ -124,8 +123,6 @@
     },
     "symbol-points": {
       "tags": [
-        "scope:shared",
-        "type:feature"
       ]
     },
     "livecountcustomelements": {
@@ -214,6 +211,12 @@
         "type:feature"
       ]
     },
+    "shared-content-search-ui": {
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
+    },
     "productselector": {
       "tags": []
     },
@@ -234,12 +237,6 @@
     },
     "teklamep-shared-devextreme-imports": {
       "tags": []
-    },
-    "shared-content-search-ui": {
-      "tags": [
-        "scope:shared",
-        "type:ui"
-      ]
     }
   }
 }
