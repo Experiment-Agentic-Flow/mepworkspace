@@ -283,6 +283,7 @@ describe('Edit Estimate', () => {
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.BidDateMinRange);
     });
 
+    // completion of this test is pending clarification of expected result
     xit('Today', async () => {});
 
     it('Tomorrow', async () => {
