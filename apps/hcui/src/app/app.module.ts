@@ -81,6 +81,8 @@ import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/esti
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
+import { closeoutConfig } from './module-configs/closeoutConfig';
+import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -135,6 +137,7 @@ import * as wijmo from '@grapecity/wijmo';
     LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
+    HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     PicklistModule,
     SocketsModule.forRoot(socketsConfig),
     UiCommonModule,

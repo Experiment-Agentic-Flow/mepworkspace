@@ -1,7 +1,7 @@
 import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
   FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, 
-  SubContractorsPricingModel, BreakdownPayloadModel } from '@hcworkspace/data-models/estimate-models';
+  SubContractorsPricingModel, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
