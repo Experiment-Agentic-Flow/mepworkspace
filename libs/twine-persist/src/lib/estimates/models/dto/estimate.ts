@@ -1,4 +1,3 @@
-// TODO: Move them to persist/vm?
 // Estimate View/input
 export class MEPEstimateDto {
     static constraints = {

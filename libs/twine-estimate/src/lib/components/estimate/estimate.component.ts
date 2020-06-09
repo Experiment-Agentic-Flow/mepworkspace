@@ -123,6 +123,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
     this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
+    this.viewStatePreMep.mepEstimateUpdater.estimatesService = this.estimatesService;
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
@@ -223,7 +224,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     this.estimate = new Estimate(data[3].id, data[3].name);
     this.transition.estimate = this.estimate;
-
+    this.viewStatePreMep.mepEstimateUpdater.mepEstimate = data[3];
+    
     this.estimateItemsLoaded(data[4]);
 
     // At this time, TWINE views can be created properly since cost types are loaded
@@ -334,16 +336,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   menu: TwineContextMenu;
 
   getMenuItems(): Array<ContextMenuCommand> {
-    return this.menu.items.filter(it => {
-      /* sorting columns is currently disabled while we work on view-editing stories */
-      return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
-      /*
-      if (this.selectedEstimateView === Views.TakeOffView) {
-        return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
-      }
-      */
-      return true;
-    });
+    return this.menu.items;/*.filter(it => {
+      // sorting columns is currently disabled while we work on view-editing stories */
+      //return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
+      //if (this.selectedEstimateView === Views.TakeOffView) {
+      //  return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
+      //}
+      //return true;
+    //});
   }
 
   menuInit(sender: Menu) {
@@ -405,7 +405,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   dblClickCell(event: MouseEvent, cell: any) {
-    //console.log("dblclick", cell.row.index, cell.col.index);
+    //console.log("dblclick", cell.row.index, cell.col.index, this.flexGrid.activeEditor);
     this.flexGrid.startEditing();
   }
 
@@ -469,6 +469,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
       }
       this.estimateItemsService.add(dto).subscribe(() => {}, error => console.log("Error adding estimate item", error));
     });
+
+    if (estimateItems.length) {
+      // For now, update its modifiedDate. In the future, these need to be done:
+      // 1. The API needs to do the update for any CRUD'ed estimate items
+      // 2. The API also needs endpoints for batch CRUD operations
+      // 3. The client codes (like AddItemToEstimate) need consolidation for these operations
+      this.viewStatePreMep.mepEstimateUpdater.updateMepEstimate();
+    }
   }
 
   showInsertColumnModal() {

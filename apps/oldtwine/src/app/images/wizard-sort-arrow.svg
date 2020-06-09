@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
-  <defs>
-    <polygon id="sort-default-arrow-a" points="24 16 22.59 14.59 17 20.17 17 8 15 8 15 20.17 9.42 14.58 8 16 16 24"/>
-  </defs>
-  <use fill="#010101" xlink:href="#sort-default-arrow-a"/>
-</svg>
