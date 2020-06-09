@@ -5,7 +5,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, takeWhile, filter, delayWhen } from "rxjs/operators";  
+import { map, distinctUntilChanged, take, takeWhile, filter, delayWhen } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
@@ -109,6 +109,8 @@ export class PricedItemsComponent implements OnDestroy {
   takeoffSummaryModel: TakeoffSummaryModel;
   selectedPricedItems = new Array<PricedItem>();
   isExportButtonEnabled = false;
+
+  isCHLicense: boolean;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
   //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is right or wrong
@@ -242,6 +244,13 @@ export class PricedItemsComponent implements OnDestroy {
         this.saveSummaryOnLuckinsPriceUpdateSuccess();
 
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'material');
+      }
+    });
+
+    this.stateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
+      this.isCHLicense = isCHLicense;
+      if(this.isCHLicense) {
+        this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'itemType');
       }
     });
   }
