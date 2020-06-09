@@ -22,13 +22,13 @@
     "expandNav": "Expand the Navigation panel"
   },
   "licenseError": {
-    "notAcceptable": "Access Denied! You don't have permission to access Twine application.",
-    "gatewayTimeout": "Timeout!",
-    "badGateway": "Bad Gateway!",
-    "internalServerError": "Internal Server Error",
-    "serviceUnavailable": "Service Unavailable",
-    "Unauthorized": "Something Went Wrong! Try Again",
-    "default": "Something Went Wrong!"
+    "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",
+    "gatewayTimeout": "License - Timeout!",
+    "badGateway": "License - Bad Gateway!",
+    "internalServerError": "License - Internal Server Error",
+    "serviceUnavailable": "License - Service Unavailable",
+    "Unauthorized": "License - Something Went Wrong! Try Again",
+    "default": "License - Something Went Wrong!"
   },
   "addCostCenters": " Add New Cost Center/Location",
   "wbs": {
