@@ -31,6 +31,15 @@ export class EstimateValidation {
     }
   }
 
+  public async DuplicateValueError(field) {
+    let error = ErrorsResources.DuplicateValue.replace('{param1}', field);
+    try {      
+      await this.VerifyErrorMessage(error);
+    } catch (e) {
+      console.log('ERROR: ' + e);
+    }
+  }
+
   public async ExceedsMaxLengthError(field, value) {
     let error = ErrorsResources.ExceedsMaxLength.replace('{param1}', field).replace('{param2}', value);
     try {
@@ -58,16 +67,19 @@ export class EstimateValidation {
     }
   }
 
-  public async Estimate(expectedEstimate: Estimate) {
+  public async Estimate(expectedEstimate: Estimate, index = 0) {
     try {
-      expect(await this.StateHandler.GetEstimatePropertyValue('name')).toEqual(expectedEstimate.EstimateName.trim());
+      let estimateNameInState = await this.StateHandler.GetEstimatePropertyValue('name', index);
+      let estimateIdInState = await this.StateHandler.GetEstimatePropertyValue('estimateid', index);
+      let bidDateInState = await this.StateHandler.GetEstimatePropertyValue('dueDate', index);
+      let laborUnitsInState = await this.StateHandler.GetEstimatePropertyValue('laborUnits', index);
+      let measurementUnitsInState = await this.StateHandler.GetEstimatePropertyValue('measurementSystem', index);
 
-      let estimateIdInState = await this.StateHandler.GetEstimatePropertyValue('estimateid');
+      expect(estimateNameInState).toEqual(expectedEstimate.EstimateName.trim());
       expectedEstimate.EstimateId == ''
         ? expect(estimateIdInState).toEqual(null)
         : expect(estimateIdInState).toEqual(expectedEstimate.EstimateId.trim());
 
-      let bidDateInState = await this.StateHandler.GetEstimatePropertyValue('dueDate');
       if (expectedEstimate.BidDate !== Promise.resolve('')) {
         let bidDate = new Date(await expectedEstimate.BidDate).toJSON();
         bidDateInState = new Date(bidDateInState.toString()).toJSON();
@@ -76,10 +88,8 @@ export class EstimateValidation {
         expect(bidDateInState).toEqual(null);
       }
 
-      expect(await this.StateHandler.GetEstimatePropertyValue('laborUnits')).toEqual(expectedEstimate.LaborUnits);
-      expect(await this.StateHandler.GetEstimatePropertyValue('measurementSystem')).toEqual(
-        expectedEstimate.MeasurementUnits
-      );
+      expect(laborUnitsInState).toEqual(expectedEstimate.LaborUnits);
+      expect(measurementUnitsInState).toEqual(expectedEstimate.MeasurementUnits);
     } catch (e) {
       console.log('ERROR: ' + e);
     }

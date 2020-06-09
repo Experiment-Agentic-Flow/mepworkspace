@@ -29,7 +29,8 @@ export enum EstimateLoaderLoadMode {
 
 // Simple class to provide estimate loaded/unloaded subject and saving method
 // EstimatesHeaderComponent needs it as well
-@Injectable({ providedIn: "root" })
+// Uncomment if needed
+/*@Injectable({ providedIn: "root" })
 export class SimpleEstimateLoader {
     private _readOnly: boolean;
 
@@ -64,7 +65,7 @@ export class SimpleEstimateLoader {
     }
 
     actualLoader: IEstimateLoader;
-}
+}*/
 
 // NOTE: This is just a quick wrapper around EstimateDataSource to provide
 // an injectable that can be shared in the app.  EstimateDataSource and
@@ -104,7 +105,8 @@ export class EstimateLoader implements IEstimateLoader {
     //     return this.simpleLoader.readOnly;
     // }
 
-    ensureIsArray(value: any): any {
+    // Uncomment if needed
+    /*ensureIsArray(value: any): any {
         if (Array.isArray(value))
             return value;
 
@@ -119,7 +121,7 @@ export class EstimateLoader implements IEstimateLoader {
         console.log("toArray() expected an array here but did not get one");
 
         return [];
-    }
+    }*/
 
     //estimatesList: Array<Estimate>;
 

@@ -38,6 +38,7 @@ import { ViewStateColumns } from './ViewStateColumns';
 import { ViewStateRows } from './ViewStateRows';
 import { TestPlace } from "../data/testplace";
 import { InsertColumnManager } from "../../insert-column/insert-column.component";
+import { EstimateService, MEPEstimateDto } from '@hcworkspace/twine-persist';
 
 // way to link a grid, viewInfo, and ViewTable
 @Injectable({ providedIn: "root" })
@@ -265,6 +266,7 @@ export class ViewState {
         this._viewTable.fieldValueGetter = this._viewRecManager.fieldValueGetter;
         this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
         this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
+        this._viewTable.orderOverride = this._viewRecManager.orderOverride; 
     }
 
     get viewRecManager(): ViewRecManager {
@@ -299,7 +301,6 @@ export class ViewState {
     }
 
     /* May not needed
-    */
     public setViewInfoByNameAndType(viewinfo: ViewInfo) {
         try {
             this.setViewInfo(viewinfo);
@@ -307,7 +308,7 @@ export class ViewState {
         catch (error) {
             alert("oops  setViewInfoByName: " + JSON.stringify(error));
         }
-    }
+    }*/
 
     getViewInfo(): ViewInfo {
         return this._viewInfo;
@@ -740,6 +741,7 @@ export class ViewState {
         let cells = this._grid.getSelectedCells();
 
         if (cells != undefined) {
+            this.batchUpdating = true;
             cells.forEach(cell => {
                 const column = this.columns[cell.colIndex];
 
@@ -765,19 +767,29 @@ export class ViewState {
                     }
                 }
             });
+            this.batchUpdating = false;
+            this.updateMepEstimate();
         } else {
             let rows = this._grid.getSelectedRows();
             
             if (rows != undefined) {
                 rows.forEach(row => {
                     if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
-                    const viewRec = row.dataItem as ViewRec;
-                    this.deleteItemsByIds([viewRec.id])
-                    this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
+                        const viewRec = row.dataItem as ViewRec;
+                        this.deleteItemsByIds([viewRec.id])
+                        this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
                     }
                 });
+                this.updateMepEstimate();
             }
         }
+    }
+
+    mepEstimateUpdater: MepEstimateUpdater = new MepEstimateUpdater();
+    private batchUpdating = false;
+
+    updateMepEstimate() {
+        this.mepEstimateUpdater.updateMepEstimate();
     }
     
     //=====================================================================================
@@ -868,6 +880,11 @@ export class ViewState {
                     // tell the view that this record change so that it can do things like retotal the table and 
                     // update the status bar.  That is , assuming the record is in this view - it might not be!
                     this.notifyFieldChanged(viewRec, this.viewRecTypeId, fieldName);
+
+                    // Single update?
+                    if (!this.batchUpdating) {
+                        this.updateMepEstimate();
+                    }
                 }
             }
         }
@@ -1135,5 +1152,18 @@ export class ViewState {
     // }    
 }
 
+// Simple helper for VS not depending on est svc and MEP est
+export class MepEstimateUpdater {
+    estimatesService: EstimateService;
+    mepEstimate: MEPEstimateDto;
 
-
+    updateMepEstimate() {
+        if (this.estimatesService && this.mepEstimate) {
+            this.mepEstimate.modifiedDate = new Date(Date.now());
+            this.estimatesService.update(this.mepEstimate).subscribe(
+                (/*data*/) => { /*console.log(`Updated estimate ${data.name}: modifiedDate=${data.modifiedDate}`)*/ }, 
+                error => console.log("Error updating estimate", error)
+            );
+        }
+    }
+}
