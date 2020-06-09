@@ -177,7 +177,7 @@ describe('EstimateComponent', () => {
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, FieldListComponent, SearchPipe, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent],
+        WjFlexGridCellTemplate, InsertColumnComponent, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent],
       providers: [
         { provide: Store },
         {

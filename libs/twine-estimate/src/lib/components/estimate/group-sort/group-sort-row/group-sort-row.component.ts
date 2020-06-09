@@ -1,15 +1,12 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter } from '@angular/core';
-import { Key, DataType } from '@grapecity/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo as FieldDetails } from '../../../../../../../twine-libraries/src/lib/common/field-list/field-list.model';
 import { ViewState } from '../../spreadsheet/view/ViewState';
-import { InsertColumnManager } from '../../insert-column/insert-column.component';
 import { Guid } from 'guid-typescript';
-import { ViewSortInfo, GroupMode, GroupOverrideDescripOrName } from '../../spreadsheet/view/ViewInfo';
-import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
+import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
-import { FieldPath } from '../../spreadsheet/field/FieldPath';
 import { FieldInfo } from '../../spreadsheet/field/FieldInfo';
-import { BsHierarchicalComboBoxComponent, HierarchicalItem } from '@hcworkspace/twine-libraries';
+import { BsHierarchicalComboBoxComponent } from '@hcworkspace/twine-libraries';
 import { DisplayCategory } from '../../spreadsheet/util/displaycategory';
 import { ViewSortOrGroup } from '../../spreadsheet/util/ViewSortOrGroup';
 
@@ -36,7 +33,7 @@ export class GroupSortRowComponent implements OnInit {
   @Input('allViewSortInfo') set setAllViewSortInfo(value: EditingViewSortInfo[]) {
     if (value) {
       this.allSortRow = value;
-      this.disabledMembers = value.map(entry=> entry.name);
+      this.disabledMembers = value.filter(x => !x.isNewSortRow).map(entry => entry.viewSortInfo.fieldName);
     }
   }
 
