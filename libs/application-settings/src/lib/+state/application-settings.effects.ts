@@ -4,7 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { Region, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { switchMap, map, catchError, mergeMap, tap } from 'rxjs/operators';
-import { ApplicationSettingsService } from '../services/application-settings.service';
+import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
 import {
@@ -24,13 +24,14 @@ import {
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/nx';
+import { ApplicationSettingsService } from '../services/application-settings.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
   @Effect()
   loadCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadCompanySettings, {
     run: (action: LoadCompanySettings, state: ApplicationSettingsState) => {
-      return this.applicationSettingsService.getCompanySettings(action.payload).pipe(
+      return this.companySettingsService.getCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
           if (!settings.region) {
             settings.region = '' as Region;
@@ -48,7 +49,7 @@ export class ApplicationSettingsEffects {
   @Effect()
   saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.AddCompanySettings, {
     run: (action: AddCompanySettings, state: ApplicationSettingsState) => {
-      return this.applicationSettingsService
+      return this.companySettingsService
         .addCompanySettings(action.payload)
         .pipe(
           mergeMap((companySettings: CompanySettings) => [
@@ -94,7 +95,6 @@ export class ApplicationSettingsEffects {
     run: (action: LoadUserAppSettings, state: ApplicationSettingsState) => {
       return this.applicationSettingsService.getUserAppData().pipe(
         map(data => {
-          console.log("effect userAppsettings loaded", data);
           return new UserAppSettingsLoaded(data);
         })
       );
@@ -108,7 +108,7 @@ export class ApplicationSettingsEffects {
 
   @Effect() saveUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveUserAppSettings, {
     run: (action: SaveUserAppSettings, state: ApplicationSettingsState) => {
-      return this.applicationSettingsService.saveUserAppData(action.payload.toDto()).pipe(
+      return this.applicationSettingsService.saveUserAppData(action.payload).pipe(
         map(data => {
           return new UserAppSettingsSaved(data);
         })
@@ -129,9 +129,10 @@ export class ApplicationSettingsEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<ApplicationSettingsState>,
+    private companySettingsService: CompanySettingsService,
     private applicationSettingsService: ApplicationSettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
     private router: Router
-  ) {}
+  ) { }
 }

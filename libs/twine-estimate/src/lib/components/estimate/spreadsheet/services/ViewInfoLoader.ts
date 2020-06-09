@@ -8,7 +8,7 @@ import { ViewInfo, ViewInfoType, ViewInfoKeys } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { TranslocoService } from "@ngneat/transloco";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
-import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/data-models/estimate-models";
+import { UserAppDataViewModel, EstimateTakeOffItemsPickWindow } from "libs/twine-estimate/src/lib/models/user-app-data-model";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -18,6 +18,7 @@ export class ViewInfoLoader {
 
     private _userDefinedViews: ViewInfo[] = [];
     private defaultViewId: string;
+    private _userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
     //private _viewInfoListSubject = new Subject<ViewInfo[]>();
     //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
@@ -30,15 +31,16 @@ export class ViewInfoLoader {
         private translation: TranslocoService,
         private applicationSettingsFacade: ApplicationSettingsFacade)
     {
-        this.applicationSettingsFacade.userAppData$.subscribe(userAppData => {
-            if (userAppData.value.settings[this.settingsSection])
+        this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+            this._userAppData.loadFromDto(userAppDataDto);
+            if (this._userAppData.value.settings[this.settingsSection])
             {
                 let dirty = false;
-                if (userAppData.value.settings[this.settingsSection][this.settingsKey] === null) {
-                    userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
+                if (this._userAppData.value.settings[this.settingsSection][this.settingsKey] === null) {
+                    this._userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
                     dirty = true;
                 }
-                const dtos: any[] = userAppData.value.settings[this.settingsSection][this.settingsKey];
+                const dtos: any[] = this._userAppData.value.settings[this.settingsSection][this.settingsKey];
                 // Fix accidental TWINE views
                 let tviews = dtos.filter(dto => dto['type'] === ViewInfoType.TrimbleSupplied);
                 if (tviews.length) {
@@ -46,11 +48,11 @@ export class ViewInfoLoader {
                     tviews.forEach(tv => tv['type'] = ViewInfoType.User);
                 }
 
-                if (!userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
-                    userAppData.value.settings[this.settingsSection][this.defaultViewKey] = ViewInfoKeys.Takeoff;
+                if (!this._userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
+                  this._userAppData.value.settings[this.settingsSection][this.defaultViewKey] = ViewInfoKeys.Takeoff;
                     dirty = true;
                 }
-                this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
+                this.defaultViewId = this._userAppData.value.settings[this.settingsSection][this.defaultViewKey];
 
                 dtos.forEach((dto: any) => {
                     // Reconstruct view from DTO
@@ -58,11 +60,11 @@ export class ViewInfoLoader {
                     this._userDefinedViews.push(view);
                 });
 
-                if (dirty) this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+                if (dirty) this.applicationSettingsFacade.saveUserAppSettings(this._userAppData.toDto());
             }
             else {
-                userAppData.value.settings = { "Views": { "UserViews": [], "DefaultView": ViewInfoKeys.Takeoff } };
-                this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+                this._userAppData.value.settings = { "Views": { "UserViews": [], "DefaultView": ViewInfoKeys.Takeoff } };
+                this.applicationSettingsFacade.saveUserAppSettings(this._userAppData.toDto());
             }
         });
 
@@ -187,28 +189,30 @@ export class ViewInfoLoader {
     }
 
     private setUserSetting(section: string, key: string, value: any) {
-      this.applicationSettingsFacade.userAppData$.subscribe(userAppData => {
-        if (!userAppData.value) {
-          userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+        this._userAppData.loadFromDto(userAppDataDto);
+        if (!this._userAppData.value) {
+          this._userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
         }
 
-        if (!userAppData.value.settings[section])
-          userAppData.value.settings[section] = {};
+        if (!this._userAppData.value.settings[section])
+           this._userAppData.value.settings[section] = {};
 
-        userAppData.value.settings[section][key] = value;
+        this._userAppData.value.settings[section][key] = value;
 
-        this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+        this.applicationSettingsFacade.saveUserAppSettings(this._userAppData.toDto());
       })
     }
 
     private saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
-      this.applicationSettingsFacade.userAppData$.subscribe(userAppData => {
-        if (!userAppData.value) {
-          userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+        this._userAppData.loadFromDto(userAppDataDto);
+        if (!this._userAppData.value) {
+          this._userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
         }
 
-        userAppData.value.estimateTakeoffItemsPickWindow = data;
-        this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+        this._userAppData.value.estimateTakeoffItemsPickWindow = data;
+        this.applicationSettingsFacade.saveUserAppSettings(this._userAppData.toDto());
       })
     }
 
@@ -218,15 +222,16 @@ export class ViewInfoLoader {
       if (!section || !key)
         return null;
 
-      this.applicationSettingsFacade.userAppData$.subscribe(userAppData => {
-        if (!userAppData.value || !userAppData.value.settings) {
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+        this._userAppData.loadFromDto(userAppDataDto);
+        if (!this._userAppData.value || !this._userAppData.value.settings) {
           returnValue = undefined;
         }
         else {
-          if (!userAppData.value.settings[section])
+          if (!this._userAppData.value.settings[section])
             returnValue = undefined;
           else
-            returnValue = userAppData.value.settings[section][key];
+            returnValue = this._userAppData.value.settings[section][key];
         }
       });
 

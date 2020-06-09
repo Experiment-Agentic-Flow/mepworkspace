@@ -6,9 +6,7 @@ import { TextInputLogic } from "@hcworkspace/twine-libraries";
 import { EstimateItem  } from "../components/estimate/spreadsheet/data/EstimateItem";
 import { CostItem  } from "../components/estimate/spreadsheet/data/CostItem";
 import { Guid } from "../components/estimate/spreadsheet/util/guid";
-import { DataType } from "../components/estimate/spreadsheet/field/DataType";
-import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/data-models/estimate-models";
-
+import { EstimateTakeOffItemsPickWindow } from "./user-app-data-model";
 
 export class EstimateWbsItem extends WbsDto {
   constructor(init?: Partial<EstimateWbsItem>) {

@@ -3,7 +3,7 @@ import { Store, select } from '@ngrx/store';
 import { ApplicationSettingsPartialState } from './application-settings.reducer';
 import { applicationSettingsQuery } from './application-settings.selector';
 import { take } from 'rxjs/operators';
-import { CompanySettings, EstimateTakeOffItemsPickWindow, UserAppDataViewModel } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings, SaveUserAppSettings, LoadUserAppSettings } from './application-settings.actions';
 
 @Injectable({
@@ -40,7 +40,7 @@ export class ApplicationSettingsFacade {
     this.store.dispatch(new LoadUserAppSettings());
   }
 
-  saveUserAppSettings(data: UserAppDataViewModel) {
+  saveUserAppSettings(data: UserData) {
     this.store.dispatch(new SaveUserAppSettings(data));
   }
 }
