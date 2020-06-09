@@ -15,6 +15,8 @@ export class SummaryPage {
     totalLabourHeader = browser.element(by.css('[data-test-header="totalLabor"]'));
     summaryLabour = browser.element.all(by.css('.total-title')).first();
     manufacturerHeader = browser.element(by.css('[data-test-header="manufacturer"]'));
+    itemTypeHeader = browser.element(by.css('[data-test-header="itemType"]'));
+    sizeHeader = browser.element(by.css('[data-test-header="size"]'));
     searchBox = browser.element(by.css('.dx-searchbox .dx-texteditor-input'));
     searchClearIcon = browser.element(by.css('.dx-icon-clear'));
     summaryLabourHrs = browser.element.all(by.css('.total-value')).first();
@@ -179,12 +181,20 @@ export class SummaryPage {
         expect(await this.getSummaryLabourHrs()).toContain(totalLabour);
     }
 
-    async getAllColumnHeadersInSummaryGrid() {
-        const noOfColumnsInSummary = await this.getAllColumnHeaders().count();
-        for (let listIndex = 0; listIndex <= noOfColumnsInSummary - 1; listIndex++) {
-            console.log("Index: "+listIndex);
-            console.log("ColumnHeader: "+ this.getAllColumnHeaders().get(listIndex).getText());
-        }
+    async isSizeColumnDisplayed(): Promise<boolean> {
+        return this.sizeHeader.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
+    async isItemTypeColumnDisplayed(): Promise<boolean> {
+        return this.itemTypeHeader.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
     }
 
 }

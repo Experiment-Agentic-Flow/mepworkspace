@@ -16,6 +16,7 @@ import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
+import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
@@ -38,6 +39,7 @@ describe('Verify Swiss Login', () => {
   const tickSheetPage = new TicksheetPage();
   const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
+  const groupingDropDownList = new GroupingDropDownList();
   const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchPage = new SearchPage();
@@ -78,10 +80,18 @@ describe('Verify Swiss Login', () => {
 
   it('Test05 Ensure Item Type and Size columns are not displayed in Summary page', async () => {
     await summaryPage.hasPageLoaded();
-    await summaryPage.getAllColumnHeadersInSummaryGrid();
+    expect(await summaryPage.getAllColumnHeaders().count()).toEqual(11);
+    expect(await summaryPage.isItemTypeColumnDisplayed()).toBe(false);
+    expect(await summaryPage.isSizeColumnDisplayed()).toBe(false);
   });
 
-  it('Test05 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
+  it('Test006 Ensure only specific Groupings are displayed for Swiss user in Summary screen', async () => {
+    await groupingDropDownList.clickGroupSelectBox(0);
+    expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(5);
+    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Manufacturer', 'Vendor','Quote']);
+  });
+
+  it('Test07 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickDirectLaborStartButton();
     expect(await closeoutDirectLabourPage.isCostColumnTitleDisplayed()).toBe(true);
@@ -94,7 +104,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(1);
   }); 
 
-  it('Test06 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
+  it('Test08 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
     await closeoutDirectLabourPage.clickRateTableDropdown();
     await closeoutDirectLabourPage.clickCalculatedCrewRateDropdown();
     expect(await closeoutDirectLabourPage.isDescriptionColumnTitleDisplayed()).toBe(true);
@@ -111,7 +121,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
   }); 
 
-  it('Test07 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
+  it('Test09 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
     await closeoutPage.clickLaborTab();
     await closeoutPage.clickIndirectLaborStartButton();
     expect(await closeoutIndirectLabourPage.isHoursColumnTitleDisplayed()).toBe(true);
