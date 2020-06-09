@@ -2,11 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchPanelComponent } from './search-panel.component';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { of, EMPTY } from 'rxjs';
-import { ComponentFactoryResolver, ComponentRef } from '@angular/core';
-import { ComponentRegistrationService } from '../../../services/component-registration.service';
-import { SearchBarComponent, ContentSearchBarComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
-import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 
 describe('SearchPanelComponent', () => {
@@ -57,18 +53,19 @@ describe('SearchPanelComponent', () => {
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(jasmine.any(ContentHostDirective), '1', 'searchBar');
   });
 
-  it('should report updates to the search term', () => {
-    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' })
-    const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
-    contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
-
-    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(<any>{ searchTermChange: of('search-term') }))
-
-    component.ngOnInit();
-
-    expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
-
+  describe('Search Bar Component Outputs', () => {
+    it('should report updates to the search term', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' })
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+  
+      componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(<any>{ searchTermChange: of('search-term') }))
+  
+      component.ngOnInit();
+  
+      expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
+    });
   });
 });

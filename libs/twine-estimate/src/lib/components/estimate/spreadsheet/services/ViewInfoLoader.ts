@@ -38,8 +38,17 @@ export class ViewInfoLoader {
     }
 
     dataLoaded(userAppData: UserAppDataViewModel) {
-        if (userAppData.value.settings[this.settingsSection]) 
+        if (!userAppData.value || !userAppData.value.settings) 
         {
+            userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: { "Views": new ViewSettingsDto() } };
+            this.settingsServiceFacade.saveUserAppSettings(userAppData);
+        } 
+        else if (!userAppData.value.settings[this.settingsSection]) 
+        {
+            userAppData.value.settings[this.settingsSection] = new ViewSettingsDto();
+            this.settingsServiceFacade.saveUserAppSettings(userAppData);
+        }
+        else {
             let dirty = false;
             if (!userAppData.value.settings[this.settingsSection][this.settingsKey]) {
                 userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
@@ -66,10 +75,6 @@ export class ViewInfoLoader {
             });
             
             if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
-        }
-        else {
-            userAppData.value.settings = { "Views": new ViewSettingsDto() };
-            this.settingsServiceFacade.saveUserAppSettings(userAppData);
         }
     }
 
