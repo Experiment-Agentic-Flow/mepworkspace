@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ShareModule } from '@hcworkspace/share';
 import { SubgroupComponent } from './subgroup.component';
-import { SubContractorGroup } from '@hcworkspace/data-models/estimate-models';
+import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';

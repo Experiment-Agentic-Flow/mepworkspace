@@ -123,6 +123,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
     this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
+    this.viewStatePreMep.mepEstimateUpdater.estimatesService = this.estimatesService;
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
@@ -223,7 +224,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     this.estimate = new Estimate(data[3].id, data[3].name);
     this.transition.estimate = this.estimate;
-
+    this.viewStatePreMep.mepEstimateUpdater.mepEstimate = data[3];
+    
     this.estimateItemsLoaded(data[4]);
 
     // At this time, TWINE views can be created properly since cost types are loaded
@@ -467,6 +469,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
       }
       this.estimateItemsService.add(dto).subscribe(() => {}, error => console.log("Error adding estimate item", error));
     });
+
+    if (estimateItems.length) {
+      // For now, update its modifiedDate. In the future, these need to be done:
+      // 1. The API needs to do the update for any CRUD'ed estimate items
+      // 2. The API also needs endpoints for batch CRUD operations
+      // 3. The client codes (like AddItemToEstimate) need consolidation for these operations
+      this.viewStatePreMep.mepEstimateUpdater.updateMepEstimate();
+    }
   }
 
   showInsertColumnModal() {
@@ -983,19 +993,21 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   private doChangeView() {
-    this.selectedEstimateView = this.viewToChange;
-    if (this.viewToChange) {
-      let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
-      if (view) {
-        this.viewStatePreMep.setViewInfo(view);
-        //On View changes, the Sort/Group applied should be removed
-        this.viewSortInfo = [];
-        this.chipItems = [];
-        //assign the saved sort/group details for the selected view
-        this.viewSortInfo = this.viewStatePreMep.sorts;
-      }
+    if (this.viewToChange == "Takeoff" || this.selectedEstimateView != this.viewToChange) {
+      this.selectedEstimateView = this.viewToChange;
+      if (this.viewToChange) {
+        let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
+        if (view) {
+          this.viewStatePreMep.setViewInfo(view);
+          //On View changes, the Sort/Group applied should be removed
+          this.viewSortInfo = [];
+          this.chipItems = [];
+          //assign the saved sort/group details for the selected view
+          this.viewSortInfo = this.viewStatePreMep.sorts;
+        }
 
-      this.menuItems = this.getMenuItems();
+        this.menuItems = this.getMenuItems();
+      }
     }
   }
 
@@ -1053,6 +1065,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case ViewInfoKeys.Default:
         this.viewInfoLoader.setDefaultViewId(view.id);
+        break;
+      case ViewInfoKeys.Reset:
+        let uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
+        let len = uviews.length;
+        uviews.forEach(uv => this.views.remove(uv));
+        console.log("EC.Reset", len, this.views.filter(uv => uv.type === ViewInfoType.User).length)
+        this.viewInfoLoader.resetViews();
+        this.changeView(ViewInfoKeys.Takeoff);
         break;
       default:
         this.viewPopup.init(op, view, this.views);

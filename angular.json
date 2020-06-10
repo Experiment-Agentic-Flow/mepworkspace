@@ -3249,6 +3249,33 @@
           "styleext": "scss"
         }
       }
+    },
+    "hcui-closeout-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/closeout/data-access",
+      "sourceRoot": "libs/hcui/closeout/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/closeout/data-access/tsconfig.lib.json",
+              "libs/hcui/closeout/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/closeout/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/closeout/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/closeout/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/closeout/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
     }
   },
   "cli": {
