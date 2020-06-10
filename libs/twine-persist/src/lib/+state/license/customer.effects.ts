@@ -14,6 +14,7 @@ import { TeklaLicenseService, CustomerState } from '@hcworkspace/teklalicense';
 import { CustomerClaimAdded } from './license.actions';
 import { Observable, throwError } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class CustomerEffects {
@@ -27,7 +28,7 @@ export class CustomerEffects {
       );
     },
 
-    onError: (action: LoadCustomer, error) => {
+    onError: (action: LoadCustomer, error: HttpErrorResponse) => {
       console.error('Error', error);
       return new CustomerLoadError(error);
     }

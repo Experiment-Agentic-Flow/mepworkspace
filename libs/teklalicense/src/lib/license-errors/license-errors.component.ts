@@ -17,25 +17,25 @@ export class LicenseErrorsComponent implements OnInit, OnDestroy {
   constructor(private appApi: TeklaLicenseApi, private translation: TranslocoService) { }
 
   ngOnInit() {
-    this.appApi.customerError$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
-      if (error) {
-        switch (true) {
-          case error.indexOf(HttpStatusCode.BadGateway) > -1:
+    this.appApi.customerError$.pipe(takeUntil(this.unsubscribe)).subscribe(errorStatusCode => {
+      if (errorStatusCode) {
+        switch (errorStatusCode) {
+          case HttpStatusCode.BadGateway:
             this.getCustomerError = this.translation.translate('licenseError.badGateway')
             break;
-          case error.indexOf(HttpStatusCode.GatewayTimeout) > -1:
+          case HttpStatusCode.GatewayTimeout:
             this.getCustomerError = this.translation.translate('licenseError.gatewayTimeout')
             break;
-          case error.indexOf(HttpStatusCode.InternalServerError) > -1:
+          case HttpStatusCode.InternalServerError:
             this.getCustomerError = this.translation.translate('licenseError.internalServerError')
             break;
-          case error.indexOf(HttpStatusCode.NotAcceptable) > -1:
+          case HttpStatusCode.NotAcceptable:
             this.getCustomerError = this.translation.translate('licenseError.notAcceptable')
             break;
-          case error.indexOf(HttpStatusCode.ServiceUnavailable) > -1:
+          case HttpStatusCode.ServiceUnavailable:
             this.getCustomerError = this.translation.translate('licenseError.serviceUnavailable')
             break;
-          case error.indexOf(HttpStatusCode.Unauthorized) > -1:
+          case HttpStatusCode.Unauthorized:
             this.getCustomerError = this.translation.translate('licenseError.Unauthorized')
             break;
           default:
@@ -53,10 +53,10 @@ export class LicenseErrorsComponent implements OnInit, OnDestroy {
 }
 
 export enum HttpStatusCode {
-  Unauthorized = "401",
-  NotAcceptable = "406",
-  InternalServerError = "500",
-  BadGateway = "502",
-  ServiceUnavailable = "503",
-  GatewayTimeout = "504"
+  Unauthorized = 401,
+  NotAcceptable = 406,
+  InternalServerError = 500,
+  BadGateway = 502,
+  ServiceUnavailable = 503,
+  GatewayTimeout = 504
 };
