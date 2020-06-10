@@ -178,7 +178,7 @@
           <!-- Grid row headers -->
           <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell"
             let-isGroupRow="cell.row.level != null">
-            <div (click)="toggleCollapseExpand(cell.row)" 
+            <div (click)="toggleCollapseExpand(cell.row, flex)"
               style="padding-top:9px; padding-bottom:30px"
               [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)">
               {{getRowHeaderText(cell.row)}}</div>
