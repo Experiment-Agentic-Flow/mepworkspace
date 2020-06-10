@@ -993,6 +993,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   private doChangeView() {
+    //On selecting the active view option, the chips are getting removed so added the below condition
     if (this.viewToChange == "Takeoff" || this.selectedEstimateView != this.viewToChange) {
       this.selectedEstimateView = this.viewToChange;
       if (this.viewToChange) {
@@ -1065,6 +1066,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case ViewInfoKeys.Default:
         this.viewInfoLoader.setDefaultViewId(view.id);
+        break;
+      case ViewInfoKeys.Reset:
+        let uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
+        let len = uviews.length;
+        uviews.forEach(uv => this.views.remove(uv));
+        console.log("EC.Reset", len, this.views.filter(uv => uv.type === ViewInfoType.User).length)
+        this.viewInfoLoader.resetViews();
+        this.changeView(ViewInfoKeys.Takeoff);
         break;
       default:
         this.viewPopup.init(op, view, this.views);
