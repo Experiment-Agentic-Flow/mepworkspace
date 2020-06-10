@@ -3,6 +3,7 @@ export class WBSGlobals {
   static wbsName = "";
   static wbsHierarchyLevels: number;
   static wbsLevelNames = new Array();
+  static onlineWBSTypeCodeAndDesList = [];
   static wbsItemCode = "";
   static wbsDescription = "";
   static workBreakdownsOfSpecificWBSType = [];

@@ -1,0 +1,289 @@
+import { NgModule } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { readFirst, hot } from '@nrwl/nx/testing';
+
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule, Store } from '@ngrx/store';
+
+import { NxModule } from '@nrwl/nx';
+
+import { CloseoutEffects } from './closeout.effects';
+import { CloseoutFacade } from './closeout.facade';
+
+import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, CreateLaborPayloadModel, LoadEquipment, 
+  EquipmentLoadError, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadSub, CreateSubPayloadModel, 
+  UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals, 
+  UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, 
+  UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, 
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout } from './closeout.actions';
+import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
+import { CloseoutService } from '../services/closeout.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+
+interface TestSchema {
+  closeouts: CloseoutState;
+}
+
+describe('CloseoutFacade', () => {
+  let facade: CloseoutFacade;
+  let store: Store<TestSchema>;
+
+  beforeEach(() => {
+    @NgModule({
+      imports: [
+        HttpClientTestingModule,
+        StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  }),
+        EffectsModule.forFeature([CloseoutEffects])
+      ],
+      providers: [
+        CloseoutFacade,
+        { provide: CloseoutService, useValue: {} }
+      ]
+    })
+    class CustomFeatureModule {}
+
+    @NgModule({
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+    })
+    class RootModule {}
+    TestBed.configureTestingModule({ imports: [RootModule] });
+
+    store = TestBed.get(Store);
+    facade = TestBed.get(CloseoutFacade);
+  });
+
+  // these 'onShow' observables all begin life as false
+  it('LaborLandingShow() should next()', () => {
+    facade.LaborLandingShow(true);
+    expect(facade.onShowLaborLanding).toBeObservable(hot('a', {a: true}));
+  });
+
+  it('DirectLaborTotalsShow() should next()', () => {
+    facade.DirectLaborTotalsShow(true);
+    expect(facade.onShowDirectLaborTotals).toBeObservable(hot('a', {a: true}));
+  });
+
+  it('BreakdownDefineDDLShow() should next()', () => {
+    facade.BreakdownDefineDDLShow(true);
+    expect(facade.onshowDefineBreakdownDDL).toBeObservable(hot('a', {a: true}));
+  });
+
+  it('sectionStarted() should dispatch StartLabor', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.sectionStarted(mock);
+    expect(spy).toHaveBeenCalledWith(new StartLabor(mock));
+  });
+
+  // Labor
+  it('loadLabor() should dispatch LoadLabor', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.loadLabor();
+    expect(spy).toHaveBeenCalledWith(new LoadLabor());
+  });
+
+  it('loadTotalLabor() should dispatch LoadTotalLabor', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.loadTotalLabor();
+    expect(spy).toHaveBeenCalledWith(new LoadTotalLabor());
+  });
+
+  it('saveLabor() should dispatch CreateLaborPayloadModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.saveLabor(mock);
+    expect(spy).toHaveBeenCalledWith(new CreateLaborPayloadModel(mock));
+  });
+
+  // Equipment
+  it('loadEquipment() should dispatch LoadEquipment', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.loadEquipment();
+    expect(spy).toHaveBeenCalledWith(new LoadEquipment());
+  });
+
+  it('equipmentLoadErrorDispatch() should dispatch EquipmentLoadError', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.equipmentLoadErrorDispatch('err');
+    expect(spy).toHaveBeenCalledWith(new EquipmentLoadError('err'));
+  });
+
+  it('saveEquipment() should dispatch CreateEquipmentPayloadModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.saveEquipment(mock);
+    expect(spy).toHaveBeenCalledWith(new CreateEquipmentPayloadModel(mock));
+  });
+
+  // General expense
+  it('loadGeneralExpense() should dispatch LoadGeneralExpense', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.loadGeneralExpense();
+    expect(spy).toHaveBeenCalledWith(new LoadGeneralExpense());
+  });
+
+  it('saveGeneralExpense() should dispatch CreateGeneralExpensePayloadModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.saveGeneralExpense(mock);
+    expect(spy).toHaveBeenCalledWith(new CreateGeneralExpensePayloadModel(mock));
+  });
+
+  // Subcontractors
+  it('loadSub() should dispatch LoadSub', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.loadSub();
+    expect(spy).toHaveBeenCalledWith(new LoadSub());
+  });
+
+  it('saveSub() should dispatch CreateSubPayloadModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.saveSub(mock);
+    expect(spy).toHaveBeenCalledWith(new CreateSubPayloadModel(mock));
+  });
+
+  it('updateSub() should dispatch UpdateSubPayloadModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateSub(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateSubPayloadModel(mock));
+  });
+
+  it('updateQuote() should dispatch UpdateQuoteSubPayloadModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateQuote(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateQuoteSubPayloadModel(mock));
+  });
+
+  // Final pricing
+  it('loadFinalPricing() should dispatch LoadFinalPricing', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.loadFinalPricing();
+    expect(spy).toHaveBeenCalledWith(new LoadFinalPricing());
+  });
+
+  it('resetFinalPricing() should dispatch ResetFinalPricing', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.resetFinalPricing();
+    expect(spy).toHaveBeenCalledWith(new ResetFinalPricing());
+  });
+
+  it('saveFinalPricing() should dispatch CreateFinalPricingPayloadModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.saveFinalPricing(mock);
+    expect(spy).toHaveBeenCalledWith(new CreateFinalPricingPayloadModel(mock));
+  });
+
+  it('updateTotals() should dispatch UpdateTotals', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateTotals(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateTotals(mock));
+  });
+
+  it('updateMaterial() should dispatch UpdateMaterialPricingModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateMaterial(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateMaterialPricingModel(mock));
+  });
+
+  it('updateLabor() should dispatch UpdateLaborPricingModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateLabor(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateLaborPricingModel(mock));
+  });
+
+  it('updateRentalEquipment() should dispatch UpdateRentalEquipmentPricingModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateRentalEquipment(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateRentalEquipmentPricingModel(mock));
+  });
+
+  it('updateGeneralExpense() should dispatch UpdateGeneralExpensePricingModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateGeneralExpense(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateGeneralExpensePricingModel(mock));
+  });
+
+  it('updateSubContractors() should dispatch UpdateSubContractorsPricingModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateSubContractors(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateSubContractorsPricingModel(mock));
+  });
+
+  // Breakdown
+  it('loadBreakdown() should dispatch LoadBreakdown', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.loadBreakdown();
+    expect(spy).toHaveBeenCalledWith(new LoadBreakdown());
+  });
+
+  it('saveBreakdown() should dispatch CreateBreakdownPayloadModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.saveBreakdown(mock);
+    expect(spy).toHaveBeenCalledWith(new CreateBreakdownPayloadModel(mock));
+  });
+
+  it('updateGlobalFactors() should dispatch UpdateGlobalFactorsModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateGlobalFactors(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateGlobalFactorsModel(mock));
+  });
+
+  it('updateSystemBreakdowns() should dispatch UpdateSystemsBreakdownsModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateSystemBreakdowns(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateSystemsBreakdownsModel(mock));
+  });
+
+  it('updateDrawingBreakdowns() should dispatch UpdateDrawingsBreakdownsModel', () => {
+    const mock = <any>{};
+    const spy = spyOn(store, 'dispatch');
+    facade.updateDrawingBreakdowns(mock);
+    expect(spy).toHaveBeenCalledWith(new UpdateDrawingsBreakdownsModel(mock));
+  });
+
+  it('raiseApiError() should dispatch ApiErrorCloseout', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.raiseApiError('err');
+    expect(spy).toHaveBeenCalledWith(new ApiErrorCloseout('err'));
+  });
+
+  /**
+   * Use `CloseoutLoaded` to manually submit list for state management
+   */
+  it('allCloseout$ should return the loaded list; and loaded flag == true', async done => {
+    try {
+      let laborTotals = await readFirst(facade.labor$);
+      let isLoaded = await readFirst(facade.loadedLabor$);
+
+      expect(laborTotals).toBeFalsy();
+      expect(isLoaded).toBe(false);
+
+      const mock = <any>{ id: 'AAA'};
+      store.dispatch(new LaborLoaded(mock));
+
+      laborTotals = await readFirst(facade.labor$);
+      isLoaded = await readFirst(facade.loadedLabor$);
+
+      expect(laborTotals.id).toBe('AAA');
+      expect(isLoaded).toBe(true);
+
+      done();
+    } catch (err) {
+      done.fail(err);
+    }
+  });
+
+});

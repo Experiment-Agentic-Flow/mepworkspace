@@ -10,7 +10,7 @@ import { WbsCreateComponent, WbsComponent } from '@hcworkspace/work-breakdown-st
 
 // For development experimentation.
 import { SandBoxModule } from "@hcworkspace/twine-libraries";
-import { TwineFeatureGuard } from './services/twine-feature.guard';
+import { TwineFeatureGuard } from '@hcworkspace/twine-persist';
 import { TeklaLicenseGuard, TeklaCustomerGuard, LicenseErrorsComponent } from '@hcworkspace/teklalicense';
 import { UnitComponent } from '@hcworkspace/units';
 import { ApplicationAccessGuard } from './services/application-access.guard';
