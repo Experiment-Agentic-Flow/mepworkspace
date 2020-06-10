@@ -16,7 +16,7 @@ export enum AppSettingsActionTypes {
 
   SaveUserAppSettings = '[ApplicationSettings] Save User App Settings',
   UserAppSettingsSaved = '[ApplicationSettings] User App Settings Saved',
-  UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error',
+  UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error'
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -60,27 +60,27 @@ export class LoadUserAppSettings implements Action {
 
 export class UserAppSettingsLoaded implements Action {
   readonly type = AppSettingsActionTypes.UserAppSettingsLoaded;
-  constructor(public payload: UserData) { }
+  constructor(public payload: UserData) {}
 }
 
 export class UserAppSettingsLoadError implements Action {
   readonly type = AppSettingsActionTypes.UserAppSettingsLoadError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export class SaveUserAppSettings implements Action {
   readonly type = AppSettingsActionTypes.SaveUserAppSettings;
-  constructor(public payload: UserData) { }
+  constructor(public payload: UserData) {}
 }
 
 export class UserAppSettingsSaved implements Action {
   readonly type = AppSettingsActionTypes.UserAppSettingsSaved;
-  constructor(public payload: UserData) { }
+  constructor(public payload: UserData) {}
 }
 
 export class UserAppSettingsSaveError implements Action {
   readonly type = AppSettingsActionTypes.UserAppSettingsSaveError;
-  constructor(public payload: any) { }
+  constructor(public payload: any) {}
 }
 
 export type ApplicationSettingsAction =
@@ -96,5 +96,4 @@ export type ApplicationSettingsAction =
   | UserAppSettingsLoadError
   | SaveUserAppSettings
   | UserAppSettingsSaved
-  | UserAppSettingsSaveError
-  ;
+  | UserAppSettingsSaveError;

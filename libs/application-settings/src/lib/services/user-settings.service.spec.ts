@@ -6,7 +6,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
-import { ApplicationSettingsService } from './application-settings.service';
+import { UserSettingsService } from './user-settings.service';
 
 const config: ApplicationSettingsConfig = {
   companySettingsURI: 'https://companyserviceTest',
@@ -14,15 +14,15 @@ const config: ApplicationSettingsConfig = {
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() { }
+  saveLog() {}
 };
 
-describe('ApplicationSettingsService', () => {
+describe('UserSettingsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
-        ApplicationSettingsService,
+        UserSettingsService,
         { provide: ApplicationSettingsConfigService, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade }
       ]
@@ -30,13 +30,13 @@ describe('ApplicationSettingsService', () => {
   );
 
   it('should be created', () => {
-    const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+    const service: UserSettingsService = TestBed.get(UserSettingsService);
     expect(service).toBeTruthy();
   });
 
   describe('getUserData', () => {
     it('should call getUserData and httpClient GET with correct URL', () => {
-      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const service: UserSettingsService = TestBed.get(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const results = [];
@@ -60,7 +60,7 @@ describe('ApplicationSettingsService', () => {
     });
 
     it('should catchError when the httpClient GET throws an error', () => {
-      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const service: UserSettingsService = TestBed.get(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const applicationSettingsURI = config.applicationSettingsURI + '/userdata';
@@ -86,7 +86,7 @@ describe('ApplicationSettingsService', () => {
 
   describe('saveUserData', () => {
     it('should call saveUserData and httpClient POST with correct URL', () => {
-      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const service: UserSettingsService = TestBed.get(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const settings = <any>{
@@ -110,7 +110,7 @@ describe('ApplicationSettingsService', () => {
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
-      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const service: UserSettingsService = TestBed.get(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const applicationSettingsURI = config.applicationSettingsURI + '/userdata';
@@ -133,11 +133,11 @@ describe('ApplicationSettingsService', () => {
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(applicationSettingsURI);
     });
-  })
+  });
 
   describe('getUserAppData', () => {
     it('should call getUserAppData and httpClient GET with correct URL', () => {
-      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const service: UserSettingsService = TestBed.get(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const results = [];
@@ -161,7 +161,7 @@ describe('ApplicationSettingsService', () => {
     });
 
     it('should catchError when the httpClient GET throws an error', () => {
-      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const service: UserSettingsService = TestBed.get(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const applicationSettingsURI = config.applicationSettingsURI + '/userappdata';
@@ -187,7 +187,7 @@ describe('ApplicationSettingsService', () => {
 
   describe('saveUserAppData', () => {
     it('should call saveUserAppData and httpClient POST with correct URL', () => {
-      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const service: UserSettingsService = TestBed.get(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const settings = <any>{
@@ -211,7 +211,7 @@ describe('ApplicationSettingsService', () => {
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
-      const service: ApplicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const service: UserSettingsService = TestBed.get(UserSettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const applicationSettingsURI = config.applicationSettingsURI + '/userappdata';
@@ -234,5 +234,5 @@ describe('ApplicationSettingsService', () => {
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(applicationSettingsURI);
     });
-  })
+  });
 });

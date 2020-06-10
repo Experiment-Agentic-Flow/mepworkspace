@@ -10,12 +10,12 @@ import { ApplicationSettingsConfig } from '../config/application-settings.config
 @Injectable({
   providedIn: 'root'
 })
-export class ApplicationSettingsService {
+export class UserSettingsService {
   constructor(
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
-  ) { }
+  ) {}
 
   // User Data
   getUserData(): Observable<UserData> {

@@ -1,4 +1,4 @@
-import { UserData } from "@hcworkspace/data-models/estimate-models";
+import { UserData } from '@hcworkspace/data-models/estimate-models';
 
 export class UserAppDataViewModel {
   id: string;

@@ -77,7 +77,7 @@ export * from './lib/costlibraries/models/dto/cost';
 export * from './lib/costcenters/models/dto/costcenter';
 export * from './lib/models/model';
 export * from './lib/costlibraries/services/costlibrary.service';
-export * from './lib/costlibraries/services/costlibraryitem.service'
+export * from './lib/costlibraries/services/costlibraryitem.service';
 export * from './lib/config/services/twine-persist-config.service';
 export * from './lib/+state/costlibraries/costlibraries.actions';
 export * from './lib/CrudService';

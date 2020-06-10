@@ -16,7 +16,7 @@ const config: ApplicationSettingsConfig = {
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() { }
+  saveLog() {}
 };
 
 let appSettingsStateService: AppSettingsStateService = <any>{

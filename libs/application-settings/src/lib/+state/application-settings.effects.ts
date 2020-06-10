@@ -24,7 +24,7 @@ import {
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/nx';
-import { ApplicationSettingsService } from '../services/application-settings.service';
+import { UserSettingsService } from '../services/user-settings.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -93,7 +93,7 @@ export class ApplicationSettingsEffects {
 
   @Effect() loadUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadUserAppSettings, {
     run: (action: LoadUserAppSettings, state: ApplicationSettingsState) => {
-      return this.applicationSettingsService.getUserAppData().pipe(
+      return this.userSettingsService.getUserAppData().pipe(
         map(data => {
           return new UserAppSettingsLoaded(data);
         })
@@ -108,7 +108,7 @@ export class ApplicationSettingsEffects {
 
   @Effect() saveUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveUserAppSettings, {
     run: (action: SaveUserAppSettings, state: ApplicationSettingsState) => {
-      return this.applicationSettingsService.saveUserAppData(action.payload).pipe(
+      return this.userSettingsService.saveUserAppData(action.payload).pipe(
         map(data => {
           return new UserAppSettingsSaved(data);
         })
@@ -130,9 +130,9 @@ export class ApplicationSettingsEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<ApplicationSettingsState>,
     private companySettingsService: CompanySettingsService,
-    private applicationSettingsService: ApplicationSettingsService,
+    private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
     private router: Router
-  ) { }
+  ) {}
 }
