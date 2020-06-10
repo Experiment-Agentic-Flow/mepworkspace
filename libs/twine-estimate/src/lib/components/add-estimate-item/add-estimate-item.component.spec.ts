@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, SettingsServiceFacade } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, SettingsServiceFacade, WbsTypeService } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { ElementRef } from '@angular/core';
@@ -72,7 +72,12 @@ describe('AddEstimateItemComponent', () => {
         return of({});
       },
       saveUserAppSettings: () => { }
-    }
+    };
+
+    const wbsTypeServiceStub =<any>{
+      get() { return of([]); },
+      getWbsTypes() { return of([]) }
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -102,7 +107,8 @@ describe('AddEstimateItemComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
+        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
+        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
       ]
     }).compileComponents();
   }));
@@ -325,9 +331,11 @@ describe('AddEstimateItemComponent', () => {
     let wbses = [];
     let wbs = new WbsTypeDto();
     wbs.id = '1';
+    wbs.isOnline = true;
     wbses.push(wbs);
     let wbs1 = new WbsTypeDto();
     wbs1.id = '2';
+    wbs.isOnline = true;
     wbses.push(wbs1);
     spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
     spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
@@ -582,7 +590,9 @@ describe('AddEstimateItemComponent', () => {
     //parent wbs type
     let wbsType = new WbsTypeDto();
     wbsType.id = '1';
+    component.allWbsTypes = [];
     component.allWbsTypes.push(wbsType);
+    component.allTopWbsTypes = [];
     component.allTopWbsTypes.push(wbsType);
 
     //child wbs type

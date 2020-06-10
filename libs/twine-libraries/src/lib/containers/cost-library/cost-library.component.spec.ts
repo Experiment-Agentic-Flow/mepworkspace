@@ -169,9 +169,8 @@ describe(CostLibraryComponent.name, () => {
     }
 
     const wbsTypeServiceStub =<any>{
-      get() {
-        return of([]);
-      }
+      get() { return of([]); },
+      getWbsTypes() { return of([]) }
     }
     const wbsServiceStub =<any>{
       get() {
