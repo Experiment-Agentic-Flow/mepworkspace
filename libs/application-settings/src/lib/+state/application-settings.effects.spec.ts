@@ -26,34 +26,34 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { DataPersistence, NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { ApplicationSettingsService } from '../services/application-settings.service';
+import { UserSettingsService } from '../services/user-settings.service';
 
 describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
   let subject: ApplicationSettingsEffects;
 
   const companySettingsServiceStub: CompanySettingsService = <any>{
-    getCompanySettings(): any { },
-    addCompanySettings: function () { },
-    getUserAppData(): any { },
-    saveUserAppData: function () { }
+    getCompanySettings(): any {},
+    addCompanySettings: function() {},
+    getUserAppData(): any {},
+    saveUserAppData: function() {}
   };
 
-  const applicationSettingsServiceStub: ApplicationSettingsService = <any>{
-    getUserAppData(): any { },
-    saveUserAppData: function () { }
+  const userSettingsServiceStub: UserSettingsService = <any>{
+    getUserAppData(): any {},
+    saveUserAppData: function() {}
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any { }
+    buildSettings(): any {}
   };
 
   const logsFacadeStub: LogsFacade = <any>{
-    saveLog(): any { }
+    saveLog(): any {}
   };
 
   const router: Router = <any>{
-    navigate() { }
+    navigate() {}
   };
 
   beforeEach(() => {
@@ -64,7 +64,7 @@ describe('ApplicationSettings Effects', () => {
         DataPersistence,
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
-        { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
+        { provide: UserSettingsService, useFactory: () => userSettingsServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$)
@@ -232,9 +232,9 @@ describe('ApplicationSettings Effects', () => {
     it('should return a UserAppSettingsLoaded action with the payload result from the service', () => {
       actions$ = of(new LoadUserAppSettings());
 
-      const applicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const userSettingsService = TestBed.get(UserSettingsService);
       const toReturnData: UserData = <any>{ value: 'mock user data' };
-      const serviceSpy = spyOn(applicationSettingsService, 'getUserAppData').and.returnValue(of(toReturnData));
+      const serviceSpy = spyOn(userSettingsService, 'getUserAppData').and.returnValue(of(toReturnData));
 
       let resultData: any = null;
       subject.loadUserAppSettings$.subscribe(d => (resultData = d));
@@ -246,9 +246,9 @@ describe('ApplicationSettings Effects', () => {
     it('should emit a UserAppSettingsLoadError when an error happens', () => {
       actions$ = hot('a', { a: new LoadUserAppSettings() });
 
-      const applicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const userSettingsService = TestBed.get(UserSettingsService);
       const error = 'error happened!';
-      spyOn(applicationSettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
+      spyOn(userSettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
       expect(subject.loadUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsLoadError(error) }));
     });
   });
@@ -256,14 +256,12 @@ describe('ApplicationSettings Effects', () => {
   describe('saveUserAppSettings$', () => {
     const userAppData: UserData = {
       id: '11',
-      value: "mock user data"
+      value: 'mock user data'
     };
 
     it('should return a SaveUserAppSettings action with a SaveUserAppSettings payload', () => {
-      const applicationSettingsService = TestBed.get(ApplicationSettingsService);
-      const serviceSpy = spyOn(applicationSettingsService, 'saveUserAppData').and.returnValue(
-        of(userAppData)
-      );
+      const userSettingsService = TestBed.get(UserSettingsService);
+      const serviceSpy = spyOn(userSettingsService, 'saveUserAppData').and.returnValue(of(userAppData));
 
       actions$ = of(new SaveUserAppSettings(userAppData));
 
@@ -277,9 +275,9 @@ describe('ApplicationSettings Effects', () => {
     it('should catchError when an error happens', () => {
       actions$ = hot('a', { a: new SaveUserAppSettings(userAppData) });
 
-      const applicationSettingsService = TestBed.get(ApplicationSettingsService);
+      const userSettingsService = TestBed.get(UserSettingsService);
       const error = 'error!';
-      spyOn(applicationSettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, error));
+      spyOn(userSettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, error));
       expect(subject.saveUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsSaveError(error) }));
     });
   });

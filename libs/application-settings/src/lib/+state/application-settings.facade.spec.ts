@@ -5,7 +5,13 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { CompanySettings, UKSettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
-import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings, LoadUserAppSettings, SaveUserAppSettings } from './application-settings.actions';
+import {
+  LoadCompanySettings,
+  BuildCompanySettings,
+  ClearCompanySettings,
+  LoadUserAppSettings,
+  SaveUserAppSettings
+} from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
 
 describe('ApplicationSettings Facade', () => {

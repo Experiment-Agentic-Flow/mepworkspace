@@ -4,14 +4,19 @@ import { ApplicationSettingsPartialState } from './application-settings.reducer'
 import { applicationSettingsQuery } from './application-settings.selector';
 import { take } from 'rxjs/operators';
 import { CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
-import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings, SaveUserAppSettings, LoadUserAppSettings } from './application-settings.actions';
+import {
+  LoadCompanySettings,
+  BuildCompanySettings,
+  ClearCompanySettings,
+  SaveUserAppSettings,
+  LoadUserAppSettings
+} from './application-settings.actions';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApplicationSettingsFacade {
-
-  constructor(private store: Store<ApplicationSettingsPartialState>) { }
+  constructor(private store: Store<ApplicationSettingsPartialState>) {}
 
   companySettings$ = this.store.select(applicationSettingsQuery.getCompanySettings);
   isCompanySettingsPending$ = this.store.select(applicationSettingsQuery.getCompanySettingsPending);

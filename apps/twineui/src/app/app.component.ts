@@ -8,8 +8,13 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, CustomerFacade } from '@hcworkspace/twine-persist';
-import { FeatureFacade } from "@hcworkspace/twine-persist";
+import {
+  TwinePersistConfig,
+  AppconfigFacade,
+  TwinePersistConfigService,
+  CustomerFacade
+} from '@hcworkspace/twine-persist';
+import { FeatureFacade } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
 import { Location } from '@angular/common';
