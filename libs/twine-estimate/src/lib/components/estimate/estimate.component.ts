@@ -13,7 +13,7 @@ import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 //import { ViewState } from "./view/ViewState";
-import { ViewRow } from "./spreadsheet/view/ViewRow";
+import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 
 //import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
@@ -69,6 +69,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   public transition: Transition;
   private clipboard: SpreadsheetClipboard;
+  private _numberOfPaddingRows = 100;
   views: ViewInfo[] = [];
   selectedEstimateView: string;
   //takeoffItems: EstimateItemDto[];
@@ -681,13 +682,52 @@ export class EstimateComponent implements OnInit, OnDestroy {
   */
   }
 
-
-
-  public toggleCollapseExpand(row: GroupRow | Row) {
-
-    if (row instanceof GroupRow)
+  public toggleCollapseExpand(row: GroupRow | Row, flex: FlexGrid) {
+    if (row instanceof GroupRow) {
       row.isCollapsed = !row.isCollapsed;
 
+      let groupRows = flex.rows.filter(x => x instanceof ViewGroupRow);
+      if (groupRows.length > 0) {
+
+        if (groupRows.last().dataItem.id == row.dataItem.id) {
+          let paddingRows = flex.rows.filter(x => {
+            let isViewRow = x instanceof ViewRow;
+            if (isViewRow) {
+              let viewRowtoCheckForPadding = x as ViewRow;
+              if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
+                return true;
+              }
+            }
+            return false;
+          });
+
+          let originalCountOfRecords = flex.rows.length - paddingRows.length;
+          let emptyRow = 1;
+          if (originalCountOfRecords < this._numberOfPaddingRows) {
+
+            if (row.isCollapsed) {
+              for (let rowIndex = originalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
+                let row = ViewRow.createPaddingRow();
+                this.flexGrid.rows.push(row);
+              }
+            }
+            else {
+              let noOfRowsToDelete = flex.rows.length - (this._numberOfPaddingRows + emptyRow);
+              if (noOfRowsToDelete < 0) {
+                noOfRowsToDelete = (-noOfRowsToDelete);
+              }
+              for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
+                if (flex.rows.last() instanceof ViewRow) {
+                  if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
+                    this.flexGrid.rows.pop();
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   public filterClicked() {
@@ -993,6 +1033,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   private doChangeView() {
+    //On selecting the active view option, the chips are getting removed so added the below condition
     if (this.viewToChange == "Takeoff" || this.selectedEstimateView != this.viewToChange) {
       this.selectedEstimateView = this.viewToChange;
       if (this.viewToChange) {
