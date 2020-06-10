@@ -11,7 +11,6 @@ describe('FieldListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [FieldListComponent, SearchPipe],
       imports: [
         RouterTestingModule,
         TwineCommonModule
