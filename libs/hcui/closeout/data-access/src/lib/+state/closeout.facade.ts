@@ -23,8 +23,8 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
   SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, 
-  RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, BreakdownPayloadModel, GlobalFactors, Breakdown } from '@hcworkspace/data-models/estimate-models';
-
+  RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown, 
+  BreakdownPayloadModel, GlobalFactors } from '@hcworkspace/hcui/closeout/data-access';
 
 @Injectable({
   providedIn: 'root'
