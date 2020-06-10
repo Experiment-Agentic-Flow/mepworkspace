@@ -35,8 +35,8 @@ export class SecondaryNavigationPage {
 
     async clickEstimateSetupLink(): Promise<void> {
         const currentIrl = await browser.getCurrentUrl();
-        if (currentIrl.includes('/estimate-setup')) { } 
-        else{
+        if (!currentIrl.includes('/estimate-setup')) 
+        {
             await this.estimateSetUpLink.click();
             await browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/', 120000);
         }
