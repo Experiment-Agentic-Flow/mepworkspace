@@ -58,6 +58,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   selectedIndexes: AddEstimateTakeOffItem[] = [];
   previouslySelected: AddEstimateTakeOffItem;
   costCenter: CostCenterDto;
+
   constructor(private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
@@ -69,7 +70,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$,
       this.settingsServiceFacade.userAppData$
-    ]).pipe(take(1)).subscribe(([costLibraries, wbsTypes, userAppData]) => {
+    ])
+    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, userAppData]) => 
+    {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
       this.allWbsTypes = wbsTypes;
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
