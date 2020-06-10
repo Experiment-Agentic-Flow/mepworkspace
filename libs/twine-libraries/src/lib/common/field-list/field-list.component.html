@@ -21,7 +21,7 @@
 </div>
 <ng-template #headerTemplate let-header="header">
   <div *ngIf="headerMode == 0; else labelHeader;" class="row align-items-center field-row" tabindex="0"
-    (click)="header.isExpanded = !header.isExpanded" click-on-enter-or-space
+    (click)="header.isExpanded = !header.isExpanded; onToggleHeaderSection($event)" click-on-enter-or-space
     (keydown)="onKeyDownItem($event, 'header', header)">
     <div class="col-auto pl-3" style="width: calc(100% - 24px); outline: none;">
       <ng-container *ngTemplateOutlet="headerLabelTemplate;context:{header: header}"></ng-container>

@@ -79,7 +79,7 @@
         <dxi-column dataField="itemType" caption="{{ t('itemType') }}" headerCellTemplate="defaultHeaderCell"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto"
           [allowEditing]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue"
-          [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
+          [sortIndex]="0" sortOrder="asc" [allowSorting]="true" [visible] = "!(isCHLicense$ | async)">
         </dxi-column>
 
         <dxi-column dataField="itemDescription" caption="{{ t('itemDescription') }}"
@@ -91,7 +91,7 @@
         <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="120" [width]="120"
           [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc"
-          calculateSortValue="sortableSize">
+          calculateSortValue="sortableSize" [visible] = "!(isCHLicense$ | async)">
         </dxi-column>
 
         <dxi-column dataField="manufacturer" caption="{{ t('manufacturer') }}" headerCellTemplate="defaultHeaderCell"
@@ -115,7 +115,7 @@
 
         <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="precisionTwoCell"
           caption=" {{ t('price') }} ({{currencySymbol$ | async}})"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="70" [width]="70" [allowEditing]="false"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="70" width="auto" [allowEditing]="false"
           [allowGrouping]="false" alignment="right">
         </dxi-column>
 

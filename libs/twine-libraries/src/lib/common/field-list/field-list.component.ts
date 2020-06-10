@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
 import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfoHeader } from './field-list.model';
 import * as $ from "jquery";
-import { DisplayCategory } from "./../../estimate/spreadsheet/util/displaycategory";
+import { DisplayCategory } from "../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/util/displaycategory";
 
 @Component({
   selector: 'hcworkspace-field-list',
@@ -31,6 +31,7 @@ export class FieldListComponent implements OnInit, OnChanges {
   @Input() searchText: string = '';
   @Input() searchTextMinLength: number = 3;
   @Output() selectedIds = new EventEmitter();
+  @Output() selectedItem = new EventEmitter();
   @ViewChild('fieldContainer', { static: false }) fieldContainer: ElementRef;
 
   private _data: FieldInfo[] = [];
@@ -78,6 +79,7 @@ export class FieldListComponent implements OnInit, OnChanges {
       }
 
       this.selectedIds.emit(selectedIds);
+      this.selectedItem.emit(item);
     }
   }
 
@@ -122,6 +124,11 @@ export class FieldListComponent implements OnInit, OnChanges {
         $(elements[index]).focus();
       }
     }
+  }
+
+  onToggleHeaderSection(event){
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   private categoriseDataByHeader() {
