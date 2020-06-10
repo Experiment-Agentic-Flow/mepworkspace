@@ -1165,6 +1165,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         if (data.view.id !== data.clone.id) {
           // No, restore from backup, or changed UV may be saved along.
           data.view = this.restoreView(data.view);
+        } else {
+          // Yes, clear this
+          data.view.changedByUser = false;
         }
 
         if (!this.viewInfoLoader.getById(data.clone.id)) {
