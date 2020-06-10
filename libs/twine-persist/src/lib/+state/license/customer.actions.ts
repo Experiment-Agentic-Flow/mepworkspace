@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Customer } from '@hcworkspace/teklalicense';
+import { HttpErrorResponse } from '@angular/common/http';
 
 export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',
@@ -19,7 +20,7 @@ export class CustomerLoaded implements Action {
 
 export class CustomerLoadError implements Action {
   readonly type = CustomerActionTypes.CustomerLoadError;
-  constructor(public payload: any) { }
+  constructor(public payload: HttpErrorResponse) { }
 }
 
 export class AddCustomerClaim implements Action {
