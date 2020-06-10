@@ -1,12 +1,12 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, HostListener } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import * as _ from 'lodash';
 import { diff } from 'deep-object-diff';
-import { SubContractorGroup, ContractPayloadModel, NewSubContractorGroupModel } from '@hcworkspace/data-models/estimate-models';
+import { SubContractorGroup, ContractPayloadModel, NewSubContractorGroupModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-subgrouplist',

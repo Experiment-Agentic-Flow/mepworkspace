@@ -31,17 +31,17 @@ describe('Spec03 - Hide Drawing Tab from Estimate Setup when physical drawing pr
   it('Test01 ensure that drawings link is not under Estimate Setup when physical drawing is present', async () => {
     await ticksheetPage.clickMenuButton();
     await ticksheetPage.clickEstimateSetUpLink();
-    await expect(browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/scheduleitems');
+    expect(await browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/scheduleitems');
   })
 
   it('Test02 ensure that manually typing the drawings URL navigate to the correct link', async () => {
     await browser.get(browser.baseUrl + '/estimate-setup/drawings');
-    await expect(browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/scheduleitems');
+    expect(await browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/scheduleitems');
   })
 
   it('Test03 ensure that manually typing the drawings URL navigates to the correct link', async () => {
     await browser.get(browser.baseUrl + '/estimate-setup/drawings');
-    await expect(browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/scheduleitems');
+    expect(await browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/scheduleitems');
   })
 
   it('Test04 ensure that when all physical drawings are deleted, drawings tab reappears', async () => {
