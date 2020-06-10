@@ -26,9 +26,9 @@ import { CostTypeDto, WbsTypeDto, WbsDto } from '@hcworkspace/twine-persist';
 //import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
 //import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-import { 
+import {
   CosttypeService,
-  WbsTypeService, 
+  WbsTypeService,
   WbsService,
   EstimateService,
   EstimateItemService,
@@ -45,6 +45,7 @@ import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
 import { ViewRow } from './spreadsheet/view/ViewRow';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -201,7 +202,7 @@ describe('EstimateComponent', () => {
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -250,7 +251,7 @@ describe('EstimateComponent', () => {
   it('gotEstimate', () => {
     const ctSvc = TestBed.get(CosttypeService);
     const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([]));
-    
+
     const wtSrv = TestBed.get(WbsTypeService);
     const spy2 = spyOn(wtSrv, 'get').and.returnValue(of([]));
 
@@ -347,7 +348,7 @@ describe('EstimateComponent', () => {
 
     component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
     expect(component.commandExecuter.queryRemoveColumn(undefined)).toBeTruthy();
-    
+
     component.commandExecuter.executeRemoveColumn(1);
     expect(component.viewStatePreMep.getViewInfo().columns.length).toBe(3);
     expect(component.viewStatePreMep.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
@@ -360,13 +361,13 @@ describe('EstimateComponent', () => {
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
       component.views = [vi, ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2')];
-  
+
       component.changeView('2');
       fixture.detectChanges();
-  
+
       expect(component.viewStatePreMep.getViewInfo().id).toBe(component.views[1].id);
       expect(component.selectedEstimateView).toBe(component.views[1].id);
-      
+
       expect(component.chipItems.length).toBe(0);
     });
 
@@ -374,23 +375,23 @@ describe('EstimateComponent', () => {
       let helper = new TestHelper(fixture.debugElement);
       expect(component.confirmModal).toBeDefined();
       expect($('#bs-confirm').hasClass('show')).toBeFalsy();
-      
+
       // Just check if modal can show and hide
       component.onPromptSave('Labor');
       fixture.detectChanges();
-  
+
       expect($('#bs-confirm').hasClass('show')).toBeTruthy();
       helper.cantHaveIds(['logic-bs-confirm']);
     });
-  
+
     it('confirmOk', () => {
       // Setup
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
-  
+
       component.confirmSaveOk();
       fixture.detectChanges();
-  
+
       expect($('#view-modal').hasClass('show')).toBeTruthy();
       expect(component.viewPopup.operation).toBe(ViewInfoKeys.SaveAs);
     });
@@ -615,7 +616,7 @@ describe('EstimateComponent', () => {
         let ei = new EstimateItem(component.estimate, "ei" + i);
         estimateItems.push(ei);
       }
-      
+
       // Add 3 rows
       component.transition.addEstimateItems(component.estimate, estimateItems);
       expect(component.flexGrid.rows.length).toBe(101);
@@ -689,11 +690,11 @@ describe('EstimateComponent', () => {
     let systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
     let costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
     let costLibraryServiceStub = TestBed.get(CostLibraryService);
-    let settingsServiceStub = TestBed.get(SettingsServiceFacade);
+    let applicationSettingsStub = TestBed.get(ApplicationSettingsFacade);
     component.estimateAddItemPopup = undefined;
     component.showEstimateAddItemPopup();
     component.estimateAddItemPopup = new BsComponentModalComponent();
-    component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, settingsServiceStub);
+    component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, applicationSettingsStub);
     //const spy = spyOn(component.estimateAddItem, 'initialize');
     const spy1 = spyOn(component.estimateAddItemPopup, 'show')
     component.showEstimateAddItemPopup();
