@@ -1,8 +1,9 @@
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
-import { StateService, CloseoutService } from '@hcworkspace/persist';
+import { StateService } from '@hcworkspace/persist';
+import { CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { FinalPricingPayloadModel } from 'libs/data-models/estimate-models/src/lib/models/closeout/finalPricing';
+import { FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Injectable({
   providedIn: 'root'

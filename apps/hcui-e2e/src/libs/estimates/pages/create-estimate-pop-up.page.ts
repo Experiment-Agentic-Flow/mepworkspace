@@ -36,7 +36,7 @@ export class CreateEstimatePopUpPage {
     estimateNameValidationMessage = browser.element.all(by.css('.dx-validationsummary-item-content')).get(0);
     estimateIDValidationMessage = browser.element.all(by.css('.dx-validationsummary-item-content')).get(1);
     getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
-    getAllMeasurementUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css('div[class="dx-item dx-radiobutton"]')) }
+    getAllMeasurementUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css('div[role="radio"]')) }
     
     async getSelectedLaborUnit(): Promise<string> {
         return await this.selectedLaborUnit.getAttribute('value');
