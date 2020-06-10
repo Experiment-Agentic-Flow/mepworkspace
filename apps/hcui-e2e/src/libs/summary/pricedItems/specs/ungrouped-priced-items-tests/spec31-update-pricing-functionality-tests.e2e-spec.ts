@@ -130,6 +130,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     })
 
     it('Test09 ensure that when user clicks on to another page (Closeout, Takeoff, etc.) and return to Summary page, the indicator is no longer there', async () => {
+        await secondaryNavigationPage.clickEstimateSetupLink();
         await estimateSetupPage.clickSystemsLink();
         await browserWaitUntilElementIsClickable(systemsPage.beginTakeoffButton, 120000);
         await secondaryNavigationPage.clickSummaryLink();
