@@ -113,7 +113,7 @@ export class PricedItemsComponent implements OnDestroy {
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
-  //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is right or wrong
+  //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is  right or wrong
   @ViewChild('pricedItemsGridExport', {static: false}) dataGridExport: DxoExportComponent;
   @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
   private vendorQuoteList: Set<string> = new Set();
