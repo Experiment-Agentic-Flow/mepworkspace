@@ -70,7 +70,6 @@ describe(FieldListDropdownComponent.name, () => {
 
     })
 
-    // BP team: Please fix it
     xit('onKeyUp', () => {
         component.onKeyUp(({ keyCode: Key.Down } || { keyCode: Key.Up } || { keyCode: Key.Tab }) as KeyboardEvent);
         fixture.detectChanges();
