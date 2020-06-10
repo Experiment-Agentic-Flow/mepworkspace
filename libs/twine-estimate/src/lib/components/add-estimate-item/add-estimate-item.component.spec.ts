@@ -267,6 +267,13 @@ describe('AddEstimateItemComponent', () => {
     component.onKeyDownSelectedTakeOffItems({ keyCode: Key.Down } as KeyboardEvent, 0);
     expect(component.takeOffList.length).toBe(0);
     fixture.detectChanges();
+
+    // Include this to increase test coverage
+    let estimateItem = item3.toEstimateItem('test');
+    expect(estimateItem).toBeDefined();
+    expect(estimateItem.id).toBeDefined();
+    expect(estimateItem.estimateId).toBe('test');
+    expect(estimateItem.costLibraryItemId).toBe(item3.id);
   });
 
   it('should check estimateCostLibraryChanged and estimateWbsChanged', () => {

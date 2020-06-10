@@ -41,7 +41,7 @@ import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
-  styleUrls: ['./takeoff-ticksheet.component.scss'],
+  styleUrls: ['./takeoff-ticksheet.component.scss', './content-search.scss'],
   providers: [TranslocoDecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -1304,6 +1304,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         options.catalog = selectedFitting.catalog;
         const item = this.getItemById(event.fittingEntryId);
         options.itemName = item.itemName;
+
+        if(selectedFitting.sizes !== undefined && selectedFitting.sizes.length === 1){
+          this.autoAssignedSize = selectedFitting.sizes[0];
+        }
       }
 
       if (this.autoAssignedSize !== 'sizeNotFound') {

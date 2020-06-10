@@ -22,8 +22,6 @@
     },
     "takeoff": {
       "tags": [
-        "scope:shared",
-        "type:feature"
       ]
     },
     "drawings": {
@@ -33,7 +31,10 @@
       "tags": []
     },
     "devextreme-test-doubles": {
-      "tags": []
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "closeout": {
       "tags": []
@@ -85,8 +86,6 @@
     },
     "canvas": {
       "tags": [
-        "scope:shared",
-        "type:feature"
       ]
     },
     "meplicense": {
@@ -124,14 +123,10 @@
     },
     "symbol-points": {
       "tags": [
-        "scope:shared",
-        "type:feature"
       ]
     },
     "livecountcustomelements": {
-      "tags": [
-        "custom-elements"
-      ]
+      "tags": ["custom-elements"]
     },
     "settings-service": {
       "tags": []
@@ -203,15 +198,15 @@
       "tags": []
     },
     "shared-content-search-data-access": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
+      "tags": ["scope:shared", "type:data-access"]
     },
     "shared-content-search-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-content-search-ui": {
       "tags": [
         "scope:shared",
-        "type:feature"
+        "type:ui"
       ]
     },
     "productselector": {
@@ -235,11 +230,8 @@
     "teklamep-shared-devextreme-imports": {
       "tags": []
     },
-    "shared-content-search-ui": {
-      "tags": [
-        "scope:shared",
-        "type:ui"
-      ]
+    "hcui-closeout-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
     }
   }
 }

@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
 import { UserAppDataViewModel } from "@hcworkspace/twine-persist";
-import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "../view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto, ViewColumnInfo } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -38,8 +38,17 @@ export class ViewInfoLoader {
     }
 
     dataLoaded(userAppData: UserAppDataViewModel) {
-        if (userAppData.value.settings[this.settingsSection]) 
+        if (!userAppData.value || !userAppData.value.settings) 
         {
+            userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: { "Views": new ViewSettingsDto() } };
+            this.settingsServiceFacade.saveUserAppSettings(userAppData);
+        } 
+        else if (!userAppData.value.settings[this.settingsSection]) 
+        {
+            userAppData.value.settings[this.settingsSection] = new ViewSettingsDto();
+            this.settingsServiceFacade.saveUserAppSettings(userAppData);
+        }
+        else {
             let dirty = false;
             if (!userAppData.value.settings[this.settingsSection][this.settingsKey]) {
                 userAppData.value.settings[this.settingsSection][this.settingsKey] = new Array<ViewInfo>();
@@ -50,7 +59,10 @@ export class ViewInfoLoader {
             let tviews = dtos.filter(dto => dto['type'] === ViewInfoType.TrimbleSupplied);
             if (tviews.length) {
                 dirty = true;
-                tviews.forEach(tv => tv['type'] = ViewInfoType.User);
+                tviews.forEach(tv => {
+                    tv['type'] = ViewInfoType.User;
+                    console.log("VIL.ctor: Fixed TV " + tv['name'])
+                });
             }
 
             if (!userAppData.value.settings[this.settingsSection][this.defaultViewKey]) {
@@ -66,10 +78,6 @@ export class ViewInfoLoader {
             });
             
             if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
-        }
-        else {
-            userAppData.value.settings = { "Views": new ViewSettingsDto() };
-            this.settingsServiceFacade.saveUserAppSettings(userAppData);
         }
     }
 
@@ -103,11 +111,10 @@ export class ViewInfoLoader {
         //  and then user's
         this._userDefinedViews.forEach(vi => {
             // Give them clone, for restoration when needed
-            list.push(ViewInfo.deepClone(vi));
+            let clone = ViewInfo.deepClone(vi);
+            list.push(clone);
         });
 
-        // For tracking Mala's issue of can't delete a view
-        //console.log("getViewInfoList", list)
         return list;
     }        
     
@@ -149,11 +156,8 @@ export class ViewInfoLoader {
         return ViewInfo.deepClone(found);
     }
 
-    // TODO: this need to talk to the service
     // It just updates the array; callers must get current view and update it first
-    public updateViewInfo(view: ViewInfo) {
-
-        // TODO: this is all temp code
+    updateViewInfo(view: ViewInfo) {
         // Copy clone
         view.changedByUser = false;
         let index = ViewInfo.findIndex(this._userDefinedViews, uv => uv.id === view.id);
@@ -162,40 +166,36 @@ export class ViewInfoLoader {
         this.saveUserViews();
     }
 
-    // TODO: this need to talk to the service
-    public deleteViewInfo(viewInfo: ViewInfo) {
-
-        // TODO: this is all temp code
-
-
-        let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
-        console.log("deleteViewInfo", viewInfo, found, this._userDefinedViews)
+    deleteViewInfo(view: ViewInfo) {
+        let found = this._userDefinedViews.firstOrDefault(uv => uv.id === view.id);
+        console.log("VIL.DVI: curr", view, found, this._userDefinedViews)
         if (found) {
             this._userDefinedViews.remove(found);
-            console.log("deleteViewInfo", this._userDefinedViews)
+            console.log("VIL.DVI: left", this._userDefinedViews)
+            this.saveUserViews();
         }
-
-        this.saveUserViews();
     }
 
-    // TODO: this need to talk to the service
-    public addViewInfo(viewInfo: ViewInfo) {
-        
-        // TODO: this is all temp code
-
-        let found = this._userDefinedViews.firstOrDefault(vi => vi.name == viewInfo.name && vi.type == viewInfo.type);
-        if ( ! found) {
+    addViewInfo(view: ViewInfo) {
+        let found = this._userDefinedViews.firstOrDefault(uv => uv.id === view.id);
+        if (!found) {
             // Clone before adding the view since caller may change it
-            this._userDefinedViews.push(ViewInfo.deepClone(viewInfo));
+            this._userDefinedViews.push(ViewInfo.deepClone(view));
+            this.saveUserViews();
         }
-
-        this.saveUserViews();
     }
 
     private saveUserViews() {
-        // TODO: Callback for caller
-        // The views are saved as DTOs
+        // NOTE: The views are saved as DTOs
         this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+    }
+
+    // DEV only
+    resetViews() {
+        this._userDefinedViews.clear();
+        this.saveUserViews();
+        this.setDefaultViewId(ViewInfoKeys.Takeoff);
+        console.log("VIL.resetViews", this._userDefinedViews.length, this.defaultViewId)
     }
  }
 

@@ -21,7 +21,7 @@ describe('MockProviderConfig', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should confiure the content name', () => {
+  it('should configure the content name', () => {
     const subject = TestBed.get(MockProviderConfig) as MockProviderConfig;
     expect(subject.providerName).toBeDefined();
   });
@@ -30,5 +30,11 @@ describe('MockProviderConfig', () => {
     const mockAdapter = TestBed.get(MockProviderAdapter);
     const subject = TestBed.get(MockProviderConfig) as MockProviderConfig;
     expect(subject.searchProvider).toBe(mockAdapter);
+  });
+
+  it('should configure the search results component with the columns that are to be displayed', () => {
+    const mockAdapter = TestBed.get(MockProviderAdapter);
+    const subject = TestBed.get(MockProviderConfig) as MockProviderConfig;
+    expect(subject.components.resultsComponent.componentConfig.columnDefinitions.length).toBeGreaterThan(1);
   });
 });

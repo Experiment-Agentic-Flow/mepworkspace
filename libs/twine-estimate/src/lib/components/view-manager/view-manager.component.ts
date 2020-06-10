@@ -49,7 +49,6 @@ export class ViewManagerComponent extends BaseDropdown {
   @Input() set selectedValue(value: string) {
     this._selectedValue = value;
     this.findSelectedValue(this._selectedValue);
-    this.updateVisibleSubItems();
   }
 
   @Input() defaultViewId: string;
@@ -275,6 +274,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
+        this.updateVisibleSubItems();
       }
     }
   }
@@ -416,6 +416,16 @@ export class ViewManagerComponent extends BaseDropdown {
   private _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
+
+  //DEV only
+  resetViews() {
+    if (this.viewSections.length > 1) {
+      let len = this.viewSections[1].items.length;
+      this.viewSections[1].items.clear();
+      console.log("VM.resetViews", len, this.viewSections[1].items.length)
+      this.onSubItem.emit(ViewInfoKeys.Reset)
+    }
+  }
 }
 
 class ViewSection {
