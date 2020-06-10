@@ -54,7 +54,8 @@ export class FieldListDropdownComponent {
   @Input() menuWidth: string;
   @Input() menuHeight: string;
   @Input() itemFontIcon = false;
-
+  @Input() id: string;
+  
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
   @Output() OnFocusOutEvent = new EventEmitter();
@@ -63,7 +64,6 @@ export class FieldListDropdownComponent {
 
   dropDownErrorCode: boolean = false;
   dropDownErrorArgs: string;
-  id: string;
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Single;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedItem: string;
@@ -112,12 +112,13 @@ export class FieldListDropdownComponent {
 
   onKeyUp(event: KeyboardEvent) {
     if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
-      // This will flicker the blue line. Still need the line?
-      this.focused = true;
+      
       if (this.focused) {
-        let element = document.getElementById(this.id);
+        let dropdownElements = document.getElementsByClassName('field-row');
+        let dropdownElement = dropdownElements.item(0) as HTMLElement;
 
-        if (element) { element.focus(); }
+        if (dropdownElement) { dropdownElement.focus(); }
+        this.focused = false;
       }
       return;
     }

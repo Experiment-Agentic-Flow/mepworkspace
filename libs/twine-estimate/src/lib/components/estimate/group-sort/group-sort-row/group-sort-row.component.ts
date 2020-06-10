@@ -148,10 +148,12 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  toggleSortDirection() {
-    this.sortRowInfo.descending = !this.sortRowInfo.descending;
-    this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
-    this.selectedViewSortInfo.emit(this.sortRowInfo);
+  toggleSortDirection(element :HTMLElement) {
+    if ((element.id == "sortAscending" && this.sortRowInfo.descending) || (element.id == "sortDescending" && !this.sortRowInfo.descending)) {
+      this.sortRowInfo.descending = !this.sortRowInfo.descending;
+      this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
+      this.selectedViewSortInfo.emit(this.sortRowInfo);
+    }
   }
 
   //the Sort and Grouping information in the form of ViewSortInfo is constructed in the below function, which will be passed to grid. 
