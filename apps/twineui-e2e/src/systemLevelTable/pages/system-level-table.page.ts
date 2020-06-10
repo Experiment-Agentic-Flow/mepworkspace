@@ -261,6 +261,15 @@ export class SystemLevelTablePage {
     return await SLTGlobals.onlineWBSTables;
   };
 
+  public async getListOfOnlineWBSTablesUnsorted(): Promise<string[]> {
+    await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
+      await onlineWBSTable.getText().then(async (text) => {
+        await SLTGlobals.onlineWBSTables.push(text);
+      });
+    });
+    return await SLTGlobals.onlineWBSTables;
+  };
+
   public async isStatusOfAWBSOnline(wbsName: string): Promise<boolean> {
     let title = await wbsName;
 

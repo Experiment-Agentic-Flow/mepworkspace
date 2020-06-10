@@ -8,12 +8,10 @@ export class EstimateValidation {
   constructor() {
     this.CreateEstimatePage = new CreateEstimatePage();
     this.ErrorHandler = new ErrorHandler();
-    this.StateHandler = new StateHandler();
   }
 
   CreateEstimatePage: CreateEstimatePage;
   ErrorHandler: ErrorHandler;
-  StateHandler: StateHandler;
 
   public async BidDateMaxRangeError() {
     try {
@@ -33,7 +31,7 @@ export class EstimateValidation {
 
   public async DuplicateValueError(field) {
     let error = ErrorsResources.DuplicateValue.replace('{param1}', field);
-    try {      
+    try {
       await this.VerifyErrorMessage(error);
     } catch (e) {
       console.log('ERROR: ' + e);
@@ -69,15 +67,18 @@ export class EstimateValidation {
 
   public async Estimate(expectedEstimate: Estimate, index = 0) {
     try {
-      let estimateNameInState = await this.StateHandler.GetEstimatePropertyValue('name', index);
-      let estimateIdInState = await this.StateHandler.GetEstimatePropertyValue('estimateid', index);
-      let bidDateInState = await this.StateHandler.GetEstimatePropertyValue('dueDate', index);
-      let laborUnitsInState = await this.StateHandler.GetEstimatePropertyValue('laborUnits', index);
-      let measurementUnitsInState = await this.StateHandler.GetEstimatePropertyValue('measurementSystem', index);
+      let stateHandler = new StateHandler();
+
+      let estimateNameInState = await stateHandler.GetEstimatePropertyValue('name', index);
+      let estimateIdInState = await stateHandler.GetEstimatePropertyValue('estimateid', index);
+      let bidDateInState = await stateHandler.GetEstimatePropertyValue('dueDate', index);
+      let laborUnitsInState = await stateHandler.GetEstimatePropertyValue('laborUnits', index);
+      let measurementUnitsInState = await stateHandler.GetEstimatePropertyValue('measurementSystem', index);
 
       expect(estimateNameInState).toEqual(expectedEstimate.EstimateName.trim());
+
       expectedEstimate.EstimateId == ''
-        ? expect(estimateIdInState).toEqual(null)
+        ? expect(estimateIdInState === null || estimateIdInState === '').toBe(true)
         : expect(estimateIdInState).toEqual(expectedEstimate.EstimateId.trim());
 
       if (expectedEstimate.BidDate !== Promise.resolve('')) {

@@ -28,13 +28,6 @@ export * from './lib/models/ticksheet/flatConfigMaterial.model';
 export * from './lib/models/ticksheet/flatSystem.model';
 export * from './lib/models/ticksheet/custombditem-model';
 
-export * from './lib/models/closeout/equipment';
-export * from './lib/models/closeout/generalExpense';
-export * from './lib/models/closeout/labor';
-export * from './lib/models/closeout/subContractors';
-export * from './lib/models/closeout/finalPricing';
-export * from './lib/models/closeout/breakdown';
-
 export * from './lib/models/authentication/authstate.model';
 export * from './lib/models/authentication/mcaa-auth-details.model';
 export * from './lib/models/authentication/sessionToken.model';

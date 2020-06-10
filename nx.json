@@ -126,9 +126,7 @@
       ]
     },
     "livecountcustomelements": {
-      "tags": [
-        "custom-elements"
-      ]
+      "tags": ["custom-elements"]
     },
     "settings-service": {
       "tags": []
@@ -200,16 +198,10 @@
       "tags": []
     },
     "shared-content-search-data-access": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
+      "tags": ["scope:shared", "type:data-access"]
     },
     "shared-content-search-feature": {
-      "tags": [
-        "scope:shared",
-        "type:feature"
-      ]
+      "tags": ["scope:shared", "type:feature"]
     },
     "shared-content-search-ui": {
       "tags": [
@@ -237,6 +229,9 @@
     },
     "teklamep-shared-devextreme-imports": {
       "tags": []
+    },
+    "hcui-closeout-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
     }
   }
 }
