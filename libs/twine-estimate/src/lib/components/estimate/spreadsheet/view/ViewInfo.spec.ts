@@ -1,4 +1,4 @@
-import { ViewInfo, ViewSortInfo, ViewConditionInfo } from "./ViewInfo";
+import { ViewInfo, ViewSortInfo, ViewConditionInfo, ViewInfoType, ViewInfoKeys, ViewColumnInfo } from "./ViewInfo";
 import { DataType } from '../field/DataType';
 
 describe('ViewInfo', () => {
@@ -84,5 +84,25 @@ describe('ViewInfo', () => {
         match = ViewInfo.conditionsMatch([vc1], [vc2]);
 
         expect(match).toBeFalsy();
+    });
+
+    it('deepClone', () => {
+        const src = new ViewInfo("test", "test", "test", undefined, [new ViewColumnInfo('code', 'Code', DataType.String)], [vs1, vs2], [vc1, vc2]);
+
+        const clone = ViewInfo.deepClone(src);
+
+        expect(clone).toBeDefined();
+        expect(clone instanceof ViewInfo).toBeTruthy();
+        expect(clone.name).toBe(src.name);
+
+        expect(clone.columns.length).toBe(src.columns.length);
+        expect(clone.columns[0].fieldName).toBe(src.columns[0].fieldName);
+
+        expect(clone.sorts.length).toBe(src.sorts.length);
+        expect(clone.sorts[0].recTypeId).toBe(src.sorts[0].recTypeId);
+        expect(clone.conditions.length).toBe(src.conditions.length);
+        expect(clone.conditions[0].recTypeId).toBe(src.conditions[0].recTypeId);
+
+        // TODO: GrandTotalRowInfo
     });
 });

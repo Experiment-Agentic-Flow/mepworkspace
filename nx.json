@@ -21,7 +21,8 @@
       "tags": []
     },
     "takeoff": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+      ]
     },
     "drawings": {
       "tags": []
@@ -30,7 +31,10 @@
       "tags": []
     },
     "devextreme-test-doubles": {
-      "tags": []
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "closeout": {
       "tags": []
@@ -59,12 +63,6 @@
     "twine-persist": {
       "tags": []
     },
-    "oldtwine": {
-      "tags": []
-    },
-    "oldtwine-e2e": {
-      "tags": []
-    },
     "twine-libraries": {
       "tags": []
     },
@@ -87,7 +85,8 @@
       "tags": []
     },
     "canvas": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+      ]
     },
     "meplicense": {
       "tags": []
@@ -123,7 +122,8 @@
       "tags": []
     },
     "symbol-points": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+      ]
     },
     "livecountcustomelements": {
       "tags": ["custom-elements"]
@@ -200,6 +200,12 @@
     "shared-content-search-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
+    "shared-content-search-ui": {
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
+    },
     "productselector": {
       "tags": []
     },
@@ -220,6 +226,12 @@
     },
     "application-settings": {
       "tags": []
+    },
+    "teklamep-shared-devextreme-imports": {
+      "tags": []
+    },
+    "hcui-closeout-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
     }
   }
 }

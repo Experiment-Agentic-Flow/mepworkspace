@@ -17,19 +17,23 @@ exports.config = {
   specs: [
   ],
 
+  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  // PLEASE DO NOT DELETE
   suites: {
-    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
-    Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
-    PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
-    Systems: './src/**/systems/specs/*.e2e-spec.ts',
-    Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
-    MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     Common: './src/**/common/specs/*.e2e-spec.ts',
+    Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
+    Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
+    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
     EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
-    ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
+    MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
+    PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
+    ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
+    Systems: './src/**/systems/specs/*.e2e-spec.ts',
+    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts'
   },
+  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
   capabilities: {
     'browserName': 'chrome',
@@ -82,6 +86,11 @@ exports.config = {
       customerName1: process.env.E2E_USER_CUSTOMER_NAME1,
       browserLocale:process.env.E2E_BROWSER_LOCALE,
       currencyLocale: process.env.E2E_CURRENCY_LOCALE
+    },
+    regionLogin: {
+      email: process.env.E2E_REGION_EMAIL,
+      password: process.env.E2E_REGION_PASSWORD,
+      customerName: process.env.E2E_REGION_CUSTOMER_NAME
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,

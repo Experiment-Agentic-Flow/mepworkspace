@@ -12,6 +12,9 @@ import { ViewTable } from '../view/ViewTable'
 //OTM import { MessageService } from 'common/messaging/MessageService';
 import { ViewRow } from '../view/ViewRow'
 import { UpdateToEstimate } from '../services/UpdateToEstimate';
+import { DeleteFromEstimate } from '../services/DeleteFromEstimate';
+import { AddItemToEstimate } from '../services/AddItemToEstimate';
+
 import { TwineException } from "../services/TwineException";
 import { RepositoryById } from '../util/RepositoryById';
 
@@ -24,7 +27,8 @@ export class EstimateViewManager implements ViewRecManager {
     public fieldChangeCheckerRequiresRetotal: (dataItem: object, fieldName: string) => boolean;
     public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string) => boolean;
     public recordTypeIdGetter: (dataItem: object) => string;
-    public fieldChangeRecalcer: (dataItem: object, fieldName: string, oldValue: any, newValue: any) => object;
+    public recordDeleteCheckerAllowed: (dataItem: object) => boolean;
+    public orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
     public totalingFieldNames: string[];
     public descriptionOrNameFieldName: string; 
@@ -32,6 +36,8 @@ export class EstimateViewManager implements ViewRecManager {
     public viewRecParent: ViewRecParent | undefined;
     public viewRecTypeId: string;
     constructor(
+        public addItemToEstimate: AddItemToEstimate,
+        public deleteFromEstimate: DeleteFromEstimate,
             public updateToEstimate: UpdateToEstimate) {
         
         this.viewRecTypeId = EstimateItem.typeId;
@@ -126,6 +132,14 @@ export class EstimateViewManager implements ViewRecManager {
         return entityCreated;
     }
 
+    rowWasDeleted (viewRec: ViewRec, changeMethod: string): boolean {
+        let estimate = this.viewRecParent as Estimate;
+        estimate.estimateItems.removeById(viewRec.id);
+        if (this.deleteFromEstimate)
+            this.deleteFromEstimate.deleteItem(this.viewRecTypeId, viewRec as EstimatingEntity, changeMethod);
+        return true;
+    }
+        
     //public resolveToRecsAndField(recType: number, id: number, fieldName, recTypeTo: number): { viewRecs: ViewRec[], fieldName: string } {
     public resolveToRecsAndField(entity: EstimatingEntity, fieldName: string, recTypeIdTo: string): { viewRecs: ViewRec[], fieldName: string } {
         let entities: EstimatingEntity[] = [];

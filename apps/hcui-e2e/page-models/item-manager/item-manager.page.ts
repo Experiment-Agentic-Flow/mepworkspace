@@ -1,11 +1,16 @@
 import { by, element } from 'protractor/built';
-import { EventHandler } from '../../common/event-handler';
+import { EventHandler } from '../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
-export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-export var _eventHandler: EventHandler = new EventHandler();
-
 export class ItemManagerPage {
+  constructor() {
+    this.BrowserWaitHelper = new BrowserWaitHelper();
+    this.EventHandler = new EventHandler();
+  }
+
+  BrowserWaitHelper: BrowserWaitHelper;
+  EventHandler: EventHandler;
+
   // TODO: Remove this variable once the issue has been resolved
   AddNewButtonOldId = element(by.id('itemMgrAddNew'));
   AddNewButton = element(by.id('itemMgrAddNewDropDown'));
@@ -16,23 +21,23 @@ export class ItemManagerPage {
 
   // TODO: Remove method once element id for addNewButton is resolved
   public async ClickAddNewButtonOldId() {
-    await _eventHandler.Click(this.AddNewButtonOldId);
+    await this.EventHandler.Click(this.AddNewButtonOldId);
   }
 
   public async ClickAddNewButton() {
-    await _eventHandler.Click(this.AddNewButton);
+    await this.EventHandler.Click(this.AddNewButton);
   }
 
   public async ClickAddNewFolderButton() {
-    await _eventHandler.Click(this.AddNewFolderButton);
+    await this.EventHandler.Click(this.AddNewFolderButton);
   }
 
   public async ClickAddNewItemListButton() {
-    await _eventHandler.Click(this.AddNewItemListButton);
+    await this.EventHandler.Click(this.AddNewItemListButton);
   }
 
   public async ClickAddNewTakeoffListButton() {
-    await _eventHandler.Click(this.AddNewTakeoffListButton);
+    await this.EventHandler.Click(this.AddNewTakeoffListButton);
   }
 
   public async IsAddNewButtonDisplayed() {
@@ -58,6 +63,6 @@ export class ItemManagerPage {
   }
 
   public async WaitForEditNameButtonToBeClickable() {
-    await _browserWaitHelper.BrowserWaitForElementToBeClickable(this.EditNameButton);
+    await this.BrowserWaitHelper.BrowserWaitForElementToBeClickable(this.EditNameButton);
   }
 }

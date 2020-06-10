@@ -1,5 +1,5 @@
 #available-views {
-  height: 17px;
+  /*height: 17px;*/
   color: #363545;
   font-weight: 500;
   font-size: 12px;
@@ -21,12 +21,16 @@
   padding: 0;
 }
 
-.dropdown-expanded {
-  height: 300px;
-}
-
 .dropdown-collapsed {
   height: auto;
+}
+
+.dropdown-expanded {
+  height: 300px;
+  overflow-y: hidden;
+}
+.dropdown-expanded:hover {
+  overflow-y: auto;
 }
 
 // 360 = 410 (menu height) - 40 (MCV height) - extra

@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { IndirectlaborComponent } from './indirectlabor.component';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
@@ -25,10 +26,15 @@ describe('IndirectlaborComponent', () => {
       LaborLandingShow(x: boolean) {},
       DirectLaborTotalsShow(x: boolean) {}
     }
+
+    const featureToggleData: any = {
+      TruEst_UKLicense: true,
+      TruEst_SwissLicense: false
+    };
   
     const licenseFacadeStub = <any> {
-      get isUkLicenseFlag$() {
-        return of(true);
+      get featureFlagData$() {
+        return of(featureToggleData);
       }
     };
 
@@ -333,7 +339,7 @@ describe('IndirectlaborComponent', () => {
 
     it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({TruEst_UKLicense: false, TruEst_SwissLicense: false}));
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -346,5 +352,22 @@ describe('IndirectlaborComponent', () => {
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+
+    it('should hide "Fringe" column for CH license', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({TruEst_UKLicense: false, TruEst_SwissLicense: true}));
+
+      const fixture = TestBed.createComponent(IndirectlaborComponent);
+      const subject = fixture.componentInstance;
+
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
+      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      fixture.detectChanges();
+
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
+
   });
 });

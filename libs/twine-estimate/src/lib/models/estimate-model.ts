@@ -3,10 +3,11 @@ import { WbsDto } from "@hcworkspace/twine-persist";
 import { ItemDto } from "@hcworkspace/twine-persist";
 import { ElementRef } from "@angular/core";
 import { TextInputLogic } from "@hcworkspace/twine-libraries";
+import { EstimateTakeOffItemsPickWindow } from "./user-app-data-model";
 import { EstimateItem  } from "../components/estimate/spreadsheet/data/EstimateItem";
 import { CostItem  } from "../components/estimate/spreadsheet/data/CostItem";
 import { Guid } from "../components/estimate/spreadsheet/util/guid";
-import { EstimateTakeOffItemsPickWindow } from "./user-app-data-model";
+import { DataType } from "../components/estimate/spreadsheet/field/DataType";
 
 export class EstimateWbsItem extends WbsDto {
   constructor(init?: Partial<EstimateWbsItem>) {
@@ -86,6 +87,7 @@ export class AddEstimateTakeOffItem extends ItemDto {
   descriptionLogic: TextInputLogic = new TextInputLogic();
   isRowSelected: boolean = false;
   costCenterId: string = '';
+
   static fromItemDto(item: ItemDto, costCenterId: string = ''): AddEstimateTakeOffItem {
     let estimateTakeOffItem = new AddEstimateTakeOffItem({
       ...item,
@@ -97,22 +99,22 @@ export class AddEstimateTakeOffItem extends ItemDto {
   toEstimateItem(estimateId: string /*, costTypes: EstimateCostType[] = []*/): EstimateItem {
     let costLibraryItemId = this.id;
     let estimateItem = new EstimateItem(estimateId, Guid.createAsString());
+    
+    estimateItem.fromDto(this);
+    
+    EstimateItem.initializeCalculationValues(estimateItem);
 
-      estimateItem.fromDto(this);
-
-      EstimateItem.initializeCalculationValues(estimateItem);
-
-    // The cost fields column from the db are not fully populated and calculated.  Do that now
-      estimateItem.totalUnitCost = 0;
-      estimateItem.total = 0;
-      if (estimateItem.costs) {
-        Object.keys(estimateItem.costs).forEach(costTypeCode => {
-            let cost = estimateItem.costs[costTypeCode];
-            CostItem.initializeCalculationValues(cost, estimateItem.takeoffQuantityAdjusted);
-            estimateItem.totalUnitCost += cost.unitCostAdjusted;
-            estimateItem.total += cost.totalAdjusted;
-        });
-      }
+    // The cost fields column from the db are not fully populated and calculated.  Do that now  
+    estimateItem.totalUnitCost = 0;
+    estimateItem.total = 0;
+    if (estimateItem.costs) {
+      Object.keys(estimateItem.costs).forEach(costTypeCode => {
+          let cost = estimateItem.costs[costTypeCode];
+          CostItem.initializeCalculationValues(cost, estimateItem.takeoffQuantityAdjusted);
+          estimateItem.totalUnitCost += cost.unitCostAdjusted;
+          estimateItem.total += cost.totalAdjusted;          
+      });
+    }
 
     // estimateItem.fromDto cleared out the estimate, so fix
     estimateItem.estimateId = estimateId;

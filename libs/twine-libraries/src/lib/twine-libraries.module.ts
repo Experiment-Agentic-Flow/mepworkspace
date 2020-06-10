@@ -32,7 +32,7 @@ import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from './utils/modal-url-service';
-import { TwineFeatureGuard } from '../../../../apps/twineui/src/app/services/twine-feature.guard';
+import { TwineFeatureGuard } from '@hcworkspace/twine-persist';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
 
 const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
