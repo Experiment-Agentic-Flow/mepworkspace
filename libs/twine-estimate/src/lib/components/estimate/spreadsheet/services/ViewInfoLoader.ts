@@ -189,13 +189,5 @@ export class ViewInfoLoader {
         // NOTE: The views are saved as DTOs
         this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
-
-    // DEV only
-    resetViews() {
-        this._userDefinedViews.clear();
-        this.saveUserViews();
-        this.setDefaultViewId(ViewInfoKeys.Takeoff);
-        console.log("VIL.resetViews", this._userDefinedViews.length, this.defaultViewId)
-    }
  }
 
