@@ -1,6 +1,6 @@
 import { browser, by, ExpectedConditions, protractor, promise } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilUrlContains } from '../../common/utils/browser-wait-helper.util';
-import { getBaseUrl } from 'apps/oldtwine/src/AppStartupModule';
+//import { getBaseUrl } from 'apps/oldtwine/src/AppStartupModule';
 
 export class EstimateSetupPage {
   estimateSetUpLink = browser.element(by.id('estimate-setup-link'));
@@ -11,12 +11,12 @@ export class EstimateSetupPage {
 
   async clickEstimateSetUpLink(): Promise<void> {
     await this.estimateSetUpLink.click();
-    browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/scheduleitems', 12000);
+    await browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/', 120000);
   }
 
   async clickDrawingsLink(): Promise<void> {
     await this.drawingsLink.click();
-    browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 12000);
+    await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 120000);
   }
 
   async isDrawingsTabPresent(): Promise<boolean> {

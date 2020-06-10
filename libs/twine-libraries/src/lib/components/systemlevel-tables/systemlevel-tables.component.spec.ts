@@ -101,7 +101,8 @@ describe('SystemlevelTablesComponent', () => {
           route: '/libraries/cost/costtypetable',
           isOnline: false,
           focused: false,
-          translationNeeded: true
+          translationNeeded: true,
+          isDefault:false
         }
       ]
     },
@@ -120,7 +121,8 @@ describe('SystemlevelTablesComponent', () => {
           route: '/libraries/wbs/wbsType',
           isOnline: false,
           focused: false,
-          translationNeeded: true
+          translationNeeded: true,
+          isDefault: true
         }, {
           id: '1',
           name: 'libraries.systemLevelTables.tableName.wbsType1',
@@ -130,7 +132,8 @@ describe('SystemlevelTablesComponent', () => {
           route: '/libraries/wbs/wbsType',
           isOnline: true,
           focused: false,
-          translationNeeded: true
+          translationNeeded: true,
+          isDefault: true
         }
       ]
     }
@@ -434,7 +437,7 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it('should reset to wbs page', () => {
-    let entity: WbsTypeEntities = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
+    let entity: WbsTypeEntities = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', isDefault: true, wbses: [] }];
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(entity));
     component.libraryTypes = libraryType;
@@ -451,7 +454,8 @@ describe('SystemlevelTablesComponent', () => {
         route: '/libraries/wbs/wbsTable',
         isOnline: false,
         focused: false,
-        translationNeeded: true
+        translationNeeded: true,
+        isDefault:true
       }, {
         id: '1',
         name: 'libraries.systemLevelTables.tableName.wbsTable1',
@@ -461,7 +465,8 @@ describe('SystemlevelTablesComponent', () => {
         route: '/libraries/wbs/wbsTable1',
         isOnline: true,
         focused: false,
-        translationNeeded: true
+        translationNeeded: true,
+        isDefault: true
       }
     ];
 

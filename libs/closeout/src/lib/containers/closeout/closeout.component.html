@@ -119,7 +119,7 @@
           {{ t('footer.projectTotal') }}
         </div>
         <div class="total-value">
-          <p> {{ currencySymbol$ | async }}{{ _finalPricingPayloadModel?.footerProjectTotal | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }} </p>
+          <p> {{_finalPricingPayloadModel?.footerProjectTotal |translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}} </p>
         </div>
       </div>
 

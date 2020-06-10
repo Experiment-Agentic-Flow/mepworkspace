@@ -1,11 +1,12 @@
 import { Component, Output, EventEmitter, Input, ViewChild, OnInit } from '@angular/core';
-import { LicenseFacade, CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspace/data-models/estimate-models';
+import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 
 @Component({
@@ -40,7 +41,8 @@ export class EquipmenttabComponent implements OnInit {
   }
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
-  rateTypesData: string[] = [...Object.values(RateType)];
+  rateTypesData: {key: RateType; value: string}[];
+
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   rentalEquipmentColumnWidths = {
     en: { initialTotal: 100, tax: 60, overhead: 100, markup: 85, total: 100 },
@@ -50,7 +52,7 @@ export class EquipmenttabComponent implements OnInit {
   currentColumnWidths;
 
   constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade,
-    private gridService: GridRowManagerService<EquipmentViewModel>) {
+    private gridService: GridRowManagerService<EquipmentViewModel>, private translocoService: TranslocoService) {
 
     // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapshot of state without updating from the server.
@@ -64,7 +66,18 @@ export class EquipmenttabComponent implements OnInit {
       deletedItem.delete = true;
       this.save.emit(this.generatePayload(deletedItem));
     });
+
+    this.setRateTypes();
   }
+
+  private setRateTypes() {
+​    this.rateTypesData = [
+​      { key: RateType.Hourly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.hours') },
+​      { key: RateType.Daily, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.days')},
+      { key: RateType.Weekly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.weeks')},
+      { key: RateType.Monthly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.months')},
+​    ];
+  ​}
 
   private generatePayload(item: EquipmentViewModel) {
     const targetIndex = this._payloadModel.equipmentList.findIndex(x => x.id == item.id);

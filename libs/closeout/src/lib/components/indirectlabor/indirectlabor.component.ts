@@ -1,11 +1,12 @@
 import { Component, Input, EventEmitter, Output, ViewChild } from '@angular/core';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -41,6 +42,9 @@ export class IndirectlaborComponent {
   updatedLaborPayload: LaborPayloadModel;
   rateTypesData: any;
 
+  isUKLicense: boolean;
+  isCHLicense: boolean;
+
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>) {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
@@ -57,6 +61,11 @@ export class IndirectlaborComponent {
       deletedItem.delete = true;
       this.save.emit(this.generatePayload(deletedItem));
     });
+
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+      this.isUKLicense = featureFlagData.TruEst_UKLicense;
+      this.isCHLicense = featureFlagData.TruEst_SwissLicense;
+    });
   }
 
   private generatePayload(item: IndirectLaborCrewItemModel) {
@@ -72,16 +81,13 @@ export class IndirectlaborComponent {
   }
 
   ngAfterViewInit() {
-    this.licenseFacade.isUkLicenseFlag$.pipe(
-      take(1)
-    )
-      .subscribe(flag => {
-        if (flag) {
-          this.dataGrid.instance.columnOption("burden", "visible", false);
-          this.dataGrid.instance.columnOption("fringe", "visible", false);
-          this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
-        }
-      });
+    if(this.isUKLicense) {
+      this.dataGrid.instance.columnOption("burden", "visible", false);
+      this.dataGrid.instance.columnOption("fringe", "visible", false);
+      this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
+    } else if(this.isCHLicense) {
+        this.dataGrid.instance.columnOption("fringe", "visible", false);
+    }
 
     const config = new NewRowConfig<IndirectLaborCrewItemModel>();
     config.newRowPosition = 'top';

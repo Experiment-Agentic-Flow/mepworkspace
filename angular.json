@@ -842,143 +842,7 @@
       },
       "schematics": {}
     },
-    "oldtwine": {
-      "root": "apps/oldtwine/",
-      "sourceRoot": "apps/oldtwine/src",
-      "projectType": "application",
-      "prefix": "hcworkspace",
-      "schematics": {},
-      "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-angular:browser",
-          "options": {
-            "outputPath": "dist/apps/oldtwine",
-            "index": "apps/oldtwine/src/index.html",
-            "main": "apps/oldtwine/src/main.ts",
-            "polyfills": "apps/oldtwine/src/polyfills.ts",
-            "tsConfig": "apps/oldtwine/tsconfig.app.json",
-            "assets": ["apps/oldtwine/src/favicon.ico", "apps/oldtwine/src/assets"],
-            "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/devextreme/dist/css/dx.common.css",
-              "node_modules/devextreme/dist/css/dx.light.css",
-              "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-              "node_modules/@ng-select/ng-select/themes/default.theme.css",
-              "node_modules/ng-busy/src/style/busy.css",
-              "apps/oldtwine/src/styles.css"
-            ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js",
-              "node_modules/lodash/lodash.min.js",
-              "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
-              "canvaslib/mep.canvas.js",
-              "node_modules/popper.js/dist/popper.min.js",
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-            ],
-            "es5BrowserSupport": true
-          },
-          "configurations": {
-            "dev": {},
-            "stg": {
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true
-            },
-            "prod": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/oldtwine/src/environments/environment.ts",
-                  "with": "apps/oldtwine/src/environments/environment.prod.ts"
-                }
-              ],
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true
-            }
-          }
-        },
-        "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
-          "options": {
-            "browserTarget": "oldtwine:build"
-          },
-          "configurations": {
-            "dev": {
-              "browserTarget": "oldtwine:build:dev"
-            },
-            "stg": {
-              "browserTarget": "oldtwine:build:stg"
-            },
-            "prod": {
-              "browserTarget": "oldtwine:build:prod"
-            }
-          }
-        },
-        "extract-i18n": {
-          "builder": "@angular-devkit/build-angular:extract-i18n",
-          "options": {
-            "browserTarget": "oldtwine:build"
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "apps/oldtwine/src/test.ts",
-            "polyfills": "apps/oldtwine/src/polyfills.ts",
-            "tsConfig": "apps/oldtwine/tsconfig.spec.json",
-            "karmaConfig": "apps/oldtwine/karma.conf.js",
-            "styles": ["apps/oldtwine/src/styles.css"],
-            "scripts": [],
-            "assets": ["apps/oldtwine/src/favicon.ico", "apps/oldtwine/src/assets"]
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["apps/oldtwine/tsconfig.app.json", "apps/oldtwine/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
-    "oldtwine-e2e": {
-      "root": "apps/oldtwine-e2e",
-      "projectType": "application",
-      "prefix": "",
-      "architect": {
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
-          "options": {
-            "protractorConfig": "apps/oldtwine-e2e/protractor.conf.js",
-            "devServerTarget": "oldtwine:serve"
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "oldtwine:serve:production"
-            }
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": "apps/oldtwine-e2e/tsconfig.e2e.json",
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
+
     "ui-common": {
       "root": "libs/ui-common",
       "sourceRoot": "libs/ui-common/src",
@@ -2471,8 +2335,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2496,8 +2360,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2521,8 +2385,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2546,8 +2410,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2571,8 +2435,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2596,8 +2460,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2621,8 +2485,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2646,8 +2510,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             }
@@ -2864,8 +2728,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2889,8 +2753,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2914,8 +2778,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2939,8 +2803,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2964,8 +2828,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -2989,8 +2853,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -3014,8 +2878,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             },
@@ -3039,8 +2903,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "10mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
                 }
               ]
             }
@@ -3301,6 +3165,37 @@
         }
       }
     },
+    "shared-content-search-ui": {
+      "projectType": "library",
+      "root": "libs/shared/content-search/ui",
+      "sourceRoot": "libs/shared/content-search/ui/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-search/ui/tsconfig.lib.json",
+              "libs/shared/content-search/ui/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content-search/ui/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-search/ui/src/test.ts",
+            "tsConfig": "libs/shared/content-search/ui/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-search/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
     "application-settings": {
       "projectType": "library",
       "root": "libs/application-settings",
@@ -3328,6 +3223,64 @@
           "styleext": "scss"
         }
       }
+    },
+    "teklamep-shared-devextreme-imports": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/devextreme-imports",
+      "sourceRoot": "libs/teklamep/shared/devextreme-imports/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/devextreme-imports/tsconfig.lib.json",
+              "libs/teklamep/shared/devextreme-imports/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/devextreme-imports/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/devextreme-imports/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/devextreme-imports/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/devextreme-imports/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "hcui-closeout-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/closeout/data-access",
+      "sourceRoot": "libs/hcui/closeout/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/closeout/data-access/tsconfig.lib.json",
+              "libs/hcui/closeout/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/closeout/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/closeout/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/closeout/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/closeout/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
     }
   },
   "cli": {

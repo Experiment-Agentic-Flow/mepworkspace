@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
-import { SubContractor, ContractPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { SubContractor, ContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-subquotelist',

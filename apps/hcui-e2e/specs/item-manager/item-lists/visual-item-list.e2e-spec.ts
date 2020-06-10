@@ -4,9 +4,9 @@ import * as PagesResources from '../../../common/resources/pages/pages.resources
 import { ModalValidation } from '../../../common/validation/item-manager/modal.validation';
 import { HeaderPage } from '../../../page-models/common/header.page';
 
-export var _navigationHelper: NavigationHelper = new NavigationHelper();
-
 describe('Visual Elements: Add New Item List Modal', () => {
+  let _navigationHelper = new NavigationHelper();
+
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.ItemManager();
@@ -17,6 +17,6 @@ describe('Visual Elements: Add New Item List Modal', () => {
   });
 
   it('Test01 Modal window contains all visual elements', async () => {
-    expect(await new ModalValidation().IsAddNewItemListModalComplete()).toBe(true);
+    await new ModalValidation().IsAddNewItemListModalComplete();
   });
 });

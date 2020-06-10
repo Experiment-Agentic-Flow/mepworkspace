@@ -58,8 +58,8 @@ describe('transition', () => {
         let vil = new ViewInfoLoader(trans, settings);
         let el = new EstimateLoader(undefined, undefined, undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
-        transition = new Transition(new ViewStatePreMep(vil), el, undefined, trans, vil);
-
+        transition = new Transition(new ViewStatePreMep(vil), el, undefined, undefined, trans, vil);
+      
     });
 
     it('should be created', () => {

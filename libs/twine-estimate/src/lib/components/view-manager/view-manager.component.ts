@@ -49,7 +49,6 @@ export class ViewManagerComponent extends BaseDropdown {
   @Input() set selectedValue(value: string) {
     this._selectedValue = value;
     this.findSelectedValue(this._selectedValue);
-    this.updateVisibleSubItems();
   }
 
   @Input() defaultViewId: string;
@@ -275,6 +274,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
+        this.updateVisibleSubItems();
       }
     }
   }
@@ -295,7 +295,7 @@ export class ViewManagerComponent extends BaseDropdown {
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
       this.findsubMenu(ViewInfoKeys.Rename).visible = !this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
-      this.findsubMenu(MoreKeys.Duplicate).visible = !this.edited;
+      this.findsubMenu(MoreKeys.Duplicate).visible =  !this.edited;
     }
   }
 
@@ -342,6 +342,7 @@ export class ViewManagerComponent extends BaseDropdown {
     switch (data.operation) {
       case MoreKeys.Duplicate:
       case ViewInfoKeys.SaveAs:
+        item = this.items.firstOrDefault(it => it.key === data.clone.id);
         if (!this.items.any(it => it.key === data.clone.id)) {
           item = new BsBaseItem(data.clone.name);
           item.key = data.clone.id;
@@ -350,6 +351,7 @@ export class ViewManagerComponent extends BaseDropdown {
           section.items.push(item);
           this.items.push(item);
         }
+        item.text = data.clone.name;
         break;
       case MoreKeys.Delete:
         if (this.viewSections.length > 1) {
@@ -395,18 +397,18 @@ export class ViewManagerComponent extends BaseDropdown {
   toggleMenu() {
     this.search.input = '';
   }
-
+  
   onKeyUpSearch(event: KeyboardEvent) {
-    if (event.keyCode === Key.Up) {
-      document.getElementById('manage-view').focus();
-    } else if (event.keyCode === Key.Down) {
-      if (this.isSearching) {
-        let elem = document.querySelector("#search-result a:first-of-type") as HTMLElement;
-        if (elem) {
-          elem.focus();
+    if (document.activeElement.id === 'search-input') {
+      if (event.keyCode === Key.Up) {
+        document.getElementById('manage-view').focus();
+      } else if (event.keyCode === Key.Down) {
+        if (this.isSearching) {
+          let elem = document.querySelector("#search-result a:first-of-type") as HTMLElement;
+          if (elem) elem.focus();
+        } else {
+          document.getElementById('takeoff-list').focus();
         }
-      } else {
-        document.getElementById('takeoff-list').focus();
       }
     }
   }
@@ -414,6 +416,16 @@ export class ViewManagerComponent extends BaseDropdown {
   private _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
+
+  //DEV only
+  resetViews() {
+    if (this.viewSections.length > 1) {
+      let len = this.viewSections[1].items.length;
+      this.viewSections[1].items.clear();
+      console.log("VM.resetViews", len, this.viewSections[1].items.length)
+      this.onSubItem.emit(ViewInfoKeys.Reset)
+    }
+  }
 }
 
 class ViewSection {
