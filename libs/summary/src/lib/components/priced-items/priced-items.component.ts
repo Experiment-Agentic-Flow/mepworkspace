@@ -110,7 +110,7 @@ export class PricedItemsComponent implements OnDestroy {
   selectedPricedItems = new Array<PricedItem>();
   isExportButtonEnabled = false;
 
-  isCHLicense: boolean;
+  isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
   //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is right or wrong
@@ -248,8 +248,7 @@ export class PricedItemsComponent implements OnDestroy {
     });
 
     this.stateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
-      this.isCHLicense = isCHLicense;
-      if(this.isCHLicense) {
+      if(isCHLicense) {
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'itemType');
       }
     });
