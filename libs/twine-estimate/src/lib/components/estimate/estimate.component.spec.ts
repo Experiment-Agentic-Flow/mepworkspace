@@ -53,7 +53,8 @@ describe('EstimateComponent', () => {
   beforeEach(async(() => {
 
     const wbsTypeServiceStub =<any>{
-      get() { return of([]); }
+      get() { return of([]); },
+      getWbsTypes() { return [] }
     }
     const wbsServiceStub =<any>{
       get() { return of([]); }
@@ -690,11 +691,12 @@ describe('EstimateComponent', () => {
     let systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
     let costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
     let costLibraryServiceStub = TestBed.get(CostLibraryService);
+    let wbsTypeService = TestBed.get(WbsTypeService);
     let settingsServiceStub = TestBed.get(SettingsServiceFacade);
     component.estimateAddItemPopup = undefined;
     component.showEstimateAddItemPopup();
     component.estimateAddItemPopup = new BsComponentModalComponent();
-    component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, settingsServiceStub);
+    component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, wbsTypeService, settingsServiceStub);
     //const spy = spyOn(component.estimateAddItem, 'initialize');
     const spy1 = spyOn(component.estimateAddItemPopup, 'show')
     component.showEstimateAddItemPopup();
