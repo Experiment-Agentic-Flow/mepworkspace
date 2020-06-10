@@ -701,12 +701,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
             return false;
           });
 
-          let OriginalCountOfRecords = flex.rows.length - paddingRows.length;
+          let originalCountOfRecords = flex.rows.length - paddingRows.length;
           let emptyRow = 1;
-          if (OriginalCountOfRecords < this._numberOfPaddingRows) {
+          if (originalCountOfRecords < this._numberOfPaddingRows) {
 
             if (row.isCollapsed) {
-              for (let rowIndex = OriginalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
+              for (let rowIndex = originalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
                 let row = ViewRow.createPaddingRow();
                 this.flexGrid.rows.push(row);
               }
