@@ -3,12 +3,11 @@ import { Injectable } from "@angular/core";
 //OTM import { ViewInfoDto } from "common/dto/ViewInfo";
 import { Observable, Subject } from "rxjs";
 //OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
-import { UserAppDataViewModel } from "@hcworkspace/twine-persist";
+import { UserAppDataViewModel, EstimateTakeOffItemsPickWindow } from "libs/twine-estimate/src/lib/models/user-app-data-model";
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto, ViewColumnInfo } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { TranslocoService } from "@ngneat/transloco";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
-import { UserAppDataViewModel, EstimateTakeOffItemsPickWindow } from "libs/twine-estimate/src/lib/models/user-app-data-model";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -32,7 +31,8 @@ export class ViewInfoLoader {
         private applicationSettingsFacade: ApplicationSettingsFacade)
     {
         this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
-            this.dataLoaded(this._userAppData.loadFromDto(userAppDataDto)); 
+            this._userAppData.loadFromDto(userAppDataDto);
+            this.dataLoaded(this._userAppData);
         });
 
         // this should be replaced once we have live costtypes and wbses
@@ -40,15 +40,15 @@ export class ViewInfoLoader {
     }
 
     dataLoaded(userAppData: UserAppDataViewModel) {
-        if (!userAppData.value || !userAppData.value.settings) 
+        if (!userAppData.value || !userAppData.value.settings)
         {
             userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: { "Views": new ViewSettingsDto() } };
-            this.settingsServiceFacade.saveUserAppSettings(userAppData);
-        } 
-        else if (!userAppData.value.settings[this.settingsSection]) 
+            this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+        }
+        else if (!userAppData.value.settings[this.settingsSection])
         {
             userAppData.value.settings[this.settingsSection] = new ViewSettingsDto();
-            this.settingsServiceFacade.saveUserAppSettings(userAppData);
+            this.applicationSettingsFacade.saveUserAppSettings(userAppData);
         }
         else {
             let dirty = false;
@@ -72,14 +72,14 @@ export class ViewInfoLoader {
                 dirty = true;
             }
             this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
-            
+
             dtos.forEach((dto: any) => {
                 // Reconstruct view from DTO
                 let view = ViewInfo.deepClone(dto);
                 this._userDefinedViews.push(view);
             });
-            
-            if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
+
+            if (dirty) this.applicationSettingsFacade.saveUserAppSettings(userAppData);
         }
     }
 
@@ -189,9 +189,9 @@ export class ViewInfoLoader {
 
     private saveUserViews() {
         // NOTE: The views are saved as DTOs
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
-    
+
     // DEV only
     resetViews() {
         this._userDefinedViews.clear();
