@@ -2,7 +2,6 @@
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { ESTIMATE_FEATURE_KEY } from '../estimates/estimates/estimates.reducer';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
   LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadTotalLabor,
@@ -12,13 +11,14 @@ import {
   CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
-  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel, CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded} from './closeout.actions';
-import { CloseoutService } from './services/closeout.service';
+  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
+  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded} from './closeout.actions';
+import { CloseoutService } from '../services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
-import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated } from '../estimates/estimates/estimates.actions';
+import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated, ESTIMATE_FEATURE_KEY } from '@hcworkspace/persist';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
-import { FinalPricingAdjustmentRequest } from '@hcworkspace/data-models/estimate-models';
+import { FinalPricingAdjustmentRequest } from '@hcworkspace/hcui/closeout/data-access';
 
 @Injectable()
 export class CloseoutEffects {

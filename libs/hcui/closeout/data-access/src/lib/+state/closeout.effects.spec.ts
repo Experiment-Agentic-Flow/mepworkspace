@@ -13,9 +13,9 @@ import { provideMockStore } from '@ngrx/store/testing';
 
 import { CloseoutEffects } from './closeout.effects';
 import { ToastService } from '@hcworkspace/utils-common';
-import { CloseoutService } from './services/closeout.service';
+import { CloseoutService } from '../services/closeout.service';
 import { LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated, UpdateSubContractorsPricingModel, SubContractorUpdated, UpdateTotals, FinalPricingTotalsUpdated, UpdateMaterialPricingModel, MaterialPricingUpdated, UpdateLaborPricingModel, LaborPricingUpdated, LoadTotalLabor, TotalLaborLoaded } from './closeout.actions';
-import { RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingPayloadModel, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel, AllLaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingPayloadModel, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel, AllLaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
