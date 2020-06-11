@@ -107,7 +107,7 @@ export class ViewState {
         //DW: This brings back previous rows briefly
         //this.refreshGrid();
         // Clear previous rows
-        this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory);
+        this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory, this.viewRecManager.viewGroupRecFactoryParams);
     }
 
     get grid(): FlexGridUpdatableWrapper {
@@ -267,6 +267,7 @@ export class ViewState {
         this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
         this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
         this._viewTable.orderOverride = this._viewRecManager.orderOverride; 
+        this._viewTable.objectTotalsCompleteNotify = this._viewRecManager.viewGroupRecTotalsComplete;         
     }
 
     get viewRecManager(): ViewRecManager {
@@ -346,7 +347,8 @@ export class ViewState {
                 this._viewTable.setViewRecs(
                     this.viewRecManager.viewRecTypeId,
                     viewRecs,
-                    this.viewRecManager.viewGroupRecFactory);
+                    this.viewRecManager.viewGroupRecFactory,
+                    this.viewRecManager.viewGroupRecFactoryParams);
             }
         }
         catch (error) {
@@ -509,7 +511,7 @@ export class ViewState {
     private createFooterRowDataItem() {
         let template = this.viewRecManager.createBlankItem(this.viewRecManager.viewRecTypeId, true);
         if (this.viewRecManager.viewGroupRecFactory) {
-            this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(this.viewRecManager.viewRecTypeId, template);
+            this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(this.viewRecManager.viewGroupRecFactoryParams, template);
             this._viewRecTotals.groupType = ViewRecGroupType.GrandTotal;
             if (this.descriptionOrNameFieldName)
                 this._viewRecTotals[this.descriptionOrNameFieldName] = "Totals for this View"; // TODO: localization
@@ -527,7 +529,9 @@ export class ViewState {
         this._viewTable.setViewRecs(
             this.viewRecManager.viewRecTypeId,
             viewRecs,
-            this.viewRecManager.viewGroupRecFactory);
+            this.viewRecManager.viewGroupRecFactory,
+            this.viewRecManager.viewGroupRecFactoryParams 
+        );
         
         this.forceNextRowRefresh = true;
     }
@@ -937,15 +941,7 @@ export class ViewState {
  
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    let showData = false;
-    if (column) {
-        if (this.viewRecManager.totalingFieldNames.any(fn => fn == column.fieldName)) {
-            showData = true;
-        } else if (this.descriptionOrNameFieldName == column.fieldName)
-            showData = true;            
-    }
-
-    return showData ? this.getFormattedGridText(row, column) : "";
+    return (column && row) ? this.getFormattedGridText(row, column) : "";
   }    
 
   public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
