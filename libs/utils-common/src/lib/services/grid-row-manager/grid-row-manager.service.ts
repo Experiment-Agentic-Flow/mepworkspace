@@ -80,7 +80,6 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('editingStart', this.onEditingStart);
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
-    this.dataGrid.instance.on('daon')
     this.dataGrid.customizeExportData = this.customizeExportData;
 
     this.dataGrid.editing.selectTextOnEditStart = true;
