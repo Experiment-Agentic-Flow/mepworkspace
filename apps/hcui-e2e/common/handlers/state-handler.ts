@@ -5,7 +5,13 @@ export class StateHandler {
 
   public async GetEstimatePropertyValue(key: string, index = 0) {
     return await browser.executeScript(
-      "return JSON.parse(window.localStorage.getItem('estimates')).estimateList[" + index + "]." + key + ";"
+      "return JSON.parse(window.localStorage.getItem('estimates')).estimateList[" + index + '].' + key + ';'
+    );
+  }
+
+  public async GetCompanySettingsPropertyValue(key: string) {
+    return await browser.executeScript(
+      "return JSON.parse(window.localStorage.getItem('applicationSettings')).companySettings." + key + ';'
     );
   }
 }
