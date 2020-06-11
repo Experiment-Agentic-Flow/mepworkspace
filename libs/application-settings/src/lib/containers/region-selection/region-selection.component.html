@@ -20,10 +20,10 @@
               class="form-control select-trimble select-input region-select-input"
               [ngClass]="companySettingsModel.region ? '' : 'default'"
             >
-              <option [ngValue]="null" disabled selected hidden>
+              <option [ngValue]="null" disabled selected hidden id="region-select-input-default">
                 {{ t('regionSelectBoxText') }}
               </option>
-              <option [value]="region.region" [id]="region.region" *ngFor="let region of regions">{{region.localisedRegion}}</option>
+              <option [value]="region.region" [id]="region.region.toLowerCase()" *ngFor="let region of regions">{{region.localisedRegion}}</option>
             </select>
 
             <div id="industry-container" [style.display]="isIndustryEnabled ? 'block' : 'none'">
@@ -39,10 +39,10 @@
                 class="form-control select-trimble select-input industry-select-input"
                 [ngClass]="companySettingsModel.industry ? '' : 'default'"
               >
-                <option [ngValue]="null" disabled selected hidden>
+                <option [ngValue]="null" disabled selected hidden id="industry-select-input-default">
                   {{ t('industrySelectBoxText') }}
                 </option>
-                <option [value]="industry.industry" [id]="industry.industry" *ngFor="let industry of industries">{{industry.localisedIndustry}}</option>
+                <option [value]="industry.industry" [id]="industry.industry.toLowerCase()" *ngFor="let industry of industries">{{industry.localisedIndustry}}</option>
               </select>
             </div>
             
