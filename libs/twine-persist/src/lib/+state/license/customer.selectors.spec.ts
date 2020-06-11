@@ -2,7 +2,7 @@ import { customerQuery } from './customer.selectors';
 import { Customer } from '@hcworkspace/teklalicense';
 
 describe('Customer Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
+  const ERROR_STATUS = 500;
   let storeState;
 
   beforeEach(() => {
@@ -19,7 +19,7 @@ describe('Customer Selectors', () => {
       customer: {
         customer: createCustomer(),
         customerId: '456',
-        error: ERROR_MSG,
+        errorStatus: ERROR_STATUS,
         loaded: true
       }
     };
@@ -41,7 +41,7 @@ describe('Customer Selectors', () => {
     it("getError() should return the current 'error' storeState", () => {
       const result = customerQuery.getError(storeState);
 
-      expect(result).toBe(ERROR_MSG);
+      expect(result).toBe(ERROR_STATUS);
     });
   });
 });

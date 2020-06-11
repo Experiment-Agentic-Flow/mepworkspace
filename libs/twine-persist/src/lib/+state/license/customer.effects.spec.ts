@@ -71,11 +71,11 @@ describe('CustomerEffects', () => {
     });
 
     it('should emit an appropriate action error', () => {
-      const response = cold("#", null, { error: 'Error' })
+      const response = cold("#", null, { error: 500 })
       mockTeklaLicenseService.getCustomer.and.returnValue(response);
 
       actions$ = hot('-a-|', { a: new LoadCustomer() });
-      expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoadError({ error: 'Error' }) }));
+      expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoadError({ error: 500 }) }));
     });
   });
 
