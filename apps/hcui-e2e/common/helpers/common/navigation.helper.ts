@@ -1,7 +1,6 @@
 import { browser } from 'protractor/built';
 import * as logonResources from '../../../common/resources/authentication/valid-logon.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import * as regionsResources from '../../../common/resources/regions/regions.resources.json';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { RegionPage } from '../../../page-models/common/region.page';
@@ -26,8 +25,17 @@ export class NavigationHelper {
     await browser.driver.get(browser.baseUrl + page);
   }
 
-  public async CreateEstimate(email?, password?, region?) {
-    region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region);
+  public async CompanySettings(email: string, password: string) {
+    await this.Logon();
+    await this.LogonHelper.Logon(email, password);
+    await browser.sleep(3000);
+    await resetRegionSettings(browser.params.regionLogin.customerName);
+    await browser.sleep(3000);
+    await this.EstimatesPage.ClickAcceptEULA(4000);
+  }
+
+  public async CreateEstimate(email?: string, password?: string, region?: string, industry?: string) {
+    region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region, industry);
     await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
   }
 
@@ -44,13 +52,8 @@ export class NavigationHelper {
     await this.EstimatesPage.ClickAcceptEULA();
   }
 
-  public async EstimatesViaRegion(email, password, region = regionsResources.UnitedStates) {
-    await this.Logon();
-    await this.LogonHelper.Logon(email, password);
-    await browser.sleep(3000);
-    await resetRegionSettings(browser.params.regionLogin.customerName);
-    await browser.sleep(3000);
-    await this.EstimatesPage.ClickAcceptEULA(4000);
+  public async EstimatesViaRegion(email: string, password: string, region: string) {
+    await this.CompanySettings(email, password);
     await this.RegionPage.ClickRegionComboboxArrow();
     await this.RegionPage.SelectValueFromRegionCombobox(region);
     await this.RegionPage.ClickContinueButton();
@@ -71,58 +74,4 @@ export class NavigationHelper {
     await this.HeaderPage.ClickSignOutButton();
     await this.HeaderPage.ClickSignOutPopupButton();
   }
-
-  // public async NavigateToCreateEstimate(): Promise<any> {
-  //   await this.EstimatesPage();
-  //   await new EstimatesHelper().CreateEstimate();
-  // }
-
-  // public async navigateToUploadDrawing(): Promise<any> {
-  //   await this.NavigateToCreateEstimate();
-  //   await new DrawingsHelper().uploadSingleFileDrawingName();
-  // }
-
-  // public async navigateToAddSystem(): Promise<any> {
-
-  //     await this.navigateToUploadDrawing();
-
-  //     await _systemsHelper.addSystem();
-
-  // };
-
-  // public async navigateToCloseoutAfterCreatingEstimate(): Promise<any> {
-
-  //     await this.NavigateToCreateEstimate();
-
-  //     await _menuPage.clickCloseoutLink();
-
-  // };
-
-  // public async navigateToSummaryAfterCreatingTakeoff(): Promise<any> {
-
-  //     await this.navigateToAddSystem();
-
-  //     await _closeoutHelper.helperMethodToCreateTakeoff();
-
-  // };
-
-  // public async navigateToCloseoutAfterGettingToTakeoffPage(): Promise<any> {
-
-  //     await this.navigateToAddSystem();
-
-  //     await _systemsPicklistPage.clickNextBeginTakeoffButton();
-
-  //     await _headerPage.clickMenuOnTakeoffScreenButton();
-
-  //     await _headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
-
-  // };
-
-  // public async navigatToSystemWithoutDrawing(): Promise<any> {
-
-  //     await this.NavigateToCreateEstimate();
-
-  //     await _uploadDrawingsPage.clickContinueWithoutDrawingsLink();
-
-  // };
 }
