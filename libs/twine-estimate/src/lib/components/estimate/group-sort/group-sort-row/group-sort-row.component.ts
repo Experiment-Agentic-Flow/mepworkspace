@@ -6,9 +6,9 @@ import { Guid } from 'guid-typescript';
 import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
 import { FieldInfo } from '../../spreadsheet/field/FieldInfo';
-import { BsHierarchicalComboBoxComponent } from '@hcworkspace/twine-libraries';
 import { DisplayCategory } from '../../spreadsheet/util/displaycategory';
 import { ViewSortOrGroup } from '../../spreadsheet/util/ViewSortOrGroup';
+import { FieldListDropdownComponent } from 'libs/twine-libraries/src/lib/common/FieldListDropdownComponent';
 
 @Component({
   selector: 'hcworkspace-group-sort-row',
@@ -17,8 +17,8 @@ import { ViewSortOrGroup } from '../../spreadsheet/util/ViewSortOrGroup';
 })
 export class GroupSortRowComponent implements OnInit {
 
-  @ViewChild('bsHierarchicalComboBoxSortPanel', { static: false })
-  set setComboboxField(value: BsHierarchicalComboBoxComponent) {
+  @ViewChild('fieldListDropdownComboBoxSortPanel', { static: false })
+  set setComboboxField(value: FieldListDropdownComponent) {
     if (this.sortRowInfo) {
       this.sortRowInfo.fieldComboBox = value;
     }

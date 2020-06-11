@@ -3219,6 +3219,34 @@
         }
       }
     },
+    "application-settings": {
+      "projectType": "library",
+      "root": "libs/application-settings",
+      "sourceRoot": "libs/application-settings/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/application-settings/tsconfig.lib.json", "libs/application-settings/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/application-settings/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/application-settings/src/test.ts",
+            "tsConfig": "libs/application-settings/tsconfig.spec.json",
+            "karmaConfig": "libs/application-settings/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
     "teklamep-shared-devextreme-imports": {
       "projectType": "library",
       "root": "libs/teklamep/shared/devextreme-imports",
