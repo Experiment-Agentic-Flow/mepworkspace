@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TakeoffInstructComponent } from './takeoffinstruct.component';
+import { TakeoffInstructComponent } from './takeoff-instruct.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
-describe('TakeoffinstructComponent', () => {
+describe('TakeoffInstructComponent', () => {
   let component: TakeoffInstructComponent;
   let fixture: ComponentFixture<TakeoffInstructComponent>;
 
