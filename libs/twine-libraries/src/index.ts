@@ -157,3 +157,5 @@ export * from './lib/utils/nameof';
 export * from './lib/utils/row-helper/row-helper';
 export * from './lib/utils/textinputrules/textinputrules';
 export * from './lib/common/BsHierarchicalComboBoxComponent';
+export * from './lib/common/field-list/field-list.component';
+export * from './lib/common/field-list/field-list.model';
