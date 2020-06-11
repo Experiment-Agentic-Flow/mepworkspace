@@ -351,6 +351,7 @@ export class ViewTable {
             }
 
             this.copyTotals(totalsOut, temp);
+            this.totalsComplete(totalsOut);
             const timeEnd = Date.now();
 
             console.log("ViewTable.totalizeViewRecs completed in " + ((timeEnd - timeStart) / 1000) + " seconds");

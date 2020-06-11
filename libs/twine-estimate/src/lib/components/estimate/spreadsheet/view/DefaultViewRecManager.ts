@@ -13,6 +13,8 @@ export class DefaultViewRecManager implements ViewRecManager {
     public recordDeleteCheckerAllowed: (dataItem: object) => boolean;
     public orderOverride: (dataItem: object, fieldNme: string, value: any) => number;  
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
+    public viewGroupRecTotalsComplete: (record: object) => void;    
+    public viewGroupRecFactoryParams: any;
     public totalingFieldNames: string[] = [];
     public descriptionOrNameFieldName: string; 
     public orderFieldName: string;
