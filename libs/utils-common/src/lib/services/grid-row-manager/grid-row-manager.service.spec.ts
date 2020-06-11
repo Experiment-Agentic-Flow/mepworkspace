@@ -740,10 +740,10 @@ describe('Grid Row Manager Service', () => {
     }));
 
     /**
-     * By default, the cell that was last edited should be focused unless the focus has specifically been changed.
-     * In some instances the last edited cell was not keeping focus. This test is to ensure the focus is being forced.
+     * By default, the cell that was last edited should remain focused unless the focus has specifically been changed.
+     * In some instances (dx-select editor) the last edited cell does not keep focus. This test is to ensure the focus is being forced.
      */
-    it('should ensure the last edited cell remains focused', fakeAsync(() => {
+    it('should ensure the last edited cell remains focused when a cell edit is finished by pressing the enter key', fakeAsync(() => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       const existingItems = [{ id: '1', itemType: 'item type' }]
       dataGridStub.instance.getCellElement = (index, field) => {
@@ -755,6 +755,7 @@ describe('Grid Row Manager Service', () => {
       // Act
       dataGridStub.instance.onEditingStart({ column: { dataField: 'itemType'}, data: {} });
       dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: '1' } });
+      dataGridStub.instance.onKeyDown({ event: { key: 'Enter' }});
       const updateArgs = {
         key: { id: '1' },
         oldData: { id: '1', itemType: 'item type' },
@@ -764,6 +765,30 @@ describe('Grid Row Manager Service', () => {
 
       // Assert
       expect(dataGridStub.instance.focus).toHaveBeenCalledWith("cell-element");
+    }));
+
+    it('should NOT ensure the last edited cell remains focused when a cell edit is finished by pressing the tab key', fakeAsync(() => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      const existingItems = [{ id: '1', itemType: 'item type' }]
+      dataGridStub.instance.getCellElement = (index, field) => {
+        return index === 0 && field === "itemType" ? "cell-element" : undefined;
+      };
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, existingItems);
+      dataGridStub.instance.focus = jasmine.createSpy('focus');
+      
+      // Act
+      dataGridStub.instance.onEditingStart({ column: { dataField: 'itemType'}, data: {} });
+      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: '1' } });
+      dataGridStub.instance.onKeyDown({ event: { key: 'Tab' }});
+      const updateArgs = {
+        key: { id: '1' },
+        oldData: { id: '1', itemType: 'item type' },
+        newData: { id: '2', itemType: 'New item type' }
+      }
+      dataGridStub.instance.onRowUpdating(updateArgs);
+
+      // Assert
+      expect(dataGridStub.instance.focus).not.toHaveBeenCalled();
     }));
 
     it('should emit updates to existing rows when there is a default blank new row present that is not being edited', () => {
