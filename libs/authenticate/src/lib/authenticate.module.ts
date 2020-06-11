@@ -16,8 +16,6 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
 import { TranslocoModule } from '@ngneat/transloco';
-import { RegionSelectionComponent } from './region-selection/region-selection.component';
-import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 
 export const authenticateRoutes: Route[] = [
@@ -32,9 +30,6 @@ export const authenticateRoutes: Route[] = [
     DxPopupModule,
     DxButtonModule,
     DxTextBoxModule,
-    DxFormModule,
-    DxiItemModule,
-    DxValidationSummaryModule,
     LoggerModule,
     FeatureToggleModule,
     StoreModule.forFeature('auth', authreducer),
@@ -42,7 +37,7 @@ export const authenticateRoutes: Route[] = [
     TranslocoModule,
     EstimateModelsModule
   ],
-  declarations: [SettingsMenuComponent, EulaComponent, McaaAuthenticationComponent, LoginComponent, RegionSelectionComponent],
+  declarations: [SettingsMenuComponent, EulaComponent, McaaAuthenticationComponent, LoginComponent],
   exports: [SettingsMenuComponent, EulaComponent, LoginComponent]
   ,
   providers: [ {

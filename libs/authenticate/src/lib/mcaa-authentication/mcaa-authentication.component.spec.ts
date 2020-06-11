@@ -191,7 +191,7 @@ describe('McaaAuthenticationComponent', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
       const saveSpy =  spyOn(component, 'onSave');
-    
+
       component.disableSaveButton = false;
       component.onEnterKeyPressed("");
       expect(saveSpy).toHaveBeenCalled();
@@ -201,10 +201,22 @@ describe('McaaAuthenticationComponent', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
       const saveSpy =  spyOn(component, 'onSave');
-    
+
       component.disableSaveButton = true;
       component.onEnterKeyPressed("");
       expect(saveSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('should navigate to /estimates when onNavigateToEstimates() is called', () => {
+    const fixture = TestBed.createComponent(McaaAuthenticationComponent)
+    const component = fixture.componentInstance;
+
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, "navigate");
+
+    component.onNavigateToEstimates();
+
+    expect(routerSpy).toHaveBeenCalledWith(['/estimates']);
   });
 });

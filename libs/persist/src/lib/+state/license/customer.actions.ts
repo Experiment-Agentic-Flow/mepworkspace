@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Customer, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 
 export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',
@@ -17,12 +17,7 @@ export enum CustomerActionTypes {
   CustomerSavedError = '[Customer] Customer Saved Error',
   SelectCurrentCustomer = "[Customer] Select Current Customer",
   RemoveCustomerClaim = "[Customer] Remove Customer Claim",
-  PromptForTrial = "[Customer] PromptForTrial",
-  CompanySettingsLoaded = '[Customer] Company Settings Loaded',
-  CompanySettingsLoadedSuccess = '[Customer] Company Settings Success',
-  LoadCompanySettings = '[Customer] Load Company Settings',
-  AddCompanySettings = '[Customer] Add Company Settings',
-  BuildCompanySettings = '[Customer] Build Company Settings'  
+  PromptForTrial = "[Customer] PromptForTrial"
 }
 
 export class PromptForTrial implements Action {
@@ -63,31 +58,6 @@ export class SaveCustomer implements Action {
   constructor(public payload: Customer, public customerId: string) {}
 }
 
-export class CompanySettingsLoaded implements Action {
-  readonly type = CustomerActionTypes.CompanySettingsLoaded;
-  constructor(public payload: CompanySettings) {}
-}
-
-export class CompanySettingsLoadedSuccess implements Action {
-  readonly type = CustomerActionTypes.CompanySettingsLoadedSuccess;
-  constructor(public payload: CompanySettings) {}
-}
-       
-export class AddCompanySettings implements Action {
-  readonly type = CustomerActionTypes.AddCompanySettings;
-  constructor(public payload: CompanySettings) {}
-}
-
-export class LoadCompanySettings implements Action {
-  readonly type = CustomerActionTypes.LoadCompanySettings;
-  constructor(public payload: string) {}
-}
-
-export class BuildCompanySettings implements Action {
-  readonly type = CustomerActionTypes.BuildCompanySettings;
-  constructor(public payload: CompanySettings) {}
-}
-
 export class SaveCustomerError implements Action {
   readonly type = CustomerActionTypes.SaveCustomerError;
   constructor(public payload: any) {}
@@ -106,10 +76,9 @@ export class RemoveCustomerClaim implements Action {
   readonly type = CustomerActionTypes.RemoveCustomerClaim;
 }
 
-export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError 
-| CustomerSelected | CustomerSelectedError | 
-  PromptForTrial | LoadCompanySettings |  AddCompanySettings | BuildCompanySettings | 
-  SaveCustomer | CompanySettingsLoaded | CompanySettingsLoadedSuccess | SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
+export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError
+| CustomerSelected | CustomerSelectedError |
+  PromptForTrial | SaveCustomer |  SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
 
 export const fromCustomerActions = {
   LoadCustomer,
@@ -118,10 +87,6 @@ export const fromCustomerActions = {
   CustomerSelected,
   CustomerSelectedError,
   SaveCustomer,
-  CompanySettingsLoaded,
-  CompanySettingsLoadedSuccess,
-  AddCompanySettings,
-  BuildCompanySettings,
   SaveCustomerError,
   CustomerSaved,
   CustomerSavedError,
