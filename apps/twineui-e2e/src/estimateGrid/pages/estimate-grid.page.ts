@@ -11,6 +11,10 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/navigation-helper.util";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
 import { isNumber } from "util";
+import { resource } from "selenium-webdriver/http";
+import { GetCCAndItsTypeUtil } from "../../costTypeTable/util/get-list-of-cost-category-along-with-its-type-helper.util";
+import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
+import { RetryHelper } from "common_e2e_files/utils/retryHelper.util";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
@@ -21,9 +25,11 @@ const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
+const getCCAndItsTypeUtil = new GetCCAndItsTypeUtil();
 
 export class EstimateGridPage {
   static timeout = 30000;
+
   estimateName = element(by.id("estimate-name"));
   addItems = element(by.xpath("//span[contains(text(),'+ ADD ITEMS')]"));
   availableViewsCombobox = element(by.id("allDetailsViewComboboxButton"));
@@ -37,12 +43,13 @@ export class EstimateGridPage {
   systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
   expandCollapseIconTwineViews = element(by.id("TrimbleSupplied-expand-collapse-icon"));
   gridColumnHeaders = element.all(by.xpath("//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate']"));
-  itemDescriptionColHeader = element(by.id("headerItemDescription"));
+  itemDescriptionColHeader = element(by.id("headerdescription"));
   itemDesSortIndicator = element(by.css("div[id='headerItemDescription'] span"))
   takeoffQuantityColHeader = element(by.id("headerTakeoffQuantity"));
   takeoffQuantitySortIndicator = element(by.css("div[id='headerTakeoffQuantity'] span"));
   laborHoursColHeader = element(by.id("headerLaborHours"));
-  laborTotalColHeader = element(by.id("headerLaborTotal"));
+  laborTotalColHeader = element(by.id("headercostItemsByCode.Labor.total"));
+  laborConversionHeader = element(by.id("headercostItemsByCode.Labor.conversion"));
   materialPriceColHeader = element(by.id("headerMaterialPrice"));
   materialTotalColHeader = element(by.id("headerMaterialTotal"));
   contextMenu = element(by.id("_dropdown"));
@@ -102,12 +109,20 @@ export class EstimateGridPage {
   subcontractorUnitCostCells = element.all(by.id("cellcostItemsByCode.Subcontractor.unitCost"));
   materialUnitCostCells = element.all(by.id("cellcostItemsByCode.Material.unitCost"));
   equipmentUnitCostCells = element.all(by.id("cellcostItemsByCode.Equipment.unitCost"));
-  // laborUnitCostCells = element.all(by.css("div[id='cellcostItemsByCode.Labor.unitCost'] div"));
   manageGroupSortButton = element(by.id("add-sort-button"));
   addGroupSortButton = element(by.id("addNewSortButton"));
   manageGroupSortPanel = element(by.id("sidePanel"));
   closeButtonRightPanel = element(by.id("closeButton"));
   newSortRowRightPanel = element(by.id("addNewSortRow"));
+  insertColumnModal = element(by.id("insert-column-modal"));
+  applyButtonInsertColumnModal = element(by.id("insertColumnAddButton"));
+  cancelButtonInsertColumnModal = element(by.id("insertColumnCancel"));
+  insertColumnModalFieldHeadersExpandCollapseIcon = element.all(by.id("field-expand-collapse-icon"));
+  insertColumnFieldHeaders = element.all(by.className("col-auto pl-2 text-truncate field-header-label"));
+  insertColumnModalFields = element.all(by.id("field-row-title"));
+  searchTextInputInsertColumnModal = element(by.id("searchTextInput"));
+  searchTextInputBarInsertColModal = element(by.id("searchTextInputBar"));
+  confirmSaveCancelButton = element(by.id("cancel-bs-confirmButton"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -116,7 +131,7 @@ export class EstimateGridPage {
   public async clickAddItemsButton() {
     await this.addItems.click();
     await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
-    await browser.sleep(8000);
+    await browser.sleep(5000);
   };
 
   public async createNewEstimateAndClickAddItemsButton() {
@@ -282,9 +297,23 @@ export class EstimateGridPage {
     const arr = await [];
     await this.zoomOut();
     await this.gridColumnHeaders.each(async (header) => {
-      const text = await header.getAttribute("title");
+      let text = await header.getAttribute("title");
+      // if (text === "Code" || "Description") {
+      //   const prefix = await "Item ";
+      //   const result = await prefix.concat(text);
+      //   await arr.push(result);
+      // }
+      // else if (text === "Takeoff Unit") {
+      //   const result = await text.replace('Takeoff ', "");
+      //   await arr.push(result);
+      // }
+      // else {
+      //   await arr.push(text);
+      // }
       await arr.push(text);
     });
+    await console.log(arr);
+    await this.zoomIn();
     return await arr;
   };
 
@@ -364,6 +393,11 @@ export class EstimateGridPage {
     await browser.actions().click(protractor.Button.RIGHT).perform();
   };
 
+  public async rightClickOnLaborConversionColumnHeader() {
+    await browser.actions().mouseMove(this.laborConversionHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
   public async rightClickOnMaterialPriceColumnHeader() {
     await browser.actions().mouseMove(this.materialPriceColHeader).perform();
     await browser.actions().click(protractor.Button.RIGHT).perform();
@@ -410,6 +444,209 @@ export class EstimateGridPage {
 
   public async clickContextMenuOption(indexNumber: number) {
     await this.contextMenuItems.get(indexNumber).click();
+  };
+
+  public async clickInsertColumnModalCancelButton() {
+    try {
+
+      let result = await this.cancelButtonInsertColumnModal.isDisplayed();
+
+      if (result === true) {
+        await this.cancelButtonInsertColumnModal.click();
+      }
+
+    } catch (error) {
+
+    }
+  };
+
+  public async isInsertColumnModalDisplayed(): Promise<boolean> {
+    return await this.insertColumnModal.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isApplyButtonInsertColumnModalEnabled(): Promise<boolean> {
+    return await this.applyButtonInsertColumnModal.isEnabled();
+  };
+
+  public async clickApplyButtonInsertColumnModal() {
+    await this.applyButtonInsertColumnModal.click();
+  };
+
+  public async isAllTheInsertColumnModalFieldHeadersCollapsed(): Promise<boolean> {
+    const results: boolean[] = await [];
+    await this.insertColumnModalFieldHeadersExpandCollapseIcon.each(async (icon) => {
+      const result = await icon.getAttribute("class");
+      await results.push(result === "field-icon ticons ticons-chevron_right");
+    });
+    return await results.every(result => (result === true));
+  };
+
+  public async expandAllTheInsertColumnFieldHeaders() {
+    await this.insertColumnModalFieldHeadersExpandCollapseIcon.each(async (icon) => {
+      await browser.driver.actions().mouseMove(icon).perform();
+      const result = await icon.getAttribute("class");
+      if (result === 'field-icon ticons ticons-chevron_right') {
+        await icon.click();
+      }
+    });
+  };
+
+  public async getTheListOfInsertColumnModalFieldHeaders(): Promise<string[]> {
+    const arr = await [];
+    await this.insertColumnFieldHeaders.each(async (header) => {
+      const text = await header.getText();
+      await arr.push(text);
+    });
+    return arr;
+  };
+
+  public async isVisibleColumnFieldsDisabledInTheInserColumnModal(visibleColumnsList: string[]): Promise<boolean> {
+    const results: boolean[] = [];
+    const arr = await visibleColumnsList;
+
+    await this.rightClickOnItemDescriptionColumnHeader();
+    await this.clickContextMenuOption(0);
+    await this.expandAllTheInsertColumnFieldHeaders();
+
+    for (let i = 0; i <= arr.length - 1; i++) {
+      const insertColumnField = element(by.xpath("//div[@title='" + arr[i] + "']//parent::div[@id='field-row']"));
+      await browser.driver.actions().mouseMove(insertColumnField).perform();
+      const result = await insertColumnField.getAttribute("class");
+      await console.log(result);
+      await results.push((result === "row align-items-center field-row-disabled") || (result === "row align-items-center field-row-disabled pl-4"));
+    }
+    return await results.every(result => (result === true));
+  }
+
+  public async isNewlyAddedColumnFieldDisabledInTheInserColumnModal(newlyAddedColumn): Promise<boolean> {
+    const insertColumnField = element(by.xpath("//div[@title='" + newlyAddedColumn + "']//parent::div[@id='field-row']"));
+    await browser.driver.actions().mouseMove(insertColumnField).perform();
+    const result = await insertColumnField.getAttribute("class");
+    
+    if ((result === "row align-items-center field-row-disabled") || (result === "row align-items-center field-row-disabled pl-4")) {
+      return true;
+    }
+    else {
+      return false;
+    }
+  }
+
+  public async getTheFlatListOfFieldsFromTheInsertColumnModal(): Promise<string[]> {
+    const arr = await [];
+    await this.insertColumnModalFields.each(async (field) => {
+      await browser.driver.actions().mouseMove(field).perform();
+      const text = await field.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async getFieldsListedUnderAHeaderInsertColModal(headerName: string): Promise<string[]> {
+    const arr = await [];
+    const fieldHeaderName = await headerName;
+    const fieldsList = element.all(by.xpath("//div[@title='" + fieldHeaderName + "']//parent::div[@class='row align-items-center']//parent::div[@class='col-auto pl-3']//parent::div[@class='row align-items-center field-row']//parent::div[@class='col']//parent::div[@class='row']//following-sibling::div//child::div[@id='field-row-title']"));
+    await fieldsList.each(async (field) => {
+      await browser.driver.actions().mouseMove(field).perform();
+      const text = await field.getText();
+      await arr.push(text.trim());
+    })
+    return await arr;
+  };
+
+  public async expandFieldHeaderInsertColumnModal(headerName: string) {
+    const fieldHeaderName = await headerName;
+    const fieldHeaderExpandCollapseIcon = element(by.xpath("//div[@title='" + fieldHeaderName + "']//parent::div[@class='row align-items-center']//parent::div[@class='col-auto pl-3']//following-sibling::div[@class='col-auto']//child::i[@id='field-expand-collapse-icon']"));
+    const result = await fieldHeaderExpandCollapseIcon.getAttribute("class");
+    if (result === 'field-icon ticons ticons-chevron_right') {
+      await fieldHeaderExpandCollapseIcon.click();
+    }
+  };
+
+  public async isAppropriateFieldsDisplayedUnderEachCostType(): Promise<boolean> {
+    const results: boolean[] = await [];
+
+    for (let i = 0; i < CostTypeTableGlobals.ccAlongWithItsTypeList.length; i++) {
+      let arr = await [];
+      arr = await this.getFieldsListedUnderAHeaderInsertColModal(CostTypeTableGlobals.ccAlongWithItsTypeList[i][0]);
+
+      if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Labor') {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.laborFields));
+      }
+
+      else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Equipment') {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.equipmentFields));
+      }
+
+      else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Material') {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.materialFields));
+      }
+
+      else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Subcontractor') {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.subcontractorFields));
+      }
+
+      else {
+        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.othersFields));
+      }
+    }
+    return await results.every(result => (result === true));
+  };
+
+  public async getInsertColumnSuggestionsForGivenSearchTerm(entireListOfItems: string[], searchTerm: string): Promise<string[]> {
+    EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm = await [];
+    EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm = await entireListOfItems.filter(x => x.toString().includes(searchTerm));
+    return await EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm;
+  };
+
+  public async clickSearchTextInputInsertColumnModal() {
+    await this.searchTextInputInsertColumnModal.click();
+  };
+
+  public async enterSearchTermInsertColumnModal(searchTerm: string) {
+    await this.clearSearchTermInsertColumnModal();
+    await this.searchTextInputInsertColumnModal.sendKeys(searchTerm);
+  };
+
+  public async clearSearchTermInsertColumnModal() {
+    await this.clickSearchTextInputInsertColumnModal();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.CONTROL, protractor.Key.ARROW_LEFT), protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.CONTROL, protractor.Key.ARROW_RIGHT), protractor.Key.BACK_SPACE);
+  }
+
+  public async isSearchTextInputInsertColModalBorderBottomBlue(): Promise<boolean> {
+    let result = await this.searchTextInputBarInsertColModal.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async selectAFieldToBeInserted(fieldToBeInserted: string) {
+    const fieldName = await fieldToBeInserted;
+    const field = element(by.xpath("//div[@title='" + fieldName + "']//parent::div[@id='field-row']"));
+    await field.click();
+    await browser.sleep(3000);
+  };
+
+  public async selectMultipleFieldsAndClickApplyButtonInsertColumnModal(fieldsToBeInserted: string[]) {
+    const arr = fieldsToBeInserted;
+    for (let i = 0; i < arr.length; i++) {
+      const field = element(by.xpath("//div[@title='" + arr[i] + "']//parent::div[@id='field-row']"));
+      await field.click();
+    }
+    await this.clickApplyButtonInsertColumnModal();
   };
 
   public async isTakeOffQuantityColumnHeaderDisplayed(): Promise<boolean> {
@@ -1203,6 +1440,16 @@ export class EstimateGridPage {
     return await EstimateGridGlobals.extractedLaborItems;
   };
 
+  public async extractItemCodeOfLaborItemFromTakeoffView(): Promise<string[]> {
+    EstimateGridGlobals.extractedItemCodeOfLaborItem = await [];
+    for (let i = 0; i < EstimateGridGlobals.estimateGridItemDetails.length; i++) {
+      if (Number(EstimateGridGlobals.estimateGridItemDetails[i][3]) !== 0 || Number(EstimateGridGlobals.estimateGridItemDetails[i][4]) !== 0 || Number(EstimateGridGlobals.estimateGridItemDetails[i][5]) !== 0) {
+        await EstimateGridGlobals.extractedItemCodeOfLaborItem.push(EstimateGridGlobals.estimateGridItemDetails[i][0]);
+      }
+    }
+    return await EstimateGridGlobals.extractedItemCodeOfLaborItem;
+  };
+
   public async extractSubcontractorItemsFromTakeoffItems(): Promise<string[]> {
     EstimateGridGlobals.extractedSubcontractorItems = await [];
     for (let i = 0; i < EstimateGridGlobals.estimateGridItemDetails.length; i++) {
@@ -1373,6 +1620,10 @@ export class EstimateGridPage {
 
   public async sortTheEstimateGridBasedOnMaterialTotal(sortOrder?: string) {
     return await sortTableUtil.sortTheTable(this.materialTotalItem, sortOrder);
+  };
+
+  public async clickCancelButtonConfirmSaveModal() {
+    await this.confirmSaveCancelButton.click();
   };
 
 };

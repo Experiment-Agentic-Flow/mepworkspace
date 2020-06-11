@@ -39,7 +39,7 @@ export class SeedDataUtils {
       estimateDrawingIds.push(uploadedDrawingId);
     }
 
-    return { estimateId: estimate.estimateid, drawingIds: estimateDrawingIds };
+    return { estimateId: estimate.id, drawingIds: estimateDrawingIds };
   }
 
   private async drawingUpload(estimateId, drawingName, absolutePathToDrawing, retryCount = 0) {
@@ -124,24 +124,6 @@ export class SeedDataUtils {
     return await this.httpService.get<{ id: string, originalFileName: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
-  private async uploadTakeoff(estimateId: string, drawingId: string, drawingName: string, takeoffItems: Takeoff[]) {
-    for (let i = 0; i < takeoffItems.length; i++) {
-      takeoffItems[i].estimateId = estimateId;
-      takeoffItems[i].drawingId = drawingId;
-      takeoffItems[i].drawingName = drawingName;
-      takeoffItems[i].catalog = 'e2e';
-      takeoffItems[i].id = Guid.create().toString();
-
-      await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
-        groupId: drawingId,
-        itemId: takeoffItems[i].id,
-        auditType: 'composite',
-        primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(takeoffItems[i])
-      });
-    }
-  }
-
   private ensureFileExtension(filename: string) {
     return filename.indexOf('.pdf') > 0 ? filename : filename.concat('.pdf');
   }
@@ -161,6 +143,24 @@ export class SeedDataUtils {
 
     for (let drawingIndex = 0; drawingIndex <= estimateInfo.drawingIds.length - 1; drawingIndex++) {
       await this.uploadTakeoff(estimateInfo.estimateId, estimateInfo.drawingIds[drawingIndex], drawingNames[drawingIndex], takeoffs[drawingIndex]);
+    }
+  }
+  
+  private async uploadTakeoff(estimateId: string, drawingId: string, drawingName: string, takeoffItems: Takeoff[]) {
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimateId;
+      takeoffItems[i].drawingId = drawingId;
+      takeoffItems[i].drawingName = drawingName;
+      takeoffItems[i].catalog = 'e2e';
+      takeoffItems[i].id = Guid.create().toString();
+
+      await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
+        groupId: drawingId,
+        itemId: takeoffItems[i].id,
+        auditType: 'composite',
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(takeoffItems[i])
+      });
     }
   }
 

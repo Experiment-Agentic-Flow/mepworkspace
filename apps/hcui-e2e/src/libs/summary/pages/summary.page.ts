@@ -15,6 +15,8 @@ export class SummaryPage {
     totalLabourHeader = browser.element(by.css('[data-test-header="totalLabor"]'));
     summaryLabour = browser.element.all(by.css('.total-title')).first();
     manufacturerHeader = browser.element(by.css('[data-test-header="manufacturer"]'));
+    itemTypeHeader = browser.element(by.css('[data-test-header="itemType"]'));
+    sizeHeader = browser.element(by.css('[data-test-header="size"]'));
     searchBox = browser.element(by.css('.dx-searchbox .dx-texteditor-input'));
     searchClearIcon = browser.element(by.css('.dx-icon-clear'));
     summaryLabourHrs = browser.element.all(by.css('.total-value')).first();
@@ -33,6 +35,13 @@ export class SummaryPage {
     getAllTotalPrice(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalPrice"]')) };
     getAllTotalLabourHrs(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="totalLabor"]')) };
 
+    getAllColumnHeaders(): ElementArrayFinder { return browser.element.all(by.css('.dx-datagrid-headers [role="columnheader"]')) };
+
+    async hasPageLoaded() {
+        const ec = browser.ExpectedConditions;
+        await <any>browser.wait(ec.presenceOf(this.nextCloseoutButton), 12000);
+      }
+    
     async getSummaryMaterial(): Promise<string> {
         return await this.summaryMaterialValue.getText();
     }
@@ -170,6 +179,22 @@ export class SummaryPage {
     async validateTotalPriceLabourInSummary(totalPrice,totalLabour){
         expect(await this.getSummaryMaterial()).toContain(totalPrice);
         expect(await this.getSummaryLabourHrs()).toContain(totalLabour);
+    }
+
+    async isSizeColumnDisplayed(): Promise<boolean> {
+        return this.sizeHeader.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
+    async isItemTypeColumnDisplayed(): Promise<boolean> {
+        return this.itemTypeHeader.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
     }
 
 }
