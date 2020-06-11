@@ -23,13 +23,13 @@ import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeof
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
 import { JobItemComponent } from './components/job-item/job-item.component';
 import { NewSizeComponent } from './components/new-size/new-size.component';
-import { TakeoffInstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
+import { TakeoffInstructComponent } from './components/takeoff-instruct/takeoff-instruct.component';
 import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
 import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 import { takeoffReducer } from './+state/takeoff.reducer';
 import { TakeoffEffects } from './+state/takeoff.effects';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { SharedContentProvidersXMockContentFeatureModule } from '@hcworkspace/shared/content-providers/mock-content/feature';
+import { SharedContentProvidersMockContentFeatureModule } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { SharedContentProvidersLuckinsFeatureModule } from '@hcworkspace/shared/content-providers/luckins/feature';
 
 export const takeoffRoutes: Route[] = [
@@ -70,7 +70,7 @@ export const ticksheetRoutes: Route[] = [
     TranslocoModule,
     FeatureToggleModule,
     TranslocoLocaleModule.init(),
-    SharedContentProvidersXMockContentFeatureModule,
+    SharedContentProvidersMockContentFeatureModule,
     SharedContentProvidersLuckinsFeatureModule
   ],
   declarations: [

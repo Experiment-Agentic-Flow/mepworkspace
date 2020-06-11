@@ -3,7 +3,7 @@ import { SharedContentProvidersMockContentFeatureModule } from './shared-content
 import { MockContentProviderConfig } from './config/mock-content-provider.config';
 import { MockContentSearchAdapter } from './adapters/mock-content-search.adapter';
 
-describe('SharedContentProvidersXMockContentFeatureModule', () => {
+describe('SharedContentProvidersMockContentFeatureModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [SharedContentProvidersMockContentFeatureModule],
