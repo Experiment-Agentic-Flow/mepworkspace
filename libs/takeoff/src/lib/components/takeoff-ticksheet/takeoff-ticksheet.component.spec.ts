@@ -133,7 +133,7 @@ contentDataFacade = <any>{
   unloadPricing() { }
 };
 
-fdescribe('TakeoffTicksheetComponent', () => {
+describe('TakeoffTicksheetComponent', () => {
 
   const mockAuditTrail: AuditTrailRecord[] = [
     {
