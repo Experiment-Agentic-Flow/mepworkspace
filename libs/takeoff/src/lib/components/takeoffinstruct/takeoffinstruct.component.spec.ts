@@ -1,22 +1,22 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TakeoffinstructComponent } from './takeoffinstruct.component';
+import { TakeoffInstructComponent } from './takeoffinstruct.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('TakeoffinstructComponent', () => {
-  let component: TakeoffinstructComponent;
-  let fixture: ComponentFixture<TakeoffinstructComponent>;
+  let component: TakeoffInstructComponent;
+  let fixture: ComponentFixture<TakeoffInstructComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [ TranslocoTestingModule ],
-      declarations: [ TakeoffinstructComponent ]
+      declarations: [ TakeoffInstructComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TakeoffinstructComponent);
+    fixture = TestBed.createComponent(TakeoffInstructComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

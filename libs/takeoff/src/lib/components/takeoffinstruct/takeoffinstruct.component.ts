@@ -5,7 +5,7 @@ import { Component, OnInit } from '@angular/core';
   templateUrl: './takeoffinstruct.component.html',
   styleUrls: ['./takeoffinstruct.component.scss']
 })
-export class TakeoffinstructComponent implements OnInit {
+export class TakeoffInstructComponent implements OnInit {
 
   constructor() { }
 
