@@ -16,7 +16,7 @@ export function customerReducer(
 ): CustomerState {
   switch (action.type) {
     case CustomerActionTypes.CustomerLoaded: {
-      let customer = action.payload;
+      const customer = action.payload;
       state = {
         ...state,
         customer: customer,
@@ -40,7 +40,7 @@ export function customerReducer(
         ...state,
         loaded: true,
         customer: undefined,
-        error: true,
+        errorStatus: action.payload.status,
       };
       break;
     }
