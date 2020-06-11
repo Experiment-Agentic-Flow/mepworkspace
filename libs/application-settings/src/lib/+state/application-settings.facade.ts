@@ -27,7 +27,7 @@ export class ApplicationSettingsFacade {
   loadCompanySettings(accountId: string) {
     this.companySettings$.pipe(take(1)).subscribe(companySettings => {
       if (companySettings.region == null) {
-        //load settings from service only when state value is null
+        // load settings from service only when state value is null
         this.store.dispatch(new LoadCompanySettings(accountId));
       }
     });

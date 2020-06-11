@@ -64,8 +64,8 @@ export class GroupSortPanelComponent implements OnInit {
       sortInfoRow.isRowSelected = true;
 
       setTimeout(() => {
-        if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.hierarchicalButton.nativeElement) {
-          sortInfoRow.fieldComboBox.hierarchicalButton.nativeElement.focus();
+        if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.fieldListButton.nativeElement) {
+          sortInfoRow.fieldComboBox.fieldListButton.nativeElement.focus();
         }
 
         let divSortGroupRow = sortInfoRow.divSortGroupRow;
