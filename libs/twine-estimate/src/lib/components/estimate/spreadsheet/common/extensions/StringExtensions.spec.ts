@@ -86,8 +86,9 @@ describe("String.isAlphaNumericWithSpace tests", () => {
     const strValue = "string 001";
     it(strValue, () => {
         expect(strValue.isAlphaNumericWithSpace()).toBe(true);
+    });
 });
-});
+
 describe("String.isEmail tests", () => {
     it("user@example.com", () => {
         expect("user@example.com".isEmail()).toBe(true);
@@ -113,5 +114,18 @@ describe("String.isEmail tests", () => {
     });
     it("a@b.c", () => {
         expect("a@b.c".isEmail()).toBe(false);
+    });
+});
+
+describe("String.compareAlphaNumeric tests", () => {
+    it("codeAndName w/ tab", () => {
+        // Here, 'abc' > 'ABC'
+        expect("abc\t123".compareAlphaNumeric("ABC\t123")).toBe(1);
+    });
+
+    it('num', () => {
+        expect("123".compareAlphaNumeric("123")).toBe(0);
+        expect("12".compareAlphaNumeric("123")).toBe(-1);
+        expect("123".compareAlphaNumeric("12")).toBe(1);
     });
 });
