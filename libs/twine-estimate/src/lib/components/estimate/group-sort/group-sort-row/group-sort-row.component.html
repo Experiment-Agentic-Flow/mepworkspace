@@ -3,7 +3,7 @@
     <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
       <div class="col mr-2">
         <field-list-dropdown #fieldListDropdownComboBoxSortPanel *ngIf="isEditable; else nonSelectableRowLabel"
-          placeholder="{{tl('placeholderToSelectWbs')}}" [icon]="'arrow_drop_down'" [id]="rightPanel" height="40px"
+          placeholder="{{tl('placeholderToSelectWbs')}}" [icon]="'arrow_drop_down'" [id]="'fieldList'" height="40px"
           width="100%" menuWidth="100%" title="{{tl('placeholderToSelectWbs')}}" menuHeight="187px" fontIcon="true"
           [fontSize]="'12px'" [displayCategories]="fieldData" [disabledMembers]="disabledMembers" iconColor="#363545"
           [itemFontIcon]="true" iconSize="24px" (onItem)="onSelectedField($event)" isCssNoBorder="true">
@@ -29,13 +29,13 @@
         <div class="row  align-items-center justify-content-between" [ngClass]="{'disabled':isEditable}">
           <div class="col-5">
             <div class="row align-items-center">
-              <div class="col-auto mr-3 focus-icon cursor-pointer" title="{{tl('ascendingIcon')}}" id="sortAscending"
-                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection()">
+              <div #sortAscending class="col-auto mr-3 focus-icon cursor-pointer" title="{{tl('ascendingIcon')}}" id="sortAscending"
+                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortAscending)">
                 <i class="ticons ticons-sort_ascending sort-icon"
                   [ngClass]="(sortRowInfo?.descending === false) ? 'sort-selected' :''"></i>
               </div>
-              <div class="col-auto mr-3 cursor-pointer focus-icon" title="{{tl('descendingIcon')}}" id="sortDescending"
-                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection()">
+              <div #sortDescending class="col-auto mr-3 cursor-pointer focus-icon" title="{{tl('descendingIcon')}}" id="sortDescending"
+                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortDescending)">
                 <i class="ticons ticons-sort_decending sort-icon"
                   [ngClass]="(sortRowInfo?.descending === true) ? 'sort-selected' :''"></i>
               </div>

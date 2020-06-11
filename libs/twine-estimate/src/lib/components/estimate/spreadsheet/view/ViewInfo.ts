@@ -400,7 +400,6 @@ export enum ViewInfoKeys {
     // View operations
     Default = "default",
     Rename = "rename",
-    Reset = "reset",    // DEV only
     // Can factor these out
     Save = "save",
     SaveAs = "saveAs"
