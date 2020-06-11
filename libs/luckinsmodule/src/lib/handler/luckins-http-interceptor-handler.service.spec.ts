@@ -4,7 +4,7 @@ import { LuckinsHttpHandlerService } from './luckins-http-handler.service';
 import { of } from 'rxjs';
 import { HTTP_LUCKINS_INTERCEPTORS, LuckinsHttpClientService } from '../httpclient/luckins-http-client.service';
 import { LuckinsHttpInterceptService } from '../interceptors/luckins-http-intercept.service';
-import { CustomerFacade } from '@hcworkspace/persist';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 describe('LuckinshttpinterceptorhandlerService', () => {
   let service: LuckinsHttpInterceptorHandlerService;
@@ -15,7 +15,7 @@ describe('LuckinshttpinterceptorhandlerService', () => {
     }
   };
 
-  let customerFacadeStub: CustomerFacade = <any>{
+  let applicationSettingsFacade: ApplicationSettingsFacade = <any>{
     get companySettings$() {
       return of(<any>{});
     }
@@ -34,7 +34,7 @@ describe('LuckinshttpinterceptorhandlerService', () => {
   beforeEach(() => {
     (service = new LuckinsHttpInterceptorHandlerService(
       new LuckinsHttpHandlerService(httpbackend, injector, HTTP_LUCKINS_INTERCEPTORS),
-      new LuckinsHttpInterceptService(ipAddressFacade, customerFacadeStub)
+      new LuckinsHttpInterceptService(ipAddressFacade, applicationSettingsFacade)
     )),
       (http = new LuckinsHttpClientService(httpbackend, injector));
   });

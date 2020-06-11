@@ -94,7 +94,8 @@
       ],
       "@hcworkspace/shared/content-providers/mock-content/feature": [
         "libs/shared/content-providers/mock-content/feature/src/index.ts"
-      ]
+      ],
+      "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
     }
   },
   "exclude": ["node_modules", "tmp"]
