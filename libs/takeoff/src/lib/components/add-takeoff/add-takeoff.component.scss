@@ -287,6 +287,14 @@
     }
   }
 
+  & .grid-takeoff-item-nosize {
+    width: 240px;
+
+    & .ng-value-container {
+      padding-left: 8px !important;
+    }
+  }
+
   & .grid-takeoff-size {
     width: 90px;
   }

@@ -164,6 +164,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   featureFlagData$ = this.ticksheetStateService.featureFlagData$;
   estimateId: string;
   isEUContent = false;
+  isCHLicense = false;
 
   constructor(
     private estimatesService: EstimatesFacade,
@@ -1396,6 +1397,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
       if(isCHLicense) {
         this.tickSheetDataGrid.instance.columnOption("sizeId", "visible", false);
+        this.isCHLicense = isCHLicense;
       }
     });
   }
