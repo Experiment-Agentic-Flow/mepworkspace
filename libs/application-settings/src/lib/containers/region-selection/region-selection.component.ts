@@ -1,9 +1,9 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxiItemComponent } from 'devextreme-angular/ui/nested';
 import { Router } from '@angular/router';
-import { CompanySettings, RegionRecord, Customer } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, RegionRecord, IndustryRecord, Customer } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 
@@ -13,12 +13,19 @@ import { ApplicationSettingsFacade } from '../../+state/application-settings.fac
   styleUrls: ['./region-selection.component.scss']
 })
 export class RegionSelectionComponent implements OnInit {
-  @ViewChild('regionSelectBox', { static: true }) regionSelectBox: DxiItemComponent;
   companySettingsModel: CompanySettings = {
     region: null,
+    industry: null,
     tenant: null,
     regionSettings: null
   };
+
+  industryRegions = [
+    'UK',
+    'US',
+    'CA',
+    'CH',
+  ];
 
   regionsRecord: RegionRecord = {
     UK: this.translocoService.translate('region.UK'),
@@ -26,12 +33,19 @@ export class RegionSelectionComponent implements OnInit {
     CA: this.translocoService.translate('region.CA'),
     CH: this.translocoService.translate('region.CH')
   };
+  industriesRecord: IndustryRecord = {
+    Mechanical: this.translocoService.translate('region.mechanical'),
+    Electrical: this.translocoService.translate('region.electrical')
+  };
   regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
     return { region: regionKey, localisedRegion: regionValue };
   });
-  buttonText: string;
-  selectBoxPlaceholder: string;
+  industries = Object.entries(this.industriesRecord).map(([industryKey, industryValue]) => {
+    return { industry: industryKey, localisedIndustry: industryValue };
+  });
   isRegionSaved: boolean = false;
+  isIndustryEnabled: boolean = false;
+  isSubmitEnabled: boolean = false;
   showBusy: boolean = false;
   constructor(
     private appSettingsStateService: AppSettingsStateService,
@@ -41,9 +55,6 @@ export class RegionSelectionComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxText');
-    this.buttonText = this.translocoService.translate('continue');
-
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
@@ -53,8 +64,6 @@ export class RegionSelectionComponent implements OnInit {
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       if (companySettings.region && companySettings.region.length > 0) {
         this.isRegionSaved = true;
-        this.selectBoxPlaceholder =
-          this.translocoService.translate('region.selectBoxTextReadOnly') + this.regionsRecord[companySettings.region];
       }
     });
 
@@ -68,12 +77,33 @@ export class RegionSelectionComponent implements OnInit {
     });
   }
 
+  onRegionChanged(e) {
+    this.isSubmitEnabled = false;
+    this.isIndustryEnabled = false;
+
+    let selectedRegion = this.companySettingsModel.region;
+    if(this.industryRegions.indexOf(selectedRegion) != -1) {
+      this.isIndustryEnabled = true;
+      this.onIndustryChanged(e);
+    }
+    else {
+      this.companySettingsModel.industry = null;
+      this.isSubmitEnabled = true;
+    }
+  }
+
+  onIndustryChanged(e) {
+    this.isSubmitEnabled = false;
+
+    if(this.companySettingsModel.industry) {
+      this.isSubmitEnabled = true;
+    }
+  }
+
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
     this.showBusy = true;
-    if (this.companySettingsModel.region) {
-      this.appSettingsFacade.addCompanySettings(this.companySettingsModel);
-    }
+    this.appSettingsFacade.addCompanySettings(this.companySettingsModel);
   }
 
   goToEstimates() {

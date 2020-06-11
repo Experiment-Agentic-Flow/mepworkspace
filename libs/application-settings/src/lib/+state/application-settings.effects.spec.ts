@@ -112,6 +112,7 @@ describe('ApplicationSettings Effects', () => {
       };
       const settings: CompanySettings = {
         region: 'UK',
+        industry: 'Mechanical',
         tenant: 'customer accountId',
         regionSettings: ukSettings
       };
@@ -149,6 +150,7 @@ describe('ApplicationSettings Effects', () => {
       };
       const companySettings: CompanySettings = {
         region: 'UK',
+        industry: 'Mechanical',
         tenant: 'customer accountId',
         regionSettings: ukSettings
       };

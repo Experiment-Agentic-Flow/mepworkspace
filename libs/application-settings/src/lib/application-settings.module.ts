@@ -1,4 +1,5 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import * as fromAppSettings from './+state/application-settings.reducer';
 import { StoreModule } from '@ngrx/store';
@@ -17,6 +18,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
     DxFormModule,
     DxiItemModule,
     DxButtonModule,
