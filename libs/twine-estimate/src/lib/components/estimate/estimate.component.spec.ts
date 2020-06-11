@@ -691,15 +691,22 @@ describe('EstimateComponent', () => {
     let costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
     let costLibraryServiceStub = TestBed.get(CostLibraryService);
     let settingsServiceStub = TestBed.get(SettingsServiceFacade);
-    component.estimateAddItemPopup = undefined;
-    component.showEstimateAddItemPopup();
+
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, settingsServiceStub);
+
+    component.showEstimateAddItemPopup();
+    
     //const spy = spyOn(component.estimateAddItem, 'initialize');
-    const spy1 = spyOn(component.estimateAddItemPopup, 'show')
+    const spy1 = spyOn(component.estimateAddItemPopup, 'show');
     component.showEstimateAddItemPopup();
     //expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
+
+    // Hide it
+    const spy2 = spyOn(component.estimateAddItemPopup, 'hide')
+    component.hideEstimateAddItemPopup(undefined, 'cancel');
+    expect(spy2).toHaveBeenCalled();
   });
 
   it('onMouseEnterColumnHeader', () => {
@@ -725,20 +732,6 @@ describe('EstimateComponent', () => {
     expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
     expect(component.isHovering(column2.fieldName)).toBeTruthy;
   });
-
-  // it('should sort column on clicking Sort ColumnA-Z from Context Menu', () => {
-  //   let column_index = 2;
-  //   let isAscending = true;
-  //   component.sortColumn(column_index, isAscending);
-  //   expect(component.flexGrid.columns[column_index].currentSort).toBe('+');
-  // });
-
-  // it('should sort column on clicking Sort ColumnZ-A from Context Menu', () => {
-  //   let isAscending = false;
-  //   let column_index = 1;
-  //   component.sortColumn(column_index, isAscending);
-  //   expect(component.flexGrid.columns[column_index].currentSort).toBe('-');
-  // });
 
   // it('ngOnInit', () => {
   //   let estimate = new EstimateDto()
@@ -852,6 +845,27 @@ describe('EstimateComponent', () => {
   //   expect(component.selectedEstimateView).toEqual(Views.TakeOffView);
   // });
 
+  // Column UTs
+  it('showInsertColumnModal', () => {
+    const spy1 = spyOn(component.insertColumnModal, 'show');
+    component.showInsertColumnModal();
+    expect(spy1).toHaveBeenCalled();
+  });
+
+  // it('should sort column on clicking Sort ColumnA-Z from Context Menu', () => {
+  //   let column_index = 2;
+  //   let isAscending = true;
+  //   component.sortColumn(column_index, isAscending);
+  //   expect(component.flexGrid.columns[column_index].currentSort).toBe('+');
+  // });
+
+  // it('should sort column on clicking Sort ColumnZ-A from Context Menu', () => {
+  //   let isAscending = false;
+  //   let column_index = 1;
+  //   component.sortColumn(column_index, isAscending);
+  //   expect(component.flexGrid.columns[column_index].currentSort).toBe('-');
+  // });
+
   // it('dragged column', () => {
   //   component.contextMenuOpen(event);
 
@@ -953,4 +967,20 @@ describe('EstimateComponent', () => {
   //   component.columnFilter(column_index, menuCommand);
   //   expect(component.columnFilter(column_index, menuCommand)).toBe(true);
   // });
+
+  // Side panel
+  it('onOpenSidePanel', () => {
+    const spy1 = spyOn(component.sidePanel, 'show');
+    component.onOpenSidePanel();
+    expect(spy1).toHaveBeenCalled();
+
+    component.onCloseSidePanel();
+  });
+
+  /*describe('group/sort', () => {
+    // TODO: Group/sort row and chip DnD
+    // TODO:  toggleCollapseExpand
+  });*/
+
+  // TODO: Grid cell/row header
 });
