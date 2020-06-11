@@ -294,8 +294,10 @@ export class GridRowManagerService<T extends { id: string }> {
     else {
       this.updatedRow.next(this.gridItems[updateIndex]);
 
-      // In some instances the last edited cell will not keep focus after editing is complete. Focus always.
-      this.dataGrid.instance.focus(this.dataGrid.instance.getCellElement(this.editingRowIndex, this.cellEditDataField));
+      // When dealing with a dx-select editor cell will lose focus after editing is complete. Focus always on pressing enter i.e comitting.
+      if(this.lastKeyPress === 'Enter') {
+        this.dataGrid.instance.focus(this.dataGrid.instance.getCellElement(this.editingRowIndex, this.cellEditDataField));
+      }
     }
   }
 
