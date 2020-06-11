@@ -160,7 +160,7 @@ describe('ViewState', () => {
 
         let columnQty = new ViewColumnInfo(FieldPath.nameof<SimpleRec>("quantity"), "Quantity", DataType.Number, 20, "", "N0");
         let value2 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
-        expect(value2).toBe("");
+        expect(value2).toBe("88");
         
         let columnName = new ViewColumnInfo(FieldPath.nameof<SimpleRec>("name"), "Name", DataType.String);
         viewState.viewRecManager.descriptionOrNameFieldName = FieldPath.nameof<SimpleRec>("name");
