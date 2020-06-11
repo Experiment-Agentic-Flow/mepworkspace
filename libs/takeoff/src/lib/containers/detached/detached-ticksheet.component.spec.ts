@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, EstimatesFacade, PicklistsFacade, TicksheetService } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { of, BehaviorSubject } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -18,6 +18,7 @@ import { StateService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION, TakeoffDataModel, CanvasObject, CANVAS_OBJECT_TYPE, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
+import { InstructionsService } from '../../services/instructions.service';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }
@@ -91,7 +92,7 @@ class ToolsStub {
 describe('DetachedTicksheetComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
-  let ticksheetStub: TicksheetService;
+  let instructionsServiceStub: InstructionsService;
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
 
@@ -126,7 +127,7 @@ describe('DetachedTicksheetComponent', () => {
     editDrawingScale(drawingId: string, newScale: any, oldScale: any) { }
   }
 
-  ticksheetStub = <any>{
+  instructionsServiceStub = <any>{
     showTakeoffInstructions$() { },
     showScaleInstructions$(show: boolean) { return of({}) }
   }
@@ -174,7 +175,7 @@ describe('DetachedTicksheetComponent', () => {
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
         { provide: DrawingsConfig, useValue: {} },
-        { provide: TicksheetService, useFactory: () => ticksheetStub },
+        { provide: InstructionsService, useFactory: () => instructionsServiceStub },
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: StateService, useValue: takeoffStateServiceStub }
       ]
