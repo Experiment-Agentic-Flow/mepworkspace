@@ -10,7 +10,7 @@ export abstract class  TeklaLicenseApi {
   abstract activationComplete$: Observable<boolean>;
   abstract licenseActive$: Observable<boolean>;
   abstract customerClaimAcquired$: Observable<boolean>;
-  abstract customerError$: Observable<boolean>;
+  abstract customerError$: Observable<number>;
   abstract addCustomerClaim(customer: Customer);
   abstract customerLoadAll();
   abstract getSession();
