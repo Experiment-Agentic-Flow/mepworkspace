@@ -139,8 +139,8 @@
         "deleteWbsConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
         "deleteWbsConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
         "deleteText": "Typ \"{{value}}\" om te bevestigen",
-        "cantDeleteDefaultWbsTypeTitle": "Kan standaard WBS-type niet verwijderen",
-        "cantDeleteDefaultWbsTypeDescription": "De geselecteerde Work Breakdown Structure (WBS) -tabel op systeemniveau is een standaard WBS-type en kan niet worden verwijderd."
+        "cantDeleteDefaultWbsTypeTitle": "Kan standaard WBS niet verwijderen",
+        "cantDeleteDefaultWbsTypeDescription": "De geselecteerde Work Breakdown Structure (WBS) -tabel op systeemniveau is een standaard WBS en kan niet worden verwijderd."
       },
       "moreButton": {
         "enableSharing": "Delen van WBS-tabel inschakelen",

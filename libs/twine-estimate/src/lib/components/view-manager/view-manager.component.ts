@@ -49,7 +49,6 @@ export class ViewManagerComponent extends BaseDropdown {
   @Input() set selectedValue(value: string) {
     this._selectedValue = value;
     this.findSelectedValue(this._selectedValue);
-    this.updateVisibleSubItems();
   }
 
   @Input() defaultViewId: string;
@@ -275,6 +274,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
+        this.updateVisibleSubItems();
       }
     }
   }

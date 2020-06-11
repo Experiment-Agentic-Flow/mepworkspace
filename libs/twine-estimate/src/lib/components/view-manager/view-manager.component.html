@@ -53,7 +53,7 @@
         <div class='dropdown-list-li'></div>-->
         <div id="available-views" class="row pl-3 pt-2 my-2" style="user-select: none; border-top: 1px solid #D8D8D8;"
           (click)="restrictDropDownClose($event)">
-          <span>{{t('totalViews')}}: {{visibleItems?.length}} </span>
+          <div class="col">{{t('totalViews')}}: {{visibleItems?.length}}</div>
         </div>
 
         <!-- height and padding overwrite dropdown-item's; search must have tapindex to focus -->
