@@ -1,17 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { RegionalSettingsService } from './regional-settings.service';
 import { StoreModule } from '@ngrx/store';
-import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { CustomerFacade } from '../../+state/license/customer.facade';
 import { USSettings, CASettings, Region } from '@hcworkspace/data-models/estimate-models';
+import { AppSettingsStateService } from '../application-services/state.service';
 
-let stateServiceStub: StateService = <any>{
+let appSettingsstateServiceStub: AppSettingsStateService = <any>{
   createLuckinsCustomer: () => {},
-  createContractManagementDb: () => {}
-};
-
-let customerFacadeStub: CustomerFacade = <any>{
+  createContractManagementDb: () => {},
   selectedCustomer$: of(<any>{ accountId: '123', accountName: 'name' })
 };
 
@@ -21,8 +17,7 @@ describe('RegionalSettingsService', () => {
       imports: [StoreModule.forRoot({})],
       providers: [
         RegionalSettingsService,
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
+        { provide: AppSettingsStateService, useFactory: () => appSettingsstateServiceStub }
       ]
     })
   );
@@ -37,8 +32,8 @@ describe('RegionalSettingsService', () => {
     const identifier = '12333';
     const contractManagementEnabled = true;
 
-    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+    spyOn(appSettingsstateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(appSettingsstateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
@@ -54,8 +49,8 @@ describe('RegionalSettingsService', () => {
     const identifier = undefined;
     const contractManagementEnabled = true;
 
-    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+    spyOn(appSettingsstateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(appSettingsstateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe({
@@ -73,8 +68,8 @@ describe('RegionalSettingsService', () => {
     const identifier = '12333';
     const contractManagementEnabled = undefined;
 
-    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+    spyOn(appSettingsstateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(appSettingsstateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe({
@@ -126,8 +121,8 @@ describe('RegionalSettingsService', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = '12333';
 
-    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    const cmTenantSpy = spyOn(stateServiceStub, 'createContractManagementDb');
+    spyOn(appSettingsstateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    const cmTenantSpy = spyOn(appSettingsstateServiceStub, 'createContractManagementDb');
 
     const chSettings = [];
     service.buildSettings('CH').subscribe(value => {
@@ -145,8 +140,8 @@ describe('RegionalSettingsService', () => {
     const identifier = undefined;
     const contractManagementEnabled = true;
 
-    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+    spyOn(appSettingsstateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(appSettingsstateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const chSettings = [];
     service.buildSettings('CH').subscribe({

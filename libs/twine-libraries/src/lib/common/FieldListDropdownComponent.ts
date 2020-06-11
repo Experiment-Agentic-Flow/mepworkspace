@@ -31,6 +31,7 @@ export class FieldListDropdownComponent {
   @Input() displayCategories: DisplayCategory[];
   // Need true for valid itemTemplate
   @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
+  @ViewChild('fieldListButton', { static: false }) fieldListButton: ElementRef;
 
   // Optional
   @Input() placeholder: string;
@@ -111,7 +112,7 @@ export class FieldListDropdownComponent {
   }
 
   onKeyUp(event: KeyboardEvent) {
-    if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
+    if (event.keyCode === Key.Up || event.keyCode === Key.Down) {
       
       if (this.focused) {
         let dropdownElements = document.getElementsByClassName('field-row');
@@ -121,6 +122,14 @@ export class FieldListDropdownComponent {
         this.focused = false;
       }
       return;
+    }
+    else if(event.keyCode === Key.Tab ){
+      this.focused=true;
+      if (this.focused) {
+        let element = document.getElementById(this.id);
+
+        if (element) { element.focus(); }
+      }
     }
   }
 

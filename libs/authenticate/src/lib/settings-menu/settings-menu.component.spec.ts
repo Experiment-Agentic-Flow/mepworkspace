@@ -40,8 +40,7 @@ describe('SettingsMenuComponent', () => {
       { path: 'estimates', component: FakeComponent },
       { path: 'other', component: FakeComponent },
       { path: 'mcaaauthentication', component: FakeComponent },
-      { path: 'itemmanager', component: FakeComponent },
-      
+      { path: 'itemmanager', component: FakeComponent }
     ];
 
     const authFacadeStub = {
@@ -130,12 +129,12 @@ describe('SettingsMenuComponent', () => {
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigateByUrl');
     const fakeEvent = { stopImmediatePropagation(){} } as Event;
-  
+
     // Act
     component.clickItemManagerLink(fakeEvent);
     flush();
     fixture.detectChanges();
-  
+
     // Assert
     expect(routerSpy).toHaveBeenCalledWith('/itemmanager');
     expect(component.popupVisible).toBeFalsy();
@@ -221,7 +220,40 @@ describe('SettingsMenuComponent', () => {
 
       const result = authQuery.isTrimbleAdmin(storeState);
       expect(result).toBeTruthy();
-    });      
+    });
+
+    it('should set clickedInside true when clickedInside() is called', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.clickInside();
+
+      expect(component.clickedInside).toBeTruthy();
+    });
+
+    it('should set clickedInside false when clickout() is called', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+      component.clickedInside = true;
+
+      fixture.detectChanges();
+      component.clickout({event: "e"});
+
+      expect(component.clickedInside).toBeFalsy();
+    });
+
+    it('should set clickedInside and popupVisible false when clickout() is called and clickedInside is false', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+      component.clickedInside = false;
+
+      fixture.detectChanges();
+      component.clickout({event: "e"});
+
+      expect(component.clickedInside).toBeFalsy();
+      expect(component.popupVisible).toBeFalsy();
+    });
   });
 });
 

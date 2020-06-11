@@ -10,6 +10,7 @@ import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 import { DataType } from '../../spreadsheet/field/DataType';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { FieldListDropdownComponent } from 'libs/twine-libraries/src/lib/common/FieldListDropdownComponent';
 
 // Todo Later
 describe('GroupSortPanelComponent', () => {
@@ -61,8 +62,8 @@ describe('GroupSortPanelComponent', () => {
     component.allSortInfo = [];
     let sortInfo = new EditingViewSortInfo();
     sortInfo.id = undefined;
-    sortInfo.fieldComboBox = new BsHierarchicalComboBoxComponent({ detectChanges: () => { } } as ChangeDetectorRef);
-    sortInfo.fieldComboBox.hierarchicalButton = { nativeElement: document.createElement('div') } as ElementRef;
+    sortInfo.fieldComboBox = new FieldListDropdownComponent();
+    sortInfo.fieldComboBox.fieldListButton = { nativeElement: document.createElement('div') } as ElementRef;
     let fromViewSortInfo = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
     fromViewSortInfo.and.returnValue(sortInfo);
     component.addNewSortRow();

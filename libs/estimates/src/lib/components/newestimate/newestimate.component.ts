@@ -9,8 +9,9 @@ import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import moment = require('moment');
 import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade, AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({
   selector: 'mep-newestimate',
@@ -74,7 +75,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
     private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
-    private customerFacade: CustomerFacade) {
+    private appSettingsFacade: ApplicationSettingsFacade) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
@@ -89,7 +90,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     estimateStateService.isCHLicense$.pipe(
       take(1)).subscribe(result => this.isCHLicense = result);
 
-    customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => this.region = companySettings.region);
+    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => this.region = companySettings.region);
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 

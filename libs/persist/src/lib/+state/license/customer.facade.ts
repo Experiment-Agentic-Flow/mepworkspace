@@ -6,12 +6,10 @@ import {
   CustomerSelected,
   SaveCustomer,
   SelectCurrentCustomer,
-  CustomerSelectedError,
-  LoadCompanySettings,
-  BuildCompanySettings
+  CustomerSelectedError
 } from './customer.actions';
-import { take } from 'rxjs/operators';
-import { Customer, CustomerState, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { Customer, CustomerState } from '@hcworkspace/data-models/estimate-models';
+import { CustomerPartialState } from './customer.reducer';
 
 @Injectable({
   providedIn: 'root'
@@ -25,12 +23,9 @@ export class CustomerFacade {
   customerSelected$ = this.store.select(customerQuery.customerSelected);
   selectedOrSingle$ = this.store.select(customerQuery.selectedOrSingle);
   customer$ = this.store.select(customerQuery.getCustomer);
-  companySettings$ = this.store.select(customerQuery.getCompanySettings);
-  isCompanySettingsPending$ = this.store.select(customerQuery.getCompanySettingsPending);
-  region$ = this.store.select(customerQuery.getRegion);
   sku$ = this.store.select(customerQuery.getSku);
 
-  constructor(private store: Store<{ customer: CustomerState }>) {}
+  constructor(private store: Store<CustomerPartialState>) {}
 
   loadAll() {
     this.store.dispatch(new LoadCustomer());
@@ -38,19 +33,6 @@ export class CustomerFacade {
 
   saveCustomer(customer: Customer, customerId: string) {
     this.store.dispatch(new SaveCustomer(customer, customerId));
-  }
-
-  loadCompanySettings(accountId: string) {
-    this.companySettings$.pipe(take(1)).subscribe(companySettings => {
-      if (companySettings.region == null) {
-        //load settings from service only when state value is null
-        this.store.dispatch(new LoadCompanySettings(accountId));
-      }
-    });
-  }
-
-  addCompanySettings(companySettings: CompanySettings){
-    this.store.dispatch(new BuildCompanySettings(companySettings));
   }
 
   selectCustomer(customer: Customer) {
