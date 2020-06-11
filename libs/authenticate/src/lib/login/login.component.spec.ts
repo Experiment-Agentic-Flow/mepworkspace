@@ -28,17 +28,17 @@ describe('LoginComponent', () => {
     }
   }
 
-  const credentialServiceMock = jasmine.createSpyObj( 'CredentialService', [ 'tpassUrl', 'isSessionValid', 'loginAuthViaTpass' ] );   
+  const credentialServiceMock = jasmine.createSpyObj( 'CredentialService', [ 'tpassUrl', 'isSessionValid', 'loginAuthViaTpass' ] );
 
   const cookieServiceMock = {
     get: () => { }
   }
 
-  
+
   const authFacadeMock = {
     authenticateMcaaToken: () => { }
   }
-  
+
   const routerMock = {
     navigate: () => { }
   }
@@ -61,11 +61,26 @@ describe('LoginComponent', () => {
     }).compileComponents();
   }));
 
-  
   it('should create', () => {
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  it('should navigate to "" when user is not authenticated', () => {
+    const credServiceStub = TestBed.get(CredentialService);
+    const sessionToken : SessionToken = null;
+    credServiceStub.isSessionValid.and.returnValue(of(sessionToken));
+    credServiceStub.loginAuthViaTpass.and.returnValue(of(<any>{tpaasdata : "data"}));
+
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, "navigate");
+
+    fixture = TestBed.createComponent(LoginComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(routerSpy).toHaveBeenCalledWith(['']);
   });
 
   it('isUserAuthenticated() should return true if sessionToken is not null', () => {
@@ -75,16 +90,16 @@ describe('LoginComponent', () => {
     const sessionToken : SessionToken = { uuid: '', expires: '', accessToken: '', idToken: '', name: '', email: '', roles: null, jwt: '' }
     const credServiceStub = TestBed.get(CredentialService);
     credServiceStub.isSessionValid.and.returnValue(of(sessionToken));
-  
+
     // Act
     const result = component.isUserAuthenticated();
     fixture.detectChanges();
-  
+
     // Assert
     expect(credServiceStub.isSessionValid).toHaveBeenCalled();
     expect(result).toBeTruthy();
   })
-    
+
   it('isUserAuthenticated() should return false if sessionToken is null', () => {
     // Arrange
     fixture = TestBed.createComponent(LoginComponent);
@@ -93,11 +108,11 @@ describe('LoginComponent', () => {
     const credServiceStub = TestBed.get(CredentialService);
     credServiceStub.isSessionValid.and.returnValue(of(sessionToken));
     credServiceStub.loginAuthViaTpass.and.returnValue(of(sessionToken));
-  
+
     // Act
     const result = component.isUserAuthenticated();
     fixture.detectChanges();
-  
+
     // Assert
     expect(credServiceStub.isSessionValid).toHaveBeenCalled();
     expect(credServiceStub.loginAuthViaTpass).toHaveBeenCalled();

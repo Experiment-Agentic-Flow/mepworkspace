@@ -3,8 +3,9 @@ import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxiItemComponent } from 'devextreme-angular/ui/nested';
 import { Router } from '@angular/router';
-import { StateService } from '../application-services/state.service';
 import { CompanySettings, RegionRecord, Customer } from '@hcworkspace/data-models/estimate-models';
+import { AppSettingsStateService } from '../../application-services/state.service';
+import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 
 @Component({
   selector: 'mep-region-selection',
@@ -33,7 +34,8 @@ export class RegionSelectionComponent implements OnInit {
   isRegionSaved: boolean = false;
   showBusy: boolean = false;
   constructor(
-    private customerStateService: StateService,
+    private appSettingsStateService: AppSettingsStateService,
+    private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService
   ) {}
@@ -42,13 +44,13 @@ export class RegionSelectionComponent implements OnInit {
     this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxText');
     this.buttonText = this.translocoService.translate('continue');
 
-    this.customerStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
+    this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
       }
     });
 
-    this.customerStateService.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
+    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       if (companySettings.region && companySettings.region.length > 0) {
         this.isRegionSaved = true;
         this.selectBoxPlaceholder =
@@ -56,7 +58,7 @@ export class RegionSelectionComponent implements OnInit {
       }
     });
 
-    this.customerStateService.showSwissRegion$.pipe(take(1)).subscribe((showSwissRegion: boolean) => {
+    this.appSettingsStateService.showSwissRegion$.pipe(take(1)).subscribe((showSwissRegion: boolean) => {
       if (!showSwissRegion) {
         const chRegionIndex = this.regions.findIndex(option => option.region === 'CH');
         if (chRegionIndex !== -1) {
@@ -70,7 +72,7 @@ export class RegionSelectionComponent implements OnInit {
     e.preventDefault();
     this.showBusy = true;
     if (this.companySettingsModel.region) {
-      this.customerStateService.addCompanySettings(this.companySettingsModel);
+      this.appSettingsFacade.addCompanySettings(this.companySettingsModel);
     }
   }
 
