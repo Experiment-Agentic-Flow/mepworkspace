@@ -1,16 +1,19 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
-import { CustomerState, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CustomerState, CUSTOMER_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
 
 export const initialStateCust: CustomerState = {
   list: [],
   loaded: false,
   deletedUserIndex: -1,
   selectedId: null,
-  customer: null,
-  companySettings: <CompanySettings> { region: null },
-  isCompanySettingsPending: false
+  customer: null
 };
+
+export interface CustomerPartialState {
+  readonly [CUSTOMER_FEATURE_KEY]: CustomerState;
+}
+
 
 export function customerReducer(
   state: CustomerState = initialStateCust,
@@ -31,23 +34,17 @@ export function customerReducer(
     }
     case CustomerActionTypes.SelectCurrentCustomer: {
       state = {
-        ...state,
+        ...state
       };
       break;
     }
 
     case CustomerActionTypes.CustomerSelected: {
-      let settings = state.companySettings;
-      if(action.payload.accountId !== state.selectedId){
-        //reset companySettings only when customer is changed
-        settings = <CompanySettings> { region: null };
-      }
       state = {
         ...state,
-       loaded: true,
-       selectedId: action.payload.accountId,
-       customer: action.payload,
-       companySettings: settings
+        loaded: true,
+        selectedId: action.payload.accountId,
+        customer: action.payload
       };
       break;
     }
@@ -55,32 +52,14 @@ export function customerReducer(
     case CustomerActionTypes.RemoveCustomerClaim: {
       state = {
         ...state,
-        loaded: false,
-      };
-      break;
-    }
-
-    case CustomerActionTypes.CompanySettingsLoaded: {
-      state = {
-        ...state,
-        companySettings: action.payload,
-        isCompanySettingsPending: false
-      };
-      break;
-    }
-
-    case CustomerActionTypes.LoadCompanySettings: {
-      state = {
-        ...state,
-        isCompanySettingsPending: true
+        loaded: false
       };
       break;
     }
 
     case CustomerActionTypes.CustomerLoadError: {
       state = {
-        ...state,
-        isCompanySettingsPending: false
+        ...state
       };
       break;
     }
@@ -89,9 +68,6 @@ export function customerReducer(
       state = initialStateCust;
       break;
     }
-
-
-
   }
   return state;
 }

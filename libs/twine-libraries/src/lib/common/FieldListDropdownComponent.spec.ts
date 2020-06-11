@@ -71,9 +71,13 @@ describe(FieldListDropdownComponent.name, () => {
     })
 
     it('onKeyUp', () => {
-        component.onKeyUp(({ keyCode: Key.Down } || { keyCode: Key.Up } || { keyCode: Key.Tab }) as KeyboardEvent);
+        component.onKeyUp(({ keyCode: Key.Tab }) as KeyboardEvent);
         fixture.detectChanges();
         expect(component.focused).toBeTruthy();
+
+        component.focused = true;
+        component.onKeyUp(({ keyCode: Key.Down } || { keyCode: Key.Up }) as KeyboardEvent);
+        expect(component.focused).toBeFalsy();
 
         component.focused = undefined;
         component.onKeyUp({ keyCode: Key.Delete } as KeyboardEvent);

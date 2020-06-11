@@ -659,7 +659,7 @@
         "search": "Search"
       },
       "searchResults": {
-        "noResultsText": "No Results"
+        "noResultsText": "No results found"
       }
     }
   }

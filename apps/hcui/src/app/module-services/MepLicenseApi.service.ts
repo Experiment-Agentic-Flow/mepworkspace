@@ -22,7 +22,6 @@ customerClaimAcquired$: Observable<boolean>;
 licenseValid$: Observable<boolean>;
 trialExpired$: Observable<boolean>;
 licenseLoaded$: Observable<boolean>;
-featureFlagsLoaded$: Observable<boolean>;
 
 constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
     super();
@@ -41,7 +40,6 @@ constructor(private licenseFacade: LicenseFacade, private customerFacade: Custom
     this.customerClaimAcquired$ = licenseFacade.customerClaimAcquired$;
     this.trialExpired$ = licenseFacade.trialExpired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
-    this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
   }
 
   selectCustomer(customer: Customer){
