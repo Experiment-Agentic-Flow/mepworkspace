@@ -34,6 +34,7 @@ export class EstimateViewManager implements ViewRecManager {
 
     public viewGroupRecFactoryParams: any;
     public totalingFieldNames: string[];
+    public totalsBarAdditionalFieldNames: string[];    
     public descriptionOrNameFieldName: string; 
     public estimate: Estimate;
     public viewRecParent: ViewRecParent | undefined;

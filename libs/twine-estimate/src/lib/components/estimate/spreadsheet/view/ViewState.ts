@@ -24,6 +24,7 @@ import { ViewInfoLoader } from "../services/ViewInfoLoader"
 //import { ViewGroupRow } from "../view/Row"
 import { TwineException } from "../services/TwineException";
 import { ViewRow, ViewGroupRow } from "./ViewRow"
+//import { TranslocoService } from "@ngneat/transloco";
 
 // this is TEMP
 import { GroupRow as WjGroupRow, Row as WjRow } from '@grapecity/wijmo.grid'
@@ -76,6 +77,7 @@ export class ViewState {
     constructor(
         //private _windowProvider: WindowProvider,
         //OTM private _messageService: MessageService,
+        //private _translation: TranslocoService,
         private _viewInfoLoader: ViewInfoLoader) {
 
        this.viewStateCellEdit = new ViewStateCellEdit(this);
@@ -938,11 +940,25 @@ export class ViewState {
 
         return text;
     }
- 
+    
+    public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo, additionalFieldNames?: (fieldName: string) => boolean) {
+        let displayText = "";
+        if (column && column.fieldName && row && row.dataItem) {
+            const fieldName = column.fieldName;
 
-  public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    return (column && row) ? this.getFormattedGridText(row, column) : "";
-  }    
+            let showData = false;
+            if (this.viewRecManager.totalingFieldNames.indexOf(fieldName) >= 0) {
+                showData = true;
+            } else if (additionalFieldNames && additionalFieldNames(fieldName)) {
+                showData = true;
+            }
+
+            if (showData)
+                displayText = this.getFormattedGridText(row, column);
+        }
+
+    return displayText;
+    }    
 
   public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
     let text = "";
