@@ -642,7 +642,7 @@ describe('AddEstimateItemComponent', () => {
     wbsTypes.push(wbsType2);
 
     //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
-    component.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, wbsType2, false));
+    component.attributes.push(new Attribute(wbsType, wbsTypes));
     
     //click on the first choice
     component.handleClickAttribute(0);
