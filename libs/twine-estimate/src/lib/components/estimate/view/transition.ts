@@ -18,7 +18,7 @@ import { CostTypeDto } from "@hcworkspace/twine-persist";
 import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
 
 import { DefaultTwineViews } from "../spreadsheet/view/DefaultTwineViews";
-import { ViewInfoType, ViewInfoKeys } from "../spreadsheet/view/ViewInfo";
+import { ViewRecManager, BatchChangeType } from "../spreadsheet/view/ViewRecManager";
 import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
 import { FieldInfo } from "../spreadsheet/field/FieldInfo";
 import { FieldPath } from "../spreadsheet/field/FieldPath";
@@ -32,9 +32,11 @@ import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { EstimateItemService } from "@hcworkspace/twine-persist";
 import { EstimateService } from '@hcworkspace/twine-persist';
-import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
-import { DeleteFromEstimate } from "../spreadsheet/services/DeleteFromEstimate";
-import { AddItemToEstimate } from '../spreadsheet/services/AddItemToEstimate';
+//import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
+//import { DeleteFromEstimate } from "../spreadsheet/services/DeleteFromEstimate";
+//import { AddItemToEstimate } from '../spreadsheet/services/AddItemToEstimate';
+import { EstimateDataAccess } from '../spreadsheet/services/EstimateDataAccess';
+import { MEPEstimateDto  } from "@hcworkspace/twine-persist";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed 
@@ -62,18 +64,16 @@ export class Transition {
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
-        this.estimateViewManager = new EstimateViewManager(
-            new AddItemToEstimate(this.estimateService, this.estimateItemsService), new DeleteFromEstimate(this.estimateItemsService), 
-            new UpdateToEstimate(this.estimateService, this.estimateItemsService)
-        );
+        this.estimateViewManager = new EstimateViewManager();
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
         this.estimateViewManager.fieldChangeCheckerRequiresRetotal = EstimateItem.fieldChangeRequiresRecalc;
-        //this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
         this.estimateViewManager.orderOverride = EstimateItem.orderOverride;      
+        this.estimateViewManager.batchChangeBegin = this.batchChangeBegin;
+        this.estimateViewManager.batchChangeEnd = this.batchChangeEnd;        
         this.initialize();
         // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
         //     this.estimatePartAdded();
@@ -103,6 +103,48 @@ export class Transition {
         this.estimateDataSourceParts.wbsItems = undefined;
         this.estimateDataSourceParts.costTypes = undefined;
         this.estimateDataSourceParts.systemWbsTypes = undefined;
+    }
+
+    private batchChangeBegin(type: BatchChangeType): void {
+        if (this.estimateViewManager && this.estimateViewManager.estimateDataAccess) {
+            switch (type) {
+                case BatchChangeType.Update: {
+                    this.estimateViewManager.estimateDataAccess.batchUpdateBegin();
+                    break;
+                }
+                
+                case BatchChangeType.Delete: {
+                    this.estimateViewManager.estimateDataAccess.batchDeleteBegin();
+                    break;
+                }
+
+                case BatchChangeType.Add: {
+                    this.estimateViewManager.estimateDataAccess.batchAddBegin();
+                    break;
+                }
+            }
+        }
+    }
+
+    private batchChangeEnd(type: BatchChangeType): void {
+        if (this.estimateViewManager && this.estimateViewManager.estimateDataAccess) {
+            switch (type) {
+                case BatchChangeType.Update: {
+                    this.estimateViewManager.estimateDataAccess.batchUpdateEnd();
+                    break;
+                }
+                    
+                case BatchChangeType.Delete: {
+                    this.estimateViewManager.estimateDataAccess.batchDeleteEnd();
+                    break;
+                }
+
+                case BatchChangeType.Add: {
+                    this.estimateViewManager.estimateDataAccess.batchAddEnd();
+                    break;
+                }
+            }
+        }
     }
 
     public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) {
@@ -153,6 +195,12 @@ export class Transition {
     get estimate(): Estimate {
         return this._estimate;
     }
+
+    set mepEstimate(dto: MEPEstimateDto) {
+        // someday we will have a patch on the estimateService, and we won't need the dto
+        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
+    }
+    
 
     private totalingFieldNames(estimate: Estimate): string[] {
         let costTypes = estimate.costTypes.getAll()
