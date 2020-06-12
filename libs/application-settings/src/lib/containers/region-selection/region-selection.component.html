@@ -11,39 +11,45 @@
             <label id="region-select-label" class="selectLabel regionLabel" for="region-select-input">
               {{ t('regionSelectBoxTitle') }}
             </label>
-            <select
+            
+            <ng-select
               (change)="onRegionChanged($event)"
-              [(ngModel)]="companySettingsModel.region"
-              required
-              id="region-select-input"
+              (click)="onSelectClicked($event)"
+              [clearable]="false"
+              bindLabel="localisedRegion"
+              bindValue="region"
+              placeholder="{{ t('regionSelectBoxText') }}"
               name="region-select-input"
-              class="form-control select-trimble select-input region-select-input"
-              [ngClass]="companySettingsModel.region ? '' : 'default'"
-            >
-              <option [ngValue]="null" disabled selected hidden id="region-select-input-default">
-                {{ t('regionSelectBoxText') }}
-              </option>
-              <option [value]="region.region" [id]="region.region.toLowerCase()" *ngFor="let region of regions">{{region.localisedRegion}}</option>
-            </select>
+              id="region-select-input"
+              [(ngModel)]="companySettingsModel.region">
+              <!-- The below is a workaround to allow for test automation -->
+              <ng-option [value]="region.region"  *ngFor="let region of regions">
+                <span id="{{region.region.toLowerCase()}}">
+                  {{region.localisedRegion}}
+                </span>
+              </ng-option>
+            </ng-select>
 
             <div id="industry-container" [style.display]="isIndustryEnabled ? 'block' : 'none'">
               <label id="industry-select-label" class="selectLabel industryLabel" for="industry-select-input">
                 {{ t('industrySelectBoxTitle') }}
               </label>
-              <select
-                (change)="onIndustryChanged($event)"
-                [(ngModel)]="companySettingsModel.industry"
-                required
-                id="industry-select-input"
-                name="industry-select-input"
-                class="form-control select-trimble select-input industry-select-input"
-                [ngClass]="companySettingsModel.industry ? '' : 'default'"
-              >
-                <option [ngValue]="null" disabled selected hidden id="industry-select-input-default">
-                  {{ t('industrySelectBoxText') }}
-                </option>
-                <option [value]="industry.industry" [id]="industry.industry.toLowerCase()" *ngFor="let industry of industries">{{industry.localisedIndustry}}</option>
-              </select>
+              <ng-select
+              (change)="onIndustryChanged($event)"
+              (click)="onSelectClicked($event)"
+              [clearable]="false"
+              bindLabel="localisedIndustry"
+              bindValue="industry"
+              placeholder="{{ t('industrySelectBoxText') }}"
+              name="industry-select-input"
+              id="industry-select-input"
+              [(ngModel)]="companySettingsModel.industry">
+              <ng-option [value]="industry.industry"  *ngFor="let industry of industries">
+                <span id="{{industry.industry.toLowerCase()}}">
+                  {{industry.localisedIndustry}}
+                </span>
+              </ng-option>
+            </ng-select>
             </div>
             
             <button id="region-submit" type="submit" class="btn btn-primary submitButton" [disabled]="!isSubmitEnabled">
