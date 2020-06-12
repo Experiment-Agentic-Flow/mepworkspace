@@ -21,6 +21,15 @@
     "collapseNav": "Het deelvenster Navigatie samenvouwen",
     "expandNav": "Het deelvenster Navigatie uitvouwen"
   },
+  "licenseError": {
+    "notAcceptable": "nl - License - Access Denied! You don't have permission to access Twine application.",
+    "gatewayTimeout": "nl - License - Timeout!",
+    "badGateway": "nl - License - Bad Gateway!",
+    "internalServerError": "nl - License - Internal Server Error",
+    "serviceUnavailable": "nl - License - Service Unavailable",
+    "Unauthorized": "nl - License - Something Went Wrong! Try Again",
+    "default": "nl - License - Something Went Wrong!"
+  },
   "addCostCenters": "Nieuwe kostenplaats/locatie toevoegen",
   "wbs": {
     "title": "WBS-systeemniveautabel",
@@ -442,7 +451,7 @@
         "incompleteTakeoff":"nl - Incomplete Takeoff",
         "unitPrices":"nl - Unit Costs"
       },
-     
+
       "footerText":{
         "totals_for_this_view":"nl - Totals for this View"
       }
@@ -497,8 +506,8 @@
       "formulaId": "nl - Formula Id",
       "order": "nl - Takeoff Order",
       "takeoffQuantity": "nl - Takeoff Quantity",
-      "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",            
-      "takeoffMultiplier": "nl - Takeoff Multiplier",            
+      "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
+      "takeoffMultiplier": "nl - Takeoff Multiplier",
       "takeoffUnit": "nl - Takeoff Unit",
       "description": "nl - Description",
       "code": "nl - Code",
@@ -526,7 +535,7 @@
       "wbsItem_quantity": "nl - [[wbsTypeName]] Quantity",
       "wbsItem_unit": "nl - [[wbsTypeName]] Unit",
       "wbsItem_unitCost": "nl - [[wbsTypeName]] Unit Cost",
-      "wbsItem_total": "nl - [[wbsTypeName]] Total"    
+      "wbsItem_total": "nl - [[wbsTypeName]] Total"
       },
     "costType": {
       "laborCode": "nl - Crew",
@@ -609,6 +618,6 @@
       "takeoffUnit": "nl - Unit",
       "description": "nl - Item Description"
   }
-  }  
+  }
 
 }

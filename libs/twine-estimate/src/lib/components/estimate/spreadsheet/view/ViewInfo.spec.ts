@@ -1,5 +1,6 @@
-import { ViewInfo, ViewSortInfo, ViewConditionInfo, ViewInfoType, ViewInfoKeys, ViewColumnInfo } from "./ViewInfo";
+import { ViewInfo, ViewSortInfo, ViewConditionInfo, ViewColumnInfo } from "./ViewInfo";
 import { DataType } from '../field/DataType';
+import { ViewSortOrGroup } from '../util/ViewSortOrGroup';
 
 describe('ViewInfo', () => {
     let viewInfo: ViewInfo;
@@ -87,7 +88,11 @@ describe('ViewInfo', () => {
     });
 
     it('deepClone', () => {
-        const src = new ViewInfo("test", "test", "test", undefined, [new ViewColumnInfo('code', 'Code', DataType.String)], [vs1, vs2], [vc1, vc2]);
+        let col = new ViewColumnInfo('code', 'Code', DataType.String);
+        let myVS = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, true);
+        // TODO: Uncomment when figuring out
+        //myVS.groupHeadOverrides = [];
+        const src = new ViewInfo("test", "test", "test", undefined, [col], [myVS, vs2], [vc1, vc2]);
 
         const clone = ViewInfo.deepClone(src);
 
@@ -100,6 +105,8 @@ describe('ViewInfo', () => {
 
         expect(clone.sorts.length).toBe(src.sorts.length);
         expect(clone.sorts[0].recTypeId).toBe(src.sorts[0].recTypeId);
+        expect(clone.sorts[0].groupHeadDescripOrName.dataTypeMap).toBeDefined();
+
         expect(clone.conditions.length).toBe(src.conditions.length);
         expect(clone.conditions[0].recTypeId).toBe(src.conditions[0].recTypeId);
 

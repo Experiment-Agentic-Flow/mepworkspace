@@ -950,7 +950,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         ekp.data.type = event.type;
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
 
-        this.loadPriceBasedOnSize(ekp.data.sizeId, ekp.rowIndex);
+        this.loadPriceBasedOnSize(ekp.data.sizeId, event.fittingEntryId, ekp.rowIndex);
 
         if (ekp.data.quantity === 0) {
           //start a new run if quantity is 0 and size has been changed
@@ -982,7 +982,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           ekp.data.isValid = true;
         }
         setValueMethod(value);
-        this.loadPriceBasedOnSize(value, ekp.row.rowIndex);
+        this.loadPriceBasedOnSize(value, ekp.data.fittingEntryId, ekp.row.rowIndex);
       }
     } else {
       ekp.data.isValid = false;
@@ -1119,10 +1119,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.contentDataFacade.fetchPriceForLuckinsItems(id);
   }
 
-  loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
+  loadPriceBasedOnSize(sizeId: string, fittingEntryId: string, rowIndex: number) {
+    // filter observable based on the current selected fittingId because selectedTakeoffItem$ will always store the previous value available
+    // without this filter, there is a race condition as picklistFacade.selectTakeoffItem and loadPriceBasedOnSize are called consecutively
     return this.picklistFacade.selectedTakeoffItem$.pipe(
+      filter(result => result !== null && result.fittingEntryId === fittingEntryId),
       take(1),
-      filter(result => result !== null),
       switchMap(result => {
         if (this.isEUContent && result.catalog === Catalog.Luckins) {
           return this.isExistingTakeoff(result.fittingEntryId).pipe(
@@ -1305,7 +1307,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         const item = this.getItemById(event.fittingEntryId);
         options.itemName = item.itemName;
 
-        if(selectedFitting.sizes !== undefined && selectedFitting.sizes.length === 1){
+        if(selectedFitting.sizes !== undefined && selectedFitting.sizes.length === 1) {
           this.autoAssignedSize = selectedFitting.sizes[0];
         }
       }
@@ -1314,7 +1316,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         options.sizeId = this.autoAssignedSize;
         if (this.isEUContent) {
           // fetch price for Luckins item when size changed
-          this.loadPriceBasedOnSize(this.autoAssignedSize, 0);
+          this.loadPriceBasedOnSize(this.autoAssignedSize, event.fittingEntryId, 0);
         } else {
           this.picklistFacade.selectItemSize(this.autoAssignedSize, 0);
         }
@@ -1349,7 +1351,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         return;
       }
       options.sizeId = value;
-      this.loadPriceBasedOnSize(options.sizeId, 0);
+
+      // there is no need to call loadPriceBasedOnSize because UK and CH regions have only one size which is auto-selected
+      this.picklistFacade.selectItemSize(options.sizeId, 0);
       this.takeoffFacade.updateRun(options, null, this.isEUContent);
     }
   }

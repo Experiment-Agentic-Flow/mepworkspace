@@ -79,7 +79,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.systemWbsesFacade.allSystemWbses$, //not really all. its just the top level wbs types
       this.settingsServiceFacade.userAppData$,
       this.allWbsTypes$ //really all of them!
-    ]).pipe(take(1)).subscribe(([costLibraries, wbsTypes, userAppData, allWbsTypes]) => {
+    ])
+    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, userAppData, allWbsTypes]) => 
+    {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
       //wbsTypes are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again

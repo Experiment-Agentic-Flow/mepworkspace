@@ -61,7 +61,7 @@ describe('CloseoutEffects', () => {
     const fp : FinalPricingPayloadModel = <any> {
       estimateId: "abc"
     }
-  
+
     const initialState  = {
       closeout: {
         labor: null,
@@ -85,7 +85,7 @@ describe('CloseoutEffects', () => {
         subcontractorAdjusted: false
       }
     };
-  
+
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -96,7 +96,7 @@ describe('CloseoutEffects', () => {
         { provide: CloseoutService, useValue: closeoutServiceStub },
         provideMockStore({ initialState }),
         provideMockActions(() => actions)],
-        
+
     });
 
     effects = TestBed.get(CloseoutEffects);
@@ -161,8 +161,8 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'updateFinalPricingTotals').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new UpdateTotals(data) });    
-      
+      actions = hot('-a-|', { a: new UpdateTotals(data) });
+
       expect(effects.updateFinalPricingTotals$).toBeObservable( hot('-a-|', { a: new FinalPricingTotalsUpdated(response) }) );
     });
 
@@ -173,7 +173,7 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'updateMaterialPricing').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new UpdateMaterialPricingModel(data) });    
+      actions = hot('-a-|', { a: new UpdateMaterialPricingModel(data) });
 
       expect(effects.updateMaterialFinalPricing$).toBeObservable( hot('-a-|', { a: new MaterialPricingUpdated(response) }) );
     });
@@ -185,7 +185,7 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'updateLaborPricing').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new UpdateLaborPricingModel(data) });    
+      actions = hot('-a-|', { a: new UpdateLaborPricingModel(data) });
 
       expect(effects.updateLaborFinalPricing$).toBeObservable( hot('-a-|', { a: new LaborPricingUpdated(response) }) );
     });
@@ -196,7 +196,7 @@ describe('CloseoutEffects', () => {
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'getTotalLabor').and.returnValue(of(response));
 
-      actions = hot('-a-|', { a: new LoadTotalLabor() });    
+      actions = hot('-a-|', { a: new LoadTotalLabor() });
       expect(effects.loadTotalLabor$).toBeObservable( hot('-a-|', { a: new TotalLaborLoaded(response) }) );
     })
 

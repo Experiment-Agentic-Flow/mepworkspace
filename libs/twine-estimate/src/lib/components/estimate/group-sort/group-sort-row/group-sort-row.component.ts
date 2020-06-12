@@ -6,9 +6,9 @@ import { Guid } from 'guid-typescript';
 import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
 import { FieldInfo } from '../../spreadsheet/field/FieldInfo';
-import { BsHierarchicalComboBoxComponent } from '@hcworkspace/twine-libraries';
 import { DisplayCategory } from '../../spreadsheet/util/displaycategory';
 import { ViewSortOrGroup } from '../../spreadsheet/util/ViewSortOrGroup';
+import { FieldListDropdownComponent } from 'libs/twine-libraries/src/lib/common/FieldListDropdownComponent';
 
 @Component({
   selector: 'hcworkspace-group-sort-row',
@@ -17,8 +17,8 @@ import { ViewSortOrGroup } from '../../spreadsheet/util/ViewSortOrGroup';
 })
 export class GroupSortRowComponent implements OnInit {
 
-  @ViewChild('bsHierarchicalComboBoxSortPanel', { static: false })
-  set setComboboxField(value: BsHierarchicalComboBoxComponent) {
+  @ViewChild('fieldListDropdownComboBoxSortPanel', { static: false })
+  set setComboboxField(value: FieldListDropdownComponent) {
     if (this.sortRowInfo) {
       this.sortRowInfo.fieldComboBox = value;
     }
@@ -76,7 +76,12 @@ export class GroupSortRowComponent implements OnInit {
         let selectedFieldData: FieldInfo;
         selectedFieldData = this.fieldData.find(x => x.categoryName == selectedField.headerName).members.find(x => x.fieldDisplayName == selectedField.displayName);
         this.constructGroupSortInfo(selectedFieldData);
-        document.getElementById("expandCollapseIcon").focus();
+
+        // Delay it a bit or it'll cause trouble for restrictFocusOut
+        setTimeout(() => {
+          let elem = document.getElementById("expandCollapseIcon");
+          if (elem) elem.focus();
+        }, 250);
       }
     }
   }
@@ -166,5 +171,9 @@ export class GroupSortRowComponent implements OnInit {
   assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo){
     this.sortRowInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSortHeadingTotals(selectedFieldData, this.sortRowInfo.grouping);
   }
-  
+
+  // Keep side panel open
+  restrictFocusOut(event: FocusEvent) {
+    event.stopPropagation();
+  }
 }

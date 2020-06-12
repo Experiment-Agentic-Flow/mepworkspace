@@ -18,12 +18,13 @@
                     cssClass="form-row"
                     editorType="dxSelectBox"
                     [editorOptions]="{
-                        items: regions,
-                        displayExpr: 'localisedRegion',
-                        valueExpr: 'region',
-                        placeholder: selectBoxPlaceholder,
-                        readOnly: isRegionSaved
-                    }">
+                      items: regions,
+                      displayExpr: 'localisedRegion',
+                      valueExpr: 'region',
+                      placeholder: selectBoxPlaceholder,
+                      readOnly: isRegionSaved
+                    }"
+                  >
                     <dxo-label [visible]="false"></dxo-label>
                     <dxi-validation-rule type="required" message="{{ t('validationMessage') }}"></dxi-validation-rule>
                   </dxi-item>
