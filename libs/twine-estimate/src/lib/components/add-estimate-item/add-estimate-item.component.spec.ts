@@ -23,6 +23,7 @@ import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { ItemDto } from '@hcworkspace/twine-persist';
 import { LibraryDataDto } from '@hcworkspace/twine-persist';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -42,13 +43,13 @@ describe('AddEstimateItemComponent', () => {
       get getSelectedWbsTypes$() {
         return of([]);
       },
-      clearSelectedWbsTypes() { },
-      clearDeletedWbsType() { },
-      loadAllSystemWbses() { },
-      selectWbsTypes() { },
-      deleteWbsType() { },
-      updateWbsType() { },
-      clearWbsItemsState() { }
+      clearSelectedWbsTypes() {},
+      clearDeletedWbsType() {},
+      loadAllSystemWbses() {},
+      selectWbsTypes() {},
+      deleteWbsType() {},
+      updateWbsType() {},
+      clearWbsItemsState() {}
     };
 
     const costLibraryServiceStub = <any>{
@@ -61,18 +62,18 @@ describe('AddEstimateItemComponent', () => {
       get allCostlibraries$() {
         return of([]);
       },
-      updateCostLibrary: () => { },
-      deleteCostLibrary: () => { },
-      loadAll() { },
-      costLibrariesWithCostCenters: () => { }
+      updateCostLibrary: () => {},
+      deleteCostLibrary: () => {},
+      loadAll() {},
+      costLibrariesWithCostCenters: () => {}
     };
 
-    const settingsServiceFacade = <any>{
+    const appSettingsFacadeStub = <any>{
       get userAppData$() {
         return of({});
       },
       saveUserAppSettings: () => { }
-    };
+    }
 
     const wbsTypeServiceStub =<any>{
       get() { return of([]); },
@@ -107,8 +108,7 @@ describe('AddEstimateItemComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
-        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
       ]
     }).compileComponents();
   }));
@@ -124,7 +124,7 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should check keypress', () => {
-    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     let index: number;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
@@ -135,7 +135,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
 
-    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), index);
@@ -143,7 +143,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
 
-    event = { keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Up, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), index);
@@ -151,7 +151,13 @@ describe('AddEstimateItemComponent', () => {
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
 
-    event = { keyCode: Key.Up, ctrlKey: true, shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = {
+      keyCode: Key.Up,
+      ctrlKey: true,
+      shiftKey: true,
+      preventDefault: () => {},
+      stopPropagation: () => {}
+    } as KeyboardEvent;
     component.selectedCostLibraryItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
     component.previouslySelected = component.selectedCostLibraryItems[0];
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), 2);
@@ -159,7 +165,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
 
-    event = { keyCode: Key.Up, ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Up, ctrlKey: true, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.selectedCostLibraryItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
     component.previouslySelected = component.selectedCostLibraryItems[0];
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), 2);
@@ -167,7 +173,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
 
-    event = { keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Up, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.selectedCostLibraryItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
     component.previouslySelected = component.selectedCostLibraryItems[0];
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), 2);
@@ -175,7 +181,13 @@ describe('AddEstimateItemComponent', () => {
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
 
-    event = { keyCode: Key.Down, ctrlKey: true, shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = {
+      keyCode: Key.Down,
+      ctrlKey: true,
+      shiftKey: true,
+      preventDefault: () => {},
+      stopPropagation: () => {}
+    } as KeyboardEvent;
     component.selectedCostLibraryItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
     component.previouslySelected = component.selectedCostLibraryItems[0];
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), 0);
@@ -183,14 +195,13 @@ describe('AddEstimateItemComponent', () => {
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
 
-    event = { keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Down, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.selectedCostLibraryItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
     component.previouslySelected = component.selectedCostLibraryItems[0];
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), 0);
     component.addItemToTakeOff([new AddEstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-
   });
 
   it('should check onkeypress1', () => {
@@ -258,11 +269,11 @@ describe('AddEstimateItemComponent', () => {
     component.addItemToTakeOff([item3]);
     component.getRemovedTakeOffItem(component.takeOffList[0]);
     expect(component.takeOffList.length).toBe(3);
-    fixture.detectChanges()
+    fixture.detectChanges();
 
     component.getRemovedTakeOffItem(undefined);
     expect(component.takeOffList.length).toBe(3);
-    fixture.detectChanges()
+    fixture.detectChanges();
 
     component.takeOffList = [];
     component.onKeyDownSelectedTakeOffItems({ keyCode: Key.Up } as KeyboardEvent, 0);
@@ -295,7 +306,7 @@ describe('AddEstimateItemComponent', () => {
     wbsType.id = '1';
     wbsType.rootWorkBreakDownTypeId = '2';
     component.allTopWbsTypes.push(wbsType);
-    component.wbsTypes=[];
+    component.wbsTypes = [];
     component.estimateCostLibraryChanged('1@2');
     expect(component.addEstimateItemUserAppData.selectedWbsTypeId).toBe('1');
     expect(selectWbsTypes).toHaveBeenCalledWith('2');
@@ -343,7 +354,7 @@ describe('AddEstimateItemComponent', () => {
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);
     expect(component.allTopWbsTypes.length).toBe(2);
-    component.wbsTypes=[];
+    component.wbsTypes = [];
 
     component.estimateCostLibraryChanged(costLibraries[1].id);
     fixture.detectChanges();
@@ -415,7 +426,11 @@ describe('AddEstimateItemComponent', () => {
     let wbsItem = new AddEstimateWbsItem();
     wbsItem.id = '1';
     wbsItem.parentWorkBreakDownId = '12';
-    component.costLibraryItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
+    component.costLibraryItems = [
+      new AddEstimateTakeOffItem(),
+      new AddEstimateTakeOffItem(),
+      new AddEstimateTakeOffItem()
+    ];
     component.costLibraryItems[0].id = '1';
     component.costLibraryItems[0].workBreakDownIds = { '1': '1' };
     component.costLibraryItems[1].id = '2';
@@ -455,14 +470,19 @@ describe('AddEstimateItemComponent', () => {
     let item = new AddEstimateTakeOffItem();
     item.code = 'Item 1';
     component.onDrag({ dataTransfer: {} } as DragEvent, item);
-    component.drop({ isTrusted: true, dataTransfer: { dropEffect: "none", effectAllowed: "all" }, type: "drop", defaultPrevented: false, preventDefault: () => { } } as DragEvent);
-    component.allowDrop({ dataTransfer: {}, preventDefault: () => { } } as DragEvent);
+    component.drop({
+      isTrusted: true,
+      dataTransfer: { dropEffect: 'none', effectAllowed: 'all' },
+      type: 'drop',
+      defaultPrevented: false,
+      preventDefault: () => {}
+    } as DragEvent);
+    component.allowDrop({ dataTransfer: {}, preventDefault: () => {} } as DragEvent);
     expect(component.takeOffList.length).toBe(1);
     expect(component.takeOffList[0].code).toBe('Item 1');
   });
   it('should allow multiple selection and Add Item to Takeoff list on drag and dropping the list from cost library pane', () => {
-
-    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     let index: number;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
@@ -474,7 +494,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.takeOffList.length).toBe(1);
     fixture.detectChanges();
 
-    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), index);
@@ -482,7 +502,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.takeOffList.length).toBe(2);
     fixture.detectChanges();
 
-    event = { keyCode: Key.Up, shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Up, shiftKey: true, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), index);
@@ -490,17 +510,17 @@ describe('AddEstimateItemComponent', () => {
     expect(component.takeOffList.length).toBe(3);
     fixture.detectChanges();
 
-    event = { keyCode: Key.Up, ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Up, ctrlKey: true, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeypressPreventDefault(event)
+    component.onKeypressPreventDefault(event);
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), index);
     component.addItemToTakeOff([new AddEstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     expect(component.takeOffList.length).toBe(4);
     fixture.detectChanges();
 
-    event = { keyCode: Key.Down, shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Down, shiftKey: true, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), index);
@@ -509,7 +529,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.takeOffList.length).toBe(5);
     fixture.detectChanges();
 
-    event = { keyCode: Key.Down, ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Down, ctrlKey: true, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new AddEstimateTakeOffItem(), index);
@@ -520,33 +540,45 @@ describe('AddEstimateItemComponent', () => {
 
     let item = new AddEstimateTakeOffItem();
     item.code = 'Item 1';
-    event = { ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { ctrlKey: true, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onRowSelection(event, item);
     component.onDrag({ dataTransfer: {} } as DragEvent, item);
-    component.drop({ isTrusted: true, dataTransfer: { dropEffect: "none", effectAllowed: "all" }, type: "drop", defaultPrevented: false, preventDefault: () => { } } as DragEvent);
-    component.allowDrop({ dataTransfer: {}, preventDefault: () => { } } as DragEvent);
+    component.drop({
+      isTrusted: true,
+      dataTransfer: { dropEffect: 'none', effectAllowed: 'all' },
+      type: 'drop',
+      defaultPrevented: false,
+      preventDefault: () => {}
+    } as DragEvent);
+    component.allowDrop({ dataTransfer: {}, preventDefault: () => {} } as DragEvent);
     expect(component.takeOffList.length).toBe(7);
     //expect(component.takeOffList[6].code).toBe('Wbs 1:Item 1'); //bugfix/MEPTW-1796
     expect(component.takeOffList[6].code).toBe('Item 1'); //bugfix/MEPTW-1796
 
     let item2 = new AddEstimateTakeOffItem();
     item2.code = 'Item 2';
-    event = { shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { shiftKey: true, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onRowSelection(event, item2);
     component.onDrag({ dataTransfer: {} } as DragEvent, item2);
-    component.drop({ isTrusted: true, dataTransfer: { dropEffect: "none", effectAllowed: "all" }, type: "drop", defaultPrevented: false, preventDefault: () => { } } as DragEvent);
-    component.allowDrop({ dataTransfer: {}, preventDefault: () => { } } as DragEvent);
+    component.drop({
+      isTrusted: true,
+      dataTransfer: { dropEffect: 'none', effectAllowed: 'all' },
+      type: 'drop',
+      defaultPrevented: false,
+      preventDefault: () => {}
+    } as DragEvent);
+    component.allowDrop({ dataTransfer: {}, preventDefault: () => {} } as DragEvent);
     expect(component.takeOffList.length).toBe(8);
     //expect(component.takeOffList[7].code).toBe('Wbs 1:Item 2'); //bugfix/MEPTW-1796
     expect(component.takeOffList[7].code).toBe('Item 2'); //bugfix/MEPTW-1796
 
     let item3 = new AddEstimateTakeOffItem();
     item3.code = 'Item 1';
-    event = { ctrlKey: true, shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { ctrlKey: true, shiftKey: true, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     component.selectedCostLibraryItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
     component.previouslySelected = component.selectedCostLibraryItems[0];
     component.onRowSelection(event.shiftKey, item3);
@@ -563,7 +595,7 @@ describe('AddEstimateItemComponent', () => {
     component.takeOffList = [];
     component.onAddTakeOffItems(event);
     fixture.detectChanges();
-    component.takeOffList = [new AddEstimateTakeOffItem];
+    component.takeOffList = [new AddEstimateTakeOffItem()];
     const spy2 = spyOn(component.okClicked, 'emit');
     component.onAddTakeOffItems(event);
     expect(spy2).toHaveBeenCalled();
@@ -575,13 +607,13 @@ describe('AddEstimateItemComponent', () => {
     item.code = '123';
     item.id = '123';
     item.description = 'test';
-    library.id = '123'
+    library.id = '123';
     library.items = [];
     library.items.push(item);
 
     let costLibraryService = TestBed.get(CostLibraryService);
     spyOn(costLibraryService, 'getLibraryForSpreadsheet').and.returnValue(of(library));
-    component.wbsTypes=[];
+    component.wbsTypes = [];
     component.estimateCostLibraryChanged('1');
     expect(library.items.length).toBeGreaterThan(0);
   });
@@ -603,11 +635,10 @@ describe('AddEstimateItemComponent', () => {
 
     //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
     component.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, wbsType2, false));
-    
+
     //click on the first choice
     component.handleClickAttribute(0);
 
     expect(component.wbsTypeChoicesForAttributes[0].selected).toBeTruthy();
   });
-
 });
