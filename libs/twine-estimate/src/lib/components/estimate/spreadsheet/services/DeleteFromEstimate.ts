@@ -21,9 +21,9 @@ export class DeleteFromEstimate {
         if (typeId == TypeId.EstimateItem) {
             let estimateItem = entity as EstimateItem;
             let request = { estimateId: estimateItem.estimate.id, itemId: estimateItem.id };
-            this.estimateItemService.delete(request).subscribe(result => {
-                if (result)
-                    console.log("DeleteItem Result: " + JSON.stringify(result));
+            this.estimateItemService.delete(request).subscribe((/*result*/) => {
+                /*if (result)
+                    console.log("DeleteItem Result: " + JSON.stringify(result));*/
                 },
                 error => {
                     if (error)

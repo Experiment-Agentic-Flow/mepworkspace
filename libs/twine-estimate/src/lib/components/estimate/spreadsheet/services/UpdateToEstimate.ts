@@ -121,9 +121,9 @@ export class UpdateToEstimate {
         if (typeId == TypeId.EstimateItem) {
             let estimateItem = entity as EstimateItem;
             TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
-            this.estimateItemService.add(dto).subscribe(result => {
-                if (result)
-                    console.log("UpdateItem Result: " + JSON.stringify(result));
+            this.estimateItemService.add(dto).subscribe((/*result*/) => {
+                /*if (result)
+                    console.log("UpdateItem Result: " + JSON.stringify(result));*/
                 },
                 error => { 
                     if (error)

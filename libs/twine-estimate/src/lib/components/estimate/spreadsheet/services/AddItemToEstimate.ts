@@ -168,9 +168,9 @@ export class AddItemToEstimate {
         let dto = new TakeoffServiceEstimateItemDto();
         TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
         // EstimateItemService accepts add as update
-        this.estimateItemService.add(dto).subscribe(result => {
-            if (result)
-                console.log("UpdateItem Result: " + JSON.stringify(result));
+        this.estimateItemService.add(dto).subscribe((/*result*/) => {
+            /*if (result)
+                console.log("UpdateItem Result: " + JSON.stringify(result));*/
             },
             error => {
                 if (error)
