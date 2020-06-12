@@ -11,6 +11,7 @@ import { ProductSetupService } from './services/product-setup.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
 import { DxLoadMessages } from '@hcworkspace/utils-common';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Component({
   selector: 'mep-root',
@@ -38,7 +39,8 @@ export class AppComponent implements OnInit, OnDestroy {
     public navigationService: NavigationService,
     private customerFacade: CustomerFacade,
     private productSetup: ProductSetupService,
-    private translation: TranslocoService
+    private translation: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService
   ) {
     this.router.events
       .pipe(
@@ -72,20 +74,34 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.translation.langChanges$
-      .pipe(
-        takeWhile(() => this.alive)
-      )
-      .subscribe(lang => {
-        //Devextreme localization setting language will manage calendar Month, Day localization automatically
-        //https://js.devexpress.com/Demos/WidgetsGallery/Demo/Localization/UsingIntl/Angular/Light/
-        locale(lang);
-      })
+      this.customerFacade.region$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(region => {
+        switch (region) {
+          case 'CA':
+          case 'US':
+            locale('en-US');
+            this.translocoLocaleService.setLocale('en-US');
+            break;
+          case 'UK':
+            locale('en-GB');
+            this.translocoLocaleService.setLocale('en-GB');
+            break;
+          case 'CH':
+            locale('de-CH');
+            this.translocoLocaleService.setLocale('de-CH');
+            break;
+          default:
+            locale('en-US');
+            this.translocoLocaleService.setLocale('en-US');
+            break;
+        }
+      });
 
-    /* Added this handler because appropriate lang .json file will be lazy loading. 
-      Sometimes eventhough we change language. 
+    /* Added this handler because appropriate lang .json file will be lazy loading.
+      Sometimes eventhough we change language.
       Because of lazy loading it wont provide right result(when we use translate method from translocoService)
-      This event trigger only once at first time loading. after that it will get from cache 
+      This event trigger only once at first time loading. after that it will get from cache
     */
     this.translation.events$
       .pipe(
@@ -182,11 +198,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   loadDxMessages(){
     let dxLoadMessages = new DxLoadMessages(this.translation.getActiveLang());
-    //For "Today" button text in dxDateBox control i am overriding with our transloco localization text 
+    //For "Today" button text in dxDateBox control i am overriding with our transloco localization text
     dxLoadMessages.addMessage('dxCalendar-todayButtonText', this.translation.translate('calendar.today'));
-    
+
     //In the Devextreme control some of button, label inner text wont provide to change text directly. For those devextreme provide custom test via load message
-    //https://supportcenter.devexpress.com/Ticket/Details/T586314/cannot-translate-the-today-button-in-dxdatebox 
+    //https://supportcenter.devexpress.com/Ticket/Details/T586314/cannot-translate-the-today-button-in-dxdatebox
     loadMessages(dxLoadMessages.messages);
   }
 }

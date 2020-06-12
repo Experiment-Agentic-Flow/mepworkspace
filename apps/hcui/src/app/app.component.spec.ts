@@ -38,7 +38,7 @@ class CheatSheetStubComponent { }
 @Component({ template: '' })
 class StubComponent { }
 
-describe('AppComponent', () => {
+fdescribe('AppComponent', () => {
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let routes: Routes;
@@ -73,6 +73,9 @@ describe('AppComponent', () => {
     const customerFacadeStub: CustomerFacade = <any>{
       get sku$() {
         return of(null);
+      },
+      get region$() {
+        return of();
       }
     };
     const productSetupStub: ProductSetupService = <any>{
