@@ -61,6 +61,7 @@ import { SettingsServiceModule } from '@hcworkspace/settings-service';
 import { settingsServiceConfig } from './module-configs/settings-service-config';
 import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
 import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
+import { teklaLicenseConfig } from './module-configs/teklaLicenseConfig';
 import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
 import { UnitsModule } from '@hcworkspace/units';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
@@ -100,7 +101,7 @@ const env = browserWindow['__environment'] || {}
     TwineLibrariesModule,
     TwineEstimateModule,
     WorkBreakdownStructuresModule,
-    TeklalicenseModule,
+    TeklalicenseModule.forRoot(teklaLicenseConfig),
     UnitsModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),

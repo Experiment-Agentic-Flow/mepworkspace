@@ -12,6 +12,7 @@ import { TeklaLicenseService } from '@hcworkspace/teklalicense';
 import { LicenseFacade } from './license.facade';
 import { hot } from '@nrwl/nx/testing';
 import { ActivateLicense, LicenseActivated } from './license.actions';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
@@ -20,6 +21,10 @@ describe('LicenseEffects', () => {
   beforeEach(() => {
     const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', ['activateLicense']);
     mockTeklaLicenseService.activateLicense.and.returnValue(of({ id: '', organizationId: '', email: '', uuid: '', productSku: '' }));
+
+    const logsFacadeStub: LogsFacade = <any>{
+      saveLog(): any { }
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -33,6 +38,7 @@ describe('LicenseEffects', () => {
         DataPersistence,
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: TeklaLicenseService, useValue: mockTeklaLicenseService },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) },
         provideMockActions(() => actions)
       ]

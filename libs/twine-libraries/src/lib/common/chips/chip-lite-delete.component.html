@@ -1,4 +1,4 @@
-<div class="chip-lite" [id]="id">
-    <div id="{{id}}-label" class="chip-lite-label" [title]="label" [style.cursor]="isReadOnly? 'default' : 'pointer'">{{label}}</div>
-    <mat-icon id="{{id}}-icon" fontSet="twine" fontIcon="icon-cancel" (click)="executeDelete()" (keyup)="onKeyUp($event)" tabindex="0"></mat-icon>
+<div class="chip-lite" [ngStyle]= "{'background-color' : applyBgBlue? '#009ad9' : ''}" [id]="id">
+    <div id="{{id}}-label" class="chip-lite-label" [ngStyle]= "{'color' : applyLabelWhite? 'white' : ''}" [title]="label" [style.cursor]="isReadOnly? 'default' : 'pointer'">{{label}}</div>
+    <mat-icon id="{{id}}-icon" [ngStyle]= "{'color' : applyLabelWhite? 'white' : ''}" fontSet="twine" fontIcon="icon-cancel" (click)="executeDelete()" (keyup)="onKeyUp($event)" tabindex="0"></mat-icon>
 </div>

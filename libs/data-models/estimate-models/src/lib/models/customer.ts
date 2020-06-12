@@ -1,5 +1,3 @@
-import { CompanySettings } from "./settings-models/company-settings.model";
-
 export const CUSTOMER_FEATURE_KEY = 'customer';
 
 export interface Customer {
@@ -17,7 +15,6 @@ export interface CustomerState {
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
-  companySettings: CompanySettings;
   customer: Customer;
-  isCompanySettingsPending : boolean
+
 }
