@@ -19,7 +19,7 @@
       <div class="col-auto">
         <i #expandCollapseIcon id="expandCollapseIcon" class="cursor-pointer" style="font-size: 24px;"
           [ngClass]="sortRowInfo?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
-          click-on-enter-or-space (click)="expandOrCollapse()" (keypress)="onKeypressExpandOrCollapse($event)"
+          click-on-enter-or-space (click)="expandOrCollapseRowInfo()" (keypress)="onKeypressExpandOrCollapseRowInfo($event)"
           tabindex="0"></i>
       </div>
     </div>

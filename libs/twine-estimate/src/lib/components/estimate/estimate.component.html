@@ -188,8 +188,8 @@
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
           title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [isFocusedClosedButton]="false" [focusOutHide]="true">
-          <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [viewSortInfoDatas]="allViewSortInfo"
-            (updatedViewSortInfo)="updateViewSortInfo($event)" (viewSortInfoChip)="displayViewSortInfoChip($event)"[deleteSortedChip]="deleteSortedChip"
+          <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
+            (onUpdateAllViewSortInfo)="updateViewSortInfo($event)" (onViewSortInfoChip)="displayViewSortInfoChip($event)"[deleteSortedChip]="deleteSortedChip"
             [removeEmptyRow]="removeNewRow">
           </hcworkspace-group-sort-panel>
         </side-panel>
