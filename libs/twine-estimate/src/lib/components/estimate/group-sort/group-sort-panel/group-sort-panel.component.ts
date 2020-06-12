@@ -53,20 +53,20 @@ export class GroupSortPanelComponent implements OnInit {
 
   addNewSortRow() {
     if (!this.hasNewSortRow) {
-      var sortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
+      var viewSortInfo = new ViewSortInfo(EstimateItem.typeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
 
-      let sortInfoRow = EditingViewSortInfo.fromViewSortInfo(sortInfo);
-      this.allEditingViewSortInfo = [...this.allEditingViewSortInfo, sortInfoRow];
+      let editingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(viewSortInfo);
+      this.allEditingViewSortInfo = [...this.allEditingViewSortInfo, editingViewSortInfo];
 
-      sortInfoRow.isExpanded = true;
-      sortInfoRow.isRowSelected = true;
+      editingViewSortInfo.isExpanded = true;
+      editingViewSortInfo.isRowSelected = true;
 
       setTimeout(() => {
-        if (sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox && sortInfoRow.fieldComboBox.fieldListButton.nativeElement) {
-          sortInfoRow.fieldComboBox.fieldListButton.nativeElement.focus();
+        if (editingViewSortInfo.fieldComboBox && editingViewSortInfo.fieldComboBox && editingViewSortInfo.fieldComboBox.fieldListButton.nativeElement) {
+          editingViewSortInfo.fieldComboBox.fieldListButton.nativeElement.focus();
         }
 
-        let divSortGroupRow = sortInfoRow.divSortGroupRow;
+        let divSortGroupRow = editingViewSortInfo.divSortGroupRow;
         if (divSortGroupRow) {
           divSortGroupRow.scrollIntoView();
         }
