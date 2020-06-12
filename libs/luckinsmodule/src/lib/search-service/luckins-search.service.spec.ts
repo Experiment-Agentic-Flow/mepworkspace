@@ -9,8 +9,8 @@ import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { of } from 'rxjs';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { HttpResponse } from '@angular/common/http';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 const config: LuckinsConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
@@ -25,7 +25,7 @@ const ipAddressFacade: IpAddressFacade = <any>{
   }
 };
 
-const customerFacadeStub: CustomerFacade = <any>{
+const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
   get companySettings$() {
     return of(<any>{});
   }
@@ -45,8 +45,8 @@ describe('LuckinsSearchService', () => {
           useFactory: () => ipAddressFacade
         },
         {
-          provide: CustomerFacade,
-          useFactory: () => customerFacadeStub
+          provide: ApplicationSettingsFacade,
+          useFactory: () => applicationSettingsFacade
         }
       ]
     })

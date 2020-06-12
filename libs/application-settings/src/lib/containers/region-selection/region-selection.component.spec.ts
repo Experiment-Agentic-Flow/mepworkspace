@@ -6,19 +6,21 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { StateService } from '../application-services/state.service';
+
 import { Directive, Input } from '@angular/core';
+import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
+import { AppSettingsStateService } from '../../application-services/state.service';
 
 describe('RegionSelectionComponent', () => {
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
     @Input() mepBusySize;
-  };
+  }
 
   let component: RegionSelectionComponent;
   let fixture: ComponentFixture<RegionSelectionComponent>;
-  let customerStateServiceStub: StateService;
+  let appSettingsStateServiceStub: AppSettingsStateService;
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
@@ -32,19 +34,19 @@ describe('RegionSelectionComponent', () => {
     },
     langChanges$: of()
   };
+
   const routerStub: Router = <any>{
     navigate: () => {}
   };
 
-  const logsFacadeStub: LogsFacade = <any>{
-    saveLog() {}
+  const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+    companySettings$: of(<any>{ region: null }),
+    addCompanySettings: () => {}
   };
 
-  customerStateServiceStub = <any>{
+  appSettingsStateServiceStub = <any>{
     selectedCustomer$: of(<any>{ accountId: 'testId123' }),
-    companySettings$: of(<any>{ region: null }),
-    showSwissRegion$: of(true),
-    addCompanySettings: () => {}
+    showSwissRegion$: of(true)
   };
 
   beforeEach(async(() => {
@@ -53,8 +55,8 @@ describe('RegionSelectionComponent', () => {
       declarations: [RegionSelectionComponent, BusyStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useValue: customerStateServiceStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: AppSettingsStateService, useValue: appSettingsStateServiceStub },
+        { provide: ApplicationSettingsFacade, useValue: appSettingsFacadeStub },
         { provide: Router, useValue: routerStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
@@ -104,8 +106,8 @@ describe('RegionSelectionComponent', () => {
   });
 
   it('should set isRegionSaved true and change selectBoxPlaceholder for defined region on init', () => {
-    const authenticateStateService = TestBed.get(StateService);
-    authenticateStateService.companySettings$ = of(<any>{ region: 'UK' });
+    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
 
     fixture = TestBed.createComponent(RegionSelectionComponent);
     component = fixture.componentInstance;
@@ -116,8 +118,8 @@ describe('RegionSelectionComponent', () => {
   });
 
   it('should remove Switzerland option from dropdown when showSwissRegion$ is false', () => {
-    const authenticateStateService = TestBed.get(StateService);
-    authenticateStateService.showSwissRegion$ = of(false);
+    const appSettingsStateService = TestBed.get(AppSettingsStateService);
+    appSettingsStateService.showSwissRegion$ = of(false);
 
     fixture = TestBed.createComponent(RegionSelectionComponent);
     component = fixture.componentInstance;
@@ -129,8 +131,8 @@ describe('RegionSelectionComponent', () => {
   });
 
   it('onRegionSelectionFormSubmit should call facade.addCompanySettings() ', () => {
-    const authenticateStateService = TestBed.get(StateService);
-    const facadeSpy = spyOn(authenticateStateService, 'addCompanySettings');
+    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    const facadeSpy = spyOn(appSettingsFacade, 'addCompanySettings');
 
     component.companySettingsModel.region = 'UK';
     component.onRegionSelectionFormSubmit({ preventDefault() {} });

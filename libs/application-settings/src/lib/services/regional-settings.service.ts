@@ -1,17 +1,16 @@
 import { UKSettings, USSettings, CASettings, CHSettings } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
-import { CustomerFacade } from '../../+state/license/customer.facade';
-import { StateService } from '../../application-services/state.service';
 import { Observable, of, combineLatest } from 'rxjs';
 import { Region } from '@hcworkspace/data-models/estimate-models';
+import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RegionalSettingsService {
   isSwissRegionFeature: boolean;
-  constructor(private customerFacade: CustomerFacade, private persistStateService: StateService) {}
+  constructor(private appSettingsStateService: AppSettingsStateService) {}
 
   public buildSettings(region: Region): Observable<any> {
     switch (region) {
@@ -51,12 +50,12 @@ export class RegionalSettingsService {
   }
 
   private buildEUCommonSettings(region: Region) {
-    return this.customerFacade.selectedCustomer$.pipe(
+    return this.appSettingsStateService.selectedCustomer$.pipe(
       filter(customer => customer != null),
       switchMap(customer => {
         return combineLatest([
-          this.persistStateService.createLuckinsCustomer(customer.accountName),
-          region === 'UK' ? this.persistStateService.createContractManagementDb() : of(false)
+          this.appSettingsStateService.createLuckinsCustomer(customer.accountName),
+          region === 'UK' ? this.appSettingsStateService.createContractManagementDb() : of(false)
         ]);
       })
     );

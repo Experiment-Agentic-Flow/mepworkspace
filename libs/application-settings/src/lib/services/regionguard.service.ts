@@ -1,36 +1,39 @@
-import { switchMap } from 'rxjs/operators';
+import { switchMap, tap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { Observable, of, combineLatest } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
-import { MepLicenseApi } from '@hcworkspace/meplicense';
+import { AppSettingsStateService } from '../application-services/state.service';
+import { ApplicationSettingsFacade } from '../+state/application-settings.facade';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RegionGuardService implements CanActivate {
-  constructor(private customerFacade: CustomerFacade, private router: Router, private mepLicenseApi: MepLicenseApi) {}
-
+  constructor(
+    private appSettingsStateService: AppSettingsStateService,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private router: Router
+  ) {}
   canActivate(): Observable<boolean> {
     return combineLatest(
-      this.customerFacade.selectedCustomer$,
-      this.customerFacade.companySettings$,
-      this.customerFacade.isCompanySettingsPending$,
-      this.mepLicenseApi.featureFlagsLoaded$
+      this.appSettingsStateService.selectedCustomer$,
+      this.appSettingsFacade.companySettings$,
+      this.appSettingsFacade.isCompanySettingsPending$,
+      this.appSettingsStateService.featureFlagsLoaded$
     ).pipe(
       filter(
-        ([customer, settings, _, flagsWithoutGroupLoaded]) =>
-          customer != null && customer.accountId != null && settings != null && flagsWithoutGroupLoaded
+        ([customer, companySettings, _, flagsWithoutGroupLoaded]) =>
+          customer != null && customer.accountId != null && companySettings != null && flagsWithoutGroupLoaded
       ),
       switchMap(([customer, companySettings, isCompanySettingsPending]) => {
         if (companySettings.region && companySettings.region.length > 0) {
           return of(true);
         } else {
           if (!isCompanySettingsPending) {
-            this.customerFacade.loadCompanySettings(customer.accountId);
+            this.appSettingsFacade.loadCompanySettings(customer.accountId);
           }
-          return this.customerFacade.companySettings$.pipe(
+          return this.appSettingsFacade.companySettings$.pipe(
             filter(companySettings => companySettings.region != null),
             map(companySettings => {
               if (companySettings.region && companySettings.region.length > 0) {
