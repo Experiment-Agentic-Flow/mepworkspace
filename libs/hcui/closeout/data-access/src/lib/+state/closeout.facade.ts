@@ -30,6 +30,9 @@ import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, C
   providedIn: 'root'
 })
 export class CloseoutFacade {
+  private closeoutNavModel: BehaviorSubject<any> = new BehaviorSubject({ startTab: 'labor', subSection: null }); // Used to "route" different closeout tabs
+  closeoutNavModel$ = this.closeoutNavModel.asObservable();
+
   loadedLabor$ = this.store.pipe(select(closeoutQuery.getLoadedLabor));
   labor$ = this.store.pipe(select(closeoutQuery.getLabor));
   crewRateList$ = this.store.pipe(select(closeoutQuery.getCrewRateList));
@@ -214,4 +217,9 @@ export class CloseoutFacade {
   raiseApiError(errorMessage: any){
     this.store.dispatch(new ApiErrorCloseout(errorMessage));
   }
+
+  setCloseoutNavModel(closeoutNavModel: {}) {
+    this.closeoutNavModel.next(closeoutNavModel);
+  }
+
 }
