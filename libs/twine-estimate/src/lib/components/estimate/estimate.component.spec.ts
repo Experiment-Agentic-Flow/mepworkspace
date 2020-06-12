@@ -46,6 +46,7 @@ import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDt
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
 import { ViewRow } from './spreadsheet/view/ViewRow';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { AttributeComponent } from '../add-estimate-item/attributes/attribute/attribute.component';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -54,7 +55,8 @@ describe('EstimateComponent', () => {
   beforeEach(async(() => {
 
     const wbsTypeServiceStub =<any>{
-      get() { return of([]); }
+      get() { return of([]); },
+      getWbsTypes() { return of([]) }
     }
     const wbsServiceStub =<any>{
       get() { return of([]); }
@@ -173,7 +175,7 @@ describe('EstimateComponent', () => {
         TranslocoLocaleModule.init()
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
-        EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
+        AttributeComponent, EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
         WjFlexGridCellTemplate, InsertColumnComponent, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent],
       providers: [
         { provide: Store },
@@ -696,12 +698,13 @@ describe('EstimateComponent', () => {
     let systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
     let costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
     let costLibraryServiceStub = TestBed.get(CostLibraryService);
-    let applicationSettingsStub = TestBed.get(ApplicationSettingsFacade);
-     
+    let wbsTypeService = TestBed.get(WbsTypeService);
+    let settingsServiceStub = TestBed.get(ApplicationSettingsFacade);
+
     component.estimateAddItemPopup = new BsComponentModalComponent();
-    component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, applicationSettingsStub);
-    
-     component.showEstimateAddItemPopup();
+    component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, wbsTypeService, settingsServiceStub);
+
+    component.showEstimateAddItemPopup();
 
     //const spy = spyOn(component.estimateAddItem, 'initialize');
     const spy1 = spyOn(component.estimateAddItemPopup, 'show');
