@@ -1,6 +1,5 @@
 import { ViewSortInfo, GroupOverrideDescripOrName, GroupMode } from "../view/ViewInfo";
 import { FieldPath } from "../field/FieldPath";
-import { WbsItem } from "@hcworkspace/twine-persist";
 import { EstimateItem } from "../data/EstimateItem";
 import { DataType } from "../field/DataType";
 import { FieldInfo } from "../field/FieldInfo";
@@ -11,7 +10,7 @@ export class ViewSortOrGroup {
     static createGroupOrSortHeadingTotals(selectedField: FieldInfo | ViewSortInfo, isGrouping?: boolean) {
         let sort: ViewSortInfo;
         if (selectedField) {
-                if (selectedField.fieldName.indexOf("wbsItemsByCode.") > -1) {
+            if (selectedField.fieldName.indexOf("wbsItemsByCode.") > -1) {
                 let fieldName = selectedField.fieldName.split(".", 2).join(".");
                 sort = new ViewSortInfo(EstimateItem.typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None);
                 sort.groupHeadDescripOrName = new GroupOverrideDescripOrName(this.descriptionOrNameField, DataType.String, "{{" + fieldName + ".code}} - {{" + fieldName + ".name}}", "Unassigned", fieldName);
