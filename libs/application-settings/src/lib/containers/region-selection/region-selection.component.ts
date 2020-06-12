@@ -20,6 +20,8 @@ export class RegionSelectionComponent implements OnInit {
     regionSettings: null
   };
 
+  mousedownEvent = new Event("mousedown");
+
   industryRegions = [
     'UK',
     'US',
@@ -75,6 +77,13 @@ export class RegionSelectionComponent implements OnInit {
         }
       }
     });
+  }
+
+  // Added to simplify testing by providing a means of opening the select elements
+  onSelectClicked(e) {
+    if(e.target.localName === "ng-select") {
+      e.target.firstElementChild.dispatchEvent(this.mousedownEvent);
+    }
   }
 
   onRegionChanged(e) {

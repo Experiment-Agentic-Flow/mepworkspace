@@ -39,19 +39,31 @@
   text-align: left;
 }
 
-.select-input {
+:host ::ng-deep #region-form .ng-select {
 
-  &.default {
-    font-size: 12px;
-    font-style: italic;
-    color: $col_gray_4;
-    line-height: 220%;
+  & .ng-dropdown-panel {
+    margin-top: 4px;
+  }
 
-    & option {
-      font-size: 14px;
-      color: $col_trimble_gray;
-      line-height: normal;
-      font-style: normal;
+  & .ng-option {
+    
+    text-align: left;
+
+    &.ng-option-marked {
+      background-color: #F3F3F7;
+    }
+  }
+
+  & .ng-select-container {
+    
+    border: 1px solid $col_gray_1;
+    border-radius: 0px;
+
+      & .ng-value-container .ng-placeholder {
+      font-size: 12px;
+      font-style: italic;
+      color: $col_gray_4;
+      line-height: 220%;
     }
   }
 }
@@ -69,6 +81,6 @@
   }
 }
 
-#region-select-input {
-  margin-bottom: 10px;
+#industry-container {
+  margin-top: 10px;
 }
