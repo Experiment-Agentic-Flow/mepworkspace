@@ -16,6 +16,8 @@ export class DefaultViewRecManager implements ViewRecManager {
     public batchChangeBegin: (type: BatchChangeType) => void;    
     public batchChangeEnd: (type: BatchChangeType) => void;     
 
+    public viewGroupRecTotalsComplete: (record: object) => void;    
+    public viewGroupRecFactoryParams: any;
     public totalingFieldNames: string[] = [];
     public descriptionOrNameFieldName: string; 
     public orderFieldName: string;

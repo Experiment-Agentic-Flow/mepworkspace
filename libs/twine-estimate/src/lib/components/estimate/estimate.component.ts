@@ -27,6 +27,7 @@ import {
 } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
+import { CostItem } from "./spreadsheet/data/CostItem";
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
 import { Estimate } from "./spreadsheet/data/Estimate";
 import { EstimateLoader } from "./spreadsheet/services/EstimateLoader";
@@ -647,13 +648,31 @@ export class EstimateComponent implements OnInit, OnDestroy {
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
     let displayText = "";
 
-    if (column && column.fieldName) {
-      if (column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+      if (column && column.fieldName) {
+        const fieldName = column.fieldName;        
+        if (fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+
         let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
         if (translatedString)
           displayText = translatedString;
-      } else if (this.viewStatePreMep.viewRecManager.totalingFieldNames.indexOf(column.fieldName) >= 0) {
-        displayText = this.viewStatePreMep.getFormattedGridText(row, column);
+      } else {
+          let showData = false;
+          if (EstimateItem.nameof("takeoffQuantity") === fieldName ||
+              EstimateItem.nameof("takeoffUnit") === fieldName) {
+              showData = true;
+          } else if (fieldName.startsWith(EstimateItem.nameof("costItemsByCode"))) {
+            if (fieldName.endsWith(CostItem.nameof("conversion")) ||
+                fieldName.endsWith(CostItem.nameof("conversionAdjusted")) ||
+                fieldName.endsWith(CostItem.nameof("rate")) ||
+                fieldName.endsWith(CostItem.nameof("rateAdjusted")) ||
+                fieldName.endsWith(CostItem.nameof("unitCost")) ||
+                fieldName.endsWith(CostItem.nameof("unitCostAdjusted"))) {
+                showData = true;
+            }
+          }
+
+        if (showData)
+            displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column);
       }
     }
 

@@ -24,7 +24,8 @@ export interface ViewRecManager {
     totalingFieldNames: string[];
     orderFieldName: string;
     descriptionOrNameFieldName: string;
-
+    getViewRecs(): ViewRec[];
+    viewGroupRecFactoryParams: any;
     viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
     //refreshRows: (viewRecTypeId: string) => Promise<Array<ViewRow>>;
     fieldWasChanged: (viewRec: ViewRec, fieldName: string, value: any, changeMethod: string) => boolean;
@@ -49,6 +50,7 @@ export interface ViewRecManager {
     batchChangeBegin: (type: BatchChangeType) => void;    
     batchChangeEnd: (type: BatchChangeType) => void;  
     getViewRecs(): ViewRec[];
+    viewGroupRecTotalsComplete: (record: object) => void;
 }
 
 
