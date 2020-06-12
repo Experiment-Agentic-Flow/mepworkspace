@@ -261,6 +261,8 @@ describe('EstimateComponent', () => {
     let estimate = new MEPEstimateDto();
     estimate.id = '1';
     estimate.name = 'test';
+    estimate.customPayload = '{"projectSize":"3000","unitId":"m2"}';
+
     const esSvc = TestBed.get(EstimateService);
     const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate));
 
@@ -281,6 +283,9 @@ describe('EstimateComponent', () => {
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe('1');
     expect(component.estimate.name).toBe('test');
+
+    expect(component.estimate.info).toBeDefined();
+    expect(component.estimate.info.unitId).toBe("m2");
   });
 
   it('doProcessAddedEstimateItems', () => {
@@ -581,6 +586,7 @@ describe('EstimateComponent', () => {
       let estimate = new MEPEstimateDto();
       estimate.id = '1';
       estimate.name = 'test';
+      
       const esSvc = TestBed.get(EstimateService);
       spyOn(esSvc, 'getById').and.returnValue(of(estimate));
 

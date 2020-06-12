@@ -32,6 +32,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
+  @Input() attributeWbsTypeIds: string[];
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
 
@@ -43,7 +44,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   allWbsTypes: WbsTypeEntities;
   showAttributeChoices: boolean = false;
   //selectedAttributes: WbsTypeChoice[] = [];
-  @Input() attributeWbsTypeIds: string[];
   wbsTypeChoicesForAttributes: WbsTypeChoice[] = [];
   wbsTypes: WbsTypeEntities;
   addEstimateItemUserAppData: AddEstimateItemUserAppData = new AddEstimateItemUserAppData();
@@ -619,7 +619,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onAddTakeOffItems() {
     if (this.takeOffList && this.takeOffList.length > 0) {
-      // Save WBS type ids of selected choices in attributeWbsTypeIds (estimate's info)
+      // Save WBS type ids of selected choices in attributeWbsTypeIds
       let selected = this.wbsTypeChoicesForAttributes.filter(a => a.selected);
       if (selected.length) {
         this.attributeWbsTypeIds.clear();
@@ -644,6 +644,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
       });
 
+      // To be updated in estimate's info
       this.okClicked.emit([this.takeOffList, this.attributeWbsTypeIds]);
       this.takeOffList = [];
     }
