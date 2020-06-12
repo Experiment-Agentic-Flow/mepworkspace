@@ -11,6 +11,7 @@ import moment = require('moment');
 import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
+import { locale } from 'devextreme/localization';
 
 @Component({
   selector: 'mep-newestimate',
@@ -68,7 +69,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       return value;
     },
     parser: (value) => {
-      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
+      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true);  return date.isValid() ? date.toDate() : '';
     }
   };
 
@@ -140,6 +141,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }));
 
     this.localizationLanguage = translocoService.getActiveLang();
+    locale(this.localizationLanguage);
   }
 
   ngOnInit() {
@@ -315,9 +317,26 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
 
-
+  resetLocale() {
+    switch (this.region) {
+      case 'CA':
+      case 'US':
+        locale('en-US');
+        break;
+      case 'UK':
+        locale('en-GB');
+        break;
+      case 'CH':
+        locale('de-CH');
+        break;
+      default:
+        locale('en-US');
+        break;
+    }
+  }
   ngOnDestroy() {
     this.alive = false;
+    this.resetLocale();
   }
 
   ngAfterViewInit() {
