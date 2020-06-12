@@ -1052,7 +1052,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   private doChangeView() {
     //On selecting the active view option, the chips are getting removed so added the below condition
-    if (this.viewToChange == "Takeoff" || this.selectedEstimateView != this.viewToChange) {
+    if (this.viewToChange == this.viewInfoLoader.getDefaultViewId() || this.selectedEstimateView != this.viewToChange) {
       this.selectedEstimateView = this.viewToChange;
       if (this.viewToChange) {
         let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
