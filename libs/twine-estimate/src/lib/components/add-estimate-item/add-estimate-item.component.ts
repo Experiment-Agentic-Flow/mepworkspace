@@ -67,9 +67,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private wbsTypeService: WbsTypeService,
-    private settingsServiceFacade: SettingsServiceFacade) {
+    private settingsServiceFacade: SettingsServiceFacade) { }
 
   ngOnInit() {
+
+    // Need to use the service directly to get all the wbs types.
+    // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
+    this.allWbsTypes$ = this.wbsTypeService.getWbsTypes();
 
     combineLatest([
       this.costLibraryFacade.allCostlibraries$,
@@ -80,7 +84,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
-      //wbsTypes are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
+      //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
       this.userAppData = userAppData;
       if (userAppData && userAppData.value && userAppData.value.estimateTakeoffItemsPickWindow) {
@@ -89,14 +93,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       this.applyUserAppData();
 
-      this.wbsTypeChoicesForAttributes = [];
+      this.attributes = [];
       this.allTopWbsTypes.forEach( wbsType => {
-        let bottomWbsType = this.findBottomWbsType(wbsType);
-        this.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, bottomWbsType, false));
+        let choice = new Attribute(wbsType, this.allWbsTypes);
+        this.attributes.push(choice);
       });
+
       // Fix for build server error: An error was thrown in afterAll
-      this.wbsTypeChoicesForAttributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
-  
+      this.attributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
@@ -398,28 +402,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //   return 0;
   // }
 
-  private findBottomWbsType(parent) {
-    let child;
-
-    while (parent) {
-      child = parent;
-      parent = this.allWbsTypes.find( wt => wt.parentWorkBreakDownTypeId == parent.id);
-    }
-
-    return child;
-  }
-
-  /*
-  updateSelectedAttributes() {
-    this.selectedAttributes = [];
-    this.wbsTypeChoicesForAttributes.forEach(choice => {
-      if (choice.selected) {
-        this.selectedAttributes.push(choice);
-      }
-    });
-  }
-  */
-
   updateSelectedAttributesCount() {
     let c = 0;
 
@@ -680,17 +662,4 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.estimateCostLibraryChanged(this.addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter, true);
     }
   }
-}
-
-export class WbsTypeChoice {
-
-  constructor (wbsType: WbsTypeEntity | WbsTypeDto, bottomWbsType: WbsTypeEntity | WbsTypeDto, selected: boolean) {
-    this.wbsType = wbsType;
-    this.bottomWbsType = bottomWbsType;
-    this.selected = selected;
-  }
-
-  wbsType: WbsTypeEntity | WbsTypeDto;
-  bottomWbsType: WbsTypeEntity | WbsTypeDto;
-  selected: boolean = false;
 }
