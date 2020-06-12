@@ -74,9 +74,6 @@ describe('AppComponent', () => {
     const customerFacadeStub: CustomerFacade = <any>{
       get sku$() {
         return of(null);
-      },
-      get region$() {
-        return of();
       }
     };
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
