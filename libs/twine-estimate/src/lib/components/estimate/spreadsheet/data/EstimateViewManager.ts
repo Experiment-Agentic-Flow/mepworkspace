@@ -30,6 +30,9 @@ export class EstimateViewManager implements ViewRecManager {
     public recordDeleteCheckerAllowed: (dataItem: object) => boolean;
     public orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
+    public viewGroupRecTotalsComplete: (dataItem: object) => void;
+
+    public viewGroupRecFactoryParams: any;
     public totalingFieldNames: string[];
     public descriptionOrNameFieldName: string; 
     public estimate: Estimate;
