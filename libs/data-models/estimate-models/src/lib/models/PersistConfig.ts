@@ -23,7 +23,5 @@ export interface PersistConfig {
   licenseURIv2: string;
   authenticationURIv2: string;
   featureFlagURI: string;
-  companySettingsURI: string;
-  applicationSettingsURI: string;
   contractManagementURI: string;
 }

@@ -1047,7 +1047,7 @@ export class EstimateItem extends EstimateItemBase {
     // see, this is sufficent (and much easier).  If we discover at some point that we need to 
     // pass in an oldValue and newValue, then we will have to rework this
     public static recalcOnFieldChange(estimateItem: EstimateItem, fieldNameChanged: string, oldValueUnused: any, newValueUnused: any): object {
-        const isGroupRow = this instanceof EstimateItemGroupRow;
+        const isGroupRow = estimateItem instanceof EstimateItemGroupRow;
         let recalcGrandTotal = true;
         let changes = {};
         try {
@@ -1663,9 +1663,10 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     }
 
     static factory(params: any, template: object): EstimateItemGroupRow {
+      let estimate = params as Estimate;
       // TODO: this is temp code
       let rand = Math.random()
-      let dataItem = new EstimateItemGroupRow("dummy", "@" + rand);
+      let dataItem = new EstimateItemGroupRow(estimate, "@" + rand);
         if (template) {
             let estimateItemTemplate = template as EstimateItem;
 
@@ -1869,7 +1870,11 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     }
 
     totalsComplete(): void {
-        this.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, undefined);
+        EstimateItemGroupRow.totalsComplete(this);
+    }
+
+    static totalsComplete(estimateItemGroupRow: EstimateItemGroupRow): void {
+        estimateItemGroupRow.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, undefined);
     }
 
     getFieldValue(fieldName: string): any {
