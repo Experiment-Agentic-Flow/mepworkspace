@@ -77,7 +77,7 @@
         </div>
         <div [class]="isCHLicense ? 'grid-takeoff grid-takeoff-item-nosize nopad' : 'grid-takeoff grid-takeoff-item nopad'">
           <ng-select
-            [class]="isCHLicense ? 'ticksheetItemSelect grid-takeoff grid-takeoff-item-nosize' : 'ticksheetItemSelect grid-takeoff grid-takeoff-item'"
+            class="ticksheetItemSelect"
             name="itemSelectNewTakeoff"
             [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
             #addNewTakeoffItemSelect
