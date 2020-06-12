@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AddEstimateItemComponent, WbsTypeChoice } from './add-estimate-item.component';
+import { AddEstimateItemComponent } from './add-estimate-item.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -24,6 +24,8 @@ import { WbsDto } from '@hcworkspace/twine-persist';
 import { ItemDto } from '@hcworkspace/twine-persist';
 import { LibraryDataDto } from '@hcworkspace/twine-persist';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Attribute } from './attributes/models/attribute';
+import { AttributeComponent } from './attributes/attribute/attribute.component';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -95,6 +97,7 @@ describe('AddEstimateItemComponent', () => {
         AddEstimateItemComponent,
         EstimateClItemRowComponent,
         TakeoffItemsComponent,
+        AttributeComponent,
         EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent
       ],
@@ -633,12 +636,17 @@ describe('AddEstimateItemComponent', () => {
     wbsType2.parentWorkBreakDownTypeId = '1';
     component.allWbsTypes.push(wbsType2);
 
+    //all wbs types
+    let wbsTypes: WbsTypeDto[] = [];
+    wbsTypes.push(wbsType);
+    wbsTypes.push(wbsType2);
+
     //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
     component.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, wbsType2, false));
-
+    
     //click on the first choice
     component.handleClickAttribute(0);
 
-    expect(component.wbsTypeChoicesForAttributes[0].selected).toBeTruthy();
+    expect(component.attributes[0].included).toBeTruthy();
   });
 });

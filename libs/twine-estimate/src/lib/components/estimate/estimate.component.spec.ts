@@ -46,6 +46,7 @@ import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDt
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
 import { ViewRow } from './spreadsheet/view/ViewRow';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { AttributeComponent } from '../add-estimate-item/attributes/attribute/attribute.component';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -55,7 +56,7 @@ describe('EstimateComponent', () => {
 
     const wbsTypeServiceStub =<any>{
       get() { return of([]); },
-      getWbsTypes() { return [] }
+      getWbsTypes() { return of([]) }
     }
     const wbsServiceStub =<any>{
       get() { return of([]); }
@@ -174,7 +175,7 @@ describe('EstimateComponent', () => {
         TranslocoLocaleModule.init()
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
-        EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
+        AttributeComponent, EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
         WjFlexGridCellTemplate, InsertColumnComponent, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent],
       providers: [
         { provide: Store },
