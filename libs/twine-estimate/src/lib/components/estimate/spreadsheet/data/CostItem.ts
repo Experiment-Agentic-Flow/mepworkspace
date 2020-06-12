@@ -347,6 +347,10 @@ export class CostItem extends CostItemBase {
                 costItem.unitCostAdjusted = costItem.totalAdjusted / takeoffQuantityAdjusted;
                 costItem.conversion = costItem.quantity / takeoffQuantityAdjusted;
                 costItem.conversionAdjusted = costItem.quantityAdjusted / takeoffQuantityAdjusted;
+                if (costItem.costType.hasRate && costItem.quantity) {
+                    costItem.rate = costItem.total / costItem.quantity;
+                    costItem.rateAdjusted = costItem.totalAdjusted / costItem.quantity;
+                }
             } else {
                 costItem.unitCost = 0;
                 costItem.unitCostAdjusted = 0;
