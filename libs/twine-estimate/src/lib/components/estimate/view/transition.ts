@@ -73,7 +73,9 @@ export class Transition {
         //this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
-        this.estimateViewManager.orderOverride = EstimateItem.orderOverride;      
+        this.estimateViewManager.orderOverride = EstimateItem.orderOverride;     
+        this.estimateViewManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;
+      
         this.initialize();
         // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
         //     this.estimatePartAdded();
@@ -145,6 +147,7 @@ export class Transition {
 
     set estimate(value: Estimate) {
         this._estimate = value;
+        this.estimateViewManager.viewGroupRecFactoryParams = this._estimate;
         //DW: Double check
         //this.estimatePartAdded();
         //this.estimateDataSourceParts.estimateItems = undefined;

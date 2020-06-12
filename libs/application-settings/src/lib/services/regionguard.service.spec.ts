@@ -1,21 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-
 import { RegionGuardService } from './regionguard.service';
 import { of } from 'rxjs';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MepLicenseApi } from '@hcworkspace/meplicense';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { AppSettingsStateService } from '../application-services/state.service';
 
 describe('RegionGuardService', () => {
   const routerStub: Router = <any>{
     navigate: () => {}
   };
 
-  const customerFacadeStub: CustomerFacade = <any>{
+  const appSettingsStateServiceStub: AppSettingsStateService = <any>{
     get selectedCustomer$() {
       return of(<any>{ accountId: 'testId123' });
     },
+    get featureFlagsLoaded$() {
+      return of(true);
+    }
+  };
+
+  const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
     get companySettings$() {
       return of(<any>{ region: null });
     },
@@ -25,19 +30,12 @@ describe('RegionGuardService', () => {
     loadCompanySettings() {}
   };
 
-  const mepLicenseApi: MepLicenseApi = <any>{
-     get featureFlagsLoaded$(){
-       return of(true)
-     }
-  }
-
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: MepLicenseApi, useFactory: () => mepLicenseApi },
+        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: Router, useValue: routerStub }
       ]
     });
@@ -49,9 +47,10 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should filter null customer', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
-    spyOnProperty(customerFacade, 'selectedCustomer$').and.returnValue(of(null));
-    const loadCompanySettingsSpy = spyOn(customerFacade, 'loadCompanySettings');
+    const appSettingsStateServiceStub = TestBed.get(AppSettingsStateService);
+    const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    spyOnProperty(appSettingsStateServiceStub, 'selectedCustomer$').and.returnValue(of(null));
+    const loadCompanySettingsSpy = spyOn(applicationSettingsFacade, 'loadCompanySettings');
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
@@ -64,9 +63,10 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should filter null customer accountId', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
-    spyOnProperty(customerFacade, 'selectedCustomer$').and.returnValue(of(<any>{ accountId: null }));
-    const loadCompanySettingsSpy = spyOn(customerFacade, 'loadCompanySettings');
+    const appSettingsStateServiceStub = TestBed.get(AppSettingsStateService);
+    const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    spyOnProperty(appSettingsStateServiceStub, 'selectedCustomer$').and.returnValue(of(<any>{ accountId: null }));
+    const loadCompanySettingsSpy = spyOn(applicationSettingsFacade, 'loadCompanySettings');
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
 
@@ -85,10 +85,10 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should filter when featureFlagsLoaded$ is false', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
-    const mepLicenseApi = TestBed.get(MepLicenseApi);
-    spyOnProperty(mepLicenseApi, 'featureFlagsLoaded$').and.returnValue(of(false));
-    const loadCompanySettingsSpy = spyOn(customerFacade, 'loadCompanySettings');
+    const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    const appSettingsStateServiceStub = TestBed.get(AppSettingsStateService);
+    spyOnProperty(appSettingsStateServiceStub, 'featureFlagsLoaded$').and.returnValue(of(false));
+    const loadCompanySettingsSpy = spyOn(applicationSettingsFacade, 'loadCompanySettings');
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
 
@@ -107,8 +107,8 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should return true when region is already set', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
-    spyOnProperty(customerFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK' }));
+    const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK' }));
     const service: RegionGuardService = TestBed.get(RegionGuardService);
 
     const emits = [];
@@ -121,9 +121,12 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should return true when region is not saved in state', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
+    const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
     //first return is when region is not set in state, 2nd return is when region was set in state by loadCompanySettings action
-    spyOnProperty(customerFacade, 'companySettings$').and.returnValues(of(<any>{ region: null }), of(<any>{ region: 'UK' }));
+    spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValues(
+      of(<any>{ region: null }),
+      of(<any>{ region: 'UK' })
+    );
 
     const service: RegionGuardService = TestBed.get(RegionGuardService);
 
@@ -137,9 +140,12 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should return false when region is not saved in state and settings are not found in db', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
+    const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
     //first return is when region is not set in state, 2nd return is when region was not found in database
-    spyOnProperty(customerFacade, 'companySettings$').and.returnValues(of(<any>{ region: null }), of(<any>{ region: '' }));
+    spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValues(
+      of(<any>{ region: null }),
+      of(<any>{ region: '' })
+    );
     const service: RegionGuardService = TestBed.get(RegionGuardService);
 
     const emits = [];
@@ -152,9 +158,12 @@ describe('RegionGuardService', () => {
   });
 
   it('canActivate should redirect to /region when region is not saved in state and settings are not found in db', () => {
-    const customerFacade = TestBed.get(CustomerFacade);
+    const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
     //first return is when region is not set in state, 2nd return is when region was not found in database
-    spyOnProperty(customerFacade, 'companySettings$').and.returnValues(of(<any>{ region: null }), of(<any>{ region: ''}));
+    spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValues(
+      of(<any>{ region: null }),
+      of(<any>{ region: '' })
+    );
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');

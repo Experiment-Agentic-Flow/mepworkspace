@@ -1,10 +1,6 @@
-import { Location } from "@angular/common";
 import { Injectable } from "@angular/core";
-//OTM import { ViewInfoDto } from "common/dto/ViewInfo";
-import { Observable, Subject } from "rxjs";
-//OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
 import { UserAppDataViewModel } from "@hcworkspace/twine-persist";
-import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto, ViewColumnInfo } from "../view/ViewInfo";
+import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
 import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
@@ -18,8 +14,6 @@ export class ViewInfoLoader {
     private _userDefinedViews: ViewInfo[] = [];
     private defaultViewId: string;
 
-    //private _viewInfoListSubject = new Subject<ViewInfo[]>();
-    //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
     private _defaultTwineViews:  DefaultTwineViews;
     readonly settingsSection = "Views";
     readonly settingsKey = "UserViews";
@@ -28,7 +22,8 @@ export class ViewInfoLoader {
     constructor(
         private translation: TranslocoService,
         private settingsServiceFacade: SettingsServiceFacade) 
-    {   
+    {
+        // userAppData is loaded by TwineEstimateModule as a resolver for :estimateId, so it's ready even before the first estimate
         this.settingsServiceFacade.userAppData$.subscribe(userAppData => {
             this.dataLoaded(userAppData); 
         });
@@ -95,9 +90,6 @@ export class ViewInfoLoader {
     }
 
     getViewInfoList(): ViewInfo[] {
-        
-        // TODO: this is all temp code
-
         let list: ViewInfo[] = [];
         
         // add in the twine views
@@ -116,12 +108,7 @@ export class ViewInfoLoader {
         });
 
         return list;
-    }        
-    
-
-    //get viewInfoList$(): Observable<ViewInfo[]> {
-    //    return this._viewInfoListObservable;
-    //}
+    }
     
     // TODO: this is assuming we have all viewInfos downloaded from server, should
     // probably return an Observable in case that is not true in the future

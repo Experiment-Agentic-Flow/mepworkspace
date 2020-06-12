@@ -648,7 +648,7 @@
         "search": "Chercher"
       },
       "searchResults": {
-        "noResultsText": "[Pas de résultats]"
+        "noResultsText": "[Aucun résultat trouvé]"
       }
     }
   }
