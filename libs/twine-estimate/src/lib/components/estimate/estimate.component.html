@@ -54,7 +54,7 @@
     <!-- Chip List -->
     <div *ngIf="isChipRow" #chipListRow id="chipListRow" class="row bg-white"
       cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="dropChip($event)" >
-      <chip-lite-delete *ngFor="let chip of chipItems" [id]="chip.id + '-sortItems'" class="m-1 drop-box" [label]="chip.name"
+      <chip-lite-delete *ngFor="let chip of chipItems" [id]="chip.id + '-sortItems'" [applyLabelWhite]="true" [applyBgBlue]="true" class="m-1 drop-box" [label]="chip.name"
         cdkDrag (delete)="onRemoveChip(chip)">
       </chip-lite-delete>
     </div>

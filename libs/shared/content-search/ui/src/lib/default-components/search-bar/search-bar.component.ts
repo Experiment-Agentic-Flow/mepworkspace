@@ -9,10 +9,16 @@ import { ISearchPanelComponent } from '../../interfaces/search-panel-component';
 export class SearchBarComponent implements ISearchPanelComponent {
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
+  clearSearch: EventEmitter<void> = new EventEmitter();
 
-  constructor() { }
+  constructor() {}
 
-  onSearch = () => {
+  onSearch() {
     this.searchTermChange.emit(this.searchText);
+  }
+
+  onClear() {
+    this.searchText = '';
+    this.clearSearch.emit();
   }
 }

@@ -76,7 +76,12 @@ export class GroupSortRowComponent implements OnInit {
         let selectedFieldData: FieldInfo;
         selectedFieldData = this.fieldData.find(x => x.categoryName == selectedField.headerName).members.find(x => x.fieldDisplayName == selectedField.displayName);
         this.constructGroupSortInfo(selectedFieldData);
-        document.getElementById("expandCollapseIcon").focus();
+
+        // Delay it a bit or it'll cause trouble for restrictFocusOut
+        setTimeout(() => {
+          let elem = document.getElementById("expandCollapseIcon");
+          if (elem) elem.focus();
+        }, 250);
       }
     }
   }
@@ -166,5 +171,9 @@ export class GroupSortRowComponent implements OnInit {
   assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo){
     this.sortRowInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSortHeadingTotals(selectedFieldData, this.sortRowInfo.grouping);
   }
-  
+
+  // Keep side panel open
+  restrictFocusOut(event: FocusEvent) {
+    event.stopPropagation();
+  }
 }
