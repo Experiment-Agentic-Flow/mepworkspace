@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import {
   SystemwbsesFacade,
   CostLibrariesFacade,
@@ -33,7 +33,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
   @Output() cancelClicked = new EventEmitter();
-  @Output() okClicked = new EventEmitter<AddEstimateTakeOffItem[]>();
+  @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
 
   loaded = false;
   costLibraryItems: AddEstimateTakeOffItem[] = [];
@@ -43,6 +43,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   allWbsTypes: WbsTypeEntities;
   showAttributeChoices: boolean = false;
   //selectedAttributes: WbsTypeChoice[] = [];
+  @Input() attributeWbsTypeIds: string[];
   wbsTypeChoicesForAttributes: WbsTypeChoice[] = [];
   wbsTypes: WbsTypeEntities;
   addEstimateItemUserAppData: AddEstimateItemUserAppData = new AddEstimateItemUserAppData();
@@ -112,6 +113,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
             b.wbsType.name &&
             a.wbsType.name.compareAlphaNumeric(b.wbsType.name)
         );
+        if (this.attributeWbsTypeIds.length) {
+          this.attributeWbsTypeIds.forEach(cid => {
+            let choice = this.wbsTypeChoicesForAttributes.firstOrDefault(ch => ch.wbsType.id === cid);
+            if (choice) {
+              choice.selected = true;
+            }
+          });
+        }
       });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
@@ -608,8 +617,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAddTakeOffItems(event) {
+  onAddTakeOffItems() {
     if (this.takeOffList && this.takeOffList.length > 0) {
+      // Save WBS type ids of selected choices in attributeWbsTypeIds (estimate's info)
+      let selected = this.wbsTypeChoicesForAttributes.filter(a => a.selected);
+      if (selected.length) {
+        this.attributeWbsTypeIds.clear();
+        selected.forEach(s => this.attributeWbsTypeIds.push(s.wbsType.id));
+      }
+
       this.takeOffList.forEach(item => {
         if (item.costs) {
           let costObj = {};
@@ -628,7 +644,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.okClicked.emit(this.takeOffList);
+      this.okClicked.emit([this.takeOffList, this.attributeWbsTypeIds]);
       this.takeOffList = [];
     }
   }

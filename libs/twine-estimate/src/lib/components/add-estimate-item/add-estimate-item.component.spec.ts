@@ -591,11 +591,11 @@ describe('AddEstimateItemComponent', () => {
 
   it('onAddTakeOffItems', () => {
     component.takeOffList = [];
-    component.onAddTakeOffItems(event);
+    component.onAddTakeOffItems();
     fixture.detectChanges();
     component.takeOffList = [new AddEstimateTakeOffItem()];
     const spy2 = spyOn(component.okClicked, 'emit');
-    component.onAddTakeOffItems(event);
+    component.onAddTakeOffItems();
     expect(spy2).toHaveBeenCalled();
   });
 

@@ -114,11 +114,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.prodUnits.push({ id: "1", name: "qty/time" });
         this.prodUnits.push({ id: "2", name: "time/qty" });
 
-        // TODO: remove this mock data
-        this.info = new EstInfo();
-        this.info.jobSize = 10000;
-        this.info.jobUnit = "sqft";
-
         this.tempHideWbsItemEditRows = true;
         // this.estimateFieldInfoTemplates = new Map<string, TemplateFieldInfo[]>();
         // this.estimateFieldInfoTemplates.set(EstimateItem.typeId, []);
@@ -932,11 +927,16 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     //     return templates;
     // }
     parseCustomPayload(value: string) {
-        console.log("parseCustomPayload", value)
+        this.info = JSON.parse(value) as EstInfo;
+        if (!this.info.attributeWbsTypeIds) {
+            this.info.attributeWbsTypeIds = [];
+        }
     }
 }            
 
 export class EstInfo {
-    jobSize: number;
-    jobUnit: string;
+    // May rename back to jobSize and jobUnit (but need to convert saved one)
+    projectSize: number;
+    unitId: string;
+    attributeWbsTypeIds: string[];
 }

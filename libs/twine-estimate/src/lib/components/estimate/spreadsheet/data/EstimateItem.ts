@@ -1794,7 +1794,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
 
         if (this.groupType == ViewRecGroupType.GrandTotal) {
             if (this.estimate && this.estimate.info)
-                quantity = this.estimate.info.jobSize;
+                quantity = this.estimate.info.projectSize;
         } else if (this.groupType == ViewRecGroupType.HeadTotal || this.groupType == ViewRecGroupType.TailTotal) {
 
             let wbsItem = this.getSortWbsItem();
@@ -1842,7 +1842,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
 
         if (this.groupType == ViewRecGroupType.GrandTotal) {
             if (this.estimate && this.estimate.info)
-                unit = this.estimate.info.jobUnit;
+                unit = this.estimate.info.unitId;
         } else if (this.groupType == ViewRecGroupType.HeadTotal || this.groupType == ViewRecGroupType.TailTotal) {
 
             let wbsItem = this.getSortWbsItem();
