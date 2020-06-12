@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, SettingsServiceFacade, UserAppDataViewModel, WbsTypeEntity, WbsTypeService, WbsDto } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
 import { Subject, combineLatest, Observable } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
@@ -10,8 +10,8 @@ import { ItemDto } from '@hcworkspace/twine-persist';
 import { Guid } from 'guid-typescript';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { UserAppDataViewModel } from '../../models/user-app-data-model';
 import { Attribute } from './attributes/models/attribute';
+import { UserAppDataViewModel } from '../../models/user-app-data-model';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -67,7 +67,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private wbsTypeService: WbsTypeService,
-    private settingsServiceFacade: SettingsServiceFacade) { }
+	  private applicationSettingsFacade: ApplicationSettingsFacade) { }
 
   ngOnInit() {
 
@@ -78,17 +78,21 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     combineLatest([
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$,
-      this.settingsServiceFacade.userAppData$
+      this.allWbsTypes$,
+      this.applicationSettingsFacade.userAppData$
     ])
-    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, userAppData]) => 
+    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) => 
     {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
-      this.userAppData = userAppData;
-      if (userAppData && userAppData.value && userAppData.value.estimateTakeoffItemsPickWindow) {
-        this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(userAppData.value.estimateTakeoffItemsPickWindow);
+
+      this.userAppData.loadFromDto(userAppDataDto);
+      if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
+        this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(
+          this.userAppData.value.estimateTakeoffItemsPickWindow
+        );
       }
 
       this.applyUserAppData();
