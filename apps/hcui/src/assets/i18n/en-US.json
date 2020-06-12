@@ -655,10 +655,11 @@
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",
-        "search": "Search"
+        "search": "Search",
+        "clear": "Clear"
       },
       "searchResults": {
-        "noResultsText": "No Results"
+        "noResultsText": "No results found"
       }
     }
   }
