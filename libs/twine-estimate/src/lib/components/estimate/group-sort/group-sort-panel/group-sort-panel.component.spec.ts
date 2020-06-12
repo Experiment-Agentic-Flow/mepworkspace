@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { GroupSortPanelComponent } from './group-sort-panel.component';
 import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TwineCommonModule, BsHierarchicalComboBoxComponent } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, BsHierarchicalComboBoxComponent, TextInputComponent } from '@hcworkspace/twine-libraries';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { ViewSortInfo, GroupMode } from '../../spreadsheet/view/ViewInfo';
 import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
@@ -63,7 +63,7 @@ describe('GroupSortPanelComponent', () => {
     let sortInfo = new EditingViewSortInfo();
     sortInfo.id = undefined;
     sortInfo.fieldComboBox = new FieldListDropdownComponent();
-    sortInfo.fieldComboBox.fieldListButton = { nativeElement: document.createElement('div') } as ElementRef;
+    sortInfo.fieldComboBox.fieldListButton = { input: { nativeElement: document.createElement('div') } } as TextInputComponent;
     let fromViewSortInfo = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
     fromViewSortInfo.and.returnValue(sortInfo);
     component.addNewSortRow();
