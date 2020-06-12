@@ -74,7 +74,6 @@ export class Transition {
         this.estimateViewManager.orderOverride = EstimateItem.orderOverride;      
         this.estimateViewManager.batchChangeBegin = this.batchChangeBegin;
         this.estimateViewManager.batchChangeEnd = this.batchChangeEnd;        
-        this.estimateViewManager.orderOverride = EstimateItem.orderOverride;     
         this.estimateViewManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;
       
         this.initialize();

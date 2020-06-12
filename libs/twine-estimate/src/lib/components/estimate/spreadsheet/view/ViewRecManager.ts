@@ -49,7 +49,6 @@ export interface ViewRecManager {
     orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
     batchChangeBegin: (type: BatchChangeType) => void;    
     batchChangeEnd: (type: BatchChangeType) => void;  
-    getViewRecs(): ViewRec[];
     viewGroupRecTotalsComplete: (record: object) => void;
 }
 
