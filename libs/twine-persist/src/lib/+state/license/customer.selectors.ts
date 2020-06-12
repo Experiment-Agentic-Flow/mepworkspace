@@ -10,7 +10,7 @@ const getLoaded = createSelector(
 );
 const getError = createSelector(
   getCustomerState,
-  (state: CustomerState) => state.error
+  (state: CustomerState) => state.errorStatus
 );
 
 const getCustomer = createSelector(

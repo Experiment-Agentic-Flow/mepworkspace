@@ -3,16 +3,24 @@ import { ApplicationSettingsState, ApplicationSettingsPartialState } from './app
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, UKSettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
-import { LoadCompanySettings, BuildCompanySettings, ClearCompanySettings } from './application-settings.actions';
+import {
+  LoadCompanySettings,
+  BuildCompanySettings,
+  ClearCompanySettings,
+  LoadUserAppSettings,
+  SaveUserAppSettings
+} from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
 
 describe('ApplicationSettings Facade', () => {
   const initialState: ApplicationSettingsState = {
     companySettings: <CompanySettings>{ region: null },
     isCompanySettingsPending: false,
-    selectedCustomerId: null
+    selectedCustomerId: null,
+    userAppDataLoaded: false,
+    userAppSettings: <UserData>{ value: null }
   };
 
   const settings: CompanySettings = {
@@ -156,5 +164,25 @@ describe('ApplicationSettings Facade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(ClearCompanySettings));
+  });
+
+  it('loadUserAppSettings should dispatch a LoadUserAppSettings action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new ApplicationSettingsFacade(store);
+    facade.loadUserAppSettings();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(LoadUserAppSettings));
+  });
+
+  it('saveUserAppSettings should dispatch a SaveUserAppSettings action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new ApplicationSettingsFacade(store);
+    facade.saveUserAppSettings(<any>{});
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(SaveUserAppSettings));
   });
 });
