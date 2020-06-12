@@ -423,8 +423,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
       //Commented the below line and added next line to prevent add Estimate component from loading before clicking Add estimate button.
       //this.estimateAddItem.initialize();
       this.showAddItemScreen = true;
-      if (this.estimate && this.estimate.info)
-      this.attributeWbsTypeIds = [...this.estimate.info.attributeWbsTypeIds];
+      
+      if (this.estimate.info.attributeWbsTypeIds) {
+        this.attributeWbsTypeIds = [...this.estimate.info.attributeWbsTypeIds];
+      } else {
+        this.attributeWbsTypeIds = [];
+      }
+      
       this.estimateAddItemPopup.show();
     }
   }
