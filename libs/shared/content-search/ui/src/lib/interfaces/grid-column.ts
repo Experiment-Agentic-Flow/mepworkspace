@@ -5,5 +5,4 @@ export interface GridColumn {
   visible?: boolean;
   allowFiltering?: boolean;
   allowSorting?: boolean;
-  imageTemplate?: string;
 }
