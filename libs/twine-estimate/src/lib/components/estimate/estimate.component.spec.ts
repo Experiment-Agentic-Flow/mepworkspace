@@ -693,7 +693,7 @@ describe('EstimateComponent', () => {
     let costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
     let costLibraryServiceStub = TestBed.get(CostLibraryService);
     let wbsTypeService = TestBed.get(WbsTypeService);
-    let settingsServiceStub = TestBed.get(SettingsServiceFacade);
+    let settingsServiceStub = TestBed.get(ApplicationSettingsFacade);
 
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, wbsTypeService, settingsServiceStub);
