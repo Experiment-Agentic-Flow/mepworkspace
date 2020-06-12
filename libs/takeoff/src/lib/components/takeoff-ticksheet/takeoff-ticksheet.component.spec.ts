@@ -320,7 +320,8 @@ describe('TakeoffTicksheetComponent', () => {
     const ticksheetStateServiceStub: StateService = <any>{
       isUkLicense$: of(false),
       featureFlagData$: of(new FeatureToggleData()),
-      isEUContent$: of(false)
+      isEUContent$: of(false),
+      isCHLicense$: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -2551,5 +2552,29 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
 
     expect(contentSearchService.addContentProvider).toHaveBeenCalled();
-  })
+  });
+
+  it('should disable sizeId column when isCHLicense is true', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    fixture.detectChanges();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
+
+  it('should not disable sizeId column when isCHLicense is false', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCHLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    fixture.detectChanges();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
 });
