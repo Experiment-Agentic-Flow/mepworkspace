@@ -3,12 +3,13 @@ import {
   initialStateAppSettings,
   ApplicationSettingsState
 } from './application-settings.reducer';
-import { UKSettings, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { UKSettings, CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import {
   LoadCompanySettings,
   CompanySettingsLoaded,
   ApplicationSettingsError,
-  ClearCompanySettings
+  ClearCompanySettings,
+  UserAppSettingsLoaded
 } from './application-settings.actions';
 
 describe('ApplicationSettings Reducer', () => {
@@ -111,6 +112,24 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.selectedCustomerId).toEqual(action.payload);
       expect(result.isCompanySettingsPending).toEqual(state.isCompanySettingsPending);
       expect(result.companySettings).toEqual(state.companySettings);
+    });
+
+    it('should return the userAppSettings and set userAppDataLoaded to true on UserAppSettingsLoaded', () => {
+      const settings: UserData = <any>{
+        id: '21',
+        value: 'mock user data'
+      };
+
+      const action = new UserAppSettingsLoaded(settings);
+      const initialState = <any>{
+        userAppSettings: <any>{ value: null },
+        userAppDataLoaded: false
+      };
+
+      const result: ApplicationSettingsState = applicationSettingsReducer(initialState, action);
+
+      expect(result.userAppSettings).not.toBeNull();
+      expect(result.userAppDataLoaded).toEqual(true);
     });
   });
 });
