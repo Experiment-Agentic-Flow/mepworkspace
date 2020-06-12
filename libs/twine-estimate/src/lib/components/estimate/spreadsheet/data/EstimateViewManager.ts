@@ -35,6 +35,9 @@ export class EstimateViewManager implements ViewRecManager {
     public batchChangeEnd: (type: BatchChangeType) => void;
     
     public estimateDataAccess: EstimateDataAccess;
+    public viewGroupRecTotalsComplete: (dataItem: object) => void;
+
+    public viewGroupRecFactoryParams: any;
     public totalingFieldNames: string[];
     public descriptionOrNameFieldName: string; 
     public estimate: Estimate;
