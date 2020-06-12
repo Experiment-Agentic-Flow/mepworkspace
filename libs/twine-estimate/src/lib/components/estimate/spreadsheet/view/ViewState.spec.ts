@@ -159,17 +159,21 @@ describe('ViewState', () => {
         expect(value1).toBe("");
 
         let columnQty = new ViewColumnInfo(FieldPath.nameof<SimpleRec>("quantity"), "Quantity", DataType.Number, 20, "", "N0");
-        let value2 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
+        let value2 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty, (fieldName: string) => true);
         expect(value2).toBe("88");
+
+        const valueNotValidFieldWithNoTest = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
+        expect(valueNotValidFieldWithNoTest).toBe("");
+
         
         let columnName = new ViewColumnInfo(FieldPath.nameof<SimpleRec>("name"), "Name", DataType.String);
         viewState.viewRecManager.descriptionOrNameFieldName = FieldPath.nameof<SimpleRec>("name");
-        let value3 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnName);
+        let value3 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnName, (fieldName: string) => true);
         expect(value3).toBe("Earl");
 
         viewState.viewRecManager.descriptionOrNameFieldName = undefined;
         viewState.viewRecManager.totalingFieldNames = [FieldPath.nameof<SimpleRec>("quantity")];
-        let value4 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty);
+        let value4 = viewState.getFormattedGridFooterText({ dataItem: recs[0] }, columnQty, (fieldName: string) => true);
         expect(value4).toBe("88");
 
     });
