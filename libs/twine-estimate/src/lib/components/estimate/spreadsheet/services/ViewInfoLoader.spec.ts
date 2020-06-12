@@ -2,9 +2,10 @@ import { of } from 'rxjs';
 import { async, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
-import { SettingsServiceFacade, UserAppDataViewModel } from '@hcworkspace/twine-persist';
 import { ViewInfoLoader } from './ViewInfoLoader';
 import { ViewInfoKeys } from "../view/ViewInfo";
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { UserAppDataViewModel } from 'libs/twine-estimate/src/lib/models/user-app-data-model';
 
 describe('ViewInfoLoader', () => {
     beforeEach(async(() => {
@@ -17,12 +18,12 @@ describe('ViewInfoLoader', () => {
 
         TestBed.configureTestingModule({
             imports: [TranslocoTestingModule],
-            providers: [{ provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }]
+            providers: [{ provide: ApplicationSettingsFacade, useFactory: () => settingsServiceFacade }]
         }).compileComponents();
     }));
 
     it('dataLoaded', () => {
-        let subject = new ViewInfoLoader(TestBed.get(TranslocoService), TestBed.get(SettingsServiceFacade));
+        let subject = new ViewInfoLoader(TestBed.get(TranslocoService), TestBed.get(ApplicationSettingsFacade));
         expect(subject).toBeDefined();
 
         let data = new UserAppDataViewModel();

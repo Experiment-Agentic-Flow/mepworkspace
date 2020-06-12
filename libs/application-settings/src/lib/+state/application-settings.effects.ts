@@ -14,10 +14,17 @@ import {
   AddCompanySettings,
   CompanySettingsLoadedSuccess,
   BuildCompanySettings,
-  ApplicationSettingsError
+  ApplicationSettingsError,
+  LoadUserAppSettings,
+  UserAppSettingsLoaded,
+  UserAppSettingsLoadError,
+  SaveUserAppSettings,
+  UserAppSettingsSaved,
+  UserAppSettingsSaveError
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/nx';
+import { UserSettingsService } from '../services/user-settings.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -84,6 +91,36 @@ export class ApplicationSettingsEffects {
     })
   );
 
+  @Effect() loadUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadUserAppSettings, {
+    run: (action: LoadUserAppSettings, state: ApplicationSettingsState) => {
+      return this.userSettingsService.getUserAppData().pipe(
+        map(data => {
+          return new UserAppSettingsLoaded(data);
+        })
+      );
+    },
+
+    onError: (action: LoadUserAppSettings, error) => {
+      console.error('Error', error);
+      return new UserAppSettingsLoadError(error);
+    }
+  });
+
+  @Effect() saveUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveUserAppSettings, {
+    run: (action: SaveUserAppSettings, state: ApplicationSettingsState) => {
+      return this.userSettingsService.saveUserAppData(action.payload).pipe(
+        map(data => {
+          return new UserAppSettingsSaved(data);
+        })
+      );
+    },
+
+    onError: (action: SaveUserAppSettings, error) => {
+      console.error('Error', error);
+      return new UserAppSettingsSaveError(error);
+    }
+  });
+
   private handleError(operation, error): Observable<any> {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);
@@ -93,6 +130,7 @@ export class ApplicationSettingsEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<ApplicationSettingsState>,
     private companySettingsService: CompanySettingsService,
+    private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
     private router: Router
