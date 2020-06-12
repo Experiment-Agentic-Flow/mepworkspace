@@ -26,10 +26,10 @@
       </div>
     </ng-template>
   </div>
-  <div *ngIf="allSortInfo?.length > 0; else noSortGroupApplied">
-    <div #divSortGroupRow *ngFor="let sortInfo of allSortInfo">
-      <hcworkspace-group-sort-row [viewSortInfo]="sortInfo" [allViewSortInfo]="allSortInfo"
-        (onUpdateViewSortInfo)="updateSortRow($event)" [divSortGroupRow]="divSortGroupRow">
+  <div *ngIf="allEditingViewSortInfo?.length > 0; else noSortGroupApplied">
+    <div #divSortGroupRow *ngFor="let editingSortInfo of allEditingViewSortInfo">
+      <hcworkspace-group-sort-row [editingViewSortInfo]="editingSortInfo" [allEditingViewSortInfo]="allEditingViewSortInfo"
+        (onEditingViewSortInfoUpdate)="updateSortRow($event)" [divSortGroupRow]="divSortGroupRow">
       </hcworkspace-group-sort-row>
     </div>
   </div>
