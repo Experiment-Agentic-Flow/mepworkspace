@@ -44,7 +44,7 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  @Output() updateViewSortInfo = new EventEmitter<EditingViewSortInfo>();
+  @Output() onUpdateViewSortInfo = new EventEmitter<EditingViewSortInfo>();
 
   public fieldData: DisplayCategory[] = [];
   public allSortData: SortData[] = [];
@@ -97,7 +97,7 @@ export class GroupSortRowComponent implements OnInit {
     return this.sortRowInfo.isNewSortRow;
   }
 
-  expandOrCollapse() {
+  expandOrCollapseRowInfo() {
     if (!this.isDisabled) {
       this.sortRowInfo.isExpanded = !this.sortRowInfo.isExpanded;
 
@@ -110,7 +110,7 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  onKeypressExpandOrCollapse1(event: KeyboardEvent) {
+  onKeypressExpandOrCollapseRowInfo(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {
       event.stopPropagation();
       event.preventDefault();
@@ -125,7 +125,7 @@ export class GroupSortRowComponent implements OnInit {
     if (this.sortRowInfo.viewSortInfo.groupHeadDescripOrName == null || this.sortRowInfo.viewSortInfo.groupHeadDescripOrName == undefined) {
       this.assignGroupHeaderDescDetails(this.sortRowInfo.viewSortInfo);
     }
-    this.updateViewSortInfo.emit(this.sortRowInfo);
+    this.onUpdateViewSortInfo.emit(this.sortRowInfo);
   }
 
   onKeyupToggleGroup(event: KeyboardEvent) {
@@ -138,7 +138,7 @@ export class GroupSortRowComponent implements OnInit {
     if ((element.id == "sortAscending" && this.sortRowInfo.descending) || (element.id == "sortDescending" && !this.sortRowInfo.descending)) {
       this.sortRowInfo.descending = !this.sortRowInfo.descending;
       this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
-      this.updateViewSortInfo.emit(this.sortRowInfo);
+      this.onUpdateViewSortInfo.emit(this.sortRowInfo);
     }
   }
 
@@ -146,7 +146,7 @@ export class GroupSortRowComponent implements OnInit {
   constructGroupSortInfo(selectedFieldData: FieldInfo) {
     this.assignGroupHeaderDescDetails(selectedFieldData);
     this.sortRowInfo.viewSortInfo.descending = this.sortRowInfo.descending;
-    this.updateViewSortInfo.emit(this.sortRowInfo);
+    this.onUpdateViewSortInfo.emit(this.sortRowInfo);
   }
 
   assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo){

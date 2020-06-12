@@ -13,7 +13,7 @@ import { Guid } from 'guid-typescript';
 })
 export class GroupSortPanelComponent implements OnInit {
 
-  @Input('viewSortInfoDatas') set setViewSortInfoDatas(value: ViewSortInfo[]) {
+  @Input('allViewSortInfo') set setAllViewSortInfo(value: ViewSortInfo[]) {
       //On View changes, the Sort/Group should be refreshed
       this.loadSortGroupDetails(value);
   }
@@ -32,8 +32,8 @@ export class GroupSortPanelComponent implements OnInit {
 
   @Input() selectedView: string;
 
-  @Output() updatedViewSortInfo = new EventEmitter<ViewSortInfo[]>();
-  @Output() viewSortInfoChip = new EventEmitter<EditingViewSortInfo>();
+  @Output() onUpdateAllViewSortInfo = new EventEmitter<ViewSortInfo[]>();
+  @Output() onViewSortInfoChip = new EventEmitter<EditingViewSortInfo>();
 
   allSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
@@ -81,7 +81,7 @@ export class GroupSortPanelComponent implements OnInit {
     //Remove the empty data
     let allSortInfo=this.allSortInfo.filter(entry=> !entry.isNewSortRow);
     let viewSortInfo: ViewSortInfo[] = allSortInfo.map(x => x.viewSortInfo);
-    this.updatedViewSortInfo.emit(viewSortInfo);
+    this.onUpdateAllViewSortInfo.emit(viewSortInfo);
     this.emitChipDetails();
   }
 
@@ -89,7 +89,7 @@ export class GroupSortPanelComponent implements OnInit {
     this.allSortInfo.forEach(sortInfo => {
       if(!sortInfo.isNewSortRow){
         sortInfo.name = sortInfo.viewSortInfo.fieldDisplayName;
-        this.viewSortInfoChip.emit(sortInfo);
+        this.onViewSortInfoChip.emit(sortInfo);
       }    
     })
   }
