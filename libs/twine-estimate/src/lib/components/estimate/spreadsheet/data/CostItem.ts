@@ -234,6 +234,7 @@ export class CostItem extends CostItemBase {
         this.grossUnitCost = 0;        
     }
 
+    // tslint:disable-next-line:member-ordering
     static initializeCalculationValues(costItem: CostItemBase, takeoffQuantityAdjusted?: number) {
         costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(costItem.conversion, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);        
 
@@ -846,6 +847,7 @@ export class CostItem extends CostItemBase {
         return CostItem.calculateAdjustedFromBase(baseValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
     }
 
+    // tslint:disable-next-line:member-ordering
     public static calculateAdjustedFromBase(baseValue: number, adjustment: number, method: AdjustmentMethod): number {
         // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
         baseValue = Undefined.toValue(baseValue, 0);
@@ -892,6 +894,7 @@ export class CostItem extends CostItemBase {
         return CostItem.calculateBaseFromAdjusted(adjustedValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
     }
 
+    // tslint:disable-next-line:member-ordering
     public static calculateBaseFromAdjusted(adjustedValue: number, adjustment: number, method: AdjustmentMethod): number {
         // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
         adjustedValue = Undefined.toValue(adjustedValue, 0);
