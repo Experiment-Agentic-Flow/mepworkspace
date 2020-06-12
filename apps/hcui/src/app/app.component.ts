@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
 import { DxLoadMessages } from '@hcworkspace/utils-common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({
   selector: 'mep-root',
@@ -40,7 +41,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private customerFacade: CustomerFacade,
     private productSetup: ProductSetupService,
     private translation: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService
+    private translocoLocaleService: TranslocoLocaleService,
+    private appSettingsFacade: ApplicationSettingsFacade
   ) {
     this.router.events
       .pipe(
@@ -74,7 +76,7 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.customerFacade.region$
+      this.appSettingsFacade.region$
       .pipe(takeWhile(() => this.alive))
       .subscribe(region => {
         switch (region) {
