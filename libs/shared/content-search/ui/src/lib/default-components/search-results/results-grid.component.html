@@ -33,15 +33,16 @@
     </ng-container>
     
     <!-- Templates -->
-    <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+    <!-- Pseudo classes have been added to the templates to provide a means of targetting externally to component -->
+    <div *dxTemplate="let cell of 'defaultHeaderCell'" class="grid-header" [attr.data-test-header]="cell.column.dataField">
       {{cell.column.caption}}
     </div>
 
-    <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+    <div *dxTemplate="let cell of 'defaultCell'" class="grid-cell" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
       {{cell.text}}
     </div>
 
-    <div *dxTemplate="let cell of 'imageCell'">
+    <div *dxTemplate="let cell of 'imageCell'" class="grid-cell image-cell">
       <img [src]="sanitizer.bypassSecurityTrustUrl(cell.value)" />
     </div>
 
