@@ -651,7 +651,8 @@
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
-        "search": "Chercher"
+        "search": "Chercher",
+        "clear": "Effacer"
       },
       "searchResults": {
         "noResultsText": "[Aucun résultat trouvé]"

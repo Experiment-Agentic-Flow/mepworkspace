@@ -15,7 +15,7 @@ export class TeklaLicenseApiService extends TeklaLicenseApi {
   customerClaimAcquired$: Observable<boolean>;
   licenseActive$: Observable<boolean>;
   licenseLoaded$: Observable<boolean>;
-  customerError$: Observable<boolean>;
+  customerError$: Observable<number>;
 
   constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
   super();

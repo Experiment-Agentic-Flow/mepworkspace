@@ -1,4 +1,3 @@
-
 export class CompanySettings {
   region: Region;
   industry: Industry;
@@ -25,4 +24,9 @@ export class CASettings extends RegionalSettings {}
 export class CHSettings extends RegionalSettings {
   luckinsIdentifier: string;
   contractManagementEnabled: boolean;
+}
+
+export class UserData {
+  id: string;
+  value: any;
 }
