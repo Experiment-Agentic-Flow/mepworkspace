@@ -13,7 +13,7 @@ import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate
 import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeoff-items.component';
-import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { SelectionMode, CellRange } from "@grapecity/wijmo.grid";
@@ -26,9 +26,9 @@ import { CostTypeDto, WbsTypeDto, WbsDto } from '@hcworkspace/twine-persist';
 //import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
 //import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-import { 
+import {
   CosttypeService,
-  WbsTypeService, 
+  WbsTypeService,
   WbsService,
   EstimateService,
   EstimateItemService,
@@ -45,6 +45,7 @@ import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
 import { ViewRow } from './spreadsheet/view/ViewRow';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -154,13 +155,11 @@ describe('EstimateComponent', () => {
       clearWbsItemsState: () => { }
     };
 
-    const settingsServiceFacade = <any>{
+    const appSettingsFacadeStub = <any>{
       get userAppData$() {
         return of({value: {settings: {"Views": new ViewSettingsDto()}}});
       },
-      saveUserAppSettings: () => { },
-      getUserSetting: (s:string, k:string) => { return ""; },
-      setUserSetting: (s:string, k:string, v:any) => { },
+      saveUserAppSettings: () => { }
     };
 
     TestBed.configureTestingModule({
@@ -197,13 +196,14 @@ describe('EstimateComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        SettingsHelper.getFacadeStub(),
+       // TranslocoHelper.getServiceStub(),
+       // SettingsHelper.getFacadeStub(),
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -234,7 +234,7 @@ describe('EstimateComponent', () => {
     // component.estimateAddItemPopup.hide();
     fixture.detectChanges();
   });
-  
+
   it('should create', () => {
      expect(component).toBeTruthy();
      expect(component.selectionMode).toBe(SelectionMode.MultiRange);
@@ -252,7 +252,7 @@ describe('EstimateComponent', () => {
   it('gotEstimate', () => {
     const ctSvc = TestBed.get(CosttypeService);
     const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([]));
-    
+
     const wtSrv = TestBed.get(WbsTypeService);
     const spy2 = spyOn(wtSrv, 'get').and.returnValue(of([]));
 
@@ -349,7 +349,7 @@ describe('EstimateComponent', () => {
 
     component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
     expect(component.commandExecuter.queryRemoveColumn(undefined)).toBeTruthy();
-    
+
     component.commandExecuter.executeRemoveColumn(1);
     expect(component.viewStatePreMep.getViewInfo().columns.length).toBe(3);
     expect(component.viewStatePreMep.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
@@ -362,13 +362,13 @@ describe('EstimateComponent', () => {
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
       component.views = [vi, ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2')];
-  
+
       component.changeView('2');
       fixture.detectChanges();
-  
+
       expect(component.viewStatePreMep.getViewInfo().id).toBe(component.views[1].id);
       expect(component.selectedEstimateView).toBe(component.views[1].id);
-      
+
       expect(component.chipItems.length).toBe(0);
     });
 
@@ -376,23 +376,23 @@ describe('EstimateComponent', () => {
       let helper = new TestHelper(fixture.debugElement);
       expect(component.confirmModal).toBeDefined();
       expect($('#bs-confirm').hasClass('show')).toBeFalsy();
-      
+
       // Just check if modal can show and hide
       component.onPromptSave('Labor');
       fixture.detectChanges();
-  
+
       expect($('#bs-confirm').hasClass('show')).toBeTruthy();
       helper.cantHaveIds(['logic-bs-confirm']);
     });
-  
+
     it('confirmOk', () => {
       // Setup
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
-  
+
       component.confirmSaveOk();
       fixture.detectChanges();
-  
+
       expect($('#view-modal').hasClass('show')).toBeTruthy();
       expect(component.viewPopup.operation).toBe(ViewInfoKeys.SaveAs);
     });
@@ -617,7 +617,7 @@ describe('EstimateComponent', () => {
         let ei = new EstimateItem(component.estimate, "ei" + i);
         estimateItems.push(ei);
       }
-      
+
       // Add 3 rows
       component.transition.addEstimateItems(component.estimate, estimateItems);
       expect(component.flexGrid.rows.length).toBe(101);

@@ -6,8 +6,8 @@ import { Store, StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 import { TwineLocComponent } from './TwineLocComponent';
-import { SnackbarComponent } from "libs/twine-libraries/src/lib/common/snackbar/SnackbarComponent";
-import "libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
+import { SnackbarComponent } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarComponent';
+import 'libs/twine-libraries/src/lib/components/extensions/ArrayExtensions';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HttpClientModule } from '@angular/common/http';
 import { PersistConfigService, AuthFacade } from '@hcworkspace/persist';
@@ -17,8 +17,8 @@ import { Key } from '@grapecity/wijmo';
 import { FeatureFacade } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { AppconfigFacade, SettingsServiceFacade, CustomerFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
-import { Router } from "@angular/router";
+import { AppconfigFacade, CustomerFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
+import { Router } from '@angular/router';
 import { AppBusy } from './+state/app.actions';
 import { EffectsModule } from '@ngrx/effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
@@ -34,6 +34,7 @@ import { PrimaryButtonComponent } from 'libs/twine-libraries/src/lib/common/butt
 import { Storage } from './+state/app.reducer';
 import { SpinnerComponent } from 'libs/twine-libraries/src/lib/common/spinner/spinner.component';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 interface TestSchema {
   app: AppState;
@@ -41,13 +42,27 @@ interface TestSchema {
 
 const featureToggleData: any = {
   Twine_Estimate: true,
-  Twine_CostLib:true
+  Twine_CostLib: true
 };
 
 const menuItems: any = [];
 const featureMenuItems: any = [
-  { text: 'en.estimates.title', link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' },
-  { text: 'en.libraries.costLibraries.title', link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_CostLib', id: 'left-nav-menu-item-cost-library' }
+  {
+    text: 'en.estimates.title',
+    link: '/estimates',
+    icon: 'folder_project',
+    selected: false,
+    featureName: 'Twine_Estimate',
+    id: 'left-nav-menu-item-estimate'
+  },
+  {
+    text: 'en.libraries.costLibraries.title',
+    link: '/libraries',
+    icon: 'monetization_on',
+    selected: true,
+    featureName: 'Twine_CostLib',
+    id: 'left-nav-menu-item-cost-library'
+  }
 ];
 const featureFacadeStub = {
   get featureFlagData$() {
@@ -63,14 +78,14 @@ const appConfigFacadeStub = {
     return of();
   },
 
-  setNavMenuExpand() { return of(); }
+  setNavMenuExpand() {
+    return of();
+  }
 };
 
-const settingsServiceFacade = <any>{
-  loadAll: () => {
-
-  }
-}
+const appSettingsFacade = <any>{
+  loadUserAppSettings: () => {}
+};
 
 const customerFacadeStub = {
   get loaded$() {
@@ -79,7 +94,7 @@ const customerFacadeStub = {
   get error$() {
     return of();
   }
-}
+};
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -90,7 +105,7 @@ class DxPopoverStubComponent {
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-active-user', template: '' })
-class MepActiveUserStubComponent { }
+class MepActiveUserStubComponent {}
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-parentnav', template: '' })
@@ -130,27 +145,46 @@ describe('AppComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init(),
+      imports: [
+        RouterTestingModule,
+        MatIconModule,
+        UiCommonModule,
+        HttpClientModule,
+        FeatureToggleModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot(reducers, { metaReducers }),
         EffectsModule.forRoot([OrchestrationEffects]),
         StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
         StoreRouterConnectingModule.forRoot(),
-        StoreDevtoolsModule.instrument(),
+        StoreDevtoolsModule.instrument()
       ],
-      declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
-        MepParentNavStubComponent, BusyStubDirective, DxTemplateStubDirective, TwineLocComponent,
-        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent, SpinnerComponent],
+      declarations: [
+        AppComponent,
+        DxPopoverStubComponent,
+        MepActiveUserStubComponent,
+        MepParentNavStubComponent,
+        BusyStubDirective,
+        DxTemplateStubDirective,
+        TwineLocComponent,
+        SnackbarComponent,
+        HeaderComponent,
+        IconButtonComponent,
+        UserAvatarComponent,
+        PrimaryButtonComponent,
+        SpinnerComponent
+      ],
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: PersistConfigService, useValue: {} },
-        { provide: TwinePersistConfigService, useValue: { logRocketProjectId: "4ozw0m/twine-localhost" } },
+        { provide: TwinePersistConfigService, useValue: { logRocketProjectId: '4ozw0m/twine-localhost' } },
         { provide: MepAuthConfigService, useValue: {} },
         { provide: LoggerConfigService, useValue: {} },
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
         { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub }
       ]
     }).compileComponents();
@@ -252,7 +286,7 @@ describe('AppComponent', () => {
     isMenuExpand.and.returnValue(of(true));
 
     // window for gainsight
-    window['aptrinsic'] = () => { };
+    window['aptrinsic'] = () => {};
 
     // router event
     const routerStub = TestBed.get(Router);
@@ -265,7 +299,9 @@ describe('AppComponent', () => {
     store.dispatch(new ClearToken());
     const divElement = document.createElement('div');
     const divElementRemoveSpyOn = spyOn(divElement, 'remove');
-    spyOn(document, 'getElementById').withArgs('apt-widget').and.returnValue(divElement);
+    spyOn(document, 'getElementById')
+      .withArgs('apt-widget')
+      .and.returnValue(divElement);
     const persisConfigSpy = TestBed.get(TwinePersistConfigService);
     persisConfigSpy.showAptrinsic = true;
 
@@ -302,7 +338,9 @@ describe('AppComponent', () => {
     spyOnProperty(authFacade, 'isLogRocketEnabled$', 'get').and.returnValue(of(true));
     const divElement = document.createElement('div');
     const divElementRemoveSpyOn = spyOn(divElement, 'remove');
-    spyOn(document, 'getElementById').withArgs('apt-widget').and.returnValue(divElement);
+    spyOn(document, 'getElementById')
+      .withArgs('apt-widget')
+      .and.returnValue(divElement);
 
     const startNewSessionSpy = spyOn(LogRocket, 'startNewSession');
     const initSpy = spyOn(LogRocket, 'init');
@@ -314,10 +352,9 @@ describe('AppComponent', () => {
     expect(divElementRemoveSpyOn).toHaveBeenCalled();
     expect(startNewSessionSpy).toHaveBeenCalled();
     expect(initSpy).toHaveBeenCalledWith(persisConfigSpy.logRocketProjectId);
-    expect(identifySpy).toHaveBeenCalledWith( 'twine',
-      {
-        name: 'twine',
-        email: 'twine'
-      });
+    expect(identifySpy).toHaveBeenCalledWith('twine', {
+      name: 'twine',
+      email: 'twine'
+    });
   }));
 });
