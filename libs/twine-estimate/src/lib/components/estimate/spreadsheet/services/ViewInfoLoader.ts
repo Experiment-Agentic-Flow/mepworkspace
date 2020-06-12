@@ -1,8 +1,5 @@
-import { Location } from "@angular/common";
 import { Injectable } from "@angular/core";
-//OTM import { ViewInfoDto } from "common/dto/ViewInfo";
 import { Observable, Subject } from "rxjs";
-//OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
 import { UserAppDataViewModel, EstimateTakeOffItemsPickWindow } from "libs/twine-estimate/src/lib/models/user-app-data-model";
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto, ViewColumnInfo } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
@@ -19,8 +16,6 @@ export class ViewInfoLoader {
     private defaultViewId: string;
     private _userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
-    //private _viewInfoListSubject = new Subject<ViewInfo[]>();
-    //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
     private _defaultTwineViews:  DefaultTwineViews;
     readonly settingsSection = "Views";
     readonly settingsKey = "UserViews";
@@ -30,6 +25,7 @@ export class ViewInfoLoader {
         private translation: TranslocoService,
         private applicationSettingsFacade: ApplicationSettingsFacade)
     {
+        // userAppData is loaded by TwineEstimateModule as a resolver for :estimateId, so it's ready even before the first estimate
         this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
             this._userAppData.loadFromDto(userAppDataDto);
             this.dataLoaded(this._userAppData);
@@ -97,9 +93,6 @@ export class ViewInfoLoader {
     }
 
     getViewInfoList(): ViewInfo[] {
-
-        // TODO: this is all temp code
-
         let list: ViewInfo[] = [];
 
         // add in the twine views
@@ -119,12 +112,7 @@ export class ViewInfoLoader {
 
         return list;
     }
-
-
-    //get viewInfoList$(): Observable<ViewInfo[]> {
-    //    return this._viewInfoListObservable;
-    //}
-
+    
     // TODO: this is assuming we have all viewInfos downloaded from server, should
     // probably return an Observable in case that is not true in the future
     /* Uncomment if needed

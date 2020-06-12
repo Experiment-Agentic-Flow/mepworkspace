@@ -19,6 +19,7 @@ export interface ViewRecManager {
     orderFieldName: string;
     descriptionOrNameFieldName: string;
     getViewRecs(): ViewRec[];
+    viewGroupRecFactoryParams: any;
     viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
     //refreshRows: (viewRecTypeId: string) => Promise<Array<ViewRow>>;
     fieldWasChanged: (viewRec: ViewRec, fieldName: string, value: any, changeMethod: string) => boolean;
@@ -40,6 +41,7 @@ export interface ViewRecManager {
     recordTypeIdGetter: (dataItem: object) => string;
     recordDeleteCheckerAllowed: (dataItem: object) => boolean;
     orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
+    viewGroupRecTotalsComplete: (record: object) => void;
 }
 
 

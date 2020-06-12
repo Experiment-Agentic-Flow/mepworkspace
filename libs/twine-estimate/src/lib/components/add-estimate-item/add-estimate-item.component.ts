@@ -66,6 +66,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   selectedIndexes: AddEstimateTakeOffItem[] = [];
   previouslySelected: AddEstimateTakeOffItem;
   costCenter: CostCenterDto;
+  
   constructor(
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
