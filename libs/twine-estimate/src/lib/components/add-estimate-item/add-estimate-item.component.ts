@@ -32,7 +32,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
-  @Input() attributeWbsTypeIds: string[];
+  @Input() attributeWbsTypeIds: string[] = [];
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
 
@@ -113,7 +113,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
             b.wbsType.name &&
             a.wbsType.name.compareAlphaNumeric(b.wbsType.name)
         );
-        if (this.attributeWbsTypeIds.length) {
+        if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
           this.attributeWbsTypeIds.forEach(cid => {
             let choice = this.wbsTypeChoicesForAttributes.firstOrDefault(ch => ch.wbsType.id === cid);
             if (choice) {
@@ -622,7 +622,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       // Save WBS type ids of selected choices in attributeWbsTypeIds
       let selected = this.wbsTypeChoicesForAttributes.filter(a => a.selected);
       if (selected.length) {
-        this.attributeWbsTypeIds.clear();
+        this.attributeWbsTypeIds = [];
         selected.forEach(s => this.attributeWbsTypeIds.push(s.wbsType.id));
       }
 
