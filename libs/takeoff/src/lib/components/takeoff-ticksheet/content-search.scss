@@ -29,18 +29,18 @@ $text_color: #363545;
 // This grid is read only however we cannot target readonly vs editable from the application level so we must do it here instead.
 
 // Un-Selected rows
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row:not(.dx-selection) td { //Row color
+::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row:not(.dx-selection) td { // Cell
   background-color: white;
 }
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row:not(.dx-selection)  td .grid-cell { // Cell color
+::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row:not(.dx-selection)  td .grid-cell { // Cell content
   background-color: white;
 }
 
 // Selected Row
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td { // Row color
+::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td { // Cell 
   background-color: $highlighted_background_read_only !important;
 }
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td .grid-cell { // Cell color
+::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td .grid-cell { // Cell content
   background-color: $highlighted_background_read_only !important;
 }
 ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection.dx-state-hover td .grid-cell { // Cell hover color
