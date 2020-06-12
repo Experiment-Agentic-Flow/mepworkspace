@@ -10,7 +10,7 @@ import { GroupMode, ViewColumnInfo, ViewConditionInfo, ViewInfo, ViewSortInfo, G
 import { ColumnInfo } from "../field/ColumnInfo";
 import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './ViewRec'
 import { ViewUtils } from "./ViewUtils";
-import { ViewRecManager } from "./ViewRecManager";
+import { ViewRecManager, BatchChangeType } from "./ViewRecManager";
 import { DefaultViewRecManager } from "./DefaultViewRecManager";
 import { ItemField, ItemFieldWithType } from '../field/FieldInfo';
 import { ViewRecParent } from "./ViewRec";
@@ -741,7 +741,7 @@ export class ViewState {
         let cells = this._grid.getSelectedCells();
 
         if (cells != undefined) {
-            this.batchUpdating = true;
+            //this.batchUpdating = true;
             cells.forEach(cell => {
                 const column = this.columns[cell.colIndex];
 
@@ -767,8 +767,8 @@ export class ViewState {
                     }
                 }
             });
-            this.batchUpdating = false;
-            this.updateMepEstimate();
+            //this.batchUpdating = false;
+            //this.updateMepEstimate();
         } else {
             let rows = this._grid.getSelectedRows();
             
@@ -780,17 +780,17 @@ export class ViewState {
                         this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
                     }
                 });
-                this.updateMepEstimate();
+                //this.updateMepEstimate();
             }
         }
     }
 
-    mepEstimateUpdater: MepEstimateUpdater = new MepEstimateUpdater();
-    private batchUpdating = false;
+    // mepEstimateUpdater: MepEstimateUpdater = new MepEstimateUpdater();
+    // private batchUpdating = false;
 
-    updateMepEstimate() {
-        this.mepEstimateUpdater.updateMepEstimate();
-    }
+    // updateMepEstimate() {
+    //     this.mepEstimateUpdater.updateMepEstimate();
+    // }
     
     //=====================================================================================
     //
@@ -882,9 +882,9 @@ export class ViewState {
                     this.notifyFieldChanged(viewRec, this.viewRecTypeId, fieldName);
 
                     // Single update?
-                    if (!this.batchUpdating) {
-                        this.updateMepEstimate();
-                    }
+                    // if (!this.batchUpdating) {
+                    //     this.updateMepEstimate();
+                    //}
                 }
             }
         }
@@ -1153,17 +1153,17 @@ export class ViewState {
 }
 
 // Simple helper for VS not depending on est svc and MEP est
-export class MepEstimateUpdater {
-    estimatesService: EstimateService;
-    mepEstimate: MEPEstimateDto;
+// export class MepEstimateUpdater {
+//     estimatesService: EstimateService;
+//     mepEstimate: MEPEstimateDto;
 
-    updateMepEstimate() {
-        if (this.estimatesService && this.mepEstimate) {
-            this.mepEstimate.modifiedDate = new Date(Date.now());
-            this.estimatesService.update(this.mepEstimate).subscribe(
-                (/*data*/) => { /*console.log(`Updated estimate ${data.name}: modifiedDate=${data.modifiedDate}`)*/ }, 
-                error => console.log("Error updating estimate", error)
-            );
-        }
-    }
-}
+//     updateMepEstimate() {
+//         if (this.estimatesService && this.mepEstimate) {
+//             this.mepEstimate.modifiedDate = new Date(Date.now());
+//             this.estimatesService.update(this.mepEstimate).subscribe(
+//                 (/*data*/) => { /*console.log(`Updated estimate ${data.name}: modifiedDate=${data.modifiedDate}`)*/ }, 
+//                 error => console.log("Error updating estimate", error)
+//             );
+//         }
+//     }
+// }

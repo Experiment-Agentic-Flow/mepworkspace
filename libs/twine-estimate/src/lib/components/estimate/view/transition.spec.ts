@@ -57,7 +57,7 @@ describe('transition', () => {
         let trans:TranslocoService = TestBed.get(TranslocoService);
         let settings:SettingsServiceFacade = TestBed.get(SettingsServiceFacade);
         let vil = new ViewInfoLoader(trans, settings);
-        let el = new EstimateLoader(undefined, undefined, undefined);
+        let el = new EstimateLoader(undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
         transition = new Transition(new ViewStatePreMep(vil), el, undefined, undefined, trans, vil);
       

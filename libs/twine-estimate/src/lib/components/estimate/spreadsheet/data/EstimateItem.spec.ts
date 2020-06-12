@@ -666,7 +666,6 @@ describe('EstimateItem', () => {
     
     it('forceTakeoffQuantityToOne', () => {
        
-        estimate.updateToDbEstimate = undefined;
         let recs = estimate.estimateItems.getAll();
         let item = recs[0];
 

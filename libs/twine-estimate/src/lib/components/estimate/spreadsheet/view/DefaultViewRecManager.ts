@@ -1,5 +1,5 @@
 import { ViewRec, ViewGroupRec } from './ViewRec';
-import { ViewRecManager } from './ViewRecManager';
+import { ViewRecManager, BatchChangeType } from './ViewRecManager';
 import { DataType } from '../field/DataType'
 
 export class DefaultViewRecManager implements ViewRecManager {
@@ -13,6 +13,9 @@ export class DefaultViewRecManager implements ViewRecManager {
     public recordDeleteCheckerAllowed: (dataItem: object) => boolean;
     public orderOverride: (dataItem: object, fieldNme: string, value: any) => number;  
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
+    public batchChangeBegin: (type: BatchChangeType) => void;    
+    public batchChangeEnd: (type: BatchChangeType) => void;     
+
     public totalingFieldNames: string[] = [];
     public descriptionOrNameFieldName: string; 
     public orderFieldName: string;
