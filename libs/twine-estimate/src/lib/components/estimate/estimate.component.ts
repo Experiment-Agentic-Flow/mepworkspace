@@ -83,9 +83,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
-  viewSortInfo: ViewSortInfo[] = [];
-  sortChipDelete: EditingViewSortInfo;
-  removeEmptyField: string = "false";
+  allViewSortInfo: ViewSortInfo[] = [];
+  deleteSortedChip: EditingViewSortInfo;
+  removeNewRow: string = "false";
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -283,14 +283,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         let element = document.getElementById("addNewSortButton");
         if (element) {
           element.focus()
-          this.removeEmptyField = "false";
+          this.removeNewRow = "false";
         }
       }, 0);
     }
   }
 
   removeEmptyRow(){
-    this.removeEmptyField = "true";
+    this.removeNewRow = "true";
   }
   onKeyupOpenSidePanel(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
@@ -1059,10 +1059,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
         if (view) {
           this.viewStatePreMep.setViewInfo(view);
           //On View changes, the Sort/Group applied should be removed
-          this.viewSortInfo = [];
+          this.allViewSortInfo = [];
           this.chipItems = [];
           //assign the saved sort/group details for the selected view
-          this.viewSortInfo = this.viewStatePreMep.sorts;
+          this.allViewSortInfo = this.viewStatePreMep.sorts;
         }
 
         this.menuItems = this.getMenuItems();
@@ -1221,12 +1221,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   //Event function get triggers whenever there is any change in Manage Sort/Grouping panel
-  updateSortGroupInfo(allViewSortInfo: ViewSortInfo[]) {
-    this.viewSortInfo = [...allViewSortInfo];
-    this.viewStatePreMep.sorts = this.viewSortInfo;
+  updateViewSortInfo(allViewSortInfo: ViewSortInfo[]) {
+    this.allViewSortInfo = [...allViewSortInfo];
+    this.viewStatePreMep.sorts = this.allViewSortInfo;
   }
 
-  displayGroupSortChip(viewSortInfo: EditingViewSortInfo) {
+  displayViewSortInfoChip(viewSortInfo: EditingViewSortInfo) {
     this.isChipRow = true;
     if (this.chipItems.filter(item => item.name == viewSortInfo.name).length == 0) {
       this.chipItems.push(viewSortInfo)
@@ -1235,9 +1235,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   onRemoveChip(viewSortInfo: EditingViewSortInfo) {
     this.chipItems.remove(viewSortInfo);
-    this.sortChipDelete = viewSortInfo;
-    this.viewSortInfo.remove(viewSortInfo.viewSortInfo)
-    this.updateSortGroupInfo(this.viewSortInfo);
+    this.deleteSortedChip = viewSortInfo;
+    this.allViewSortInfo.remove(viewSortInfo.viewSortInfo)
+    this.updateViewSortInfo(this.allViewSortInfo);
   }
 
   dropChip(event: CdkDragDrop<EditingViewSortInfo[]>) {
@@ -1246,9 +1246,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // Update
     let temp: ViewSortInfo[] = [];
     this.chipItems.forEach(item => {
-      let vm = this.viewSortInfo.mustFind(vsi => vsi.fieldName === item.viewSortInfo.fieldName);
+      let vm = this.allViewSortInfo.mustFind(vsi => vsi.fieldName === item.viewSortInfo.fieldName);
       temp.push(vm);
     });
-    this.updateSortGroupInfo(temp);
+    this.updateViewSortInfo(temp);
   }
 }
