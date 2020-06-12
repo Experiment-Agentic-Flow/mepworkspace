@@ -1,9 +1,9 @@
-<div id="results-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
+<div id="resultsView" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
+
   <dx-data-grid
     id="contentSearchResultsGrid"
     height="100%"
     [dataSource]="searchResults"
-    [columns]="config.columnDefinitions"
     [columnAutoWidth]="true"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
@@ -21,8 +21,29 @@
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="pageSize" [pageIndex]="0"> </dxo-paging>
     <dxo-pager [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
-    <div style="height:38px" *dxTemplate="let data of 'imageTemplate'">
-      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)" />
+    
+    <ng-container *ngFor="let column of config.columnDefinitions">
+      <dxi-column 
+        dataField="{{ column.dataField }}" 
+        caption="{{ column.caption }}"
+        headerCellTemplate="defaultHeaderCell"
+        cellTemplate="defaultCell"
+      >
+      </dxi-column>
+    </ng-container>
+    
+    <!-- Templates -->
+    <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+      {{cell.column.caption}}
     </div>
+
+    <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+      {{cell.text}}
+    </div>
+
+    <div *dxTemplate="let cell of 'imageCell'">
+      <img [src]="sanitizer.bypassSecurityTrustUrl(cell.value)" />
+    </div>
+
   </dx-data-grid>
 </div>
