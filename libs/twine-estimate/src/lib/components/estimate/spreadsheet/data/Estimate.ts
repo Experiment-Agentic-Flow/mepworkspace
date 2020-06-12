@@ -931,7 +931,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     //     return templates;
     // }
-
+    parseCustomPayload(value: string) {
+        console.log("parseCustomPayload", value)
+    }
 }            
 
 export class EstInfo {
