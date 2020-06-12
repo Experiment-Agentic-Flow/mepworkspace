@@ -6,7 +6,6 @@ export abstract class  MepLicenseApi {
   abstract selectedCustomer$: Observable<Customer>;
   abstract customerCount$: Observable<number>;
   abstract loaded$: Observable<boolean>;
-  abstract featureFlagsLoaded$: Observable<boolean>;
   abstract licenseLoaded$: Observable<boolean>;
   abstract validAuthentication$: Observable<boolean>;
   abstract customer$:  Observable<Customer>;

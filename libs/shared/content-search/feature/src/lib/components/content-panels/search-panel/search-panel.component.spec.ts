@@ -11,23 +11,25 @@ describe('SearchPanelComponent', () => {
 
   beforeEach(async(() => {
     const componentCreatorServiceStub = <any>{
-      loadComponent() { return EMPTY; }
-    }
+      loadComponent() {
+        return EMPTY;
+      }
+    };
 
     const contentproviderFacadeStub = <any>{
       selectedContentProvider$: EMPTY
-    }
+    };
 
     const contentSearchFacadeStub = <any>{
       updateSearchTerm() { }
-    }
+    };
 
     TestBed.configureTestingModule({
       declarations: [SearchPanelComponent, ContentHostDirective],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
-        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub },
+        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -43,29 +45,49 @@ describe('SearchPanelComponent', () => {
   });
 
   it('should load the search bar component for the currently selected provider', () => {
-    let contentProviderService = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' })
-    let componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const contentProviderService = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' });
+    const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(EMPTY);
 
     component.ngOnInit();
 
-    expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(jasmine.any(ContentHostDirective), '1', 'searchBar');
+    expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
+      jasmine.any(ContentHostDirective),
+      '1',
+      'searchBar'
+    );
   });
 
   describe('Search Bar Component Outputs', () => {
     it('should report updates to the search term', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' })
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
-  
-      componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(<any>{ searchTermChange: of('search-term') }))
-  
+
+      componentCreatorService.loadComponent = jasmine
+        .createSpy('loadComponent')
+        .and.returnValue(of(<any>{ searchTermChange: of('search-term'), clearSearch: of('clear') }));
+
       component.ngOnInit();
-  
+
       expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
+    });
+
+    //Just for initial development. Need changes in the later development.
+    it('should clear the search', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = jasmine
+        .createSpy('loadComponent')
+        .and.returnValue(of(<any>{ searchTermChange: of('search-term'), clearSearch: of('clear') }));
+      console.log = jasmine.createSpy('log');
+      component.ngOnInit();
+
+      expect(console.log).toHaveBeenCalledWith('clear search');
     });
   });
 });

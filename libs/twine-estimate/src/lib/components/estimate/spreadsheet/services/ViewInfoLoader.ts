@@ -1,13 +1,10 @@
-import { Location } from "@angular/common";
 import { Injectable } from "@angular/core";
-//OTM import { ViewInfoDto } from "common/dto/ViewInfo";
 import { Observable, Subject } from "rxjs";
-//OTM import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
-import { UserAppDataViewModel } from "@hcworkspace/twine-persist";
+import { UserAppDataViewModel, EstimateTakeOffItemsPickWindow } from "libs/twine-estimate/src/lib/models/user-app-data-model";
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto, ViewColumnInfo } from "../view/ViewInfo";
 import { DefaultTwineViews } from "../view/DefaultTwineViews";
-import { SettingsServiceFacade } from "@hcworkspace/twine-persist";
 import { TranslocoService } from "@ngneat/transloco";
+import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
 
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
@@ -17,9 +14,8 @@ export class ViewInfoLoader {
 
     private _userDefinedViews: ViewInfo[] = [];
     private defaultViewId: string;
+    private _userAppData: UserAppDataViewModel = new UserAppDataViewModel();
 
-    //private _viewInfoListSubject = new Subject<ViewInfo[]>();
-    //private _viewInfoListObservable = this._viewInfoListSubject.asObservable();
     private _defaultTwineViews:  DefaultTwineViews;
     readonly settingsSection = "Views";
     readonly settingsKey = "UserViews";
@@ -27,26 +23,28 @@ export class ViewInfoLoader {
 
     constructor(
         private translation: TranslocoService,
-        private settingsServiceFacade: SettingsServiceFacade) 
-    {   
-        this.settingsServiceFacade.userAppData$.subscribe(userAppData => {
-            this.dataLoaded(userAppData); 
+        private applicationSettingsFacade: ApplicationSettingsFacade)
+    {
+        // userAppData is loaded by TwineEstimateModule as a resolver for :estimateId, so it's ready even before the first estimate
+        this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+            this._userAppData.loadFromDto(userAppDataDto);
+            this.dataLoaded(this._userAppData);
         });
 
         // this should be replaced once we have live costtypes and wbses
-        this._defaultTwineViews = new DefaultTwineViews(this.translation, [], []);        
+        this._defaultTwineViews = new DefaultTwineViews(this.translation, [], []);
     }
 
     dataLoaded(userAppData: UserAppDataViewModel) {
-        if (!userAppData.value || !userAppData.value.settings) 
+        if (!userAppData.value || !userAppData.value.settings)
         {
             userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: { "Views": new ViewSettingsDto() } };
-            this.settingsServiceFacade.saveUserAppSettings(userAppData);
-        } 
-        else if (!userAppData.value.settings[this.settingsSection]) 
+            this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+        }
+        else if (!userAppData.value.settings[this.settingsSection])
         {
             userAppData.value.settings[this.settingsSection] = new ViewSettingsDto();
-            this.settingsServiceFacade.saveUserAppSettings(userAppData);
+            this.applicationSettingsFacade.saveUserAppSettings(userAppData);
         }
         else {
             let dirty = false;
@@ -70,20 +68,20 @@ export class ViewInfoLoader {
                 dirty = true;
             }
             this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
-            
+
             dtos.forEach((dto: any) => {
                 // Reconstruct view from DTO
                 let view = ViewInfo.deepClone(dto);
                 this._userDefinedViews.push(view);
             });
-            
-            if (dirty) this.settingsServiceFacade.saveUserAppSettings(userAppData);
+
+            if (dirty) this.applicationSettingsFacade.saveUserAppSettings(userAppData);
         }
     }
 
     set defaultTwineViews(value: DefaultTwineViews) {
         this._defaultTwineViews = value;
-    }        
+    }
 
     getDefaultViewId(): string {
         return this.defaultViewId;
@@ -91,15 +89,12 @@ export class ViewInfoLoader {
 
     setDefaultViewId(value: string) {
         this.defaultViewId = value;
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
+        this.setUserSetting(this.settingsSection, this.defaultViewKey, this.defaultViewId);
     }
 
     getViewInfoList(): ViewInfo[] {
-        
-        // TODO: this is all temp code
-
         let list: ViewInfo[] = [];
-        
+
         // add in the twine views
         let names = this._defaultTwineViews.getViewNames();
         names.forEach(name => {
@@ -116,12 +111,7 @@ export class ViewInfoLoader {
         });
 
         return list;
-    }        
-    
-
-    //get viewInfoList$(): Observable<ViewInfo[]> {
-    //    return this._viewInfoListObservable;
-    //}
+    }
     
     // TODO: this is assuming we have all viewInfos downloaded from server, should
     // probably return an Observable in case that is not true in the future
@@ -187,7 +177,64 @@ export class ViewInfoLoader {
 
     private saveUserViews() {
         // NOTE: The views are saved as DTOs
-        this.settingsServiceFacade.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+        this.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
+    }
+
+    // DEV only
+    resetViews() {
+        this._userDefinedViews.clear();
+        this.saveUserViews();
+        this.setDefaultViewId(ViewInfoKeys.Takeoff);
+        console.log("VIL.resetViews", this._userDefinedViews.length, this.defaultViewId)
+    }
+
+    private setUserSetting(section: string, key: string, value: any) {
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+        this._userAppData.loadFromDto(userAppDataDto);
+        if (!this._userAppData.value) {
+          this._userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+        }
+
+        if (!this._userAppData.value.settings[section])
+           this._userAppData.value.settings[section] = {};
+
+        this._userAppData.value.settings[section][key] = value;
+
+        this.applicationSettingsFacade.saveUserAppSettings(this._userAppData.toDto());
+      })
+    }
+
+    private saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+        this._userAppData.loadFromDto(userAppDataDto);
+        if (!this._userAppData.value) {
+          this._userAppData.value = { estimateTakeoffItemsPickWindow: undefined, settings: {} };
+        }
+
+        this._userAppData.value.estimateTakeoffItemsPickWindow = data;
+        this.applicationSettingsFacade.saveUserAppSettings(this._userAppData.toDto());
+      })
+    }
+
+    private getUserSetting(section: string, key: string): any {
+      let returnValue = null;
+
+      if (!section || !key)
+        return null;
+
+      this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+        this._userAppData.loadFromDto(userAppDataDto);
+        if (!this._userAppData.value || !this._userAppData.value.settings) {
+          returnValue = undefined;
+        }
+        else {
+          if (!this._userAppData.value.settings[section])
+            returnValue = undefined;
+          else
+            returnValue = this._userAppData.value.settings[section][key];
+        }
+      });
+
+      return returnValue;
     }
  }
-
