@@ -241,7 +241,7 @@
     "picklistInUseValidation": "This Material is in use. Enter a unique Material.",
     "systemInUseValidation": "This System is in use. Select a unique System.",
     "systemRequired": "System is required",
-    "picklistRequired": "Picklist is required",
+    "picklistRequired": "Item list is required",
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?",
