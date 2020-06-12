@@ -84,6 +84,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     ])
     .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) => 
     {
+      this.allWbsTypes = allWbsTypes;
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
@@ -99,7 +100,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.applyUserAppData();
 
       this.attributes = [];
-      // Hm, allWbsTypes isn't ready yet
       this.allTopWbsTypes.forEach( wbsType => {
         let choice = new Attribute(wbsType, this.allWbsTypes);
         this.attributes.push(choice);
