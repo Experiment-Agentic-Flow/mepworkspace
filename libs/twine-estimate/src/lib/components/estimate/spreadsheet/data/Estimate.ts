@@ -927,7 +927,13 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     //     return templates;
     // }
     parseCustomPayload(value: string) {
-        this.info = JSON.parse(value) as EstInfo;
+        this.info = new EstInfo;
+        if (value) {
+            let obj = JSON.parse(value);
+            this.info.projectSize = obj.projectSize;
+            this.info.unitId = obj.unitId;
+            this.info.attributeWbsTypeIds = obj.attributeWbsTypeIds;
+        }
         if (!this.info.attributeWbsTypeIds) {
             this.info.attributeWbsTypeIds = [];
         }
