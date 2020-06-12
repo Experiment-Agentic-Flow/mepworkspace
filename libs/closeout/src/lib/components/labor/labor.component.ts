@@ -15,6 +15,7 @@ export class LaborComponent implements OnInit, OnDestroy {
 
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
+  @Input() subSection: string;
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
@@ -38,7 +39,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-  this.closeoutFacade.DirectLaborTotalsShow(false);
+    this.closeoutFacade.DirectLaborTotalsShow(false);
     this.closeoutFacade.onShowLaborLanding.pipe(takeWhile(() => this.alive)).subscribe(landedLabor => {
       this.isLaborLanded = landedLabor;
       if (this.isLaborLanded) {
@@ -54,23 +55,18 @@ export class LaborComponent implements OnInit, OnDestroy {
     });
     this.checkShowIndirectLaborTotals();
 
-    // Grab query parameters (https://alligator.io/angular/query-parameters/)
-    if(this.route.queryParamMap){
-      this.route.queryParamMap.subscribe(paramMap => {
-        if(paramMap["params"] && paramMap["params"]["laborSection"]) {
-          switch (paramMap["params"]["laborSection"]) {
-            case "DirectLabor":
-              this.setVisibility('mep-crewrate');
-              break;
-            case "BreakdownFactoring":
-              this.setVisibility('mep-breakmaster');
-              break;
-            case "IndirectLabor":
-              this.setVisibility('mep-indirectlabor');
-              break;
-          }
-        }
-      });
+    if (this.subSection) {
+      switch (this.subSection) {
+        case "DirectLabor":
+          this.setVisibility('mep-crewrate');
+          break;
+        case "BreakdownFactoring":
+          this.setVisibility('mep-breakmaster');
+          break;
+        case "IndirectLabor":
+          this.setVisibility('mep-indirectlabor');
+          break;
+      }
     }
   }
 
