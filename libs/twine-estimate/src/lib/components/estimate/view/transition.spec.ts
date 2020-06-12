@@ -1,4 +1,4 @@
-import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto, SettingsServiceFacade, SystemwbsesFacade, CostLibrariesFacade, TwinePersistConfigService, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, CostLibraryService, WbsItemsFacade, WbsTypeService, WbsService, CosttypeService, EstimateService, EstimateItemService } from "@hcworkspace/twine-persist";
+import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto, SystemwbsesFacade, CostLibrariesFacade, TwinePersistConfigService, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, CostLibraryService, WbsItemsFacade, WbsTypeService, WbsService, CosttypeService, EstimateService, EstimateItemService } from "@hcworkspace/twine-persist";
 //import { DataType } from '../field/DataType';
 import { EstimateDataSource } from '../spreadsheet/data/EstimateDataSource';
 import { EstimateLoader } from "../spreadsheet/services/EstimateLoader";
@@ -22,19 +22,18 @@ import { of } from "rxjs";
 import { async, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { TranslocoHelper } from '../spreadsheet/data/WbsItem.spec';
+import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
 
 export class SettingsHelper {
     static getFacadeStub() {
-        return { provide: SettingsServiceFacade, useFactory: () => SettingsHelper.facadeStub };
+        return { provide: ApplicationSettingsFacade, useFactory: () => SettingsHelper.facadeStub };
     }
 
     static facadeStub = <any>{
         get userAppData$() {
             return of({value: {estimateTakeoffItemsPickWindow: undefined, settings: {}}});
         },
-        saveUserAppSettings: () => { },
-        getUserSetting: (s:string, k:string) => { return ""; },
-        setUserSetting: (s:string, k:string, v:any) => { },
+        saveUserAppSettings: () => { }
     };
 }
 
@@ -52,10 +51,10 @@ describe('transition', () => {
     }));
 
     beforeEach(() => {
-        estimate = new Estimate("", "");  
+        estimate = new Estimate("", "");
         //settingsServiceFacade = Inject(SettingsServiceFacade);
         let trans:TranslocoService = TestBed.get(TranslocoService);
-        let settings:SettingsServiceFacade = TestBed.get(SettingsServiceFacade);
+        let settings:ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
         let vil = new ViewInfoLoader(trans, settings);
         let el = new EstimateLoader(undefined, undefined, undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
@@ -64,12 +63,12 @@ describe('transition', () => {
     });
 
     it('should be created', () => {
-    
+
         expect(transition).toBeTruthy();
     });
 
     it('should get-set-WbsTypes', () => {
-        EstimateDataSource.buildMockEstimate(estimate);        
+        EstimateDataSource.buildMockEstimate(estimate);
         transition.setWbsTypes([]);
         let got = transition.getWbsTypes(estimate);
         expect(got.length).toBe(0);
@@ -92,9 +91,9 @@ describe('transition', () => {
         expect(got.length).toBe(0);
 
     });
-    
+
     it('should get-set-WbsItems', () => {
-        EstimateDataSource.buildMockEstimate(estimate);           
+        EstimateDataSource.buildMockEstimate(estimate);
         transition.setWbsItems([]);
         let got = transition.getWbsItems(estimate);
         expect(got.length).toBe(0);
@@ -113,7 +112,7 @@ describe('transition', () => {
 
 
     });
-    
+
     // it('should initialize', () => {
     //     transition.initialize();
     //     transition.getWbsItems();
@@ -124,12 +123,12 @@ describe('transition', () => {
         EstimateDataSource.buildMockEstimate(estimate);
         transition.estimate = estimate;
         let costType = new CostTypeDto();
-        transition.setCostTypes([ costType]);       
+        transition.setCostTypes([ costType]);
         transition.setupFieldInfos(estimate);
 
         expect(transition.viewStatePreMep.viewRecFieldInfos).toBeTruthy();
     });
- 
+
      it('should handle estimatePartAdded', () => {
         EstimateDataSource.buildMockEstimate(estimate);
         transition.estimate = estimate;
@@ -142,12 +141,12 @@ describe('transition', () => {
 
         let estimateItem = new EstimateItem(estimate, "");
         transition.setEstimateItems([estimateItem]);
-       
+
         expect(transition.estimateViewManager.estimate == estimate);
         //expect(transition.estimateDataSourceParts.costTypes.length).toBe(1);
         //expect(transition.estimateDataSourceParts.wbsTypes.length).toBe(1);
         //expect(transition.estimateDataSourceParts.wbsItems.length).toBe(1);
     });
- 
-  
+
+
 });

@@ -1,12 +1,13 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
-import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-crewrate',

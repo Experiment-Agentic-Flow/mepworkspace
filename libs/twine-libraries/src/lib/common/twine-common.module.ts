@@ -62,6 +62,9 @@ import { BsComponentModalComponent } from './modals/bs-component-modal.component
 import { CreationWizardComponent } from './creation-wizard/creation-wizard.component';
 import { NonDeletedPipe } from './pipes/pipe';
 import { SearchComponent } from './search/search.component';
+import { FieldListDropdownComponent } from './FieldListDropdownComponent';
+import { FieldListComponent } from './field-list/field-list.component';
+import { SearchPipe } from './pipes/search.pipe';
 
 @NgModule({
   imports: [
@@ -129,7 +132,10 @@ import { SearchComponent } from './search/search.component';
     BsComponentModalComponent,
     CreationWizardComponent,
     NonDeletedPipe,
-    SearchComponent
+    SearchComponent,
+    FieldListDropdownComponent,
+    FieldListComponent,
+    SearchPipe
    ],
   exports: [
     ChipLiteModule,
@@ -187,7 +193,10 @@ import { SearchComponent } from './search/search.component';
     BsComponentModalComponent,
     CreationWizardComponent,
     NonDeletedPipe,
-    SearchComponent
+    SearchComponent,
+    FieldListDropdownComponent,
+    FieldListComponent,
+    SearchPipe
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [

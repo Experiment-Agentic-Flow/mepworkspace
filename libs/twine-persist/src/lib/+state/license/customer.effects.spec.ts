@@ -33,7 +33,7 @@ describe('CustomerEffects', () => {
   let actions$: Observable<any>;
   let subject: CustomerEffects;
   const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', [
-    'getCustomers',
+    'getCustomer',
     'addCustomerClaim',
     'activateLicense'
   ]);
@@ -64,18 +64,18 @@ describe('CustomerEffects', () => {
 
   describe('loadCustomer$', () => {
     it('should work', () => {
-      mockTeklaLicenseService.getCustomers.and.returnValue(of(customer));
+      mockTeklaLicenseService.getCustomer.and.returnValue(of(customer));
 
       actions$ = hot('-a-|', { a: new LoadCustomer() });
       expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoaded(customer) }));
     });
 
     it('should emit an appropriate action error', () => {
-      const response = cold("#", null, { error: 'Error' })
-      mockTeklaLicenseService.getCustomers.and.returnValue(response);
+      const response = cold("#", null, { error: 500 })
+      mockTeklaLicenseService.getCustomer.and.returnValue(response);
 
       actions$ = hot('-a-|', { a: new LoadCustomer() });
-      expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoadError({ error: 'Error' }) }));
+      expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoadError({ error: 500 }) }));
     });
   });
 

@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { ContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/data-models/estimate-models'
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { ContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access'
 import { SubaddgroupComponent } from './subaddgroup.component'
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';

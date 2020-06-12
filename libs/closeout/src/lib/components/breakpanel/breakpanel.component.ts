@@ -1,9 +1,9 @@
 import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators'
 import * as _ from 'lodash';
-import { BreakdownType } from '@hcworkspace/data-models/estimate-models';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 export class LocalizedBreakdownType {
