@@ -287,7 +287,7 @@ describe('EstimateComponent', () => {
     expect(component.estimate.name).toBe('test');
 
     expect(component.estimate.info).toBeDefined();
-    expect(component.estimate.info.unitId).toBe("m2");
+    expect(component.estimate.info.projectUnit).toBe("m2");
   });
 
   it('doProcessAddedEstimateItems', () => {

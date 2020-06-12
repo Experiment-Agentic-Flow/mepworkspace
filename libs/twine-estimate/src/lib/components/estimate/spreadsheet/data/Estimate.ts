@@ -331,8 +331,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public fromDto(mepEstimateDto: MEPEstimateDto) {
         if (mepEstimateDto && mepEstimateDto.customPayload) {
             const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
-            this.info.jobSize = payload.projectSize;
-            this.info.jobUnit = payload.projectUnit;
+            this.info.projectSize = payload.projectSize;
+            this.info.projectUnit = payload.projectUnit;
+            this.info.attributeWbsTypeIds = payload.attributeWbsTypeIds;
         }
     }
 
@@ -340,8 +341,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         if (mepEstimateDto && mepEstimateDto.customPayload) {
             const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);   
 
-            payload.projectSize = this.info.jobSize;
-            payload.projectUnit = this.info.jobUnit;
+            payload.projectSize = this.info.projectSize;
+            payload.projectUnit = this.info.projectUnit;
+            payload.attributeWbsTypeIds = this.info.attributeWbsTypeIds;
             mepEstimateDto.customPayload = payload.toString();
         }
     }
@@ -946,23 +948,10 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     //     return templates;
     // }
-    parseCustomPayload(value: string) {
-        this.info = new EstInfo;
-        if (value) {
-            let obj = JSON.parse(value);
-            this.info.projectSize = obj.projectSize;
-            this.info.unitId = obj.unitId;
-            this.info.attributeWbsTypeIds = obj.attributeWbsTypeIds;
-        }
-        if (!this.info.attributeWbsTypeIds) {
-            this.info.attributeWbsTypeIds = [];
-        }
-    }
 }            
 
 export class EstInfo {
-    // May rename back to jobSize and jobUnit (but need to convert saved one)
     projectSize: number;
-    unitId: string;
+    projectUnit: string;
     attributeWbsTypeIds: string[];
 }

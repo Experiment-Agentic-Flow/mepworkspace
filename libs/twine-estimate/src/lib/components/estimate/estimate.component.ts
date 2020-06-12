@@ -227,7 +227,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.transition.setWbsItems(data[2]);
 
     this.estimate = new Estimate(data[3].id, data[3].name);
-    this.estimate.parseCustomPayload(data[3].customPayload);
     this.transition.estimate = this.estimate;
     this.transition.mepEstimate = data[3];
 

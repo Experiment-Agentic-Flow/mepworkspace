@@ -1842,7 +1842,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
 
         if (this.groupType == ViewRecGroupType.GrandTotal) {
             if (this.estimate && this.estimate.info)
-                unit = this.estimate.info.unitId;
+                unit = this.estimate.info.projectUnit;
         } else if (this.groupType == ViewRecGroupType.HeadTotal || this.groupType == ViewRecGroupType.TailTotal) {
 
             let wbsItem = this.getSortWbsItem();

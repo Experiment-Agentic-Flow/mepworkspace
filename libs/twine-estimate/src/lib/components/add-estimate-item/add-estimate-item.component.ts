@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
 import { Subject, combineLatest, Observable } from 'rxjs';
@@ -99,6 +99,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.applyUserAppData();
 
       this.attributes = [];
+      // Hm, allWbsTypes isn't ready yet
       this.allTopWbsTypes.forEach( wbsType => {
         let choice = new Attribute(wbsType, this.allWbsTypes);
         this.attributes.push(choice);
@@ -106,6 +107,16 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       // Fix for build server error: An error was thrown in afterAll
       this.attributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+
+      // Apply selected
+      if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
+        this.attributeWbsTypeIds.forEach(tid => {
+          let attr = this.attributes.firstOrDefault(at => at.wbsType && at.wbsType.id === tid);
+          if (attr) {
+            attr.included = true;
+          }
+        });
+      }
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
@@ -596,7 +607,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   onAddTakeOffItems() {
     if (this.takeOffList && this.takeOffList.length > 0) {
       // Save WBS type ids of selected choices in attributeWbsTypeIds
-      let selected = this.wbsTypeChoicesForAttributes.filter(a => a.selected);
+      let selected = this.attributes.filter(a => a.included);
       if (selected.length) {
         this.attributeWbsTypeIds = [];
         selected.forEach(s => this.attributeWbsTypeIds.push(s.wbsType.id));
