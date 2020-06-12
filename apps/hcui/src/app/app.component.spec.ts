@@ -16,6 +16,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
 import { ProductSetupService } from './services/product-setup.service';
 import * as specLocalization from 'devextreme/localization';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -38,7 +39,7 @@ class CheatSheetStubComponent { }
 @Component({ template: '' })
 class StubComponent { }
 
-fdescribe('AppComponent', () => {
+describe('AppComponent', () => {
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let routes: Routes;
@@ -78,6 +79,11 @@ fdescribe('AppComponent', () => {
         return of();
       }
     };
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      get region$() {
+        return of();
+      }
+    };
     const productSetupStub: ProductSetupService = <any>{
       setFavicon() { },
       getHeaderIcon() { },
@@ -110,7 +116,8 @@ fdescribe('AppComponent', () => {
         { provide: MepAuthConfigService, useValue: {} },
         { provide: LoggerConfigService, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: ProductSetupService, useFactory: () => productSetupStub }
+        { provide: ProductSetupService, useFactory: () => productSetupStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
       ]
     }).compileComponents();
   }));
