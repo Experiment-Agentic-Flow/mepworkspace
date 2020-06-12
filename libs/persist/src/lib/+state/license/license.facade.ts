@@ -36,6 +36,7 @@ export class LicenseFacade {
   showSwissRegion$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_ShowSwissRegion));
   isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   featureFlagContentSearch$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContentSearch));
+  featureIndustrySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_IndustrySetting));
 
   constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
 

@@ -122,9 +122,6 @@
     "livecountcustomelements": {
       "tags": ["custom-elements"]
     },
-    "settings-service": {
-      "tags": []
-    },
     "work-breakdown-structures": {
       "tags": []
     },

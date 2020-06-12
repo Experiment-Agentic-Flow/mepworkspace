@@ -3,12 +3,11 @@ import { WbsDto } from "@hcworkspace/twine-persist";
 import { ItemDto } from "@hcworkspace/twine-persist";
 import { ElementRef } from "@angular/core";
 import { TextInputLogic } from "@hcworkspace/twine-libraries";
-import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/twine-persist";
+import { EstimateTakeOffItemsPickWindow } from "./user-app-data-model";
 import { EstimateItem  } from "../components/estimate/spreadsheet/data/EstimateItem";
 import { CostItem  } from "../components/estimate/spreadsheet/data/CostItem";
 import { Guid } from "../components/estimate/spreadsheet/util/guid";
 import { DataType } from "../components/estimate/spreadsheet/field/DataType";
-
 
 export class EstimateWbsItem extends WbsDto {
   constructor(init?: Partial<EstimateWbsItem>) {
@@ -275,7 +274,7 @@ export class EstimateItemColumn {
   allowDragging: boolean = true;
   isRequired: boolean = true;
   bindingObject: any;
-  
+
   dataType: DataType;
   format: string;
 
@@ -294,15 +293,15 @@ export class EstimateItemColumn {
   loadFromPreMepColumns(column: {fieldName: string, fieldDisplayName: string, width: number | string, dataType: DataType, align: string, format: string}) {
       let width: number;
       let align: string;
-    
+
       if (typeof column.width == "number")
           width = column.width;
-      else if (typeof column.width == "string") 
+      else if (typeof column.width == "string")
           width = parseInt(column.width);
-    
+
       if (width == undefined || isNaN(width))
           width = 40;
-    
+
       if (column.align == "right")
           align = "right"
       else if (column.align == "center")
@@ -316,7 +315,7 @@ export class EstimateItemColumn {
       this.headerName = column.fieldDisplayName;
       this.binding = column.fieldName;
       this.width = width;
-      this.format = column.format;    
+      this.format = column.format;
       this.cellTextAlign = align;
       this.dataType = column.dataType;
   }
