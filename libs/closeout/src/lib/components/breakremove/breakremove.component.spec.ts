@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakremoveComponent } from './breakremove.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 

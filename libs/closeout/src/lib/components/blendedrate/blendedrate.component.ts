@@ -1,12 +1,13 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-blendedrate',

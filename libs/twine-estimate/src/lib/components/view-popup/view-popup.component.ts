@@ -64,6 +64,9 @@ export class ViewPopupComponent {
     this.cancelText = this.translation.translate('cancel');
     this.okText = this.translation.translate(operation !== MoreKeys.Delete? 'estimates.viewManager.save' : 'ok');
 
+    this.yesReplace = false;
+    this.replacingId = undefined;
+
     // TODO: Use user's role, estimate's project and project permissions to hide types that user can't use
     this.types[0].text = this.translation.translate('estimates.viewManager.userDefinedViews');
 
@@ -74,8 +77,6 @@ export class ViewPopupComponent {
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(view.name);
         if (operation === ViewInfoKeys.SaveAs) {
-          this.yesReplace = false;
-          this.replacingId = undefined;
           // Check ahead
           this.validateNameBlur();
         }
@@ -195,7 +196,7 @@ export class ViewPopupComponent {
       const ln = this.name.value.toLocaleLowerCase();
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
-      const found = this.operation !== ViewInfoKeys.SaveAs? 
+      const found = (this.operation !== ViewInfoKeys.SaveAs && this.operation !== MoreKeys.Duplicate)? 
         uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln && uv.id !== this.view.id):
         uviews.firstOrDefault(uv => uv.name.toLocaleLowerCase() === ln);
 

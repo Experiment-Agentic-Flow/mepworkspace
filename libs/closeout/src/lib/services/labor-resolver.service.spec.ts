@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LaborResolverService } from './labor-resolver.service';
-import { CloseoutFacade, TotalLaborLoaded, LaborLoadError } from '@hcworkspace/persist';
+import { CloseoutFacade, TotalLaborLoaded, LaborLoadError } from '@hcworkspace/hcui/closeout/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';

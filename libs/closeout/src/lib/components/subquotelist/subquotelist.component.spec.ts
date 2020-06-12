@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { SubContractor } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { SubquotelistComponent } from './subquotelist.component';
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';

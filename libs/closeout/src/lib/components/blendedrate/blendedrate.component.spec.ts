@@ -4,8 +4,9 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
-import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';

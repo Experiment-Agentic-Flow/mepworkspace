@@ -1,8 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DirectlaborComponent } from './directlabor.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';

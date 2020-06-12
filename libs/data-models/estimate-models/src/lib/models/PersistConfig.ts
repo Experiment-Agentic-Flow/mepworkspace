@@ -18,13 +18,10 @@ export interface PersistConfig {
   licenseURI: string;
   productSKU: string;
   drawingsURI: string;
-  closeoutURI: string;
   productSKUs: Product[];
   trialproductSKUs: Product[];
   licenseURIv2: string;
   authenticationURIv2: string;
   featureFlagURI: string;
-  companySettingsURI: string;
-  applicationSettingsURI: string;
   contractManagementURI: string;
 }

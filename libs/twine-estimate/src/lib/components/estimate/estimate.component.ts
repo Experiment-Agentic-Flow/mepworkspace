@@ -13,7 +13,7 @@ import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 //import { ViewState } from "./view/ViewState";
-import { ViewRow } from "./spreadsheet/view/ViewRow";
+import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 
 //import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
@@ -27,6 +27,7 @@ import {
 } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
+import { CostItem } from "./spreadsheet/data/CostItem";
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
 import { Estimate } from "./spreadsheet/data/Estimate";
 import { EstimateLoader } from "./spreadsheet/services/EstimateLoader";
@@ -69,6 +70,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   public transition: Transition;
   private clipboard: SpreadsheetClipboard;
+  private _numberOfPaddingRows = 100;
   views: ViewInfo[] = [];
   selectedEstimateView: string;
   //takeoffItems: EstimateItemDto[];
@@ -481,7 +483,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   showInsertColumnModal() {
     this.insertColumn.init(this.viewStatePreMep.insertColumnManager);
-
     this.insertColumnModal.show();
   }
 
@@ -643,13 +644,31 @@ export class EstimateComponent implements OnInit, OnDestroy {
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
     let displayText = "";
 
-    if (column && column.fieldName) {
-      if (column.fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+      if (column && column.fieldName) {
+        const fieldName = column.fieldName;        
+        if (fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
+
         let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
         if (translatedString)
           displayText = translatedString;
-      } else if (this.viewStatePreMep.viewRecManager.totalingFieldNames.indexOf(column.fieldName) >= 0) {
-        displayText = this.viewStatePreMep.getFormattedGridText(row, column);
+      } else {
+          let showData = false;
+          if (EstimateItem.nameof("takeoffQuantity") === fieldName ||
+              EstimateItem.nameof("takeoffUnit") === fieldName) {
+              showData = true;
+          } else if (fieldName.startsWith(EstimateItem.nameof("costItemsByCode"))) {
+            if (fieldName.endsWith(CostItem.nameof("conversion")) ||
+                fieldName.endsWith(CostItem.nameof("conversionAdjusted")) ||
+                fieldName.endsWith(CostItem.nameof("rate")) ||
+                fieldName.endsWith(CostItem.nameof("rateAdjusted")) ||
+                fieldName.endsWith(CostItem.nameof("unitCost")) ||
+                fieldName.endsWith(CostItem.nameof("unitCostAdjusted"))) {
+                showData = true;
+            }
+          }
+
+        if (showData)
+            displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column);
       }
     }
 
@@ -681,13 +700,52 @@ export class EstimateComponent implements OnInit, OnDestroy {
   */
   }
 
-
-
-  public toggleCollapseExpand(row: GroupRow | Row) {
-
-    if (row instanceof GroupRow)
+  public toggleCollapseExpand(row: GroupRow | Row, flex: FlexGrid) {
+    if (row instanceof GroupRow) {
       row.isCollapsed = !row.isCollapsed;
 
+      let groupRows = flex.rows.filter(x => x instanceof ViewGroupRow);
+      if (groupRows.length > 0) {
+
+        if (groupRows.last().dataItem.id == row.dataItem.id) {
+          let paddingRows = flex.rows.filter(x => {
+            let isViewRow = x instanceof ViewRow;
+            if (isViewRow) {
+              let viewRowtoCheckForPadding = x as ViewRow;
+              if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
+                return true;
+              }
+            }
+            return false;
+          });
+
+          let originalCountOfRecords = flex.rows.length - paddingRows.length;
+          let emptyRow = 1;
+          if (originalCountOfRecords < this._numberOfPaddingRows) {
+
+            if (row.isCollapsed) {
+              for (let rowIndex = originalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
+                let row = ViewRow.createPaddingRow();
+                this.flexGrid.rows.push(row);
+              }
+            }
+            else {
+              let noOfRowsToDelete = flex.rows.length - (this._numberOfPaddingRows + emptyRow);
+              if (noOfRowsToDelete < 0) {
+                noOfRowsToDelete = (-noOfRowsToDelete);
+              }
+              for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
+                if (flex.rows.last() instanceof ViewRow) {
+                  if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
+                    this.flexGrid.rows.pop();
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   public filterClicked() {
@@ -993,6 +1051,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   private doChangeView() {
+    //On selecting the active view option, the chips are getting removed so added the below condition
     if (this.viewToChange == "Takeoff" || this.selectedEstimateView != this.viewToChange) {
       this.selectedEstimateView = this.viewToChange;
       if (this.viewToChange) {
@@ -1124,6 +1183,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
         if (data.view.id !== data.clone.id) {
           // No, restore from backup, or changed UV may be saved along.
           data.view = this.restoreView(data.view);
+        } else {
+          // Yes, clear this
+          data.view.changedByUser = false;
         }
 
         if (!this.viewInfoLoader.getById(data.clone.id)) {

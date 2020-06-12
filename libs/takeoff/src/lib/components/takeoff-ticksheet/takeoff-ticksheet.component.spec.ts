@@ -139,96 +139,6 @@ contentDataFacade = <any>{
 
 describe('TakeoffTicksheetComponent', () => {
 
-  let estimatesStub: EstimatesFacade;
-  let drawingsFacadeStub: DrawingsFacade;
-  let logsFacadeStub: LogsFacade;
-  let takeoffServiceStub: TakeoffService;
-  let contentDataServiceStub: ContentDataService;
-
-  const store: Store<any> = <any>{
-    select: () => { }
-  };
-
-  const takeOffPartStub = {
-    fittingEntryId: '',
-    itemName: '',
-    shortDescription: '',
-    materialName: '',
-    installType: '',
-    type: '',
-    sizes: [],
-    product: '',
-    drawingName: '',
-    itemType: '',
-    manufacturerName: '',
-    catalog: null
-  }
-
-  estimatesStub = <any>{
-    selectedEstimates$: of(['123']),
-    selectedEstimateId$: of('1234'),
-    get uniqueLuckinsTakeoffItems$() {
-      return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
-    },
-    loadUniqueLuckinsTakeoffItems() { },
-    addUniqueLuckinsTakeoffItem() { },
-    selectedEstimateLabor$: of('Trimble Labor')
-  };
-
-  drawingsFacadeStub = <any>{
-    activeDrawingScale$: of(),
-    selectedDrawing$: of(),
-    allDrawings$: of(),
-    isDigitalDrawing$: of()
-  };
-
-  const takeoffFacadeStub: TakeoffFacade = <any>{
-    get loaded$() {
-      return of(false);
-    },
-    get allTakeoff$() {
-      return of(<any>[]);
-    },
-    get auditTrail$() {
-      return of(<any>[]);
-    },
-    loadTickSheetBusy$: of([]),
-    takeoffSaving$: of([]),
-    takeoffDeleting$: of([]),
-    collapseTicksheetPanel(x: boolean) { },
-    isTicksheetCollapsed$: of(false),
-    startRun() { },
-    updateRun(options, metrics) { },
-    cancelNewRun() { },
-    runCancelled() { },
-    endNewRun() { },
-    deleteTakeoff() { }
-  };
-
-  logsFacadeStub = <any>{
-    saveLog() { }
-  };
-
-  takeoffServiceStub = <any>{
-    getAllTakeoffRecordsByDrawingId: () => of([]),
-    getAllTakeoffByDrawingId: () => of([])
-  };
-
-  contentDataServiceStub = <any>{
-    searchItemProvided: () => { },
-    setSearchItemStatus: () => { },
-    setItemEntryId: () => { },
-    showGridSpinner: () => { },
-    fittingId$: of('123'),
-    tsiItemCode$: of(),
-    get searchItemStatus$() {
-      return of(false);
-    },
-    setIsSearchingStatus() { },
-    setNoDataGridText: () => { },
-    setJobItemStatus: () => { }
-  };
-
   const mockAuditTrail: AuditTrailRecord[] = [
     {
       id: 'mockId',
@@ -263,69 +173,164 @@ describe('TakeoffTicksheetComponent', () => {
     }
   ];
 
-  const mockSystems: FlatSystemsView[] = [
-    {
-      systemName: 'systemName',
-      color: 'color',
-      systemId: 'systemId',
-      picklistId: 'picklistId',
-      picklistName: 'picklistName',
-      icon: 'icon',
-      jobItem: false,
-      id: 'mocksysId'
-    },
-    {
-      systemName: 'systemName2',
-      color: 'color2',
-      systemId: 'systemId2',
-      picklistId: 'picklistId2',
-      picklistName: 'picklistName2',
-      icon: 'icon2',
-      jobItem: true,
-      id: 'mocksysId2'
-    }
-  ];
-
-  const picklistFacadeStub = <any>{
-    customItem$: of(),
-    allPicklistParts$: of([]),
-    allPicklists$: of([]),
-    takeoffPicklistId$: of({}),
-    autoAssignedSize$: of('autoSize1'),
-    isGettingPricing$: of({}),
-    unloadPricing() { },
-    loadPickListParts() { },
-    selectTakeoffPicklist() { },
-    resetSelectedPicklist() { },
-    loadedFlatSystems$: of([]),
-    allFlatSystems$: of(mockSystems),
-    takeoffItemPricing$: of([]),
-    addCustomSize() { },
-    selectItemSize(val, idx) { },
-    createNewBDItem(id) { },
-    selectTakeoffItem(id) { },
-    createNewJobItem(item) { },
-    startGettingPricing() { },
-    selectedItemSizeLoaded() { },
-    resetSelectedSize() { },
-    loadedPicklistParts$: of([]),
-    selectedTakeoffItem$: of()
-  };
-
-  const ticksheetStateServiceStub: StateService = <any>{
-    isUkLicense$: of(false),
-    featureFlagData$: of(new FeatureToggleData()),
-    isEUContent$: of(false),
-    isCHLicense$: of(false)
-  };
-
-  const contentSearchServiceStub: ContentSearchService = <any>{
-    addContent() { }
+  const takeOffPartStub = {
+    fittingEntryId: '',
+    itemName: '',
+    shortDescription: '',
+    materialName: '',
+    installType: '',
+    type: '',
+    sizes: [],
+    product: '',
+    drawingName: '',
+    itemType: '',
+    manufacturerName: '',
+    catalog: null
   }
 
-  const mockProviderConfigStub = {};
-
   beforeEach(async(() => {
+
+    let estimatesStub: EstimatesFacade;
+    let drawingsFacadeStub: DrawingsFacade;
+    let logsFacadeStub: LogsFacade;
+    let takeoffServiceStub: TakeoffService;
+    let contentDataServiceStub: ContentDataService;
+
+    const store: Store<any> = <any>{
+      select: () => { }
+    };
+
+
+    estimatesStub = <any>{
+      selectedEstimates$: of(['123']),
+      selectedEstimateId$: of('1234'),
+      get uniqueLuckinsTakeoffItems$() {
+        return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
+      },
+      loadUniqueLuckinsTakeoffItems() { },
+      addUniqueLuckinsTakeoffItem() { },
+      selectedEstimateLabor$: of('Trimble Labor')
+    };
+
+    drawingsFacadeStub = <any>{
+      activeDrawingScale$: of(),
+      selectedDrawing$: of(),
+      allDrawings$: of(),
+      isDigitalDrawing$: of()
+    };
+
+    const takeoffFacadeStub: TakeoffFacade = <any>{
+      get loaded$() {
+        return of(false);
+      },
+      get allTakeoff$() {
+        return of(<any>[]);
+      },
+      get auditTrail$() {
+        return of(<any>[]);
+      },
+      loadTickSheetBusy$: of([]),
+      takeoffSaving$: of([]),
+      takeoffDeleting$: of([]),
+      collapseTicksheetPanel(x: boolean) { },
+      isTicksheetCollapsed$: of(false),
+      startRun() { },
+      updateRun(options, metrics) { },
+      cancelNewRun() { },
+      runCancelled() { },
+      endNewRun() { },
+      deleteTakeoff() { }
+    };
+
+    logsFacadeStub = <any>{
+      saveLog() { }
+    };
+
+    takeoffServiceStub = <any>{
+      getAllTakeoffRecordsByDrawingId: () => of([]),
+      getAllTakeoffByDrawingId: () => of([])
+    };
+
+    contentDataServiceStub = <any>{
+      searchItemProvided: () => { },
+      setSearchItemStatus: () => { },
+      setItemEntryId: () => { },
+      showGridSpinner: () => { },
+      fittingId$: of('123'),
+      tsiItemCode$: of(),
+      get searchItemStatus$() {
+        return of(false);
+      },
+      setIsSearchingStatus() { },
+      setNoDataGridText: () => { },
+      setJobItemStatus: () => { }
+    };
+
+
+
+    const mockSystems: FlatSystemsView[] = [
+      {
+        systemName: 'systemName',
+        color: 'color',
+        systemId: 'systemId',
+        picklistId: 'picklistId',
+        picklistName: 'picklistName',
+        icon: 'icon',
+        jobItem: false,
+        id: 'mocksysId'
+      },
+      {
+        systemName: 'systemName2',
+        color: 'color2',
+        systemId: 'systemId2',
+        picklistId: 'picklistId2',
+        picklistName: 'picklistName2',
+        icon: 'icon2',
+        jobItem: true,
+        id: 'mocksysId2'
+      }
+    ];
+
+    const picklistFacadeStub = <any>{
+      customItem$: of(),
+      allPicklistParts$: of([]),
+      allPicklists$: of([]),
+      takeoffPicklistId$: of({}),
+      autoAssignedSize$: of('autoSize1'),
+      isGettingPricing$: of({}),
+      unloadPricing() { },
+      loadPickListParts() { },
+      selectTakeoffPicklist() { },
+      resetSelectedPicklist() { },
+      loadedFlatSystems$: of([]),
+      allFlatSystems$: of(mockSystems),
+      takeoffItemPricing$: of([]),
+      addCustomSize() { },
+      selectItemSize(val, idx) { },
+      createNewBDItem(id) { },
+      selectTakeoffItem(id) { },
+      createNewJobItem(item) { },
+      startGettingPricing() { },
+      selectedItemSizeLoaded() { },
+      resetSelectedSize() { },
+      loadedPicklistParts$: of([]),
+      selectedTakeoffItem$: of()
+    };
+
+    const ticksheetStateServiceStub: StateService = <any>{
+      isUkLicense$: of(false),
+      featureFlagData$: of(new FeatureToggleData()),
+      isEUContent$: of(false)
+    };
+
+    const contentSearchServiceStub: ContentSearchService = <any>{
+      addContent() { }
+    }
+
+    const mockProviderConfigStub = {};
+
+
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,

@@ -10,25 +10,27 @@ describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
 
-  const customer: Customer = <any> {}
-  const appApi: MepLicenseApi = <any> {
-    get allCustomer$() { return of([customer])},
-    selectCustomer(id: string ){},
-    get customerCount$() {return of(0) ;},
+  const customer: Customer = <any>{};
+  const mepLicenseApi: MepLicenseApi = <any>{
+    get allCustomer$() {
+      return of([customer]);
+    },
+    selectCustomer(id: string) {},
+    get customerCount$() {
+      return of(0);
+    },
     requestTrial() {}
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ MepCustomerComponent ],
+      declarations: [MepCustomerComponent],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       providers: [
-        { provide: MepLicenseApi, useFactory: () => appApi },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
+        { provide: MepLicenseApi, useFactory: () => mepLicenseApi },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
-
-    })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -42,9 +44,9 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should emit on save', () => {
-    spyOn(appApi, 'selectCustomer');
-    component.onValueChanged({'value':'abc'});
+    spyOn(mepLicenseApi, 'selectCustomer');
+    component.onValueChanged({ value: 'abc' });
     fixture.detectChanges();
-    expect(appApi.selectCustomer).toHaveBeenCalled();
-  })
+    expect(mepLicenseApi.selectCustomer).toHaveBeenCalled();
+  });
 });
