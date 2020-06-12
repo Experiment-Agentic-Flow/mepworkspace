@@ -1,0 +1,15 @@
+<div class="attribute col">
+    <div class="row" (click)="expanded = !expanded">
+        <div class="col-auto attribute-chevron"><i [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i></div>
+        <div class="attribute-type col-auto">{{attribute.wbsType.name}}</div>
+        <div class="attribute-value col-auto" *ngIf="attribute.drillWbs">{{attribute.drillWbs.code + " " + attribute.drillWbs.name}}</div>
+    </div>
+    <ng-container *ngIf="expanded">
+        <div class="attribute-breadcrumb row">{{attribute.breadcrumb}}</div>
+        <div class="attribute-drill-wbs-items row">
+        <div class="attribute-drill-wbs-item col" *ngFor="let item of attribute.drillWbsItems; let i = index">
+            <div class="row" (click)="onClickWbs(i)">{{item.code + " " + item.name}}</div>
+        </div>
+        </div>
+    </ng-container>
+</div>
