@@ -26,17 +26,17 @@ export class CreateMEPEstimateDto {
     constructor(
         public estimatorName: string,
         public name: string, 
-        // TODO: Use number when TIL is ready to parse float
         size: number,
-        // TODO: Rename to unit since it's DTO's unit, not id
-        unitId: string) {
+        // It's DTO's unit
+        unit: string) {
         
-        const payload = new MEPEstimateCustomPayload(size, unitId);
+        const payload = new MEPEstimateCustomPayload(size, unit);
         this.customPayload = payload.toString();
-        }
+    }
 }
 
 export class MEPEstimateCustomPayload {
+    attributeWbsTypeIds: string[];
     
     constructor(public projectSize: number = 0, public projectUnit: string = "") {
         
@@ -59,10 +59,14 @@ export class MEPEstimateCustomPayload {
             payload.projectUnit = json.unitId
         }
 
+        if (json.attributeWbsTypeIds) {
+            payload.attributeWbsTypeIds = json.attributeWbsTypeIds;
+        }
+
         return payload;
     }
 
     toString(): string {
-        return JSON.stringify({projectSize: this.projectSize, projectUnit: this.projectUnit})
+        return JSON.stringify({projectSize: this.projectSize, projectUnit: this.projectUnit, attributeWbsTypeIds: this.attributeWbsTypeIds})
     }
 }
