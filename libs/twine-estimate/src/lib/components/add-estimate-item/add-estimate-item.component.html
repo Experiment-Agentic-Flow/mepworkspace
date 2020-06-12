@@ -124,10 +124,10 @@
               </div>
             </div>
             <div class="col float-right attributes-choices position-relative" [style.height]="'calc(100% - 80px)'" *ngIf="showAttributeChoices">
-              <div class="row" *ngFor="let choice of wbsTypeChoicesForAttributes; let i = index;">
+              <div class="row" *ngFor="let attribute of attributes; let i = index;">
                 <div class="row attribute-row" (click)="handleClickAttribute(i)">
-                  <div [ngClass]="['col', 'attribute-name', 'float-left', choice.selected ? 'attribute-gray' : 'attribute-black']">{{choice.wbsType.name}}</div>
-                  <div class="col-auto float-right" *ngIf="choice.selected">
+                  <div [ngClass]="['col', 'attribute-name', 'float-left', attribute.included ? 'attribute-gray' : 'attribute-black']">{{attribute.wbsType.name}}</div>
+                  <div class="col-auto float-right" *ngIf="attribute.included">
                     <i class="ticons ticons-check attribute-check attribute-gray"></i>
                   </div>
                 </div>
@@ -135,9 +135,8 @@
             </div>
             <div class="col attributes-wbs-item-trees" [style.height]="'calc(100% - 80px)'" [style.font-size]="'14px'" *ngIf="!showAttributeChoices">
               <div class="col">
-                <!-- TODO: Attributes (this is just temp display) -->
-                <ng-container *ngFor="let choice of wbsTypeChoicesForAttributes" style="padding: 8px">
-                  <div class="attribute-row" *ngIf="choice.selected">{{choice.wbsType.name + " - " + choice.bottomWbsType.name}}</div>
+                <ng-container *ngFor="let attribute of attributes" style="padding: 8px">
+                  <wbs-attribute *ngIf="attribute.included" [attribute]="attribute"></wbs-attribute>
                 </ng-container>
               </div>
             </div>

@@ -53,10 +53,11 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
-import * as $ from 'jquery';
+//import * as $ from 'jquery';
 import { EditingViewSortInfo } from "./group-sort/group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
+import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -106,7 +107,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public viewStatePreMep: ViewState,
     public viewInfoLoader: ViewInfoLoader,
     public estimateLoader: EstimateLoader,
-    private _commandRouter: CommandRouter, private translation: TranslocoService,
+    private _commandRouter: CommandRouter,
+    private translation: TranslocoService,
     private _commandInfo: CommandInfo,
     public readonly snackbarService: SnackbarService,
     private readonly estimatesService: EstimateService,
@@ -227,6 +229,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimate = new Estimate(data[3].id, data[3].name);
     this.estimate.parseCustomPayload(data[3].customPayload);
     this.transition.estimate = this.estimate;
+    this.transition.mepEstimate = data[3];
+
     this.viewStatePreMep.mepEstimateUpdater.mepEstimate = data[3];
     
     this.estimateItemsLoaded(data[4]);
@@ -650,45 +654,27 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    let displayText = "";
+      let displayText = "";
+      if (column && column.fieldName === this.viewStatePreMep.descriptionOrNameFieldName) {
 
-      if (column && column.fieldName) {
-        const fieldName = column.fieldName;        
-        if (fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
-
-        let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
-        if (translatedString)
-          displayText = translatedString;
+          const translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+          if (translatedString)
+              displayText = translatedString;
       } else {
-          let showData = false;
-          if (EstimateItem.nameof("takeoffQuantity") === fieldName ||
-              EstimateItem.nameof("takeoffUnit") === fieldName) {
-              showData = true;
-          } else if (fieldName.startsWith(EstimateItem.nameof("costItemsByCode"))) {
-            if (fieldName.endsWith(CostItem.nameof("conversion")) ||
-                fieldName.endsWith(CostItem.nameof("conversionAdjusted")) ||
-                fieldName.endsWith(CostItem.nameof("rate")) ||
-                fieldName.endsWith(CostItem.nameof("rateAdjusted")) ||
-                fieldName.endsWith(CostItem.nameof("unitCost")) ||
-                fieldName.endsWith(CostItem.nameof("unitCostAdjusted"))) {
-                showData = true;
-            }
-          }
-
-        if (showData)
-            displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column);
+          displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
       }
-    }
 
     return displayText;
-    /*
-    if (column) {
-      if (column.fieldName == "id")
-        return "";
+  }
+
+  private includeFieldOnTotalsBar(fieldName: string): boolean {
+    let include = false;
+    if (this.viewStatePreMep.viewRecManager) {
+        const estimateViewManager = this.viewStatePreMep.viewRecManager as EstimateViewManager;
+        include = estimateViewManager.totalsBarAdditionalFieldNames.indexOf(fieldName) >= 0;
     }
 
-    return this.getFormattedGridText(row, column);
-    */
+    return include;
   }
 
 

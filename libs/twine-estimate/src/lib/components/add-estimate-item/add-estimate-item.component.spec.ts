@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AddEstimateItemComponent, WbsTypeChoice } from './add-estimate-item.component';
+import { AddEstimateItemComponent } from './add-estimate-item.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -14,12 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import {
-  CostLibrariesFacade,
-  SystemwbsesFacade,
-  CostLibraryService,
-  TwinePersistConfigService
-} from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, WbsTypeService } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { ElementRef } from '@angular/core';
@@ -29,6 +24,8 @@ import { WbsDto } from '@hcworkspace/twine-persist';
 import { ItemDto } from '@hcworkspace/twine-persist';
 import { LibraryDataDto } from '@hcworkspace/twine-persist';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Attribute } from './attributes/models/attribute';
+import { AttributeComponent } from './attributes/attribute/attribute.component';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -77,7 +74,12 @@ describe('AddEstimateItemComponent', () => {
       get userAppData$() {
         return of({});
       },
-      saveUserAppSettings: () => {}
+      saveUserAppSettings: () => { }
+    }
+
+    const wbsTypeServiceStub =<any>{
+      get() { return of([]); },
+      getWbsTypes() { return of([]); }
     };
 
     TestBed.configureTestingModule({
@@ -95,6 +97,7 @@ describe('AddEstimateItemComponent', () => {
         AddEstimateItemComponent,
         EstimateClItemRowComponent,
         TakeoffItemsComponent,
+        AttributeComponent,
         EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent
       ],
@@ -108,7 +111,8 @@ describe('AddEstimateItemComponent', () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
       ]
     }).compileComponents();
   }));
@@ -342,9 +346,11 @@ describe('AddEstimateItemComponent', () => {
     let wbses = [];
     let wbs = new WbsTypeDto();
     wbs.id = '1';
+    wbs.isOnline = true;
     wbses.push(wbs);
     let wbs1 = new WbsTypeDto();
     wbs1.id = '2';
+    wbs.isOnline = true;
     wbses.push(wbs1);
     spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
     spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
@@ -620,7 +626,9 @@ describe('AddEstimateItemComponent', () => {
     //parent wbs type
     let wbsType = new WbsTypeDto();
     wbsType.id = '1';
+    component.allWbsTypes = [];
     component.allWbsTypes.push(wbsType);
+    component.allTopWbsTypes = [];
     component.allTopWbsTypes.push(wbsType);
 
     //child wbs type
@@ -629,12 +637,17 @@ describe('AddEstimateItemComponent', () => {
     wbsType2.parentWorkBreakDownTypeId = '1';
     component.allWbsTypes.push(wbsType2);
 
-    //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
-    component.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, wbsType2, false));
+    //all wbs types
+    let wbsTypes: WbsTypeDto[] = [];
+    wbsTypes.push(wbsType);
+    wbsTypes.push(wbsType2);
 
+    //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
+    component.attributes.push(new Attribute(wbsType, wbsTypes));
+    
     //click on the first choice
     component.handleClickAttribute(0);
 
-    expect(component.wbsTypeChoicesForAttributes[0].selected).toBeTruthy();
+    expect(component.attributes[0].included).toBeTruthy();
   });
 });
