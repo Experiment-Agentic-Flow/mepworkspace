@@ -12,7 +12,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
-import { StateService, TakeoffFacade, InstructionsService } from '@hcworkspace/takeoff';
+import { StateService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION, TakeoffDataModel, CANVAS_OBJECT_TYPE, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';

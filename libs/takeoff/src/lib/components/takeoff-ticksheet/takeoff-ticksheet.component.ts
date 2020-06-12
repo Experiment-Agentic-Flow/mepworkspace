@@ -344,6 +344,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe(() => {
         this.contentSearchService.addContentProvider(this.mockProviderConfig);
     });
+
+    this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
+      if (isCHLicense) {
+        this.isCHLicense = isCHLicense;
+      }
+    });
   }
 
   bindHotkeys() {
@@ -1397,7 +1403,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
       if(isCHLicense) {
         this.tickSheetDataGrid.instance.columnOption("sizeId", "visible", false);
-        this.isCHLicense = isCHLicense;
       }
     });
   }
