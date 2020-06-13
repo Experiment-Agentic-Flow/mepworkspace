@@ -26,8 +26,9 @@ import { TypeId } from './TypeId';
 //import { Guid } from 'guid-typescript';
 import { Guid } from '../util/guid';
 import { Undefined } from '../util/undefined';
-import { CostTypeFlags } from "@hcworkspace/twine-libraries";
+//import { CostTypeFlags } from "@hcworkspace/twine-libraries";
 import { TranslocoService } from "@ngneat/transloco";
+import { MEPEstimateDto, MEPEstimateCustomPayload } from "@hcworkspace/twine-persist";
 
 export class EstimateBase extends TwineRec {
     id: string;
@@ -68,7 +69,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     private _thisEstimateIsACostLibrary: boolean;
     private _estimateItemNextOrder: number;
     // temp
-    public info: EstInfo;
+    public info: EstInfo = new EstInfo();
 
     // temp
     public currentEstimateItem: EstimateItem | undefined;
@@ -113,11 +114,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         // TODO: localize
         this.prodUnits.push({ id: "1", name: "qty/time" });
         this.prodUnits.push({ id: "2", name: "time/qty" });
-
-        // TODO: remove this mock data
-        this.info = new EstInfo();
-        this.info.jobSize = 10000;
-        this.info.jobUnit = "sqft";
 
         this.tempHideWbsItemEditRows = true;
         // this.estimateFieldInfoTemplates = new Map<string, TemplateFieldInfo[]>();
@@ -202,6 +198,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return id;
     }
 
+    // tslint:disable-next-line:member-ordering
     public static isPseudoId(id: string): boolean {
         return id && id.startsWith("@");
     }
@@ -263,7 +260,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
-            if ((ct.costTypeFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0)
+            if (!ct.quantityIsNotTotalizable)
                 fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
         });
 
@@ -330,7 +327,25 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     //     return new CostTypeAndFieldName(costType, parts[2]);
     // }
 
+    
+    public fromDto(mepEstimateDto: MEPEstimateDto) {
+        if (mepEstimateDto && mepEstimateDto.customPayload) {
+            const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
+            this.info.jobSize = payload.projectSize;
+            this.info.jobUnit = payload.projectUnit;
+        }
+    }
 
+    public toDto(mepEstimateDto: MEPEstimateDto) {
+        if (mepEstimateDto && mepEstimateDto.customPayload) {
+            const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);   
+
+            payload.projectSize = this.info.jobSize;
+            payload.projectUnit = this.info.jobUnit;
+            mepEstimateDto.customPayload = payload.toString();
+        }
+    }
+    
     // Do any final sorting out of stuff after the estimate has completed loading
     estimateIsLoaded(): void {
         this.ensureDefaultCostType();
@@ -478,7 +493,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
         // pick the first one that is not rate-based (so avoid labor, equip, material) 
         this.costTypes.forEach(costType => {
-            if (!(costType.costTypeFlags & CostTypeFlags.HasRate))
+            if (! costType.hasRate)
                 costTypeMakeDefault = costType;
         });
 

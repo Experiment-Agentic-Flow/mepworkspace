@@ -24,7 +24,6 @@ import { FieldInfo } from "../spreadsheet/field/FieldInfo";
 import { FieldPath } from "../spreadsheet/field/FieldPath";
 import { TestPlace } from "../spreadsheet/data/testplace";
 import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
-import { CostTypeFlags } from "@hcworkspace/twine-libraries";
 import { ViewRow } from "../spreadsheet/view/ViewRow";
 import { TranslocoService } from "@ngneat/transloco";
 import { StopWatch } from '../spreadsheet/view/StopWatch';
@@ -50,7 +49,7 @@ export class Transition {
     private _estimate: Estimate;
     private allFields: FieldInfo[] = [];
     public estimateViewManager: EstimateViewManager;
-
+    private _mepEstimateDto: MEPEstimateDto;
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
     private wbsItemDtos: WbsItemDto[];
@@ -193,6 +192,8 @@ export class Transition {
         //DW: Double check
         //this.estimatePartAdded();
         //this.estimateDataSourceParts.estimateItems = undefined;
+
+        this.loadEstimateFromMepEstimateDto();
     }
 
     get estimate(): Estimate {
@@ -200,8 +201,25 @@ export class Transition {
     }
 
     set mepEstimate(dto: MEPEstimateDto) {
+        /*
         // someday we will have a patch on the estimateService, and we won't need the dto
         this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
+        
+        */
+        
+        this._mepEstimateDto = dto;
+        this.loadEstimateFromMepEstimateDto();
+    }
+
+    get mepEstimate(): MEPEstimateDto {
+        return this._mepEstimateDto;
+    }
+    
+
+    private loadEstimateFromMepEstimateDto() {
+        if (this._mepEstimateDto && this._estimate) {
+            this._estimate.fromDto(this._mepEstimateDto);
+        }
     }
     
 
@@ -216,14 +234,39 @@ export class Transition {
             let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
-            if ((ct.costTypeFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0)
+            if ( ! ct.quantityIsNotTotalizable)
                 fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
         });
 
         return fieldNames;
     }
 
+    private totalsBarAdditionalFieldNames(estimate: Estimate): string[] {
+        const costTypes = estimate.costTypes.getAll()
+        const fieldNames: string[] = [];
 
+        fieldNames.push(FieldPath.nameof<EstimateItem>("takeoffQuantity"));
+        fieldNames.push(FieldPath.nameof<EstimateItem>("takeoffUnit"));
+        fieldNames.push(FieldPath.nameof<EstimateItem>("totalUnitCost"));
+        //fieldNames.push(FieldPath.nameof<EstimateItem>("totalUnitCostAdjusted"));
+        
+        costTypes.forEach(ct => {
+            const fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversion")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionAdjusted")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("unitCost")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("unitCostAdjusted")));
+            
+            if (ct.hasRate) {
+                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("rate")));
+                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("rateAdjusted")));
+            }
+        });
+
+        return fieldNames;
+    }
+
+    
     public estimatePartAdded() {
         try {
             // is everybody here yet?
@@ -259,6 +302,7 @@ export class Transition {
                     // now that we have an estimate, we can finalize the viewManager
                     this.estimateViewManager.viewRecParent = estimate;
                     this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(estimate);
+                    this.estimateViewManager.totalsBarAdditionalFieldNames = this.totalsBarAdditionalFieldNames(estimate);
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
                     this.viewStatePreMep.gridDataHasChanged();
