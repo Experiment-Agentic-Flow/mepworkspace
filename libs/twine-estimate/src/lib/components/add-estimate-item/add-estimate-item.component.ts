@@ -88,6 +88,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
 
+      this.allWbsTypes = allWbsTypes;
+
       this.userAppData.loadFromDto(userAppDataDto);
       if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
         this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(
