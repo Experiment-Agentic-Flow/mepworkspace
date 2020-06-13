@@ -27,7 +27,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
-  @Input() attributeWbsTypeIds: string[] = [];
+  @Input() set attributeWbsTypeIds(value: string[]) { 
+    this._attributeWbsTypeIds = value;
+    this.updateSelectedAttributes(); 
+  }
+  get attributeWbsTypeIds() { return this._attributeWbsTypeIds; }
+  private _attributeWbsTypeIds: string[] = [];
+
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
 
@@ -84,11 +90,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     ])
     .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) => 
     {
-      this.allWbsTypes = allWbsTypes;
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
+      this.allWbsTypes = allWbsTypes;
 
       this.userAppData.loadFromDto(userAppDataDto);
       if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
@@ -109,14 +115,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.attributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
 
       // Apply selected
-      if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
-        this.attributeWbsTypeIds.forEach(tid => {
-          let attr = this.attributes.firstOrDefault(at => at.wbsType && at.wbsType.id === tid);
-          if (attr) {
-            attr.included = true;
-          }
-        });
-      }
+      this.updateSelectedAttributes();
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
@@ -417,6 +416,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //   }
   //   return 0;
   // }
+
+  updateSelectedAttributes() {
+    if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
+      this.attributeWbsTypeIds.forEach(tid => {
+        let attr = this.attributes.firstOrDefault(at => at.wbsType && at.wbsType.id === tid);
+        if (attr) {
+          attr.included = true;
+        }
+      });
+    }
+  }
 
   updateSelectedAttributesCount() {
     let c = 0;

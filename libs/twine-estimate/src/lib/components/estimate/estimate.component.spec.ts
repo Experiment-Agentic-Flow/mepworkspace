@@ -816,20 +816,6 @@ describe('EstimateComponent', () => {
   //   expect(component.estimateColumns[colIndex].allowSorting).toBe(false);
   // });
 
-  // it('should able to change the view', () => {
-  //   let column = new EstimateItemColumn();
-  //   component.estimateColumns = [new EstimateItemColumn(), column, new EstimateItemColumn()];
-  //   component.changeView(2);
-  //   expect(component.selectedEstimateView).not.toEqual(Views.TakeOffView);
-  //   fixture.detectChanges();
-
-  //   component.data = [new EstimateItem, new EstimateItem];
-  //   let estColumn = new EstimateItemColumn();
-  //   component.estimateColumns = [new EstimateItemColumn(), estColumn, new EstimateItemColumn()];
-  //   component.changeView(1);
-  //   expect(component.selectedEstimateView).toEqual(Views.TakeOffView);
-  // });
-
   // Column UTs
   it('showInsertColumnModal', () => {
     const spy1 = spyOn(component.insertColumnModal, 'show');
