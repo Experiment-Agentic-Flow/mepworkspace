@@ -7,6 +7,7 @@ import { Estimate } from '../data/Estimate';
 //import { AddItemToEstimate } from './AddItemToEstimate';
 //import { DeleteFromEstimate } from './DeleteFromEstimate';
 //import { UpdateToEstimate } from './UpdateToEstimate';
+import { EstimateDataAccess } from './EstimateDataAccess';
 
 export class EstimateItemServiceStub {
     static getStub() {
@@ -40,29 +41,29 @@ describe('Crudtem4Estimate', () => {
         const svc = TestBed.get(EstimateItemService);
         const spy = svc.spyAdd();
 
-//KEEP        const subject = new AddItemToEstimate(undefined, TestBed.get(EstimateItemService));
-//KEEP        subject.addNewItem(EstimateItem.typeId, entity.estimate, entity, "Paste");
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
+        subject.addItem(EstimateItem.typeId, entity.estimate, entity, "Paste");
 
-//KEEP        expect(spy).toHaveBeenCalled();
+        expect(spy).toHaveBeenCalled();
     });
 
     it('deleteItem', () => {
         const svc = EstimateItemServiceStub.theStub;
         const spy = svc.spyDelete();
 
-//KEEP        let subject = new DeleteFromEstimate(TestBed.get(EstimateItemService));
-//KEEP        subject.deleteItem(EstimateItem.typeId, entity, "DeleteKey");
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
+        subject.deleteItem(EstimateItem.typeId, entity, "DeleteKey");
 
-//KEEP        expect(spy).toHaveBeenCalled();
+        expect(spy).toHaveBeenCalled();
     });
 
     it('updateItem', () => {
         const svc = TestBed.get(EstimateItemService);
         const spy = svc.spyAdd();
 
- //KEEP       const subject = new UpdateToEstimate(undefined, TestBed.get(EstimateItemService));
- //KEEP       subject.updateItem(EstimateItem.typeId, entity, "fieldName", {}, "Paste");
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
+        subject.updateItem(EstimateItem.typeId, entity, "fieldName", {}, "Paste");
 
- //KEEP       expect(spy).toHaveBeenCalled();
+        expect(spy).toHaveBeenCalled();
     });
 });
