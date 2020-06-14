@@ -1,6 +1,4 @@
-$highlighted_background_read_only: #FAF5DF;
-$highlighted_border_read_only: #E3DDCD;
-$text_color: #363545;
+@import '../../../../../../apps/hcui/src/styles/colors.scss';
 
 .content-search-dialog-container {
   display: flex;
@@ -25,24 +23,25 @@ $text_color: #363545;
   }
 }
 
-// Overriding application wide styles for dx grid. 
-// This grid is read only however we cannot target readonly vs editable from the application level so we must do it here instead.
-
-// Un-Selected rows
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row:not(.dx-selection) td { // Cell
+// Overriding application wide styles for dx grid as they don't appear to work well on read only grid.
+// Row 
+::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td { // Cell
   background-color: white;
 }
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row:not(.dx-selection)  td .grid-cell { // Cell content
+::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td .grid-cell { // Content
   background-color: white;
 }
+::ng-deep #contentSearchResultsGrid tr.dx-row.dx-data-row.dx-state-hover td {  // Hover
+  background: $col_yellow_pale_darkened !important;  
+}
 
-// Selected Row
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td { // Cell 
-  background-color: $highlighted_background_read_only !important;
+// Row Selected
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td { // Cell 
+  background-color: $col_yellow_pale_darkened !important;
 }
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td .grid-cell { // Cell content
-  background-color: $highlighted_background_read_only !important;
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td .grid-cell { // Content
+  background-color: $col_yellow_pale_darkened !important;
 }
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection.dx-state-hover td .grid-cell { // Cell hover color
-  background-color: $highlighted_background_read_only !important;
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection.dx-state-hover td .grid-cell { // Hover
+  background-color: $col_yellow_pale_darkened !important;
 }
