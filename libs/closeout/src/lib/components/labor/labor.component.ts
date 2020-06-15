@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
-import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -35,7 +34,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   showDirectLaborTotal: boolean;
   alive = true;
 
-  constructor(private closeoutFacade: CloseoutFacade,  private route: ActivatedRoute) {
+  constructor(private closeoutFacade: CloseoutFacade) {
   }
 
   ngOnInit() {

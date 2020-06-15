@@ -1,8 +1,8 @@
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { getCurrencySymbol, Location } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { getCurrencySymbol } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
@@ -90,8 +90,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     });
 
     // Only intention of this subject in closeoutfacade is to provide a way to "route"
-    // from a grandhild component (eg, final pricing)into a tab or subsection of a tab
-    // this.subSection used as @Input on child component (see labor.component for example)
+    // from a grandhild component (eg, mep-finallabordetail) into a tab or subsection of a closeout tab
+    // Note: this.subSection used as @Input on child component (see labor.component for example)
     this.closeoutFacade.closeoutNavModel$.pipe(takeWhile(() => this.alive)).subscribe( closeoutNavModel => {
       this.showPanel(closeoutNavModel.startTab, closeoutNavModel.subSection);
     })
