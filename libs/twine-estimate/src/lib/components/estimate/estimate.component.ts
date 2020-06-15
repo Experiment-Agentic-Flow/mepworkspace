@@ -127,7 +127,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
     this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
-    this.viewStatePreMep.mepEstimateUpdater.estimatesService = this.estimatesService;
+    //this.viewStatePreMep.mepEstimateUpdater.estimatesService = this.estimatesService;
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
@@ -229,8 +229,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimate = new Estimate(data[3].id, data[3].name);
     this.transition.estimate = this.estimate;
     this.transition.mepEstimate = data[3];
-
-    this.viewStatePreMep.mepEstimateUpdater.mepEstimate = data[3];
     
     this.estimateItemsLoaded(data[4]);
 
@@ -450,8 +448,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public processAddedEstimateItems(addEstimateTakeOffItems: AddEstimateTakeOffItem[]) {
-    // convert the items to real estimateitems and process that
-    this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+      if (addEstimateTakeOffItems.length) {
+          // convert the items to real estimateitems and process that
+          this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+      }
   }
 
   doProcessAddedEstimateItems(estimateItems: EstimateItem[]) {
@@ -465,6 +465,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.transition.addEstimateItems(this.estimate, estimateItems);
     }
 
+    if (this.transition.estimateViewManager.estimateDataAccess)
+        this.transition.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+
     // persist the items after we have added them to the estimate
     estimateItems.forEach(estimateItem => {
 
@@ -476,13 +479,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.estimateItemsService.add(dto).subscribe(() => {}, error => console.log("Error adding estimate item", error));
     });
 
-    if (estimateItems.length) {
-      // For now, update its modifiedDate. In the future, these need to be done:
-      // 1. The API needs to do the update for any CRUD'ed estimate items
-      // 2. The API also needs endpoints for batch CRUD operations
-      // 3. The client codes (like AddItemToEstimate) need consolidation for these operations
-      this.viewStatePreMep.mepEstimateUpdater.updateMepEstimate();
-    }
+    // if (estimateItems.length) {
+    //   // For now, update its modifiedDate. In the future, these need to be done:
+    //   // 1. The API needs to do the update for any CRUD'ed estimate items
+    //   // 2. The API also needs endpoints for batch CRUD operations
+    //   // 3. The client codes (like AddItemToEstimate) need consolidation for these operations
+    //   this.viewStatePreMep.mepEstimateUpdater.updateMepEstimate();
+    // }
   }
 
   showInsertColumnModal() {
