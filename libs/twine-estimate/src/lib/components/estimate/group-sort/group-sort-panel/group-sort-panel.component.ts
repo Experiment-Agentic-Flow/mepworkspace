@@ -62,8 +62,8 @@ export class GroupSortPanelComponent implements OnInit {
       editingViewSortInfo.isRowSelected = true;
 
       setTimeout(() => {
-        if (editingViewSortInfo.fieldComboBox && editingViewSortInfo.fieldComboBox && editingViewSortInfo.fieldComboBox.fieldListButton.nativeElement) {
-          editingViewSortInfo.fieldComboBox.fieldListButton.nativeElement.focus();
+        if (editingViewSortInfo.fieldComboBox && editingViewSortInfo.fieldComboBox && editingViewSortInfo.fieldComboBox.fieldListButton) {
+          editingViewSortInfo.fieldComboBox.fieldListButton.input.nativeElement.focus();
         }
 
         let divSortGroupRow = editingViewSortInfo.divSortGroupRow;
