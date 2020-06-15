@@ -465,7 +465,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.transition.addEstimateItems(this.estimate, estimateItems);
     }
 
-    this.transition.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+    if (this.transition.estimateViewManager.estimateDataAccess)
+        this.transition.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
 
     // persist the items after we have added them to the estimate
     estimateItems.forEach(estimateItem => {
