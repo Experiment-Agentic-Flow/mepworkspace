@@ -1,4 +1,4 @@
-import { CloseoutFacade, EquipmentLoaded, EquipmentLoadError } from '@hcworkspace/persist';
+import { CloseoutFacade, EquipmentLoaded, EquipmentLoadError } from '@hcworkspace/hcui/closeout/data-access';
 import { TestBed } from '@angular/core/testing';
 import { EquipmentResolverService } from './equipment-resolver.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';

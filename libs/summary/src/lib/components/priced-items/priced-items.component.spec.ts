@@ -108,6 +108,7 @@ describe('Priced items component', () => {
       luckinsCheckForPriceUpdate() { },
       luckinsCancelCheckForPriceUpdate() { },
       applyPriceUpdateForLuckinsItems() { },
+      isCHLicense$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -1671,5 +1672,18 @@ describe('Priced items component', () => {
     component.ngOnInit();
 
     expect(translationSpy).toHaveBeenCalledTimes(component.groupPickerOptions.length);
+  });
+
+  it('should hide "itemType" option from groupPickerOptions when there is a CH license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const itemTypeInfo = { "dataField": "itemType" };
+
+    expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(itemTypeInfo));
   });
 });

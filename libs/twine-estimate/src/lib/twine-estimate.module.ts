@@ -18,6 +18,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from '@hcworkspace/twine-libraries';
 import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
+import { AttributeComponent } from './components/add-estimate-item/attributes/attribute/attribute.component';
 // import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -25,11 +26,9 @@ import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { InsertColumnComponent } from './components/estimate/insert-column/insert-column.component';
-import { FieldListComponent } from './components/estimate/field-list/field-list.component';
 import { SystemWbsesResolverService } from '@hcworkspace/work-breakdown-structures';
 import { TwineFeatureGuard } from '@hcworkspace/twine-persist';
 import { TeklaLicenseGuard, TeklaCustomerGuard } from '@hcworkspace/teklalicense';
-import { SearchPipe } from './components/estimate/pipes/search.pipe';
 import { FormatGridValuePipe } from './components/estimate/spreadsheet/pipes/FormatGridValuePipe';
 import { ViewManagerComponent } from './components/view-manager/view-manager.component';
 import { ViewPopupComponent } from './components/view-popup/view-popup.component';
@@ -74,9 +73,8 @@ export const estimatingRoutes: Route[] = [
     EstimateWbsItemContainerComponent,
     EstimateClItemRowComponent,
     TakeoffItemsComponent,
+    AttributeComponent,
     InsertColumnComponent,
-    FieldListComponent,
-    SearchPipe,
     FormatGridValuePipe,
     ViewManagerComponent,
     GroupSortPanelComponent,

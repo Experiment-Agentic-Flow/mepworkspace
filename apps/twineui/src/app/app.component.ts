@@ -8,11 +8,17 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, SettingsServiceFacade, CustomerFacade } from '@hcworkspace/twine-persist';
-import { FeatureFacade } from "@hcworkspace/twine-persist";
+import {
+  TwinePersistConfig,
+  AppconfigFacade,
+  TwinePersistConfigService,
+  CustomerFacade
+} from '@hcworkspace/twine-persist';
+import { FeatureFacade } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
 import { Location } from '@angular/common';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({
   selector: 'twine-root',
@@ -65,7 +71,7 @@ export class AppComponent implements OnInit {
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private appConfigFacade: AppconfigFacade,
-    private settingsServiceFacade: SettingsServiceFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location
   ) {
@@ -112,7 +118,7 @@ export class AppComponent implements OnInit {
           );
         }
 
-        this.settingsServiceFacade.loadAll();
+        this.applicationSettingsFacade.loadUserAppSettings();
       });
 
     this.showBusy$ = this.store.select(state => state.isBusy);

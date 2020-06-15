@@ -1,6 +1,6 @@
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
-import { FinalPricingPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, LaborRateType } from '@hcworkspace/data-models/estimate-models';
+import { FinalPricingPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
 
 @Component({

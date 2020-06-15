@@ -15,8 +15,8 @@ import { WbsType } from '../data/WbsType';
 import { WbsItem } from '../data/WbsItem';
 //OTM import { SpreadsheetHubConfiguration, SpreadsheetUserManager } from './SpreadsheetHubProxy';
 import { HttpClient } from '@angular/common/http';
-import { UpdateToEstimate } from './UpdateToEstimate';
-import { AddItemToEstimate } from './AddItemToEstimate';
+// import { UpdateToEstimate } from './UpdateToEstimate';
+// import { AddItemToEstimate } from './AddItemToEstimate';
 
 interface IEstimateLoader {
     saveEstimateField(fieldName: string, value: any);
@@ -85,8 +85,8 @@ export class EstimateLoader implements IEstimateLoader {
         //private _http: HttpClient,
         //private _viewState: ViewState,
         //OTM private _multiUserManager: SpreadsheetUserManager,
-        public addItemToEstimate: AddItemToEstimate,
-        public updateToEstimate: UpdateToEstimate,
+        // public addItemToEstimate: AddItemToEstimate,
+        // public updateToEstimate: UpdateToEstimate,
         public location: Location) {
 
         //if (this.simpleLoader)
@@ -343,8 +343,8 @@ export class EstimateLoader implements IEstimateLoader {
         else {
             try {
                 this.loading = true;
-                estimate.addItemToDbEstimate = this.addItemToEstimate;
-                estimate.updateToDbEstimate = this.updateToEstimate;
+                // estimate.addItemToDbEstimate = this.addItemToEstimate;
+                // estimate.updateToDbEstimate = this.updateToEstimate;
 
                 EstimateDataSource.connectEstimatePartsMongo(estimate, parts);
             }

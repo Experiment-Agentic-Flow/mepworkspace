@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { CloseoutFacade, GeneralExpenseLoaded, GeneralExpenseLoadError } from '@hcworkspace/persist';
+import { CloseoutFacade, GeneralExpenseLoaded, GeneralExpenseLoadError } from '@hcworkspace/hcui/closeout/data-access';
 describe('GeneralexpenseResolverService', () => {
   let actions$: Subject<any>;
  

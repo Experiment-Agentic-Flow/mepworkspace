@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SubResolverService } from './sub-resolver.service';
 import { Subject, BehaviorSubject } from 'rxjs';
-import { CloseoutFacade, SubLoaded, SubLoadError } from '@hcworkspace/persist';
+import { CloseoutFacade, SubLoaded, SubLoadError } from '@hcworkspace/hcui/closeout/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';

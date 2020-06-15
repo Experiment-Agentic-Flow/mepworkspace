@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SubContractorGroup } from '@hcworkspace/data-models/estimate-models';
+import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-subgroup',

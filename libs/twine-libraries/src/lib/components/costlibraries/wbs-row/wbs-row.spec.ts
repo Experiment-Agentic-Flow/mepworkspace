@@ -168,19 +168,18 @@ describe(WbsRowComponent.name, () => {
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => { } } as MouseEvent, '0001');
     comp.ngOnInit();
     comp.collapseChildWbsLists.next(true);
+    expect(comp.unassignText).toBeDefined();
   })
 
   it('should have default UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     // Uncomment it to see element
     fixture.detectChanges();
-    console.log(fixture.debugElement.nativeElement)
     // Must have these
     helper.mustHaveIds([`wbs${comp.wbses[1].wbsType.id}`]);
   });
 
-  // TODO: Uncomment if need more
-  /*it('should display choices in a dropdown', () => {
+  it('should display choices in a dropdown', () => {
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
     helper.cantHaveIds([`droplist${comp.wbses[1].wbsType.id}`]);
@@ -281,7 +280,8 @@ describe(WbsRowComponent.name, () => {
 
   });
 
-  it('Should move along the list on key up and down', () => {
+  // TODO: Add expect
+  /*it('Should move along the list on key up and down', () => {
     const helper = new TestHelper(fixture.debugElement);
    
     let wbsinput = document.getElementById(`wbs0001`) as EventTarget;
@@ -308,7 +308,7 @@ describe(WbsRowComponent.name, () => {
 
     fixture.detectChanges();
     //expect().
-  })
+  })*/
 
   it('Should compare wbs', () => {
     let wbs1 = new WbsVM();
@@ -368,7 +368,8 @@ describe(WbsRowComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   })
 
-  it('shouldcheck whether the wbs Has Complete Path', () => {
+  // TODO: Add expect
+  /*it('shouldcheck whether the wbs Has Complete Path', () => {
 
     let wbs1 = new WbsVM();
     wbs1.id = '01';

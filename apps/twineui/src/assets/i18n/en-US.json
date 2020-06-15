@@ -21,6 +21,15 @@
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel"
   },
+  "licenseError": {
+    "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",
+    "gatewayTimeout": "License - Timeout!",
+    "badGateway": "License - Bad Gateway!",
+    "internalServerError": "License - Internal Server Error",
+    "serviceUnavailable": "License - Service Unavailable",
+    "Unauthorized": "License - Something Went Wrong! Try Again",
+    "default": "License - Something Went Wrong!"
+  },
   "addCostCenters": " Add New Cost Center/Location",
   "wbs": {
     "title": "Wbs System-Level Table",
@@ -443,7 +452,7 @@
         "unitPrices": "Unit Costs",
         "other": "Other"
       },
-      
+
       "footerText":{
         "totals_for_this_view":"Totals for this View"
       },
@@ -510,8 +519,8 @@
       "formulaId": "Formula Id",
       "order": "Takeoff Order",
       "takeoffQuantity": "Takeoff Quantity",
-      "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",            
-      "takeoffMultiplier": "Takeoff Multiplier",            
+      "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
+      "takeoffMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
       "description": "Description",
       "code": "Code",

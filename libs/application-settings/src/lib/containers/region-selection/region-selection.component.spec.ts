@@ -1,0 +1,152 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RegionSelectionComponent } from './region-selection.component';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+
+import { Directive, Input } from '@angular/core';
+import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
+import { AppSettingsStateService } from '../../application-services/state.service';
+
+describe('RegionSelectionComponent', () => {
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
+
+  let component: RegionSelectionComponent;
+  let fixture: ComponentFixture<RegionSelectionComponent>;
+  let appSettingsStateServiceStub: AppSettingsStateService;
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
+
+  const routerStub: Router = <any>{
+    navigate: () => {}
+  };
+
+  const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+    companySettings$: of(<any>{ region: null }),
+    addCompanySettings: () => {}
+  };
+
+  appSettingsStateServiceStub = <any>{
+    selectedCustomer$: of(<any>{ accountId: 'testId123' }),
+    showSwissRegion$: of(true)
+  };
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+      declarations: [RegionSelectionComponent, BusyStubDirective],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AppSettingsStateService, useValue: appSettingsStateServiceStub },
+        { provide: ApplicationSettingsFacade, useValue: appSettingsFacadeStub },
+        { provide: Router, useValue: routerStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+      ]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(RegionSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should set companySettingsModel default values on init', () => {
+    expect(component.companySettingsModel).toBeDefined;
+    expect(component.companySettingsModel.regionSettings).toBeNull();
+    expect(component.companySettingsModel.region).toBeNull();
+    expect(component.companySettingsModel.tenant).toEqual('testId123');
+  });
+
+  it('should set translated regionsRecord options', () => {
+    const translocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    fixture = TestBed.createComponent(RegionSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.regionsRecord).toBeDefined;
+    expect(translationSpy).toHaveBeenCalledTimes(6);
+  });
+
+  it('should populate selectBox options on init', () => {
+    expect(component.regions).toBeDefined;
+
+    expect(component.regions.length).toEqual(4);
+    expect(component.regions.findIndex(option => option.region === 'US')).not.toEqual(-1);
+    expect(component.regions.findIndex(option => option.region === 'UK')).not.toEqual(-1);
+    expect(component.regions.findIndex(option => option.region === 'CA')).not.toEqual(-1);
+    expect(component.regions.findIndex(option => option.region === 'CH')).not.toEqual(-1);
+
+    expect(component.buttonText).toBeDefined;
+    expect(component.selectBoxPlaceholder).toBeDefined;
+  });
+
+  it('should set isRegionSaved true and change selectBoxPlaceholder for defined region on init', () => {
+    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
+
+    fixture = TestBed.createComponent(RegionSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isRegionSaved).toBeTruthy;
+    expect(component.selectBoxPlaceholder).toBeDefined;
+  });
+
+  it('should remove Switzerland option from dropdown when showSwissRegion$ is false', () => {
+    const appSettingsStateService = TestBed.get(AppSettingsStateService);
+    appSettingsStateService.showSwissRegion$ = of(false);
+
+    fixture = TestBed.createComponent(RegionSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.regions).toBeDefined;
+    const chRegionIndex = component.regions.findIndex(option => option.region === 'CH');
+    expect(chRegionIndex).toEqual(-1);
+  });
+
+  it('onRegionSelectionFormSubmit should call facade.addCompanySettings() ', () => {
+    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    const facadeSpy = spyOn(appSettingsFacade, 'addCompanySettings');
+
+    component.companySettingsModel.region = 'UK';
+    component.onRegionSelectionFormSubmit({ preventDefault() {} });
+
+    expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);
+  });
+
+  it('goToEstimates should navigate to /estimates', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    component.goToEstimates();
+
+    expect(routerSpy).toHaveBeenCalledTimes(1);
+    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+  });
+});

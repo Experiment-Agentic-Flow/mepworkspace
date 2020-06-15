@@ -64,7 +64,7 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
         await drawingsPage.clickBackToEstimatesLink(estimateName);
 
-        expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
+        expect(await estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
 
     it('Test05 ensure that construction helmet is displayed on an estimate when all drawings are deleted', async () =>{

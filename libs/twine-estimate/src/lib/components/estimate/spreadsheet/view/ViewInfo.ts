@@ -854,9 +854,51 @@ export class ViewInfo {
     static deepClone(view: ViewInfo): ViewInfo {
         // Deep copy from DTO, then shallow copy to clone
         let clone = new ViewInfo();
-        // TODO: Check if lodash cloneDeep properly clones child objects, esp. arrays
-        // If not, use to/from DTO (must complete them first)
         Object.assign(clone, cloneDeep(view));
+
+        // lodash cloneDeep may loose type info for child objects, esp. arrays, so restore them w/ shallow copy
+        if (clone.columns.length) {
+            let tmp1: ViewColumnInfo[] = [];
+
+            clone.columns.forEach(t1 => {
+                let c1 = new ViewColumnInfo(t1.fieldName, t1.fieldDisplayName, t1.dataType);
+                Object.assign(c1, t1);
+                tmp1.push(c1);
+            });
+
+            clone.columns = tmp1;
+        }
+
+        if (clone.sorts.length) {
+            let tmp2: ViewSortInfo[] = [];
+
+            clone.sorts.forEach(t2 => {
+                let c2 = new ViewSortInfo(t2.recTypeId, t2.fieldName, t2.fieldDisplayName, t2.dataType);
+                Object.assign(c2, t2);
+                tmp2.push(c2);
+            });
+
+            clone.sorts = tmp2;
+        }
+
+        if (clone.conditions.length) {
+            let tmp3: ViewConditionInfo[] = [];
+
+            clone.conditions.forEach(t3 => {
+                let c3 = new ViewConditionInfo(t3.recTypeId, t3.fieldName, t3.fieldDisplayName, t3.dataType);
+                Object.assign(c3, t3);
+                tmp3.push(c3);
+            });
+
+            clone.conditions = tmp3;
+        }
+        
+        if (clone.grandTotalRowInfo) {
+            let totalRow = new GrandTotalRowInfo(false, "", "");
+            Object.assign(totalRow, clone.grandTotalRowInfo);
+            clone.grandTotalRowInfo = totalRow;
+        }
+
         return clone;
     }
 

@@ -654,29 +654,6 @@
         }
       }
     },
-    "settings-service": {
-      "root": "libs/settings-service",
-      "sourceRoot": "libs/settings-service/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/settings-service/src/test.ts",
-            "tsConfig": "libs/settings-service/tsconfig.spec.json",
-            "karmaConfig": "libs/settings-service/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/settings-service/tsconfig.lib.json", "libs/settings-service/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "twineui": {
       "root": "apps/twineui/",
       "sourceRoot": "apps/twineui/src",
@@ -3219,6 +3196,34 @@
         }
       }
     },
+    "application-settings": {
+      "projectType": "library",
+      "root": "libs/application-settings",
+      "sourceRoot": "libs/application-settings/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/application-settings/tsconfig.lib.json", "libs/application-settings/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/application-settings/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/application-settings/src/test.ts",
+            "tsConfig": "libs/application-settings/tsconfig.spec.json",
+            "karmaConfig": "libs/application-settings/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
     "teklamep-shared-devextreme-imports": {
       "projectType": "library",
       "root": "libs/teklamep/shared/devextreme-imports",
@@ -3249,6 +3254,33 @@
           "styleext": "scss"
         }
       }
+    },
+    "hcui-closeout-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/closeout/data-access",
+      "sourceRoot": "libs/hcui/closeout/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/closeout/data-access/tsconfig.lib.json",
+              "libs/hcui/closeout/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/closeout/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/closeout/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/closeout/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/closeout/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
     }
   },
   "cli": {
