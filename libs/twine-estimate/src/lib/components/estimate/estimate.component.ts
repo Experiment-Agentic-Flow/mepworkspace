@@ -53,10 +53,11 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
-import * as $ from 'jquery';
+//import * as $ from 'jquery';
 import { EditingViewSortInfo } from "./group-sort/group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
+import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -83,9 +84,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
-  viewSortInfo: ViewSortInfo[] = [];
-  sortChipDelete: EditingViewSortInfo;
-  removeEmptyField: string = "false";
+  allViewSortInfo: ViewSortInfo[] = [];
+  deleteSortedChip: EditingViewSortInfo;
+  removeNewRow: string = "false";
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -106,7 +107,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public viewStatePreMep: ViewState,
     public viewInfoLoader: ViewInfoLoader,
     public estimateLoader: EstimateLoader,
-    private _commandRouter: CommandRouter, private translation: TranslocoService,
+    private _commandRouter: CommandRouter,
+    private translation: TranslocoService,
     private _commandInfo: CommandInfo,
     public readonly snackbarService: SnackbarService,
     private readonly estimatesService: EstimateService,
@@ -125,7 +127,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
     this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
-    this.viewStatePreMep.mepEstimateUpdater.estimatesService = this.estimatesService;
+    //this.viewStatePreMep.mepEstimateUpdater.estimatesService = this.estimatesService;
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
 
@@ -226,7 +228,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     this.estimate = new Estimate(data[3].id, data[3].name);
     this.transition.estimate = this.estimate;
-    this.viewStatePreMep.mepEstimateUpdater.mepEstimate = data[3];
+    this.transition.mepEstimate = data[3];
     
     this.estimateItemsLoaded(data[4]);
 
@@ -283,14 +285,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         let element = document.getElementById("addNewSortButton");
         if (element) {
           element.focus()
-          this.removeEmptyField = "false";
+          this.removeNewRow = "false";
         }
       }, 0);
     }
   }
 
   removeEmptyRow(){
-    this.removeEmptyField = "true";
+    this.removeNewRow = "true";
   }
   onKeyupOpenSidePanel(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
@@ -446,8 +448,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public processAddedEstimateItems(addEstimateTakeOffItems: AddEstimateTakeOffItem[]) {
-    // convert the items to real estimateitems and process that
-    this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+      if (addEstimateTakeOffItems.length) {
+          // convert the items to real estimateitems and process that
+          this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+      }
   }
 
   doProcessAddedEstimateItems(estimateItems: EstimateItem[]) {
@@ -461,6 +465,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.transition.addEstimateItems(this.estimate, estimateItems);
     }
 
+    if (this.transition.estimateViewManager.estimateDataAccess)
+        this.transition.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+
     // persist the items after we have added them to the estimate
     estimateItems.forEach(estimateItem => {
 
@@ -472,13 +479,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.estimateItemsService.add(dto).subscribe(() => {}, error => console.log("Error adding estimate item", error));
     });
 
-    if (estimateItems.length) {
-      // For now, update its modifiedDate. In the future, these need to be done:
-      // 1. The API needs to do the update for any CRUD'ed estimate items
-      // 2. The API also needs endpoints for batch CRUD operations
-      // 3. The client codes (like AddItemToEstimate) need consolidation for these operations
-      this.viewStatePreMep.mepEstimateUpdater.updateMepEstimate();
-    }
+    // if (estimateItems.length) {
+    //   // For now, update its modifiedDate. In the future, these need to be done:
+    //   // 1. The API needs to do the update for any CRUD'ed estimate items
+    //   // 2. The API also needs endpoints for batch CRUD operations
+    //   // 3. The client codes (like AddItemToEstimate) need consolidation for these operations
+    //   this.viewStatePreMep.mepEstimateUpdater.updateMepEstimate();
+    // }
   }
 
   showInsertColumnModal() {
@@ -642,45 +649,27 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    let displayText = "";
+      let displayText = "";
+      if (column && column.fieldName === this.viewStatePreMep.descriptionOrNameFieldName) {
 
-      if (column && column.fieldName) {
-        const fieldName = column.fieldName;        
-        if (fieldName == this.viewStatePreMep.descriptionOrNameFieldName) {
-
-        let translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
-        if (translatedString)
-          displayText = translatedString;
+          const translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+          if (translatedString)
+              displayText = translatedString;
       } else {
-          let showData = false;
-          if (EstimateItem.nameof("takeoffQuantity") === fieldName ||
-              EstimateItem.nameof("takeoffUnit") === fieldName) {
-              showData = true;
-          } else if (fieldName.startsWith(EstimateItem.nameof("costItemsByCode"))) {
-            if (fieldName.endsWith(CostItem.nameof("conversion")) ||
-                fieldName.endsWith(CostItem.nameof("conversionAdjusted")) ||
-                fieldName.endsWith(CostItem.nameof("rate")) ||
-                fieldName.endsWith(CostItem.nameof("rateAdjusted")) ||
-                fieldName.endsWith(CostItem.nameof("unitCost")) ||
-                fieldName.endsWith(CostItem.nameof("unitCostAdjusted"))) {
-                showData = true;
-            }
-          }
-
-        if (showData)
-            displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column);
+          displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
       }
-    }
 
     return displayText;
-    /*
-    if (column) {
-      if (column.fieldName == "id")
-        return "";
+  }
+
+  private includeFieldOnTotalsBar(fieldName: string): boolean {
+    let include = false;
+    if (this.viewStatePreMep.viewRecManager) {
+        const estimateViewManager = this.viewStatePreMep.viewRecManager as EstimateViewManager;
+        include = estimateViewManager.totalsBarAdditionalFieldNames.indexOf(fieldName) >= 0;
     }
 
-    return this.getFormattedGridText(row, column);
-    */
+    return include;
   }
 
 
@@ -1052,17 +1041,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   private doChangeView() {
     //On selecting the active view option, the chips are getting removed so added the below condition
-    if (this.viewToChange == "Takeoff" || this.selectedEstimateView != this.viewToChange) {
+    if (this.viewToChange == this.viewInfoLoader.getDefaultViewId() || this.selectedEstimateView != this.viewToChange) {
       this.selectedEstimateView = this.viewToChange;
       if (this.viewToChange) {
         let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
         if (view) {
           this.viewStatePreMep.setViewInfo(view);
           //On View changes, the Sort/Group applied should be removed
-          this.viewSortInfo = [];
+          this.allViewSortInfo = [];
           this.chipItems = [];
           //assign the saved sort/group details for the selected view
-          this.viewSortInfo = this.viewStatePreMep.sorts;
+          this.allViewSortInfo = this.viewStatePreMep.sorts;
         }
 
         this.menuItems = this.getMenuItems();
@@ -1221,12 +1210,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   //Event function get triggers whenever there is any change in Manage Sort/Grouping panel
-  updateSortGroupInfo(allViewSortInfo: ViewSortInfo[]) {
-    this.viewSortInfo = [...allViewSortInfo];
-    this.viewStatePreMep.sorts = this.viewSortInfo;
+  updateViewSortInfo(allViewSortInfo: ViewSortInfo[]) {
+    this.allViewSortInfo = [...allViewSortInfo];
+    this.viewStatePreMep.sorts = this.allViewSortInfo;
   }
 
-  displayGroupSortChip(viewSortInfo: EditingViewSortInfo) {
+  displayViewSortInfoChip(viewSortInfo: EditingViewSortInfo) {
     this.isChipRow = true;
     if (this.chipItems.filter(item => item.name == viewSortInfo.name).length == 0) {
       this.chipItems.push(viewSortInfo)
@@ -1235,9 +1224,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   onRemoveChip(viewSortInfo: EditingViewSortInfo) {
     this.chipItems.remove(viewSortInfo);
-    this.sortChipDelete = viewSortInfo;
-    this.viewSortInfo.remove(viewSortInfo.viewSortInfo)
-    this.updateSortGroupInfo(this.viewSortInfo);
+    this.deleteSortedChip = viewSortInfo;
+    this.allViewSortInfo.remove(viewSortInfo.viewSortInfo)
+    this.updateViewSortInfo(this.allViewSortInfo);
   }
 
   dropChip(event: CdkDragDrop<EditingViewSortInfo[]>) {
@@ -1246,9 +1235,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // Update
     let temp: ViewSortInfo[] = [];
     this.chipItems.forEach(item => {
-      let vm = this.viewSortInfo.mustFind(vsi => vsi.fieldName === item.viewSortInfo.fieldName);
+      let vm = this.allViewSortInfo.mustFind(vsi => vsi.fieldName === item.viewSortInfo.fieldName);
       temp.push(vm);
     });
-    this.updateSortGroupInfo(temp);
+    this.updateViewSortInfo(temp);
   }
 }

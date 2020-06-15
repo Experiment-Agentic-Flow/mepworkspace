@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeUntil } from "rxjs/operators";
 import { TranslocoService } from '@ngneat/transloco';
-import { TextInputLogic, TextInputValidator } from '@hcworkspace/twine-libraries';
+import { TextInputLogic, TextInputLogicMode, TextInputValidator } from '@hcworkspace/twine-libraries';
 import { UnitSearchProvider, SuggestionSelection } from '@hcworkspace/twine-libraries';
 import { AuthFacade } from '@hcworkspace/persist';
 import { UnitsFacade, MEPEstimateDto, CreateMEPEstimateDto } from '@hcworkspace/twine-persist';
@@ -22,7 +22,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
 
   name: TextInputLogic = new TextInputLogic();
   // Uncomment when ready
-  size: TextInputLogic = new TextInputLogic(/*TextInputLogicMode.FloatingPoint*/);
+  size: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
 
   unitLogic: TextInputLogic;
   unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
@@ -141,7 +141,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
     const unit = this.unitLogic.value; // It's UnitDto.unit
-    const createDto = new CreateMEPEstimateDto(this.userName, this.name.value, this.size.value, unit);
+    const createDto = new CreateMEPEstimateDto(this.userName, this.name.value, this.size.floatingPointValue, unit);
     this.estimatesFacade.createEstimate(createDto);
   }
 
