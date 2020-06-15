@@ -1,13 +1,7 @@
 import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import {
-  SystemwbsesFacade,
-  CostLibrariesFacade,
-  CostLibraryDto,
-  WbsTypeEntities,
-  WbsTypeEntity
-} from '@hcworkspace/twine-persist';
-import { takeUntil, switchMap, filter, withLatestFrom, take } from 'rxjs/operators';
-import { Subject, combineLatest } from 'rxjs';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto } from '@hcworkspace/twine-persist';
+import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
+import { Subject, combineLatest, Observable } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
 import { Key } from '@grapecity/wijmo';
@@ -16,6 +10,7 @@ import { ItemDto } from '@hcworkspace/twine-persist';
 import { Guid } from 'guid-typescript';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Attribute } from './attributes/models/attribute';
 import { UserAppDataViewModel } from '../../models/user-app-data-model';
 
 @Component({
@@ -40,10 +35,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   costLibraries: CostLibraryDto[] = [];
   wbsHierarchies: WbsTypeEntities;
   allTopWbsTypes: WbsTypeEntities;
-  allWbsTypes: WbsTypeEntities;
+  allWbsTypes: WbsTypeDto[];
   showAttributeChoices: boolean = false;
-  //selectedAttributes: WbsTypeChoice[] = [];
-  wbsTypeChoicesForAttributes: WbsTypeChoice[] = [];
+  attributes: Attribute[] = [];
   wbsTypes: WbsTypeEntities;
   addEstimateItemUserAppData: AddEstimateItemUserAppData = new AddEstimateItemUserAppData();
   userAppData: UserAppDataViewModel = new UserAppDataViewModel();
@@ -58,6 +52,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   private count: number = 0;
   itemsLoaded: boolean = false;
   takeOffList: AddEstimateTakeOffItem[] = [];
+  allWbsTypes$: Observable<WbsTypeDto[]>;
 
   //---------for Drag and Drop---------
   draggedData: AddEstimateTakeOffItem;
@@ -71,48 +66,46 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
-    private applicationSettingsFacade: ApplicationSettingsFacade
-  ) {}
+    private wbsTypeService: WbsTypeService,
+	  private applicationSettingsFacade: ApplicationSettingsFacade) { }
 
   ngOnInit() {
+
+    // Need to use the service directly to get all the wbs types.
+    // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
+    this.allWbsTypes$ = this.wbsTypeService.getWbsTypes();
+
     combineLatest([
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$,
+      this.allWbsTypes$,
       this.applicationSettingsFacade.userAppData$
     ])
-      .pipe(take(1))
-      .subscribe(([costLibraries, wbsTypes, userAppDataDto]) => {
-        this.costLibraries = costLibraries
-          .filter(oc => oc.isOnline === true)
-          .sort((a, b) => a.name.localeCompare(b.name));
-        this.allWbsTypes = wbsTypes;
-        this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
-        this.userAppData.loadFromDto(userAppDataDto);
-        if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
-          this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(
-            this.userAppData.value.estimateTakeoffItemsPickWindow
-          );
-        }
+    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) => 
+    {
+      this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
-        this.applyUserAppData();
+      //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
+      this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
 
-        this.wbsTypeChoicesForAttributes = [];
-        this.allTopWbsTypes.forEach(wbsType => {
-          let bottomWbsType = this.findBottomWbsType(wbsType);
-          this.wbsTypeChoicesForAttributes.push(new WbsTypeChoice(wbsType, bottomWbsType, false));
-        });
-        // Fix for build server error: An error was thrown in afterAll
-        this.wbsTypeChoicesForAttributes.sort(
-          (a, b) =>
-            a &&
-            a.wbsType &&
-            a.wbsType.name &&
-            b &&
-            b.wbsType &&
-            b.wbsType.name &&
-            a.wbsType.name.compareAlphaNumeric(b.wbsType.name)
+      this.userAppData.loadFromDto(userAppDataDto);
+      if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
+        this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(
+          this.userAppData.value.estimateTakeoffItemsPickWindow
         );
+      }
+
+      this.applyUserAppData();
+
+      this.attributes = [];
+      this.allTopWbsTypes.forEach( wbsType => {
+        let choice = new Attribute(wbsType, this.allWbsTypes);
+        this.attributes.push(choice);
       });
+
+      // Fix for build server error: An error was thrown in afterAll
+      this.attributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+    });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       if (this.loaded) {
@@ -189,6 +182,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.costLibraryFacade.costLibrariesWithCostCenters();
     this.loaded = true;
+
+    /*
+    window.setTimeout(() => {
+      //get the wbs types children
+      this.allTopWbsTypes.forEach( topType => {
+        this.systemWbsesFacade.selectWbsTypes(topType.id);
+        this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(wt => {
+          if (wt && wt.length)
+            //console.log("child wbs types for " + topType.name, wbsTypes.filter( wt => !!wt.parentWorkBreakDownTypeId));
+            console.log("child wbs types for " + topType.name, wt);
+        });
+      });
+    }, 1000);
+    */
   }
 
   ngOnDestroy() {
@@ -399,33 +406,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //   return 0;
   // }
 
-  private findBottomWbsType(parent) {
-    let child;
-
-    while (parent) {
-      child = parent;
-      parent = this.allWbsTypes.find(wt => wt.parentWorkBreakDownTypeId == parent.id);
-    }
-
-    return child;
-  }
-
-  /*
-  updateSelectedAttributes() {
-    this.selectedAttributes = [];
-    this.wbsTypeChoicesForAttributes.forEach(choice => {
-      if (choice.selected) {
-        this.selectedAttributes.push(choice);
-      }
-    });
-  }
-  */
-
   updateSelectedAttributesCount() {
     let c = 0;
 
-    this.wbsTypeChoicesForAttributes.forEach(choice => {
-      if (choice.selected) {
+    this.attributes.forEach(choice => {
+      if (choice.included) {
         ++c;
       }
     });
@@ -434,8 +419,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   handleClickAttribute(index) {
-    this.wbsTypeChoicesForAttributes[index].selected = !this.wbsTypeChoicesForAttributes[index].selected;
-    //this.updateSelectedAttributes();
+    this.attributes[index].included = !this.attributes[index].included;
     this.updateSelectedAttributesCount();
     this.showAttributeChoices = false;
   }
@@ -682,16 +666,4 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.estimateCostLibraryChanged(this.addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter, true);
     }
   }
-}
-
-export class WbsTypeChoice {
-  constructor(wbsType: WbsTypeEntity | WbsTypeDto, bottomWbsType: WbsTypeEntity | WbsTypeDto, selected: boolean) {
-    this.wbsType = wbsType;
-    this.bottomWbsType = bottomWbsType;
-    this.selected = selected;
-  }
-
-  wbsType: WbsTypeEntity | WbsTypeDto;
-  bottomWbsType: WbsTypeEntity | WbsTypeDto;
-  selected: boolean = false;
 }
