@@ -46,7 +46,6 @@
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
       "@hcworkspace/symbol-points": ["libs/symbol-points/src/index.ts"],
-      "@hcworkspace/settings-service": ["libs/settings-service/src/index.ts"],
       "@hcworkspace/work-breakdown-structures": ["libs/work-breakdown-structures/src/index.ts"],
       "@hcworkspace/teklalicense": ["libs/teklalicense/src/index.ts"],
       "@hcworkspace/units": ["libs/units/src/index.ts"],
@@ -82,6 +81,7 @@
       "@hcworkspace/teklamep/shared/utils/pipes/mark-text": ["libs/teklamep/shared/utils/pipes/mark-text/src/index.ts"],
       "@hcworkspace/teklamep/shared/devextreme-imports": ["libs/teklamep/shared/devextreme-imports/src/index.ts"],
       "@hcworkspace/shared/content-search/ui": ["libs/shared/content-search/ui/src/index.ts"],
+      "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"]
     }
   },

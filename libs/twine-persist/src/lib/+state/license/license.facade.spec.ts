@@ -18,6 +18,7 @@ import {
 } from './license.reducer';
 import { TeklaLicenseService, License } from '@hcworkspace/teklalicense';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 interface TestSchema {
   license: LicenseState;
@@ -42,6 +43,10 @@ describe('LicenseFacade', () => {
   const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', ['activateLicense']);
   mockTeklaLicenseService.activateLicense.and.returnValue(of(license));
 
+  const logsFacadeStub: LogsFacade = <any>{
+    saveLog(): any { }
+  };
+
   beforeEach(() => {
 
   });
@@ -57,6 +62,7 @@ describe('LicenseFacade', () => {
         providers: [
           LicenseFacade,
           { provide: TeklaLicenseService, useValue: mockTeklaLicenseService },
+          { provide: LogsFacade, useFactory: () => logsFacadeStub },
           { provide: TwinePersistConfigService, useValue: {} },
         ]
       })

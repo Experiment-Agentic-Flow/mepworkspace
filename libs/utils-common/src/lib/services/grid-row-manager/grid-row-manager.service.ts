@@ -26,6 +26,7 @@ export class GridRowManagerService<T extends { id: string }> {
   private addRowTrigger = '';
   private cellEditDataField = '';
   private originalCellValue = undefined;
+  private noDataText = '';
 
   /**
    * Emits when a newly added row has passed validation.
@@ -62,7 +63,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.onRowUpdating = this.onRowUpdating.bind(this);
   }
 
-  initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, data: T[] = null) {
+  initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, data: T[] = null, noDataText = 'No Data') {
     if (!dataGrid || !dataGrid.instance) {
       throw ({ error: 'Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit' });
     }
@@ -87,6 +88,8 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.paging.pageSize = 100;
     this.dataGrid.repaintChangesOnly = true;
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
+    this.dataGrid.noDataText = '';
+    this.noDataText = noDataText;
 
     // Add an "inserted" column to allow for sorting the new row at the specified position.
     this.dataGrid.instance.addColumn({ dataField: 'inserted', sortOrder: config.newRowPosition === 'top' ? 'asc' : 'desc', sortIndex: 0, visible: false });
@@ -274,7 +277,7 @@ export class GridRowManagerService<T extends { id: string }> {
       this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + this.cellEditDataField + ' ' + this.aptrinsic.GridSuffix_Changed,
         { [this.aptrinsic.Trigger]: this.addRowTrigger });
     }
-  
+
     // Don't save if this is a new row and all the required fields have not been filled.
     // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row. 
     // The model could be re-initalized (resulting in the valid flags being reset) at the same time this event fires and the save being lost.
@@ -438,6 +441,7 @@ export class GridRowManagerService<T extends { id: string }> {
       .subscribe(items => {
         if (!this.dataGrid.dataSource) {
           this.dataGrid.dataSource = this.gridItems = items;
+          this.dataGrid.noDataText = this.noDataText;
         }
         else {
           for (let i = 0; i <= items.length - 1; i++) {

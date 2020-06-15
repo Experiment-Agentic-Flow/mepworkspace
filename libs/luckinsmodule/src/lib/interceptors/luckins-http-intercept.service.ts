@@ -4,17 +4,17 @@ import { catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
 import { Observable, throwError, combineLatest } from 'rxjs';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { UKSettings } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LuckinsHttpInterceptService implements HttpInterceptor {
-  constructor(private ipAddressFacade: IpAddressFacade, private customerFacade: CustomerFacade) {}
+  constructor(private ipAddressFacade: IpAddressFacade, private appSettingsFacade: ApplicationSettingsFacade) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    return combineLatest([this.ipAddressFacade.userIpAddress$, this.customerFacade.companySettings$]).pipe(
+    return combineLatest([this.ipAddressFacade.userIpAddress$, this.appSettingsFacade.companySettings$]).pipe(
       take(1),
       filter(([currentIp, companySettings]) => currentIp != null && companySettings != null),
       switchMap(([currentIp, companySettings]) => {

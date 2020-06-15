@@ -1,6 +1,6 @@
 export interface TeklaLicenseConfig {
-  productSKU: string;
-  trialproductSKU: string;
+  productSKUs: any[];
+  trialproductSKUs: any[];
   licenseURI: string;
   licenseURIv2: string;
   authenticationURIv2: string;

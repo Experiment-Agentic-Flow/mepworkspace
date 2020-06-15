@@ -654,29 +654,6 @@
         }
       }
     },
-    "settings-service": {
-      "root": "libs/settings-service",
-      "sourceRoot": "libs/settings-service/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/settings-service/src/test.ts",
-            "tsConfig": "libs/settings-service/tsconfig.spec.json",
-            "karmaConfig": "libs/settings-service/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/settings-service/tsconfig.lib.json", "libs/settings-service/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "twineui": {
       "root": "apps/twineui/",
       "sourceRoot": "apps/twineui/src",
@@ -3210,6 +3187,34 @@
             "main": "libs/shared/content-search/ui/src/test.ts",
             "tsConfig": "libs/shared/content-search/ui/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content-search/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "application-settings": {
+      "projectType": "library",
+      "root": "libs/application-settings",
+      "sourceRoot": "libs/application-settings/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/application-settings/tsconfig.lib.json", "libs/application-settings/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/application-settings/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/application-settings/src/test.ts",
+            "tsConfig": "libs/application-settings/tsconfig.spec.json",
+            "karmaConfig": "libs/application-settings/karma.conf.js"
           }
         }
       },
