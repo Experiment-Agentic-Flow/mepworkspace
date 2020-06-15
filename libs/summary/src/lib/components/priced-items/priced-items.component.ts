@@ -200,7 +200,7 @@ export class PricedItemsComponent implements OnDestroy {
             data: rolledUpItems,
             key: this.keyFieldName,
             onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key)),
-            onUpdated: (key, update) => this.dataSourceUpdated(rolledUpItems)
+            onUpdated: (key, update) => this.dataSourceUpdated(items)
           }),
           filter: this.currentFilter
         });
@@ -257,9 +257,9 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   dataSourceUpdated(items){
-    const hasItemsMissingInformation = items.filter(item => item.netPrice === 0  || item.laborHours === 0).length === 0;
+    const hasItemsMissingInformation = items.filter(item => item.netPrice === 0  || item.laborHours === 0).length > 0;
 
-    if (hasItemsMissingInformation && this.missingInformationFilterApplied) {
+    if (!hasItemsMissingInformation && this.missingInformationFilterApplied) {
       this.clearFilter();
     }
   }
