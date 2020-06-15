@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
 import { Subject, combineLatest, Observable } from 'rxjs';
@@ -27,8 +27,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
+  @Input() set attributeWbsTypeIds(value: string[]) { 
+    this._attributeWbsTypeIds = value;
+    this.updateSelectedAttributes(); 
+  }
+  get attributeWbsTypeIds() { return this._attributeWbsTypeIds; }
+  private _attributeWbsTypeIds: string[] = [];
+
   @Output() cancelClicked = new EventEmitter();
-  @Output() okClicked = new EventEmitter<AddEstimateTakeOffItem[]>();
+  @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
 
   loaded = false;
   costLibraryItems: AddEstimateTakeOffItem[] = [];
@@ -87,6 +94,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
+      this.allWbsTypes = allWbsTypes;
 
       this.allWbsTypes = allWbsTypes;
 
@@ -107,6 +115,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       // Fix for build server error: An error was thrown in afterAll
       this.attributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+
+      // Apply selected
+      this.updateSelectedAttributes();
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
@@ -408,6 +419,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //   return 0;
   // }
 
+  updateSelectedAttributes() {
+    if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
+      this.attributeWbsTypeIds.forEach(tid => {
+        let attr = this.attributes.firstOrDefault(at => at.wbsType && at.wbsType.id === tid);
+        if (attr) {
+          attr.included = true;
+        }
+      });
+    }
+  }
+
   updateSelectedAttributesCount() {
     let c = 0;
 
@@ -594,8 +616,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAddTakeOffItems(event) {
+  onAddTakeOffItems() {
     if (this.takeOffList && this.takeOffList.length > 0) {
+      // Save WBS type ids of selected choices in attributeWbsTypeIds
+      let selected = this.attributes.filter(a => a.included);
+      if (selected.length) {
+        this.attributeWbsTypeIds = [];
+        selected.forEach(s => this.attributeWbsTypeIds.push(s.wbsType.id));
+      }
+
       this.takeOffList.forEach(item => {
         if (item.costs) {
           let costObj = {};
@@ -614,7 +643,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.okClicked.emit(this.takeOffList);
+      // To be updated in estimate's info
+      this.okClicked.emit([this.takeOffList, this.attributeWbsTypeIds]);
       this.takeOffList = [];
     }
   }
