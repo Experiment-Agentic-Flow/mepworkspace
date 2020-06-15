@@ -21,7 +21,7 @@ export class NavigationHelper {
   LogonHelper: LogonHelper;
   RegionPage: RegionPage;
 
-  public async DirectlyTo(page) {
+  public async DirectlyTo(page: string) {
     await browser.driver.get(browser.baseUrl + page);
   }
 
@@ -34,7 +34,7 @@ export class NavigationHelper {
     await this.EstimatesPage.ClickAcceptEULA(4000);
   }
 
-  public async CreateEstimate(email?: string, password?: string, region?: string, industry?: string) {
+  public async CreateEstimate(email?: string, password?: string, region?: string) {
     region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region);
     await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
   }

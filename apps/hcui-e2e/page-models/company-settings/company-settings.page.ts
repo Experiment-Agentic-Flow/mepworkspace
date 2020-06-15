@@ -76,11 +76,11 @@ export class CompanySettingsPage {
     await this.EventHandler.GetElementText(this.Title);
   }
 
-  public async SelectValueFromIndustrySelectInput(industry) {
+  public async SelectValueFromIndustrySelectInput(industry: string) {
     await this.EventHandler.SelectValueFromElement(this.IndustrySelectInput, industry);
   }
 
-  public async SelectValueFromRegionSelectInput(region) {
+  public async SelectValueFromRegionSelectInput(region: string) {
     await this.EventHandler.SelectValueFromElement(this.RegionSelectInput, region);
   }
 } // end CompanySettingsPage

@@ -29,8 +29,8 @@ export class EstimateValidation {
     }
   }
 
-  public async DuplicateValueError(field) {
-    let error = ErrorsResources.DuplicateValue.replace('{param1}', field);
+  public async DuplicateValueError(field: string) {
+    const error = ErrorsResources.DuplicateValue.replace('{param1}', field);
     try {
       await this.VerifyErrorMessage(error);
     } catch (e) {
@@ -38,51 +38,24 @@ export class EstimateValidation {
     }
   }
 
-  public async ExceedsMaxLengthError(field, value) {
-    let error = ErrorsResources.ExceedsMaxLength.replace('{param1}', field).replace('{param2}', value);
+  public async Estimate(expectedEstimate: Estimate, index: number = 0) {
     try {
-      await this.VerifyErrorMessage(error);
-    } catch (e) {
-      console.log('ERROR: ' + e);
-    }
-  }
+      const stateHandler = new StateHandler();
 
-  public async InvalidDateFormatError(value) {
-    let error = ErrorsResources.InvalidDateFormat.replace('{param1}', value);
-    try {
-      await this.VerifyErrorMessage(error);
-    } catch (e) {
-      console.log('ERROR: ' + e);
-    }
-  }
-
-  public async IsRequiredError(field) {
-    let error = ErrorsResources.IsRequired.replace('{param1}', field);
-    try {
-      await this.VerifyErrorMessage(error);
-    } catch (e) {
-      console.log('ERROR: ' + e);
-    }
-  }
-
-  public async Estimate(expectedEstimate: Estimate, index = 0) {
-    try {
-      let stateHandler = new StateHandler();
-
-      let estimateNameInState = await stateHandler.GetEstimatePropertyValue('name', index);
-      let estimateIdInState = await stateHandler.GetEstimatePropertyValue('estimateid', index);
+      const estimateNameInState = await stateHandler.GetEstimatePropertyValue('name', index);
+      const estimateIdInState = await stateHandler.GetEstimatePropertyValue('estimateid', index);
       let bidDateInState = await stateHandler.GetEstimatePropertyValue('dueDate', index);
-      let laborUnitsInState = await stateHandler.GetEstimatePropertyValue('laborUnits', index);
-      let measurementUnitsInState = await stateHandler.GetEstimatePropertyValue('measurementSystem', index);
+      const laborUnitsInState = await stateHandler.GetEstimatePropertyValue('laborUnits', index);
+      const measurementUnitsInState = await stateHandler.GetEstimatePropertyValue('measurementSystem', index);
 
       expect(estimateNameInState).toEqual(expectedEstimate.EstimateName.trim());
 
-      expectedEstimate.EstimateId == ''
+      expectedEstimate.EstimateId === ''
         ? expect(estimateIdInState === null || estimateIdInState === '').toBe(true)
         : expect(estimateIdInState).toEqual(expectedEstimate.EstimateId.trim());
 
       if (expectedEstimate.BidDate !== Promise.resolve('')) {
-        let bidDate = new Date(await expectedEstimate.BidDate).toJSON();
+        const bidDate = new Date(await expectedEstimate.BidDate).toJSON();
         bidDateInState = new Date(bidDateInState.toString()).toJSON();
         expect(bidDateInState).toEqual(bidDate);
       } else {
@@ -96,7 +69,34 @@ export class EstimateValidation {
     }
   }
 
-  private async VerifyErrorMessage(error) {
+  public async ExceedsMaxLengthError(field: string, value: any) {
+    const error = ErrorsResources.ExceedsMaxLength.replace('{param1}', field).replace('{param2}', value);
+    try {
+      await this.VerifyErrorMessage(error);
+    } catch (e) {
+      console.log('ERROR: ' + e);
+    }
+  }
+
+  public async InvalidDateFormatError(value: any) {
+    const error = ErrorsResources.InvalidDateFormat.replace('{param1}', value);
+    try {
+      await this.VerifyErrorMessage(error);
+    } catch (e) {
+      console.log('ERROR: ' + e);
+    }
+  }
+
+  public async IsRequiredError(field: string) {
+    const error = ErrorsResources.IsRequired.replace('{param1}', field);
+    try {
+      await this.VerifyErrorMessage(error);
+    } catch (e) {
+      console.log('ERROR: ' + e);
+    }
+  }
+
+  private async VerifyErrorMessage(error: string) {
     try {
       expect(await this.ErrorHandler.IsErrorMessagePresent(error, this.CreateEstimatePage.ErrorMessages)).toEqual(
         error

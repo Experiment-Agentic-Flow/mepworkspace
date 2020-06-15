@@ -11,29 +11,27 @@ export class EstimatesPage {
   BrowserWaitHelper: BrowserWaitHelper;
   EventHandler: EventHandler;
 
-  CreateYourFirstEstimateButton = element(by.id('btnCreateEstimate'));
-  CreateEstimateButton = element(by.id('estimate-create-button'));
-  FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
-  ElipsisIcon = element.all(by.id('dropdownMenuLink'));
-  DeleteButton = element.all(by.id('deleteEstimateKebabMenu'));
+  AcceptEULAButton = element(by.css('[aria-label="Accept"]'));
+  AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
   AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
     .element(by.css('.dx-popup-bottom'))
     .element(by.css('.modal-delete-button'));
+  CreateEstimateButton = element(by.id('estimate-create-button'));
+  CreateYourFirstEstimateButton = element(by.id('btnCreateEstimate'));
+  DeleteButton = element.all(by.id('deleteEstimateKebabMenu'));
   EditButton = element(by.css('[data-test="estimate-edit"]'));
-
-  AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
-  AcceptEULAButton = element(by.css('[aria-label="Accept"]'));
+  ElipsisIcon = element.all(by.id('dropdownMenuLink'));
+  FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
 
   public async ClickCreateEstimateButton() {
-    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.CreateEstimateButton);
-    await this.CreateEstimateButton.click();
+    await this.EventHandler.Click(this.CreateEstimateButton);
   }
 
   public async ClickCreateYourFirstEstimateButton() {
     await this.EventHandler.Click(this.CreateYourFirstEstimateButton);
   }
 
-  public async EnterValueInFilterEstimatesTextbox(value) {
+  public async EnterValueInFilterEstimatesTextbox(value: string) {
     await this.EventHandler.Click(this.FilterEstimatesTextbox);
     await this.EventHandler.SendKeys(value);
   }
@@ -75,8 +73,7 @@ export class EstimatesPage {
   }
 
   public async ClickAcceptEULA(timeout = 8000) {
-    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(this.AcceptEULAButton);
-    await this.AcceptEULAButton.click();
+    await this.EventHandler.Click(this.AcceptEULAButton);
     await browser.sleep(timeout);
   }
 

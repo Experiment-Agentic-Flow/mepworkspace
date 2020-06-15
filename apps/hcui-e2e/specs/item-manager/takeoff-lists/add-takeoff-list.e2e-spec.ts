@@ -10,10 +10,10 @@ import { ModalPage } from '../../../page-models/item-manager/modal.page';
 import { TakeoffListsPage } from '../../../page-models/item-manager/takeoff-lists/takeoff-lists.page';
 
 describe('Add Takeoff List', () => {
-  let _navigationHelper = new NavigationHelper();
-  let _takeoffListsPage = new TakeoffListsPage();
-  let _modalPage = new ModalPage();
-  let _modalHelper = new ModalHelper();
+  const _takeoffListsPage = new TakeoffListsPage();
+  const _modalPage = new ModalPage();
+  const _modalHelper = new ModalHelper();
+  const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -32,46 +32,46 @@ describe('Add Takeoff List', () => {
   });
 
   describe('Modal Window - Element Requirements Scenarios', () => {
-    it('Test01 Modal window - Takeoff List Name textbox character length', async () => {
+    it('Takeoff List Name textbox character length', async () => {
       expect(await _modalPage.GetTextboxLength()).toBe(ItemManagerResources.ModalTextboxMaxLength);
     });
 
-    it('Test02 Modal window - Cancel button is enabled', async () => {
+    it('Cancel button is enabled', async () => {
       expect(await _modalPage.IsCancelButtonEnabled()).toBe(true);
     });
 
-    it('Test03 Modal window - Add Takeoff List button is disabled', async () => {
+    it('Add Takeoff List button is disabled', async () => {
       expect(await _modalPage.IsSubmitButtonEnabled()).toBe(false);
     });
   });
 
   describe('Add Takeoff List - Takeoff List Name Scenarios', () => {
-    it('Test04 Add Takeoff List - single alpha character', async () => {
-      let alphaSingle = CommonResources.AlphaSingle;
+    it('Single alpha', async () => {
+      const alphaSingle = CommonResources.AlphaSingle;
       await _modalHelper.AddNewTakeoffList(alphaSingle);
       expect(await _takeoffListsPage.GetActiveTakeoffListName()).toBe(alphaSingle);
     });
 
-    it('Test05 Add Takeoff List - single numeric character', async () => {
-      let numericSingle = CommonResources.NumericSingle;
+    it('Single numeric', async () => {
+      const numericSingle = CommonResources.NumericSingle;
       await _modalHelper.AddNewTakeoffList(numericSingle);
       expect(await _takeoffListsPage.GetActiveTakeoffListName()).toBe(numericSingle);
     });
 
-    it('Test06 Add Takeoff List - special characters', async () => {
-      let specialCharacters = CommonResources.SpecialCharacters;
+    it('Special characters', async () => {
+      const specialCharacters = CommonResources.SpecialCharacters;
       await _modalHelper.AddNewTakeoffList(specialCharacters);
       expect(await _takeoffListsPage.GetActiveTakeoffListName()).toBe(specialCharacters);
     });
 
-    it('Test07 Add Takeoff List - alphanumeric characters - short', async () => {
-      let alphaNumericShort = CommonResources.AlphaNumericShort;
+    it('Alphanumeric short', async () => {
+      const alphaNumericShort = CommonResources.AlphaNumericShort;
       await _modalHelper.AddNewTakeoffList(alphaNumericShort);
       expect(await _takeoffListsPage.GetActiveTakeoffListName()).toBe(alphaNumericShort);
     });
 
-    it('Test08 Add Takeoff List - alphanumeric characters - long', async () => {
-      let alphaNumericLong = ItemManagerResources.AlphaNumericLong.replace(
+    it('Alphanumeric long', async () => {
+      const alphaNumericLong = ItemManagerResources.AlphaNumericLong.replace(
         '{param1}',
         CommonResources.NumericSingle
       ).replace('{param2}', ItemManagerResources.TakeoffList);
@@ -105,7 +105,7 @@ describe('Add Takeoff List', () => {
     });
 
     it('Test13 Add Takeoff List - duplicate name - persist error with lower case', async () => {
-      let takeoffListName = 'A5';
+      const takeoffListName = 'A5';
       await _modalHelper.DisplayAddNewTakeoffListDuplicateError(takeoffListName);
       await _modalPage.EnterValueInTextbox(takeoffListName.toLowerCase(), true);
       await new ModalValidation().IsDuplicateNameErrorPresent(true);

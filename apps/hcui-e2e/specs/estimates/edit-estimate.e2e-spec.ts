@@ -12,10 +12,10 @@ import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 
 describe('Edit Estimate', () => {
-  let _dateHandler = new DateHandler();
-  let _estimate = new Estimate();
-  let _estimatesHelper = new EstimatesHelper();
-  let _navigationHelper = new NavigationHelper();
+  const _dateHandler = new DateHandler();
+  const _estimate = new Estimate();
+  const _estimatesHelper = new EstimatesHelper();
+  const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -36,13 +36,13 @@ describe('Edit Estimate', () => {
 
   describe('Estimate Name', () => {
     it('Empty string', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = '';
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.IsRequired, EstimatesResources.EstimateName);
     });
 
     it('Special characters', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.SpecialCharacters;
       try {
         await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
@@ -52,19 +52,19 @@ describe('Edit Estimate', () => {
     });
 
     it('Leading spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.LeadingTrailingSpaces + estimate.EstimateName;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Trailing spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = estimate.EstimateName + CommonResources.LeadingTrailingSpaces;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
-    it('Single alpha', async () => {
-      let estimate = new Estimate(_estimate);
+    fit('Single alpha', async () => {
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaSingle;
       try {
         await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
@@ -74,7 +74,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Single numeric', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.NumericSingle;
       try {
         await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
@@ -84,7 +84,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Alphanumeric short', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaNumericShort;
       try {
         await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
@@ -94,7 +94,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Alphanumeric long', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = Guid.create().toString();
       try {
         await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
@@ -104,7 +104,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Exceeds max length', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.OneHundredAndOneCharacters;
       await _estimatesHelper.EditEstimateTest(
         estimate,
@@ -115,7 +115,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Duplicate', async () => {
-      let estimate = new Estimate();
+      const estimate = new Estimate();
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await _estimatesHelper.CreateSubsequentEstimate(estimate);
       try {
@@ -129,55 +129,55 @@ describe('Edit Estimate', () => {
 
   describe('Estimate Id', () => {
     it('Empty string', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = '';
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Special characters', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.SpecialCharacters;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Leading spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.LeadingTrailingSpaces + estimate.EstimateId;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Trailing spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = estimate.EstimateId + CommonResources.LeadingTrailingSpaces;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Single alpha', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.AlphaSingle;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Single numeric', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.NumericSingle;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Alphanumeric short', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.AlphaNumericShort;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Alphanumeric long', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = Guid.create().toString();
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Duplicate', async () => {
-      let estimate = new Estimate();
+      const estimate = new Estimate();
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
       await _estimatesHelper.CreateSubsequentEstimate(estimate);
       try {
@@ -191,13 +191,13 @@ describe('Edit Estimate', () => {
 
   describe('Bid Date & Time', () => {
     it('Empty string', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve('');
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Special characters', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.SpecialCharacters);
       await _estimatesHelper.EditEstimateTest(
         estimate,
@@ -208,7 +208,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Leading spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(
         (await Promise.resolve(CommonResources.LeadingTrailingSpaces)) + (await Promise.resolve(estimate.BidDate))
       );
@@ -221,7 +221,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Trailing spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(
         (await Promise.resolve(estimate.BidDate)) + (await Promise.resolve(CommonResources.LeadingTrailingSpaces))
       );
@@ -234,7 +234,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Single alpha', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.AlphaSingle);
       await _estimatesHelper.EditEstimateTest(
         estimate,
@@ -245,7 +245,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Single numeric', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.NumericSingle);
       await _estimatesHelper.EditEstimateTest(
         estimate,
@@ -256,7 +256,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Alphanumeric short', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.AlphaNumericShort);
       await _estimatesHelper.EditEstimateTest(
         estimate,
@@ -267,7 +267,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Alphanumeric long', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(Guid.create().toString());
       await _estimatesHelper.EditEstimateTest(
         estimate,
@@ -278,7 +278,7 @@ describe('Edit Estimate', () => {
     });
 
     it('Yesterday', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(-1);
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.BidDateMinRange);
     });
@@ -287,25 +287,25 @@ describe('Edit Estimate', () => {
     xit('Today', async () => {});
 
     it('Tomorrow', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(1);
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('+1 year - 1 day', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(364);
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
-    it('+1 year', async () => {
-      let estimate = new Estimate(_estimate);
+    fit('+1 year', async () => {
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(365);
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('+1 year + 1 day', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(366);
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.BidDateMaxRange);
     });
@@ -313,20 +313,20 @@ describe('Edit Estimate', () => {
 
   describe('Measurement Units', () => {
     it('Metric', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.Metric;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('US customary units', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.USCustomaryUnits;
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
   });
 
   describe('Cancel button', () => {
-    let _createEstimatePage = new CreateEstimatePage();
+    const _createEstimatePage = new CreateEstimatePage();
     it('Cancel', async () => {
       await _createEstimatePage.ClickCancelButton();
       expect(await new EventHandler().IsElementInvisible(_createEstimatePage.CreateEstimatePopup)).toBe(true);
