@@ -62,9 +62,7 @@ describe('NewestimateComponent', () => {
       companySettings$: of(<any>{ region: 'US' })
     }
 
-    const appSettingsConfig: ApplicationSettingsConfig = {
-      companySettingsURI: 'https://companyserviceTest',
-      applicationSettingsURI: 'https://applicationsettingsTest',
+    const appSettingsConfig: ApplicationSettingsConfig = <any> {
       regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
     };
 
