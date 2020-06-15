@@ -233,6 +233,7 @@ export class Transition {
         costTypes.forEach(ct => {
             let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("totalAdjusted")));
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
             if ( ! ct.quantityIsNotTotalizable)
                 fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));

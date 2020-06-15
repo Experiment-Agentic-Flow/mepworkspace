@@ -26,6 +26,8 @@ import { DisplayCategory } from "../util/displaycategory";
 import { environment } from "apps/twineui/src/environments/environment";
 import { JsonPatch } from "@hcworkspace/twine-persist";
 
+// tslint:disable:member-ordering
+
 export class EstimateItemBase extends EstimatingEntity {
      constructor(estimateOrEstimateId: string | Estimate, id: string) {
         super(estimateOrEstimateId, EstimateItem.typeId, id);
