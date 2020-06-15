@@ -85,11 +85,11 @@ describe('CostItem', () => {
         let result = CostItem.calculateAdjustedFromBase(20, 5, AdjustmentMethod.Multiply);
         expect(result).toBe(100);
 
-        result = CostItem.calculateAdjustedFromBase(100, 10, AdjustmentMethod.MarkupPercent);
-        expect(result).toBeCloseTo(110);
+        result = CostItem.calculateAdjustedFromBase(100, 50, AdjustmentMethod.MarkupPercent);
+        expect(result).toBe(150);
 
-        result = CostItem.calculateAdjustedFromBase(100, 20, AdjustmentMethod.MarkupAmount);
-        expect(result).toBe(120);
+        result = CostItem.calculateAdjustedFromBase(80, 20, AdjustmentMethod.MarkupAmount);
+        expect(result).toBe(100);
 
         result = CostItem.calculateAdjustedFromBase(100, 10, AdjustmentMethod.DiscountPercent);
         expect(result).toBe(90);
@@ -106,8 +106,8 @@ describe('CostItem', () => {
 
         // Just use all methods to inc. branches
         // TODO: Better way
-        let result = CostItem.calculateBaseFromAdjusted(20, 5, AdjustmentMethod.Multiply);
-        expect(result).toBe(4);
+        let result = CostItem.calculateBaseFromAdjusted(100, 5, AdjustmentMethod.Multiply);
+        expect(result).toBe(20);
 
         result = CostItem.calculateBaseFromAdjusted(150, 50, AdjustmentMethod.MarkupPercent);
         expect(result).toBe(100);
