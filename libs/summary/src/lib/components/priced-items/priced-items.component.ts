@@ -102,6 +102,7 @@ export class PricedItemsComponent implements OnDestroy {
   currency$ = this.stateService.currency$;
   currencySymbol$: Observable<string>;
   countryCode: string;
+  missingInformationFilterApplied: boolean;
 
   isUKLicense = false;
   isEUContent = false;
@@ -198,7 +199,8 @@ export class PricedItemsComponent implements OnDestroy {
           store: new ArrayStore({
             data: rolledUpItems,
             key: this.keyFieldName,
-            onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
+            onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key)),
+            onUpdated: (key, update) => this.dataSourceUpdated(rolledUpItems)
           }),
           filter: this.currentFilter
         });
@@ -252,6 +254,14 @@ export class PricedItemsComponent implements OnDestroy {
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'itemType');
       }
     });
+  }
+
+  dataSourceUpdated(items){
+    const hasItemsMissingInformation = items.filter(item => item.netPrice === 0  || item.laborHours === 0).length === 0;
+
+    if (hasItemsMissingInformation && this.missingInformationFilterApplied) {
+      this.clearFilter();
+    }
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
@@ -529,6 +539,7 @@ export class PricedItemsComponent implements OnDestroy {
       ['!', ['laborHours', '>', 0]]
     ];
     this.dataGrid.instance.filter(this.currentFilter);
+    this.missingInformationFilterApplied = true;
   }
 
   applyMissingQuoteRequestFilter() {
@@ -549,6 +560,7 @@ export class PricedItemsComponent implements OnDestroy {
   clearFilter() {
     this.currentFilter = null;
     this.dataGrid.instance.clearFilter();
+    this.missingInformationFilterApplied = false;
   }
 
   showSendGroupPanel() {
