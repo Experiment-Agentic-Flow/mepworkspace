@@ -1,5 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { RegionSelectionComponent } from './region-selection.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -47,12 +49,13 @@ describe('RegionSelectionComponent', () => {
 
   appSettingsStateServiceStub = <any>{
     selectedCustomer$: of(<any>{ accountId: 'testId123' }),
-    showSwissRegion$: of(true)
+    showSwissRegion$: of(true),
+    isIndustryRequired$: of(true)
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule, FormsModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule, FormsModule, CommonModule, NgSelectModule],
       declarations: [RegionSelectionComponent, BusyStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -149,6 +152,26 @@ describe('RegionSelectionComponent', () => {
     fixture.detectChanges();
 
     expect(component.isRegionSaved).toBeTruthy;
+  });
+
+  it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
+    let dispatchEventFunction = (event) => {};
+    let event = {target: {localName: "ng-select", firstElementChild: {dispatchEvent: dispatchEventFunction}}}
+    let eventSpy = spyOn(event.target.firstElementChild, "dispatchEvent");
+    
+    component.onSelectClicked(event);
+
+    expect(eventSpy).toHaveBeenCalled();
+  });
+
+  it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
+    let dispatchEventFunction = (event) => {};
+    let event = {target: {localName: "test", firstElementChild: {dispatchEvent: dispatchEventFunction}}}
+    let eventSpy = spyOn(event.target.firstElementChild, "dispatchEvent");
+    
+    component.onSelectClicked(event);
+
+    expect(eventSpy).not.toHaveBeenCalled();
   });
 
   it('should remove Switzerland option from dropdown when showSwissRegion$ is false', () => {
