@@ -245,6 +245,82 @@ describe('Priced items component', () => {
     subject.dataSourceUpdating({ laborHours: 5.0 }, model);
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 5.0);
   });
+  describe('dataSourceUpdated', () => {
+    describe('missingInformationFilterApplied is set to true', () => {
+      it('should call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 and the missingInformationFilterApplied is applied', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.67, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).toHaveBeenCalled();
+      });
+
+      it('should not call clear filters if there are some items with netprice set to 0 and labor hours greater than 0', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).not.toHaveBeenCalled();
+      });
+
+      it('should not call clear filters if all items with netprice set to 0 and all labor hours greater than 0', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.5 }, <any>{ id: 2, netPrice: 0.00, laborHours: 22 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).not.toHaveBeenCalled();
+      });
+
+      it('should not call clear filters if all items with netprice set to 0 and 1 item with labor hours greater than 0', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.0 }, <any>{ id: 2, netPrice: 0.00, laborHours: 22 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).not.toHaveBeenCalled();
+      });
+
+      it('should not call clear filters if all items labor hours set to 0 and 1 netPrice greater than 0', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.01, laborHours: 0.0 }, <any>{ id: 2, netPrice: 0.00, laborHours: 0 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should not call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 but the missingInformationFilterApplied is false', () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.clearFilter = jasmine.createSpy('clearFilter');
+      subject.missingInformationFilterApplied = false;
+      const pricedItems = [<any>{ id: 1, netPrice: 0.67, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+
+      subject.dataSourceUpdated(pricedItems);
+      expect(subject.clearFilter).not.toHaveBeenCalled();
+    });
+  });
+
 
   describe('export data', () => {
     it('should show the unit column when export is starting', () => {
