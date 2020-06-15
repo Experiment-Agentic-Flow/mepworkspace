@@ -1024,12 +1024,12 @@ export class CostItem extends CostItemBase {
                     costItem.total = takeoffQuantityAdjusted * costItem.unitCost
             
                 if (costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted)
-                    costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
             }
         } else {
                 
             if (costItem.unitCostAdjusted != costItem.calculateAdjustedCostFromBase(costItem.unitCost))
-                costItem.unitCostAdjusted == costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
 
             if (takeoffQuantityAdjusted != undefined) {
             
