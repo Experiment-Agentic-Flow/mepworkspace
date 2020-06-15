@@ -1335,6 +1335,35 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('clearFilter', () => {
+    it('should set missingInformationFilterApplied to false', async () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+      subject.missingInformationFilterApplied = true;
+      fixture.detectChanges();
+      const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'clearFilter');
+
+      subject.clearFilter();
+    
+      expect(subject.missingInformationFilterApplied).toEqual(false);
+    });
+  });
+
+  describe('applyMissingInformationFilter', () => {
+    it('should set missingInformationFilterApplied to true', async () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+      subject.missingInformationFilterApplied = true;
+      fixture.detectChanges();
+      const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
+
+      subject.applyMissingInformationFilter();
+      
+      expect(subject.missingInformationFilterApplied).toEqual(true);
+    });
+  });
+
+
   describe('apply Missing QuoteRequest Filter', () => {
     it('should filter the grid to show only rows that have a vendor quote', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
