@@ -71,8 +71,8 @@ export class Transition {
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
         this.estimateViewManager.orderOverride = EstimateItem.orderOverride;      
-        this.estimateViewManager.batchChangeBegin = this.batchChangeBegin;
-        this.estimateViewManager.batchChangeEnd = this.batchChangeEnd;        
+        this.estimateViewManager.batchChangeBegin = (type: BatchChangeType) => { this.batchChangeBegin(type)};
+        this.estimateViewManager.batchChangeEnd = (type: BatchChangeType) => { this.batchChangeEnd(type)};
         this.estimateViewManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;
       
         this.initialize();
