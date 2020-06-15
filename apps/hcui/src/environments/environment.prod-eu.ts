@@ -56,5 +56,5 @@ export const environment = {
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
   ],
   trialproductSKUs: [<Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }],
-  regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'},
+  regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 };

@@ -8,10 +8,9 @@ import { ApplicationSettingsConfig } from '../config/application-settings.config
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { UserSettingsService } from './user-settings.service';
 
-const config: ApplicationSettingsConfig = {
+const config: ApplicationSettingsConfig = <any> {
   companySettingsURI: 'https://companyserviceTest',
-  applicationSettingsURI: 'https://applicationsettingsTest',
-  regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
+  applicationSettingsURI: 'https://applicationsettingsTest'
 };
 
 let logsFacade: LogsFacade = <any>{
