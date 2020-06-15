@@ -18,16 +18,17 @@ import { FieldInfo, FieldValueGetter } from '../field/FieldInfo'
 import { FieldPath } from '../field/FieldPath'
 import { TemplateFieldInfo } from '../field/TemplateFieldInfo'
 import { EstimateFieldsLoader } from './EstimateFieldsLoader'
-import { UpdateToEstimate } from '../services/UpdateToEstimate';
-import { AddItemToEstimate } from '../services/AddItemToEstimate';
+//import { UpdateToEstimate } from '../services/UpdateToEstimate';
+//import { AddItemToEstimate } from '../services/AddItemToEstimate';
 import { TwineException } from "../services/TwineException";
 import { RepositoryById } from '../util/RepositoryById';
 import { TypeId } from './TypeId';
 //import { Guid } from 'guid-typescript';
 import { Guid } from '../util/guid';
 import { Undefined } from '../util/undefined';
-import { CostTypeFlags } from "@hcworkspace/twine-libraries";
+//import { CostTypeFlags } from "@hcworkspace/twine-libraries";
 import { TranslocoService } from "@ngneat/transloco";
+import { MEPEstimateDto, MEPEstimateCustomPayload } from "@hcworkspace/twine-persist";
 
 export class EstimateBase extends TwineRec {
     id: string;
@@ -60,15 +61,15 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public costCenters: RepositoryById<CostCenter>;
     //private _nextNewRecordId: string;
     //OTM private _messageService: MessageService;
-    private _addItemToDbEstimate: AddItemToEstimate;
-    private _updateToDbEstimate: UpdateToEstimate;
+    //private _addItemToDbEstimate: AddItemToEstimate;
+    //private _updateToDbEstimate: UpdateToEstimate;
     private _keyWbsTypeFieldName: string | null;
     private _mapRepositories: Map<string, RepositoryById<{ id: string }>>;
     private _nextGroupRowId: number;
     private _thisEstimateIsACostLibrary: boolean;
     private _estimateItemNextOrder: number;
     // temp
-    public info: EstInfo;
+    public info: EstInfo = new EstInfo();
 
     // temp
     public currentEstimateItem: EstimateItem | undefined;
@@ -114,11 +115,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.prodUnits.push({ id: "1", name: "qty/time" });
         this.prodUnits.push({ id: "2", name: "time/qty" });
 
-        // TODO: remove this mock data
-        this.info = new EstInfo();
-        this.info.jobSize = 10000;
-        this.info.jobUnit = "sqft";
-
         this.tempHideWbsItemEditRows = true;
         // this.estimateFieldInfoTemplates = new Map<string, TemplateFieldInfo[]>();
         // this.estimateFieldInfoTemplates.set(EstimateItem.typeId, []);
@@ -140,21 +136,21 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this._messageService = value;
     }
 */
-    set addItemToDbEstimate(value: AddItemToEstimate) {
-        this._addItemToDbEstimate = value;
-    }
+    // set addItemToDbEstimate(value: AddItemToEstimate) {
+    //     this._addItemToDbEstimate = value;
+    // }
 
-    get addItemToDbEstimate(): AddItemToEstimate {
-        return this._addItemToDbEstimate;
-    }
+    // get addItemToDbEstimate(): AddItemToEstimate {
+    //     return this._addItemToDbEstimate;
+    // }
 
-    set updateToDbEstimate(value: UpdateToEstimate) {
-        this._updateToDbEstimate = value;
-    }
+    // set updateToDbEstimate(value: UpdateToEstimate) {
+    //     this._updateToDbEstimate = value;
+    // }
 
-    get updateToDbEstimate(): UpdateToEstimate {
-        return this._updateToDbEstimate;
-    }
+    // get updateToDbEstimate(): UpdateToEstimate {
+    //     return this._updateToDbEstimate;
+    // }
 
     public getNextEstimateItemOrder(): number {
         if (this._estimateItemNextOrder == undefined) {
@@ -202,6 +198,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return id;
     }
 
+    // tslint:disable-next-line:member-ordering
     public static isPseudoId(id: string): boolean {
         return id && id.startsWith("@");
     }
@@ -211,14 +208,14 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             this.addItemToDbEstimate.addNewItem(entity.typeId, entity.estimate, entity, "");
     }
 */
-    public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string) {
-        //const userName = "Dan"; // TODO: fix
+    // public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string) {
+    //     //const userName = "Dan"; // TODO: fix
 
-        let resolved = entity.resolveToUpdateableEntityAndField(entity, fieldName);
-        if (resolved != undefined && this.updateToDbEstimate) {
-          this.updateToDbEstimate.updateItem(entity.typeId, resolved.entity, resolved.fieldName, {}, changeMethod);
-        }
-    }
+    //     let resolved = entity.resolveToUpdateableEntityAndField(entity, fieldName);
+    //     if (resolved != undefined && this.updateToDbEstimate) {
+    //       this.updateToDbEstimate.updateItem(entity.typeId, resolved.entity, resolved.fieldName, {}, changeMethod);
+    //     }
+    // }
 
     // get estimateItemFieldInfos(): FieldInfo[] {
     //     if (this._estimateItemFieldInfos == null)
@@ -263,7 +260,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
-            if ((ct.costTypeFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0)
+            if (!ct.quantityIsNotTotalizable)
                 fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
         });
 
@@ -330,7 +327,25 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     //     return new CostTypeAndFieldName(costType, parts[2]);
     // }
 
+    
+    public fromDto(mepEstimateDto: MEPEstimateDto) {
+        if (mepEstimateDto && mepEstimateDto.customPayload) {
+            const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
+            this.info.jobSize = payload.projectSize;
+            this.info.jobUnit = payload.projectUnit;
+        }
+    }
 
+    public toDto(mepEstimateDto: MEPEstimateDto) {
+        if (mepEstimateDto && mepEstimateDto.customPayload) {
+            const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);   
+
+            payload.projectSize = this.info.jobSize;
+            payload.projectUnit = this.info.jobUnit;
+            mepEstimateDto.customPayload = payload.toString();
+        }
+    }
+    
     // Do any final sorting out of stuff after the estimate has completed loading
     estimateIsLoaded(): void {
         this.ensureDefaultCostType();
@@ -478,7 +493,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
         // pick the first one that is not rate-based (so avoid labor, equip, material) 
         this.costTypes.forEach(costType => {
-            if (!(costType.costTypeFlags & CostTypeFlags.HasRate))
+            if (! costType.hasRate)
                 costTypeMakeDefault = costType;
         });
 

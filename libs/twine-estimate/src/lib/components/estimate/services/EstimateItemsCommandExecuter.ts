@@ -10,6 +10,7 @@ import { EstimateItem } from "../spreadsheet/data/EstimateItem";
 import { ViewRec } from "../spreadsheet/view/ViewRec";
 import { ViewRow, ViewGroupRow } from "../spreadsheet/view/ViewRow";
 import { TypeId } from "../spreadsheet/data/TypeId";
+import { EstimateDataSource } from "../spreadsheet/data/EstimateDataSource";
 
 export class EstimateItemsCommandNames {
     static get HideColumn(): string { return "estimateItems.HideColumn"; }
@@ -216,15 +217,32 @@ export class EstimateItemsExecuter extends CommandExecuter {
         let itemsWereAdded = false;
         let firstId: string;
         let vrm = viewState.viewRecManager as EstimateViewManager;
+        const estimateItems: EstimateItem[] = [];
+        let estimate: Estimate;
 
+       console.log("executeClipboardPaste start");
         this._clipboard.entities.forEach(entity => {
-            vrm.addItemToEstimate.addNewItem(entity.typeId, entity.estimate, entity, "Paste");
-            if (firstId == undefined)
+            const estimateItem = entity as EstimateItem;
+            if (!estimate)
+                estimate = entity.estimate;
+            
+            estimateItem.id = estimate.getNewRecordId();
+            estimateItem.order = estimate.getNextEstimateItemOrder();
+            estimateItems.push(estimateItem);
+
+            if (firstId === undefined && entity.id)
                 firstId = entity.id;
+            
             itemsWereAdded = true;
         });
-        if (this._clipboard.entities.length) {
-            this._viewState.updateMepEstimate();
+
+        if (estimateItems.length)
+            EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+
+        if (vrm.estimateDataAccess) {
+            this._clipboard.entities.forEach(entity => {
+                vrm.estimateDataAccess.addItem(entity.typeId, entity.estimate, entity, "Paste");
+            });
         }
     
         if (itemsWereAdded) {
