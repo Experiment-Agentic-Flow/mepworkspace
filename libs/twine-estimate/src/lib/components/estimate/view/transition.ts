@@ -64,6 +64,7 @@ export class Transition {
         public viewInfoLoader: ViewInfoLoader) {
 
         this.estimateViewManager = new EstimateViewManager();
+        // Or create its EDA here but w/o the DTO
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
@@ -208,6 +209,8 @@ export class Transition {
         */
         
         this._mepEstimateDto = dto;
+        // Dan, please double check
+        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
         this.loadEstimateFromMepEstimateDto();
     }
 
