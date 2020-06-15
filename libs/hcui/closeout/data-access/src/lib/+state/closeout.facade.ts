@@ -30,9 +30,6 @@ import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, C
   providedIn: 'root'
 })
 export class CloseoutFacade {
-  private closeoutNavModel: BehaviorSubject<any> = new BehaviorSubject({ startTab: 'labor', subSection: null }); // Used to "route" different closeout tabs
-  closeoutNavModel$ = this.closeoutNavModel.asObservable();
-
   loadedLabor$ = this.store.pipe(select(closeoutQuery.getLoadedLabor));
   labor$ = this.store.pipe(select(closeoutQuery.getLabor));
   crewRateList$ = this.store.pipe(select(closeoutQuery.getCrewRateList));
@@ -75,6 +72,10 @@ export class CloseoutFacade {
 
   private showDefineBreakdownDDL:  BehaviorSubject<boolean> = new BehaviorSubject(false);
   onshowDefineBreakdownDDL = this.showDefineBreakdownDDL.asObservable();
+
+  // Used to "route" from grandchild component (eg, mep-finallabordetail), can click link with payload for showPanel() in grandparent closeout component
+  private closeoutNavModel: BehaviorSubject<any> = new BehaviorSubject({ startTab: 'labor', subSection: null });
+  closeoutNavModel$ = this.closeoutNavModel.asObservable();
 
   LaborLandingShow(isLaborLanding: boolean){
     this.showLaborLanding.next(isLaborLanding);
