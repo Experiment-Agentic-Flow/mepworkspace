@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
@@ -12,7 +12,8 @@ import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, dra
 import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
 import { locale } from 'devextreme/localization';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 
 @Component({
   selector: 'mep-newestimate',
@@ -76,7 +77,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
     private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
-    private appSettingsFacade: ApplicationSettingsFacade) {
+    private appSettingsFacade: ApplicationSettingsFacade, @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
@@ -318,26 +319,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
 
-  resetLocale() {
-    switch (this.region) {
-      case 'CA':
-      case 'US':
-        locale('en-US');
-        break;
-      case 'UK':
-        locale('en-GB');
-        break;
-      case 'CH':
-        locale('de-CH');
-        break;
-      default:
-        locale('en-US');
-        break;
-    }
+  resetLocale(region) {
+    const language = this.appSettingsConfig.regionLocales[region];
+    locale(language);
   }
+
   ngOnDestroy() {
     this.alive = false;
-    this.resetLocale();
+    this.resetLocale(this.region);
   }
 
   ngAfterViewInit() {

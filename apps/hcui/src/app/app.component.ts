@@ -1,5 +1,5 @@
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
-import { Component, Renderer2, OnInit, HostListener, OnDestroy } from '@angular/core';
+import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
@@ -12,7 +12,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
 import { DxLoadMessages } from '@hcworkspace/utils-common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 
 @Component({
   selector: 'mep-root',
@@ -42,7 +43,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private productSetup: ProductSetupService,
     private translation: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig
   ) {
     this.router.events
       .pipe(
@@ -79,25 +81,9 @@ export class AppComponent implements OnInit, OnDestroy {
       this.appSettingsFacade.region$
       .pipe(takeWhile(() => this.alive))
       .subscribe(region => {
-        switch (region) {
-          case 'CA':
-          case 'US':
-            locale('en-US');
-            this.translocoLocaleService.setLocale('en-US');
-            break;
-          case 'UK':
-            locale('en-GB');
-            this.translocoLocaleService.setLocale('en-GB');
-            break;
-          case 'CH':
-            locale('de-CH');
-            this.translocoLocaleService.setLocale('de-CH');
-            break;
-          default:
-            locale('en-US');
-            this.translocoLocaleService.setLocale('en-US');
-            break;
-        }
+        const language = this.appSettingsConfig.regionLocales[region];
+        locale(language);
+        this.translocoLocaleService.setLocale(language);
       });
 
     /* Added this handler because appropriate lang .json file will be lazy loading.
