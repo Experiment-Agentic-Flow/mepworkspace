@@ -14,13 +14,13 @@ import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
 describe('Create Subsequent Estimate', () => {
-  let _createEstimatePage = new CreateEstimatePage();
-  let _dateHandler = new DateHandler();
-  let _estimate = new Estimate();
-  let _firstEstimate = new Estimate();
-  let _estimatesHelper = new EstimatesHelper();
-  let _estimatesPage = new EstimatesPage();
-  let _navigationHelper = new NavigationHelper();
+  const _createEstimatePage = new CreateEstimatePage();
+  const _dateHandler = new DateHandler();
+  const _estimate = new Estimate();
+  const _firstEstimate = new Estimate();
+  const _estimatesHelper = new EstimatesHelper();
+  const _estimatesPage = new EstimatesPage();
+  const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -39,7 +39,7 @@ describe('Create Subsequent Estimate', () => {
 
   describe('Estimate Name', () => {
     it('Empty string', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = '';
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -50,49 +50,49 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Special characters', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.SpecialCharacters;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Leading spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.LeadingTrailingSpaces + estimate.EstimateName;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Trailing spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = estimate.EstimateName + CommonResources.LeadingTrailingSpaces;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Single alpha', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaSingle;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Single numeric', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.NumericSingle;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Alphanumeric short', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaNumericShort;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Alphanumeric long', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = Guid.create().toString();
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Exceeds max length', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.OneHundredAndOneCharacters;
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -104,7 +104,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Duplicate', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateName = _firstEstimate.EstimateName;
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -117,55 +117,55 @@ describe('Create Subsequent Estimate', () => {
 
   describe('Estimate Id', () => {
     it('Empty string', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = '';
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Special characters', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.SpecialCharacters;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Leading spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.LeadingTrailingSpaces + estimate.EstimateId;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Trailing spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = estimate.EstimateId + CommonResources.LeadingTrailingSpaces;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Single alpha', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.AlphaSingle;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Single numeric', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.NumericSingle;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Alphanumeric short', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.AlphaNumericShort;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Alphanumeric long', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = Guid.create().toString();
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Duplicate', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.EstimateId = _firstEstimate.EstimateId;
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -178,13 +178,13 @@ describe('Create Subsequent Estimate', () => {
 
   describe('Bid Date & Time', () => {
     it('Empty string', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve('');
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Special characters', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.SpecialCharacters);
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -196,7 +196,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Leading spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(
         (await Promise.resolve(CommonResources.LeadingTrailingSpaces)) + (await Promise.resolve(estimate.BidDate))
       );
@@ -210,7 +210,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Trailing spaces', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(
         (await Promise.resolve(estimate.BidDate)) + (await Promise.resolve(CommonResources.LeadingTrailingSpaces))
       );
@@ -224,7 +224,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Single alpha', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.AlphaSingle);
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -236,7 +236,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Single numeric', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.NumericSingle);
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -248,7 +248,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Alphanumeric short', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.AlphaNumericShort);
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -260,7 +260,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Alphanumeric long', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(Guid.create().toString());
       await _estimatesHelper.CreateEstimateTest(
         false,
@@ -272,7 +272,7 @@ describe('Create Subsequent Estimate', () => {
     });
 
     it('Yesterday', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(-1);
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.BidDateMinRange);
     });
@@ -281,25 +281,25 @@ describe('Create Subsequent Estimate', () => {
     xit('Today', async () => {});
 
     it('Tomorrow', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(1);
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('+1 year - 1 day', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(364);
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('+1 year', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(365);
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('+1 year + 1 day', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(366);
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.BidDateMaxRange);
     });
@@ -307,7 +307,7 @@ describe('Create Subsequent Estimate', () => {
 
   describe('Labor Units', () => {
     it('Trimble Labor', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.LaborUnits = CommonResources.TrimbleLabor;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
@@ -315,13 +315,13 @@ describe('Create Subsequent Estimate', () => {
 
   describe('Measurement Units', () => {
     it('US customary units', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.USCustomaryUnits;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });
 
     it('Metric', async () => {
-      let estimate = new Estimate(_estimate);
+      const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.Metric;
       await _estimatesHelper.CreateEstimateTest(false, estimate, ResultType.ValidParameters, null, 1);
     });

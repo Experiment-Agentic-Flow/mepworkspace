@@ -1,4 +1,3 @@
-import { Guid } from 'guid-typescript';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { CreateEstimatePage } from '../../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
@@ -20,7 +19,13 @@ export class EstimatesHelper {
   EstimateValidation: EstimateValidation;
   NavigationHelper: NavigationHelper;
 
-  public async CreateEstimateTest(isFirst: boolean, estimate: Estimate, resultType: ResultType, field?, value?) {
+  public async CreateEstimateTest(
+    isFirst: boolean,
+    estimate: Estimate,
+    resultType: ResultType,
+    field?: string,
+    value?: any
+  ) {
     isFirst ? await this.CreateFirstEstimate(estimate) : await this.CreateSubsequentEstimate(estimate);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
     if (resultType === ResultType.ValidParameters) {
@@ -28,7 +33,7 @@ export class EstimatesHelper {
     }
   }
 
-  public async CreateFirstEstimate(estimate: Estimate): Promise<any> {
+  public async CreateFirstEstimate(estimate: Estimate) {
     await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
     await this.CreateEstimate(estimate);
   }
@@ -64,16 +69,9 @@ export class EstimatesHelper {
     await this.CreateEstimatePage.ClickCreateEstimateButton();
   }
 
-  public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?, value?) {
+  public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: string) {
     await this.EditEstimate(estimate);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
-  }
-
-  public async InitializeEstimate(value) {
-    let estimate = new Estimate(value);
-    estimate.EstimateName = Guid.create().toString();
-    estimate.EstimateId = Guid.create().toString();
-    return estimate;
   }
 
   public async ResetEstimate(newEstimate: Estimate, originalEstimate: Estimate) {
@@ -81,7 +79,7 @@ export class EstimatesHelper {
     await this.EditEstimate(originalEstimate);
   }
 
-  private async ValidateEstimateTest(estimate: Estimate, resultType: ResultType, field?, value?) {
+  private async ValidateEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: any) {
     switch (resultType) {
       case ResultType.BidDateMaxRange:
         await this.EstimateValidation.BidDateMaxRangeError();
