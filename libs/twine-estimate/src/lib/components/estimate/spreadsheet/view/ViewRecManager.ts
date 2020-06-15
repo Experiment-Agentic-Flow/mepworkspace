@@ -3,6 +3,12 @@ import { ViewRow } from "./ViewRow";
 import { DataType } from '../field/DataType'
 
 
+export enum BatchChangeType {
+    Update = 1,
+    Add = 2,
+    Delete = 3
+}
+
 export interface UpdateViewRecToService {
     updateViewRec: (typeId: string, entity: ViewRec, fieldNames: string[], changeMethod: string) => void;
 }
@@ -41,6 +47,8 @@ export interface ViewRecManager {
     recordTypeIdGetter: (dataItem: object) => string;
     recordDeleteCheckerAllowed: (dataItem: object) => boolean;
     orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
+    batchChangeBegin: (type: BatchChangeType) => void;    
+    batchChangeEnd: (type: BatchChangeType) => void;  
     viewGroupRecTotalsComplete: (record: object) => void;
 }
 

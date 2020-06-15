@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ISearchResultsPanelComponent } from '../../interfaces/results-panel-component';
-import { ResultsComponentConfig } from './results-component-config';
+import { ResultsComponentConfig } from '../../interfaces/results-component-config';
 
 @Component({
   selector: 'mep-content-search-results',
