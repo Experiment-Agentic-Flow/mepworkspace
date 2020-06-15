@@ -145,10 +145,6 @@ export class EstimateDataAccess {
 
         const estimateItem = entity as EstimateItem;
     
-        estimateItem.id = estimate.getNewRecordId();
-        estimateItem.order = estimate.getNextEstimateItemOrder();
-
-        EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
 
         // facilitate testing when no service
         if (!this.estimateItemService)
@@ -222,7 +218,7 @@ export class EstimateDataAccess {
                 );
                 */
                 estimateItems = pendingAdds.map(pa => pa.entity as EstimateItem);
-                EstimateDataSource.addEstimateItemsToEstimate(estimateItems[0].estimate, estimateItems);
+                
                 this.updateEstimateModifiedDate();
                 pendingAdds.forEach(pa => {
                     const estimateItem = pa.entity as EstimateItem;
