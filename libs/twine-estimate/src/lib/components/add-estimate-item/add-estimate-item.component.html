@@ -134,7 +134,7 @@
               </div>
             </div>
             <div class="col attributes-wbs-item-trees" [style.height]="'calc(100% - 80px)'" [style.font-size]="'14px'" *ngIf="!showAttributeChoices">
-              <div class="col">
+              <div class="col-100 attribute-container">
                 <ng-container *ngFor="let attribute of attributes" style="padding: 8px">
                   <wbs-attribute *ngIf="attribute.included" [attribute]="attribute"></wbs-attribute>
                 </ng-container>
