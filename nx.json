@@ -128,9 +128,6 @@
     "livecountcustomelements": {
       "tags": ["custom-elements"]
     },
-    "settings-service": {
-      "tags": []
-    },
     "work-breakdown-structures": {
       "tags": []
     },
@@ -225,6 +222,9 @@
       "tags": []
     },
     "teklamep-shared-utils-pipes-mark-text": {
+      "tags": []
+    },
+    "application-settings": {
       "tags": []
     },
     "teklamep-shared-devextreme-imports": {

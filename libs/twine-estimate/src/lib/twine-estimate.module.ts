@@ -18,6 +18,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from '@hcworkspace/twine-libraries';
 import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
+import { AttributeComponent } from './components/add-estimate-item/attributes/attribute/attribute.component';
 // import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -72,6 +73,7 @@ export const estimatingRoutes: Route[] = [
     EstimateWbsItemContainerComponent,
     EstimateClItemRowComponent,
     TakeoffItemsComponent,
+    AttributeComponent,
     InsertColumnComponent,
     FormatGridValuePipe,
     ViewManagerComponent,

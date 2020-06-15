@@ -4,7 +4,7 @@ import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
-import { ISearchPanelComponent } from 'libs/shared/content-search/ui/src/lib/interfaces/search-panel-component';
+import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Component({
   selector: 'mep-content-search-search-panel',
@@ -17,7 +17,8 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
-    componentCreatorService: ComponentCreatorService) {
+    componentCreatorService: ComponentCreatorService
+  ) {
     super(componentCreatorService);
   }
 
@@ -26,23 +27,24 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   }
 
   ngOnInit() {
-    this.contentProviderFacade.selectedContentProvider$.pipe(
-      takeWhile(() => this.isAlive),
-      map(provider => provider.id),
-    )
+    this.contentProviderFacade.selectedContentProvider$
+      .pipe(
+        takeWhile(() => this.isAlive),
+        map(provider => provider.id)
+      )
       .subscribe(providerId => {
         this.loadComponent(providerId);
       });
   }
 
-  bindComponentInputs(component: ISearchPanelComponent) {
-  }
+  bindComponentInputs(component: ISearchPanelComponent) { }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
-    component.searchTermChange.pipe(
-      takeWhile(() => this.isAlive)
-    )
+    component.searchTermChange
+      .pipe(takeWhile(() => this.isAlive))
       .subscribe(searchTerm => this.contentSearchFacade.updateSearchTerm(searchTerm));
+
+    component.clearSearch.pipe(takeWhile(() => this.isAlive)).subscribe(() => console.log('clear search'));
   }
 
   ngOnDestroy() {
