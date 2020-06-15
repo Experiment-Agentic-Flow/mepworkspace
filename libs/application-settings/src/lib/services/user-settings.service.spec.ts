@@ -3,14 +3,15 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { UserData } from '@hcworkspace/data-models/estimate-models';
+import { UserData, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { UserSettingsService } from './user-settings.service';
 
 const config: ApplicationSettingsConfig = {
   companySettingsURI: 'https://companyserviceTest',
-  applicationSettingsURI: 'https://applicationsettingsTest'
+  applicationSettingsURI: 'https://applicationsettingsTest',
+  regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
 };
 
 let logsFacade: LogsFacade = <any>{

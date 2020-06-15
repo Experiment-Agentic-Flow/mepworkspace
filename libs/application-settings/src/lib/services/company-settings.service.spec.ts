@@ -4,7 +4,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { AppSettingsStateService } from '../application-services/state.service';
@@ -12,7 +12,8 @@ import { ApplicationSettingsConfigService } from '../config/application-settings
 
 const config: ApplicationSettingsConfig = {
   companySettingsURI: 'https://companyserviceTest',
-  applicationSettingsURI: 'https://applicationsettingsTest'
+  applicationSettingsURI: 'https://applicationsettingsTest',
+  regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
 };
 
 let logsFacade: LogsFacade = <any>{
