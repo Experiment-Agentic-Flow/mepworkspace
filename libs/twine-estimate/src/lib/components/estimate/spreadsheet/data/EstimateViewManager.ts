@@ -2,7 +2,7 @@ import { Estimate } from './Estimate'
 import { EstimateItem, EstimateItemGroupRow, CostTypeAndFieldName } from './EstimateItem'
 import { EstimatingEntity, TwineRec } from './TwineRec'
 
-import { ViewRecManager } from '../view/ViewRecManager';
+import { ViewRecManager, BatchChangeType } from '../view/ViewRecManager';
 import { ViewRec, ViewRecParent, ViewGroupRec } from '../view/ViewRec'
 import { ViewInfo } from '../view/ViewInfo'
 import { FieldPath } from '../field/FieldPath'
@@ -11,9 +11,10 @@ import { ViewTable } from '../view/ViewTable'
 
 //OTM import { MessageService } from 'common/messaging/MessageService';
 import { ViewRow } from '../view/ViewRow'
-import { UpdateToEstimate } from '../services/UpdateToEstimate';
-import { DeleteFromEstimate } from '../services/DeleteFromEstimate';
-import { AddItemToEstimate } from '../services/AddItemToEstimate';
+//import { UpdateToEstimate } from '../services/UpdateToEstimate';
+//import { DeleteFromEstimate } from '../services/DeleteFromEstimate';
+//import { AddItemToEstimate } from '../services/AddItemToEstimate';
+import { EstimateDataAccess } from '../services/EstimateDataAccess';
 
 import { TwineException } from "../services/TwineException";
 import { RepositoryById } from '../util/RepositoryById';
@@ -30,8 +31,11 @@ export class EstimateViewManager implements ViewRecManager {
     public recordDeleteCheckerAllowed: (dataItem: object) => boolean;
     public orderOverride: (dataItem: object, fieldNme: string, value: any) => number;
     public viewGroupRecFactory: (params: any, optTemplateRec?: ViewRec) => ViewGroupRec; 
+    public batchChangeBegin: (type: BatchChangeType) => void;    
+    public batchChangeEnd: (type: BatchChangeType) => void;
     public viewGroupRecTotalsComplete: (dataItem: object) => void;
 
+    public estimateDataAccess: EstimateDataAccess;
     public viewGroupRecFactoryParams: any;
     public totalingFieldNames: string[];
     public totalsBarAdditionalFieldNames: string[];    
@@ -39,11 +43,12 @@ export class EstimateViewManager implements ViewRecManager {
     public estimate: Estimate;
     public viewRecParent: ViewRecParent | undefined;
     public viewRecTypeId: string;
-    constructor(
-        public addItemToEstimate: AddItemToEstimate,
-        public deleteFromEstimate: DeleteFromEstimate,
-            public updateToEstimate: UpdateToEstimate) {
-        
+    
+    constructor() {
+        //public addItemToEstimate: AddItemToEstimate,
+        //public deleteFromEstimate: DeleteFromEstimate,
+        //    public updateToEstimate: UpdateToEstimate) {
+
         this.viewRecTypeId = EstimateItem.typeId;
     }
 
@@ -63,8 +68,8 @@ export class EstimateViewManager implements ViewRecManager {
         //if (resolved) {
             //entity = resolved.record;
             //fieldName = resolved.fieldName;
-            if (this.updateToEstimate)
-                this.updateToEstimate.updateItem(entity.typeId, entity, fieldName, changes, changeMethod);
+            if (this.estimateDataAccess)
+                this.estimateDataAccess.updateItem(entity.typeId, entity, fieldName, changes, changeMethod);
         //}
         
         return true;//resolved != undefined;
@@ -139,8 +144,8 @@ export class EstimateViewManager implements ViewRecManager {
     rowWasDeleted (viewRec: ViewRec, changeMethod: string): boolean {
         let estimate = this.viewRecParent as Estimate;
         estimate.estimateItems.removeById(viewRec.id);
-        if (this.deleteFromEstimate)
-            this.deleteFromEstimate.deleteItem(this.viewRecTypeId, viewRec as EstimatingEntity, changeMethod);
+        if (this.estimateDataAccess)
+            this.estimateDataAccess.deleteItem(this.viewRecTypeId, viewRec as EstimatingEntity, changeMethod);
         return true;
     }
         

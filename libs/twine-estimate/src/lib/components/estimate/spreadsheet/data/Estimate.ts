@@ -18,8 +18,8 @@ import { FieldInfo, FieldValueGetter } from '../field/FieldInfo'
 import { FieldPath } from '../field/FieldPath'
 import { TemplateFieldInfo } from '../field/TemplateFieldInfo'
 import { EstimateFieldsLoader } from './EstimateFieldsLoader'
-import { UpdateToEstimate } from '../services/UpdateToEstimate';
-import { AddItemToEstimate } from '../services/AddItemToEstimate';
+//import { UpdateToEstimate } from '../services/UpdateToEstimate';
+//import { AddItemToEstimate } from '../services/AddItemToEstimate';
 import { TwineException } from "../services/TwineException";
 import { RepositoryById } from '../util/RepositoryById';
 import { TypeId } from './TypeId';
@@ -61,8 +61,8 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public costCenters: RepositoryById<CostCenter>;
     //private _nextNewRecordId: string;
     //OTM private _messageService: MessageService;
-    private _addItemToDbEstimate: AddItemToEstimate;
-    private _updateToDbEstimate: UpdateToEstimate;
+    //private _addItemToDbEstimate: AddItemToEstimate;
+    //private _updateToDbEstimate: UpdateToEstimate;
     private _keyWbsTypeFieldName: string | null;
     private _mapRepositories: Map<string, RepositoryById<{ id: string }>>;
     private _nextGroupRowId: number;
@@ -136,21 +136,21 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this._messageService = value;
     }
 */
-    set addItemToDbEstimate(value: AddItemToEstimate) {
-        this._addItemToDbEstimate = value;
-    }
+    // set addItemToDbEstimate(value: AddItemToEstimate) {
+    //     this._addItemToDbEstimate = value;
+    // }
 
-    get addItemToDbEstimate(): AddItemToEstimate {
-        return this._addItemToDbEstimate;
-    }
+    // get addItemToDbEstimate(): AddItemToEstimate {
+    //     return this._addItemToDbEstimate;
+    // }
 
-    set updateToDbEstimate(value: UpdateToEstimate) {
-        this._updateToDbEstimate = value;
-    }
+    // set updateToDbEstimate(value: UpdateToEstimate) {
+    //     this._updateToDbEstimate = value;
+    // }
 
-    get updateToDbEstimate(): UpdateToEstimate {
-        return this._updateToDbEstimate;
-    }
+    // get updateToDbEstimate(): UpdateToEstimate {
+    //     return this._updateToDbEstimate;
+    // }
 
     public getNextEstimateItemOrder(): number {
         if (this._estimateItemNextOrder == undefined) {
@@ -208,14 +208,14 @@ export class Estimate extends EstimateBase implements ViewRecParent {
             this.addItemToDbEstimate.addNewItem(entity.typeId, entity.estimate, entity, "");
     }
 */
-    public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string) {
-        //const userName = "Dan"; // TODO: fix
+    // public fieldWasChanged(entity: EstimatingEntity, fieldName: string, changeMethod: string) {
+    //     //const userName = "Dan"; // TODO: fix
 
-        let resolved = entity.resolveToUpdateableEntityAndField(entity, fieldName);
-        if (resolved != undefined && this.updateToDbEstimate) {
-          this.updateToDbEstimate.updateItem(entity.typeId, resolved.entity, resolved.fieldName, {}, changeMethod);
-        }
-    }
+    //     let resolved = entity.resolveToUpdateableEntityAndField(entity, fieldName);
+    //     if (resolved != undefined && this.updateToDbEstimate) {
+    //       this.updateToDbEstimate.updateItem(entity.typeId, resolved.entity, resolved.fieldName, {}, changeMethod);
+    //     }
+    // }
 
     // get estimateItemFieldInfos(): FieldInfo[] {
     //     if (this._estimateItemFieldInfos == null)
