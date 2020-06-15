@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto, FeatureFacade } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
 import { Subject, combineLatest, Observable } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
@@ -53,6 +53,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   itemsLoaded: boolean = false;
   takeOffList: AddEstimateTakeOffItem[] = [];
   allWbsTypes$: Observable<WbsTypeDto[]>;
+  featureFlagData$ = this.featureFacade.featureFlagData$;
 
   //---------for Drag and Drop---------
   draggedData: AddEstimateTakeOffItem;
@@ -67,7 +68,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private wbsTypeService: WbsTypeService,
-	  private applicationSettingsFacade: ApplicationSettingsFacade) { }
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private featureFacade: FeatureFacade,
+    ) { }
 
   ngOnInit() {
 
