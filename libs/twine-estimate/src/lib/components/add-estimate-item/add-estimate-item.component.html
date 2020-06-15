@@ -114,7 +114,7 @@
         <!-- Attributes & Buttons -->
         <div class="row h-50">
           <div class="col h-100 pt-3">
-            <div class="row pb-3">
+            <div *ngIf="(featureFlagData$ | async)?.Twine_Estimate_Attribute === true" class="row pb-3">
               <div class="col title attributes-title">
                 {{tl('attributes', {count: count})}}
               </div>
