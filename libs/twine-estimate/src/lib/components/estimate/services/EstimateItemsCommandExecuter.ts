@@ -232,19 +232,25 @@ export class EstimateItemsExecuter extends CommandExecuter {
 
             if (firstId === undefined && entity.id)
                 firstId = entity.id;
-            
-            itemsWereAdded = true;
         });
 
-        if (estimateItems.length)
+        if (estimateItems.length) {
             EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+            itemsWereAdded = true;
 
-        if (vrm.estimateDataAccess) {
-            this._clipboard.entities.forEach(entity => {
-                vrm.estimateDataAccess.addItem(entity.typeId, entity.estimate, entity, "Paste");
-            });
+            if (vrm.estimateDataAccess) {
+                try {
+                    vrm.estimateDataAccess.batchAddBegin();
+
+                    this._clipboard.entities.forEach(entity => {
+                        vrm.estimateDataAccess.addItem(entity.typeId, entity.estimate, entity, "Paste");
+                    });
+                } finally {
+                    vrm.estimateDataAccess.batchAddEnd();
+                }
+            }
         }
-    
+
         if (itemsWereAdded) {
             viewState.gridDataHasChanged();
 
