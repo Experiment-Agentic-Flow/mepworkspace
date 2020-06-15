@@ -577,10 +577,15 @@
     "US": "Vereinigte Staaten",
     "CA": "Kanada",
     "CH": "Switzerland",
-    "selectBoxText": "Bitte wählen Sie Ihre Region",
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "regionSelectBoxTitle": "Select Region",
+    "regionSelectBoxText": "Choose your country",
+    "industrySelectBoxTitle": "Select Industry",
+    "industrySelectBoxText": "Choose your industry",
     "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
-    "title": "Bitte wählen Sie Ihre region",
-    "description": "Dies wirkt sich auf die art und weise aus, wie Sie Trimble Metrics verwenden.",
+    "title": "Company Settings",
+    "continue": "Continue",
     "validationMessage": "Sie müssen vor dem Start eine Region auswählen!"
   },
   "itemManager": {
