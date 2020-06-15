@@ -116,7 +116,7 @@ export class TicksheetPage {
     const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
     
     await this.itemDescriptionSearchAndCreateItem.click();
-    await browserWaitUntilVisibilityOf(searchAndCreateNewItemPopUpPage.searchAndCreateNewItemPopUp, 120000);
+    await browserWaitUntilElementIsClickable(searchAndCreateNewItemPopUpPage.clearButton,120000);
   }
 
   async getAllItemsInDropDownList(): Promise<string[]> {
@@ -403,7 +403,7 @@ export class TicksheetPage {
   }
 
   async verifyAddedItemToTakeoffInGrid(rowFlag:number,dataArray){
-    let itemContent : ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
+    const itemContent : ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
     expect(itemContent.get(0).getText()).toContain(dataArray.picklist);
     expect(itemContent.get(1).getText()).toContain(dataArray.itemName);
     expect(itemContent.get(2).getText()).toContain(dataArray.size);
