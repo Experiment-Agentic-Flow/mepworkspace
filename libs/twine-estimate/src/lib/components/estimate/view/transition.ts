@@ -214,14 +214,19 @@ export class Transition {
     get mepEstimate(): MEPEstimateDto {
         return this._mepEstimateDto;
     }
-    
+
+    updateMepEstimatePayload() {
+        this._estimate.toDto(this._mepEstimateDto);
+        if (this.estimateViewManager.estimateDataAccess) {
+            this.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+        }
+    }
 
     private loadEstimateFromMepEstimateDto() {
         if (this._mepEstimateDto && this._estimate) {
             this._estimate.fromDto(this._mepEstimateDto);
         }
     }
-    
 
     private totalingFieldNames(estimate: Estimate): string[] {
         let costTypes = estimate.costTypes.getAll()
