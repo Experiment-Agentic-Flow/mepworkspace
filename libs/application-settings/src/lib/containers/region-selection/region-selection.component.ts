@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -46,6 +45,7 @@ export class RegionSelectionComponent implements OnInit {
     return { industry: industryKey, localisedIndustry: industryValue };
   });
   isRegionSaved: boolean = false;
+  isIndustryRequired: boolean = false;
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
   showBusy: boolean = false;
@@ -57,6 +57,10 @@ export class RegionSelectionComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.appSettingsStateService.isIndustryRequired$.pipe(take(1)).subscribe((isIndustryRequired: boolean) => {
+      this.isIndustryRequired = isIndustryRequired;
+    });
+
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
@@ -91,7 +95,7 @@ export class RegionSelectionComponent implements OnInit {
     this.isIndustryEnabled = false;
 
     let selectedRegion = this.companySettingsModel.region;
-    if(this.industryRegions.indexOf(selectedRegion) != -1) {
+    if(this.isIndustryRequired && this.industryRegions.indexOf(selectedRegion) != -1) {
       this.isIndustryEnabled = true;
       this.onIndustryChanged(e);
     }

@@ -7,6 +7,7 @@ export abstract class AppSettingsStateService {
   abstract featureAppSettings$: Observable<boolean>;
   abstract featureFlagsLoaded$: Observable<boolean>;
   abstract showSwissRegion$: Observable<boolean>;
+  abstract isIndustryRequired$: Observable<boolean>;
   abstract createLuckinsCustomer(name: string): Observable<string>;
   abstract createContractManagementDb(): Observable<boolean>;
 }
