@@ -449,8 +449,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.processAddedEstimateItems(addEstimateTakeOffItems);
       
       this.estimate.info.attributeWbsTypeIds = event[1];
-      this.viewStatePreMep.mepEstimateUpdater.mepEstimate.customPayload = JSON.stringify(this.estimate.info);
-      this.viewStatePreMep.mepEstimateUpdater.updateMepEstimate();
     }
 
     if (this.estimateAddItemPopup) {
