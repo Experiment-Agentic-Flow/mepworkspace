@@ -73,8 +73,9 @@ describe('Verify Swiss Login', () => {
     await createNewItemPopUpPage.clickCancelCreateNewItemButton();
   });
 
-  it('Test05 Ensure Size Column is not displayed when adding items to takeoff', async () => {
-    expect(await tickSheetPage.isSizeColumnDisplayed()).toBe(false);
+  it('Test05 Ensure Size Column is not displayed when adding items to takeoff and in takeoff grid', async () => {
+    expect(await tickSheetPage.isSizeColumnDisplayedWhileTakeoff()).toBe(false);
+    expect(await tickSheetPage.isSizeColumnDisplayedInGrid()).toBe(false);
     await tickSheetPage.clickNextSummaryButton();
   });
 
