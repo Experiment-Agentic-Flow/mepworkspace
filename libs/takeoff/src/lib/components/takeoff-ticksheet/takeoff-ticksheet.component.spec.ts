@@ -23,11 +23,12 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog, AuditTrailRecord, CreateJobItemModel, CustomSizeData, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { MockProviderConfig } from '@hcworkspace/shared/content-providers';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
+import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 
 @Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
+class MepBusyStubDirective {
   @Input() mepBusy;
   @Input() mepBusySize;
   @Input() mepBusyPosition;
@@ -45,11 +46,6 @@ class MepNewSizeTestDoubleComponent {
   @Input() sizeData;
   @Input() sizeLov;
   @Input() currencySymbol$;
-}
-
-@Component({ selector: 'mep-new-item', template: '' })
-class MepNewItemTestDoubleComponent {
-  @Input() newItemName;
 }
 
 @Component({ selector: 'mep-search-item', template: '' })
@@ -266,8 +262,6 @@ describe('TakeoffTicksheetComponent', () => {
       setJobItemStatus: () => { }
     };
 
-
-
     const mockSystems: FlatSystemsView[] = [
       {
         systemName: 'systemName',
@@ -324,12 +318,10 @@ describe('TakeoffTicksheetComponent', () => {
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
-      addContent() { }
+      addContentProvider() { }
     }
 
     const mockProviderConfigStub = {};
-
-
 
     TestBed.configureTestingModule({
       imports: [
@@ -341,18 +333,17 @@ describe('TakeoffTicksheetComponent', () => {
         TranslocoLocaleModule.init()
       ],
       declarations: [
+        MockComponent(DrawingSelectComponent),
+        MockComponent(AddTakeoffComponent),
         TakeoffTicksheetComponent,
-        MepNewItemTestDoubleComponent,
         MepSearchItemTestDoubleComponent,
         MepContentSearchTestDoubleComponent,
         NgSelectTestDoubleComponent,
-        MockComponent(DrawingSelectComponent),
-        MockComponent(AddTakeoffComponent),
         MepTakeoffInstructTestDoubleComponent,
         MepDrawingScaleTestDoubleComponent,
         MepJobItemTestDoubleComponent,
         MepNewSizeTestDoubleComponent,
-        BusyStubDirective
+        MepBusyStubDirective
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -376,7 +367,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: MepFeatureConfigService, useValue: {} },
         { provide: LicenseFacade, useValue: <any>{} },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-        { provide: MockProviderConfig, useFactory: () => mockProviderConfigStub }
+        { provide: MockContentProviderConfig, useFactory: () => mockProviderConfigStub },
+        { provide: LuckinsProviderConfig, useFactory: ()=> ({})}
       ]
     }).compileComponents();
   }));
@@ -1248,7 +1240,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(sizeId, 0);
   });
 
-
   it('should return formatted number when formatTotalValue is called', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -1567,8 +1558,7 @@ describe('TakeoffTicksheetComponent', () => {
     };
 
     const spy = spyOn(component, "saveData");
-
-    component.mouseUp(mockEvent);
+    //component.mouseUp(mockEvent);
 
     expect(component.saveData).not.toHaveBeenCalled();
   });
@@ -1836,7 +1826,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(true);
     expect(component.editIndex).toEqual(0);
   });
-
 
   it('startRun() should set isAddition and saveData() and emit to canvas', () => {
     // Arrange
@@ -2524,32 +2513,78 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result).toEqual('foobar');
   })
 
-  it('should NOT register a mock content provider when the content search feature flag is disabled', () => {
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-    contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+  describe('Content Search', () => {
 
-    const ticksheetStateService = TestBed.get(StateService) as StateService;
-    const featureFlagData = new FeatureToggleData();
-    featureFlagData.TruEst_ContentSearch = false;
-    ticksheetStateService.featureFlagData$ = of(featureFlagData);
+    it('should display the new content search when the feature flag is enabled', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    fixture.detectChanges();
-    expect(contentSearchService.addContentProvider).not.toHaveBeenCalled();
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+
+      const newSearchPopup = fixture.debugElement.nativeElement.querySelector('#contentSearchNewModal');
+      expect(newSearchPopup).toBeTruthy();
+    });
+
+    it('should display the existing content search when the feature flag is disabled', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
+
+      // Act
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+
+      // Assert
+      const existingSearchPopup = fixture.debugElement.nativeElement.querySelector('#contentSearchExistingModal');
+      expect(existingSearchPopup).toBeTruthy();
+    });
+    
+    it('should NOT be configured to search any content when the feature flag is disabled', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+      
+      // Act
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+      
+      // Assert
+      expect(contentSearchService.addContentProvider).not.toHaveBeenCalled();
+    });
+  
+    it('should be configured to search Mock content by default', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+
+      const mockContentProviderConfig = TestBed.get(MockContentProviderConfig) as MockContentProviderConfig;
+  
+      // Act
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+      
+      // Assert
+      expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(mockContentProviderConfig);
+    });
+
+    it('should be configured to search Luckins content when the user has a UK license', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+      ticksheetStateService.isUkLicense$ = of(true);
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+
+      const luckinsProviderConfig = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+  
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+  
+      expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(luckinsProviderConfig);
+    })
   });
-
-  it('should register a mock content provider when the content search feature flag is enabled', () => {
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-    contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
-
-    const ticksheetStateService = TestBed.get(StateService) as StateService;
-    const featureFlagData = new FeatureToggleData();
-    featureFlagData.TruEst_ContentSearch = true;
-    ticksheetStateService.featureFlagData$ = of(featureFlagData);
-
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    fixture.detectChanges();
-
-    expect(contentSearchService.addContentProvider).toHaveBeenCalled();
-  })
 });
